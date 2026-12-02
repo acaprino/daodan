@@ -1,0 +1,467 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "android-architecture",
+  "modules": [
+    {
+      "name": ":",
+      "root": ".",
+      "tool": "gradle",
+      "manifest": "build.gradle.kts",
+      "lockfile": null,
+      "languages": ["kotlin", "shell", "batchfile"],
+      "toolchains": [
+        {"tool": "gradle", "version": "8.11.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties:3"},
+        {"tool": "java", "version": "17", "declared_in": ".github/workflows/build_test.yaml:37"}
+      ],
+      "technologies": ["gradle", "kotlin", "android-gradle-plugin", "ksp", "hilt", "compose-compiler", "spotless", "ktlint", "github-actions", "renovate"]
+    },
+    {
+      "name": ":app",
+      "root": "app",
+      "tool": "gradle",
+      "manifest": "app/build.gradle.kts",
+      "lockfile": null,
+      "languages": ["kotlin", "xml"],
+      "toolchains": [
+        {"tool": "java", "version": "17", "declared_in": "app/build.gradle.kts:86"},
+        {"tool": "android-sdk", "version": "35", "declared_in": "gradle/libs.versions.toml:34"}
+      ],
+      "technologies": ["kotlin", "android", "jetpack-compose", "material3", "navigation-compose", "room", "sqlite", "hilt", "ksp", "kotlinx-coroutines", "androidx-lifecycle", "androidx-activity-compose", "accompanist", "timber", "junit4", "androidx-test", "espresso", "google-truth", "proguard"]
+    },
+    {
+      "name": ":shared-test",
+      "root": "shared-test",
+      "tool": "gradle",
+      "manifest": "shared-test/build.gradle.kts",
+      "lockfile": null,
+      "languages": ["kotlin", "xml"],
+      "toolchains": [
+        {"tool": "java", "version": "17", "declared_in": "shared-test/build.gradle.kts:31"},
+        {"tool": "android-sdk", "version": "35", "declared_in": "gradle/libs.versions.toml:34"}
+      ],
+      "technologies": ["kotlin", "android", "room", "sqlite", "hilt", "ksp", "kotlinx-coroutines", "junit4", "androidx-test"]
+    }
+  ],
+  "module_edges": [
+    {"from": ":", "to": ":app", "kind": "gradle-workspace-member", "at": "settings.gradle.kts:32"},
+    {"from": ":", "to": ":shared-test", "kind": "gradle-workspace-member", "at": "settings.gradle.kts:33"},
+    {"from": ":app", "to": ":shared-test", "kind": "test-dependency", "scope": "testImplementation", "at": "app/build.gradle.kts:179"},
+    {"from": ":app", "to": ":shared-test", "kind": "android-test-dependency", "scope": "androidTestImplementation", "at": "app/build.gradle.kts:193"},
+    {"from": ":app", "to": ":shared-test", "kind": "instrumentation-runner", "symbol": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/CustomTestRunner.kt::CustomTestRunner", "at": "app/build.gradle.kts:36"},
+    {"from": ":shared-test", "to": ":app", "kind": "compile-dependency", "scope": "implementation", "at": "shared-test/build.gradle.kts:41"}
+  ],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "app/build.gradle.kts:120",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/ToDoDatabase.kt:27"
+      ],
+      "used_by": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/ToDoDatabase.kt::ToDoDatabase",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao",
+        "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DatabaseTestModule.kt::DatabaseTestModule"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/build_test.yaml:1", ".github/workflows/copy-branch.yml:3"],
+      "used_by": [".github/workflows/build_test.yaml", ".github/workflows/copy-branch.yml"]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/copy-branch.yml:31", ".github/workflows/copy-branch.yml:32"],
+      "used_by": [".github/workflows/copy-branch.yml"]
+    },
+    {
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": ["renovate.json:2"],
+      "used_by": ["renovate.json"]
+    },
+    {
+      "name": "Google Maven",
+      "type": "servizio o API",
+      "declared_in": ["settings.gradle.kts:19", "settings.gradle.kts:27"],
+      "used_by": ["settings.gradle.kts"]
+    },
+    {
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "declared_in": ["settings.gradle.kts:20", "settings.gradle.kts:28", "gradle/init.gradle.kts:27"],
+      "used_by": ["settings.gradle.kts", "gradle/init.gradle.kts"]
+    },
+    {
+      "name": "Gradle Plugin Portal",
+      "type": "servizio o API",
+      "declared_in": ["settings.gradle.kts:21"],
+      "used_by": ["settings.gradle.kts"]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "main": [
+      {
+        "module": ":app",
+        "symbol": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoApplication.kt::TodoApplication",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoApplication.kt:29",
+        "declared_in": "app/src/main/AndroidManifest.xml:21",
+        "how": "Android Application subclass (@HiltAndroidApp) planting Timber.DebugTree in debug builds"
+      },
+      {
+        "module": ":app",
+        "symbol": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoActivity.kt::TodoActivity",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoActivity.kt:29",
+        "declared_in": "app/src/main/AndroidManifest.xml:27",
+        "how": "Single MAIN/LAUNCHER Activity (@AndroidEntryPoint) hosting TodoTheme and TodoNavGraph"
+      },
+      {
+        "module": ":app",
+        "symbol": "app/src/debug/java/com/example/android/architecture/blueprints/todoapp/HiltTestActivity.kt::HiltTestActivity",
+        "at": "app/src/debug/java/com/example/android/architecture/blueprints/todoapp/HiltTestActivity.kt:23",
+        "declared_in": "app/src/debug/AndroidManifest.xml:22",
+        "how": "Debug-only empty @AndroidEntryPoint ComponentActivity hosting Compose UI instrumentation tests"
+      },
+      {
+        "module": ":shared-test",
+        "symbol": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/CustomTestRunner.kt::CustomTestRunner",
+        "at": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/CustomTestRunner.kt:24",
+        "declared_in": "app/build.gradle.kts:36",
+        "how": "AndroidJUnitRunner subclass booting HiltTestApplication for instrumentation tests"
+      }
+    ],
+    "page": [
+      {
+        "module": ":app",
+        "title": "Task List",
+        "navigation_route": "tasks?userMessage={userMessage}",
+        "rendered_by": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt::TasksScreen",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:65",
+        "view_model": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel"
+      },
+      {
+        "module": ":app",
+        "title": "Statistics",
+        "navigation_route": "statistics",
+        "rendered_by": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt::StatisticsScreen",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:81",
+        "view_model": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModel.kt::StatisticsViewModel"
+      },
+      {
+        "module": ":app",
+        "title": "New Task / Edit Task",
+        "navigation_route": "addEditTask/{title}?taskId={taskId}",
+        "rendered_by": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt::AddEditTaskScreen",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:86",
+        "view_model": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt::AddEditTaskViewModel"
+      },
+      {
+        "module": ":app",
+        "title": "Task Details",
+        "navigation_route": "task/{taskId}",
+        "rendered_by": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt::TaskDetailScreen",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:104",
+        "view_model": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt::TaskDetailViewModel"
+      }
+    ],
+    "navigation": [
+      {
+        "module": ":app",
+        "destination": "tasks?userMessage={userMessage}",
+        "declared_in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:52",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:65",
+        "used_by": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:52",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:97",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:110",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt:67"
+        ]
+      },
+      {
+        "module": ":app",
+        "destination": "statistics",
+        "declared_in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:53",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:81",
+        "used_by": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt:68"
+        ]
+      },
+      {
+        "module": ":app",
+        "destination": "task/{taskId}",
+        "declared_in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:54",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:104",
+        "used_by": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:76"
+        ]
+      },
+      {
+        "module": ":app",
+        "destination": "addEditTask/{title}?taskId={taskId}",
+        "declared_in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt:55",
+        "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:86",
+        "used_by": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:75",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:107"
+        ]
+      }
+    ],
+    "action": [
+      {"module": ":app", "label": "Open Drawer (Task List)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:65", "does": "opens AppModalDrawer", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:77"},
+      {"module": ":app", "label": "Filter: All", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:91", "does": "sets filter to ALL_TASKS", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel.setFiltering"},
+      {"module": ":app", "label": "Filter: Active", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:94", "does": "sets filter to ACTIVE_TASKS", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel.setFiltering"},
+      {"module": ":app", "label": "Filter: Completed", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:97", "does": "sets filter to COMPLETED_TASKS", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel.setFiltering"},
+      {"module": ":app", "label": "Clear completed", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:115", "does": "deletes completed tasks and triggers refresh", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel.clearCompletedTasks"},
+      {"module": ":app", "label": "Refresh (More menu)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:119", "does": "refreshes tasks from TaskNetworkDataSource", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel.refresh"},
+      {"module": ":app", "label": "New Task FAB", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:92", "does": "navigates to addEditTask/{title}", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt::TodoNavigationActions.navigateToAddEditTask"},
+      {"module": ":app", "label": "Pull-to-refresh (Task List)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:105", "does": "refreshes tasks from TaskNetworkDataSource", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel.refresh"},
+      {"module": ":app", "label": "Task row click", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:189", "does": "navigates to task/{taskId}", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt::TodoNavigationActions.navigateToTaskDetail"},
+      {"module": ":app", "label": "Task Checkbox (Task List)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreen.kt:193", "does": "toggles task completed state", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel.completeTask"},
+      {"module": ":app", "label": "Drawer: Task List", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt:92", "does": "navigates to tasks and closes drawer", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt::TodoNavigationActions.navigateToTasks"},
+      {"module": ":app", "label": "Drawer: Statistics", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TodoDrawer.kt:101", "does": "navigates to statistics and closes drawer", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt::TodoNavigationActions.navigateToStatistics"},
+      {"module": ":app", "label": "Back (Task Details)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:165", "does": "pops navigation back stack", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:109"},
+      {"module": ":app", "label": "Delete task", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:170", "does": "deletes current task and navigates to tasks with DELETE_RESULT_OK", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt::TaskDetailViewModel.deleteTask"},
+      {"module": ":app", "label": "Edit Task FAB", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:67", "does": "navigates to addEditTask/{title}?taskId={taskId}", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavigation.kt::TodoNavigationActions.navigateToAddEditTask"},
+      {"module": ":app", "label": "Task Checkbox (Task Details)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:137", "does": "toggles current task completed state", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt::TaskDetailViewModel.setCompleted"},
+      {"module": ":app", "label": "Pull-to-refresh (Task Details)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreen.kt:78", "does": "refreshes task from TaskNetworkDataSource", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModel.kt::TaskDetailViewModel.refresh"},
+      {"module": ":app", "label": "Back (New / Edit Task)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:183", "does": "pops navigation back stack", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:101"},
+      {"module": ":app", "label": "Title input", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:141", "does": "updates editable task title state", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt::AddEditTaskViewModel.updateTitle"},
+      {"module": ":app", "label": "Description input", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:155", "does": "updates editable task description state", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt::AddEditTaskViewModel.updateDescription"},
+      {"module": ":app", "label": "Save task FAB", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreen.kt:74", "does": "validates fields and creates or updates task, then returns to tasks", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModel.kt::AddEditTaskViewModel.saveTask"},
+      {"module": ":app", "label": "Open Drawer (Statistics)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/util/TopAppBars.kt:150", "does": "opens AppModalDrawer", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoNavGraph.kt:83"},
+      {"module": ":app", "label": "Pull-to-refresh (Statistics)", "in": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreen.kt:62", "does": "refreshes tasks from TaskNetworkDataSource", "handler": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModel.kt::StatisticsViewModel.refresh"}
+    ],
+    "di_module": [
+      {"module": ":app", "symbol": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt::RepositoryModule", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:37", "binds": "DefaultTaskRepository -> TaskRepository"},
+      {"module": ":app", "symbol": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt::DataSourceModule", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:46", "binds": "TaskNetworkDataSource -> NetworkDataSource"},
+      {"module": ":app", "symbol": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt::DatabaseModule", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:55", "provides": "ToDoDatabase (Tasks.db) and TaskDao"},
+      {"module": ":app", "symbol": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/CoroutinesModule.kt::CoroutinesModule", "at": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/CoroutinesModule.kt:44", "provides": "@IoDispatcher, @DefaultDispatcher, @ApplicationScope"},
+      {"module": ":shared-test", "symbol": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DatabaseTestModule.kt::DatabaseTestModule", "at": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DatabaseTestModule.kt:34", "replaces": "DatabaseModule with Room.inMemoryDatabaseBuilder"},
+      {"module": ":shared-test", "symbol": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/di/RepositoryTestModule.kt::RepositoryTestModule", "at": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/di/RepositoryTestModule.kt:32", "replaces": "RepositoryModule with FakeTaskRepository"}
+    ],
+    "workflow": [
+      {"module": ":", "name": "build_test", "at": ".github/workflows/build_test.yaml:1", "triggers": ["workflow_dispatch", "push (main)", "pull_request (main)"]},
+      {"module": ":", "name": "Duplicates main to old master branch", "at": ".github/workflows/copy-branch.yml:3", "triggers": ["workflow_dispatch", "push (main)"]}
+    ],
+    "scheduled": [
+      {"module": ":", "what": "Renovate daily dependency update check against main", "at": "renovate.json:7", "every": "daily"}
+    ],
+    "test": [
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt:63", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt::AddEditTaskViewModelTest.saveNewTaskToRepository_showsSuccessMessageUi", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt:85", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt::AddEditTaskViewModelTest.loadTasks_loading", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt:105", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt::AddEditTaskViewModelTest.loadTasks_taskShown", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt:122", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt::AddEditTaskViewModelTest.saveNewTaskToRepository_emptyTitle_error", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt:132", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt::AddEditTaskViewModelTest.saveNewTaskToRepository_emptyDescription_error", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt:142", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskViewModelTest.kt::AddEditTaskViewModelTest.saveNewTaskToRepository_emptyDescriptionEmptyTitle_error", "runner": "junit4", "scope": "unit"},
+
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:74", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTasks_emptyRepositoryAndUninitializedCache", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:82", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTasks_repositoryCachesAfterFirstApiCall", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:98", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTasks_requestsAllTasksFromRemoteDataSource", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:107", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.saveTask_savesToLocalAndRemote", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:117", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTasks_WithDirtyCache_tasksAreRetrievedFromRemote", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:136", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTasks_WithDirtyCache_remoteUnavailable_throwsException", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:147", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTasks_WithRemoteDataSourceUnavailable_tasksAreRetrievedFromLocal", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:157", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTasks_WithBothDataSourcesUnavailable_throwsError", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:167", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTasks_refreshesLocalDataSource", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:178", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.completeTask_completesTaskToServiceAPIUpdatesCache", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:193", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.completeTask_activeTaskToServiceAPIUpdatesCache", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:209", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTask_repositoryCachesAfterFirstApiCall", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:225", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.getTask_forceRefresh", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:244", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.clearCompletedTasks", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:257", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.deleteAllTasks", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:272", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt::DefaultTaskRepositoryTest.deleteSingleTask", "runner": "junit4", "scope": "unit"},
+
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsUtilsTest.kt:30", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsUtilsTest.kt::StatisticsUtilsTest.getActiveAndCompletedStats_noCompleted", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsUtilsTest.kt:48", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsUtilsTest.kt::StatisticsUtilsTest.getActiveAndCompletedStats_noActive", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsUtilsTest.kt:66", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsUtilsTest.kt::StatisticsUtilsTest.getActiveAndCompletedStats_both", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsUtilsTest.kt:84", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsUtilsTest.kt::StatisticsUtilsTest.getActiveAndCompletedStats_empty", "runner": "junit4", "scope": "unit"},
+
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModelTest.kt:59", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModelTest.kt::StatisticsViewModelTest.loadEmptyTasksFromRepository_EmptyResults", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModelTest.kt:68", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModelTest.kt::StatisticsViewModelTest.loadNonEmptyTasksFromRepository_NonEmptyResults", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModelTest.kt:85", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsViewModelTest.kt::StatisticsViewModelTest.loadTasks_loading", "runner": "junit4", "scope": "unit"},
+
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt:69", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt::TaskDetailViewModelTest.getActiveTaskFromRepositoryAndLoadIntoView", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt:77", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt::TaskDetailViewModelTest.completeTask", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt:92", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt::TaskDetailViewModelTest.activateTask", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt:111", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt::TaskDetailViewModelTest.taskDetailViewModel_repositoryError", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt:122", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt::TaskDetailViewModelTest.taskDetailViewModel_taskNotFound", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt:136", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt::TaskDetailViewModelTest.deleteTask", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt:146", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailViewModelTest.kt::TaskDetailViewModelTest.loadTask_loading", "runner": "junit4", "scope": "unit"},
+
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:69", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.loadAllTasksFromRepository_loadingTogglesAndDataLoaded", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:94", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.loadActiveTasksFromRepositoryAndLoadIntoView", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:110", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.loadCompletedTasksFromRepositoryAndLoadIntoView", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:126", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.loadTasks_error", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:143", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.clearCompletedTasks_clearsTasks", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:166", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.showEditResultMessages_editOk_snackbarUpdated", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:176", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.showEditResultMessages_addOk_snackbarUpdated", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:186", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.showEditResultMessages_deleteOk_snackbarUpdated", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:196", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.completeTask_dataAndSnackbarUpdated", "runner": "junit4", "scope": "unit"},
+      {"module": ":app", "at": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:213", "symbol": "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt::TasksViewModelTest.activateTask_dataAndSnackbarUpdated", "runner": "junit4", "scope": "unit"},
+
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreenTest.kt:87", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreenTest.kt::AddEditTaskScreenTest.emptyTask_isNotSaved", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreenTest.kt:101", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/addedittask/AddEditTaskScreenTest.kt::AddEditTaskScreenTest.validTask_isSaved", "runner": "AndroidJUnitRunner", "scope": "ui"},
+
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:49", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt::TaskDaoTest.insertTaskAndGetById", "runner": "AndroidJUnitRunner", "scope": "integration"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:71", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt::TaskDaoTest.insertTaskReplacesOnConflict", "runner": "AndroidJUnitRunner", "scope": "integration"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:99", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt::TaskDaoTest.insertTaskAndGetTasks", "runner": "AndroidJUnitRunner", "scope": "integration"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:121", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt::TaskDaoTest.updateTaskAndGetById", "runner": "AndroidJUnitRunner", "scope": "integration"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:150", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt::TaskDaoTest.updateCompletedAndGetById", "runner": "AndroidJUnitRunner", "scope": "integration"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:172", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt::TaskDaoTest.deleteTaskByIdAndGettingTasks", "runner": "AndroidJUnitRunner", "scope": "integration"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:191", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt::TaskDaoTest.deleteTasksAndGettingTasks", "runner": "AndroidJUnitRunner", "scope": "integration"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:211", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt::TaskDaoTest.deleteCompletedTasksAndGettingTasks", "runner": "AndroidJUnitRunner", "scope": "integration"},
+
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreenTest.kt:64", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/statistics/StatisticsScreenTest.kt::StatisticsScreenTest.tasks_showsNonEmptyMessage", "runner": "AndroidJUnitRunner", "scope": "ui"},
+
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreenTest.kt:66", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreenTest.kt::TaskDetailScreenTest.activeTaskDetails_DisplayedInUi", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreenTest.kt:85", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/taskdetail/TaskDetailScreenTest.kt::TaskDetailScreenTest.completedTaskDetails_DisplayedInUi", "runner": "AndroidJUnitRunner", "scope": "ui"},
+
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt:73", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt::AppNavigationTest.drawerNavigationFromTasksToStatistics", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt:92", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt::AppNavigationTest.tasksScreen_clickOnAndroidHomeIcon_OpensNavigation", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt:110", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt::AppNavigationTest.statsScreen_clickOnAndroidHomeIcon_OpensNavigation", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt:131", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt::AppNavigationTest.taskDetailScreen_doubleUIBackButton", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt:160", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/AppNavigationTest.kt::AppNavigationTest.taskDetailScreen_doubleBackButton", "runner": "AndroidJUnitRunner", "scope": "ui"},
+
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:72", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.displayTask_whenRepositoryHasData", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:84", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.displayActiveTask", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:100", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.displayCompletedTask", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:117", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.markTaskAsComplete", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:135", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.markTaskAsActive", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:155", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.showAllTasks", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:171", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.showActiveTasks", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:189", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.showCompletedTasks", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:207", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.clearCompletedTasks", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:229", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.noTasks_AllTasksFilter_AddTaskViewVisible", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:239", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.noTasks_CompletedTasksFilter_AddTaskViewNotVisible", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt:248", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksScreenTest.kt::TasksScreenTest.noTasks_ActiveTasksFilter_AddTaskViewNotVisible", "runner": "AndroidJUnitRunner", "scope": "ui"},
+
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:79", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt::TasksTest.editTask", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:114", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt::TasksTest.createOneTask_deleteTask", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:144", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt::TasksTest.createTwoTasks_deleteOneTask", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:169", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt::TasksTest.markTaskAsCompleteOnDetailScreen_taskIsCompleteInList", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:194", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt::TasksTest.markTaskAsActiveOnDetailScreen_taskIsActiveInList", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:221", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt::TasksTest.markTaskAsCompleteAndActiveOnDetailScreen_taskIsActiveInList", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:248", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt::TasksTest.markTaskAsActiveAndCompleteOnDetailScreen_taskIsCompleteInList", "runner": "AndroidJUnitRunner", "scope": "ui"},
+      {"module": ":app", "at": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt:276", "symbol": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksTest.kt::TasksTest.createTask", "runner": "AndroidJUnitRunner", "scope": "ui"}
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {"caller": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60", "to": "sqlite", "what": "opens or creates on-device Room SQLite database Tasks.db"},
+    {"caller": "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DatabaseTestModule.kt:40", "to": "sqlite", "what": "creates in-memory Room SQLite database for Hilt instrumentation tests"},
+    {"caller": "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:43", "to": "sqlite", "what": "creates in-memory Room SQLite database for TaskDaoTest"},
+    {"caller": ".github/workflows/copy-branch.yml:31", "to": "github", "what": "merges origin/main into master and pushes to remote"},
+    {"caller": "settings.gradle.kts:19", "to": "Google Maven", "what": "resolves Android Gradle Plugin at build time"},
+    {"caller": "settings.gradle.kts:27", "to": "Google Maven", "what": "resolves AndroidX, Compose, Room, and Navigation libraries at build time"},
+    {"caller": "settings.gradle.kts:20", "to": "Maven Central", "what": "resolves Gradle plugins at build time"},
+    {"caller": "settings.gradle.kts:28", "to": "Maven Central", "what": "resolves Kotlin, Coroutines, Hilt, JUnit, Truth, and Timber libraries at build time"},
+    {"caller": "gradle/init.gradle.kts:27", "to": "Maven Central", "what": "resolves Spotless Gradle plugin and ktlint"},
+    {"caller": "settings.gradle.kts:21", "to": "Gradle Plugin Portal", "what": "resolves Gradle plugins at build time"},
+    {"caller": "renovate.json:2", "to": "renovate", "what": "configures Renovate daily dependency update checks against main"}
+  ],
+  "stores": {
+    "Tasks.db/task": {
+      "node_type": "entità",
+      "kind": "Room SQLite table",
+      "declared_in": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/LocalTask.kt:29",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/ToDoDatabase.kt:27",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:63"
+      ],
+      "writes": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.upsert",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.upsertAll",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.updateCompleted",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.deleteById",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.deleteAll",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.deleteCompleted"
+      ],
+      "reads": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.observeAll",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.observeById",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.getAll",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao.getById"
+      ],
+      "through": {
+        "writes": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.createTask",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.updateTask",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.completeTask",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.activateTask",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.clearCompletedTasks",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.deleteAllTasks",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.deleteTask",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.refresh"
+        ],
+        "reads": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.getTasks",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.getTasksStream",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.getTaskStream",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.getTask",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.saveTasksToNetwork"
+        ]
+      }
+    },
+    "in-memory/TaskNetworkDataSource.tasks": {
+      "node_type": "funzionalità",
+      "kind": "in-memory mutex-guarded list simulating a remote task service",
+      "declared_in": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt:28"
+      ],
+      "writes": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt::TaskNetworkDataSource.saveTasks"
+      ],
+      "reads": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt::TaskNetworkDataSource.loadTasks"
+      ],
+      "through": {
+        "writes": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.saveTasksToNetwork"
+        ],
+        "reads": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt::DefaultTaskRepository.refresh"
+        ]
+      }
+    },
+    "SavedStateHandle/TASKS_FILTER_SAVED_STATE_KEY": {
+      "node_type": "entità",
+      "kind": "Android ViewModel SavedStateHandle key",
+      "declared_in": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt:189"
+      ],
+      "writes": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel.setFiltering"
+      ],
+      "reads": [
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModel.kt::TasksViewModel"
+      ]
+    }
+  },
+  "config": [
+    {"at": "settings.gradle.kts:17", "what": "Gradle pluginManagement, dependencyResolutionManagement, and included subprojects (:app, :shared-test)"},
+    {"at": "gradle/libs.versions.toml:1", "what": "Gradle version catalog for plugin, SDK, and library versions"},
+    {"at": "gradle.properties:13", "what": "Gradle JVM heap (-Xmx2048m), AndroidX/Jetifier flags, KSP incremental APT, and configuration cache"},
+    {"at": ".github/ci-gradle.properties:17", "what": "CI overrides disabling Gradle daemon and Kotlin incremental compilation and capping workers at 2"},
+    {"at": "gradle/wrapper/gradle-wrapper.properties:3", "what": "Gradle wrapper distribution pinned to 8.11.1"},
+    {"at": "gradle/init.gradle.kts:35", "what": "Standalone Gradle init script applying Spotless 6.25.0 and ktlint 0.44.0 across subprojects"},
+    {"at": "app/src/main/AndroidManifest.xml:19", "what": "Android application declaration (allowBackup=false, TodoApplication, launcher TodoActivity)"},
+    {"at": "app/src/debug/AndroidManifest.xml:20", "what": "Debug-only registration of HiltTestActivity"},
+    {"at": "app/proguard-rules.pro:1", "what": "ProGuard/R8 keep rules for release builds"},
+    {"at": "app/proguardTest-rules.pro:1", "what": "ProGuard/R8 keep rules for instrumentation test APKs"},
+    {"at": "renovate.json:1", "what": "Renovate Bot daily schedule and Kotlin/KSP grouping rules"},
+    {"at": ".google/packaging.yaml:20", "what": "Google sample catalog metadata (status PUBLISHED)"}
+  ],
+  "gaps": [
+    {"what": "No HTTP server routes", "why": "Native offline-first Android app; in-app navigation destinations are modeled under entry_points.page and entry_points.navigation rather than HTTP routes."},
+    {"what": "No real remote HTTP calls", "why": "TaskNetworkDataSource is an in-memory fake with a 2-second coroutine delay; no HTTP client is used and AndroidManifest.xml declares no INTERNET permission."},
+    {"what": "Unused entries in gradle/libs.versions.toml", "why": "37 [libraries], 4 [plugins] (Coil, WorkManager, DataStore, Protobuf plugin, Kotlinx Serialization, Hamcrest, etc.), and 31 [versions] entries (including retrofit, okhttp, and turbine) in gradle/libs.versions.toml are unused by both :app and :shared-test."},
+    {"what": "Unused SimpleCountingIdlingResource and Mockito MockMaker", "why": "SimpleCountingIdlingResource.kt has no callers anywhere in the repository, and app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker has no Mockito dependency."},
+    {"what": "ToDoDatabase schema export disabled", "why": "ToDoDatabase.kt:27 sets exportSchema = false, so no Room schema JSON files exist in the repository."},
+    {"what": "Outdated README.md mention of product flavors", "why": "README.md:11 describes mock and prod product flavors, which do not exist in app/build.gradle.kts."},
+    {"what": "CI skips JVM unit tests", "why": ".github/workflows/build_test.yaml:52 executes only :app:connectedCheck (38 instrumentation tests) and does not execute the 46 local JVM unit tests under app/src/test."}
+  ]
+}

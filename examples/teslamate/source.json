@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/teslamate-org/teslamate",
+  "commit": "4f4cbfe291d7e85c03fceb02743daeb38d9f7757",
+  "licence": "AGPL-3.0",
+  "why": "Real-world repository teslamate-org/teslamate (Elixir Phoenix + Postgres + MQTT + Grafana)."
+}

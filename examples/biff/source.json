@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/jacobobryant/biff",
+  "commit": "bb789b6bdd2008767f6649865c7e8174e1832d5e",
+  "licence": "MIT",
+  "why": "Clojure deps.edn full-stack web framework (Biff 2.0.6) organized as a 15-library monorepo with a shared deps/deps.edn version catalog, runnable demos and an Incus e2e app, integrating Ring/Reitit/Jetty, Datastar SSE hypermedia, SQLite (sqlite3def and Litestream S3 replication), XTDB (optional S3 and Kafka), Tailwind CSS, email-code authentication (Turnstile/reCAPTCHA/hCaptcha), an admin dashboard, Aero config, and the biff.run/biff.tasks CLI runner."
+}

@@ -1,0 +1,786 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "fastify-demo",
+  "modules": [
+    {
+      "name": "fastify-demo",
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": null,
+      "languages": ["typescript", "javascript", "sql"],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "22",
+          "declared_in": ".github/workflows/ci.yml:33"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/ci.yml:33"
+        }
+      ],
+      "technologies": [
+        "nodejs",
+        "typescript",
+        "javascript",
+        "sql",
+        "fastify",
+        "fastify-autoload",
+        "fastify-cookie",
+        "fastify-cors",
+        "fastify-env",
+        "fastify-helmet",
+        "fastify-multipart",
+        "fastify-rate-limit",
+        "fastify-sensible",
+        "fastify-session",
+        "fastify-static",
+        "fastify-swagger",
+        "fastify-swagger-ui",
+        "fastify-type-provider-typebox",
+        "fastify-under-pressure",
+        "fastify-plugin",
+        "typebox",
+        "ajv",
+        "knex",
+        "mysql",
+        "mysql2",
+        "postgrator",
+        "close-with-grace",
+        "csv-stringify",
+        "sanitize-filename",
+        "pino",
+        "pino-pretty",
+        "node-test",
+        "tsx",
+        "c8",
+        "eslint",
+        "neostandard",
+        "docker-compose",
+        "github-actions",
+        "dependabot",
+        "sonarcloud"
+      ],
+      "start": {
+        "command": "npm run dev",
+        "declared_in": "package.json:14",
+        "port": 3000
+      },
+      "build": {
+        "command": "npm run build",
+        "declared_in": "package.json:12"
+      },
+      "test": {
+        "command": "npm run test",
+        "declared_in": "package.json:15",
+        "runner": "node:test"
+      }
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "mysql",
+      "type": "database",
+      "declared_in": [
+        "docker-compose.yml:3",
+        "package.json:58",
+        "src/plugins/external/knex.ts:13",
+        ".github/workflows/ci.yml:37"
+      ],
+      "used_by": [
+        "src/plugins/external/knex.ts:26",
+        "src/plugins/external/under-pressure.ts:15",
+        "src/plugins/app/users/users-repository.ts::createUsersRepository",
+        "src/plugins/app/tasks/tasks-repository.ts::createRepository",
+        "scripts/create-database.ts::createDatabase",
+        "scripts/drop-database.ts::dropDatabase",
+        "scripts/migrate.ts::doMigration",
+        "scripts/seed-database.ts::seed"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": ["docker-compose.yml:3", ".github/workflows/ci.yml:37"],
+      "used_by": ["docker-compose.yml", ".github/workflows/ci.yml"]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/ci.yml:30", ".github/workflows/lock-threads.yml:19"],
+      "used_by": [".github/workflows/ci.yml", ".github/workflows/lock-threads.yml"]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [".github/dependabot.yml:2"],
+      "used_by": [".github/dependabot.yml"]
+    },
+    {
+      "registry": "sonarcloud",
+      "type": "servizio o API",
+      "declared_in": [".sonarcloud.properties:1"],
+      "used_by": [".sonarcloud.properties"]
+    },
+    {
+      "name": "Fastify reusable lock-threads workflow",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/lock-threads.yml:19"],
+      "used_by": [".github/workflows/lock-threads.yml"]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "fastify-demo",
+        "method": "GET",
+        "path": "/",
+        "literal": "'/'",
+        "handler": "src/routes/home.ts:18",
+        "at": "src/routes/home.ts:8"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "GET",
+        "path": "/api",
+        "literal": "'/'",
+        "handler": "src/routes/api/index.ts:4",
+        "at": "src/routes/api/index.ts:4",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session (src/routes/api/autohooks.ts:9)"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "POST",
+        "path": "/api/auth/login",
+        "literal": "'/login'",
+        "handler": "src/routes/api/auth/index.ts:26",
+        "at": "src/routes/api/auth/index.ts:10",
+        "prefix_at": "src/app.ts:28",
+        "auth": "public (exempted at src/routes/api/autohooks.ts:5)"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "PUT",
+        "path": "/api/users/update-password",
+        "literal": "'/update-password'",
+        "handler": "src/routes/api/users/index.ts:34",
+        "at": "src/routes/api/users/index.ts:10",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session (src/routes/api/autohooks.ts:9); route rate limit 3/min"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "GET",
+        "path": "/api/tasks",
+        "literal": "'/'",
+        "handler": "src/routes/api/tasks/index.ts:30",
+        "at": "src/routes/api/tasks/index.ts:20",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "GET",
+        "path": "/api/tasks/:id",
+        "literal": "'/:id'",
+        "handler": "src/routes/api/tasks/index.ts:49",
+        "at": "src/routes/api/tasks/index.ts:36",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "POST",
+        "path": "/api/tasks",
+        "literal": "'/'",
+        "handler": "src/routes/api/tasks/index.ts:74",
+        "at": "src/routes/api/tasks/index.ts:62",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "PATCH",
+        "path": "/api/tasks/:id",
+        "literal": "'/:id'",
+        "handler": "src/routes/api/tasks/index.ts:104",
+        "at": "src/routes/api/tasks/index.ts:90",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "DELETE",
+        "path": "/api/tasks/:id",
+        "literal": "'/:id'",
+        "handler": "src/routes/api/tasks/index.ts:131",
+        "at": "src/routes/api/tasks/index.ts:117",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session + admin role (src/routes/api/tasks/index.ts:129)"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "POST",
+        "path": "/api/tasks/:id/assign",
+        "literal": "'/:id/assign'",
+        "handler": "src/routes/api/tasks/index.ts:159",
+        "at": "src/routes/api/tasks/index.ts:142",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session + moderator role (src/routes/api/tasks/index.ts:157)"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "POST",
+        "path": "/api/tasks/:id/upload",
+        "literal": "'/:id/upload'",
+        "handler": "src/routes/api/tasks/index.ts:194",
+        "at": "src/routes/api/tasks/index.ts:177",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "GET",
+        "path": "/api/tasks/:filename/image",
+        "literal": "'/:filename/image'",
+        "handler": "src/routes/api/tasks/index.ts:255",
+        "at": "src/routes/api/tasks/index.ts:242",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "DELETE",
+        "path": "/api/tasks/:filename/image",
+        "literal": "'/:filename/image'",
+        "handler": "src/routes/api/tasks/index.ts:287",
+        "at": "src/routes/api/tasks/index.ts:274",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "GET",
+        "path": "/api/tasks/download/csv",
+        "literal": "'/download/csv'",
+        "handler": "src/routes/api/tasks/index.ts:318",
+        "at": "src/routes/api/tasks/index.ts:308",
+        "prefix_at": "src/app.ts:28",
+        "auth": "session"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "GET",
+        "path": "/api/docs",
+        "literal": "'/api/docs'",
+        "kind": "Swagger UI and OpenAPI JSON/YAML routes registered by @fastify/swagger-ui on the root instance",
+        "at": "src/plugins/external/swagger.ts:28"
+      },
+      {
+        "module": "fastify-demo",
+        "method": "GET",
+        "path": "/uploads/*",
+        "literal": "UPLOAD_DIRNAME",
+        "kind": "Static files served by @fastify/static under prefix /${UPLOAD_DIRNAME} (default /uploads)",
+        "at": "src/plugins/external/static.ts:14"
+      }
+    ],
+    "page": [
+      {
+        "module": "fastify-demo",
+        "title": "Fastify demo API (Swagger UI)",
+        "rendered_by": "src/plugins/external/swagger.ts:27",
+        "at": "src/plugins/external/swagger.ts:28",
+        "route": "/api/docs"
+      }
+    ],
+    "main": [
+      {
+        "module": "fastify-demo",
+        "symbol": "src/server.ts::init",
+        "at": "src/server.ts:49",
+        "how": "tsx --env-file=.env ./src/server.ts (package.json:14) or node dist/server.js (package.json:11)"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "src/app.ts::serviceApp",
+        "at": "src/app.ts:5",
+        "how": "root Fastify plugin registered by src/server.ts:52 and test/helper.ts:70"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "scripts/create-database.ts::createDatabase",
+        "at": "scripts/create-database.ts:7",
+        "how": "npm run db:create (package.json:19)"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "scripts/drop-database.ts::dropDatabase",
+        "at": "scripts/drop-database.ts:7",
+        "how": "npm run db:drop (package.json:20)"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "scripts/migrate.ts::doMigration",
+        "at": "scripts/migrate.ts:11",
+        "how": "npm run db:migrate (package.json:21)"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "scripts/seed-database.ts::seed",
+        "at": "scripts/seed-database.ts:8",
+        "how": "npm run db:seed (package.json:22)"
+      }
+    ],
+    "hook": [
+      {
+        "module": "fastify-demo",
+        "symbol": "src/routes/api/autohooks.ts:4",
+        "at": "src/routes/api/autohooks.ts:4",
+        "runs": "onRequest hook cascaded across all /api/* routes (skipping /api/auth/login), rejecting unauthenticated requests with 401"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "src/plugins/app/authorization.ts::isAdmin",
+        "at": "src/plugins/app/authorization.ts:22",
+        "runs": "preHandler on DELETE /api/tasks/:id (src/routes/api/tasks/index.ts:129)"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "src/plugins/app/authorization.ts::isModerator",
+        "at": "src/plugins/app/authorization.ts:18",
+        "runs": "preHandler on POST /api/tasks/:id/assign (src/routes/api/tasks/index.ts:157)"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "src/app.ts:34",
+        "at": "src/app.ts:34",
+        "runs": "global Fastify error handler formatting 4xx and 500 JSON responses"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "src/app.ts:59",
+        "at": "src/app.ts:59",
+        "runs": "rate-limited (3 per 500 ms) global 404 not-found handler"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "src/plugins/external/knex.ts:28",
+        "at": "src/plugins/external/knex.ts:28",
+        "runs": "onClose hook destroying the Knex MySQL connection pool"
+      },
+      {
+        "module": "fastify-demo",
+        "symbol": "src/server.ts:55",
+        "at": "src/server.ts:55",
+        "runs": "close-with-grace process signal handler closing the Fastify server"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "fastify-demo",
+        "what": "Periodic MySQL liveness check (SELECT 1) and process pressure check via @fastify/under-pressure",
+        "symbol": "src/plugins/external/under-pressure.ts:13",
+        "at": "src/plugins/external/under-pressure.ts:24",
+        "every": "5000 milliseconds"
+      },
+      {
+        "module": null,
+        "what": "Monthly GitHub Actions schedule locking inactive issues and pull requests",
+        "at": ".github/workflows/lock-threads.yml:5",
+        "every": "0 0 1 * *"
+      }
+    ],
+    "test": [
+      {"module": "fastify-demo", "at": "test/app/cors.test.ts:5", "what": "should correctly handle CORS preflight requests", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/app/env.test.ts:6", "what": "UPLOAD_DIRNAME should not contain ..", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/app/env.test.ts:20", "what": "UPLOAD_DIRNAME.default should be a valid dirname", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/app/error-handler.test.ts:7", "what": "should call errorHandler", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/app/not-found-handler.test.ts:5", "what": "should call notFoundHandler", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/app/not-found-handler.test.ts:17", "what": "should be rate limited (404)", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/app/rate-limit.test.ts:5", "what": "should be rate limited", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/plugins/scrypt.test.ts:6", "what": "scrypt works standalone", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/home.test.ts:5", "what": "GET /", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/api.test.ts:5", "what": "GET /api with no login", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/api.test.ts:17", "what": "GET /api with cookie", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/auth/auth.test.ts:7", "what": "Transaction should rollback on error", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/auth/auth.test.ts:36", "what": "should return 400 if credentials payload is invalid", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/auth/auth.test.ts:56", "what": "should authenticate with valid credentials", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/auth/auth.test.ts:74", "what": "should not authenticate with invalid credentials", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:99", "what": "should return a list of tasks with no pagination filter", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:121", "what": "should paginate by page and limit", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:142", "what": "should filter tasks by assigned_user_id", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:162", "what": "should filter tasks by status", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:181", "what": "should paginate and filter tasks by author_id and status", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:206", "what": "should return empty array and total = 0 if no tasks", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:227", "what": "should return a task", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:248", "what": "should return 404 if task is not found", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:263", "what": "should return 400 if task creation payload is invalid", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:279", "what": "should create a new task", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:301", "what": "should return 400 if task update payload is invalid", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:318", "what": "should update an existing task", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:346", "what": "should return 404 if task is not found for update", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:372", "what": "should delete an existing task", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:390", "what": "should return 404 if task is not found for deletion", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:405", "what": "should return 400 if task assignment payload is invalid", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:421", "what": "should assign a task to a user and persist the changes", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:450", "what": "should unassign a task from a user and persist the changes", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:478", "what": "should return 403 if not a moderator", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:490", "what": "should return 404 if task is not found", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:543", "what": "should create upload directories at boot if not exist", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:553", "what": "should upload a valid image for a task", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:572", "what": "should return 404 if task not found", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:591", "what": "should return 404 if file not found", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:610", "what": "should reject an invalid file type", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:626", "what": "should reject if file size exceeds limit (truncated)", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:653", "what": "File upload transaction should rollback on error", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:690", "what": "should retrieve the uploaded image based on task id and filename", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:707", "what": "should return 404 error for nonexistent filename", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:750", "what": "should remove an existing image for a task", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:768", "what": "should return 404 for nonexistent task with filename for deletion", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:781", "what": "should return 204 for nonexistent file in upload dir", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:807", "what": "File deletion transaction should rollback on error", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/tasks/tasks.test.ts:841", "what": "should stream a gzipped CSV file", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/users/users.test.ts:36", "what": "Should enforce rate limiting on password updates", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/users/users.test.ts:85", "what": "Should update the password successfully", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/users/users.test.ts:98", "what": "Should return 400 if the new password is the same as current password", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/users/users.test.ts:111", "what": "Should return 400 if newPassword does not match required pattern", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/users/users.test.ts:124", "what": "Should return 401 if current password is incorrect", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/users/users.test.ts:137", "what": "Should return 401 if user does not exist in the database", "runner": "node:test"},
+      {"module": "fastify-demo", "at": "test/routes/api/users/users.test.ts:174", "what": "Should handle errors gracefully and return 500", "runner": "node:test"}
+    ]
+  },
+  "routes": [
+    {"caller": "test/routes/home.test.ts:7", "module": "fastify-demo", "method": "GET", "path": "/", "handler": "src/routes/home.ts:18", "in_process": true},
+    {"caller": "test/app/cors.test.ts:8", "module": "fastify-demo", "method": "OPTIONS", "path": "/", "handler": "src/plugins/external/cors.ts:3", "in_process": true},
+    {"caller": "test/app/rate-limit.test.ts:9", "module": "fastify-demo", "method": "GET", "path": "/", "handler": "src/routes/home.ts:18", "in_process": true},
+    {"caller": "test/app/rate-limit.test.ts:17", "module": "fastify-demo", "method": "GET", "path": "/", "handler": "src/routes/home.ts:18", "in_process": true},
+    {"caller": "test/routes/api/api.test.ts:8", "module": "fastify-demo", "method": "GET", "path": "/api", "handler": "src/routes/api/index.ts:4", "in_process": true},
+    {"caller": "test/routes/api/api.test.ts:20", "module": "fastify-demo", "method": "GET", "path": "/api", "handler": "src/routes/api/index.ts:4", "in_process": true},
+    {"caller": "test/helper.ts:29", "module": "fastify-demo", "method": "POST", "path": "/api/auth/login", "handler": "src/routes/api/auth/index.ts:26", "in_process": true},
+    {"caller": "test/routes/api/auth/auth.test.ts:17", "module": "fastify-demo", "method": "POST", "path": "/api/auth/login", "handler": "src/routes/api/auth/index.ts:26", "in_process": true},
+    {"caller": "test/routes/api/auth/auth.test.ts:44", "module": "fastify-demo", "method": "POST", "path": "/api/auth/login", "handler": "src/routes/api/auth/index.ts:26", "in_process": true},
+    {"caller": "test/routes/api/auth/auth.test.ts:59", "module": "fastify-demo", "method": "POST", "path": "/api/auth/login", "handler": "src/routes/api/auth/index.ts:26", "in_process": true},
+    {"caller": "test/routes/api/auth/auth.test.ts:96", "module": "fastify-demo", "method": "POST", "path": "/api/auth/login", "handler": "src/routes/api/auth/index.ts:26", "in_process": true},
+    {"caller": "test/routes/api/users/users.test.ts:39", "module": "fastify-demo", "method": "POST", "path": "/api/auth/login", "handler": "src/routes/api/auth/index.ts:26", "in_process": true},
+    {"caller": "test/routes/api/users/users.test.ts:139", "module": "fastify-demo", "method": "POST", "path": "/api/auth/login", "handler": "src/routes/api/auth/index.ts:26", "in_process": true},
+    {"caller": "test/routes/api/users/users.test.ts:17", "module": "fastify-demo", "method": "PUT", "path": "/api/users/update-password", "handler": "src/routes/api/users/index.ts:34", "in_process": true},
+    {"caller": "test/routes/api/users/users.test.ts:54", "module": "fastify-demo", "method": "PUT", "path": "/api/users/update-password", "handler": "src/routes/api/users/index.ts:34", "in_process": true},
+    {"caller": "test/routes/api/users/users.test.ts:69", "module": "fastify-demo", "method": "PUT", "path": "/api/users/update-password", "handler": "src/routes/api/users/index.ts:34", "in_process": true},
+    {"caller": "test/routes/api/users/users.test.ts:157", "module": "fastify-demo", "method": "PUT", "path": "/api/users/update-password", "handler": "src/routes/api/users/index.ts:34", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:102", "module": "fastify-demo", "method": "GET", "path": "/api/tasks", "handler": "src/routes/api/tasks/index.ts:30", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:123", "module": "fastify-demo", "method": "GET", "path": "/api/tasks", "handler": "src/routes/api/tasks/index.ts:30", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:145", "module": "fastify-demo", "method": "GET", "path": "/api/tasks", "handler": "src/routes/api/tasks/index.ts:30", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:164", "module": "fastify-demo", "method": "GET", "path": "/api/tasks", "handler": "src/routes/api/tasks/index.ts:30", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:183", "module": "fastify-demo", "method": "GET", "path": "/api/tasks", "handler": "src/routes/api/tasks/index.ts:30", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:211", "module": "fastify-demo", "method": "GET", "path": "/api/tasks", "handler": "src/routes/api/tasks/index.ts:30", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:238", "module": "fastify-demo", "method": "GET", "path": "/api/tasks/:id", "handler": "src/routes/api/tasks/index.ts:49", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:251", "module": "fastify-demo", "method": "GET", "path": "/api/tasks/:id", "handler": "src/routes/api/tasks/index.ts:49", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:270", "module": "fastify-demo", "method": "POST", "path": "/api/tasks", "handler": "src/routes/api/tasks/index.ts:74", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:286", "module": "fastify-demo", "method": "POST", "path": "/api/tasks", "handler": "src/routes/api/tasks/index.ts:74", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:309", "module": "fastify-demo", "method": "PATCH", "path": "/api/tasks/:id", "handler": "src/routes/api/tasks/index.ts:104", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:332", "module": "fastify-demo", "method": "PATCH", "path": "/api/tasks/:id", "handler": "src/routes/api/tasks/index.ts:104", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:353", "module": "fastify-demo", "method": "PATCH", "path": "/api/tasks/:id", "handler": "src/routes/api/tasks/index.ts:104", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:376", "module": "fastify-demo", "method": "DELETE", "path": "/api/tasks/:id", "handler": "src/routes/api/tasks/index.ts:131", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:393", "module": "fastify-demo", "method": "DELETE", "path": "/api/tasks/:id", "handler": "src/routes/api/tasks/index.ts:131", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:412", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/assign", "handler": "src/routes/api/tasks/index.ts:159", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:432", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/assign", "handler": "src/routes/api/tasks/index.ts:159", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:462", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/assign", "handler": "src/routes/api/tasks/index.ts:159", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:481", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/assign", "handler": "src/routes/api/tasks/index.ts:159", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:493", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/assign", "handler": "src/routes/api/tasks/index.ts:159", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:559", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/upload", "handler": "src/routes/api/tasks/index.ts:194", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:578", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/upload", "handler": "src/routes/api/tasks/index.ts:194", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:597", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/upload", "handler": "src/routes/api/tasks/index.ts:194", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:616", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/upload", "handler": "src/routes/api/tasks/index.ts:194", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:643", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/upload", "handler": "src/routes/api/tasks/index.ts:194", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:670", "module": "fastify-demo", "method": "POST", "path": "/api/tasks/:id/upload", "handler": "src/routes/api/tasks/index.ts:194", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:694", "module": "fastify-demo", "method": "GET", "path": "/api/tasks/:filename/image", "handler": "src/routes/api/tasks/index.ts:255", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:710", "module": "fastify-demo", "method": "GET", "path": "/api/tasks/:filename/image", "handler": "src/routes/api/tasks/index.ts:255", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:754", "module": "fastify-demo", "method": "DELETE", "path": "/api/tasks/:filename/image", "handler": "src/routes/api/tasks/index.ts:287", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:771", "module": "fastify-demo", "method": "DELETE", "path": "/api/tasks/:filename/image", "handler": "src/routes/api/tasks/index.ts:287", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:793", "module": "fastify-demo", "method": "DELETE", "path": "/api/tasks/:filename/image", "handler": "src/routes/api/tasks/index.ts:287", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:817", "module": "fastify-demo", "method": "DELETE", "path": "/api/tasks/:filename/image", "handler": "src/routes/api/tasks/index.ts:287", "in_process": true},
+    {"caller": "test/routes/api/tasks/tasks.test.ts:857", "module": "fastify-demo", "method": "GET", "path": "/api/tasks/download/csv", "handler": "src/routes/api/tasks/index.ts:318", "in_process": true}
+  ],
+  "external_calls": [
+    {
+      "caller": "src/plugins/external/knex.ts:26",
+      "to": "mysql",
+      "what": "creates Knex MySQL2 connection pool (min 2, max 10) and destroys it on server close"
+    },
+    {
+      "caller": "src/plugins/external/under-pressure.ts:15",
+      "to": "mysql",
+      "what": "executes periodic SELECT 1 health check every 5000 ms"
+    },
+    {
+      "caller": "scripts/create-database.ts:26",
+      "to": "mysql",
+      "what": "executes CREATE DATABASE IF NOT EXISTS for MYSQL_DATABASE"
+    },
+    {
+      "caller": "scripts/drop-database.ts:26",
+      "to": "mysql",
+      "what": "executes DROP DATABASE IF EXISTS for MYSQL_DATABASE"
+    },
+    {
+      "caller": "scripts/migrate.ts:41",
+      "to": "mysql",
+      "what": "runs Postgrator SQL migrations and updates schemaversion table"
+    },
+    {
+      "caller": "scripts/seed-database.ts:41",
+      "to": "mysql",
+      "what": "truncates all tables in MYSQL_DATABASE and inserts seeded users, roles, and user_roles"
+    },
+    {
+      "caller": "docker-compose.yml:3",
+      "to": "docker-hub",
+      "what": "pulls mysql:8.4 image for local database container"
+    },
+    {
+      "caller": ".github/workflows/ci.yml:37",
+      "to": "docker-hub",
+      "what": "pulls mysql:8.4 image for CI service container"
+    },
+    {
+      "caller": ".github/workflows/lock-threads.yml:19",
+      "to": "Fastify reusable lock-threads workflow",
+      "what": "invokes fastify/workflows/.github/workflows/lock-threads.yml on monthly schedule"
+    }
+  ],
+  "stores": {
+    "mysql/users": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": ["migrations/001.do.users.sql:1"],
+      "writes": [
+        "src/plugins/app/users/users-repository.ts::updatePassword",
+        "scripts/seed-database.ts::seedUsers",
+        "scripts/seed-database.ts::truncateTables",
+        "test/routes/api/tasks/tasks.test.ts::createUser",
+        "test/routes/api/users/users.test.ts::createUser",
+        "test/routes/api/users/users.test.ts::deleteUser"
+      ],
+      "reads": [
+        "src/plugins/app/users/users-repository.ts::findByEmail",
+        "src/plugins/app/users/users-repository.ts::findUserRolesByEmail"
+      ],
+      "through": {
+        "writes": ["src/routes/api/users/index.ts:59"],
+        "reads": [
+          "src/routes/api/auth/index.ts:30",
+          "src/routes/api/auth/index.ts:38",
+          "src/routes/api/users/index.ts:38"
+        ]
+      }
+    },
+    "mysql/tasks": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": ["migrations/002.do.tasks.sql:1"],
+      "writes": [
+        "src/plugins/app/tasks/tasks-repository.ts::create",
+        "src/plugins/app/tasks/tasks-repository.ts::update",
+        "src/plugins/app/tasks/tasks-repository.ts::deleteFilename",
+        "src/plugins/app/tasks/tasks-repository.ts::delete",
+        "scripts/seed-database.ts::truncateTables",
+        "test/routes/api/tasks/tasks.test.ts::createTask",
+        "test/routes/api/tasks/tasks.test.ts::uploadImageForTask"
+      ],
+      "reads": [
+        "src/plugins/app/tasks/tasks-repository.ts::paginate",
+        "src/plugins/app/tasks/tasks-repository.ts::findById",
+        "src/plugins/app/tasks/tasks-repository.ts::findByFilename",
+        "src/plugins/app/tasks/tasks-repository.ts::createStream"
+      ],
+      "through": {
+        "writes": [
+          "src/routes/api/tasks/index.ts:81",
+          "src/routes/api/tasks/index.ts:106",
+          "src/routes/api/tasks/index.ts:132",
+          "src/routes/api/tasks/index.ts:168",
+          "src/routes/api/tasks/index.ts:225",
+          "src/routes/api/tasks/index.ts:292"
+        ],
+        "reads": [
+          "src/routes/api/tasks/index.ts:31",
+          "src/routes/api/tasks/index.ts:51",
+          "src/routes/api/tasks/index.ts:162",
+          "src/routes/api/tasks/index.ts:211",
+          "src/routes/api/tasks/index.ts:258",
+          "src/routes/api/tasks/index.ts:319"
+        ]
+      }
+    },
+    "mysql/user_tasks": {
+      "node_type": "entità",
+      "kind": "SQL join table (unused by application routes or repositories)",
+      "declared_in": ["migrations/003.do.user_tasks.sql:1"],
+      "writes": ["scripts/seed-database.ts::truncateTables"],
+      "reads": []
+    },
+    "mysql/roles": {
+      "node_type": "entità",
+      "kind": "SQL table",
+      "declared_in": ["migrations/004.do.roles.sql:1"],
+      "writes": [
+        "scripts/seed-database.ts::seedUsers",
+        "scripts/seed-database.ts::truncateTables"
+      ],
+      "reads": ["src/plugins/app/users/users-repository.ts::findUserRolesByEmail"],
+      "through": {
+        "reads": ["src/routes/api/auth/index.ts:38"]
+      }
+    },
+    "mysql/user_roles": {
+      "node_type": "entità",
+      "kind": "SQL join table",
+      "declared_in": ["migrations/005.do.user_roles.sql:1"],
+      "writes": [
+        "scripts/seed-database.ts::seedUsers",
+        "scripts/seed-database.ts::truncateTables"
+      ],
+      "reads": ["src/plugins/app/users/users-repository.ts::findUserRolesByEmail"],
+      "through": {
+        "reads": ["src/routes/api/auth/index.ts:38"]
+      }
+    },
+    "mysql/schemaversion": {
+      "node_type": "entità",
+      "kind": "Postgrator migration tracking SQL table",
+      "declared_in": ["scripts/migrate.ts:38"],
+      "writes": [
+        "scripts/migrate.ts::doMigration",
+        "scripts/seed-database.ts::truncateTables"
+      ],
+      "reads": ["scripts/migrate.ts::doMigration"]
+    },
+    "session/user": {
+      "node_type": "entità",
+      "kind": "In-memory @fastify/session store keyed by signed HTTP-only cookie (COOKIE_NAME)",
+      "declared_in": ["src/plugins/external/session.ts:8", "src/plugins/external/session.ts:19"],
+      "writes": ["src/routes/api/auth/index.ts:40"],
+      "reads": [
+        "src/routes/api/autohooks.ts:9",
+        "src/plugins/app/authorization.ts::verifyAccess",
+        "src/routes/api/index.ts:7",
+        "src/routes/api/tasks/index.ts:77",
+        "src/routes/api/users/index.ts:36"
+      ]
+    },
+    "files/uploads/tasks": {
+      "node_type": "filesystem",
+      "kind": "Local directory (${UPLOAD_DIRNAME}/${UPLOAD_TASKS_DIRNAME}, default uploads/tasks) storing uploaded task JPEG/PNG images",
+      "declared_in": [
+        "src/plugins/external/static.ts:7",
+        "src/plugins/app/tasks/tasks-file-manager.ts:16"
+      ],
+      "writes": [
+        "src/plugins/app/tasks/tasks-file-manager.ts::upload",
+        "src/plugins/app/tasks/tasks-file-manager.ts::moveOldToTemp",
+        "src/plugins/app/tasks/tasks-file-manager.ts::moveTempToOld",
+        "src/plugins/app/tasks/tasks-file-manager.ts::delete",
+        "src/plugins/app/file-manager.ts::upload",
+        "src/plugins/app/file-manager.ts::move",
+        "src/plugins/app/file-manager.ts::unlink",
+        "src/plugins/app/file-manager.ts::ensureDir"
+      ],
+      "reads": [
+        "src/routes/api/tasks/index.ts:263",
+        "src/plugins/external/static.ts:12"
+      ]
+    },
+    "files/uploads/tasks/temp": {
+      "node_type": "filesystem",
+      "kind": "Temporary backup subdirectory for task image replacement rollback",
+      "declared_in": ["src/plugins/app/tasks/tasks-file-manager.ts:23"],
+      "writes": [
+        "src/plugins/app/tasks/tasks-file-manager.ts::moveOldToTemp",
+        "src/plugins/app/tasks/tasks-file-manager.ts::moveTempToOld"
+      ],
+      "reads": ["src/plugins/app/tasks/tasks-file-manager.ts::moveTempToOld"]
+    },
+    "files/.env": {
+      "node_type": "filesystem",
+      "kind": "Local dotenv file loaded at startup by @fastify/env and tsx --env-file=.env (untracked; .env.example is its template)",
+      "declared_in": ["src/plugins/external/env.ts:93", ".env.example"],
+      "writes": [".github/workflows/ci.yml:76"],
+      "reads": [
+        "src/plugins/external/env.ts:93",
+        "package.json:14",
+        "package.json:19",
+        "package.json:20",
+        "package.json:21",
+        "package.json:22"
+      ]
+    }
+  },
+  "config": [
+    {"key": "MYSQL_HOST", "declared_in": ["src/plugins/external/env.ts:36", ".env.example:10"], "reads": ["src/plugins/external/knex.ts:15", "scripts/create-database.ts:9", "scripts/drop-database.ts:9", "scripts/migrate.ts:14", "scripts/seed-database.ts:11"], "value": "localhost"},
+    {"key": "MYSQL_PORT", "declared_in": ["src/plugins/external/env.ts:40", ".env.example:11"], "reads": ["src/plugins/external/knex.ts:19", "scripts/create-database.ts:10", "scripts/drop-database.ts:10", "scripts/migrate.ts:15", "scripts/seed-database.ts:12"], "value": 3306},
+    {"key": "MYSQL_DATABASE", "declared_in": ["src/plugins/external/env.ts:50", ".env.example:12", "docker-compose.yml:6"], "reads": ["src/plugins/external/knex.ts:18", "scripts/create-database.ts:26", "scripts/drop-database.ts:26", "scripts/migrate.ts:16", "scripts/seed-database.ts:13"]},
+    {"key": "MYSQL_USER", "declared_in": ["src/plugins/external/env.ts:44", ".env.example:13", "docker-compose.yml:7"], "reads": ["src/plugins/external/knex.ts:16", "scripts/create-database.ts:11", "scripts/drop-database.ts:11", "scripts/migrate.ts:17", "scripts/seed-database.ts:14"]},
+    {"key": "MYSQL_PASSWORD", "declared_in": ["src/plugins/external/env.ts:47", ".env.example:14", "docker-compose.yml:8"], "reads": ["src/plugins/external/knex.ts:17", "scripts/create-database.ts:12", "scripts/drop-database.ts:12", "scripts/migrate.ts:18", "scripts/seed-database.ts:15"]},
+    {"key": "MYSQL_ROOT_PASSWORD", "declared_in": ["docker-compose.yml:5", ".github/workflows/ci.yml:41"], "reads": []},
+    {"key": "COOKIE_SECRET", "declared_in": ["src/plugins/external/env.ts:55", ".env.example:21"], "reads": ["src/plugins/external/session.ts:20"]},
+    {"key": "COOKIE_NAME", "declared_in": ["src/plugins/external/env.ts:58", ".env.example:22"], "reads": ["src/plugins/external/session.ts:21", "test/helper.ts:39", "test/helper.ts:58"]},
+    {"key": "COOKIE_SECURED", "declared_in": ["src/plugins/external/env.ts:61"], "reads": ["src/plugins/external/session.ts:23"], "value": true},
+    {"key": "RATE_LIMIT_MAX", "declared_in": ["src/plugins/external/env.ts:65", ".env.example:23"], "reads": ["src/plugins/external/rate-limit.ts:6"], "value": 100},
+    {"key": "UPLOAD_DIRNAME", "declared_in": ["src/plugins/external/env.ts:71"], "reads": ["src/plugins/external/static.ts:7", "src/plugins/external/static.ts:14", "src/plugins/app/tasks/tasks-file-manager.ts:19", "src/routes/api/tasks/index.ts:266"], "value": "uploads"},
+    {"key": "UPLOAD_TASKS_DIRNAME", "declared_in": ["src/plugins/external/env.ts:77"], "reads": ["src/plugins/app/tasks/tasks-file-manager.ts:20", "src/routes/api/tasks/index.ts:267"], "value": "tasks"},
+    {"key": "PORT", "declared_in": ["@types/node/environment.d.ts:4", "src/plugins/external/env.ts:6"], "reads": ["src/server.ts:70"], "value": 3000, "note": "typed on fastify.config but absent from @fastify/env schema; read directly from process.env.PORT"},
+    {"key": "LOG_LEVEL", "declared_in": ["@types/node/environment.d.ts:5", ".env.example:18"], "reads": ["src/server.ts:29"], "value": "silent"},
+    {"key": "FASTIFY_CLOSE_GRACE_DELAY", "declared_in": ["@types/node/environment.d.ts:6", ".env.example:17"], "reads": ["src/server.ts:56"], "value": 500},
+    {"key": "CAN_CREATE_DATABASE", "declared_in": [".env.example:5"], "reads": ["scripts/create-database.ts:3"]},
+    {"key": "CAN_DROP_DATABASE", "declared_in": [".env.example:6"], "reads": ["scripts/drop-database.ts:3"]},
+    {"key": "CAN_SEED_DATABASE", "declared_in": [".env.example:7", ".github/workflows/ci.yml:88"], "reads": ["scripts/seed-database.ts:4"]},
+    {"key": "NODE_ENV", "declared_in": [".env.example:3"], "reads": [], "value": "production", "note": "set in .env.example; src/server.ts:11 explicitly comments against branching on NODE_ENV"}
+  ],
+  "gaps": [
+    {
+      "what": "All route prefixes (/api, /api/auth, /api/users, /api/tasks) and plugin registrations are derived dynamically from folder paths by @fastify/autoload (src/app.ts:12, src/app.ts:20, src/app.ts:27), so full route paths do not appear as single literals in the handler files",
+      "class": "prefix_elsewhere"
+    },
+    {
+      "what": "No browser or external HTTP client exists in the repository; all joined callers in routes[] are in-process fastify.inject calls from the test suite (test/helper.ts and test/**/*.test.ts)",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "GET /api/docs (Swagger UI) and GET /uploads/* (@fastify/static) have no callers in the repository",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "GET /api (src/routes/api/index.ts:7) prints a link to /documentation, whereas Swagger UI is actually mounted at /api/docs (src/plugins/external/swagger.ts:28)",
+      "class": "note"
+    },
+    {
+      "what": "migrations/003.do.user_tasks.sql defines a user_tasks table that is never read or written by src/ or scripts/ (except truncation in scripts/seed-database.ts:41)",
+      "class": "note"
+    },
+    {
+      "what": "scripts/seed-database.ts:29-41 truncates every table returned by SHOW TABLES, which also truncates Postgrator's schemaversion table when db:seed runs after db:migrate",
+      "class": "note"
+    },
+    {
+      "what": "src/plugins/external/cors.ts:4 allows methods GET, POST, PUT, DELETE but omits PATCH even though PATCH /api/tasks/:id exists (src/routes/api/tasks/index.ts:89)",
+      "class": "note"
+    },
+    {
+      "what": "src/routes/api/autohooks.ts is loaded by @fastify/autoload with autoHooks: true and cascadeHooks: true (src/app.ts:29-30), applying its onRequest guard to /api/* routes while skipping /api/auth/login by URL prefix; root-level /api/docs bypasses it",
+      "class": "framework_callback"
+    },
+    {
+      "what": "Running the application or tests requires a live MySQL 8.4 instance (docker-compose.yml:3) plus a local .env file containing MYSQL_* and COOKIE_SECRET (at least 32 characters)",
+      "class": "needs_live_service"
+    },
+    {
+      "what": "package.json declares no lockfile in git (.gitignore:136-139 ignores all lockfiles), and package.json:5 declares main as app.js which does not exist",
+      "class": "note"
+    }
+  ]
+}

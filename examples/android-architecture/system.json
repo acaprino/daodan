@@ -837,7 +837,7 @@
     },
     {
       "what": "Unused entries in gradle/libs.versions.toml and leftover Mockito configuration",
-      "why": "gradle/libs.versions.toml lists ~40 libraries/plugins (Retrofit, OkHttp, Coil, WorkManager, DataStore, Protobuf, etc.) not referenced by any build.gradle.kts, and app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker is present without any Mockito dependency."
+      "why": "gradle/libs.versions.toml defines 37 unused libraries, 4 unused plugins (Coil, WorkManager, DataStore, Protobuf plugin, Kotlinx Serialization, etc.), and 31 unused [versions] entries (including retrofit, okhttp, and turbine) not referenced by any build.gradle.kts, and app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker is present without any Mockito dependency."
     },
     {
       "what": "External consumer of .google/packaging.yaml",

@@ -2,5 +2,5 @@
   "repo": "https://github.com/wmalarski/qwik-city-movies",
   "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
   "licence": "MIT",
-  "why": "Real-world repository wmalarski/qwik-city-movies."
+  "why": "Real-world Qwik City + Vite + pnpm resumable SSR movie and TV show browser calling the TMDB API (via routeLoader$ and server$ RPCs) with a Cloudflare Pages edge adapter."
 }

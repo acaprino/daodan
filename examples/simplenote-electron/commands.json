@@ -488,8 +488,6 @@
       "interface": "Electron desktop shell",
       "root": ".",
       "argv": ["make", "dev"],
-      "env": {"NODE_ENV": "development", "DEV_SERVER": "true"},
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:69",
@@ -497,7 +495,7 @@
       "port": 4000,
       "port_in": "Makefile:70",
       "surface": "webview",
-      "what": "Runs make dev-server and waits for http://localhost:4000 before launching Electron.",
+      "what": "Runs make dev-server with NODE_ENV=development DEV_SERVER=true and waits for http://localhost:4000 before launching Electron.",
       "in_daodan": "not measured"
     },
     {
@@ -541,14 +539,29 @@
       "interface": "Electron desktop shell",
       "root": ".",
       "argv": ["npm", "start"],
-      "env": {"NODE_ENV": "development"},
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:15",
       "has": "\"start\": \"make start NODE_ENV=development\"",
       "port": null,
       "surface": "webview",
-      "what": "Launches Electron loading dist/index.html over file:// (requires a prior make build).",
+      "what": "Launches Electron via make start NODE_ENV=development loading dist/index.html over file:// (requires a prior make build).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "simplenote",
+      "interface": "Electron desktop shell",
+      "root": ".",
+      "argv": ["make", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:65",
+      "has": "start:",
+      "port": null,
+      "surface": "webview",
+      "needs": {"env": [{"name": "NODE_ENV", "at": "Makefile:66"}, {"name": "DEV_SERVER", "at": "Makefile:66"}]},
+      "what": "Runs the Makefile start target to launch Electron against dist/index.html or http://localhost:4000 when DEV_SERVER=true.",
       "in_daodan": "not measured"
     },
     {
@@ -670,7 +683,9 @@
         "desktop/env.js:3",
         "desktop/app.js:101",
         "desktop/logger/index.js:83",
-        "lib/analytics/index.ts:58"
+        "desktop/logger/namespaces/index.js:17",
+        "lib/analytics/index.ts:58",
+        "lib/utils/is-dev-config/index.ts:4"
       ],
       "required": false,
       "default_in": "Makefile:34",
@@ -678,6 +693,7 @@
         {"where": "ci", "at": ".buildkite/pipeline.yml:11", "how": "literal"},
         {"where": "ci", "at": ".buildkite/pipeline.yml:22", "how": "literal"},
         {"where": "script", "at": "package.json:15", "how": "literal"},
+        {"where": "script", "at": "Makefile:70", "how": "literal"},
         {"where": "script", "at": "bin/deploy.sh:53", "how": "literal"}
       ],
       "what": "Selects development, test, or production mode for webpack, Electron devtools, logging, and Tracks analytics."
@@ -930,8 +946,8 @@
       "read_in": "fastlane/lib/helpers.rb:47",
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "Apple Developer account email cached by Fastlane helpers."
+      "set_in": [{"where": "script", "at": "fastlane/lib/helpers.rb:47", "how": "reference"}],
+      "what": "Apple Developer account email assigned to ENV['FASTLANE_USER'] by the unused Fastlane helper prompt_user_for_app_store_connect_credentials."
     },
     {
       "name": "CI",
@@ -965,6 +981,34 @@
       "default_in": null,
       "set_in": [{"where": "script", "at": ".buildkite/shared-pipeline-vars:11", "how": "reference"}],
       "what": "Buildkite macOS Xcode VM image identifier derived from .xcode-version."
+    },
+    {
+      "name": "CI_TOOLKIT_PLUGIN",
+      "secret": false,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [".buildkite/pipeline.yml:49", ".buildkite/pipeline.yml:73", ".buildkite/pipeline.yml:89"],
+      "required": false,
+      "default_in": null,
+      "set_in": [{"where": "script", "at": ".buildkite/shared-pipeline-vars:12", "how": "reference"}],
+      "what": "Pinned automattic/a8c-ci-toolkit Buildkite plugin reference interpolated into packaging steps."
+    },
+    {
+      "name": "NVM_PLUGIN",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests", "builds", "release"],
+      "read_in": [
+        ".buildkite/pipeline.yml:13",
+        ".buildkite/pipeline.yml:24",
+        ".buildkite/pipeline.yml:50",
+        ".buildkite/pipeline.yml:74",
+        ".buildkite/pipeline.yml:90"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [{"where": "script", "at": ".buildkite/shared-pipeline-vars:13", "how": "reference"}],
+      "what": "Pinned automattic/nvm Buildkite plugin reference installing Node from .nvmrc across all CI steps."
     },
     {
       "name": "BUILDKITE_PLUGINS_ALWAYS_CLONE_FRESH",
@@ -1101,7 +1145,7 @@
     {
       "class": "secret_in_source",
       "unit": "simplenote",
-      "what": "Development Simperium credentials in config.json (app_id, app_key), dummy config JSON in bin/deploy.sh:46, and hardcoded Sentry DSN in lib/state/analytics/middleware.ts:64",
+      "what": "Development Simperium credentials in config.json (app_id, app_key), inline config JSON in bin/deploy.sh:46, and hardcoded Sentry DSN in lib/state/analytics/middleware.ts:64",
       "why": "Values in config.json were never inspected or copied; only key names and file locations are cited."
     },
     {

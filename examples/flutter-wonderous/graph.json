@@ -155,6 +155,8 @@
         "lib/ui/common/unsplash_photo.dart::UnsplashPhoto",
         "lib/ui/screens/photo_gallery/photo_gallery.dart::_PhotoGalleryState._handleImageTapped",
         "lib/ui/screens/editorial/widgets/_scrolling_content.dart::_YouTubeThumbnail",
+        "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart::ArtifactCarouselScreen",
+        "lib/ui/screens/artifact/artifact_carousel/widgets/_collapsing_carousel_item.dart::_DoubleBorderImage",
         "lib/ui/screens/artifact/artifact_details/widgets/_artifact_image_btn.dart::_ArtifactImageBtn",
         "lib/ui/screens/artifact/artifact_search/widgets/_result_tile.dart::_ResultTile",
         "lib/ui/screens/collection/widgets/_collectible_image.dart::_CollectibleImage",
@@ -371,7 +373,8 @@
   "external_calls": [
     {"caller": "lib/logic/artifact_api_service.dart:14", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.json", "what": "fetches mirrored Met artifact JSON metadata", "used_by": ["lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart:23"]},
     {"caller": "lib/ui/screens/artifact/artifact_details/widgets/_artifact_image_btn.dart:33", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.jpg", "what": "loads full-resolution artifact image"},
-    {"caller": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:89", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.jpg", "what": "loads blurred background and carousel artifact image"},
+    {"caller": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:89", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.jpg", "what": "loads blurred background artifact image"},
+    {"caller": "lib/ui/screens/artifact/artifact_carousel/widgets/_collapsing_carousel_item.dart:94", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}_600.jpg", "what": "loads small carousel card artifact image"},
     {"caller": "lib/ui/common/collectible_item.dart:13", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.jpg", "what": "prefetches collectible artifact image before discovery modal"},
     {"caller": "lib/ui/screens/artifact/artifact_search/widgets/_result_tile.dart:13", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}_600.jpg", "what": "loads small artifact thumbnail in search grid"},
     {"caller": "lib/ui/screens/collection/widgets/_collectible_image.dart:61", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}_600.jpg", "what": "loads small artifact thumbnail in Collection grid"},
@@ -380,7 +383,8 @@
     {"caller": "lib/ui/screens/photo_gallery/photo_gallery.dart:153", "to": "www.wonderous.info", "method": "GET", "path": "/unsplash/{id}-{size}.jpg", "what": "loads XL mirrored Unsplash photo in FullscreenUrlImgViewer"},
     {"caller": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:191", "to": "www.wonderous.info", "method": "GET", "path": "/youtube/{id}.jpg", "what": "loads mirrored YouTube thumbnail in editorial view"},
     {"caller": "lib/logic/artifact_api_service.dart:9", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "fetches artifact object metadata on iOS widget update", "used_by": ["lib/logic/collectibles_logic.dart:111"]},
-    {"caller": "lib/_tools/artifact_download_helper.dart:106", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "offline helper downloading Met JSON and images"},
+    {"caller": "lib/_tools/artifact_download_helper.dart:106", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "offline helper downloading Met JSON metadata"},
+    {"caller": "lib/_tools/artifact_download_helper.dart:141", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "what": "offline helper downloading Met primaryImage bytes"},
     {"caller": "lib/_tools/artifact_search_helper.dart:108", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/search", "what": "offline helper querying Met artifact IDs"},
     {"caller": "lib/_tools/artifact_search_helper.dart:143", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "offline helper hydrating Met search catalog records"},
     {"caller": "tools/CollectibleData_helper.html:98", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "browser helper generating CollectibleData Dart code"},
@@ -408,6 +412,7 @@
         "lib/logic/common/json_prefs_file.dart::JsonPrefsFile.save",
         "lib/logic/settings_logic.dart::SettingsLogic.toJson",
         "lib/logic/settings_logic.dart::SettingsLogic.changeLocale",
+        "lib/logic/locale_logic.dart::LocaleLogic.load",
         "lib/ui/screens/intro/intro_screen.dart::_IntroScreenState._handleIntroCompletePressed",
         "lib/ui/screens/home/wonders_home_screen.dart::_HomeScreenState._handlePageChanged",
         "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart::_ArtifactSearchScreenState._handlePanelControllerChanged",
@@ -469,7 +474,7 @@
     },
     "filesystem/dev_downloads": {
       "node_type": "filesystem",
-      "kind": "application documents output folders written by offline dev helpers (met_collectibles, unsplash_images, search_data)",
+      "kind": "application documents output paths written/read by offline dev helpers (met_collectibles/, unsplash_images/, and *_search_data.dart)",
       "declared_in": [
         "lib/_tools/artifact_download_helper.dart:42",
         "lib/_tools/artifact_search_helper.dart:247",
@@ -480,7 +485,9 @@
         "lib/_tools/artifact_search_helper.dart::ArtifactSearchHelper",
         "lib/_tools/unsplash_download_service.dart::UnsplashDownloadService"
       ],
-      "reads": []
+      "reads": [
+        "lib/_tools/artifact_download_helper.dart::ArtifactDownloadHelper"
+      ]
     }
   },
   "config": [

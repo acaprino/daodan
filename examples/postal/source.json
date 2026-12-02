@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/postalserver/postal",
+  "commit": "7cd8bf8f2def2bca6cb857b41cb5ec39cd855dfc",
+  "licence": "MIT",
+  "why": "Real-world repository postalserver/postal (Ruby Rails + SMTP/Worker + MySQL + Web UI)."
+}

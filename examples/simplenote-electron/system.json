@@ -866,7 +866,7 @@
     {
       "name": "WordPress.com OAuth sign-in",
       "area": "accesso e identità",
-      "types": ["funzionale", "hardware"],
+      "types": ["funzionale"],
       "nodes": [
         "User",
         "Log in",
@@ -1053,7 +1053,7 @@
         {"from": "User", "to": "Notes workspace", "data": "search query and tag: filters typed in search field", "kind": "attiva", "cite": "lib/search-field/index.tsx:68", "has": "this.props.onSearch(query)"},
         {"from": "Notes workspace", "to": "Redux store and search", "data": "SEARCH action with query string", "kind": "chiama", "cite": "lib/search-field/index.tsx:117", "has": "dispatch(search(query))"},
         {"from": "Note", "to": "Redux store and search", "data": "indexed note contents and tags", "kind": "legge", "cite": "lib/search/index.ts:177", "has": "const runSearch ="},
-        {"from": "Redux store and search", "to": "Notes workspace", "data": "filtered note IDs and tag suggestions", "kind": "trasferisce", "cite": "lib/search/index.ts:48", "has": "export const tagsFromSearch ="}
+        {"from": "Redux store and search", "to": "Notes workspace", "data": "filtered note IDs and tag suggestions", "kind": "trasferisce", "cite": "lib/search/index.ts:288", "has": "return { noteIds, tagHashes: tagSuggestions };"}
       ],
       "entries": [
         {"node": "Notes workspace", "kind": "controllo dell'interfaccia", "what": "Search all notes and tags input field"}
@@ -1341,7 +1341,7 @@
       ],
       "arrows": [
         {"from": "Simperium", "to": "Simperium sync engine", "data": "remote note bucket update with diff patch", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:113", "has": "noteBucket.channel.on('update', announceNoteUpdates(store))"},
-        {"from": "User preferences", "to": "Simperium sync engine", "data": "sendNotifications preference setting", "kind": "legge", "cite": "lib/dialogs/settings/panels/tools.tsx:73", "has": "requestNotifications(!sendNotifications)"},
+        {"from": "User preferences", "to": "Simperium sync engine", "data": "sendNotifications preference setting", "kind": "legge", "cite": "lib/state/simperium/functions/change-announcer.ts:35", "has": "getState().settings.sendNotifications"},
         {"from": "Simperium sync engine", "to": "Desktop computer", "data": "OS notification with updated note excerpt", "kind": "trasferisce", "cite": "lib/state/simperium/functions/change-announcer.ts:114", "has": "noteIfy("},
         {"from": "Simperium sync engine", "to": "Browser", "data": "Web Notification API toast when running in browser", "kind": "trasferisce", "cite": "lib/state/simperium/functions/change-announcer.ts:116", "has": "'Note Updated'"}
       ],

@@ -1,0 +1,3444 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "opengym",
+  "commit": "e4a68a94c42a3c17cbd560d66ce2e46a7048ab99",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": ["docker", "compose", "up", "-d"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:154",
+      "has": "docker compose up -d",
+      "also_in": ["docs/SELF_HOSTING.md:35"],
+      "from_docs": true,
+      "configured_in": "docker-compose.yml:1",
+      "ports": [
+        {"service": "web", "port": 8080, "port_in": "docker-compose.yml:47"}
+      ],
+      "needs": {
+        "files": [{"name": ".env", "at": "docker-compose.yml:17"}],
+        "env": [
+          {"name": "RP_ID", "at": ".env.example:5"},
+          {"name": "ORIGIN", "at": ".env.example:6"},
+          {"name": "WEB_PORT", "at": "docker-compose.yml:47"}
+        ],
+        "tools": [{"name": "docker", "at": "README.md:154"}]
+      },
+      "what": "Starts the self-hosted openGym stack (api + nginx web container) using Docker Compose.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": ["docker", "compose", "up", "-d", "--build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:43",
+      "has": "docker compose up -d --build",
+      "also_in": ["docs/SELF_HOSTING.md:41"],
+      "from_docs": true,
+      "configured_in": "docker-compose.yml:1",
+      "ports": [
+        {"service": "web", "port": 8080, "port_in": "docker-compose.yml:47"}
+      ],
+      "needs": {
+        "files": [{"name": ".env", "at": "docker-compose.yml:17"}],
+        "env": [
+          {"name": "API_TARGET", "at": "docker-compose.yml:15"},
+          {"name": "WEB_PORT", "at": "docker-compose.yml:47"}
+        ],
+        "tools": [{"name": "docker", "at": "CLAUDE.md:43"}]
+      },
+      "what": "Builds the api and web images from local source and starts the Docker Compose stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": ["docker", "compose", "up", "-d", "--build"],
+      "env": {"COMPOSE_PROFILES": "mcp"},
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mcp/Dockerfile:6",
+      "has": "COMPOSE_PROFILES=mcp docker compose up -d --build",
+      "configured_in": "docker-compose.yml:79",
+      "ports": [
+        {"service": "web", "port": 8080, "port_in": "docker-compose.yml:47"}
+      ],
+      "needs": {
+        "files": [{"name": ".env", "at": "docker-compose.yml:17"}],
+        "env": [
+          {"name": "COMPOSE_PROFILES", "at": "mcp/Dockerfile:6"},
+          {"name": "MCP", "at": "api/server.js:1288"},
+          {"name": "MCP_PORT", "at": "docker-compose.yml:89"}
+        ],
+        "tools": [{"name": "docker", "at": "mcp/Dockerfile:6"}]
+      },
+      "what": "Builds and starts api, web, and the optional remote Streamable HTTP MCP container together.",
+      "note": "Only web publishes a host port (8080); mcp listens internally on MCP_PORT (3100) and is reached through nginx at /mcp.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": "contrib/nix",
+      "argv": ["nix", "run", ".#opengym"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/NIX.md:90",
+      "has": "nix run .#opengym",
+      "from_docs": true,
+      "configured_in": "contrib/nix/flake.nix:126",
+      "port": 8080,
+      "port_in": "contrib/nix/flake.nix:135",
+      "needs": {
+        "tools": [{"name": "nix", "at": "docs/NIX.md:81"}]
+      },
+      "what": "Runs the full local openGym stack (API, built frontend, and exercise media behind a local Caddy proxy) via the Nix flake.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": "contrib/nix",
+      "argv": ["nix", "flake", "check"],
+      "runner": "nix",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/NIX.md:92",
+      "has": "nix flake check",
+      "from_docs": true,
+      "configured_in": "contrib/nix/flake.nix:181",
+      "needs": {
+        "tools": [{"name": "nix", "at": "docs/NIX.md:81"}]
+      },
+      "what": "Evaluates the NixOS module configuration and runs the Linux NixOS VM integration test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": "frontend",
+      "argv": ["npm", "run", "dev"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "before": [
+        {"root": "api", "argv": ["npm", "start"], "declared_in": "api/package.json:9"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "DATA_DIR", "at": "api/server.js:69"},
+          {"name": "API_TARGET", "at": "frontend/vite.config.js:10"},
+          {"name": "API_ORIGIN", "at": "frontend/vite.config.js:16"}
+        ]
+      },
+      "rests_on": [
+        "api/package.json:9",
+        "frontend/package.json:7",
+        "frontend/vite.config.js:10",
+        "frontend/vite.config.js:118"
+      ],
+      "why": "Starts gym-api on port 3000 first and then the Vite dev server which proxies /api requests to it without Docker.",
+      "what": "Starts the API and web frontend together locally on Node without containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["npm", "ci", "--no-audit", "--no-fund"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:249",
+      "has": "npm ci --no-audit --no-fund",
+      "needs": {
+        "tools": [{"name": "node", "at": ".github/workflows/test.yml:249"}]
+      },
+      "what": "Installs root dev dependencies (js-yaml) needed by OpenAPI doc generation scripts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [".", "opengym-frontend", "gym-api"],
+      "root": ".",
+      "argv": ["node", "scripts/catalogue/build.mjs", "--check"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:333",
+      "has": "node scripts/catalogue/build.mjs --check",
+      "what": "Verifies generated exercise catalogue artifacts for frontend, API, and catalogue tooling are up to date.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": ["gym-api"],
+      "root": ".",
+      "argv": ["node", "scripts/build-coach-assets.mjs", "--check"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:247",
+      "has": "node scripts/build-coach-assets.mjs --check",
+      "also_in": [".gitlab-ci.yml:257"],
+      "what": "Verifies generated AI Coach exercise catalogue assets inside api/ are current.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": ["website"],
+      "root": ".",
+      "argv": ["node", "scripts/build-api-docs.mjs", "--check"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:251",
+      "has": "node scripts/build-api-docs.mjs --check",
+      "also_in": [".gitlab-ci.yml:261"],
+      "before": [
+        {"root": ".", "argv": ["npm", "ci", "--no-audit", "--no-fund"], "declared_in": ".github/workflows/test.yml:249"}
+      ],
+      "what": "Verifies website/api.html matches api/openapi.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["node", "scripts/routines/build.mjs", "--out", "$RUNNER_TEMP/routines"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:357",
+      "has": "node scripts/routines/build.mjs --out \"$RUNNER_TEMP/routines\"",
+      "what": "Builds the static community routines directory site from routines/ JSON definitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["docker", "build", "-f", "scripts/routines/service/Dockerfile", "."],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "scripts/routines/service/Dockerfile:4",
+      "has": "FROM node:22-alpine",
+      "needs": {
+        "tools": [{"name": "docker", "at": "scripts/routines/service/Dockerfile:4"}]
+      },
+      "what": "Builds the container image for the community routines submission and Telegram moderation service.",
+      "note": "Expects a build context containing scripts/routines/lib.mjs, scripts/routines/service/server.mjs, and catalogue-lite.json generated by `node scripts/routines/build.mjs --lite` (scripts/routines/service/README.md:80).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["node", "--test", "scripts/routines/routines.test.mjs"],
+      "runner": "node:test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:359",
+      "has": "node --test scripts/routines/routines.test.mjs",
+      "what": "Runs unit and HTTP service tests for the community routines validator, builder, and submit service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["node", "--test", "scripts/catalogue/i18n-parity.test.mjs"],
+      "runner": "node:test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "scripts/catalogue/i18n-parity.test.mjs:1",
+      "has": "node:assert/strict",
+      "evidence": "scripts/catalogue/i18n-parity.test.mjs:1",
+      "what": "Runs the Node test verifying exercise catalogue translation parity across supported languages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["node", "scripts/routines/service/server.mjs"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/routines/service/Dockerfile:16",
+      "has": "scripts/routines/service/server.mjs",
+      "port": 8080,
+      "port_in": "scripts/routines/service/Dockerfile:11",
+      "needs": {
+        "env": [
+          {"name": "PORT", "at": "scripts/routines/service/server.mjs:28"},
+          {"name": "DATA_DIR", "at": "scripts/routines/service/server.mjs:32"},
+          {"name": "CATALOGUE", "at": "scripts/routines/service/server.mjs:33"}
+        ]
+      },
+      "what": "Starts the community routines submission and Telegram moderation HTTP server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": ["node", "--inspect=9229", "scripts/routines/service/server.mjs"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "scripts/routines/service/Dockerfile:16",
+        "scripts/routines/service/server.mjs:536"
+      ],
+      "why": "Node's documented --inspect flag attaches a debugger to the routines HTTP server started by the Dockerfile CMD.",
+      "what": "Starts the community routines HTTP server with the V8 inspector listening on port 9229.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": ["npm", "ci", "--omit=optional", "--no-audit", "--no-fund"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:232",
+      "has": "npm ci --omit=optional --no-audit --no-fund",
+      "what": "Installs gym-api runtime dependencies without the optional Claude Agent SDK.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": ["npm", "ci", "--omit=dev", "--omit=optional"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "api/Dockerfile:52",
+      "has": "npm ci --omit=dev --omit=optional",
+      "what": "Installs production dependencies for the default gym-api Docker image target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": ["npm", "ci", "--omit=dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "api/Dockerfile:82",
+      "has": "npm ci --omit=dev",
+      "what": "Installs production and optional AI Coach SDK dependencies for the coach Docker image target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": ["npm", "test"],
+      "runner": "node:test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "api/package.json:10",
+      "has": "node --test test/*.test.js",
+      "what": "Runs the full gym-api Node test suite covering HTTP routes, auth, OIDC, OAuth, Coach, sync, and stores.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": [
+        "node",
+        "--test",
+        "--experimental-test-coverage",
+        "--test-coverage-exclude=test/**",
+        "--test-coverage-exclude=node_modules/**",
+        "--test-reporter=spec",
+        "--test-reporter-destination=stdout",
+        "--test-reporter=../scripts/ci/node-test-reporter.mjs",
+        "--test-reporter-destination=test-results.jsonl",
+        "--test-reporter=lcov",
+        "--test-reporter-destination=lcov.info",
+        "--test-reporter=junit",
+        "--test-reporter-destination=junit.xml",
+        "test/*.test.js"
+      ],
+      "runner": "node:test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:237",
+      "has": "node --test --experimental-test-coverage",
+      "before": [
+        {"root": "api", "argv": ["npm", "ci", "--omit=optional", "--no-audit", "--no-fund"], "declared_in": ".github/workflows/test.yml:232"}
+      ],
+      "what": "Runs the gym-api test suite with Node coverage, JUnit, LCOV, and JSONL reporting in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gym-api",
+      "root": ".",
+      "argv": ["docker", "build", "--pull", "--target", "default", "-t", "opengym-api:default", "./api"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:395",
+      "has": "docker build --pull --target default -t opengym-api:default ./api",
+      "needs": {
+        "tools": [{"name": "docker", "at": ".gitlab-ci.yml:395"}]
+      },
+      "what": "Builds the default gym-api Docker image without the optional AI Coach runtime.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gym-api",
+      "root": ".",
+      "argv": ["docker", "build", "--pull", "--target", "coach", "-t", "opengym-api:coach", "./api"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:396",
+      "has": "docker build --pull --target coach   -t opengym-api:coach   ./api",
+      "needs": {
+        "tools": [{"name": "docker", "at": ".gitlab-ci.yml:396"}]
+      },
+      "what": "Builds the AI Coach-enabled gym-api Docker image including bubblewrap and optional Agent SDK.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": ["npm", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "api/package.json:9",
+      "has": "\"start\": \"node server.js\"",
+      "port": 3000,
+      "port_in": "api/server.js:68",
+      "needs": {
+        "env": [
+          {"name": "PORT", "at": "api/server.js:68"},
+          {"name": "DATA_DIR", "at": "api/server.js:69"},
+          {"name": "RP_ID", "at": "api/server.js:70"},
+          {"name": "ORIGIN", "at": "api/server.js:71"}
+        ]
+      },
+      "what": "Starts the gym-api HTTP server locally on port 3000 (or PORT).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": ["node", "server.js"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "api/Dockerfile:66",
+      "has": "\"node\", \"server.js\"",
+      "port": 3000,
+      "port_in": "api/Dockerfile:64",
+      "needs": {
+        "env": [
+          {"name": "PORT", "at": "api/Dockerfile:64"},
+          {"name": "DATA_DIR", "at": "api/server.js:69"}
+        ]
+      },
+      "what": "Container entrypoint starting the gym-api HTTP server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "gym-api",
+      "root": "api",
+      "argv": ["node", "--inspect=9229", "server.js"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "api/package.json:9",
+        "api/server.js:3787"
+      ],
+      "why": "Node's documented --inspect flag attaches a debugger to the server.js entrypoint declared in api/package.json.",
+      "what": "Starts gym-api with the Node V8 inspector listening on port 9229.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:152",
+      "has": "npm ci --ignore-scripts --no-audit --no-fund",
+      "also_in": [".github/workflows/test.yml:521"],
+      "what": "Installs frontend npm dependencies without running lifecycle scripts in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "ci", "--ignore-scripts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/Dockerfile:20",
+      "has": "npm ci --ignore-scripts",
+      "what": "Installs frontend build dependencies inside the web Dockerfile build stage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "test"],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:11",
+      "has": "vitest run && npm run check:native-localizations",
+      "what": "Runs the Vitest unit/component test suite followed by the native localization consistency check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": [
+        "npx",
+        "vitest",
+        "run",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile.json=test-results.json",
+        "--reporter=junit",
+        "--outputFile.junit=junit.xml",
+        "--coverage",
+        "--coverage.provider=v8",
+        "--coverage.include=src/**",
+        "--coverage.reporter=json-summary",
+        "--coverage.reporter=text-summary"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:160",
+      "has": "npx vitest run",
+      "before": [
+        {"root": "frontend", "argv": ["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], "declared_in": ".github/workflows/test.yml:152"}
+      ],
+      "what": "Runs the frontend Vitest suite with v8 coverage and JSON/JUnit reports in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "run", "test:watch"],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:12",
+      "has": "\"test:watch\": \"vitest\"",
+      "what": "Starts Vitest in interactive watch mode for frontend development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "run", "test:fatigue-probe"],
+      "runner": "node",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:192",
+      "has": "npm run test:fatigue-probe",
+      "also_in": [".gitlab-ci.yml:182"],
+      "what": "Runs the ~108k-comparison fatigue model monotonicity property probe in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "run", "test:fatigue-probe"],
+      "runner": "node",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:13",
+      "has": "fatigue-monotonic-probe.mjs",
+      "what": "Runs the fatigue model monotonicity property probe declared in frontend/package.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "run", "build"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:167",
+      "has": "npm run build",
+      "also_in": [".gitlab-ci.yml:166"],
+      "before": [
+        {"root": "frontend", "argv": ["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], "declared_in": ".github/workflows/test.yml:152"}
+      ],
+      "what": "Builds the production Vite web bundle into frontend/dist in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "run", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:8",
+      "has": "\"build\": \"vite build\"",
+      "also_in": ["web/Dockerfile:27"],
+      "what": "Builds the production Vite web bundle into frontend/dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengym-frontend",
+      "root": "frontend",
+      "argv": ["npm", "run", "build"],
+      "env": {"VITE_DEMO": "1"},
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pages.yml:45",
+      "has": "npm run build",
+      "also_in": [".gitlab-ci.yml:816"],
+      "needs": {
+        "env": [{"name": "VITE_DEMO", "at": ".github/workflows/pages.yml:48"}]
+      },
+      "what": "Builds the static guest-only demo SPA bundle for GitHub/GitLab Pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengym-frontend",
+      "targets": ["opengym-frontend", ":app", "App"],
+      "root": "frontend",
+      "argv": ["npm", "run", "build:mobile"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:524",
+      "has": "npm run build:mobile",
+      "also_in": [".gitlab-ci.yml:543", ".gitlab-ci.yml:644"],
+      "needs": {
+        "env": [{"name": "VITE_MOBILE", "at": "frontend/package.json:9"}]
+      },
+      "what": "Builds the VITE_MOBILE web bundle, stages 180 px exercise media, and runs Capacitor sync into android/ and ios/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengym-frontend",
+      "targets": ["opengym-frontend", ":app", "App"],
+      "root": "frontend",
+      "argv": ["npm", "run", "build:mobile"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:9",
+      "has": "VITE_MOBILE=1 vite build",
+      "needs": {
+        "env": [{"name": "VITE_MOBILE", "at": "frontend/package.json:9"}]
+      },
+      "what": "Builds the Capacitor mobile bundle, checks the season clock hook, stages media, and syncs native projects.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengym-frontend",
+      "root": ".",
+      "argv": ["docker", "build", "--pull", "-f", "web/Dockerfile", "-t", "opengym-web:check", "."],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:479",
+      "has": "docker build --pull -f web/Dockerfile -t opengym-web:check .",
+      "needs": {
+        "tools": [{"name": "docker", "at": ".gitlab-ci.yml:479"}]
+      },
+      "what": "Builds the multi-stage nginx web Docker image packaging frontend/dist and exercise media.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "opengym-frontend",
+      "interface": "Web app",
+      "surface": "web",
+      "root": "frontend",
+      "argv": ["npm", "run", "dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:7",
+      "has": "\"dev\": \"vite\"",
+      "port": null,
+      "needs": {
+        "env": [
+          {"name": "API_TARGET", "at": "frontend/vite.config.js:10"},
+          {"name": "API_ORIGIN", "at": "frontend/vite.config.js:16"}
+        ]
+      },
+      "what": "Starts the Vite development server for the React web app with /api proxying.",
+      "note": "Vite defaults to port 5173, which is not explicitly configured in frontend/vite.config.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "opengym-frontend",
+      "interface": "Web app",
+      "surface": "web",
+      "root": "frontend",
+      "argv": ["npm", "run", "preview"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "frontend/package.json:10",
+      "has": "\"preview\": \"vite preview\"",
+      "port": null,
+      "before": [
+        {"root": "frontend", "argv": ["npm", "run", "build"], "declared_in": "frontend/package.json:8"}
+      ],
+      "what": "Serves the built production bundle from frontend/dist via Vite preview.",
+      "note": "Vite preview defaults to port 4173, which is not declared in frontend/vite.config.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "opengym-frontend",
+      "interface": "Web app",
+      "surface": "web",
+      "root": "frontend",
+      "argv": ["node", "--inspect=9229", "./node_modules/vite/bin/vite.js"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "frontend/package.json:7",
+        "frontend/vite.config.js:106"
+      ],
+      "why": "Node's documented --inspect flag attaches a debugger to the Vite CLI launched by npm run dev.",
+      "what": "Runs the Vite dev server with Node V8 inspector debugging on port 9229.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "opengym-mcp",
+      "root": "mcp",
+      "argv": ["npm", "ci", "--no-audit", "--no-fund"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:285",
+      "has": "npm ci --no-audit --no-fund",
+      "what": "Installs MCP server and test dependencies in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "opengym-mcp",
+      "root": "mcp",
+      "argv": ["npm", "ci", "--omit=dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mcp/Dockerfile:29",
+      "has": "npm ci --omit=dev",
+      "what": "Installs production dependencies inside the MCP Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-mcp",
+      "root": "mcp",
+      "argv": ["npm", "test"],
+      "runner": "vitest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mcp/package.json:14",
+      "has": "\"test\": \"vitest run\"",
+      "what": "Runs the MCP Vitest suite including end-to-end tool tests against api/server.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-mcp",
+      "root": "mcp",
+      "argv": [
+        "npx",
+        "vitest",
+        "run",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile.json=test-results.json",
+        "--coverage",
+        "--coverage.provider=v8",
+        "--coverage.reporter=json-summary"
+      ],
+      "runner": "vitest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:295",
+      "has": "npx vitest run",
+      "before": [
+        {"root": "mcp", "argv": ["npm", "ci", "--no-audit", "--no-fund"], "declared_in": ".github/workflows/test.yml:285"},
+        {"root": "api", "argv": ["npm", "ci", "--no-audit", "--no-fund", "--omit=optional"], "declared_in": ".github/workflows/test.yml:290"}
+      ],
+      "what": "Runs the MCP Vitest suite with v8 coverage and JSON reporting in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengym-mcp",
+      "root": ".",
+      "argv": ["docker", "build", "-f", "mcp/Dockerfile", "."],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mcp/Dockerfile:5",
+      "has": "docker build -f mcp/Dockerfile .",
+      "needs": {
+        "tools": [{"name": "docker", "at": "mcp/Dockerfile:5"}]
+      },
+      "what": "Builds the Streamable HTTP MCP container image from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "opengym-mcp",
+      "root": "mcp",
+      "argv": ["npm", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mcp/package.json:13",
+      "has": "\"start\": \"node src/index.js\"",
+      "port": null,
+      "needs": {
+        "env": [
+          {"name": "OPENGYM_DATA", "at": "mcp/src/state.js:9"},
+          {"name": "OPENGYM_URL", "at": "mcp/src/api-client.js:55"},
+          {"name": "OPENGYM_TOKEN", "at": "mcp/src/api-client.js:56"}
+        ]
+      },
+      "what": "Starts the local stdio MCP server reading either a local data directory or a remote openGym API.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "opengym-mcp",
+      "root": "mcp",
+      "argv": ["node", "src/http.js"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mcp/Dockerfile:45",
+      "has": "\"node\", \"src/http.js\"",
+      "port": 3100,
+      "port_in": "mcp/Dockerfile:41",
+      "needs": {
+        "env": [
+          {"name": "MCP_PORT", "at": "mcp/src/http.js:166"},
+          {"name": "OPENGYM_API_URL", "at": "mcp/src/http.js:44"},
+          {"name": "ORIGIN", "at": "mcp/src/http.js:51"}
+        ]
+      },
+      "what": "Starts the stateless Streamable HTTP MCP server on port 3100 (or MCP_PORT).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "opengym-mcp",
+      "root": "mcp",
+      "argv": ["node", "--inspect=9229", "src/http.js"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "mcp/Dockerfile:45",
+        "mcp/src/http.js:171"
+      ],
+      "why": "Node's documented --inspect flag attaches a debugger to the HTTP MCP server entrypoint.",
+      "what": "Starts the Streamable HTTP MCP server with V8 inspector debugging on port 9229.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "opengym-zepp",
+      "root": "watch-zepp",
+      "argv": ["npm", "test"],
+      "runner": "node:test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "watch-zepp/package.json:10",
+      "has": "node --test test/*.test.js",
+      "what": "Runs the Zepp OS watch app Node unit tests for session, store, pages, and relay client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "opengym-zepp",
+      "interface": "Zepp OS watch app",
+      "root": "watch-zepp",
+      "argv": ["npm", "run", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "watch-zepp/package.json:9",
+      "has": "\"build\": \"zeus build\"",
+      "what": "Builds the Zepp OS watch application bundle using Zeus CLI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":app",
+      "root": "frontend/android",
+      "argv": ["./gradlew", "--no-daemon", "testSideloadDebugUnitTest"],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:530",
+      "has": "testSideloadDebugUnitTest",
+      "before": [
+        {"root": "frontend", "argv": ["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], "declared_in": ".github/workflows/test.yml:521"},
+        {"root": "frontend", "argv": ["npm", "run", "build:mobile"], "declared_in": ".github/workflows/test.yml:524"}
+      ],
+      "what": "Runs Android JVM unit tests for the :app sideload debug flavor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "interface": "Android app",
+      "surface": "android",
+      "root": "frontend/android",
+      "argv": [
+        "./gradlew",
+        "--no-daemon",
+        "testSideloadDebugUnitTest",
+        "assembleSideloadDebug",
+        "compilePlayDebugJavaWithJavac",
+        "assembleFdroidRelease",
+        "assembleOfflineDebug",
+        ":wear:testDebugUnitTest",
+        ":wear:compileReleaseKotlin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:530",
+      "has": "assembleSideloadDebug",
+      "before": [
+        {"root": "frontend", "argv": ["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], "declared_in": ".github/workflows/test.yml:521"},
+        {"root": "frontend", "argv": ["npm", "run", "build:mobile"], "declared_in": ".github/workflows/test.yml:524"}
+      ],
+      "what": "Runs JVM tests and builds sideload, Play, F-Droid, Offline Android APKs plus Wear OS in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "interface": "Android app",
+      "surface": "android",
+      "root": "frontend/android",
+      "argv": ["./gradlew", "--no-daemon", "assembleSideloadRelease"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".gitlab-ci.yml:548",
+      "has": "assembleSideloadRelease",
+      "before": [
+        {"root": "frontend", "argv": ["npm", "run", "build:mobile"], "declared_in": ".gitlab-ci.yml:543"}
+      ],
+      "what": "Builds the unsigned sideload release APK for Android.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":app",
+      "interface": "Android app",
+      "surface": "android",
+      "root": "frontend",
+      "argv": ["npx", "cap", "open", "android"],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/MOBILE.md:707",
+      "has": "npx cap open android",
+      "from_docs": true,
+      "port": null,
+      "before": [
+        {"root": "frontend", "argv": ["npm", "run", "build:mobile"], "declared_in": "docs/MOBILE.md:705"}
+      ],
+      "what": "Opens the Capacitor Android project in Android Studio to run on an emulator or device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":app",
+      "interface": "Android app",
+      "surface": "android",
+      "root": "frontend",
+      "argv": ["npx", "cap", "run", "android"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "before": [
+        {"root": "frontend", "argv": ["npm", "run", "build:mobile"], "declared_in": "frontend/package.json:9"}
+      ],
+      "rests_on": [
+        "frontend/package.json:9",
+        "docs/MOBILE.md:707"
+      ],
+      "why": "Capacitor's CLI launches the synced Android project directly on an attached device or emulator without opening Android Studio.",
+      "what": "Builds and launches the Android Capacitor app on an emulator or connected device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":wear",
+      "root": "frontend/android",
+      "argv": ["./gradlew", "--no-daemon", ":wear:testDebugUnitTest"],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:530",
+      "has": ":wear:testDebugUnitTest",
+      "what": "Runs Kotlin JVM unit tests for the Wear OS companion module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":wear",
+      "interface": "Wear OS app",
+      "surface": "android",
+      "root": "frontend/android",
+      "argv": ["./gradlew", "--no-daemon", ":wear:compileReleaseKotlin"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:530",
+      "has": ":wear:compileReleaseKotlin",
+      "what": "Compiles the release Kotlin sources for the Wear OS watch app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "App",
+      "root": "frontend",
+      "argv": ["ruby", "ios/ci/add-asset-downloader.rb"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:99",
+      "has": "ruby ios/ci/add-asset-downloader.rb",
+      "also_in": [".github/workflows/ios.yml:396", ".github/workflows/ios.yml:471"],
+      "what": "Adds the background asset downloader extension target to the iOS Xcode project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "App",
+      "root": "frontend",
+      "argv": ["ruby", "ios/ci/add-watch-app.rb"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:102",
+      "has": "ruby ios/ci/add-watch-app.rb",
+      "also_in": [".github/workflows/ios.yml:398", ".github/workflows/ios.yml:473"],
+      "what": "Adds the watchOS companion app target to the iOS Xcode project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "App",
+      "root": "frontend",
+      "argv": ["ruby", "ios/ci/add-widgets.rb"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:123",
+      "has": "ruby ios/ci/add-widgets.rb",
+      "also_in": [".github/workflows/ios.yml:401", ".github/workflows/ios.yml:476"],
+      "what": "Adds the WidgetKit and Live Activity extension target to the iOS Xcode project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "App",
+      "root": "frontend",
+      "argv": ["ruby", "ios/ci/add-garmin.rb"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:127",
+      "has": "ruby ios/ci/add-garmin.rb",
+      "also_in": [".github/workflows/ios.yml:405", ".github/workflows/ios.yml:480"],
+      "what": "Wires the Garmin Connect IQ Mobile Swift package into the iOS Xcode project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "App",
+      "root": "frontend",
+      "argv": ["ruby", "ios/ci/add-ui-tests.rb"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:407",
+      "has": "ruby ios/ci/add-ui-tests.rb",
+      "what": "Adds the AppUITests XCUITest target to the iOS Xcode project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "App",
+      "interface": "iOS app",
+      "surface": "ios",
+      "root": "frontend/ios/App",
+      "argv": [
+        "xcodebuild",
+        "-workspace",
+        "App.xcworkspace",
+        "-scheme",
+        "App",
+        "-configuration",
+        "Debug",
+        "-destination",
+        "generic/platform=iOS Simulator",
+        "-derivedDataPath",
+        "build/dd",
+        "CODE_SIGNING_ALLOWED=NO",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:133",
+      "has": "xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug",
+      "before": [
+        {"root": "frontend", "argv": ["npm", "run", "build:mobile"], "declared_in": ".github/workflows/ios.yml:96"},
+        {"root": "frontend", "argv": ["ruby", "ios/ci/add-asset-downloader.rb"], "declared_in": ".github/workflows/ios.yml:99"},
+        {"root": "frontend", "argv": ["ruby", "ios/ci/add-watch-app.rb"], "declared_in": ".github/workflows/ios.yml:102"},
+        {"root": "frontend", "argv": ["ruby", "ios/ci/add-widgets.rb"], "declared_in": ".github/workflows/ios.yml:123"},
+        {"root": "frontend", "argv": ["ruby", "ios/ci/add-garmin.rb"], "declared_in": ".github/workflows/ios.yml:127"}
+      ],
+      "what": "Builds the unsigned iOS app (plus embedded watchOS app and extensions) for the iOS Simulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "App",
+      "interface": "iOS app",
+      "surface": "ios",
+      "root": "frontend/ios/App",
+      "argv": ["xcrun", "simctl", "launch", "--console-pty", "$UDID", "ch.opengym.app"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:165",
+      "has": "xcrun simctl launch --console-pty",
+      "port": null,
+      "before": [
+        {"root": "frontend/ios/App", "argv": ["xcrun", "simctl", "install", "$UDID", "build/dd/Build/Products/Debug-iphonesimulator/App.app"], "declared_in": ".github/workflows/ios.yml:151"}
+      ],
+      "what": "Launches the iOS app in a booted iOS Simulator and streams console output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "App",
+      "interface": "Apple Watch app",
+      "surface": "ios",
+      "root": "frontend/ios/App",
+      "argv": ["xcrun", "simctl", "launch", "$UDID", "ch.opengym.app.watchkitapp"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:244",
+      "has": "xcrun simctl launch \"$UDID\" ch.opengym.app.watchkitapp",
+      "port": null,
+      "before": [
+        {"root": "frontend/ios/App", "argv": ["xcrun", "simctl", "install", "$UDID", "$APP"], "declared_in": ".github/workflows/ios.yml:230"}
+      ],
+      "what": "Launches the watchOS companion app in a booted Apple Watch Simulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "App",
+      "interface": "iOS app",
+      "surface": "ios",
+      "root": "frontend",
+      "argv": ["npx", "cap", "open", "ios"],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/MOBILE.md:708",
+      "has": "npx cap open ios",
+      "from_docs": true,
+      "port": null,
+      "before": [
+        {"root": "frontend", "argv": ["npm", "run", "build:mobile"], "declared_in": "docs/MOBILE.md:705"}
+      ],
+      "what": "Opens the Capacitor iOS workspace in Xcode on macOS to run on simulator or device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "App",
+      "interface": "iOS app",
+      "surface": "ios",
+      "root": "frontend/ios/App",
+      "argv": [
+        "xcodebuild",
+        "test",
+        "-workspace",
+        "App.xcworkspace",
+        "-scheme",
+        "AppUITests",
+        "-destination",
+        "id=$UDID",
+        "-retry-tests-on-failure",
+        "-test-iterations",
+        "3",
+        "-resultBundlePath",
+        "build/ui.xcresult",
+        "CODE_SIGNING_ALLOWED=NO"
+      ],
+      "shell": true,
+      "runner": "xcuitest",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:423",
+      "has": "xcodebuild test -workspace App.xcworkspace -scheme AppUITests",
+      "port": null,
+      "before": [
+        {"root": "frontend", "argv": ["ruby", "ios/ci/add-ui-tests.rb"], "declared_in": ".github/workflows/ios.yml:407"}
+      ],
+      "what": "Runs the XCUITest UI test suite against the iOS app in a booted Simulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "WatchCore",
+      "root": "frontend/ios/App/WatchCore",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:109",
+      "has": "swift test",
+      "what": "Runs Swift Package Manager unit tests for WatchCore session logic and animation codec.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "GymReminderCore",
+      "root": "frontend/ios/App/GymReminderCore",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:115",
+      "has": "swift test",
+      "what": "Runs Swift Package Manager unit tests for GymReminderCore geofence and no-nag rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "CueAudioCore",
+      "root": "frontend/ios/App/CueAudioCore",
+      "argv": ["swift", "test"],
+      "runner": "swift test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:121",
+      "has": "swift test",
+      "what": "Runs Swift Package Manager unit tests for CueAudioCore rest-alert audio session ducking.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "frontend/garmin",
+      "root": "frontend",
+      "argv": ["node", "garmin/check.mjs"],
+      "runner": "node",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:187",
+      "has": "node garmin/check.mjs",
+      "what": "Runs static verification of the Garmin Connect IQ Monkey C sources, localization strings, and manifest version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "frontend/garmin",
+      "interface": "Garmin watch app",
+      "root": "frontend/garmin",
+      "argv": ["$SDK/bin/monkeyc", "-f", "monkey.jungle", "-d", "fr265", "-y", "developer_key.der", "-o", "bin/opengym-fr265.prg", "-w"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/GARMIN.md:388",
+      "has": "monkeyc\" -f monkey.jungle -d fr265",
+      "from_docs": true,
+      "needs": {
+        "tools": [{"name": "monkeyc", "at": "docs/GARMIN.md:388"}]
+      },
+      "what": "Compiles the Garmin Connect IQ watch app for a target device (fr265) using the external Connect IQ SDK.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "frontend/garmin",
+      "root": "frontend/garmin",
+      "argv": ["$SDK/bin/monkeyc", "-f", "monkey.jungle", "-d", "fr265", "-y", "developer_key.der", "-o", "bin/test.prg", "-t"],
+      "shell": true,
+      "runner": "monkeyc",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/GARMIN.md:392",
+      "has": "bin/test.prg -t",
+      "from_docs": true,
+      "needs": {
+        "tools": [{"name": "monkeyc", "at": "docs/GARMIN.md:392"}]
+      },
+      "what": "Compiles the Garmin Connect IQ Monkey C unit test binary with -t using the Connect IQ SDK.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "frontend/garmin",
+      "root": "frontend/garmin",
+      "argv": ["$SDK/bin/monkeydo", "bin/test.prg", "fr265", "-t"],
+      "shell": true,
+      "runner": "monkeydo",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/GARMIN.md:393",
+      "has": "monkeydo\" bin/test.prg fr265 -t",
+      "from_docs": true,
+      "before": [
+        {"root": "frontend/garmin", "argv": ["$SDK/bin/monkeyc", "-f", "monkey.jungle", "-d", "fr265", "-y", "developer_key.der", "-o", "bin/test.prg", "-t"], "declared_in": "docs/GARMIN.md:392"}
+      ],
+      "needs": {
+        "tools": [{"name": "monkeydo", "at": "docs/GARMIN.md:393"}]
+      },
+      "what": "Runs the compiled Garmin Connect IQ Monkey C unit tests in the Connect IQ simulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cloudflare",
+      "root": ".",
+      "argv": ["node", "--test", "cloudflare/worker.test.mjs"],
+      "runner": "node:test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "cloudflare/worker.test.mjs:1",
+      "has": "node --test cloudflare/worker.test.mjs",
+      "evidence": "cloudflare/worker.test.mjs:1",
+      "what": "Runs unit tests for the Cloudflare Worker failover routing and homelab health checks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cloudflare",
+      "root": ".",
+      "argv": ["bash", "cloudflare/build.sh"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloudflare/wrangler.jsonc:2",
+      "has": "cloudflare/build.sh",
+      "what": "Builds the static fallback assets staged in dist/ for the Cloudflare Worker deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "cloudflare",
+      "root": ".",
+      "argv": ["npx", "wrangler", "dev", "-c", "cloudflare/wrangler.jsonc"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "rests_on": [
+        "cloudflare/wrangler.jsonc:3",
+        "cloudflare/wrangler.jsonc:7"
+      ],
+      "why": "Wrangler's local dev subcommand runs the Worker declared in cloudflare/wrangler.jsonc.",
+      "what": "Starts the Cloudflare failover Worker locally via Wrangler dev.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "website",
+      "interface": "Marketing and docs website",
+      "surface": "web",
+      "root": "website",
+      "argv": ["python3", "-m", "http.server", "8000"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8000,
+      "rests_on": ["website/index.html:1"],
+      "why": "website/ holds plain static HTML, CSS, JS, and images with no build step or dev server configured.",
+      "what": "Serves the static marketing and API documentation website locally on port 8000.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": ["gym-api", "."],
+      "used_for": ["starts"],
+      "read_in": ["api/server.js:68", "scripts/routines/service/server.mjs:28", "web/nginx.conf.template:60"],
+      "required": false,
+      "default_in": "api/server.js:68",
+      "set_in": [
+        {"where": "dockerfile", "at": "api/Dockerfile:64", "how": "literal"},
+        {"where": "dockerfile", "at": "scripts/routines/service/Dockerfile:11", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:21", "how": "reference"},
+        {"where": "template", "at": ".env.example:184", "how": "literal"},
+        {"where": "deployment", "at": "helm/templates/configmap.yaml:8", "how": "reference"}
+      ],
+      "what": "HTTP listening port for gym-api (default 3000) and the community routines submit service (default 8080)."
+    },
+    {
+      "name": "DATA_DIR",
+      "secret": false,
+      "units": ["gym-api", "."],
+      "used_for": ["starts"],
+      "read_in": ["api/server.js:69", "api/coach/config.js:33", "api/coach/jobs.js:38", "api/admin-socket.js:30", "scripts/routines/service/server.mjs:32"],
+      "required": false,
+      "default_in": "api/server.js:69",
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yml:22", "how": "literal"},
+        {"where": "dockerfile", "at": "scripts/routines/service/Dockerfile:11", "how": "literal"},
+        {"where": "template", "at": ".env.example:211", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:110", "how": "literal"}
+      ],
+      "what": "Filesystem directory storing db.json, per-user state JSON files, media, coach data, and audit logs."
+    },
+    {
+      "name": "RP_ID",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:70",
+      "required": false,
+      "default_in": "api/server.js:70",
+      "set_in": [
+        {"where": "template", "at": ".env.example:5", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:111", "how": "literal"}
+      ],
+      "what": "WebAuthn Relying Party hostname to which user passkeys are cryptographically bound."
+    },
+    {
+      "name": "ORIGIN",
+      "secret": false,
+      "units": ["gym-api", "opengym-mcp", "cloudflare"],
+      "used_for": ["starts"],
+      "read_in": ["api/server.js:71", "mcp/src/http.js:51", "cloudflare/worker.js:79"],
+      "required": false,
+      "default_in": "api/server.js:71",
+      "set_in": [
+        {"where": "template", "at": ".env.example:6", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:92", "how": "reference"},
+        {"where": "deployment", "at": "helm/values.yaml:112", "how": "literal"},
+        {"where": "deployment", "at": "cloudflare/wrangler.jsonc:22", "how": "literal"}
+      ],
+      "what": "Public scheme and host origin used for WebAuthn, CSRF checks, OAuth metadata, and failover health probes."
+    },
+    {
+      "name": "RP_NAME",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:72",
+      "required": false,
+      "default_in": "api/server.js:72",
+      "set_in": [
+        {"where": "template", "at": ".env.example:8", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:113", "how": "literal"}
+      ],
+      "what": "Human-readable Relying Party display name shown in browser passkey prompts."
+    },
+    {
+      "name": "WEB_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": "docker-compose.yml:47",
+      "required": false,
+      "default_in": "docker-compose.yml:47",
+      "set_in": [
+        {"where": "template", "at": ".env.example:7", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:47", "how": "reference"}
+      ],
+      "what": "Host port published by the nginx web container in Docker Compose."
+    },
+    {
+      "name": "NGINX_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": "web/nginx.conf.template:17",
+      "required": false,
+      "default_in": "web/Dockerfile:89",
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:89", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:52", "how": "reference"},
+        {"where": "template", "at": ".env.example:182", "how": "literal"},
+        {"where": "deployment", "at": "helm/templates/configmap.yaml:22", "how": "reference"}
+      ],
+      "what": "Container-internal listening port for the nginx reverse proxy."
+    },
+    {
+      "name": "BACKEND",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": ["web/nginx.conf.template:60", "docker-compose.yml:90"],
+      "required": false,
+      "default_in": "web/Dockerfile:90",
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:90", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:53", "how": "reference"},
+        {"where": "template", "at": ".env.example:183", "how": "literal"},
+        {"where": "deployment", "at": "helm/templates/configmap.yaml:25", "how": "literal"}
+      ],
+      "what": "Upstream hostname of the gym-api service reached by nginx and the MCP container."
+    },
+    {
+      "name": "RESOLVER",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": "web/nginx.conf.template:59",
+      "required": false,
+      "default_in": "web/Dockerfile:96",
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:96", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:56", "how": "reference"}
+      ],
+      "what": "DNS resolver address used by nginx for dynamic upstream hostname resolution."
+    },
+    {
+      "name": "CF_CONNECTING_IP",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": "web/nginx.conf.template:77",
+      "required": false,
+      "feature": "Cloudflare client IP forwarding",
+      "default_in": "web/Dockerfile:101",
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:101", "how": "empty"},
+        {"where": "compose", "at": "docker-compose.yml:60", "how": "reference"},
+        {"where": "template", "at": ".env.example:153", "how": "literal"}
+      ],
+      "what": "Optional nginx header mapping to pass through CF-Connecting-IP when behind Cloudflare."
+    },
+    {
+      "name": "BASE_PATH",
+      "secret": false,
+      "units": ["gym-api", "opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": ["api/server.js:2403", "mcp/src/http.js:53", "web/nginx.conf.template:13", "web/05-check-base-path.sh:12"],
+      "required": false,
+      "feature": "subpath deployment",
+      "default_in": "web/Dockerfile:105",
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:105", "how": "empty"},
+        {"where": "compose", "at": "docker-compose.yml:64", "how": "reference"},
+        {"where": "template", "at": ".env.example:191", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:189", "how": "empty"}
+      ],
+      "what": "Optional URL prefix (such as /gym) when reverse-proxying openGym under a subpath."
+    },
+    {
+      "name": "MEDIA_UPLOAD_MAX",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": "web/nginx.conf.template:136",
+      "required": false,
+      "default_in": "web/Dockerfile:109",
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:109", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:67", "how": "reference"},
+        {"where": "template", "at": ".env.example:250", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:190", "how": "empty"}
+      ],
+      "what": "Maximum HTTP request body size allowed by nginx on /api/media/ uploads."
+    },
+    {
+      "name": "CONTENT_SECURITY_POLICY",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": "web/nginx.conf.template:38",
+      "required": false,
+      "default_in": "web/Dockerfile:121",
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:121", "how": "literal"}
+      ],
+      "what": "Content-Security-Policy response header emitted by nginx for web responses."
+    },
+    {
+      "name": "MCP_BACKEND",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": "web/nginx.conf.template:93",
+      "required": false,
+      "feature": "remote HTTP MCP proxying",
+      "default_in": "web/Dockerfile:111",
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:111", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:70", "how": "reference"}
+      ],
+      "what": "Upstream hostname for nginx to proxy /mcp requests to the MCP container."
+    },
+    {
+      "name": "MCP_PORT",
+      "secret": false,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": ["mcp/src/http.js:166", "web/nginx.conf.template:93"],
+      "required": false,
+      "feature": "remote HTTP MCP server",
+      "default_in": "mcp/src/http.js:166",
+      "set_in": [
+        {"where": "dockerfile", "at": "mcp/Dockerfile:41", "how": "literal"},
+        {"where": "dockerfile", "at": "web/Dockerfile:112", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:89", "how": "reference"}
+      ],
+      "what": "Listening port of the Streamable HTTP MCP server (default 3100)."
+    },
+    {
+      "name": "COMPOSE_PROFILES",
+      "secret": false,
+      "units": [],
+      "used_for": ["starts"],
+      "read_in": "docker-compose.yml:79",
+      "required": false,
+      "feature": "remote HTTP MCP container",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:398", "how": "literal"},
+        {"where": "docs", "at": "docs/MCP_REMOTE.md:17", "how": "literal"}
+      ],
+      "what": "Docker Compose profile selector enabling optional services such as mcp."
+    },
+    {
+      "name": "API_TARGET",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["starts", "builds"],
+      "read_in": ["frontend/vite.config.js:10", "docker-compose.yml:15"],
+      "required": false,
+      "default_in": "frontend/vite.config.js:10",
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yml:15", "how": "reference"},
+        {"where": "template", "at": ".env.example:279", "how": "literal"}
+      ],
+      "what": "Upstream API URL for the Vite dev proxy (default http://127.0.0.1:3000) and Docker build target name (default or coach) in Compose."
+    },
+    {
+      "name": "API_ORIGIN",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["starts"],
+      "read_in": "frontend/vite.config.js:16",
+      "required": false,
+      "default_in": "frontend/vite.config.js:16",
+      "set_in": [],
+      "what": "Origin header forwarded by the Vite dev proxy to satisfy gym-api's CSRF check."
+    },
+    {
+      "name": "MEDIA_TARGET",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["starts"],
+      "read_in": "frontend/vite.config.js:19",
+      "required": false,
+      "feature": "external exercise media proxy in dev",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional remote origin proxied by Vite for /exercise-media instead of local catalogue/media."
+    },
+    {
+      "name": "VITE_MOBILE",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["builds"],
+      "read_in": ["frontend/vite.config.js:89", "frontend/src/lib/mobile.js:20"],
+      "required": false,
+      "feature": "Capacitor mobile flavor",
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "frontend/package.json:9", "how": "literal"}
+      ],
+      "what": "Build-time flag switching the frontend bundle into the Capacitor Android/iOS mobile flavor."
+    },
+    {
+      "name": "VITE_DEMO",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["builds"],
+      "read_in": "frontend/src/lib/demo.js:12",
+      "required": false,
+      "feature": "static seeded demo build",
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/pages.yml:48", "how": "literal"},
+        {"where": "ci", "at": ".gitlab-ci.yml:806", "how": "literal"}
+      ],
+      "what": "Build-time flag enabling the backend-free demo build with seeded localStorage data."
+    },
+    {
+      "name": "VITE_SEASON_CLOCK",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["builds"],
+      "read_in": "frontend/vite.config.js:109",
+      "required": false,
+      "feature": "seasonal screenshot QA date hook",
+      "default_in": null,
+      "set_in": [],
+      "what": "Build-time flag enabling the QA seasonal date hook for screenshot captures."
+    },
+    {
+      "name": "APP_BUILD",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["builds"],
+      "read_in": "frontend/vite.config.js:104",
+      "required": false,
+      "feature": "build metadata suffix in version string",
+      "default_in": null,
+      "set_in": [
+        {"where": "dockerfile", "at": "web/Dockerfile:27", "how": "reference"}
+      ],
+      "what": "Optional build identifier appended to the inlined frontend application version."
+    },
+    {
+      "name": "VITE_UMAMI_SRC",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["builds"],
+      "read_in": "frontend/vite.config.js:42",
+      "required": false,
+      "feature": "optional Umami analytics script",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional Umami script URL injected into index.html when both Umami build variables are set."
+    },
+    {
+      "name": "VITE_UMAMI_ID",
+      "secret": false,
+      "units": ["opengym-frontend"],
+      "used_for": ["builds"],
+      "read_in": "frontend/vite.config.js:43",
+      "required": false,
+      "feature": "optional Umami analytics website ID",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional Umami site UUID paired with VITE_UMAMI_SRC at frontend build time."
+    },
+    {
+      "name": "FIRST_USER_ADMIN",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:85",
+      "required": false,
+      "feature": "automatic first-user admin promotion",
+      "default_in": "api/server.js:85",
+      "set_in": [
+        {"where": "template", "at": ".env.example:33", "how": "literal"}
+      ],
+      "what": "Grants admin and owner role to the first registered user on a fresh instance."
+    },
+    {
+      "name": "ADMIN_UIDS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:76",
+      "required": false,
+      "feature": "explicit admin account list",
+      "default_in": "api/server.js:76",
+      "set_in": [
+        {"where": "template", "at": ".env.example:40", "how": "literal"}
+      ],
+      "what": "Comma-separated user IDs granted administrator privileges."
+    },
+    {
+      "name": "INVITE_ONLY",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:77",
+      "required": false,
+      "feature": "invite-code registration gate",
+      "default_in": "api/server.js:77",
+      "set_in": [
+        {"where": "template", "at": ".env.example:47", "how": "literal"}
+      ],
+      "what": "Requires an admin-issued invite code for new account registrations."
+    },
+    {
+      "name": "ALLOW_GUEST",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:98",
+      "required": false,
+      "default_in": "api/server.js:98",
+      "set_in": [
+        {"where": "template", "at": ".env.example:55", "how": "literal"}
+      ],
+      "what": "Controls whether visitors can use the app locally in browser guest mode without signing in."
+    },
+    {
+      "name": "DEFAULT_LANG",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": ["api/server.js:125", "api/coach/jobs.js:392"],
+      "required": false,
+      "feature": "default UI and Coach language",
+      "default_in": "api/server.js:125",
+      "set_in": [
+        {"where": "template", "at": ".env.example:64", "how": "literal"}
+      ],
+      "what": "Default locale code for new visitors and AI Coach responses."
+    },
+    {
+      "name": "PASSWORD_LOGIN",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:102",
+      "required": false,
+      "feature": "optional username/password authentication",
+      "default_in": "api/server.js:102",
+      "set_in": [
+        {"where": "template", "at": ".env.example:74", "how": "literal"}
+      ],
+      "what": "Enables optional scrypt password registration and sign-in routes alongside passkeys."
+    },
+    {
+      "name": "TRUST_PROXY",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:134",
+      "required": false,
+      "default_in": "api/server.js:134",
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yml:26", "how": "reference"},
+        {"where": "template", "at": ".env.example:83", "how": "literal"}
+      ],
+      "what": "Trusts proxy forwarding headers for client IP extraction and rate limiting."
+    },
+    {
+      "name": "SESSION_DAYS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:139",
+      "required": false,
+      "default_in": "api/server.js:139",
+      "set_in": [
+        {"where": "template", "at": ".env.example:171", "how": "literal"}
+      ],
+      "what": "Lifetime in days for browser session cookies (default 90)."
+    },
+    {
+      "name": "SESSION_SAMESITE",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:812",
+      "required": false,
+      "default_in": "api/server.js:812",
+      "set_in": [
+        {"where": "template", "at": ".env.example:107", "how": "literal"}
+      ],
+      "what": "SameSite attribute (Lax or Strict) set on session cookies."
+    },
+    {
+      "name": "OIDC_ISSUER",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:13",
+      "required": false,
+      "feature": "OpenID Connect SSO",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:91", "how": "literal"}
+      ],
+      "what": "Discovery issuer URL of the external OpenID Connect identity provider."
+    },
+    {
+      "name": "OIDC_CLIENT_ID",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:14",
+      "required": false,
+      "feature": "OpenID Connect SSO",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:92", "how": "literal"}
+      ],
+      "what": "OAuth/OIDC client identifier registered with the external identity provider."
+    },
+    {
+      "name": "OIDC_CLIENT_SECRET",
+      "secret": true,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:33",
+      "required": false,
+      "feature": "OpenID Connect confidential client auth",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:93", "how": "empty"}
+      ],
+      "what": "Optional OIDC client secret for confidential clients (leave empty for public PKCE clients)."
+    },
+    {
+      "name": "OIDC_LABEL",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:36",
+      "required": false,
+      "feature": "OpenID Connect button label",
+      "default_in": "api/oidc/config.js:36",
+      "set_in": [
+        {"where": "template", "at": ".env.example:94", "how": "literal"}
+      ],
+      "what": "Display label shown on the SSO sign-in button."
+    },
+    {
+      "name": "OIDC_SCOPES",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:22",
+      "required": false,
+      "feature": "OpenID Connect scopes",
+      "default_in": "api/oidc/config.js:22",
+      "set_in": [
+        {"where": "template", "at": ".env.example:95", "how": "literal"}
+      ],
+      "what": "Requested OIDC scopes (default openid profile email)."
+    },
+    {
+      "name": "OIDC_GROUPS_CLAIM",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:38",
+      "required": false,
+      "feature": "OIDC group claim extraction",
+      "default_in": "api/oidc/config.js:38",
+      "set_in": [
+        {"where": "template", "at": ".env.example:98", "how": "literal"}
+      ],
+      "what": "Claim path in the OIDC token carrying user groups."
+    },
+    {
+      "name": "OIDC_ALLOWED_GROUPS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:39",
+      "required": false,
+      "feature": "OIDC group allowlist",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:99", "how": "literal"}
+      ],
+      "what": "Comma-separated OIDC groups permitted to sign in."
+    },
+    {
+      "name": "OIDC_ROLE_MAP",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:27",
+      "required": false,
+      "feature": "OIDC group-to-role mapping",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:100", "how": "literal"}
+      ],
+      "what": "Mapping from OIDC group names to openGym access and admin roles."
+    },
+    {
+      "name": "OIDC_ONLY",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:37",
+      "required": false,
+      "feature": "OIDC-only sign-in enforcement",
+      "default_in": "api/oidc/config.js:37",
+      "set_in": [
+        {"where": "template", "at": ".env.example:102", "how": "literal"}
+      ],
+      "what": "Restricts regular users to OIDC sign-in while keeping break-glass passkeys for admins."
+    },
+    {
+      "name": "OIDC_EMAIL_LINKING",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:41",
+      "required": false,
+      "feature": "OIDC verified-email profile linking",
+      "default_in": "api/oidc/config.js:41",
+      "set_in": [
+        {"where": "template", "at": ".env.example:103", "how": "literal"}
+      ],
+      "what": "Allows linking a first OIDC login to an existing profile by verified email."
+    },
+    {
+      "name": "OIDC_LOGOUT",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:42",
+      "required": false,
+      "feature": "OIDC RP-initiated logout",
+      "default_in": "api/oidc/config.js:42",
+      "set_in": [
+        {"where": "template", "at": ".env.example:104", "how": "literal"}
+      ],
+      "what": "Redirects sign-out to the identity provider's end_session_endpoint."
+    },
+    {
+      "name": "OIDC_TOKEN_AUTH",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:26",
+      "required": false,
+      "feature": "OIDC token endpoint auth method",
+      "default_in": "api/oidc/config.js:26",
+      "set_in": [
+        {"where": "template", "at": ".env.example:105", "how": "literal"}
+      ],
+      "what": "Client authentication method (basic or post) for the OIDC token exchange."
+    },
+    {
+      "name": "OIDC_REDIRECT_URI",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/oidc/config.js:24",
+      "required": false,
+      "feature": "custom OIDC callback URL",
+      "default_in": "api/oidc/config.js:24",
+      "set_in": [
+        {"where": "template", "at": ".env.example:106", "how": "empty"}
+      ],
+      "what": "Override for the OIDC callback URI when running under a subpath."
+    },
+    {
+      "name": "AUDIT_LOG",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:1077",
+      "required": false,
+      "default_in": "api/server.js:1077",
+      "set_in": [
+        {"where": "template", "at": ".env.example:120", "how": "literal"}
+      ],
+      "what": "Enables or disables writing security and administrative events to audit.log."
+    },
+    {
+      "name": "AUDIT_MAX",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:1078",
+      "required": false,
+      "default_in": "api/server.js:1078",
+      "set_in": [
+        {"where": "template", "at": ".env.example:125", "how": "literal"}
+      ],
+      "what": "Maximum number of events retained in audit.log (default 5000)."
+    },
+    {
+      "name": "AUDIT_DAYS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:1079",
+      "required": false,
+      "default_in": "api/server.js:1079",
+      "set_in": [
+        {"where": "template", "at": ".env.example:126", "how": "literal"}
+      ],
+      "what": "Retention window in days for audit.log entries (default 90)."
+    },
+    {
+      "name": "AUDIT_IP",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:1080",
+      "required": false,
+      "default_in": "api/server.js:1081",
+      "set_in": [
+        {"where": "template", "at": ".env.example:132", "how": "literal"}
+      ],
+      "what": "Controls whether client IP addresses are omitted (off), masked (net), or recorded in full in audit.log."
+    },
+    {
+      "name": "MEDIA_UPLOADS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:72",
+      "required": false,
+      "default_in": "api/media.js:72",
+      "set_in": [
+        {"where": "template", "at": ".env.example:219", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:139", "how": "empty"}
+      ],
+      "what": "Enables or disables user-uploaded exercise images, videos, and custom audio."
+    },
+    {
+      "name": "MEDIA_QUOTA_MB",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:73",
+      "required": false,
+      "default_in": "api/media.js:73",
+      "set_in": [
+        {"where": "template", "at": ".env.example:227", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:148", "how": "empty"}
+      ],
+      "what": "Per-user storage quota in megabytes for uploaded media."
+    },
+    {
+      "name": "MEDIA_IMAGE_MAX_MB",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:74",
+      "required": false,
+      "default_in": "api/media.js:74",
+      "set_in": [
+        {"where": "template", "at": ".env.example:228", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:149", "how": "empty"}
+      ],
+      "what": "Maximum upload size in megabytes for static images."
+    },
+    {
+      "name": "MEDIA_GIF_MAX_MB",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:75",
+      "required": false,
+      "default_in": "api/media.js:75",
+      "set_in": [
+        {"where": "template", "at": ".env.example:229", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:150", "how": "empty"}
+      ],
+      "what": "Maximum upload size in megabytes for animated GIFs."
+    },
+    {
+      "name": "MEDIA_VIDEO_MAX_MB",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:76",
+      "required": false,
+      "default_in": "api/media.js:76",
+      "set_in": [
+        {"where": "template", "at": ".env.example:230", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:151", "how": "empty"}
+      ],
+      "what": "Maximum upload size in megabytes for exercise videos."
+    },
+    {
+      "name": "MEDIA_VIDEO_MAX_SEC",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:77",
+      "required": false,
+      "default_in": "api/media.js:77",
+      "set_in": [
+        {"where": "template", "at": ".env.example:231", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:152", "how": "empty"}
+      ],
+      "what": "Maximum allowed duration in seconds for uploaded exercise videos."
+    },
+    {
+      "name": "MEDIA_AUDIO_MAX_MB",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:78",
+      "required": false,
+      "default_in": "api/media.js:78",
+      "set_in": [
+        {"where": "template", "at": ".env.example:232", "how": "literal"}
+      ],
+      "what": "Maximum upload size in megabytes for custom rest-timer WAV audio."
+    },
+    {
+      "name": "MEDIA_GC_GRACE_DAYS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:79",
+      "required": false,
+      "default_in": "api/media.js:79",
+      "set_in": [
+        {"where": "template", "at": ".env.example:237", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:153", "how": "empty"}
+      ],
+      "what": "Grace period in days before unreferenced user media files are garbage-collected."
+    },
+    {
+      "name": "MEDIA_UPLOADS_PER_HOUR",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:80",
+      "required": false,
+      "default_in": "api/media.js:80",
+      "set_in": [
+        {"where": "template", "at": ".env.example:244", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:154", "how": "empty"}
+      ],
+      "what": "Per-user hourly rate limit on media uploads."
+    },
+    {
+      "name": "MEDIA_MIN_FREE_MB",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/media.js:81",
+      "required": false,
+      "default_in": "api/media.js:81",
+      "set_in": [
+        {"where": "template", "at": ".env.example:245", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:155", "how": "empty"}
+      ],
+      "what": "Minimum free disk space in megabytes required before accepting media uploads."
+    },
+    {
+      "name": "VAPID_SUBJECT",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:295",
+      "required": false,
+      "feature": "Web Push VAPID contact URI",
+      "default_in": "api/server.js:295",
+      "set_in": [
+        {"where": "template", "at": ".env.example:262", "how": "literal"}
+      ],
+      "what": "Contact mailto: or https: subject passed to web-push VAPID details."
+    },
+    {
+      "name": "COACH_DISABLED",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/coach/config.js:46",
+      "required": false,
+      "default_in": "api/coach/config.js:46",
+      "set_in": [
+        {"where": "template", "at": ".env.example:285", "how": "literal"}
+      ],
+      "what": "Hard kill-switch disabling the server-side AI Coach feature."
+    },
+    {
+      "name": "COACH_CREDENTIAL_DIR",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/coach/config.js:45",
+      "required": false,
+      "feature": "AI Coach CLI runtime credential storage",
+      "default_in": "api/coach/config.js:45",
+      "set_in": [],
+      "what": "Directory storing provider CLI credentials outside DATA_DIR (default /coach-auth)."
+    },
+    {
+      "name": "COACH_JOB_TIMEOUT_MS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/coach/jobs.js:44",
+      "required": false,
+      "default_in": "api/coach/jobs.js:44",
+      "set_in": [
+        {"where": "template", "at": ".env.example:294", "how": "literal"}
+      ],
+      "what": "Maximum execution time in milliseconds for an AI Coach generation job."
+    },
+    {
+      "name": "COACH_EFFORT",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/coach/adapters/claude.js:60",
+      "required": false,
+      "feature": "Claude Agent SDK reasoning effort",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:302", "how": "literal"}
+      ],
+      "what": "Optional reasoning effort level passed to the Claude Agent SDK adapter."
+    },
+    {
+      "name": "COACH_CHATGPT_PLAN",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/coach/chatgpt-plan.js:37",
+      "required": false,
+      "feature": "ChatGPT subscription OAuth preview in AI Coach",
+      "default_in": "api/coach/chatgpt-plan.js:37",
+      "set_in": [
+        {"where": "template", "at": ".env.example:310", "how": "literal"}
+      ],
+      "what": "Enables the preview ChatGPT plan OAuth sign-in flow for AI Coach."
+    },
+    {
+      "name": "FIXTURE_MODE",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["tests"],
+      "read_in": ["api/coach/adapters/index.js:42", "api/coach/fixture-cli.mjs:14"],
+      "required": false,
+      "feature": "deterministic AI Coach test fixture adapter",
+      "default_in": null,
+      "set_in": [],
+      "what": "Selects the in-repo deterministic fixture adapter when testing AI Coach flows."
+    },
+    {
+      "name": "INTEGRATIONS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/integrations/index.js:35",
+      "required": false,
+      "feature": "webhook and Strava workout integrations",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:324", "how": "literal"}
+      ],
+      "what": "Comma-separated list of enabled outbound workout integrations (webhook, strava)."
+    },
+    {
+      "name": "INTEGRATIONS_ALLOW_LAN",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/integrations/index.js:47",
+      "required": false,
+      "feature": "LAN webhook targets",
+      "default_in": "api/integrations/index.js:47",
+      "set_in": [
+        {"where": "template", "at": ".env.example:333", "how": "literal"}
+      ],
+      "what": "Permits outbound integration webhooks to reach private LAN addresses."
+    },
+    {
+      "name": "ALLOWED_PRIVATE_IPS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/net-guard.js:24",
+      "required": false,
+      "feature": "SSRF allowlist for specific private CIDRs",
+      "default_in": null,
+      "set_in": [],
+      "what": "Comma-separated CIDR ranges exempted from the SSRF private-network guard."
+    },
+    {
+      "name": "STRAVA_CLIENT_ID",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/integrations/providers/strava.js:130",
+      "required": false,
+      "feature": "Strava OAuth activity sync",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:341", "how": "empty"}
+      ],
+      "what": "Strava OAuth application client ID for workout uploads."
+    },
+    {
+      "name": "STRAVA_CLIENT_SECRET",
+      "secret": true,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/integrations/providers/strava.js:131",
+      "required": false,
+      "feature": "Strava OAuth activity sync",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:342", "how": "empty"}
+      ],
+      "what": "Strava OAuth application client secret paired with STRAVA_CLIENT_ID."
+    },
+    {
+      "name": "LIBRARY",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/library/config.js:20",
+      "required": false,
+      "feature": "instance community sharing library",
+      "default_in": "api/library/config.js:20",
+      "set_in": [
+        {"where": "template", "at": ".env.example:350", "how": "literal"}
+      ],
+      "what": "Enables the instance-level community library for sharing plans, exercises, and media."
+    },
+    {
+      "name": "SHARING",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/library/config.js:20",
+      "required": false,
+      "feature": "community library kill-switch",
+      "default_in": "api/library/config.js:20",
+      "set_in": [],
+      "what": "Legacy/override toggle that can switch off community library sharing even when LIBRARY=on."
+    },
+    {
+      "name": "SHARE_REVIEW",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/library/config.js:31",
+      "required": false,
+      "feature": "admin review queue for shared items",
+      "default_in": "api/library/config.js:31",
+      "set_in": [
+        {"where": "template", "at": ".env.example:351", "how": "literal"}
+      ],
+      "what": "Requires administrator approval before newly shared library items become visible."
+    },
+    {
+      "name": "SHARE_PERSONAL_MEDIA",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/library/config.js:21",
+      "required": false,
+      "feature": "sharing workout and progress photos",
+      "default_in": "api/library/config.js:21",
+      "set_in": [
+        {"where": "template", "at": ".env.example:352", "how": "literal"},
+        {"where": "deployment", "at": "helm/values.yaml:146", "how": "empty"}
+      ],
+      "what": "Permits users to submit personal workout and progress photos to the moderated library."
+    },
+    {
+      "name": "SHARE_TYPES",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/library/config.js:23",
+      "required": false,
+      "feature": "allowed community library item types",
+      "default_in": "api/library/config.js:23",
+      "set_in": [],
+      "what": "Comma-separated subset of item types permitted in the community library."
+    },
+    {
+      "name": "SHARE_QUOTA_MB",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/library/config.js:33",
+      "required": false,
+      "default_in": "api/library/config.js:33",
+      "set_in": [
+        {"where": "template", "at": ".env.example:353", "how": "literal"}
+      ],
+      "what": "Per-user storage quota in megabytes for shared library items."
+    },
+    {
+      "name": "SHARE_VIDEO_MAX_MB",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/library/config.js:34",
+      "required": false,
+      "default_in": "api/library/config.js:34",
+      "set_in": [
+        {"where": "template", "at": ".env.example:354", "how": "literal"}
+      ],
+      "what": "Maximum video size in megabytes for shared library items."
+    },
+    {
+      "name": "SHARE_AUTOHIDE_REPORTS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/library/config.js:40",
+      "required": false,
+      "default_in": "api/library/config.js:40",
+      "set_in": [
+        {"where": "template", "at": ".env.example:355", "how": "literal"}
+      ],
+      "what": "Number of user reports that automatically hides a shared library item."
+    },
+    {
+      "name": "TRAINERS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:105",
+      "required": false,
+      "feature": "trainer-member coaching and consent sharing",
+      "default_in": "api/server.js:105",
+      "set_in": [
+        {"where": "template", "at": ".env.example:362", "how": "literal"}
+      ],
+      "what": "Enables trainer roles, member invitations, and consented training-data sharing."
+    },
+    {
+      "name": "TRAINERS_LEAD_ACCESS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:108",
+      "required": false,
+      "default_in": "api/server.js:108",
+      "set_in": [
+        {"where": "template", "at": ".env.example:363", "how": "literal"}
+      ],
+      "what": "Controls lead-trainer visibility mode (row, mirror, or none)."
+    },
+    {
+      "name": "SHARE_LOG_DAYS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:219",
+      "required": false,
+      "default_in": "api/server.js:219",
+      "set_in": [
+        {"where": "template", "at": ".env.example:364", "how": "literal"}
+      ],
+      "what": "Retention period in days for trainer/member data-access logs."
+    },
+    {
+      "name": "ADMIN_DATA_VIEW",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:111",
+      "required": false,
+      "feature": "administrator read-only access to member data",
+      "default_in": "api/server.js:111",
+      "set_in": [
+        {"where": "template", "at": ".env.example:376", "how": "literal"}
+      ],
+      "what": "Permits administrators to inspect member training data when explicitly opted in."
+    },
+    {
+      "name": "NUTRITION_SOURCE",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/sources/nutrition.js:83",
+      "required": false,
+      "feature": "openNutrition daily summary integration",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:369", "how": "literal"}
+      ],
+      "what": "Selects the external nutrition data source implementation (opennutrition)."
+    },
+    {
+      "name": "NUTRITION_URL",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/sources/nutrition.js:83",
+      "required": false,
+      "feature": "openNutrition daily summary integration",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:370", "how": "literal"}
+      ],
+      "what": "Base URL of the sister openNutrition server instance."
+    },
+    {
+      "name": "HEVY_API_KEY",
+      "secret": true,
+      "units": ["."],
+      "used_for": ["prepares"],
+      "read_in": "scripts/build-hevy-id-map.mjs:30",
+      "required": false,
+      "feature": "regenerating Hevy exercise ID mapping",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:382", "how": "empty"}
+      ],
+      "what": "Hevy Pro API key used only when regenerating the exercise template ID map."
+    },
+    {
+      "name": "API_TOKENS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:1287",
+      "required": false,
+      "default_in": "api/server.js:1287",
+      "set_in": [
+        {"where": "template", "at": ".env.example:390", "how": "literal"}
+      ],
+      "what": "Enables or disables user-created scoped API tokens (ogt_)."
+    },
+    {
+      "name": "TOKEN_READS_PER_MIN",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:1293",
+      "required": false,
+      "default_in": "api/server.js:1293",
+      "set_in": [
+        {"where": "template", "at": ".env.example:391", "how": "literal"}
+      ],
+      "what": "Per-token rate limit on read API calls per minute (default 120)."
+    },
+    {
+      "name": "TOKEN_WRITES_PER_HOUR",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:1294",
+      "required": false,
+      "default_in": "api/server.js:1294",
+      "set_in": [
+        {"where": "template", "at": ".env.example:392", "how": "literal"}
+      ],
+      "what": "Per-token rate limit on write API calls per hour (default 60)."
+    },
+    {
+      "name": "MCP",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts"],
+      "read_in": "api/server.js:1288",
+      "required": false,
+      "feature": "MCP OAuth authorization server and Settings URL display",
+      "default_in": "api/server.js:1288",
+      "set_in": [
+        {"where": "template", "at": ".env.example:399", "how": "literal"},
+        {"where": "docs", "at": "docs/MCP_REMOTE.md:18", "how": "literal"}
+      ],
+      "what": "Enables OAuth 2.1 authorization endpoints for remote MCP connectors and shows the /mcp URL in Settings."
+    },
+    {
+      "name": "ADMIN_SOCKET_DIR",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts", "tests"],
+      "read_in": "api/admin-socket.js:29",
+      "required": false,
+      "default_in": "api/admin-socket.js:30",
+      "set_in": [],
+      "what": "Directory for the local Unix admin recovery socket (defaults to DATA_DIR)."
+    },
+    {
+      "name": "REMINDER_TICK_MS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts", "tests"],
+      "read_in": "api/server.js:456",
+      "required": false,
+      "default_in": "api/server.js:456",
+      "set_in": [],
+      "what": "Polling interval in milliseconds for scheduled push reminder ticks (default 10000)."
+    },
+    {
+      "name": "STATE_CACHE_TTL_MS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts", "tests"],
+      "read_in": "api/server.js:477",
+      "required": false,
+      "default_in": "api/server.js:477",
+      "set_in": [],
+      "what": "In-memory TTL in milliseconds for cached per-user state files."
+    },
+    {
+      "name": "BODY_TIMEOUT_MS",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts", "tests"],
+      "read_in": "api/server.js:3660",
+      "required": false,
+      "default_in": "api/server.js:3660",
+      "set_in": [],
+      "what": "Request body read timeout in milliseconds (default 300000)."
+    },
+    {
+      "name": "OAUTH_ANON_PER_MIN",
+      "secret": false,
+      "units": ["gym-api"],
+      "used_for": ["starts", "tests"],
+      "read_in": "api/server.js:2431",
+      "required": false,
+      "default_in": "api/server.js:2431",
+      "set_in": [],
+      "what": "Per-IP rate limit per minute on unauthenticated MCP OAuth client registration and authorization starts."
+    },
+    {
+      "name": "OPENGYM_API_URL",
+      "secret": false,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": "mcp/src/http.js:44",
+      "required": false,
+      "default_in": "mcp/src/http.js:44",
+      "set_in": [
+        {"where": "dockerfile", "at": "mcp/Dockerfile:42", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:90", "how": "reference"}
+      ],
+      "what": "Internal base URL of gym-api called by the Streamable HTTP MCP server."
+    },
+    {
+      "name": "MCP_PATH",
+      "secret": false,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": "mcp/src/http.js:45",
+      "required": false,
+      "default_in": "mcp/src/http.js:171",
+      "set_in": [],
+      "what": "HTTP route path served by the Streamable HTTP MCP server (default /mcp)."
+    },
+    {
+      "name": "MCP_ALLOWED_ORIGINS",
+      "secret": false,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": "mcp/src/http.js:46",
+      "required": false,
+      "default_in": "mcp/src/http.js:46",
+      "set_in": [],
+      "what": "Comma-separated browser Origin values accepted by the HTTP MCP server."
+    },
+    {
+      "name": "OPENGYM_SOURCE",
+      "secret": false,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": "mcp/src/index.js:20",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Forces the stdio MCP server backend mode to api or data."
+    },
+    {
+      "name": "OPENGYM_DATA",
+      "secret": false,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": ["mcp/src/index.js:20", "mcp/src/state.js:9"],
+      "required": false,
+      "default_in": "mcp/src/state.js:9",
+      "set_in": [],
+      "what": "Path to a local openGym data directory read directly by the stdio MCP server."
+    },
+    {
+      "name": "OPENGYM_UID",
+      "secret": false,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": "mcp/src/state.js:57",
+      "required": false,
+      "feature": "selecting one user profile when OPENGYM_DATA has multiple",
+      "default_in": null,
+      "set_in": [],
+      "what": "User profile ID selected by the stdio MCP server when multiple profiles exist in OPENGYM_DATA."
+    },
+    {
+      "name": "OPENGYM_URL",
+      "secret": false,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": ["mcp/src/api-client.js:55", "mcp/src/index.js:20"],
+      "required": false,
+      "feature": "remote API access and workout logging from stdio MCP",
+      "default_in": null,
+      "set_in": [],
+      "what": "Public base URL of an openGym instance used by the stdio MCP server."
+    },
+    {
+      "name": "OPENGYM_TOKEN",
+      "secret": true,
+      "units": ["opengym-mcp"],
+      "used_for": ["starts"],
+      "read_in": ["mcp/src/api-client.js:56", "mcp/src/index.js:20"],
+      "required": false,
+      "feature": "remote API access and workout logging from stdio MCP",
+      "default_in": null,
+      "set_in": [],
+      "what": "Scoped ogt_ API token authenticating the stdio MCP server against OPENGYM_URL."
+    },
+    {
+      "name": "CF_API_TOKEN",
+      "secret": true,
+      "units": ["cloudflare"],
+      "used_for": ["starts", "release"],
+      "read_in": "cloudflare/worker.js:80",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "cloudflare/wrangler.jsonc:4", "how": "secret"}
+      ],
+      "what": "Cloudflare API token allowing the failover Worker cron to toggle the opengym.ch/* route."
+    },
+    {
+      "name": "ZONE_ID",
+      "secret": false,
+      "units": ["cloudflare"],
+      "used_for": ["starts", "release"],
+      "read_in": "cloudflare/worker.js:80",
+      "required": true,
+      "default_in": "cloudflare/wrangler.jsonc:19",
+      "set_in": [
+        {"where": "deployment", "at": "cloudflare/wrangler.jsonc:19", "how": "literal"}
+      ],
+      "what": "Cloudflare DNS zone ID managed by the failover Worker."
+    },
+    {
+      "name": "ROUTE_PATTERN",
+      "secret": false,
+      "units": ["cloudflare"],
+      "used_for": ["starts", "release"],
+      "read_in": "cloudflare/worker.js:77",
+      "required": false,
+      "default_in": "cloudflare/wrangler.jsonc:20",
+      "set_in": [
+        {"where": "deployment", "at": "cloudflare/wrangler.jsonc:20", "how": "literal"}
+      ],
+      "what": "Cloudflare Worker route pattern toggled during homelab failover."
+    },
+    {
+      "name": "SCRIPT_NAME",
+      "secret": false,
+      "units": ["cloudflare"],
+      "used_for": ["starts", "release"],
+      "read_in": "cloudflare/worker.js:78",
+      "required": false,
+      "default_in": "cloudflare/wrangler.jsonc:21",
+      "set_in": [
+        {"where": "deployment", "at": "cloudflare/wrangler.jsonc:21", "how": "literal"}
+      ],
+      "what": "Cloudflare Worker script name attached to the failover route."
+    },
+    {
+      "name": "SITE_BASE",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:26",
+      "required": false,
+      "default_in": "scripts/routines/service/server.mjs:26",
+      "set_in": [],
+      "what": "URL base prefix served by the community routines submit service (default /routines/)."
+    },
+    {
+      "name": "SITE_DIR",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:31",
+      "required": false,
+      "feature": "serving built static routines directory",
+      "default_in": "scripts/routines/service/server.mjs:31",
+      "set_in": [],
+      "what": "Optional directory of built static routines site files served by the routines service."
+    },
+    {
+      "name": "CATALOGUE",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:33",
+      "required": false,
+      "default_in": "scripts/routines/service/Dockerfile:11",
+      "set_in": [
+        {"where": "dockerfile", "at": "scripts/routines/service/Dockerfile:11", "how": "literal"}
+      ],
+      "what": "Path to catalogue-lite.json used to validate routine exercise references."
+    },
+    {
+      "name": "ENV_LABEL",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:34",
+      "required": false,
+      "feature": "staging label in Telegram moderation messages",
+      "default_in": "scripts/routines/service/server.mjs:34",
+      "set_in": [],
+      "what": "Optional environment label (such as STAGING) tagged onto Telegram notifications."
+    },
+    {
+      "name": "PUBLIC_ORIGIN",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:35",
+      "required": false,
+      "default_in": "scripts/routines/service/server.mjs:35",
+      "set_in": [],
+      "what": "Public site origin used in links generated by the community routines submit service."
+    },
+    {
+      "name": "TELEGRAM_BOT_TOKEN",
+      "secret": true,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:36",
+      "required": false,
+      "feature": "Telegram moderation notifications and approve/reject callbacks",
+      "default_in": null,
+      "set_in": [],
+      "what": "Telegram Bot API token used by the routines submit service to send moderation prompts."
+    },
+    {
+      "name": "TELEGRAM_CHAT_ID",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:37",
+      "required": false,
+      "feature": "Telegram moderation target chat",
+      "default_in": null,
+      "set_in": [],
+      "what": "Telegram chat ID receiving routine submission moderation messages."
+    },
+    {
+      "name": "TELEGRAM_POLL",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:43",
+      "required": false,
+      "default_in": "scripts/routines/service/server.mjs:43",
+      "set_in": [],
+      "what": "Set to 0 to disable Telegram long-polling in the routines submit service."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:38",
+      "required": false,
+      "feature": "automated GitHub branch commits for approved routines",
+      "default_in": null,
+      "set_in": [],
+      "what": "GitHub API token used by the routines submit service to commit approved routines to the inbox branch."
+    },
+    {
+      "name": "GITHUB_REPO",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:39",
+      "required": false,
+      "default_in": "scripts/routines/service/server.mjs:39",
+      "set_in": [],
+      "what": "Target GitHub repository (owner/name) receiving approved community routine commits."
+    },
+    {
+      "name": "GITHUB_BRANCH",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:40",
+      "required": false,
+      "default_in": "scripts/routines/service/server.mjs:40",
+      "set_in": [],
+      "what": "Staging branch name (default routines-inbox) where approved routines are committed before manual PR creation."
+    },
+    {
+      "name": "GITHUB_BASE",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:41",
+      "required": false,
+      "default_in": "scripts/routines/service/server.mjs:41",
+      "set_in": [],
+      "what": "Base branch (default main) from which GITHUB_BRANCH is created if it does not yet exist."
+    },
+    {
+      "name": "CWEBP",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": "scripts/routines/service/server.mjs:42",
+      "required": false,
+      "default_in": "scripts/routines/service/server.mjs:42",
+      "set_in": [],
+      "what": "Executable name or path of cwebp used to transcode uploaded routine cover images."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web app",
+      "unit": "gym-api",
+      "method": "certificate",
+      "at": "frontend/src/views/Login.jsx:143",
+      "has": "Sign in with passkey",
+      "checked_at": "api/server.js:2721",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "api/server.js:2640"
+      },
+      "needed_for": [
+        "Passkey registration and sign-in",
+        "Multi-device training state synchronization",
+        "Administrator dashboard user, invite, audit, and Coach setup"
+      ],
+      "what": "Primary WebAuthn passkey sign-in and self-registration (note guest mode via ALLOW_GUEST allows local browser use without signing in)."
+    },
+    {
+      "interface": "Web app",
+      "unit": "gym-api",
+      "method": "form",
+      "at": "frontend/src/components/PasswordAuth.jsx:125",
+      "has": "<form onSubmit={submit}",
+      "checked_at": "api/server.js:1612",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "api/server.js:1657"
+      },
+      "needed_for": [
+        "Password registration and sign-in"
+      ],
+      "what": "Optional username/email and scrypt password sign-in offered when PASSWORD_LOGIN=1 is enabled."
+    },
+    {
+      "interface": "Web app",
+      "unit": "gym-api",
+      "external": "OpenID Connect provider",
+      "method": "external provider",
+      "at": "api/oidc/routes.js:137",
+      "has": "'GET /api/oidc/start'",
+      "checked_at": "api/oidc/routes.js:117",
+      "account": {
+        "from": "external",
+        "env": ["OIDC_ISSUER", "OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET"]
+      },
+      "needed_for": [
+        "OpenID Connect single sign-on"
+      ],
+      "what": "Optional OpenID Connect PKCE single sign-on enabled when OIDC_ISSUER and OIDC_CLIENT_ID are configured."
+    },
+    {
+      "interface": "Android app",
+      "unit": "gym-api",
+      "method": "token",
+      "at": "api/server.js:2857",
+      "has": "'POST /api/pair/redeem'",
+      "checked_at": "api/server.js:766",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "api/server.js:2837"
+      },
+      "needed_for": [
+        "Mobile device and watch pairing",
+        "Multi-device training state synchronization"
+      ],
+      "what": "One-time pairing code redeemed by the Android mobile app for a renewable bearer session token."
+    },
+    {
+      "interface": "iOS app",
+      "unit": "gym-api",
+      "method": "token",
+      "at": "api/server.js:2857",
+      "has": "'POST /api/pair/redeem'",
+      "checked_at": "api/server.js:766",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "api/server.js:2837"
+      },
+      "needed_for": [
+        "Mobile device and watch pairing",
+        "Multi-device training state synchronization"
+      ],
+      "what": "One-time pairing code redeemed by the iOS mobile app for a renewable bearer session token."
+    },
+    {
+      "interface": null,
+      "unit": "gym-api",
+      "method": "token",
+      "at": "api/server.js:2971",
+      "has": "'POST /api/tokens'",
+      "checked_at": "api/server.js:1316",
+      "account": {
+        "from": "registration",
+        "env": ["OPENGYM_TOKEN"],
+        "at": "api/server.js:2971"
+      },
+      "needed_for": [
+        "MCP connector OAuth authorization",
+        "MCP assistant training read and workout logging"
+      ],
+      "what": "Scoped ogt_ personal API token (created in Settings or minted via OAuth 2.1 PKCE) authenticating external MCP clients and calendar feeds."
+    },
+    {
+      "interface": "Zepp OS watch app",
+      "unit": "gym-api",
+      "method": "token",
+      "at": "api/server.js:2887",
+      "has": "'POST /api/watch/redeem'",
+      "checked_at": "api/server.js:2945",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "api/server.js:2880"
+      },
+      "needed_for": [
+        "Zepp OS watch relay workout sync"
+      ],
+      "what": "Watch-scoped bearer token redeemed from a pairing code to sync snapshots and workout events with the Zepp OS watch app."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": ":",
+      "what": "Root Gradle project in frontend/android is not started directly.",
+      "why": "frontend/android is the multi-module Gradle umbrella coordinating :app and :wear."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":",
+      "what": "Root Gradle umbrella has no tests of its own.",
+      "why": "Unit tests live in the :app and :wear subprojects."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":",
+      "what": "No debug command for the root Gradle umbrella.",
+      "why": "The umbrella project is not a runnable process."
+    },
+    {
+      "class": "not_started",
+      "unit": ":wear",
+      "what": "No local start command is declared for the Wear OS app.",
+      "why": "CI only tests and compiles :wear (:wear:testDebugUnitTest, :wear:compileReleaseKotlin); launching requires an Android Wear emulator or watch paired via Android Studio."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ":wear",
+      "what": "Wear OS app has no automated UI test suite.",
+      "why": "Only JVM unit tests (:wear:testDebugUnitTest) exist under frontend/android/wear."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":wear",
+      "what": "No command-line debug command for the Wear OS module.",
+      "why": "Debugging runs through Android Studio / ADB JDWP rather than a declared CLI command."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ":app",
+      "what": "Android app has no automated UI test suite declared in the repository.",
+      "why": "Only JVM unit tests (testSideloadDebugUnitTest) and manual emulator scripts (scripts/android/gym-reminder-emulator.sh) exist."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":app",
+      "what": "No CLI debug command for the Android app.",
+      "why": "Native Android debugging uses Android Studio / ADB attach rather than a declared script."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "App",
+      "what": "The Xcode App target itself has no unit test target.",
+      "why": "Swift unit tests live in the three local SwiftPM libraries (WatchCore, GymReminderCore, CueAudioCore), while App runs XCUITest UI tests."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "App",
+      "what": "Apple Watch app has no automated UI test suite.",
+      "why": "AppUITests (XCUITest) drives the iOS app only; watchOS simulator jobs in ios.yml capture demo screenshots rather than running UI assertions."
+    },
+    {
+      "class": "no_debug",
+      "unit": "App",
+      "what": "No CLI debug command for the iOS / watchOS Xcode app.",
+      "why": "Debugging runs via Xcode/LLDB rather than a declared command."
+    },
+    {
+      "class": "not_started",
+      "unit": "WatchCore",
+      "what": "WatchCore is a Swift library package and cannot be started standalone.",
+      "why": "It is linked into the watchOS app target inside frontend/ios/App."
+    },
+    {
+      "class": "no_debug",
+      "unit": "WatchCore",
+      "what": "No debug start command for WatchCore.",
+      "why": "WatchCore is a library tested via swift test."
+    },
+    {
+      "class": "not_started",
+      "unit": "GymReminderCore",
+      "what": "GymReminderCore is a Swift library package and cannot be started standalone.",
+      "why": "It is linked into the iOS app target inside frontend/ios/App."
+    },
+    {
+      "class": "no_debug",
+      "unit": "GymReminderCore",
+      "what": "No debug start command for GymReminderCore.",
+      "why": "GymReminderCore is a library tested via swift test."
+    },
+    {
+      "class": "not_started",
+      "unit": "CueAudioCore",
+      "what": "CueAudioCore is a Swift library package and cannot be started standalone.",
+      "why": "It is linked into the iOS app target inside frontend/ios/App."
+    },
+    {
+      "class": "no_debug",
+      "unit": "CueAudioCore",
+      "what": "No debug start command for CueAudioCore.",
+      "why": "CueAudioCore is a library tested via swift test."
+    },
+    {
+      "class": "not_started",
+      "unit": "opengym",
+      "what": "The Helm chart in helm/ is a Kubernetes deployment package, not a local runnable service.",
+      "why": "It deploys the built opengym-api and opengym-web container images into a Kubernetes cluster."
+    },
+    {
+      "class": "no_tests",
+      "unit": "opengym",
+      "what": "No automated Helm test execution is declared in CI workflows.",
+      "why": "helm/templates/tests exists for cluster helm test hooks, but no CI job runs helm test."
+    },
+    {
+      "class": "no_debug",
+      "unit": "opengym",
+      "what": "No debug command for the Helm chart.",
+      "why": "Helm chart templates are declarative manifests, not an executable runtime."
+    },
+    {
+      "class": "not_started",
+      "unit": "opengym-zepp",
+      "what": "No local simulator start command is declared for the Zepp OS watch app.",
+      "why": "watch-zepp/package.json declares only build (zeus build), test, and strings; running requires Zepp OS simulator or device."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "opengym-zepp",
+      "what": "Zepp OS watch app has no automated UI tests.",
+      "why": "Only Node unit tests under watch-zepp/test/ exist."
+    },
+    {
+      "class": "no_debug",
+      "unit": "opengym-zepp",
+      "what": "No debug command declared for the Zepp OS watch app.",
+      "why": "Zepp OS apps are debugged inside the external Zepp Simulator / Zeus dev environment."
+    },
+    {
+      "class": "not_started",
+      "unit": "frontend/garmin",
+      "what": "No start command is declared for the Garmin Connect IQ watch app.",
+      "why": "Launching the compiled .prg requires the external Garmin Connect IQ SDK simulator (connectiq / monkeydo)."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "frontend/garmin",
+      "what": "Garmin watch app has no automated UI tests.",
+      "why": "Only the static checker (frontend/garmin/check.mjs) and Monkey C unit test compilation are documented."
+    },
+    {
+      "class": "no_debug",
+      "unit": "frontend/garmin",
+      "what": "No debug command declared for the Garmin Connect IQ watch app.",
+      "why": "Connect IQ debugging requires the external Garmin SDK simulator and developer key."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "opengym-frontend",
+      "what": "Web app has no browser E2E/UI test suite (such as Playwright or Cypress).",
+      "why": "Frontend tests run under Vitest with happy-dom (unit and component tests), while real UI automation only covers the iOS XCUITest suite."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "opengym-frontend",
+      "what": "Vite dev and preview ports are not declared in frontend/vite.config.js or frontend/package.json.",
+      "why": "npm run dev and npm run preview rely on Vite's built-in defaults (5173 and 4173)."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "cloudflare",
+      "what": "Local Wrangler dev port is not declared in cloudflare/wrangler.jsonc.",
+      "why": "Wrangler chooses its default local dev port when running the failover Worker locally."
+    },
+    {
+      "class": "no_debug",
+      "unit": "cloudflare",
+      "what": "No debug command declared for the Cloudflare Worker.",
+      "why": "The Worker runs in Wrangler's workerd runtime without a declared attach configuration."
+    },
+    {
+      "class": "no_tests",
+      "unit": "website",
+      "what": "Marketing and docs website has no automated test suite.",
+      "why": "website/ contains static HTML, CSS, JS, and images (with website/api.html checked by root scripts/build-api-docs.mjs --check)."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "website",
+      "what": "Marketing and docs website has no automated UI tests.",
+      "why": "No browser test runner targets website/."
+    },
+    {
+      "class": "no_debug",
+      "unit": "website",
+      "what": "No debug command for the static marketing website.",
+      "why": "website/ is static files with no server-side runtime."
+    },
+    {
+      "class": "other_kind",
+      "unit": "opengym-frontend",
+      "what": "Validation and maintenance scripts outside the five command kinds: check:native-localizations, check-season-clock.mjs, bundle-size.mjs, check-locales.mjs, check-source-strings.mjs, app-icons.mjs.",
+      "why": "These scripts lint locales, check bundle size, verify build invariants, or regenerate icons rather than test/start/build/prepare/debug."
+    },
+    {
+      "class": "other_kind",
+      "unit": "gym-api",
+      "what": "Operational and check scripts outside the five command kinds: api/scripts/check-core-loadable.mjs and api/recover.js.",
+      "why": "check-core-loadable.mjs verifies ESM loadability and recover.js is a local admin account recovery CLI."
+    },
+    {
+      "class": "other_kind",
+      "unit": "opengym-mcp",
+      "what": "Static verification script outside the five command kinds: npm run check:node-loadable.",
+      "why": "Checks that MCP modules load under bare Node without Vite transforms."
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "Validation, auditing, and release scripts outside the five command kinds: scripts/catalogue/validate.mjs, scripts/catalogue/check-media.mjs, scripts/catalogue/media-hashes.mjs, scripts/routines/validate.mjs, scripts/ci/test-audit.mjs, scripts/ci/test-report.mjs, scripts/build-hevy-id-map.mjs, scripts/android/check-fdroid.sh, scripts/android/check-offline.sh, scripts/android/build-release.sh.",
+      "why": "These scripts perform static policy checks, CI report aggregation, data regeneration, or release signing rather than core dev/test commands."
+    },
+    {
+      "class": "other_kind",
+      "unit": "opengym-zepp",
+      "what": "Localization helper script outside the five command kinds: npm run strings (node zepp-strings.mjs).",
+      "why": "Synchronizes Zepp OS watch translation strings."
+    },
+    {
+      "class": "other_kind",
+      "unit": "cloudflare",
+      "what": "Deployment command outside the five command kinds: npx wrangler deploy -c cloudflare/wrangler.jsonc.",
+      "why": "Deploys the failover Worker to Cloudflare Workers production."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "gym-api",
+      "what": "Live external provider testing requires third-party accounts or keys for OIDC providers, Strava OAuth, AI Coach providers (Anthropic, OpenAI, Gemini, OpenRouter), and WebDAV backup servers.",
+      "why": "The repository's automated tests mock these externals or use FIXTURE_MODE; real end-to-end runs need external credentials not committed to the repo."
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "Live operation of the routines submit service and Hevy ID map generator requires Telegram Bot, GitHub, and Hevy API credentials.",
+      "why": "TELEGRAM_BOT_TOKEN, GITHUB_TOKEN, and HEVY_API_KEY are external credentials supplied at runtime."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "cloudflare",
+      "what": "Deploying or executing failover route toggles requires a real Cloudflare account and CF_API_TOKEN.",
+      "why": "CF_API_TOKEN is stored as a Cloudflare Workers dashboard secret."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "frontend/garmin",
+      "what": "Garmin Connect IQ SDK (monkeyc, device compiler manifests) and developer_key.der live outside the repository.",
+      "why": "Garmin's SDK is proprietary and installed separately; CI runs only the SDK-free static checker."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ":app",
+      "what": "Android release keystore, Play Store upload credentials, and full-resolution licensed Gym Visual exercise media packs live outside the repository.",
+      "why": "Signing keys and licensed HD animations are excluded from the public checkout (docs/MOBILE.md, docs/APP_STORES.md)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "App",
+      "what": "Apple Developer signing certificates, App Store Connect / TestFlight credentials, and the closed-source Garmin Connect IQ Mobile Swift package live outside the repository.",
+      "why": "iOS CI builds unsigned Simulator artifacts and fetches the Garmin Mobile SDK externally."
+    }
+  ]
+}

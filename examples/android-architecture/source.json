@@ -2,5 +2,5 @@
   "repo": "https://github.com/android/architecture-samples",
   "commit": "ee66e1526b84c026615df032c705842b7d2a521f",
   "licence": "Apache-2.0",
-  "why": "Official Android Todo sample app in Kotlin built with Gradle (Kotlin DSL and version catalog), Jetpack Compose, Navigation Compose, Room SQLite, Hilt dependency injection, and Kotlin Coroutines/Flow across :app and :shared-test modules."
+  "why": "Official Android Architecture Samples to-do mobile app in Kotlin using Jetpack Compose, Navigation Compose, Hilt, Room SQLite, Kotlin Coroutines/Flow, and a multi-module Gradle build (:app and :shared-test)."
 }

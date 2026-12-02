@@ -1,0 +1,1932 @@
+{
+  "case": "listmonk",
+  "root": "listmonk",
+  "scope": "sistema",
+  "commit": "14035ecb4d7381cfe8c02338d284e1c8f86fcde2",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "listmonk",
+      "type": "altro",
+      "members": ["."],
+      "what": "Self-hosted newsletter, mailing list, and transactional email manager with a Go/Echo backend, PostgreSQL database, SSR Alpine.js admin panel, public subscriber site, visual email builder, E2E test suite, and build/release automation.",
+      "proof": [
+        {"at": "cmd/main.go:206", "has": "func main()"},
+        {"at": "go.mod:1", "has": "module github.com/knadh/listmonk"}
+      ]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["cmd/handlers.go:75", "static/admin/views/base.html:43"],
+      "what": "Authenticated operator who manages lists, subscribers, campaigns, templates, media, users, roles, and settings through the admin web UI.",
+      "proof": [
+        {"at": "cmd/handlers.go:75", "has": "ViewDashboard"},
+        {"at": "static/admin/partials/sidebar.html:7", "has": "globals.terms.dashboard"}
+      ]
+    },
+    {
+      "name": "Newsletter subscriber",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["cmd/handlers.go:320", "static/public/templates/subscription-form.html:6"],
+      "what": "Newsletter reader who subscribes, confirms double opt-in, opens and clicks campaign messages, browses public archives, and manages preferences, data export, or erasure.",
+      "proof": [
+        {"at": "cmd/handlers.go:320", "has": "SubscriptionFormPage"},
+        {"at": "cmd/handlers.go:322", "has": "SubscriptionPage"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["Makefile:54", "tests/README.md:14"],
+      "what": "Engineer or operator who installs, upgrades, builds, tests, translates, or releases listmonk.",
+      "proof": [
+        {"at": "Makefile:54", "has": "build: $(BIN)"},
+        {"at": "cmd/init.go:196", "has": "setup database (first time)"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["static/admin/views/base.html:40", "static/public/templates/index.html:10", "tests/playwright.config.js:47"],
+      "what": "Web browser rendering the SSR admin pages, the visual email editor iframe, and the public subscriber pages.",
+      "proof": [
+        {"at": "static/admin/views/base.html:40", "has": "width=device-width"},
+        {"at": "tests/playwright.config.js:47", "has": "Desktop Chrome"}
+      ]
+    },
+    {
+      "name": "Linux host",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["Dockerfile:1", "listmonk@.service:15", "listmonk-simple.service:17"],
+      "what": "Linux server or container host running the compiled listmonk binary, systemd units, and local media upload storage.",
+      "proof": [
+        {"at": "Dockerfile:26", "has": "./listmonk"},
+        {"at": "listmonk@.service:15", "has": "/usr/bin/listmonk"}
+      ]
+    },
+    {
+      "name": "API client",
+      "type": "applicazione",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "external program calling the REST, transactional, and public JSON APIs",
+      "mode": "HTTP requests with API token, HTTP Basic auth, or public endpoints",
+      "evidence": ["internal/auth/auth.go:543", "cmd/handlers.go:245", "cmd/handlers.go:312"],
+      "what": "Any external application or integration calling listmonk's authenticated REST API, transactional mail API, native bounce webhook, or public subscription API.",
+      "proof": [
+        {"at": "internal/auth/auth.go:543", "has": "parseAuthHeader"},
+        {"at": "cmd/handlers.go:245", "has": "SendTxMessage"}
+      ]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "relational database server",
+      "mode": "SQL connections via lib/pq and sqlx",
+      "evidence": ["cmd/init.go:385", "docker-compose.yml:47", "dev/docker-compose.yml:14"],
+      "what": "PostgreSQL database server storing subscribers, lists, campaigns, templates, media metadata, tracking analytics, bounces, users, roles, sessions, and settings.",
+      "proof": [
+        {"at": "cmd/init.go:385", "has": "sqlx.Connect(\"postgres\""},
+        {"at": "docker-compose.yml:47", "has": "postgres:17-alpine"}
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "outgoing email delivery",
+      "mode": "pooled SMTP connections via smtppool with STARTTLS, TLS, or plain auth",
+      "evidence": ["internal/messenger/email/email.go:106", "internal/messenger/email/email.go:226", "schema.sql:280"],
+      "what": "One or more configured SMTP relay servers that deliver campaign messages, transactional emails, double opt-in confirmations, password resets, and system notifications.",
+      "proof": [
+        {"at": "internal/messenger/email/email.go:106", "has": "smtppool.New"},
+        {"at": "internal/messenger/email/email.go:226", "has": "srv.pool.Send(em)"}
+      ]
+    },
+    {
+      "name": "POP3 bounce mailbox",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "incoming bounce message retrieval",
+      "mode": "periodic POP3 polling via go-pop3",
+      "evidence": ["internal/bounce/mailbox/pop.go:71", "internal/bounce/mailbox/pop.go:85", "schema.sql:293"],
+      "what": "Configured POP3 mailbox polled periodically to fetch, parse, classify, and delete DSN and ARF bounce emails.",
+      "proof": [
+        {"at": "internal/bounce/mailbox/pop.go:71", "has": "pop3.New"},
+        {"at": "internal/bounce/mailbox/pop.go:116", "has": "c.RetrRaw(id)"}
+      ]
+    },
+    {
+      "name": "HTTP postback messenger",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "custom non-email message delivery channel",
+      "mode": "HTTP JSON POST requests with optional HTTP Basic auth",
+      "evidence": ["internal/messenger/postback/postback.go:141", "internal/messenger/postback/postback.go:197", "cmd/init.go:824"],
+      "what": "User-configured HTTP endpoint receiving JSON payloads for SMS, chat, or custom campaign and transactional delivery.",
+      "proof": [
+        {"at": "internal/messenger/postback/postback.go:141", "has": "p.exec(http.MethodPost, p.o.RootURL"},
+        {"at": "internal/messenger/postback/postback.go:197", "has": "p.c.Do(req)"}
+      ]
+    },
+    {
+      "name": "AWS S3",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "aws.s3",
+      "family": "provider",
+      "role": "object storage for uploaded campaign media",
+      "mode": "S3 HTTP API calls via simples3",
+      "evidence": ["internal/media/providers/s3/s3.go:40", "internal/media/providers/s3/s3.go:84", "cmd/init.go:861"],
+      "what": "Amazon S3 or S3-compatible bucket storing uploaded media files and thumbnails when upload.provider is set to s3.",
+      "proof": [
+        {"at": "internal/media/providers/s3/s3.go:84", "has": "c.s3.FilePut(p)"},
+        {"at": "internal/media/providers/s3/s3.go:120", "has": "c.s3.FileDownload"}
+      ]
+    },
+    {
+      "name": "OIDC identity provider",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "single sign-on identity provider for admin users",
+      "mode": "OpenID Connect discovery, browser redirects, token exchange, and UserInfo calls",
+      "evidence": ["internal/auth/auth.go:170", "internal/auth/auth.go:279", "cmd/auth.go:235"],
+      "what": "Configured OpenID Connect provider (such as Google, Microsoft, Auth0, GitHub, or self-hosted IdP) authenticating admin users and optionally syncing roles.",
+      "proof": [
+        {"at": "internal/auth/auth.go:170", "has": "oidc.NewProvider"},
+        {"at": "internal/auth/auth.go:279", "has": "cfg.Exchange"}
+      ]
+    },
+    {
+      "name": "hCaptcha",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "hcaptcha",
+      "family": "provider",
+      "role": "anti-bot verification on public subscription forms",
+      "mode": "browser widget script and server-side siteverify HTTP POST",
+      "evidence": ["internal/captcha/captcha.go:20", "internal/captcha/captcha.go:175", "static/public/templates/subscription-form.html:41"],
+      "what": "Optional hCaptcha challenge widget and verification API protecting the public HTML subscription form.",
+      "proof": [
+        {"at": "internal/captcha/captcha.go:20", "has": "https://hcaptcha.com/siteverify"},
+        {"at": "static/public/templates/subscription-form.html:41", "has": "js.hcaptcha.com/1/api.js"}
+      ]
+    },
+    {
+      "name": "AWS Simple Email Service",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "aws.ses",
+      "family": "piattaforma di integrazione",
+      "role": "inbound SES bounce and complaint notifications",
+      "mode": "signed Amazon SNS HTTP webhook POSTs",
+      "evidence": ["cmd/bounce.go:268", "internal/bounce/webhooks/ses.go:120"],
+      "what": "Amazon SES bounce and complaint events delivered via SNS to POST /webhooks/service/ses.",
+      "proof": [
+        {"at": "cmd/bounce.go:268", "has": "service == \"ses\""},
+        {"at": "internal/bounce/webhooks/ses.go:120", "has": "ProcessBounce"}
+      ]
+    },
+    {
+      "name": "AWS Notification Service",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "aws.sns",
+      "family": "provider",
+      "role": "SNS webhook signature certificate delivery and topic subscription confirmation",
+      "mode": "outbound HTTP GET to SNS signing cert URL and SubscribeURL",
+      "evidence": ["internal/bounce/webhooks/ses.go:26", "internal/bounce/webhooks/ses.go:107", "internal/bounce/webhooks/ses.go:251"],
+      "what": "Amazon SNS endpoints fetched by the SES webhook handler to verify X.509 signing certificates and confirm topic subscriptions.",
+      "proof": [
+        {"at": "internal/bounce/webhooks/ses.go:107", "has": "http.Get(u)"},
+        {"at": "internal/bounce/webhooks/ses.go:251", "has": "http.Get(certURL)"}
+      ]
+    },
+    {
+      "name": "Azure Communication Services",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "azure",
+      "family": "piattaforma di integrazione",
+      "role": "inbound email bounce notifications",
+      "mode": "Azure Event Grid webhook POSTs",
+      "evidence": ["cmd/bounce.go:292", "internal/bounce/webhooks/azure.go:91"],
+      "what": "Azure Communication Services bounce notifications delivered via Event Grid to POST /webhooks/service/azure.",
+      "proof": [
+        {"at": "cmd/bounce.go:292", "has": "service == \"azure\""},
+        {"at": "internal/bounce/webhooks/azure.go:91", "has": "ProcessBounce"}
+      ]
+    },
+    {
+      "name": "Sendgrid",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "sendgrid",
+      "family": "piattaforma di integrazione",
+      "role": "inbound email bounce notifications",
+      "mode": "signed Event Webhook HTTP POSTs",
+      "evidence": ["cmd/bounce.go:317", "internal/bounce/webhooks/sendgrid.go:52"],
+      "what": "SendGrid bounce and spam-report events delivered to POST /webhooks/service/sendgrid.",
+      "proof": [
+        {"at": "cmd/bounce.go:317", "has": "service == \"sendgrid\""},
+        {"at": "internal/bounce/webhooks/sendgrid.go:52", "has": "ProcessBounce"}
+      ]
+    },
+    {
+      "name": "Postmark",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "postmark",
+      "family": "piattaforma di integrazione",
+      "role": "inbound email bounce notifications",
+      "mode": "Basic-authenticated webhook HTTP POSTs",
+      "evidence": ["cmd/bounce.go:332", "internal/bounce/webhooks/postmark.go:52"],
+      "what": "Postmark bounce and spam-complaint events delivered to POST /webhooks/service/postmark.",
+      "proof": [
+        {"at": "cmd/bounce.go:332", "has": "service == \"postmark\""},
+        {"at": "internal/bounce/webhooks/postmark.go:52", "has": "ProcessBounce"}
+      ]
+    },
+    {
+      "name": "ForwardEmail",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "inbound email bounce notifications",
+      "mode": "HMAC-signed webhook HTTP POSTs",
+      "evidence": ["cmd/bounce.go:345", "internal/bounce/webhooks/forwardemail.go:49"],
+      "what": "ForwardEmail bounce webhooks delivered to POST /webhooks/service/forwardemail.",
+      "proof": [
+        {"at": "cmd/bounce.go:345", "has": "service == \"forwardemail\""},
+        {"at": "internal/bounce/webhooks/forwardemail.go:49", "has": "ProcessBounce"}
+      ]
+    },
+    {
+      "name": "Lettermint",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "inbound email bounce notifications",
+      "mode": "HMAC-signed webhook HTTP POSTs",
+      "evidence": ["cmd/bounce.go:362", "internal/bounce/webhooks/lettermint.go:48"],
+      "what": "Lettermint bounce webhooks delivered to POST /webhooks/service/lettermint.",
+      "proof": [
+        {"at": "cmd/bounce.go:362", "has": "service == \"lettermint\""},
+        {"at": "internal/bounce/webhooks/lettermint.go:48", "has": "ProcessBounce"}
+      ]
+    },
+    {
+      "name": "listmonk update server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "release version check and admin notice feed",
+      "mode": "periodic HTTP GET to update.listmonk.app/update.json",
+      "evidence": ["cmd/updates.go:13", "cmd/updates.go:44"],
+      "what": "Upstream update metadata endpoint polled every 24 hours when app.check_updates is enabled.",
+      "proof": [
+        {"at": "cmd/updates.go:13", "has": "https://update.listmonk.app/update.json"},
+        {"at": "cmd/updates.go:44", "has": "http.Get(updateCheckURL)"}
+      ]
+    },
+    {
+      "name": "Openai",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "provider",
+      "role": "automated translation of i18n language packs",
+      "mode": "Chat Completions API via the openai Python client",
+      "evidence": ["scripts/translate-i18n.py:6", "scripts/translate-i18n.py:21"],
+      "what": "OpenAI API called by scripts/translate-i18n.py to translate missing keys in i18n/*.json.",
+      "proof": [
+        {"at": "scripts/translate-i18n.py:6", "has": "client = OpenAI("},
+        {"at": "scripts/translate-i18n.py:21", "has": "chat.completions.create"}
+      ]
+    },
+    {
+      "name": "Mailhog",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "mailhog",
+      "family": "provider",
+      "role": "local SMTP capture server and inspection API for development and E2E tests",
+      "mode": "SMTP on port 1025 and HTTP API on port 8025",
+      "evidence": ["dev/docker-compose.yml:9", "tests/playwright.config.js:6", "tests/helpers.js:54"],
+      "what": "Local MailHog service capturing outgoing emails and exposing /api/v2/messages for Playwright assertions.",
+      "proof": [
+        {"at": "dev/docker-compose.yml:9", "has": "mailhog/mailhog:v1.0.1"},
+        {"at": "tests/helpers.js:59", "has": "/api/v2/messages"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI, nightly build, release, PR review, and documentation runner",
+      "mode": "workflow files triggered by pushes, tags, pull requests, and cron schedules",
+      "evidence": [".github/workflows/build-sanity.yml:12", ".github/workflows/release.yml:12", ".github/workflows/nightly.yml:4"],
+      "what": "GitHub Actions runners executing build sanity checks, GoReleaser releases, nightly builds, stale issue cleanup, and docs deploys.",
+      "proof": [
+        {"at": ".github/workflows/build-sanity.yml:12", "has": "runs-on: ubuntu-latest"},
+        {"at": ".github/workflows/release.yml:59", "has": "goreleaser/goreleaser-action"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release hosting, GHCR container registry, Feather icon download, and raw i18n files",
+      "mode": "GitHub API, gh CLI, Docker push to ghcr.io, and HTTPS downloads",
+      "evidence": [".github/workflows/release.yml:46", ".github/workflows/nightly.yml:145", "scripts/build-icons.py:10", "docs/i18n/main.js:1"],
+      "what": "GitHub platform hosting source, releases, GHCR images (ghcr.io/knadh/listmonk), Feather icons archive, and raw i18n JSON.",
+      "proof": [
+        {"at": ".github/workflows/release.yml:46", "has": "registry: ghcr.io"},
+        {"at": "scripts/build-icons.py:10", "has": "feathericons/feather"}
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "static hosting for listmonk.app marketing site, docs, Swagger UI, and i18n helper",
+      "mode": "git branch deployment via actions-gh-pages",
+      "evidence": [".github/workflows/github-pages.yml:67", ".github/workflows/github-pages.yml:72"],
+      "what": "GitHub Pages hosting the published gh-pages site at listmonk.app.",
+      "proof": [
+        {"at": ".github/workflows/github-pages.yml:67", "has": "peaceiris/actions-gh-pages"},
+        {"at": ".github/workflows/github-pages.yml:72", "has": "cname: listmonk.app"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "base container images and published listmonk/listmonk registry",
+      "mode": "Docker image pull at build time and push at release time",
+      "evidence": ["Dockerfile:1", "dev/app.Dockerfile:1", ".github/workflows/release.yml:38", ".goreleaser.yml:53"],
+      "what": "Container registry supplying alpine, golang, oven/bun, postgres, mailhog, and adminer images and hosting listmonk/listmonk releases.",
+      "proof": [
+        {"at": "Dockerfile:1", "has": "FROM alpine:latest"},
+        {"at": ".goreleaser.yml:53", "has": "DOCKER_ORG"}
+      ]
+    },
+    {
+      "name": "Admin web app",
+      "type": "applicazione",
+      "inside": "listmonk",
+      "on": ["Browser"],
+      "members": [
+        "static/admin",
+        "static/public/templates/admin-base.html",
+        "static/public/templates/admin-message.html",
+        "static/public/templates/login.html",
+        "static/public/templates/login-setup.html",
+        "static/public/templates/twofa.html",
+        "static/public/templates/forgot-password.html",
+        "static/public/templates/reset-password.html",
+        "static/public/templates/verify-email.html"
+      ],
+      "what": "Server-rendered admin dashboard built with Go html/template, Alpine.js, Oat CSS, CodeMirror, Chart.js, Squire RTE, and the embedded React/Vite visual email editor.",
+      "proof": [
+        {"at": "static/admin/package.json:6", "has": "listmonk SSR admin frontend"},
+        {"at": "static/admin/build.mjs:45", "has": "Bun.build"}
+      ]
+    },
+    {
+      "name": "Public subscriber site",
+      "type": "applicazione",
+      "inside": "listmonk",
+      "on": ["Browser"],
+      "members": [
+        "static/public/index.html",
+        "static/public/static",
+        "static/public/templates/home.html",
+        "static/public/templates/index.html",
+        "static/public/templates/message.html",
+        "static/public/templates/subscription-form.html",
+        "static/public/templates/optin.html",
+        "static/public/templates/subscription.html",
+        "static/public/templates/archive.html"
+      ],
+      "what": "Public-facing pages for newsletter sign-up, double opt-in confirmation, unsubscribe/preferences, self-service data export and wipe, hosted campaign views, and public archives.",
+      "proof": [
+        {"at": "cmd/init.go:1058", "has": "/public/templates/*.html"},
+        {"at": "static/public/templates/subscription-form.html:1", "has": "subscription-form"}
+      ]
+    },
+    {
+      "name": "Backend server",
+      "type": "servizio o API",
+      "inside": "listmonk",
+      "on": ["Linux host"],
+      "members": [
+        "cmd",
+        "internal/auth",
+        "internal/bounce",
+        "internal/buflog",
+        "internal/captcha",
+        "internal/core",
+        "internal/events",
+        "internal/i18n",
+        "internal/manager",
+        "internal/media",
+        "internal/messenger",
+        "internal/notifs",
+        "internal/subimporter",
+        "internal/throttle",
+        "internal/tmptokens",
+        "internal/urlsign",
+        "internal/utils",
+        "i18n",
+        "permissions.json",
+        "static/email-templates",
+        "config.toml.sample",
+        "go.mod",
+        "go.sum"
+      ],
+      "what": "Single Go binary serving the Echo HTTP server, SSR views, REST API, public endpoints, campaign dispatch workers, bounce manager, bulk importer, and cron maintenance jobs.",
+      "proof": [
+        {"at": "cmd/main.go:329", "has": "initHTTPServer"},
+        {"at": "cmd/init.go:1044", "has": "echo.New()"}
+      ]
+    },
+    {
+      "name": "Database",
+      "type": "database",
+      "inside": "listmonk",
+      "on": ["Postgres"],
+      "members": ["schema.sql", "queries", "internal/migrations", "models"],
+      "what": "PostgreSQL schema, embedded SQL query catalogue, sequential schema migrations, and Go domain models.",
+      "proof": [
+        {"at": "schema.sql:20", "has": "CREATE TABLE subscribers"},
+        {"at": "cmd/init.go:397", "has": "func readQueries"}
+      ]
+    },
+    {
+      "name": "End-to-end test suite",
+      "type": "altro",
+      "inside": "listmonk",
+      "members": ["tests"],
+      "what": "Playwright browser test suite covering all admin workflows against a fresh listmonk server, PostgreSQL database, and MailHog instance.",
+      "proof": [
+        {"at": "tests/package.json:2", "has": "listmonk-tests"},
+        {"at": "tests/playwright.config.js:9", "has": "testDir: './specs'"}
+      ]
+    },
+    {
+      "name": "Maintenance scripts",
+      "type": "altro",
+      "inside": "listmonk",
+      "members": ["scripts", "project.inlang.json"],
+      "what": "Developer utility scripts for building Feather SVG icon sprites, checking and translating i18n packs, and populating dummy database data.",
+      "proof": [
+        {"at": "scripts/build-icons.py:10", "has": "FEATHER_ZIP_URL"},
+        {"at": "scripts/populate-dummy.py:2", "has": "Populates a listmonk database"}
+      ]
+    },
+    {
+      "name": "Documentation and marketing sites",
+      "type": "altro",
+      "inside": "listmonk",
+      "members": ["docs"],
+      "what": "Hugo landing site (docs/site), MkDocs documentation (docs/docs), OpenAPI specification (docs/swagger), and standalone Vue i18n helper (docs/i18n).",
+      "proof": [
+        {"at": "docs/docs/mkdocs.yml:1", "has": "site_name: listmonk / Documentation"},
+        {"at": "docs/site/config.toml:1", "has": "https://listmonk.app/"}
+      ]
+    },
+    {
+      "name": "Deployment and build files",
+      "type": "altro",
+      "inside": "listmonk",
+      "members": [
+        "Makefile",
+        "Dockerfile",
+        "docker-compose.yml",
+        "docker-entrypoint.sh",
+        "dev",
+        "listmonk@.service",
+        "listmonk-simple.service",
+        ".goreleaser.yml",
+        ".goreleaser-nightly.yml",
+        ".devcontainer",
+        ".go-version",
+        ".dockerignore"
+      ],
+      "what": "Build targets, production and development Docker configurations, systemd unit templates, and GoReleaser manifests.",
+      "proof": [
+        {"at": "Makefile:123", "has": "dist: $(STUFFBIN) build build-frontend"},
+        {"at": "docker-compose.yml:12", "has": "image: listmonk/listmonk:latest"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "listmonk",
+      "members": [".github"],
+      "what": "GitHub Actions workflows and issue templates for CI sanity checks, releases, nightly builds, AI PR review, contribution gating, stale cleanup, and GitHub Pages deploys.",
+      "proof": [
+        {"at": ".github/workflows/build-sanity.yml:1", "has": "name: Build Sanity Check"},
+        {"at": ".github/workflows/release.yml:1", "has": "name: goreleaser"}
+      ]
+    },
+    {
+      "name": "Admin shell",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/admin/views/base.html",
+        "static/admin/views/message.html",
+        "static/admin/partials/sidebar.html",
+        "static/admin/partials/global-notices.html",
+        "static/admin/partials/avatar.html",
+        "static/admin/partials/breadcrumbs.html",
+        "static/admin/partials/empty-state.html",
+        "static/admin/partials/filter-badge.html",
+        "static/admin/partials/pagination.html",
+        "static/admin/assets/js/main.js",
+        "static/admin/assets/js/i18n.js",
+        "static/admin/assets/js/table.js",
+        "static/admin/assets/js/tag-selector.js",
+        "static/admin/assets/js/utils.js",
+        "static/admin/assets/css"
+      ],
+      "what": "Shared admin layout providing sidebar navigation, user dropdown with logout and theme switcher, restart prompt, SSE error toast listener, and JSON API helper.",
+      "proof": [
+        {"at": "static/admin/views/base.html:43", "has": "x-data=\"adminApp\""},
+        {"at": "static/admin/assets/js/main.js:175", "has": "export async function api("}
+      ]
+    },
+    {
+      "name": "Admin sign-in and recovery screens",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/public/templates/login.html",
+        "static/public/templates/login-setup.html",
+        "static/public/templates/twofa.html",
+        "static/public/templates/forgot-password.html",
+        "static/public/templates/reset-password.html",
+        "static/public/templates/verify-email.html",
+        "static/public/templates/admin-base.html",
+        "static/public/templates/admin-message.html"
+      ],
+      "routes": [
+        "GET /admin/login",
+        "POST /admin/login",
+        "GET /admin/login/twofa",
+        "POST /admin/login/twofa",
+        "GET /admin/forgot",
+        "POST /admin/forgot",
+        "GET /admin/reset",
+        "POST /admin/reset",
+        "GET /admin/verify-email",
+        "POST /admin/verify-email"
+      ],
+      "what": "Unauthenticated admin views for password/OIDC login, first-time superadmin creation, TOTP 2FA verification, password recovery, and email change verification.",
+      "proof": [
+        {"at": "static/public/templates/login.html:7", "has": "action=\"/admin/login\""},
+        {"at": "static/public/templates/login-setup.html:1", "has": "admin-login-setup"}
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/admin/views/dashboard.html",
+        "static/admin/assets/js/views/dashboard.js",
+        "static/admin/assets/js/charts.js"
+      ],
+      "routes": ["GET /admin"],
+      "what": "Admin landing screen showing subscriber, list, campaign, and message totals, charts, and active campaigns.",
+      "proof": [
+        {"at": "static/admin/views/dashboard.html:1", "has": "admin-dashboard"},
+        {"at": "cmd/handlers.go:75", "has": "ViewDashboard"}
+      ]
+    },
+    {
+      "name": "Lists and forms screens",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/admin/views/lists.html",
+        "static/admin/views/list.html",
+        "static/admin/views/forms.html",
+        "static/admin/partials/list-form.html",
+        "static/admin/partials/list-info.html",
+        "static/admin/partials/list-selector.html",
+        "static/admin/assets/js/views/lists.js",
+        "static/admin/assets/js/views/forms.js"
+      ],
+      "routes": [
+        "GET /admin/lists",
+        "GET /admin/lists/new",
+        "GET /admin/lists/:id",
+        "GET /admin/lists/:id/edit",
+        "GET /admin/lists/forms"
+      ],
+      "what": "Screens for creating, editing, archiving, and deleting mailing lists and generating embeddable HTML subscription forms.",
+      "proof": [
+        {"at": "static/admin/views/lists.html:1", "has": "admin-lists"},
+        {"at": "static/admin/views/forms.html:1", "has": "admin-forms"}
+      ]
+    },
+    {
+      "name": "Subscribers, import, and bounces screens",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/admin/views/subscribers.html",
+        "static/admin/views/subscriber.html",
+        "static/admin/views/import.html",
+        "static/admin/views/bounces.html",
+        "static/admin/partials/subscriber-form.html",
+        "static/admin/partials/subscriber-info.html",
+        "static/admin/partials/subscriber-lists.html",
+        "static/admin/partials/manage-lists-form.html",
+        "static/admin/partials/bounces-table.html",
+        "static/admin/assets/js/views/subscribers.js",
+        "static/admin/assets/js/views/import.js",
+        "static/admin/assets/js/views/bounces.js"
+      ],
+      "routes": [
+        "GET /admin/subscribers",
+        "POST /admin/subscribers",
+        "GET /admin/subscribers/lists/:id",
+        "POST /admin/subscribers/lists/:id",
+        "GET /admin/subscribers/new",
+        "GET /admin/subscribers/:id",
+        "GET /admin/subscribers/:id/edit",
+        "GET /admin/subscribers/:id/lists",
+        "GET /admin/subscribers/:id/bounces",
+        "GET /admin/subscribers/import",
+        "GET /admin/subscribers/bounces"
+      ],
+      "what": "Screens for querying, segmenting, editing, exporting, blocklisting, bulk-importing subscribers via CSV/ZIP, and reviewing bounce records.",
+      "proof": [
+        {"at": "static/admin/views/subscribers.html:1", "has": "admin-subscribers"},
+        {"at": "static/admin/views/import.html:1", "has": "admin-import"}
+      ]
+    },
+    {
+      "name": "Campaigns, templates, media, and analytics screens",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/admin/views/campaigns.html",
+        "static/admin/views/campaign.html",
+        "static/admin/views/templates.html",
+        "static/admin/views/template.html",
+        "static/admin/views/media.html",
+        "static/admin/views/media-fragment.html",
+        "static/admin/views/analytics.html",
+        "static/admin/partials/campaign-archive.html",
+        "static/admin/partials/campaign-attachments.html",
+        "static/admin/partials/campaign-attribs.html",
+        "static/admin/partials/campaign-content.html",
+        "static/admin/partials/campaign-form.html",
+        "static/admin/partials/campaign-info.html",
+        "static/admin/partials/campaign-preview.html",
+        "static/admin/partials/campaigns-table.html",
+        "static/admin/partials/template-preview.html",
+        "static/admin/partials/media-gallery.html",
+        "static/admin/partials/media-gallery-item.html",
+        "static/admin/partials/media-picker.html",
+        "static/admin/partials/media-preview.html",
+        "static/admin/partials/richtext-editor.html",
+        "static/admin/partials/analytics-activity.html",
+        "static/admin/partials/analytics-date-range.html",
+        "static/admin/assets/js/views/campaigns.js",
+        "static/admin/assets/js/views/campaign.js",
+        "static/admin/assets/js/views/templates.js",
+        "static/admin/assets/js/views/media.js",
+        "static/admin/assets/js/views/analytics.js",
+        "static/admin/assets/js/content.js",
+        "static/admin/assets/js/code-editor.js",
+        "static/admin/assets/js/editor-theme.js",
+        "static/admin/assets/js/richtext-editor.js",
+        "static/admin/assets/js/richtext"
+      ],
+      "routes": [
+        "GET /admin/campaigns",
+        "GET /admin/campaigns/new",
+        "GET /admin/campaigns/:id",
+        "GET /admin/campaigns/:id/:tab",
+        "GET /admin/campaigns/media",
+        "GET /admin/campaigns/media/fragment",
+        "GET /admin/campaigns/analytics",
+        "GET /admin/lists/analytics",
+        "GET /admin/templates",
+        "GET /admin/templates/new",
+        "GET /admin/templates/:id"
+      ],
+      "what": "Screens for composing, previewing, testing, launching, and monitoring campaigns, managing HTML/visual/transactional templates, uploading media, and viewing view/click analytics.",
+      "proof": [
+        {"at": "static/admin/views/campaign.html:1", "has": "admin-campaign"},
+        {"at": "static/admin/views/media.html:1", "has": "admin-media"}
+      ]
+    },
+    {
+      "name": "Visual email editor",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/admin/assets/js/visual-editor.js",
+        "static/admin/assets/js/email-builder"
+      ],
+      "what": "React/MUI/Vite drag-and-drop email builder loaded as a UMD bundle inside a sandboxed iframe via the <visual-editor> WebComponent and synced through window.postMessage.",
+      "proof": [
+        {"at": "static/admin/assets/js/visual-editor.js:3", "has": "class VisualEditor"},
+        {"at": "static/admin/assets/js/email-builder/vite.config.ts:13", "has": "name: 'EmailBuilder'"}
+      ]
+    },
+    {
+      "name": "Users, roles, and profile screens",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/admin/views/users.html",
+        "static/admin/views/user.html",
+        "static/admin/views/roles.html",
+        "static/admin/views/user-role.html",
+        "static/admin/views/list-role.html",
+        "static/admin/views/profile.html",
+        "static/admin/assets/js/views/users.js",
+        "static/admin/assets/js/views/roles.js",
+        "static/admin/assets/js/views/profile.js"
+      ],
+      "routes": [
+        "GET /admin/users",
+        "GET /admin/users/new",
+        "GET /admin/users/:id",
+        "GET /admin/users/roles",
+        "GET /admin/users/roles/new",
+        "GET /admin/users/roles/:id",
+        "GET /admin/users/roles/lists",
+        "GET /admin/users/roles/lists/new",
+        "GET /admin/users/roles/lists/:id",
+        "GET /admin/user/profile"
+      ],
+      "what": "Screens for managing human and API users, user/list RBAC roles, profile details, email verification, and TOTP 2FA setup.",
+      "proof": [
+        {"at": "static/admin/views/users.html:1", "has": "admin-users"},
+        {"at": "static/admin/views/profile.html:1", "has": "admin-profile"}
+      ]
+    },
+    {
+      "name": "Settings, logs, and maintenance screens",
+      "type": "schermata",
+      "inside": "Admin web app",
+      "on": ["Browser"],
+      "members": [
+        "static/admin/views/settings.html",
+        "static/admin/views/logs.html",
+        "static/admin/views/maintenance.html",
+        "static/admin/partials/settings",
+        "static/admin/assets/js/views/settings.js",
+        "static/admin/assets/js/views/logs.js",
+        "static/admin/assets/js/views/maintenance.js"
+      ],
+      "routes": [
+        "GET /admin/settings",
+        "GET /admin/settings/logs",
+        "GET /admin/settings/maintenance"
+      ],
+      "what": "Screens for editing runtime settings (general, performance, privacy, security/OIDC/CAPTCHA, SMTP, messengers, bounces, media, appearance), viewing buffered logs, and running garbage collection.",
+      "proof": [
+        {"at": "static/admin/views/settings.html:1", "has": "admin-settings"},
+        {"at": "static/admin/views/maintenance.html:1", "has": "admin-maintenance"}
+      ]
+    },
+    {
+      "name": "Public home page",
+      "type": "schermata",
+      "inside": "Public subscriber site",
+      "on": ["Browser"],
+      "members": [
+        "static/public/templates/home.html",
+        "static/public/templates/index.html",
+        "static/public/templates/message.html"
+      ],
+      "routes": ["GET /"],
+      "what": "Public landing page linking to the subscription form, public campaign archive, and admin login, plus the shared public layout and status message page.",
+      "proof": [
+        {"at": "static/public/templates/home.html:9", "has": "/subscription/form"},
+        {"at": "cmd/handlers.go:289", "has": "g.GET(\"/\""}
+      ]
+    },
+    {
+      "name": "Public subscription form",
+      "type": "schermata",
+      "inside": "Public subscriber site",
+      "on": ["Browser"],
+      "members": ["static/public/templates/subscription-form.html"],
+      "routes": ["GET /subscription/form", "POST /subscription/form"],
+      "what": "Public HTML form allowing visitors to subscribe to public mailing lists with optional ALTCHA or hCaptcha verification.",
+      "proof": [
+        {"at": "static/public/templates/subscription-form.html:6", "has": "<form method=\"post\""},
+        {"at": "cmd/handlers.go:320", "has": "SubscriptionFormPage"}
+      ]
+    },
+    {
+      "name": "Opt-in confirmation page",
+      "type": "schermata",
+      "inside": "Public subscriber site",
+      "on": ["Browser"],
+      "members": ["static/public/templates/optin.html"],
+      "routes": ["GET /subscription/optin/:subUUID", "POST /subscription/optin/:subUUID"],
+      "what": "Double opt-in confirmation page reached via a signed email link to confirm pending list subscriptions.",
+      "proof": [
+        {"at": "static/public/templates/optin.html:9", "has": "class=\"optin-form\""},
+        {"at": "cmd/handlers.go:324", "has": "OptinPage"}
+      ]
+    },
+    {
+      "name": "Subscription and privacy page",
+      "type": "schermata",
+      "inside": "Public subscriber site",
+      "on": ["Browser"],
+      "members": ["static/public/templates/subscription.html"],
+      "routes": [
+        "GET /subscription/:campUUID/:subUUID",
+        "POST /subscription/:campUUID/:subUUID",
+        "POST /subscription/export/:subUUID",
+        "POST /subscription/wipe/:subUUID"
+      ],
+      "what": "Subscriber self-service page for one-click unsubscription, requesting an authenticated preference link, updating subscribed lists, exporting personal data as JSON, or wiping all personal data.",
+      "proof": [
+        {"at": "static/public/templates/subscription.html:15", "has": "class=\"unsub-form\""},
+        {"at": "static/public/templates/subscription.html:97", "has": "ExportURL"}
+      ]
+    },
+    {
+      "name": "Public archive pages",
+      "type": "schermata",
+      "inside": "Public subscriber site",
+      "on": ["Browser"],
+      "members": ["static/public/templates/archive.html"],
+      "routes": [
+        "GET /archive",
+        "GET /archive.xml",
+        "GET /archive/list/:listUUID",
+        "GET /archive/:id",
+        "GET /archive/latest"
+      ],
+      "what": "Public index of published campaigns, per-list archives, single archived campaign views, and RSS/Atom feed.",
+      "proof": [
+        {"at": "static/public/templates/archive.html:1", "has": "define \"archive\""},
+        {"at": "cmd/handlers.go:333", "has": "CampaignArchivesPage"}
+      ]
+    },
+    {
+      "name": "HTTP router and authentication",
+      "type": "autenticazione",
+      "inside": "Backend server",
+      "members": [
+        "cmd/handlers.go",
+        "cmd/auth.go",
+        "internal/auth",
+        "internal/tmptokens",
+        "internal/throttle",
+        "internal/urlsign",
+        "permissions.json"
+      ],
+      "routes": [
+        "GET /admin/login",
+        "POST /admin/login",
+        "GET /admin/login/twofa",
+        "POST /admin/login/twofa",
+        "GET /admin/forgot",
+        "POST /admin/forgot",
+        "GET /admin/reset",
+        "POST /admin/reset",
+        "POST /auth/oidc",
+        "GET /auth/oidc",
+        "POST /api/logout",
+        "GET /api/users/:id/twofa/totp",
+        "PUT /api/users/:id/twofa",
+        "DELETE /api/users/:id/twofa"
+      ],
+      "what": "Echo route registration, CORS, session cookie and API token/Basic middleware, RBAC permission checks, password/TOTP/OIDC login handlers, login throttling, temporary tokens, and HMAC URL signing.",
+      "proof": [
+        {"at": "cmd/handlers.go:33", "has": "func initHTTPHandlers"},
+        {"at": "internal/auth/auth.go:354", "has": "func (o *Auth) Middleware"}
+      ]
+    },
+    {
+      "name": "Public and tracking routes",
+      "type": "servizio o API",
+      "inside": "Backend server",
+      "members": ["cmd/public.go", "cmd/archive.go", "internal/captcha"],
+      "routes": [
+        "GET /api/public/lists",
+        "POST /api/public/subscription",
+        "GET /api/public/captcha/altcha",
+        "GET /api/public/archive",
+        "GET /subscription/form",
+        "POST /subscription/form",
+        "GET /subscription/:campUUID/:subUUID",
+        "POST /subscription/:campUUID/:subUUID",
+        "GET /subscription/optin/:subUUID",
+        "POST /subscription/optin/:subUUID",
+        "POST /subscription/export/:subUUID",
+        "POST /subscription/wipe/:subUUID",
+        "GET /link/:linkUUID/:campUUID/:subUUID",
+        "GET /campaign/:campUUID/:subUUID",
+        "GET /campaign/:campUUID/:subUUID/px.png",
+        "GET /archive",
+        "GET /archive.xml",
+        "GET /archive/list/:listUUID",
+        "GET /archive/:id",
+        "GET /archive/latest",
+        "GET /health",
+        "GET /robots.txt"
+      ],
+      "what": "Unauthenticated handlers for subscriber sign-up, ALTCHA/hCaptcha verification, opt-in, unsubscribe/preferences, self-export and wipe, link click redirects, view tracking pixels, hosted messages, and archives.",
+      "proof": [
+        {"at": "cmd/public.go:608", "has": "func (a *App) SubscriptionForm"},
+        {"at": "cmd/public.go:699", "has": "func (a *App) LinkRedirect"}
+      ]
+    },
+    {
+      "name": "Subscriber and list routes",
+      "type": "servizio o API",
+      "inside": "Backend server",
+      "members": [
+        "cmd/subscribers.go",
+        "cmd/lists.go",
+        "cmd/import.go",
+        "internal/subimporter",
+        "internal/core/subscribers.go",
+        "internal/core/subscriptions.go",
+        "internal/core/lists.go"
+      ],
+      "routes": [
+        "GET /api/subscribers",
+        "GET /api/subscribers/:id",
+        "GET /api/subscribers/:id/activity",
+        "DELETE /api/subscribers/:id/activity/:type",
+        "GET /api/subscribers/:id/export",
+        "POST /api/subscribers",
+        "PUT /api/subscribers/:id",
+        "PATCH /api/subscribers/:id",
+        "POST /api/subscribers/:id/optin",
+        "PUT /api/subscribers/blocklist",
+        "PUT /api/subscribers/:id/blocklist",
+        "PUT /api/subscribers/lists",
+        "PUT /api/subscribers/lists/:id",
+        "DELETE /api/subscribers/:id",
+        "DELETE /api/subscribers",
+        "POST /api/subscribers/query/delete",
+        "PUT /api/subscribers/query/blocklist",
+        "PUT /api/subscribers/query/lists",
+        "GET /api/subscribers/export",
+        "GET /api/import/subscribers",
+        "GET /api/import/subscribers/logs",
+        "POST /api/import/subscribers",
+        "DELETE /api/import/subscribers",
+        "GET /api/lists",
+        "GET /api/lists/analytics/:type",
+        "GET /api/lists/:id",
+        "POST /api/lists",
+        "PUT /api/lists/:id",
+        "DELETE /api/lists",
+        "DELETE /api/lists/:id"
+      ],
+      "what": "Authenticated CRUD, SQL segmentation, streaming CSV export, list membership management, and asynchronous CSV/ZIP bulk subscriber importer.",
+      "proof": [
+        {"at": "cmd/subscribers.go:466", "has": "func (a *App) ExportSubscribers"},
+        {"at": "cmd/import.go:61", "has": "func (a *App) ImportSubscribers"}
+      ]
+    },
+    {
+      "name": "Campaign, template, and transactional routes",
+      "type": "servizio o API",
+      "inside": "Backend server",
+      "members": [
+        "cmd/campaigns.go",
+        "cmd/campaign_analytics.go",
+        "cmd/templates.go",
+        "cmd/tx.go",
+        "internal/core/campaigns.go",
+        "internal/core/analytics.go",
+        "internal/core/templates.go"
+      ],
+      "routes": [
+        "GET /api/campaigns",
+        "GET /api/campaigns/running/stats",
+        "GET /api/campaigns/:id",
+        "GET /api/campaigns/analytics/:type",
+        "GET /api/campaigns/:id/preview",
+        "POST /api/campaigns/:id/preview",
+        "POST /api/campaigns/:id/preview/archive",
+        "POST /api/campaigns/:id/content",
+        "POST /api/campaigns/:id/text",
+        "POST /api/campaigns/:id/test",
+        "POST /api/campaigns",
+        "PUT /api/campaigns/:id",
+        "PUT /api/campaigns/:id/status",
+        "PUT /api/campaigns/:id/archive",
+        "DELETE /api/campaigns",
+        "DELETE /api/campaigns/:id",
+        "GET /api/templates",
+        "GET /api/templates/:id",
+        "GET /api/templates/:id/preview",
+        "POST /api/templates/preview",
+        "POST /api/templates",
+        "PUT /api/templates/:id",
+        "PUT /api/templates/:id/default",
+        "DELETE /api/templates/:id",
+        "POST /api/tx"
+      ],
+      "what": "Authenticated endpoints for campaign lifecycle, previews, test sends, analytics queries, template management, and transactional message dispatch.",
+      "proof": [
+        {"at": "cmd/campaigns.go:591", "has": "func (a *App) UpdateCampaignStatus"},
+        {"at": "cmd/tx.go:19", "has": "func (a *App) SendTxMessage"}
+      ]
+    },
+    {
+      "name": "Media routes and storage adapter",
+      "type": "servizio o API",
+      "inside": "Backend server",
+      "members": [
+        "cmd/media.go",
+        "internal/media/media.go",
+        "internal/media/providers/s3",
+        "internal/core/media.go"
+      ],
+      "routes": [
+        "GET /api/media",
+        "GET /api/media/tags",
+        "GET /api/media/:id",
+        "POST /api/media",
+        "PUT /api/media/:id",
+        "DELETE /api/media/:id"
+      ],
+      "what": "Media upload, thumbnail generation, tagging, deletion, and proxying to either local disk or AWS S3.",
+      "proof": [
+        {"at": "cmd/media.go:111", "has": "func (a *App) UploadMedia"},
+        {"at": "cmd/media.go:321", "has": "func (a *App) ServeS3Media"}
+      ]
+    },
+    {
+      "name": "Admin, users, roles, and settings routes",
+      "type": "servizio o API",
+      "inside": "Backend server",
+      "members": [
+        "cmd/admin.go",
+        "cmd/dashboard.go",
+        "cmd/users.go",
+        "cmd/roles.go",
+        "cmd/settings.go",
+        "cmd/settings_validation.go",
+        "cmd/maintenance.go",
+        "cmd/events.go",
+        "cmd/i18n.go",
+        "cmd/views.go",
+        "cmd/avatar.go",
+        "cmd/utils.go",
+        "internal/events",
+        "internal/buflog",
+        "internal/i18n",
+        "internal/utils",
+        "internal/core/core.go",
+        "internal/core/dashboard.go",
+        "internal/core/users.go",
+        "internal/core/roles.go",
+        "internal/core/settings.go",
+        "i18n"
+      ],
+      "routes": [
+        "GET /api/health",
+        "GET /api/config",
+        "GET /api/lang/:lang",
+        "GET /api/dashboard/charts",
+        "GET /api/dashboard/counts",
+        "GET /api/dashboard/campaigns",
+        "GET /api/settings",
+        "PUT /api/settings",
+        "PUT /api/settings/:key",
+        "POST /api/settings/smtp/test",
+        "POST /api/admin/reload",
+        "GET /api/logs",
+        "GET /api/events",
+        "GET /api/about",
+        "GET /api/profile",
+        "PUT /api/profile",
+        "POST /api/profile/email",
+        "GET /api/users",
+        "GET /api/users/:id",
+        "POST /api/users",
+        "PUT /api/users/:id",
+        "DELETE /api/users",
+        "DELETE /api/users/:id",
+        "GET /api/roles/users",
+        "GET /api/roles/lists",
+        "POST /api/roles/users",
+        "POST /api/roles/lists",
+        "PUT /api/roles/users/:id",
+        "PUT /api/roles/lists/:id",
+        "DELETE /api/roles/:id",
+        "DELETE /api/maintenance/subscribers/:type",
+        "DELETE /api/maintenance/analytics/:type",
+        "GET /api/maintenance/analytics/:type/export",
+        "DELETE /api/maintenance/subscriptions/unconfirmed",
+        "GET /admin/verify-email",
+        "POST /admin/verify-email"
+      ],
+      "what": "Dashboard metrics, settings validation and persistence, SIGHUP reload, buffered log inspection, SSE error event stream, user/role RBAC CRUD, and maintenance GC routes.",
+      "proof": [
+        {"at": "cmd/settings.go:149", "has": "func (a *App) UpdateSettings"},
+        {"at": "cmd/events.go:15", "has": "func (a *App) EventStream"}
+      ]
+    },
+    {
+      "name": "Bounce webhooks and manager",
+      "type": "coda",
+      "inside": "Backend server",
+      "members": ["cmd/bounce.go", "internal/bounce", "internal/core/bounces.go"],
+      "routes": [
+        "GET /api/bounces",
+        "GET /api/bounces/:id",
+        "PUT /api/bounces/blocklist",
+        "DELETE /api/bounces",
+        "DELETE /api/bounces/:id",
+        "GET /api/subscribers/:id/bounces",
+        "DELETE /api/subscribers/:id/bounces",
+        "POST /webhooks/bounce",
+        "POST /webhooks/service/:service"
+      ],
+      "what": "In-memory bounce channel and worker consuming webhooks (native, SES, Azure, SendGrid, Postmark, ForwardEmail, Lettermint) and periodic POP3 mailbox scans, recording bounces and applying blocklist/delete actions.",
+      "proof": [
+        {"at": "internal/bounce/bounce.go:130", "has": "func (m *Manager) Run()"},
+        {"at": "cmd/bounce.go:219", "has": "func (a *App) BounceWebhook"}
+      ]
+    },
+    {
+      "name": "Campaign dispatch engine",
+      "type": "coda",
+      "inside": "Backend server",
+      "members": ["internal/manager", "cmd/manager_store.go", "internal/messenger"],
+      "what": "In-process campaign scheduler, subscriber batch pipe queue, rate-limited message worker pool, template compiler, link tracker, and SMTP/HTTP-postback messenger backends.",
+      "proof": [
+        {"at": "internal/manager/manager.go:308", "has": "func (m *Manager) Run()"},
+        {"at": "internal/manager/manager.go:535", "has": "func (m *Manager) worker()"}
+      ]
+    },
+    {
+      "name": "Notification mailer",
+      "type": "funzionalità",
+      "inside": "Backend server",
+      "members": ["internal/notifs", "static/email-templates"],
+      "what": "System and subscriber email notifier rendering templates from static/email-templates and pushing them through the SMTP email messenger.",
+      "proof": [
+        {"at": "internal/notifs/notifs.go:76", "has": "func Notify("},
+        {"at": "cmd/init.go:895", "has": "/static/email-templates/*.html"}
+      ]
+    },
+    {
+      "name": "Scheduled maintenance jobs",
+      "type": "lavoro a orario",
+      "inside": "Backend server",
+      "members": ["cmd/init.go::initCron", "cmd/maintenance.go::RunDBVacuum"],
+      "what": "Cron scheduler refreshing PostgreSQL materialized views when slow-query caching is enabled and running periodic VACUUM ANALYZE when configured.",
+      "proof": [
+        {"at": "cmd/init.go:1242", "has": "func initCron"},
+        {"at": "cmd/maintenance.go:191", "has": "func RunDBVacuum"}
+      ]
+    },
+    {
+      "name": "Update checker",
+      "type": "lavoro a orario",
+      "inside": "Backend server",
+      "members": ["cmd/updates.go"],
+      "what": "Background ticker polling update.listmonk.app/update.json every 24 hours after a 15-minute startup delay to notify admins of new releases.",
+      "proof": [
+        {"at": "cmd/main.go:325", "has": "go app.checkUpdates"},
+        {"at": "cmd/updates.go:39", "has": "func (a *App) checkUpdates"}
+      ]
+    },
+    {
+      "name": "Database installer and migrator",
+      "type": "funzionalità",
+      "inside": "Backend server",
+      "members": ["cmd/main.go", "cmd/init.go", "cmd/install.go", "cmd/upgrade.go"],
+      "what": "CLI bootstrapper handling --new-config, --install (schema + seed data + optional admin/API user), --upgrade (sequential DB migrations), and normal server startup.",
+      "proof": [
+        {"at": "cmd/install.go:21", "has": "func install("},
+        {"at": "cmd/upgrade.go:54", "has": "func upgrade("}
+      ]
+    },
+    {
+      "name": "Media upload directory",
+      "type": "filesystem",
+      "inside": "Backend server",
+      "on": ["Linux host"],
+      "members": ["internal/media/providers/filesystem"],
+      "what": "Local directory (default uploads/, served at /uploads) storing uploaded media files and thumbnails when upload.provider is filesystem.",
+      "proof": [
+        {"at": "internal/media/providers/filesystem/filesystem.go:37", "has": "os.OpenFile"},
+        {"at": "cmd/init.go:1147", "has": "srv.Static(uploadFsURI"}
+      ]
+    },
+    {
+      "name": "Config file",
+      "type": "filesystem",
+      "inside": "Backend server",
+      "on": ["Linux host"],
+      "members": ["config.toml.sample", "cmd/init.go::initConfigFiles"],
+      "what": "TOML configuration file (default config.toml, generated from config.toml.sample) holding server address and PostgreSQL connection settings, overridden by LISTMONK_* env vars.",
+      "proof": [
+        {"at": "cmd/init.go:215", "has": "func initConfigFiles"},
+        {"at": "config.toml.sample:6", "has": "address = \"localhost:9000\""}
+      ]
+    },
+    {
+      "name": "Subscriber",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["models/subscribers.go", "queries/subscribers.sql", "store:postgres/subscribers"],
+      "what": "Subscriber records with UUID, email, name, JSONB attributes, and enabled/disabled/blocklisted status.",
+      "proof": [
+        {"at": "schema.sql:20", "has": "CREATE TABLE subscribers"},
+        {"at": "models/subscribers.go:1", "has": "package models"}
+      ]
+    },
+    {
+      "name": "Mailing list",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["models/lists.go", "queries/lists.sql", "store:postgres/lists", "store:postgres/subscriber_lists"],
+      "what": "Mailing lists (public, private, temporary; single or double opt-in) and subscriber_lists membership rows.",
+      "proof": [
+        {"at": "schema.sql:39", "has": "CREATE TABLE lists"},
+        {"at": "schema.sql:61", "has": "CREATE TABLE subscriber_lists"}
+      ]
+    },
+    {
+      "name": "Campaign",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["models/campaigns.go", "queries/campaigns.sql", "store:postgres/campaigns", "store:postgres/campaign_lists", "store:postgres/campaign_media"],
+      "what": "Email/messenger campaigns, status, send checkpoints, archive metadata, target lists, and attached media links.",
+      "proof": [
+        {"at": "schema.sql:97", "has": "CREATE TABLE campaigns"},
+        {"at": "schema.sql:144", "has": "CREATE TABLE campaign_lists"}
+      ]
+    },
+    {
+      "name": "Email template",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["models/templates.go", "queries/templates.sql", "store:postgres/templates"],
+      "what": "Reusable HTML, visual JSON, and transactional email templates.",
+      "proof": [
+        {"at": "schema.sql:80", "has": "CREATE TABLE templates"}
+      ]
+    },
+    {
+      "name": "Media item",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["queries/media.sql", "store:postgres/media"],
+      "what": "Metadata rows for uploaded media files, thumbnails, provider, MIME type, and tags.",
+      "proof": [
+        {"at": "schema.sql:172", "has": "CREATE TABLE media"}
+      ]
+    },
+    {
+      "name": "Tracking analytics",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "queries/links.sql",
+        "store:postgres/links",
+        "store:postgres/link_clicks",
+        "store:postgres/campaign_views",
+        "store:postgres/mat_dashboard_counts",
+        "store:postgres/mat_dashboard_charts",
+        "store:postgres/mat_list_subscriber_stats",
+        "store:postgres/mat_list_charts"
+      ],
+      "what": "Tracked links, click events, campaign view events, and materialized views caching dashboard and list statistics.",
+      "proof": [
+        {"at": "schema.sql:211", "has": "CREATE TABLE link_clicks"},
+        {"at": "schema.sql:365", "has": "CREATE MATERIALIZED VIEW mat_dashboard_counts"}
+      ]
+    },
+    {
+      "name": "Bounce record",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["models/bounces.go", "queries/bounces.sql", "store:postgres/bounces"],
+      "what": "Recorded soft, hard, and complaint bounce events linked to subscribers and campaigns.",
+      "proof": [
+        {"at": "schema.sql:302", "has": "CREATE TABLE bounces"}
+      ]
+    },
+    {
+      "name": "User and role",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["internal/auth/models.go", "queries/users.sql", "queries/roles.sql", "store:postgres/users", "store:postgres/roles"],
+      "what": "Admin user accounts, API users, TOTP keys, and RBAC user/list permission roles.",
+      "proof": [
+        {"at": "schema.sql:333", "has": "CREATE TABLE users"},
+        {"at": "schema.sql:318", "has": "CREATE TABLE roles"}
+      ]
+    },
+    {
+      "name": "Login session",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["internal/auth/auth.go::Auth", "store:postgres/sessions"],
+      "what": "PostgreSQL-backed simplesessions rows storing active admin session user IDs and OIDC ID tokens.",
+      "proof": [
+        {"at": "schema.sql:354", "has": "CREATE TABLE sessions"},
+        {"at": "internal/auth/auth.go:112", "has": "postgres.New("}
+      ]
+    },
+    {
+      "name": "Application settings",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["models/settings.go", "queries/misc.sql", "store:postgres/settings"],
+      "what": "Key-value JSONB configuration rows loaded into Koanf at boot (SMTP, S3, OIDC, CAPTCHA, bounces, privacy, appearance, maintenance).",
+      "proof": [
+        {"at": "schema.sql:227", "has": "CREATE TABLE settings"},
+        {"at": "cmd/init.go:483", "has": "func initSettings"}
+      ]
+    },
+    {
+      "name": "CI and release workflows",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [
+        ".github/workflows/build-sanity.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/pr-contributions.yml",
+        ".github/workflows/hodor-review.yml"
+      ],
+      "what": "PR build sanity check (make dist), tag-triggered GoReleaser binary and multi-arch Docker release, PR path gating, and AI code review.",
+      "proof": [
+        {"at": ".github/workflows/build-sanity.yml:34", "has": "run: make dist"},
+        {"at": ".github/workflows/release.yml:62", "has": "args: release"}
+      ]
+    },
+    {
+      "name": "Nightly release workflow",
+      "type": "lavoro a orario",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/nightly.yml"],
+      "what": "Daily 02:00 UTC workflow building nightly tarballs and multi-arch Docker Hub/GHCR images when commits exist since the last nightly.",
+      "proof": [
+        {"at": ".github/workflows/nightly.yml:4", "has": "cron: \"0 2 * * *\""},
+        {"at": ".github/workflows/nightly.yml:95", "has": "run: make dist"}
+      ]
+    },
+    {
+      "name": "Docs publish workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/github-pages.yml"],
+      "what": "Workflow building Hugo site, MkDocs docs, static i18n helper, and Swagger UI on docs/** pushes and deploying them to GitHub Pages.",
+      "proof": [
+        {"at": ".github/workflows/github-pages.yml:48", "has": "hugo -s docs/site"},
+        {"at": ".github/workflows/github-pages.yml:53", "has": "mkdocs build"}
+      ]
+    },
+    {
+      "name": "Stale issues workflow",
+      "type": "lavoro a orario",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/issues.yml"],
+      "what": "Daily 01:30 UTC schedule marking and closing inactive GitHub issues and pull requests.",
+      "proof": [
+        {"at": ".github/workflows/issues.yml:4", "has": "cron: \"30 1 * * *\""},
+        {"at": ".github/workflows/issues.yml:11", "has": "actions/stale@v9"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Admin password sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Admin sign-in and recovery screens", "HTTP router and authentication", "User and role", "Login session", "Dashboard"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin sign-in and recovery screens", "data": "username and password submission", "kind": "attiva", "cite": "static/public/templates/login.html:7", "has": "action=\"/admin/login\""},
+        {"from": "Admin sign-in and recovery screens", "to": "HTTP router and authentication", "data": "login credentials form POST", "kind": "chiama", "cite": "cmd/handlers.go:295", "has": "a.LoginPage"},
+        {"from": "User and role", "to": "HTTP router and authentication", "data": "user record and bcrypt password hash", "kind": "legge", "cite": "cmd/auth.go:559", "has": "a.core.LoginUser(username, password)"},
+        {"from": "HTTP router and authentication", "to": "Login session", "data": "new authenticated session row and cookie", "kind": "scrive", "cite": "cmd/auth.go:590", "has": "a.auth.SaveSession"},
+        {"from": "HTTP router and authentication", "to": "Dashboard", "data": "redirect to /admin or next URI (or to /admin/login/twofa when TOTP is enabled)", "kind": "chiama", "cite": "cmd/auth.go:594", "has": "c.Redirect(http.StatusFound, next)"},
+        {"from": "Dashboard", "to": "Administrator", "data": "rendered admin dashboard page", "kind": "trasferisce", "cite": "cmd/dashboard.go:109", "has": "admin-dashboard"}
+      ],
+      "entries": [{"node": "Admin sign-in and recovery screens", "kind": "controllo dell'interfaccia", "what": "Login form on /admin/login (and TOTP form on /admin/login/twofa when 2FA is active)"}],
+      "effects": [{"node": "Login session", "kind": "state change", "what": "PostgreSQL session created and HTTP-only session cookie set"}, {"node": "Dashboard", "kind": "shown value", "what": "authenticated admin UI rendered"}]
+    },
+    {
+      "name": "Admin first-time account setup",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Admin sign-in and recovery screens", "HTTP router and authentication", "User and role", "Login session", "Dashboard"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin sign-in and recovery screens", "data": "initial superadmin email, username, and password", "kind": "attiva", "cite": "static/public/templates/login-setup.html:8", "has": "<form method=\"post\""},
+        {"from": "Admin sign-in and recovery screens", "to": "HTTP router and authentication", "data": "setup form POST on /admin/login when no users exist", "kind": "chiama", "cite": "cmd/auth.go:97", "has": "return a.LoginSetupPage(c)"},
+        {"from": "HTTP router and authentication", "to": "User and role", "data": "Super Admin role and first user record", "kind": "scrive", "cite": "cmd/auth.go:646", "has": "a.core.CreateUser(u)"},
+        {"from": "HTTP router and authentication", "to": "Login session", "data": "authenticated session for the new superadmin", "kind": "scrive", "cite": "cmd/auth.go:657", "has": "a.auth.SaveSession"},
+        {"from": "HTTP router and authentication", "to": "Dashboard", "data": "redirect to admin dashboard", "kind": "chiama", "cite": "cmd/auth.go:127", "has": "c.Redirect(http.StatusFound"},
+        {"from": "Dashboard", "to": "Administrator", "data": "rendered admin dashboard", "kind": "trasferisce", "cite": "cmd/dashboard.go:109", "has": "admin-dashboard"}
+      ],
+      "entries": [{"node": "Admin sign-in and recovery screens", "kind": "controllo dell'interfaccia", "what": "First-time setup form shown when the database has no users"}],
+      "effects": [{"node": "User and role", "kind": "state change", "what": "Super Admin role and initial user persisted"}, {"node": "Login session", "kind": "state change", "what": "session created immediately after setup"}]
+    },
+    {
+      "name": "Admin OIDC single sign-on",
+      "area": "accesso e identità",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Administrator", "Admin sign-in and recovery screens", "HTTP router and authentication", "OIDC identity provider", "User and role", "Login session", "Dashboard"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin sign-in and recovery screens", "data": "click on OIDC provider button", "kind": "attiva", "cite": "static/public/templates/login.html:26", "has": "action=\"/auth/oidc\""},
+        {"from": "Admin sign-in and recovery screens", "to": "HTTP router and authentication", "data": "POST /auth/oidc with CSRF nonce", "kind": "chiama", "cite": "cmd/handlers.go:306", "has": "a.OIDCLogin"},
+        {"from": "HTTP router and authentication", "to": "OIDC identity provider", "data": "OIDC discovery and browser redirect with state, nonce, and PKCE challenge", "kind": "chiama", "cite": "cmd/auth.go:235", "has": "c.Redirect(http.StatusFound, authURL)"},
+        {"from": "OIDC identity provider", "to": "HTTP router and authentication", "data": "GET /auth/oidc callback with authorization code and state", "kind": "chiama", "cite": "cmd/handlers.go:307", "has": "a.OIDCFinish"},
+        {"from": "HTTP router and authentication", "to": "OIDC identity provider", "data": "code exchange, ID token verification, and optional UserInfo request", "kind": "chiama", "cite": "internal/auth/auth.go:279", "has": "cfg.Exchange("},
+        {"from": "User and role", "to": "HTTP router and authentication", "data": "existing user lookup by email", "kind": "legge", "cite": "cmd/auth.go:305", "has": "a.core.GetUser(0, \"\", email)"},
+        {"from": "HTTP router and authentication", "to": "User and role", "data": "auto-created user, synced roles, or login timestamp and avatar update", "kind": "scrive", "cite": "cmd/auth.go:342", "has": "a.core.UpdateUserLogin"},
+        {"from": "HTTP router and authentication", "to": "Login session", "data": "session with user ID and OIDC ID token", "kind": "scrive", "cite": "cmd/auth.go:347", "has": "a.auth.SaveSession"},
+        {"from": "HTTP router and authentication", "to": "Dashboard", "data": "redirect to target admin page", "kind": "chiama", "cite": "cmd/auth.go:352", "has": "c.Redirect(http.StatusFound"},
+        {"from": "Dashboard", "to": "Administrator", "data": "authenticated admin view", "kind": "trasferisce", "cite": "cmd/dashboard.go:109", "has": "admin-dashboard"}
+      ],
+      "entries": [{"node": "Admin sign-in and recovery screens", "kind": "controllo dell'interfaccia", "what": "OIDC login button"}, {"node": "HTTP router and authentication", "kind": "rotta", "what": "GET /auth/oidc callback"}],
+      "effects": [{"node": "Login session", "kind": "state change", "what": "session stored with OIDC ID token"}, {"node": "User and role", "kind": "state change", "what": "user login metadata and optional provisioned user or roles saved"}]
+    },
+    {
+      "name": "Admin sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Admin shell", "HTTP router and authentication", "Login session", "OIDC identity provider", "Admin sign-in and recovery screens"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin shell", "data": "click on Logout menu item", "kind": "attiva", "cite": "static/admin/views/base.html:72", "has": "onLogout("},
+        {"from": "Admin shell", "to": "HTTP router and authentication", "data": "POST /api/logout", "kind": "chiama", "cite": "static/admin/assets/js/main.js:73", "has": "fetch(logoutURL, { method: 'POST' })"},
+        {"from": "HTTP router and authentication", "to": "Login session", "data": "session deletion from PostgreSQL and cookie expiry", "kind": "scrive", "cite": "cmd/auth.go:185", "has": "sess.Destroy()"},
+        {"from": "HTTP router and authentication", "to": "OIDC identity provider", "data": "optional end_session_endpoint redirect URL", "kind": "chiama", "cite": "cmd/auth.go:190", "has": "GetOIDCLogoutURL"},
+        {"from": "Admin shell", "to": "Admin sign-in and recovery screens", "data": "browser navigation to /admin/login or OIDC logout URL", "kind": "chiama", "cite": "static/admin/assets/js/main.js:75", "has": "window.location.href = out.redirect_url || loginURL"}
+      ],
+      "entries": [{"node": "Admin shell", "kind": "controllo dell'interfaccia", "what": "Logout button in user dropdown"}],
+      "effects": [{"node": "Login session", "kind": "state change", "what": "session removed from sessions table"}, {"node": "Admin sign-in and recovery screens", "kind": "shown value", "what": "login page or OIDC logout endpoint"}]
+    },
+    {
+      "name": "Admin password reset",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Admin sign-in and recovery screens", "HTTP router and authentication", "User and role", "Notification mailer", "SMTP mail server", "Login session"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin sign-in and recovery screens", "data": "account email on forgot-password form", "kind": "attiva", "cite": "static/public/templates/forgot-password.html:7", "has": "action=\"/admin/forgot\""},
+        {"from": "Admin sign-in and recovery screens", "to": "HTTP router and authentication", "data": "POST /admin/forgot and POST /admin/reset", "kind": "chiama", "cite": "cmd/handlers.go:299", "has": "a.ForgotPage"},
+        {"from": "User and role", "to": "HTTP router and authentication", "data": "user lookup by email", "kind": "legge", "cite": "cmd/auth.go:687", "has": "a.core.GetUser(0, \"\", email)"},
+        {"from": "HTTP router and authentication", "to": "Notification mailer", "data": "forgot-password email template rendered from notifs.Tpls with signed temporary token", "kind": "chiama", "cite": "cmd/auth.go:725", "has": "notifs.TplForgotPassword"},
+        {"from": "HTTP router and authentication", "to": "SMTP mail server", "data": "password reset link email pushed directly via emailMsgr", "kind": "chiama", "cite": "cmd/auth.go:733", "has": "a.emailMsgr.Push("},
+        {"from": "HTTP router and authentication", "to": "User and role", "data": "updated password hash", "kind": "scrive", "cite": "cmd/auth.go:778", "has": "a.core.UpdateUserProfile"},
+        {"from": "HTTP router and authentication", "to": "Login session", "data": "invalidation of prior sessions and creation of new session", "kind": "scrive", "cite": "cmd/auth.go:784", "has": "a.core.DeleteUserSessions"}
+      ],
+      "entries": [{"node": "Admin sign-in and recovery screens", "kind": "controllo dell'interfaccia", "what": "Forgot password form (/admin/forgot) and reset form (/admin/reset)"}],
+      "effects": [{"node": "SMTP mail server", "kind": "sent message", "what": "password reset link emailed to user"}, {"node": "User and role", "kind": "state change", "what": "user password updated and old sessions revoked"}]
+    },
+    {
+      "name": "API token authentication",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": ["API client", "HTTP router and authentication", "User and role"],
+      "arrows": [
+        {"from": "User and role", "to": "HTTP router and authentication", "data": "API users and SHA-256 hashed tokens cached at startup and user mutations", "kind": "legge", "cite": "cmd/init.go:1525", "has": "cacheUsers(co, a)"},
+        {"from": "API client", "to": "HTTP router and authentication", "data": "HTTP request with Authorization: token user:secret or Basic credentials", "kind": "chiama", "cite": "internal/auth/auth.go:371", "has": "parseAuthHeader(hdr)"},
+        {"from": "HTTP router and authentication", "to": "API client", "data": "403 JSON error on invalid credentials or missing RBAC permission", "kind": "trasferisce", "cite": "internal/auth/auth.go:380", "has": "invalid API credentials"}
+      ],
+      "entries": [{"node": "HTTP router and authentication", "kind": "rotta", "what": "any authenticated /api/* or /webhooks/bounce request with Authorization header"}],
+      "effects": [{"node": "HTTP router and authentication", "kind": "state change", "what": "authenticated User injected into Echo context or 403 returned"}]
+    },
+    {
+      "name": "Public newsletter subscription",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Newsletter subscriber", "Public subscription form", "Public and tracking routes", "hCaptcha", "Mailing list", "Subscriber", "Notification mailer", "SMTP mail server"],
+      "arrows": [
+        {"from": "Newsletter subscriber", "to": "Public subscription form", "data": "email, name, selected public lists, and optional CAPTCHA token", "kind": "attiva", "cite": "static/public/templates/subscription-form.html:6", "has": "<form method=\"post\""},
+        {"from": "Public subscription form", "to": "hCaptcha", "data": "optional hCaptcha widget load", "kind": "usa", "cite": "static/public/templates/subscription-form.html:41", "has": "js.hcaptcha.com/1/api.js"},
+        {"from": "Public subscription form", "to": "Public and tracking routes", "data": "POST /subscription/form (or POST /api/public/subscription)", "kind": "chiama", "cite": "cmd/handlers.go:321", "has": "a.SubscriptionForm"},
+        {"from": "Public and tracking routes", "to": "hCaptcha", "data": "siteverify token validation when hCaptcha is active", "kind": "chiama", "cite": "internal/captcha/captcha.go:175", "has": "c.client.PostForm(hCaptchaURL"},
+        {"from": "Mailing list", "to": "Public and tracking routes", "data": "public list metadata and opt-in type", "kind": "legge", "cite": "cmd/public.go:908", "has": "a.core.GetListsByOptin"},
+        {"from": "Public and tracking routes", "to": "Subscriber", "data": "new or updated subscriber record", "kind": "scrive", "cite": "cmd/public.go:925", "has": "a.core.InsertSubscriber"},
+        {"from": "Public and tracking routes", "to": "Mailing list", "data": "unconfirmed or confirmed list memberships", "kind": "scrive", "cite": "cmd/public.go:946", "has": "a.core.UpdateSubscriberWithLists"},
+        {"from": "Public and tracking routes", "to": "Notification mailer", "data": "double opt-in confirmation trigger with signed opt-in URL", "kind": "chiama", "cite": "internal/core/subscribers.go:797", "has": "c.h.SendOptinConfirmation"},
+        {"from": "Notification mailer", "to": "SMTP mail server", "data": "double opt-in confirmation email", "kind": "chiama", "cite": "internal/notifs/notifs.go:112", "has": "no.em.Push(m)"}
+      ],
+      "entries": [{"node": "Public subscription form", "kind": "controllo dell'interfaccia", "what": "Subscribe button on /subscription/form"}, {"node": "Public and tracking routes", "kind": "rotta", "what": "POST /api/public/subscription"}],
+      "effects": [{"node": "Subscriber", "kind": "state change", "what": "subscriber record persisted"}, {"node": "Mailing list", "kind": "state change", "what": "list memberships saved"}, {"node": "SMTP mail server", "kind": "sent message", "what": "opt-in confirmation email dispatched for double opt-in lists"}]
+    },
+    {
+      "name": "Double opt-in confirmation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Newsletter subscriber", "Opt-in confirmation page", "Public and tracking routes", "Mailing list"],
+      "arrows": [
+        {"from": "Newsletter subscriber", "to": "Opt-in confirmation page", "data": "signed opt-in link visit and confirmation submit", "kind": "attiva", "cite": "static/public/templates/optin.html:9", "has": "class=\"optin-form\""},
+        {"from": "Opt-in confirmation page", "to": "Public and tracking routes", "data": "GET/POST /subscription/optin/:subUUID", "kind": "chiama", "cite": "cmd/handlers.go:325", "has": "a.OptinPage"},
+        {"from": "Mailing list", "to": "Public and tracking routes", "data": "pending unconfirmed subscriptions", "kind": "legge", "cite": "cmd/public.go:516", "has": "GetSubscriberLists"},
+        {"from": "Public and tracking routes", "to": "Mailing list", "data": "confirmed subscription status and optional opt-in IP metadata", "kind": "scrive", "cite": "cmd/public.go:557", "has": "ConfirmOptionSubscription"},
+        {"from": "Public and tracking routes", "to": "Newsletter subscriber", "data": "subscription confirmed message page", "kind": "trasferisce", "cite": "cmd/public.go:564", "has": "public.subConfirmed"}
+      ],
+      "entries": [{"node": "Opt-in confirmation page", "kind": "rotta", "what": "GET and POST /subscription/optin/:subUUID with signed query"}],
+      "effects": [{"node": "Mailing list", "kind": "state change", "what": "subscriber_lists rows updated from unconfirmed to confirmed"}]
+    },
+    {
+      "name": "Campaign creation and visual editing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Campaigns, templates, media, and analytics screens", "Visual email editor", "Campaign, template, and transactional routes", "Campaign", "Email template"],
+      "arrows": [
+        {"from": "Administrator", "to": "Campaigns, templates, media, and analytics screens", "data": "campaign metadata, target lists, content, and schedule", "kind": "attiva", "cite": "static/admin/views/campaign.html:1", "has": "admin-campaign"},
+        {"from": "Campaigns, templates, media, and analytics screens", "to": "Visual email editor", "data": "visual template JSON over iframe postMessage", "kind": "chiama", "cite": "static/admin/assets/js/visual-editor.js:55", "has": "visualeditor.render"},
+        {"from": "Visual email editor", "to": "Campaigns, templates, media, and analytics screens", "data": "updated JSON source and compiled HTML body", "kind": "trasferisce", "cite": "static/admin/assets/js/visual-editor.js:94", "has": "visualeditor.change"},
+        {"from": "Campaigns, templates, media, and analytics screens", "to": "Campaign, template, and transactional routes", "data": "POST /api/campaigns, PUT /api/campaigns/:id, and PUT /api/campaigns/:id/status", "kind": "chiama", "cite": "static/admin/assets/js/views/campaign.js:293", "has": "'/campaigns'"},
+        {"from": "Email template", "to": "Campaign, template, and transactional routes", "data": "template HTML/visual source for compilation and preview", "kind": "legge", "cite": "cmd/campaigns.go:934", "has": "CompileTemplate"},
+        {"from": "Campaign, template, and transactional routes", "to": "Campaign", "data": "campaign record, list associations, attachments, and running or scheduled status", "kind": "scrive", "cite": "cmd/campaigns.go:530", "has": "a.core.CreateCampaign"}
+      ],
+      "entries": [{"node": "Campaigns, templates, media, and analytics screens", "kind": "controllo dell'interfaccia", "what": "Campaign editor save, schedule, and start controls"}],
+      "effects": [{"node": "Campaign", "kind": "state change", "what": "campaign saved and transitioned to draft, scheduled, or running"}]
+    },
+    {
+      "name": "Campaign batch dispatch",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": ["Campaign dispatch engine", "Campaign", "Subscriber", "Media item", "Tracking analytics", "SMTP mail server", "HTTP postback messenger", "Notification mailer"],
+      "arrows": [
+        {"from": "Campaign", "to": "Campaign dispatch engine", "data": "running or due scheduled campaigns polled every 5 seconds", "kind": "legge", "cite": "internal/manager/manager.go:496", "has": "scanCampaigns"},
+        {"from": "Subscriber", "to": "Campaign dispatch engine", "data": "batches of eligible subscribers after last_subscriber_id", "kind": "legge", "cite": "internal/manager/manager.go:323", "has": "p.NextSubscribers()"},
+        {"from": "Media item", "to": "Campaign dispatch engine", "data": "campaign file attachments and inline cid images", "kind": "legge", "cite": "internal/manager/manager.go:757", "has": "GetAttachment"},
+        {"from": "Campaign dispatch engine", "to": "Tracking analytics", "data": "registered tracked link UUIDs", "kind": "scrive", "cite": "internal/manager/manager.go:679", "has": "m.store.CreateLink(url)"},
+        {"from": "Campaign dispatch engine", "to": "SMTP mail server", "data": "rate-limited rendered emails with List-Unsubscribe and tracking headers", "kind": "chiama", "cite": "internal/manager/manager.go:594", "has": "m.messengers[msg.Campaign.Messenger].Push(out)"},
+        {"from": "Campaign dispatch engine", "to": "HTTP postback messenger", "data": "JSON message payloads for postback-configured campaigns", "kind": "chiama", "cite": "internal/messenger/postback/postback.go:141", "has": "p.exec(http.MethodPost"},
+        {"from": "Campaign dispatch engine", "to": "Campaign", "data": "sent counts, subscriber checkpoint, and finished or paused status", "kind": "scrive", "cite": "internal/manager/manager.go:659", "has": "m.store.NextCampaigns"},
+        {"from": "Campaign dispatch engine", "to": "Notification mailer", "data": "campaign status summary for admin notification emails", "kind": "chiama", "cite": "internal/manager/manager.go:208", "has": "notifs.TplCampaignStatus"}
+      ],
+      "entries": [{"node": "Campaign dispatch engine", "kind": "orario", "what": "scanCampaigns ticker every 5 seconds polling PostgreSQL for active campaigns"}],
+      "effects": [{"node": "SMTP mail server", "kind": "sent message", "what": "campaign emails delivered"}, {"node": "HTTP postback messenger", "kind": "sent message", "what": "JSON postback messages posted"}, {"node": "Campaign", "kind": "state change", "what": "sent count, checkpoint, and final status updated"}]
+    },
+    {
+      "name": "Transactional message dispatch",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["API client", "Campaign, template, and transactional routes", "Subscriber", "Email template", "Campaign dispatch engine", "SMTP mail server", "HTTP postback messenger"],
+      "arrows": [
+        {"from": "API client", "to": "Campaign, template, and transactional routes", "data": "POST /api/tx with recipient, template ID, variables, and optional attachments", "kind": "chiama", "cite": "cmd/handlers.go:245", "has": "a.SendTxMessage"},
+        {"from": "Subscriber", "to": "Campaign, template, and transactional routes", "data": "subscriber profile and attributes", "kind": "legge", "cite": "cmd/tx.go:122", "has": "a.core.GetSubscriber"},
+        {"from": "Email template", "to": "Campaign, template, and transactional routes", "data": "cached compiled transactional template", "kind": "legge", "cite": "cmd/tx.go:83", "has": "a.manager.GetTpl"},
+        {"from": "Campaign, template, and transactional routes", "to": "Campaign dispatch engine", "data": "rendered transactional message queued on msgQ", "kind": "chiama", "cite": "cmd/tx.go:184", "has": "a.manager.PushMessage(msg)"},
+        {"from": "Campaign dispatch engine", "to": "SMTP mail server", "data": "transactional email delivery", "kind": "chiama", "cite": "internal/manager/manager.go:626", "has": "m.messengers[msg.Messenger].Push(msg)"},
+        {"from": "Campaign dispatch engine", "to": "HTTP postback messenger", "data": "transactional postback delivery when messenger is a postback backend", "kind": "chiama", "cite": "internal/messenger/postback/postback.go:97", "has": "func (p *Postback) Push"}
+      ],
+      "entries": [{"node": "Campaign, template, and transactional routes", "kind": "rotta", "what": "POST /api/tx"}],
+      "effects": [{"node": "SMTP mail server", "kind": "sent message", "what": "transactional email delivered"}, {"node": "HTTP postback messenger", "kind": "sent message", "what": "transactional postback delivered"}]
+    },
+    {
+      "name": "Campaign open and link click tracking",
+      "area": "funzioni principali",
+      "types": ["operativo", "dati"],
+      "nodes": ["Newsletter subscriber", "Public and tracking routes", "Tracking analytics"],
+      "arrows": [
+        {"from": "Newsletter subscriber", "to": "Public and tracking routes", "data": "tracking pixel request GET /campaign/:campUUID/:subUUID/px.png or link click GET /link/:linkUUID/:campUUID/:subUUID", "kind": "attiva", "cite": "cmd/handlers.go:328", "has": "a.LinkRedirect"},
+        {"from": "Public and tracking routes", "to": "Tracking analytics", "data": "campaign view row or link click row", "kind": "scrive", "cite": "cmd/public.go:750", "has": "a.core.RegisterCampaignView"},
+        {"from": "Tracking analytics", "to": "Public and tracking routes", "data": "resolved destination URL for link UUID", "kind": "legge", "cite": "cmd/public.go:721", "has": "a.core.RegisterCampaignLinkClick"},
+        {"from": "Public and tracking routes", "to": "Newsletter subscriber", "data": "1x1 transparent PNG or 307 redirect to destination URL", "kind": "trasferisce", "cite": "cmd/public.go:727", "has": "c.Redirect(http.StatusTemporaryRedirect, url)"}
+      ],
+      "entries": [{"node": "Public and tracking routes", "kind": "rotta", "what": "GET /campaign/:campUUID/:subUUID/px.png and GET /link/:linkUUID/:campUUID/:subUUID"}],
+      "effects": [{"node": "Tracking analytics", "kind": "state change", "what": "campaign_views and link_clicks recorded when tracking is enabled"}]
+    },
+    {
+      "name": "Public campaign archive browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Newsletter subscriber", "Public archive pages", "Public and tracking routes", "Campaign"],
+      "arrows": [
+        {"from": "Newsletter subscriber", "to": "Public archive pages", "data": "request for /archive, /archive/:id, /archive/list/:listUUID, or /archive.xml", "kind": "attiva", "cite": "static/public/templates/home.html:12", "has": "/archive"},
+        {"from": "Public archive pages", "to": "Public and tracking routes", "data": "archive HTML, JSON, or RSS feed route", "kind": "chiama", "cite": "cmd/handlers.go:333", "has": "a.CampaignArchivesPage"},
+        {"from": "Campaign", "to": "Public and tracking routes", "data": "archived campaigns and rendered HTML bodies", "kind": "legge", "cite": "cmd/archive.go:105", "has": "getCampaignArchives"},
+        {"from": "Public and tracking routes", "to": "Newsletter subscriber", "data": "archive HTML page, RSS XML feed, or JSON listing", "kind": "trasferisce", "cite": "cmd/archive.go:93", "has": "feed.WriteRss(c.Response())"}
+      ],
+      "entries": [{"node": "Public archive pages", "kind": "rotta", "what": "GET /archive, /archive.xml, /archive/:id, /archive/latest, /archive/list/:listUUID, /api/public/archive"}],
+      "effects": [{"node": "Public archive pages", "kind": "shown value", "what": "archived newsletter issues and RSS feed served"}]
+    },
+    {
+      "name": "Subscriber unsubscription and preference update",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["Newsletter subscriber", "Subscription and privacy page", "Public and tracking routes", "Mailing list", "Notification mailer", "SMTP mail server"],
+      "arrows": [
+        {"from": "Newsletter subscriber", "to": "Subscription and privacy page", "data": "unsubscribe click, manage-link request, or updated name and list selections", "kind": "attiva", "cite": "static/public/templates/subscription.html:15", "has": "class=\"unsub-form\""},
+        {"from": "Subscription and privacy page", "to": "Public and tracking routes", "data": "POST /subscription/:campUUID/:subUUID", "kind": "chiama", "cite": "cmd/handlers.go:323", "has": "a.SubscriptionPrefs"},
+        {"from": "Public and tracking routes", "to": "Notification mailer", "data": "short-lived signed preference management link email when requested", "kind": "chiama", "cite": "cmd/public.go:981", "has": "notifs.TplSubscriberManage"},
+        {"from": "Notification mailer", "to": "SMTP mail server", "data": "management verification link email", "kind": "chiama", "cite": "internal/notifs/notifs.go:112", "has": "no.em.Push(m)"},
+        {"from": "Public and tracking routes", "to": "Mailing list", "data": "unsubscribed status, blocklist status, or updated subscriber name and list preferences", "kind": "scrive", "cite": "cmd/public.go:416", "has": "UnsubscribeByCampaign"}
+      ],
+      "entries": [{"node": "Subscription and privacy page", "kind": "controllo dell'interfaccia", "what": "Unsubscribe, manage-link request, and preference forms on /subscription/:campUUID/:subUUID"}],
+      "effects": [{"node": "Mailing list", "kind": "state change", "what": "subscriber unsubscribed, blocklisted, or preferences updated"}]
+    },
+    {
+      "name": "Subscriber self-service data export and erasure",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Newsletter subscriber", "Subscription and privacy page", "Public and tracking routes", "Subscriber", "Tracking analytics", "SMTP mail server"],
+      "arrows": [
+        {"from": "Newsletter subscriber", "to": "Subscription and privacy page", "data": "click on Export data or Wipe data using emailed auth link", "kind": "attiva", "cite": "static/public/templates/subscription.html:67", "has": "id=\"data-form\""},
+        {"from": "Subscription and privacy page", "to": "Public and tracking routes", "data": "POST /subscription/export/:subUUID or POST /subscription/wipe/:subUUID", "kind": "chiama", "cite": "cmd/handlers.go:326", "has": "SelfExportSubscriberData"},
+        {"from": "Tracking analytics", "to": "Public and tracking routes", "data": "subscriber profile, subscriptions, campaign views, and link clicks", "kind": "legge", "cite": "cmd/public.go:774", "has": "a.exportSubscriberData"},
+        {"from": "Public and tracking routes", "to": "SMTP mail server", "data": "personal data JSON archive emailed as data.json attachment", "kind": "chiama", "cite": "cmd/public.go:794", "has": "a.emailMsgr.Push("},
+        {"from": "Public and tracking routes", "to": "Subscriber", "data": "permanent deletion of subscriber profile and list memberships", "kind": "scrive", "cite": "cmd/public.go:827", "has": "a.core.DeleteSubscribers"}
+      ],
+      "entries": [{"node": "Subscription and privacy page", "kind": "controllo dell'interfaccia", "what": "Export and Wipe actions authenticated by emailed manage link"}],
+      "effects": [{"node": "SMTP mail server", "kind": "sent message", "what": "data.json export emailed to subscriber"}, {"node": "Subscriber", "kind": "state change", "what": "subscriber record erased from database"}]
+    },
+    {
+      "name": "Bulk subscriber CSV and ZIP import",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Administrator", "Subscribers, import, and bounces screens", "Subscriber and list routes", "Subscriber", "Mailing list", "Tracking analytics", "Notification mailer", "SMTP mail server"],
+      "arrows": [
+        {"from": "Administrator", "to": "Subscribers, import, and bounces screens", "data": "CSV or ZIP file, mode, delimiter, and target lists", "kind": "attiva", "cite": "static/admin/views/import.html:21", "has": "onUpload"},
+        {"from": "Subscribers, import, and bounces screens", "to": "Subscriber and list routes", "data": "multipart POST /api/import/subscribers and status/log polling", "kind": "chiama", "cite": "static/admin/assets/js/views/import.js:110", "has": "/import/subscribers"},
+        {"from": "Subscriber and list routes", "to": "Subscriber", "data": "batched transactional subscriber upserts or blocklists (10,000 rows per batch)", "kind": "scrive", "cite": "cmd/import.go:157", "has": "a.importer.NewSession(opt)"},
+        {"from": "Subscriber and list routes", "to": "Mailing list", "data": "list membership inserts and updated list timestamps", "kind": "scrive", "cite": "cmd/init.go:752", "has": "UpdateListsDate"},
+        {"from": "Subscriber and list routes", "to": "Tracking analytics", "data": "materialized view refresh on import completion", "kind": "scrive", "cite": "cmd/init.go:758", "has": "core.RefreshMatViews(true)"},
+        {"from": "Subscriber and list routes", "to": "Notification mailer", "data": "import completion summary notification", "kind": "chiama", "cite": "cmd/init.go:761", "has": "notifs.TplImport"},
+        {"from": "Notification mailer", "to": "SMTP mail server", "data": "admin import status email", "kind": "chiama", "cite": "internal/notifs/notifs.go:112", "has": "no.em.Push(m)"}
+      ],
+      "entries": [{"node": "Subscribers, import, and bounces screens", "kind": "controllo dell'interfaccia", "what": "Import upload form on /admin/subscribers/import"}],
+      "effects": [{"node": "Subscriber", "kind": "state change", "what": "bulk subscribers inserted, updated, or blocklisted"}, {"node": "SMTP mail server", "kind": "sent message", "what": "import summary emailed to admin notify_emails"}]
+    },
+    {
+      "name": "Subscriber CSV export",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Administrator", "Subscribers, import, and bounces screens", "Subscriber and list routes", "Subscriber"],
+      "arrows": [
+        {"from": "Administrator", "to": "Subscribers, import, and bounces screens", "data": "export action on filtered subscriber list or SQL query", "kind": "attiva", "cite": "static/admin/assets/js/views/subscribers.js:208", "has": "subscribers/export"},
+        {"from": "Subscribers, import, and bounces screens", "to": "Subscriber and list routes", "data": "GET /api/subscribers/export with query and column parameters", "kind": "chiama", "cite": "cmd/handlers.go:191", "has": "a.ExportSubscribers"},
+        {"from": "Subscriber", "to": "Subscriber and list routes", "data": "batched readonly-transaction subscriber rows", "kind": "legge", "cite": "cmd/subscribers.go:466", "has": "func (a *App) ExportSubscribers"},
+        {"from": "Subscriber and list routes", "to": "Administrator", "data": "gzip-compressed streaming CSV download", "kind": "trasferisce", "cite": "cmd/handlers.go:191", "has": "GzipWithConfig"}
+      ],
+      "entries": [{"node": "Subscribers, import, and bounces screens", "kind": "controllo dell'interfaccia", "what": "Export subscribers button"}],
+      "effects": [{"node": "Subscriber and list routes", "kind": "returned value", "what": "gzip CSV stream downloaded by browser"}]
+    },
+    {
+      "name": "Media upload and storage",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Campaigns, templates, media, and analytics screens", "Media routes and storage adapter", "Media upload directory", "AWS S3", "Media item"],
+      "arrows": [
+        {"from": "Administrator", "to": "Campaigns, templates, media, and analytics screens", "data": "selected image or attachment file", "kind": "attiva", "cite": "static/admin/partials/media-gallery.html:34", "has": "onUpload"},
+        {"from": "Campaigns, templates, media, and analytics screens", "to": "Media routes and storage adapter", "data": "multipart POST /api/media", "kind": "chiama", "cite": "static/admin/assets/js/views/media.js:81", "has": "${urls.api}/media"},
+        {"from": "Media routes and storage adapter", "to": "Media upload directory", "data": "uploaded file and resized thumbnail written to disk when upload.provider is filesystem", "kind": "scrive", "cite": "internal/media/providers/filesystem/filesystem.go:37", "has": "os.OpenFile"},
+        {"from": "Media routes and storage adapter", "to": "AWS S3", "data": "uploaded object and thumbnail pushed via simples3 when upload.provider is s3", "kind": "scrive", "cite": "internal/media/providers/s3/s3.go:84", "has": "c.s3.FilePut(p)"},
+        {"from": "AWS S3", "to": "Media routes and storage adapter", "data": "proxied object bytes on S3 public_url path or campaign attachment download", "kind": "legge", "cite": "internal/media/providers/s3/s3.go:120", "has": "c.s3.FileDownload"},
+        {"from": "Media routes and storage adapter", "to": "Media item", "data": "media metadata row with filename, thumbnail, MIME type, and provider", "kind": "scrive", "cite": "cmd/media.go:229", "has": "a.core.InsertMedia"}
+      ],
+      "entries": [{"node": "Campaigns, templates, media, and analytics screens", "kind": "controllo dell'interfaccia", "what": "Media gallery or rich-text editor file upload"}],
+      "effects": [{"node": "Media upload directory", "kind": "state change", "what": "file and thumbnail saved on local disk"}, {"node": "AWS S3", "kind": "state change", "what": "file and thumbnail uploaded to S3 bucket"}, {"node": "Media item", "kind": "state change", "what": "media row inserted in PostgreSQL"}]
+    },
+    {
+      "name": "Bounce webhook ingestion",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["AWS Simple Email Service", "AWS Notification Service", "Azure Communication Services", "Sendgrid", "Postmark", "ForwardEmail", "Lettermint", "API client", "Bounce webhooks and manager", "Bounce record", "Subscriber"],
+      "arrows": [
+        {"from": "AWS Simple Email Service", "to": "Bounce webhooks and manager", "data": "SNS bounce or subscription confirmation POST /webhooks/service/ses", "kind": "chiama", "cite": "cmd/bounce.go:268", "has": "service == \"ses\""},
+        {"from": "AWS Notification Service", "to": "Bounce webhooks and manager", "data": "X.509 signing certificate fetched to verify SNS signatures", "kind": "legge", "cite": "internal/bounce/webhooks/ses.go:251", "has": "http.Get(certURL)"},
+        {"from": "Bounce webhooks and manager", "to": "AWS Notification Service", "data": "SNS topic subscription confirmation GET", "kind": "chiama", "cite": "internal/bounce/webhooks/ses.go:107", "has": "http.Get(u)"},
+        {"from": "Azure Communication Services", "to": "Bounce webhooks and manager", "data": "Event Grid validation or bounce POST /webhooks/service/azure", "kind": "chiama", "cite": "cmd/bounce.go:292", "has": "service == \"azure\""},
+        {"from": "Sendgrid", "to": "Bounce webhooks and manager", "data": "signed Event Webhook POST /webhooks/service/sendgrid", "kind": "chiama", "cite": "cmd/bounce.go:317", "has": "service == \"sendgrid\""},
+        {"from": "Postmark", "to": "Bounce webhooks and manager", "data": "bounce webhook POST /webhooks/service/postmark", "kind": "chiama", "cite": "cmd/bounce.go:332", "has": "service == \"postmark\""},
+        {"from": "ForwardEmail", "to": "Bounce webhooks and manager", "data": "signed bounce webhook POST /webhooks/service/forwardemail", "kind": "chiama", "cite": "cmd/bounce.go:345", "has": "service == \"forwardemail\""},
+        {"from": "Lettermint", "to": "Bounce webhooks and manager", "data": "signed bounce webhook POST /webhooks/service/lettermint", "kind": "chiama", "cite": "cmd/bounce.go:362", "has": "service == \"lettermint\""},
+        {"from": "API client", "to": "Bounce webhooks and manager", "data": "authenticated custom bounce POST /webhooks/bounce", "kind": "chiama", "cite": "cmd/handlers.go:273", "has": "POST(\"/webhooks/bounce\""},
+        {"from": "Bounce webhooks and manager", "to": "Bounce record", "data": "queued bounce persisted to bounces table", "kind": "scrive", "cite": "internal/bounce/bounce.go:140", "has": "m.opt.RecordBounceCB(b)"},
+        {"from": "Bounce webhooks and manager", "to": "Subscriber", "data": "automatic blocklist or deletion when bounce threshold is reached", "kind": "scrive", "cite": "internal/core/bounces.go:64", "has": "func (c *Core) RecordBounce"}
+      ],
+      "entries": [{"node": "Bounce webhooks and manager", "kind": "rotta", "what": "POST /webhooks/service/:service and POST /webhooks/bounce"}],
+      "effects": [{"node": "Bounce record", "kind": "state change", "what": "bounce rows recorded"}, {"node": "Subscriber", "kind": "state change", "what": "subscriber blocklisted or deleted per bounce.actions rules"}]
+    },
+    {
+      "name": "Bounce mailbox POP3 scan",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["POP3 bounce mailbox", "Bounce webhooks and manager", "Bounce record", "Subscriber"],
+      "arrows": [
+        {"from": "POP3 bounce mailbox", "to": "Bounce webhooks and manager", "data": "DSN and ARF bounce messages retrieved on scan_interval", "kind": "legge", "cite": "internal/bounce/mailbox/pop.go:116", "has": "c.RetrRaw(id)"},
+        {"from": "Bounce webhooks and manager", "to": "POP3 bounce mailbox", "data": "DELE commands removing scanned bounce messages", "kind": "scrive", "cite": "internal/bounce/mailbox/pop.go:135", "has": "c.Dele(id)"},
+        {"from": "Bounce webhooks and manager", "to": "Bounce record", "data": "classified hard, soft, or complaint bounce records", "kind": "scrive", "cite": "internal/bounce/bounce.go:140", "has": "m.opt.RecordBounceCB(b)"},
+        {"from": "Bounce webhooks and manager", "to": "Subscriber", "data": "subscriber blocklist or delete when threshold exceeded", "kind": "scrive", "cite": "internal/core/bounces.go:64", "has": "func (c *Core) RecordBounce"}
+      ],
+      "entries": [{"node": "Bounce webhooks and manager", "kind": "orario", "what": "runMailboxScanner loop sleeping scan_interval (default 15m)"}],
+      "effects": [{"node": "POP3 bounce mailbox", "kind": "state change", "what": "processed bounce emails deleted from mailbox"}, {"node": "Bounce record", "kind": "state change", "what": "bounces recorded in PostgreSQL"}]
+    },
+    {
+      "name": "Settings update and server reload",
+      "area": "amministrazione",
+      "types": ["funzionale", "tecnico"],
+      "nodes": ["Administrator", "Settings, logs, and maintenance screens", "Admin, users, roles, and settings routes", "Application settings", "SMTP mail server", "Database installer and migrator"],
+      "arrows": [
+        {"from": "Administrator", "to": "Settings, logs, and maintenance screens", "data": "edited settings or SMTP test click", "kind": "attiva", "cite": "static/admin/views/settings.html:11", "has": "onSubmit"},
+        {"from": "Settings, logs, and maintenance screens", "to": "Admin, users, roles, and settings routes", "data": "PUT /api/settings, POST /api/settings/smtp/test, or POST /api/admin/reload", "kind": "chiama", "cite": "static/admin/assets/js/views/settings.js:455", "has": "'/settings'"},
+        {"from": "Admin, users, roles, and settings routes", "to": "SMTP mail server", "data": "optional test email verification", "kind": "chiama", "cite": "cmd/settings.go:500", "has": "func (a *App) TestSMTPSettings"},
+        {"from": "Admin, users, roles, and settings routes", "to": "Application settings", "data": "validated settings rows written to PostgreSQL", "kind": "scrive", "cite": "cmd/settings.go:170", "has": "a.core.UpdateSettings"},
+        {"from": "Admin, users, roles, and settings routes", "to": "Database installer and migrator", "data": "SIGHUP signal triggering graceful shutdown and syscall.Exec respawn", "kind": "attiva", "cite": "cmd/settings.go:471", "has": "a.chReload <- syscall.SIGHUP"}
+      ],
+      "entries": [{"node": "Settings, logs, and maintenance screens", "kind": "controllo dell'interfaccia", "what": "Settings save, SMTP test, and restart buttons"}],
+      "effects": [{"node": "Application settings", "kind": "state change", "what": "settings persisted in PostgreSQL"}, {"node": "Database installer and migrator", "kind": "state change", "what": "process respawns cleanly with refreshed settings when no campaign is running"}]
+    },
+    {
+      "name": "Server error event streaming and log inspection",
+      "area": "amministrazione",
+      "types": ["tecnico"],
+      "nodes": ["Administrator", "Admin shell", "Settings, logs, and maintenance screens", "Admin, users, roles, and settings routes"],
+      "arrows": [
+        {"from": "Admin shell", "to": "Admin, users, roles, and settings routes", "data": "Server-Sent Events subscription GET /api/events?type=error", "kind": "chiama", "cite": "static/admin/assets/js/main.js:90", "has": "new EventSource("},
+        {"from": "Admin, users, roles, and settings routes", "to": "Admin shell", "data": "streamed server error log events", "kind": "trasferisce", "cite": "cmd/events.go:15", "has": "func (a *App) EventStream"},
+        {"from": "Admin shell", "to": "Administrator", "data": "error toast notifications in browser", "kind": "trasferisce", "cite": "static/admin/assets/js/main.js:113", "has": "u.toast("},
+        {"from": "Administrator", "to": "Settings, logs, and maintenance screens", "data": "opening /admin/settings/logs", "kind": "attiva", "cite": "static/admin/views/logs.html:1", "has": "admin-logs"},
+        {"from": "Settings, logs, and maintenance screens", "to": "Admin, users, roles, and settings routes", "data": "GET /api/logs", "kind": "chiama", "cite": "static/admin/assets/js/views/logs.js:38", "has": "${urls.api}/logs"}
+      ],
+      "entries": [{"node": "Admin shell", "kind": "avvio di un processo", "what": "listenErrorEvents() on page load for users with settings:get"}, {"node": "Settings, logs, and maintenance screens", "kind": "rotta", "what": "GET /admin/settings/logs"}],
+      "effects": [{"node": "Admin shell", "kind": "shown value", "what": "real-time error toasts displayed"}, {"node": "Settings, logs, and maintenance screens", "kind": "shown value", "what": "buffered 5000-line server log rendered"}]
+    },
+    {
+      "name": "Users, roles, and maintenance garbage collection",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Users, roles, and profile screens", "Settings, logs, and maintenance screens", "Admin, users, roles, and settings routes", "User and role", "Subscriber", "Tracking analytics", "Notification mailer", "SMTP mail server"],
+      "arrows": [
+        {"from": "Administrator", "to": "Users, roles, and profile screens", "data": "user/role edits, email change request, or TOTP setup", "kind": "attiva", "cite": "static/admin/views/user.html:26", "has": "onSubmit"},
+        {"from": "Users, roles, and profile screens", "to": "Admin, users, roles, and settings routes", "data": "CRUD requests to /api/users, /api/roles/*, /api/profile, and /api/profile/email", "kind": "chiama", "cite": "static/admin/assets/js/views/users.js:98", "has": "'/users'"},
+        {"from": "Admin, users, roles, and settings routes", "to": "User and role", "data": "created or updated user accounts, API tokens, and RBAC roles", "kind": "scrive", "cite": "cmd/users.go:228", "has": "func (a *App) CreateUser"},
+        {"from": "Admin, users, roles, and settings routes", "to": "Notification mailer", "data": "email change verification email", "kind": "chiama", "cite": "cmd/users.go:461", "has": "func (a *App) RequestEmailChange"},
+        {"from": "Notification mailer", "to": "SMTP mail server", "data": "verification link email", "kind": "chiama", "cite": "internal/notifs/notifs.go:112", "has": "no.em.Push(m)"},
+        {"from": "Administrator", "to": "Settings, logs, and maintenance screens", "data": "garbage-collection triggers for orphan/blocklisted subscribers, unconfirmed subscriptions, or old analytics", "kind": "attiva", "cite": "static/admin/views/maintenance.html:1", "has": "admin-maintenance"},
+        {"from": "Settings, logs, and maintenance screens", "to": "Admin, users, roles, and settings routes", "data": "DELETE /api/maintenance/* requests", "kind": "chiama", "cite": "static/admin/assets/js/views/maintenance.js:56", "has": "/maintenance/subscribers/"},
+        {"from": "Admin, users, roles, and settings routes", "to": "Subscriber", "data": "deletion of orphan, blocklisted, or unconfirmed subscriber records", "kind": "scrive", "cite": "cmd/maintenance.go:42", "has": "func (a *App) GCSubscribers"},
+        {"from": "Admin, users, roles, and settings routes", "to": "Tracking analytics", "data": "pruning of aged campaign_views and link_clicks rows", "kind": "scrive", "cite": "cmd/maintenance.go:88", "has": "func (a *App) GCCampaignAnalytics"}
+      ],
+      "entries": [{"node": "Users, roles, and profile screens", "kind": "controllo dell'interfaccia", "what": "User, role, and profile management controls"}, {"node": "Settings, logs, and maintenance screens", "kind": "controllo dell'interfaccia", "what": "Maintenance cleanup actions"}],
+      "effects": [{"node": "User and role", "kind": "state change", "what": "users and roles persisted and API user cache refreshed"}, {"node": "Subscriber", "kind": "state change", "what": "stale subscribers pruned"}, {"node": "Tracking analytics", "kind": "state change", "what": "old analytics rows removed"}]
+    },
+    {
+      "name": "Database initialization and server startup",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Developer", "Database installer and migrator", "Config file", "Database", "Application settings", "Postgres"],
+      "arrows": [
+        {"from": "Developer", "to": "Database installer and migrator", "data": "listmonk --install, --upgrade, or server start command", "kind": "attiva", "cite": "cmd/main.go:103", "has": "func initApp()"},
+        {"from": "Config file", "to": "Database installer and migrator", "data": "TOML database and server address settings (merged with LISTMONK_* env vars)", "kind": "legge", "cite": "cmd/main.go:127", "has": "initConfigFiles("},
+        {"from": "Database installer and migrator", "to": "Postgres", "data": "PostgreSQL connection pool opened via sqlx", "kind": "chiama", "cite": "cmd/init.go:385", "has": "sqlx.Connect(\"postgres\""},
+        {"from": "Database installer and migrator", "to": "Database", "data": "schema.sql execution, seed data, optional superadmin creation, or sequential migrations", "kind": "scrive", "cite": "cmd/install.go:129", "has": "db.Exec(string(q))"},
+        {"from": "Application settings", "to": "Database installer and migrator", "data": "runtime settings loaded from PostgreSQL into Koanf before starting HTTP server and workers", "kind": "legge", "cite": "cmd/main.go:199", "has": "initSettings("}
+      ],
+      "entries": [{"node": "Database installer and migrator", "kind": "comando", "what": "./listmonk [--install] [--upgrade] [--config config.toml]"}],
+      "effects": [{"node": "Database", "kind": "state change", "what": "PostgreSQL schema installed or migrated to latest version"}, {"node": "Database installer and migrator", "kind": "state change", "what": "Echo HTTP server listening on app.address and background loops started"}]
+    },
+    {
+      "name": "Scheduled materialized view refresh and database vacuum",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Scheduled maintenance jobs", "Tracking analytics", "Postgres"],
+      "arrows": [
+        {"from": "Scheduled maintenance jobs", "to": "Tracking analytics", "data": "concurrent refresh of dashboard and list materialized views on app.cache_slow_queries_interval", "kind": "scrive", "cite": "cmd/init.go:1255", "has": "co.RefreshMatViews(true)"},
+        {"from": "Scheduled maintenance jobs", "to": "Postgres", "data": "VACUUM ANALYZE executed on maintenance.db.vacuum_cron_interval", "kind": "chiama", "cite": "cmd/maintenance.go:193", "has": "db.Exec(\"VACUUM ANALYZE\")"}
+      ],
+      "entries": [{"node": "Scheduled maintenance jobs", "kind": "orario", "what": "cron schedules app.cache_slow_queries_interval (default 0 3 * * *) and maintenance.db.vacuum_cron_interval (default 0 2 * * *)"}],
+      "effects": [{"node": "Tracking analytics", "kind": "state change", "what": "cached aggregate views refreshed"}, {"node": "Postgres", "kind": "state change", "what": "dead tuples reclaimed and planner stats updated"}]
+    },
+    {
+      "name": "Daily remote version check",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Update checker", "listmonk update server"],
+      "arrows": [
+        {"from": "Update checker", "to": "listmonk update server", "data": "HTTP GET /update.json every 24 hours when app.check_updates is true", "kind": "chiama", "cite": "cmd/updates.go:44", "has": "http.Get(updateCheckURL)"},
+        {"from": "listmonk update server", "to": "Update checker", "data": "latest release semver and upgrade notice messages", "kind": "trasferisce", "cite": "cmd/updates.go:63", "has": "json.Unmarshal(b, &out)"}
+      ],
+      "entries": [{"node": "Update checker", "kind": "orario", "what": "24-hour ticker started from cmd/main.go after 15-minute startup delay"}],
+      "effects": [{"node": "Update checker", "kind": "state change", "what": "global a.update status exposed via /api/config to admin UI notices"}]
+    },
+    {
+      "name": "Asset build, container release, and docs deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Deployment and build files", "Maintenance scripts", "Visual email editor", "Admin web app", "Backend server", "CI and release workflows", "Nightly release workflow", "Docs publish workflow", "Documentation and marketing sites", "Github Actions", "GitHub", "Docker Hub", "Github Pages", "Openai"],
+      "arrows": [
+        {"from": "Developer", "to": "Deployment and build files", "data": "make dist or git tag / push", "kind": "attiva", "cite": "Makefile:123", "has": "dist: $(STUFFBIN) build build-frontend"},
+        {"from": "Maintenance scripts", "to": "GitHub", "data": "Feather icons archive download in scripts/build-icons.py", "kind": "chiama", "cite": "scripts/build-icons.py:28", "has": "urlretrieve(FEATHER_ZIP_URL"},
+        {"from": "Maintenance scripts", "to": "Openai", "data": "optional i18n JSON translation via scripts/translate-i18n.py", "kind": "chiama", "cite": "scripts/translate-i18n.py:21", "has": "chat.completions.create"},
+        {"from": "Deployment and build files", "to": "Visual email editor", "data": "Vite UMD build (bun --bun run build)", "kind": "attiva", "cite": "Makefile:104", "has": "bun --bun run build"},
+        {"from": "Visual email editor", "to": "Admin web app", "data": "email-builder.umd.js copied into static/admin/dist/email-builder", "kind": "trasferisce", "cite": "static/admin/build.mjs:28", "has": "email-builder/dist"},
+        {"from": "Admin web app", "to": "Backend server", "data": "compressed static/admin/dist bundle stuffed into ./listmonk binary via stuffbin", "kind": "trasferisce", "cite": "Makefile:130", "has": "$(STUFFBIN) -a stuff"},
+        {"from": "Github Actions", "to": "CI and release workflows", "data": "PR build sanity check and v* tag release execution", "kind": "attiva", "cite": ".github/workflows/release.yml:59", "has": "goreleaser/goreleaser-action"},
+        {"from": "Github Actions", "to": "Nightly release workflow", "data": "daily 02:00 UTC nightly snapshot build", "kind": "attiva", "cite": ".github/workflows/nightly.yml:95", "has": "run: make dist"},
+        {"from": "CI and release workflows", "to": "Docker Hub", "data": "multi-arch listmonk/listmonk image push", "kind": "scrive", "cite": ".github/workflows/release.yml:38", "has": "docker/login-action"},
+        {"from": "Nightly release workflow", "to": "Docker Hub", "data": "multi-arch nightly image and manifest push", "kind": "scrive", "cite": ".github/workflows/nightly.yml:111", "has": "docker push listmonk/listmonk:nightly-amd64"},
+        {"from": "CI and release workflows", "to": "GitHub", "data": "release tarballs and GHCR images", "kind": "scrive", "cite": ".github/workflows/release.yml:46", "has": "registry: ghcr.io"},
+        {"from": "Nightly release workflow", "to": "GitHub", "data": "nightly GitHub release and GHCR images", "kind": "scrive", "cite": ".github/workflows/nightly.yml:145", "has": "gh release create nightly"},
+        {"from": "Github Actions", "to": "Docs publish workflow", "data": "push to master touching docs/**", "kind": "attiva", "cite": ".github/workflows/github-pages.yml:8", "has": "'docs/**'"},
+        {"from": "Docs publish workflow", "to": "Documentation and marketing sites", "data": "Hugo site, MkDocs docs, i18n app, and Swagger UI generation", "kind": "attiva", "cite": ".github/workflows/github-pages.yml:48", "has": "hugo -s docs/site"},
+        {"from": "Docs publish workflow", "to": "Github Pages", "data": "published docs/publish directory deployed to gh-pages", "kind": "scrive", "cite": ".github/workflows/github-pages.yml:67", "has": "peaceiris/actions-gh-pages"}
+      ],
+      "entries": [{"node": "Deployment and build files", "kind": "comando", "what": "make dist / goreleaser release"}, {"node": "CI and release workflows", "kind": "evento del repository", "what": "pull request or v* tag push"}, {"node": "Nightly release workflow", "kind": "orario", "what": "cron 0 2 * * *"}, {"node": "Docs publish workflow", "kind": "evento del repository", "what": "push to master on docs/**"}],
+      "effects": [{"node": "Backend server", "kind": "state change", "what": "self-contained listmonk binary with embedded assets built"}, {"node": "Docker Hub", "kind": "state change", "what": "release and nightly container images published"}, {"node": "Github Pages", "kind": "state change", "what": "listmonk.app site and docs deployed"}]
+    },
+    {
+      "name": "Playwright end-to-end test execution",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "End-to-end test suite", "Backend server", "Postgres", "Mailhog", "Admin web app"],
+      "arrows": [
+        {"from": "Developer", "to": "End-to-end test suite", "data": "bun run test inside tests/", "kind": "attiva", "cite": "tests/package.json:7", "has": "\"test\": \"playwright test\""},
+        {"from": "End-to-end test suite", "to": "Backend server", "data": "fresh DB reinstall and ./listmonk server launch on port 9000", "kind": "attiva", "cite": "tests/playwright.config.js:28", "has": "--install --yes"},
+        {"from": "End-to-end test suite", "to": "Postgres", "data": "SMTP and bounce settings SQL updates via psql", "kind": "scrive", "cite": "tests/helpers.js:85", "has": "UPDATE settings SET value"},
+        {"from": "End-to-end test suite", "to": "Admin web app", "data": "headless Chromium navigation and UI assertions across 10 spec files", "kind": "chiama", "cite": "tests/helpers.js:43", "has": "/admin/login?next=/admin/lists"},
+        {"from": "Mailhog", "to": "End-to-end test suite", "data": "captured outgoing emails fetched from /api/v2/messages for assertions", "kind": "legge", "cite": "tests/helpers.js:59", "has": "/api/v2/messages"}
+      ],
+      "entries": [{"node": "End-to-end test suite", "kind": "comando", "what": "bun run test (playwright test)"}],
+      "effects": [{"node": "End-to-end test suite", "kind": "returned value", "what": "Playwright test report confirming admin UI and email flows"}]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "go.mod", "kind": "go-module"},
+    {"path": "static/admin", "manifest": "static/admin/package.json", "kind": "npm-package"},
+    {"path": "static/admin/assets/js/email-builder", "manifest": "static/admin/assets/js/email-builder/package.json", "kind": "npm-package"},
+    {"path": "tests", "manifest": "tests/package.json", "kind": "npm-package"},
+    {"path": "scripts", "manifest": "scripts/requirements.txt", "kind": "python-project"},
+    {"path": "docs/docs", "manifest": "docs/docs/requirements.txt", "kind": "python-project"}
+  ],
+  "gaps": [
+    {"what": "pagamenti e abbonamenti area is absent", "why": "listmonk manages free newsletter mailing-list subscriptions rather than monetary payments, billing, or paid plans"},
+    {"what": "root documentation and repository metadata files (README.md, CONTRIBUTING.md, SECURITY.md, LICENSE, .gitignore, .gitattributes)", "why": "documentation and git metadata outside runtime code; covered under the root system node"},
+    {"what": "dev/docker-compose.yml optional Adminer service", "why": "development-only PostgreSQL web UI (adminer:4.8.1-standalone on localhost:8070) not called by listmonk code"},
+    {"what": "docs/i18n/ static Vue translation helper fetches raw i18n JSON from GitHub and Google Fonts", "why": "standalone browser-side contributor tool published under /i18n on GitHub Pages rather than part of the self-hosted listmonk runtime"},
+    {"what": "static/admin/assets/js/email-builder default template and placeholder image URLs (Wikimedia, placehold.co, cdnjs highlight.js in index.html)", "why": "default sample/placeholder URLs in the embedded Waypoint email-builder UI rather than runtime backend integrations"}
+  ]
+}

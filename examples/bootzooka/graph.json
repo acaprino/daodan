@@ -1,0 +1,729 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "bootzooka",
+  "modules": [
+    {
+      "name": "bootzooka",
+      "root": ".",
+      "tool": "sbt",
+      "manifest": "build.sbt",
+      "lockfile": null,
+      "languages": ["scala", "shell", "batchfile", "yaml", "markdown"],
+      "toolchains": [
+        {"tool": "sbt", "version": "2.1.1", "declared_in": "project/build.properties"},
+        {"tool": "scala", "version": "3.9.0", "declared_in": "build.sbt"},
+        {"tool": "java", "version": "21", "declared_in": "build.sbt"}
+      ],
+      "technologies": [
+        "scala", "sbt", "sbt-buildinfo", "sbt-native-packager", "sbt-git", "sbt-scalafmt", "sbt-tpolecat",
+        "scalafix", "docker", "docker-compose", "github-actions", "dependabot", "mergify", "scala-steward",
+        "jekyll"
+      ],
+      "note": "Root sbt aggregator (backend, ui, docker); also declares virtual directoryless docker subproject in build.sbt:208 using sbt-native-packager."
+    },
+    {
+      "name": "backend",
+      "root": "backend",
+      "tool": "sbt",
+      "manifest": "build.sbt",
+      "lockfile": null,
+      "languages": ["scala", "sql", "hocon", "xml", "ini", "text"],
+      "toolchains": [
+        {"tool": "sbt", "version": "2.1.1", "declared_in": "project/build.properties"},
+        {"tool": "scala", "version": "3.9.0", "declared_in": "build.sbt"},
+        {"tool": "java", "version": "21", "declared_in": "build.sbt"}
+      ],
+      "technologies": [
+        "scala", "sbt", "tapir", "netty", "ox", "magnum", "postgresql", "hikaricp", "flyway", "sttp",
+        "jsoniter-scala", "pureconfig", "macwire", "quicklens", "password4j", "argon2", "javamail",
+        "mailgun", "smtp", "swagger-ui", "openapi", "opentelemetry", "logback", "slf4j", "scalatest",
+        "otj-pg-embedded"
+      ],
+      "start": {"command": "./backend-start.sh", "declared_in": "backend-start.sh:12", "port": 8080},
+      "test": {"command": "sbt testFull", "declared_in": ".github/workflows/bootzooka-ci.yml:48", "runner": "scalatest", "source": "ci"}
+    },
+    {
+      "name": "ui",
+      "root": "ui",
+      "tool": "sbt",
+      "manifest": "build.sbt",
+      "lockfile": null,
+      "languages": ["scala"],
+      "toolchains": [
+        {"tool": "sbt", "version": "2.1.1", "declared_in": "project/build.properties"},
+        {"tool": "scala", "version": "3.9.0", "declared_in": "build.sbt"}
+      ],
+      "technologies": ["sbt", "yarn"],
+      "note": "sbt wrapper subproject declared at build.sbt:198 that delegates Test/test and Test/testFull to yarn test:ci and cleans ui/dist."
+    },
+    {
+      "name": "bootzooka-ui",
+      "root": "ui",
+      "tool": "yarn",
+      "manifest": "ui/package.json",
+      "lockfile": "ui/yarn.lock",
+      "languages": ["typescript", "javascript", "html", "css", "json"],
+      "toolchains": [
+        {"tool": "node", "version": ">=22", "declared_in": "ui/package.json"},
+        {"tool": "node", "version": "24", "declared_in": ".github/workflows/bootzooka-ci.yml"}
+      ],
+      "technologies": [
+        "typescript", "react", "react-router", "vite", "tanstack-query", "react-hook-form", "zod",
+        "tailwindcss", "radix-ui", "shadcn-ui", "lucide-react", "react-icons", "sonner", "immer",
+        "next-themes", "usehooks", "openapi-codegen", "vitest", "testing-library", "jsdom", "eslint",
+        "prettier", "chokidar", "concurrently", "yarn"
+      ],
+      "start": {"command": "yarn start", "declared_in": "ui/package.json:11", "port": 8081},
+      "test": {"command": "yarn test:ci", "declared_in": "ui/package.json:17", "runner": "vitest", "source": "project"}
+    },
+    {
+      "name": null,
+      "declared_name": "bootzooka",
+      "root": "helm/bootzooka",
+      "tool": "helm",
+      "manifest": "helm/bootzooka/Chart.yaml",
+      "lockfile": null,
+      "languages": ["yaml", "gotemplate"],
+      "toolchains": [
+        {"tool": "helm", "version": "v3.17.1", "declared_in": ".github/workflows/bootzooka-helm-ci.yaml"}
+      ],
+      "technologies": ["helm", "kubernetes", "nginx", "postgresql", "chart-testing", "kind", "helm-docs"],
+      "note": "Chart.yaml declares name: bootzooka (same as root sbt project); named by its root helm/bootzooka."
+    }
+  ],
+  "module_edges": [
+    {"from": "bootzooka", "to": "backend", "kind": "sbt_aggregate", "declared_in": "build.sbt:141"},
+    {"from": "bootzooka", "to": "ui", "kind": "sbt_aggregate", "declared_in": "build.sbt:141"},
+    {"from": "ui", "to": "bootzooka-ui", "kind": "shell_delegation", "declared_in": "build.sbt:201", "note": "sbt ui/test runs yarn test:ci --mode docker in ui/"},
+    {"from": "bootzooka-ui", "to": "backend", "kind": "http_api_and_openapi_codegen", "declared_in": "ui/openapi-codegen.config.ts:9", "note": "bootzooka-ui generates React Query hooks from backend/target/openapi.yaml and calls /api/v1 endpoints"},
+    {"from": "bootzooka", "to": "bootzooka-ui", "kind": "static_bundle_packaging", "declared_in": "build.sbt:211", "note": "docker sbt subproject copies ui/dist into classpath /webapp served by HttpApi"},
+    {"from": "helm/bootzooka", "to": "bootzooka", "kind": "container_deployment", "declared_in": "helm/bootzooka/values.yaml:56", "note": "deploys softwaremill/bootzooka Docker image"}
+  ],
+  "externals": [
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": ["build.sbt:18", "backend/src/main/resources/application.conf:24", "docker-compose.yml:22", "helm/bootzooka/Chart.yaml:23"],
+      "used_by": ["backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala::DB.createTestMigrate", "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:43"]
+    },
+    {
+      "registry": "mailgun",
+      "type": "servizio o API",
+      "url": "https://api.eu.mailgun.net/v3/${domain}/messages",
+      "declared_in": ["backend/src/main/resources/application.conf:41", "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:15"],
+      "used_by": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala::MailgunEmailSender.apply"]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "declared_in": ["build.sbt:74", "backend/src/main/resources/application.conf:54", "helm/bootzooka/values.yaml:38"],
+      "used_by": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala::SmtpEmailSender.send"]
+    },
+    {
+      "registry": "otel-collector",
+      "type": "servizio o API",
+      "declared_in": ["build.sbt:35", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "docker-compose.yml:15"],
+      "used_by": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala::Dependencies.initializeOtel",
+        "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala::HttpApi",
+        "backend/src/main/scala/com/softwaremill/bootzooka/metrics/Metrics.scala::Metrics",
+        "backend/src/main/resources/logback.xml:15"
+      ]
+    },
+    {
+      "registry": "grafana.lgtm",
+      "type": "servizio o API",
+      "declared_in": ["docker-compose.yml:32"],
+      "used_by": ["docker-compose.yml:15"]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": ["build.sbt:224", ".github/workflows/bootzooka-ci.yml:82", "docker-compose.yml:3"],
+      "used_by": ["build.sbt:224", ".github/workflows/bootzooka-ci.yml:89"]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/bootzooka-ci.yml:21", ".github/workflows/bootzooka-helm-ci.yaml:22", ".github/workflows/scala-steward.yml:15"],
+      "used_by": [".github/workflows/bootzooka-ci.yml", ".github/workflows/bootzooka-helm-ci.yaml", ".github/workflows/scala-steward.yml"]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [".github/dependabot.yml:3"],
+      "used_by": [".github/dependabot.yml"]
+    },
+    {
+      "registry": "mergify",
+      "type": "altro",
+      "declared_in": [".mergify.yml:1"],
+      "used_by": [".mergify.yml"]
+    },
+    {
+      "registry": "nginx",
+      "type": "gateway",
+      "declared_in": ["helm/bootzooka/values.yaml:74"],
+      "used_by": ["helm/bootzooka/templates/ingress.yaml:9"]
+    },
+    {
+      "name": "Bitnami Helm registry",
+      "type": "altro",
+      "url": "oci://registry-1.docker.io/bitnamicharts",
+      "declared_in": ["helm/bootzooka/Chart.yaml:25", ".github/helm-ct.yml:5"],
+      "used_by": ["helm/bootzooka/Chart.yaml:23"]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/api/v1/user/register",
+        "literal": "UserPath / \"register\"",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::registerUserServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:64",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/api/v1/user/login",
+        "literal": "UserPath / \"login\"",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::loginServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:70",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/api/v1/user/logout",
+        "literal": "UserPath / \"logout\"",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::logoutServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:76",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61",
+        "auth": "bearer api key"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/api/v1/user/changepassword",
+        "literal": "UserPath / \"changepassword\"",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::changePasswordServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:82",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61",
+        "auth": "bearer api key"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/api/v1/user",
+        "literal": ".in(UserPath)",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::getUserServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:87",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61",
+        "auth": "bearer api key"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/api/v1/user",
+        "literal": ".in(UserPath)",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::updateUserServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:92",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61",
+        "auth": "bearer api key"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/api/v1/passwordreset/reset",
+        "literal": "PasswordResetPath / \"reset\"",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala::passwordResetServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala:30",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61"
+      },
+      {
+        "module": "backend",
+        "method": "POST",
+        "path": "/api/v1/passwordreset/forgot",
+        "literal": "PasswordResetPath / \"forgot\"",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala::forgotPasswordServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala:35",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/api/v1/admin/version",
+        "literal": "AdminPath / \"version\"",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/admin/VersionApi.scala::versionServerEndpoint",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/admin/VersionApi.scala:28",
+        "prefix_at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:61"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/api/v1/docs/*",
+        "literal": "SwaggerInterpreter(",
+        "kind": "Swagger UI and OpenAPI docs.yaml generated by Tapir",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala::allEndpoints",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:56"
+      },
+      {
+        "module": "backend",
+        "method": "GET",
+        "path": "/*",
+        "literal": "staticResourcesGetServerEndpoint",
+        "kind": "static SPA assets from classpath /webapp with fallback to index.html",
+        "handler": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala::allEndpoints",
+        "at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:67"
+      }
+    ],
+    "page": [
+      {"module": "bootzooka-ui", "route": "/", "title": "Welcome to Bootzooka!", "rendered_by": "ui/src/pages/Welcome/Welcome.tsx::Welcome", "at": "ui/src/App.tsx:23", "guard": null},
+      {"module": "bootzooka-ui", "route": "/login", "title": "Login", "rendered_by": "ui/src/pages/Login/index.tsx::Login", "at": "ui/src/App.tsx:26", "guard": "ui/src/components/PublicOnlyRoute/index.tsx::PublicOnlyRoute"},
+      {"module": "bootzooka-ui", "route": "/register", "title": "Register", "rendered_by": "ui/src/pages/Register/index.tsx::Register", "at": "ui/src/App.tsx:27", "guard": "ui/src/components/PublicOnlyRoute/index.tsx::PublicOnlyRoute"},
+      {"module": "bootzooka-ui", "route": "/recover-lost-password", "title": "Recover Password", "rendered_by": "ui/src/pages/RecoverLostPassword/index.tsx::RecoverLostPassword", "at": "ui/src/App.tsx:29", "guard": "ui/src/components/PublicOnlyRoute/index.tsx::PublicOnlyRoute"},
+      {"module": "bootzooka-ui", "route": "/main", "title": "Shhhh, this is a secret place.", "rendered_by": "ui/src/pages/SecretMain/SecretMain.tsx::SecretMain", "at": "ui/src/App.tsx:35", "guard": "ui/src/components/ProtectedRoute/index.tsx::ProtectedRoute"},
+      {"module": "bootzooka-ui", "route": "/profile", "title": "Profile details / Password details", "rendered_by": "ui/src/pages/Profile/index.tsx::Profile", "at": "ui/src/App.tsx:36", "guard": "ui/src/components/ProtectedRoute/index.tsx::ProtectedRoute"},
+      {"module": "bootzooka-ui", "route": "/*", "title": "Ooops!", "rendered_by": "ui/src/pages/NotFound/NotFound.tsx::NotFound", "at": "ui/src/App.tsx:39", "guard": null}
+    ],
+    "action": [
+      {"module": "bootzooka-ui", "label": "Bootzooka", "in": "ui/src/components/AppNavbar/DesktopNavbar.tsx", "at": "ui/src/components/AppNavbar/DesktopNavbar.tsx:18", "does": "navigates to /"},
+      {"module": "bootzooka-ui", "label": "Welcome", "in": "ui/src/components/AppNavbar/index.tsx", "at": "ui/src/components/AppNavbar/index.tsx:20", "does": "navigates to /"},
+      {"module": "bootzooka-ui", "label": "Home", "in": "ui/src/components/AppNavbar/index.tsx", "at": "ui/src/components/AppNavbar/index.tsx:25", "does": "navigates to /main"},
+      {"module": "bootzooka-ui", "label": "Fork", "in": "ui/src/components/AppNavbar/index.tsx", "at": "ui/src/components/AppNavbar/index.tsx:30", "does": "links to https://github.com/softwaremill/bootzooka"},
+      {"module": "bootzooka-ui", "label": "Register", "in": "ui/src/components/AppNavbar/index.tsx", "at": "ui/src/components/AppNavbar/index.tsx:76", "does": "navigates to /register (visitors only)"},
+      {"module": "bootzooka-ui", "label": "Login", "in": "ui/src/components/AppNavbar/index.tsx", "at": "ui/src/components/AppNavbar/index.tsx:82", "does": "navigates to /login (visitors only)"},
+      {"module": "bootzooka-ui", "label": "{user.login}", "in": "ui/src/components/AppNavbar/index.tsx", "at": "ui/src/components/AppNavbar/index.tsx:61", "does": "navigates to /profile (signed-in users only)"},
+      {"module": "bootzooka-ui", "label": "Logout", "in": "ui/src/components/AppNavbar/index.tsx", "at": "ui/src/components/AppNavbar/index.tsx:68", "does": "POST /api/v1/user/logout, clears localStorage apiKey and QueryClient cache"},
+      {"module": "bootzooka-ui", "label": "Login", "in": "ui/src/pages/Login/index.tsx", "at": "ui/src/pages/Login/index.tsx:101", "does": "POST /api/v1/user/login then GET /api/v1/user"},
+      {"module": "bootzooka-ui", "label": "Forgot password?", "in": "ui/src/pages/Login/index.tsx", "at": "ui/src/pages/Login/index.tsx:152", "does": "navigates to /recover-lost-password"},
+      {"module": "bootzooka-ui", "label": "Create new account", "in": "ui/src/pages/Register/index.tsx", "at": "ui/src/pages/Register/index.tsx:92", "does": "POST /api/v1/user/register and saves apiKey to localStorage"},
+      {"module": "bootzooka-ui", "label": "Reset Password", "in": "ui/src/pages/RecoverLostPassword/index.tsx", "at": "ui/src/pages/RecoverLostPassword/index.tsx:73", "does": "POST /api/v1/passwordreset/forgot"},
+      {"module": "bootzooka-ui", "label": "Update profile details", "in": "ui/src/pages/Profile/components/ProfileDetails.tsx", "at": "ui/src/pages/Profile/components/ProfileDetails.tsx:57", "does": "POST /api/v1/user"},
+      {"module": "bootzooka-ui", "label": "Update password details", "in": "ui/src/pages/Profile/components/PasswordDetails.tsx", "at": "ui/src/pages/Profile/components/PasswordDetails.tsx:78", "does": "POST /api/v1/user/changepassword and updates localStorage apiKey"},
+      {"module": "bootzooka-ui", "label": "Home page", "in": "ui/src/pages/NotFound/NotFound.tsx", "at": "ui/src/pages/NotFound/NotFound.tsx:25", "does": "navigates to /"}
+    ],
+    "generated_client": [
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::usePostUserRegister", "at": "ui/src/api/apiComponents.ts:46", "calls": "POST /api/v1/user/register"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::usePostUserLogin", "at": "ui/src/api/apiComponents.ts:94", "calls": "POST /api/v1/user/login"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::usePostUserLogout", "at": "ui/src/api/apiComponents.ts:144", "calls": "POST /api/v1/user/logout"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::usePostUserChangepassword", "at": "ui/src/api/apiComponents.ts:188", "calls": "POST /api/v1/user/changepassword"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::useGetUser", "at": "ui/src/api/apiComponents.ts:285", "calls": "GET /api/v1/user"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::usePostUser", "at": "ui/src/api/apiComponents.ts:326", "calls": "POST /api/v1/user"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::usePostPasswordresetReset", "at": "ui/src/api/apiComponents.ts:370", "calls": "POST /api/v1/passwordreset/reset"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::usePostPasswordresetForgot", "at": "ui/src/api/apiComponents.ts:414", "calls": "POST /api/v1/passwordreset/forgot"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/api/apiComponents.ts::useGetAdminVersion", "at": "ui/src/api/apiComponents.ts:504", "calls": "GET /api/v1/admin/version"}
+    ],
+    "email": [
+      {"module": "backend", "template": "backend/src/main/resources/templates/email/registrationConfirmation.txt", "subject": "SoftwareMill Bootzooka - registration confirmation for user {{userName}}", "rendered_by": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala::registrationConfirmation", "at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala:4"},
+      {"module": "backend", "template": "backend/src/main/resources/templates/email/resetPassword.txt", "subject": "SoftwareMill Bootzooka password reset", "rendered_by": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala::passwordReset", "at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala:7"},
+      {"module": "backend", "template": "backend/src/main/resources/templates/email/passwordChangeNotification.txt", "subject": "SoftwareMill Bootzooka password change notification", "rendered_by": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala::passwordChangeNotification", "at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala:10"},
+      {"module": "backend", "template": "backend/src/main/resources/templates/email/profileDetailsChangeNotification.txt", "subject": "SoftwareMill Bootzooka profile details change notification", "rendered_by": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala::profileDetailsChangeNotification", "at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala:13"}
+    ],
+    "main": [
+      {"module": "backend", "symbol": "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala::Main", "at": "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala:10", "how": "main class of backend and Docker image (build.sbt:90, build.sbt:147, build.sbt:222)"},
+      {"module": "backend", "symbol": "backend/src/main/scala/com/softwaremill/bootzooka/OpenAPIDescription.scala::writeOpenAPIDescription", "at": "backend/src/main/scala/com/softwaremill/bootzooka/OpenAPIDescription.scala:12", "how": "invoked by sbt backend/generateOpenAPIDescription (build.sbt:156)"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/main.tsx", "at": "ui/src/main.tsx:5", "how": "React SPA root mounted from ui/index.html:13"}
+    ],
+    "command": [
+      {"module": "bootzooka", "what": "sbt renameProject <package> <name>", "symbol": "project/RenameProject.scala::RenameProject", "at": "project/RenameProject.scala:139"}
+    ],
+    "hook": [
+      {"module": "backend", "symbol": "backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/SetTraceIdInMDCInterceptor.scala::SetTraceIdInMDCInterceptor", "at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:44", "runs": "on every HTTP request, placing OpenTelemetry traceId into Ox InheritableMDC"},
+      {"module": "backend", "symbol": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala::serverOptions", "at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:43", "runs": "OpenTelemetryTracing, CORSInterceptor, OpenTelemetryMetrics, and JSON default error handlers on every HTTP request"},
+      {"module": "bootzooka-ui", "symbol": "ui/src/hooks/auth.ts::useUserCheck", "at": "ui/src/components/AppLayout/index.tsx:8", "runs": "on AppLayout mount and apiKey changes to load the signed-in user"},
+      {"module": "helm/bootzooka", "symbol": "helm/bootzooka/templates/tests/test-postgresql-connection.yaml", "at": "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:7", "runs": "Helm test hook verifying PostgreSQL connectivity with psql"}
+    ],
+    "scheduled": [
+      {"module": "backend", "what": "email batch sender loop", "symbol": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala::sendBatch", "at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:39", "every": "email.email-send-interval (default 1 second)", "started_at": "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala:26"},
+      {"module": "backend", "what": "email queue gauge counter loop", "symbol": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala::startProcesses", "at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:43", "every": "email.email-send-interval (default 1 second)", "started_at": "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala:26"},
+      {"module": "bootzooka", "what": "Scala Steward daily dependency update workflow", "symbol": ".github/workflows/scala-steward.yml", "at": ".github/workflows/scala-steward.yml:6", "every": "0 0 * * * (daily 00:00 UTC)"},
+      {"module": "bootzooka-ui", "what": "Dependabot daily npm dependency update schedule", "symbol": ".github/dependabot.yml", "at": ".github/dependabot.yml:6", "every": "daily 09:00 UTC"}
+    ],
+    "test": [
+      {"module": "backend", "at": "backend/src/test/scala/com/softwaremill/bootzooka/email/EmailTemplatesTest.scala:6", "symbol": "backend/src/test/scala/com/softwaremill/bootzooka/email/EmailTemplatesTest.scala::EmailTemplatesTest", "runner": "scalatest"},
+      {"module": "backend", "at": "backend/src/test/scala/com/softwaremill/bootzooka/email/sender/DummyEmailSenderTest.scala:6", "symbol": "backend/src/test/scala/com/softwaremill/bootzooka/email/sender/DummyEmailSenderTest.scala::DummyEmailSenderTest", "runner": "scalatest"},
+      {"module": "backend", "at": "backend/src/test/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApiTest.scala:8", "symbol": "backend/src/test/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApiTest.scala::PasswordResetApiTest", "runner": "scalatest"},
+      {"module": "backend", "at": "backend/src/test/scala/com/softwaremill/bootzooka/user/UserApiTest.scala:13", "symbol": "backend/src/test/scala/com/softwaremill/bootzooka/user/UserApiTest.scala::UserApiTest", "runner": "scalatest"},
+      {"module": "backend", "at": "backend/src/test/scala/com/softwaremill/bootzooka/user/UserValidatorSpec.scala:6", "symbol": "backend/src/test/scala/com/softwaremill/bootzooka/user/UserValidatorSpec.scala::UserValidatorSpec", "runner": "scalatest"},
+      {"module": "bootzooka-ui", "at": "ui/src/App.test.tsx:13", "symbol": "ui/src/App.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/components/AppFooter/AppFooter.test.tsx:14", "symbol": "ui/src/components/AppFooter/AppFooter.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/components/AppNavbar/AppNavbar.test.tsx:32", "symbol": "ui/src/components/AppNavbar/AppNavbar.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/components/ProtectedRoute/ProtectedRoute.test.tsx:15", "symbol": "ui/src/components/ProtectedRoute/ProtectedRoute.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/components/PublicOnlyRoute/PublicOnlyRoute.test.tsx:11", "symbol": "ui/src/components/PublicOnlyRoute/PublicOnlyRoute.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/contexts/UserContext/UserContext.test.tsx:5", "symbol": "ui/src/contexts/UserContext/UserContext.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/hooks/auth.test.tsx:18", "symbol": "ui/src/hooks/auth.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/Login/Login.test.tsx:37", "symbol": "ui/src/pages/Login/Login.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/NotFound/NotFound.test.tsx:5", "symbol": "ui/src/pages/NotFound/NotFound.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/Profile/Profile.test.tsx:21", "symbol": "ui/src/pages/Profile/Profile.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/Profile/components/PasswordDetails.test.tsx:84", "symbol": "ui/src/pages/Profile/components/PasswordDetails.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/Profile/components/ProfileDetails.test.tsx:68", "symbol": "ui/src/pages/Profile/components/ProfileDetails.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/RecoverLostPassword/RecoverLostPassword.test.tsx:15", "symbol": "ui/src/pages/RecoverLostPassword/RecoverLostPassword.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/Register/Register.test.tsx:48", "symbol": "ui/src/pages/Register/Register.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/SecretMain/SecretMain.test.tsx:4", "symbol": "ui/src/pages/SecretMain/SecretMain.test.tsx", "runner": "vitest"},
+      {"module": "bootzooka-ui", "at": "ui/src/pages/Welcome/Welcome.test.tsx:5", "symbol": "ui/src/pages/Welcome/Welcome.test.tsx", "runner": "vitest"}
+    ]
+  },
+  "routes": [
+    {
+      "caller": "ui/src/pages/Register/index.tsx:59",
+      "through": "ui/src/api/apiComponents.ts::usePostUserRegister",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "POST",
+      "path": "/api/v1/user/register",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::registerUserServerEndpoint"
+    },
+    {
+      "caller": "ui/src/pages/Login/index.tsx:65",
+      "through": "ui/src/api/apiComponents.ts::usePostUserLogin",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "POST",
+      "path": "/api/v1/user/login",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::loginServerEndpoint"
+    },
+    {
+      "caller": "ui/src/components/AppNavbar/index.tsx:46",
+      "through": "ui/src/api/apiComponents.ts::usePostUserLogout",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "POST",
+      "path": "/api/v1/user/logout",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::logoutServerEndpoint"
+    },
+    {
+      "caller": "ui/src/pages/Profile/components/PasswordDetails.tsx:59",
+      "through": "ui/src/api/apiComponents.ts::usePostUserChangepassword",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "POST",
+      "path": "/api/v1/user/changepassword",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::changePasswordServerEndpoint"
+    },
+    {
+      "caller": "ui/src/hooks/auth.ts:18",
+      "through": "ui/src/api/apiComponents.ts::useGetUser",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "GET",
+      "path": "/api/v1/user",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::getUserServerEndpoint"
+    },
+    {
+      "caller": "ui/src/pages/Login/index.tsx:71",
+      "through": "ui/src/api/apiComponents.ts::useGetUser",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "GET",
+      "path": "/api/v1/user",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::getUserServerEndpoint"
+    },
+    {
+      "caller": "ui/src/pages/Profile/components/ProfileDetails.tsx:30",
+      "through": "ui/src/api/apiComponents.ts::usePostUser",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "POST",
+      "path": "/api/v1/user",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala::updateUserServerEndpoint"
+    },
+    {
+      "caller": "ui/src/pages/RecoverLostPassword/index.tsx:42",
+      "through": "ui/src/api/apiComponents.ts::usePostPasswordresetForgot",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "POST",
+      "path": "/api/v1/passwordreset/forgot",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala::forgotPasswordServerEndpoint"
+    },
+    {
+      "caller": "ui/src/components/AppFooter/index.tsx:8",
+      "through": "ui/src/api/apiComponents.ts::useGetAdminVersion",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "GET",
+      "path": "/api/v1/admin/version",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/admin/VersionApi.scala::versionServerEndpoint"
+    },
+    {
+      "caller": "ui/src/api/apiComponents.ts:368",
+      "through": "ui/src/api/apiComponents.ts::usePostPasswordresetReset",
+      "fetcher": "ui/src/api/apiFetcher.ts:79",
+      "module": "backend",
+      "method": "POST",
+      "path": "/api/v1/passwordreset/reset",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala::passwordResetServerEndpoint",
+      "note": "generated hook has no screen caller in ui/src; invoked in backend tests by backend/src/test/scala/com/softwaremill/bootzooka/test/Requests.scala:81"
+    },
+    {
+      "caller": "helm/bootzooka/templates/deployment.yaml:38",
+      "module": "backend",
+      "method": "GET",
+      "path": "/*",
+      "handler": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala::allEndpoints",
+      "kind": "Kubernetes livenessProbe and readinessProbe on GET /"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:15",
+      "to": "mailgun",
+      "method": "POST",
+      "path": "/v3/${domain}/messages",
+      "what": "sends HTML/text email via Mailgun REST API using HTTP Basic auth (user 'api', password config.apiKey)",
+      "used_by": ["backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:32"]
+    },
+    {
+      "caller": "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:99",
+      "to": "SMTP mail server",
+      "what": "sends plain-text MIME email via JavaMail SMTP/SMTPS transport",
+      "used_by": ["backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:32"]
+    },
+    {
+      "caller": "backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala:58",
+      "to": "postgresql",
+      "what": "runs Flyway migrations and HikariCP JDBC pool connections against PostgreSQL",
+      "used_by": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:44"]
+    },
+    {
+      "caller": "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68",
+      "to": "otel-collector",
+      "what": "auto-configured OpenTelemetry SDK exporting traces, Tapir/JVM/custom metrics, and Logback logs over OTLP/HTTP",
+      "used_by": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:43",
+        "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:48",
+        "backend/src/main/scala/com/softwaremill/bootzooka/metrics/Metrics.scala:7",
+        "backend/src/main/resources/logback.xml:15"
+      ]
+    },
+    {
+      "caller": "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:43",
+      "to": "postgresql",
+      "what": "Helm test pod running psql against PostgreSQL host and port"
+    },
+    {
+      "caller": ".github/workflows/bootzooka-ci.yml:89",
+      "to": "docker-hub",
+      "what": "pushes softwaremill/bootzooka container image built from eclipse-temurin:21"
+    }
+  ],
+  "stores": {
+    "database/users": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "backend/src/main/resources/db/migration/V1__create_schema.sql:2",
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala:46"
+      ],
+      "writes": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala::insert",
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala::updatePassword",
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala::updateLogin",
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala::updateEmail"
+      ],
+      "reads": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala::findById",
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala::findByEmail",
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala::findByLogin",
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala::findByLoginOrEmail"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala::registerNewUser",
+          "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala::changeUser",
+          "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala::changePassword",
+          "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala::resetPassword"
+        ],
+        "reads": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala::registerNewUser",
+          "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala::findById",
+          "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala::login",
+          "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala::changeUser",
+          "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala::changePassword",
+          "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala::forgotPassword"
+        ]
+      }
+    },
+    "database/api_keys": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "backend/src/main/resources/db/migration/V1__create_schema.sql:17",
+        "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyModel.scala:22"
+      ],
+      "writes": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyModel.scala::insert",
+        "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyModel.scala::delete",
+        "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyModel.scala::deleteAllForUser"
+      ],
+      "reads": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyModel.scala::findById"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyService.scala::create",
+          "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyService.scala::invalidate",
+          "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyService.scala::invalidateAllForUser",
+          "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala::Auth"
+        ],
+        "reads": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala::Auth"
+        ]
+      }
+    },
+    "database/password_reset_codes": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "backend/src/main/resources/db/migration/V1__create_schema.sql:30",
+        "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetCodeModel.scala:19"
+      ],
+      "writes": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetCodeModel.scala::insert",
+        "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetCodeModel.scala::delete"
+      ],
+      "reads": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetCodeModel.scala::findById"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala::forgotPassword",
+          "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala::Auth"
+        ],
+        "reads": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala::Auth"
+        ]
+      }
+    },
+    "database/scheduled_emails": {
+      "node_type": "entità",
+      "kind": "PostgreSQL outbox table",
+      "declared_in": [
+        "backend/src/main/resources/db/migration/V1__create_schema.sql:43",
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailModel.scala:18"
+      ],
+      "writes": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailModel.scala::insert",
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailModel.scala::delete"
+      ],
+      "reads": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailModel.scala::find",
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailModel.scala::count"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala::schedule",
+          "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala::sendBatch"
+        ],
+        "reads": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala::sendBatch",
+          "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala::startProcesses"
+        ]
+      }
+    },
+    "localStorage/apiKey": {
+      "node_type": "entità",
+      "kind": "browser localStorage entry storing JSON {\"apiKey\": string | null}",
+      "declared_in": ["ui/src/consts.ts:1", "ui/src/hooks/auth.ts:12"],
+      "writes": [
+        "ui/src/pages/Login/index.tsx:67",
+        "ui/src/pages/Register/index.tsx:61",
+        "ui/src/components/AppNavbar/index.tsx:48",
+        "ui/src/pages/Profile/components/PasswordDetails.tsx:61"
+      ],
+      "reads": [
+        "ui/src/api/apiFetcher.ts:52",
+        "ui/src/hooks/auth.ts:15",
+        "ui/src/pages/Login/index.tsx:59",
+        "ui/src/components/AppNavbar/index.tsx:41",
+        "ui/src/pages/Profile/components/PasswordDetails.tsx:47"
+      ]
+    },
+    "memory/UserContext": {
+      "node_type": "entità",
+      "kind": "React Context reducer holding signed-in UserDetails",
+      "declared_in": ["ui/src/contexts/UserContext/UserContext.tsx:21"],
+      "writes": [
+        "ui/src/hooks/auth.ts:28",
+        "ui/src/hooks/auth.ts:34",
+        "ui/src/pages/Login/index.tsx:81",
+        "ui/src/components/AppNavbar/index.tsx:50",
+        "ui/src/pages/Profile/components/ProfileDetails.tsx:32"
+      ],
+      "reads": [
+        "ui/src/components/ProtectedRoute/index.tsx:7",
+        "ui/src/components/PublicOnlyRoute/index.tsx:8",
+        "ui/src/components/AppNavbar/index.tsx:40",
+        "ui/src/pages/Profile/components/ProfileDetails.tsx:28"
+      ]
+    },
+    "memory/DummyEmailSender.sentEmails": {
+      "node_type": "coda",
+      "kind": "in-memory LinkedBlockingQueue used when Mailgun and SMTP are both disabled",
+      "declared_in": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/DummyEmailSender.scala:10"],
+      "writes": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/DummyEmailSender.scala::apply",
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/DummyEmailSender.scala::reset"
+      ],
+      "reads": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/DummyEmailSender.scala::findSentEmail"
+      ]
+    }
+  },
+  "config": [
+    {"key": "API_HOST", "declared_in": ["backend/src/main/resources/application.conf:3"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:77"], "value": "0.0.0.0"},
+    {"key": "API_PORT", "declared_in": ["backend/src/main/resources/application.conf:6"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:77"], "value": 8080},
+    {"key": "PORT", "declared_in": ["backend/src/main/resources/application.conf:7"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:77"], "note": "overrides API_PORT if set"},
+    {"key": "SQL_USERNAME", "declared_in": ["backend/src/main/resources/application.conf:12"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala:44"], "value": "postgres"},
+    {"key": "SQL_PASSWORD", "declared_in": ["backend/src/main/resources/application.conf:15"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala:45"], "note": "secret; default literal at application.conf:14"},
+    {"key": "SQL_DBNAME", "declared_in": ["backend/src/main/resources/application.conf:18"], "reads": ["backend/src/main/resources/application.conf:24"], "value": "bootzooka"},
+    {"key": "SQL_HOST", "declared_in": ["backend/src/main/resources/application.conf:20"], "reads": ["backend/src/main/resources/application.conf:24"], "value": "localhost"},
+    {"key": "SQL_PORT", "declared_in": ["backend/src/main/resources/application.conf:22"], "reads": ["backend/src/main/resources/application.conf:24"], "value": 5432},
+    {"key": "DATABASE_URL", "declared_in": ["backend/src/main/resources/application.conf:25"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala:43"]},
+    {"key": "MIGRATE_ON_START", "declared_in": ["backend/src/main/resources/application.conf:28"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala:58"], "value": true},
+    {"key": "MAILGUN_ENABLED", "declared_in": ["backend/src/main/resources/application.conf:36"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/EmailSender.scala:10"], "value": false},
+    {"key": "MAILGUN_DOMAIN", "declared_in": ["backend/src/main/resources/application.conf:39"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:19"], "value": "XXXX.mailgun.org"},
+    {"key": "MAILGUN_URL", "declared_in": ["backend/src/main/resources/application.conf:42"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:15"]},
+    {"key": "MAILGUN_API_KEY", "declared_in": ["backend/src/main/resources/application.conf:45"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:14"], "note": "secret; default literal at application.conf:44"},
+    {"key": "MAILGUN_SENDER_NAME", "declared_in": ["backend/src/main/resources/application.conf:48"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:19"], "value": "bootzooka"},
+    {"key": "MAILGUN_SENDER_DISPLAY_NAME", "declared_in": ["backend/src/main/resources/application.conf:51"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:19"], "value": "Bootzooka"},
+    {"key": "SMTP_ENABLED", "declared_in": ["backend/src/main/resources/application.conf:56"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/EmailSender.scala:12"], "value": false},
+    {"key": "SMTP_HOST", "declared_in": ["backend/src/main/resources/application.conf:59"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:16"], "value": ""},
+    {"key": "SMTP_PORT", "declared_in": ["backend/src/main/resources/application.conf:62"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:17"], "value": 25},
+    {"key": "SMTP_USERNAME", "declared_in": ["backend/src/main/resources/application.conf:65"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:18"], "value": ""},
+    {"key": "SMTP_PASSWORD", "declared_in": ["backend/src/main/resources/application.conf:68"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:19"], "note": "secret; default literal at application.conf:67"},
+    {"key": "SMTP_SSL_CONNECTION", "declared_in": ["backend/src/main/resources/application.conf:71"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:21"], "value": false},
+    {"key": "SMTP_VERIFY_SSL_CERTIFICATE", "declared_in": ["backend/src/main/resources/application.conf:74"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:20"], "value": true},
+    {"key": "SMTP_ENCODING", "declared_in": ["backend/src/main/resources/application.conf:77"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:23"], "value": "UTF-8"},
+    {"key": "SMTP_FROM", "declared_in": ["backend/src/main/resources/application.conf:80"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:22"], "value": "info@bootzooka.com"},
+    {"key": "EMAIL_BATCH_SIZE", "declared_in": ["backend/src/main/resources/application.conf:84"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:30"], "value": 10},
+    {"key": "EMAIL_SEND_INTERVAL", "declared_in": ["backend/src/main/resources/application.conf:87"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:52"], "value": "1 second"},
+    {"key": "PASSWORD_RESET_LINK_PATTERN", "declared_in": ["backend/src/main/resources/application.conf:92"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala:46"], "value": "http://localhost:8081/password-reset?code=%s"},
+    {"key": "PASSWORD_RESET_CODE_VALID", "declared_in": ["backend/src/main/resources/application.conf:95"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala:36"], "value": "1 day"},
+    {"key": "USER_DEFAULT_API_KEY_VALID", "declared_in": ["backend/src/main/resources/application.conf:100"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:49"], "value": "1 day"},
+    {"key": "LOG_LEVEL", "declared_in": ["backend/src/main/resources/logback.xml:17"], "reads": ["backend/src/main/resources/logback.xml:17", "backend/src/main/resources/logback.xml:22", "backend/src/main/resources/logback.xml:27", "backend/src/main/resources/logback.xml:32"]},
+    {"key": "OTEL_SDK_DISABLED", "declared_in": ["backend-start.sh:4", "backend-start.bat:4", "helm/bootzooka/templates/configmap.yaml:19"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"]},
+    {"key": "OTEL_EXPORTER_OTLP_ENDPOINT", "declared_in": ["docker-compose.yml:15", "helm/bootzooka/templates/configmap.yaml:20"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"]},
+    {"key": "OTEL_EXPORTER_OTLP_PROTOCOL", "declared_in": ["backend-start.sh:7", "backend-start.bat:7", "docker-compose.yml:16", "helm/bootzooka/templates/configmap.yaml:21"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"]},
+    {"key": "OTEL_SERVICE_NAME", "declared_in": ["backend-start.sh:9", "docker-compose.yml:17", "helm/bootzooka/templates/configmap.yaml:22"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"]},
+    {"key": "OTEL_METRIC_EXPORT_INTERVAL", "declared_in": ["docker-compose.yml:18", "helm/bootzooka/templates/configmap.yaml:23"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"]},
+    {"key": "OTEL_RESOURCE_ATTRIBUTES", "declared_in": ["docker-compose.yml:19"], "reads": ["backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:80"]},
+    {"key": "VITE_APP_BASE_URL", "declared_in": ["ui/.env.example:1"], "reads": ["ui/vite.config.ts:11", "ui/src/api/apiFetcher.ts:5"], "value": "http://localhost:8080/api/v1", "note": "rewritten to process.env.REACT_APP_BASE_URL by Vite define"}
+  ],
+  "gaps": [
+    {"what": "All Tapir API endpoints declare relative paths under UserPath/PasswordResetPath/AdminPath; the /api/v1 prefix is prepended dynamically in HttpApi.scala:61", "class": "prefix_elsewhere"},
+    {"what": "Frontend API calls pass through generated hooks in ui/src/api/apiComponents.ts (from backend/target/openapi.yaml) and apiFetcher.ts, which prepends process.env.REACT_APP_BASE_URL (rewritten from VITE_APP_BASE_URL in ui/vite.config.ts:11)", "class": "generated_client"},
+    {"what": "POST /api/v1/passwordreset/reset has a generated hook (usePostPasswordresetReset) in ui/src/api/apiComponents.ts:370 but zero UI page callers; the password reset link template points to /password-reset?code=%s which hits NotFound in ui/src/App.tsx:39", "class": "no_caller_in_repository"},
+    {"what": "UserApi.endpoints, PasswordResetApi.endpoints, and VersionApi.endpoints are collected at compile time by MacWire wireList, and Dependencies.create uses MacWire autowire macro", "class": "compile_time_di"},
+    {"what": "helm/bootzooka/Chart.yaml declares name: bootzooka, colliding with root sbt name := \"bootzooka\"; the Helm module is named by its root helm/bootzooka in this graph", "class": "shared_name"},
+    {"what": "build.sbt:208 declares a fourth sbt subproject docker (project in file(\"docker\")) whose directory does not exist in git; it packages backend + ui/dist into a Docker image", "class": "virtual_module"},
+    {"what": "ui/src/pages/Profile/components/ProfileDetails.tsx:32 passes empty UpdateUser_OUT response data to dispatch({ type: 'UPDATE_USER_DATA', user: data }) rather than submitted form values", "class": "note"},
+    {"what": "helm/bootzooka/templates/configmap.yaml:24 sets LOGBACK_JSON_ENCODE, which backend/src/main/resources/logback.xml does not read", "class": "unused_config"},
+    {"what": "The values of ui/.env.docker were not read; only its variable name (VITE_APP_BASE_URL) was extracted", "class": "environment_file"},
+    {"what": "Only the 5 ScalaTest suites and 16 Vitest files are listed in entry_points.test (21 test files); individual test cases inside each suite are not enumerated separately", "class": "test_cases_grouped_by_file"}
+  ]
+}

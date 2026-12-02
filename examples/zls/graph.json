@@ -1,0 +1,1336 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "zls",
+  "modules": [
+    {
+      "name": "zls",
+      "root": ".",
+      "tool": "zig",
+      "manifest": "build.zig.zon",
+      "lockfile": null,
+      "languages": [
+        "zig",
+        "nix",
+        "json",
+        "html",
+        "yaml",
+        "markdown",
+        "svg"
+      ],
+      "toolchains": [
+        {
+          "tool": "zig",
+          "version": "0.18.0-dev.1260+833623422",
+          "declared_in": "build.zig.zon:13"
+        },
+        {
+          "tool": "zig",
+          "version": "0.18.0-dev.897+117fd40fb",
+          "declared_in": "build.zig:9"
+        },
+        {
+          "tool": "zig",
+          "version": "master",
+          "declared_in": ".github/workflows/main.yml:26"
+        },
+        {
+          "tool": "zig",
+          "version": "master",
+          "declared_in": ".github/workflows/coverage.yml:23"
+        },
+        {
+          "tool": "wasmtime",
+          "version": "v50.0.2",
+          "declared_in": ".github/workflows/main.yml:38"
+        },
+        {
+          "tool": "kcov",
+          "version": "v42",
+          "declared_in": ".github/workflows/coverage.yml:29"
+        },
+        {
+          "tool": "minisign",
+          "version": "0.12",
+          "declared_in": ".github/workflows/artifacts.yml:58"
+        }
+      ],
+      "technologies": [
+        "zig",
+        "lsp",
+        "lsp-kit",
+        "known-folders",
+        "diffz",
+        "tracy",
+        "nix",
+        "wasmtime",
+        "kcov",
+        "minisign",
+        "s3cmd",
+        "github-actions",
+        "codecov",
+        "cloudflare-r2"
+      ],
+      "start": {
+        "command": "./zig-out/bin/zls",
+        "declared_in": "src/main.zig:515",
+        "port": null
+      },
+      "test": {
+        "command": "zig build test",
+        "declared_in": "build.zig:256",
+        "runner": "zig test",
+        "source": "project"
+      }
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "LSP editor client",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/main.zig:559",
+        "src/Server.zig:1424"
+      ],
+      "used_by": [
+        "src/main.zig::main",
+        "src/main.zig::logFn",
+        "src/Server.zig::loop",
+        "src/Server.zig::showMessage",
+        "src/Server.zig::registerCapability",
+        "src/Server.zig::requestConfiguration",
+        "src/Server.zig::saveDocumentHandler",
+        "src/DiagnosticsCollection.zig::publishDiagnostics",
+        "src/DocumentStore.zig::notifyBuildStart",
+        "src/DocumentStore.zig::notifyBuildEnd",
+        "src/DocumentStore.zig::invalidateBuildFileWorker"
+      ]
+    },
+    {
+      "name": "Zig compiler toolchain",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/configuration.zig:540",
+        "src/configuration.zig:272",
+        "src/features/diagnostics.zig:342",
+        "src/bsp.zig:86",
+        "src/bsp.zig:829"
+      ],
+      "used_by": [
+        "src/configuration.zig::getZigEnv",
+        "src/configuration.zig::resolveConfiguration",
+        "src/features/diagnostics.zig::getErrorBundleFromAstCheck",
+        "src/bsp.zig::loadBuildConfiguration",
+        "src/bsp.zig::BuildOnSave"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/main.yml:1",
+        ".github/workflows/coverage.yml:1",
+        ".github/workflows/artifacts.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml",
+        ".github/workflows/coverage.yml",
+        ".github/workflows/artifacts.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "build.zig.zon:18",
+        ".github/workflows/main.yml:39",
+        ".github/workflows/coverage.yml:29",
+        ".github/workflows/artifacts.yml:28",
+        ".github/workflows/artifacts.yml:59"
+      ],
+      "used_by": [
+        "build.zig.zon",
+        "deps.nix",
+        "flake.nix",
+        ".github/workflows/main.yml",
+        ".github/workflows/coverage.yml",
+        ".github/workflows/artifacts.yml"
+      ]
+    },
+    {
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/coverage.yml:39",
+        "codecov.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/coverage.yml"
+      ]
+    },
+    {
+      "registry": "cloudflare.r2",
+      "type": "database",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:76"
+      ],
+      "used_by": [
+        ".github/workflows/artifacts.yml"
+      ]
+    },
+    {
+      "name": "Zigtools Releases API",
+      "type": "servizio o API",
+      "url": "https://releases.zigtools.org/v1/zls/publish",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:87",
+        ".github/workflows/prepare_release_payload.zig:18"
+      ],
+      "used_by": [
+        ".github/workflows/artifacts.yml",
+        ".github/workflows/prepare_release_payload.zig::main"
+      ]
+    },
+    {
+      "name": "Tracy profiler",
+      "type": "servizio o API",
+      "declared_in": [
+        "build.zig.zon:29",
+        "build.zig:78",
+        "src/tracy.zig:1"
+      ],
+      "used_by": [
+        "src/tracy.zig::trace"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "initialize",
+        "kind": "lsp request",
+        "handler": "src/Server.zig::initializeHandler",
+        "at": "src/Server.zig:1470"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "shutdown",
+        "kind": "lsp request",
+        "handler": "src/Server.zig::shutdownHandler",
+        "at": "src/Server.zig:1471"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/willSaveWaitUntil",
+        "kind": "lsp request",
+        "handler": "src/Server.zig::willSaveWaitUntilHandler",
+        "at": "src/Server.zig:1472"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/semanticTokens/full",
+        "kind": "lsp request",
+        "handler": "src/features/semantic_tokens.zig::@\"textDocument/semanticTokens/full\"",
+        "at": "src/Server.zig:1473"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/semanticTokens/range",
+        "kind": "lsp request",
+        "handler": "src/features/semantic_tokens.zig::@\"textDocument/semanticTokens/range\"",
+        "at": "src/Server.zig:1474"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/inlayHint",
+        "kind": "lsp request",
+        "handler": "src/features/inlay_hints.zig::@\"textDocument/inlayHint\"",
+        "at": "src/Server.zig:1475"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/completion",
+        "kind": "lsp request",
+        "handler": "src/features/completions.zig::@\"textDocument/completion\"",
+        "at": "src/Server.zig:1476"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/signatureHelp",
+        "kind": "lsp request",
+        "handler": "src/features/signature_help.zig::@\"textDocument/signatureHelp\"",
+        "at": "src/Server.zig:1477"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/definition",
+        "kind": "lsp request",
+        "handler": "src/features/goto.zig::@\"textDocument/definition\"",
+        "at": "src/Server.zig:1478"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/typeDefinition",
+        "kind": "lsp request",
+        "handler": "src/features/goto.zig::@\"textDocument/typeDefinition\"",
+        "at": "src/Server.zig:1479"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/declaration",
+        "kind": "lsp request",
+        "handler": "src/features/goto.zig::@\"textDocument/declaration\"",
+        "at": "src/Server.zig:1480"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/hover",
+        "kind": "lsp request",
+        "handler": "src/features/hover.zig::@\"textDocument/hover\"",
+        "at": "src/Server.zig:1481"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/documentSymbol",
+        "kind": "lsp request",
+        "handler": "src/features/document_symbol.zig::@\"textDocument/documentSymbol\"",
+        "at": "src/Server.zig:1482"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/formatting",
+        "kind": "lsp request",
+        "handler": "src/Server.zig::formattingHandler",
+        "at": "src/Server.zig:1483"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/rename",
+        "kind": "lsp request",
+        "handler": "src/features/references.zig::@\"textDocument/rename\"",
+        "at": "src/Server.zig:1484"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/prepareRename",
+        "kind": "lsp request",
+        "handler": "src/features/references.zig::@\"textDocument/prepareRename\"",
+        "at": "src/Server.zig:1485"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/references",
+        "kind": "lsp request",
+        "handler": "src/features/references.zig::@\"textDocument/references\"",
+        "at": "src/Server.zig:1486"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/documentHighlight",
+        "kind": "lsp request",
+        "handler": "src/features/references.zig::@\"textDocument/documentHighlight\"",
+        "at": "src/Server.zig:1487"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/codeAction",
+        "kind": "lsp request",
+        "handler": "src/features/code_actions.zig::@\"textDocument/codeAction\"",
+        "at": "src/Server.zig:1488"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/foldingRange",
+        "kind": "lsp request",
+        "handler": "src/features/folding_range.zig::@\"textDocument/foldingRange\"",
+        "at": "src/Server.zig:1489"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/selectionRange",
+        "kind": "lsp request",
+        "handler": "src/features/selection_range.zig::@\"textDocument/selectionRange\"",
+        "at": "src/Server.zig:1490"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "workspace/symbol",
+        "kind": "lsp request",
+        "handler": "src/features/workspace_symbols.zig::@\"workspace/symbol\"",
+        "at": "src/Server.zig:1491"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "initialized",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::initializedHandler",
+        "at": "src/Server.zig:1506"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "exit",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::exitHandler",
+        "at": "src/Server.zig:1507"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/didOpen",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::openDocumentHandler",
+        "at": "src/Server.zig:1508"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/didChange",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::changeDocumentHandler",
+        "at": "src/Server.zig:1509"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/didSave",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::saveDocumentHandler",
+        "at": "src/Server.zig:1510"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "textDocument/didClose",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::closeDocumentHandler",
+        "at": "src/Server.zig:1511"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "workspace/didChangeWatchedFiles",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::didChangeWatchedFilesHandler",
+        "at": "src/Server.zig:1512"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "workspace/didChangeWorkspaceFolders",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::didChangeWorkspaceFoldersHandler",
+        "at": "src/Server.zig:1513"
+      },
+      {
+        "module": "zls",
+        "method": "RPC",
+        "path": "workspace/didChangeConfiguration",
+        "kind": "lsp notification",
+        "handler": "src/Server.zig::didChangeConfigurationHandler",
+        "at": "src/Server.zig:1514"
+      }
+    ],
+    "main": [
+      {
+        "module": "zls",
+        "symbol": "src/main.zig::main",
+        "at": "src/main.zig:515",
+        "role": "ZLS language server and CLI executable"
+      },
+      {
+        "module": "zls",
+        "symbol": "src/tools/config_gen.zig::main",
+        "at": "src/tools/config_gen.zig:972",
+        "role": "build-time generator for Config.zig, schema.json, VS Code config, and version_data.zig"
+      },
+      {
+        "module": "zls",
+        "symbol": "tests/analysis_check.zig::main",
+        "at": "tests/analysis_check.zig:28",
+        "role": "standalone executable evaluating annotation-based tests under tests/analysis/"
+      },
+      {
+        "module": "zls",
+        "symbol": "src/print_ast.zig::main",
+        "at": "src/print_ast.zig:844",
+        "role": "standalone Zig/ZON AST pretty-printer CLI"
+      },
+      {
+        "module": "zls",
+        "symbol": ".github/workflows/prepare_release_payload.zig::main",
+        "at": ".github/workflows/prepare_release_payload.zig:11",
+        "role": "CI script building JSON artifact checksum payload for release publication"
+      }
+    ],
+    "cli": [
+      {
+        "module": "zls",
+        "command": "help",
+        "aliases": [
+          "-h",
+          "--help"
+        ],
+        "at": "src/main.zig:458"
+      },
+      {
+        "module": "zls",
+        "command": "version",
+        "aliases": [
+          "--version"
+        ],
+        "at": "src/main.zig:464"
+      },
+      {
+        "module": "zls",
+        "command": "env",
+        "handler": "src/main.zig:190",
+        "at": "src/main.zig:467"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "zls",
+        "name": "Deploy release artifacts",
+        "schedule": "0 0 * * *",
+        "at": ".github/workflows/artifacts.yml:5"
+      }
+    ],
+    "event": [
+      {
+        "module": "zls",
+        "name": "CI workflow",
+        "trigger": "push (master), pull_request, workflow_dispatch",
+        "at": ".github/workflows/main.yml:3"
+      },
+      {
+        "module": "zls",
+        "name": "Code Coverage workflow",
+        "trigger": "push (master), pull_request",
+        "at": ".github/workflows/coverage.yml:3"
+      },
+      {
+        "module": "zls",
+        "name": "Tagged or manual release deploy",
+        "trigger": "push tags (*), workflow_dispatch",
+        "at": ".github/workflows/artifacts.yml:6"
+      },
+      {
+        "module": "zls",
+        "name": "Build-On-Save file watch or manual save trigger",
+        "handler": "src/bsp.zig::BuildOnSave",
+        "at": "src/bsp.zig:905"
+      }
+    ],
+    "test": [
+      {
+        "module": "zls",
+        "name": "LSP and utility test suite",
+        "at": "tests/tests.zig:1",
+        "declared_in": "build.zig:232"
+      },
+      {
+        "module": "zls",
+        "name": "src inline unit tests",
+        "at": "src/zls.zig:37",
+        "declared_in": "build.zig:248"
+      },
+      {
+        "module": "zls",
+        "name": "analysis annotation cases",
+        "at": "tests/analysis_check.zig:28",
+        "declared_in": "build.zig:636"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "tests/context.zig:69",
+      "module": "zls",
+      "method": "RPC",
+      "path": "initialize",
+      "handler": "src/Server.zig::initializeHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lifecycle.zig:38",
+      "module": "zls",
+      "method": "RPC",
+      "path": "initialize",
+      "handler": "src/Server.zig::initializeHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/context.zig:70",
+      "module": "zls",
+      "method": "RPC",
+      "path": "initialized",
+      "handler": "src/Server.zig::initializedHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lifecycle.zig:40",
+      "module": "zls",
+      "method": "RPC",
+      "path": "initialized",
+      "handler": "src/Server.zig::initializedHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/context.zig:76",
+      "module": "zls",
+      "method": "RPC",
+      "path": "shutdown",
+      "handler": "src/Server.zig::shutdownHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lifecycle.zig:42",
+      "module": "zls",
+      "method": "RPC",
+      "path": "shutdown",
+      "handler": "src/Server.zig::shutdownHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/context.zig:77",
+      "module": "zls",
+      "method": "RPC",
+      "path": "exit",
+      "handler": "src/Server.zig::exitHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lifecycle.zig:44",
+      "module": "zls",
+      "method": "RPC",
+      "path": "exit",
+      "handler": "src/Server.zig::exitHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/context.zig:105",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/didOpen",
+      "handler": "src/Server.zig::openDocumentHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/context.zig:115",
+      "module": "zls",
+      "method": "RPC",
+      "path": "workspace/didChangeWorkspaceFolders",
+      "handler": "src/Server.zig::didChangeWorkspaceFoldersHandler",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/code_actions.zig:1009",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/codeAction",
+      "handler": "src/features/code_actions.zig::@\"textDocument/codeAction\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/code_actions.zig:1064",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/codeAction",
+      "handler": "src/features/code_actions.zig::@\"textDocument/codeAction\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/completion.zig:4985",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/completion",
+      "handler": "src/features/completions.zig::@\"textDocument/completion\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/completion.zig:5273",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/completion",
+      "handler": "src/features/completions.zig::@\"textDocument/completion\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/definition.zig:466",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/declaration",
+      "handler": "src/features/goto.zig::@\"textDocument/declaration\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/definition.zig:467",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/definition",
+      "handler": "src/features/goto.zig::@\"textDocument/definition\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/definition.zig:468",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/typeDefinition",
+      "handler": "src/features/goto.zig::@\"textDocument/typeDefinition\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/document_symbol.zig:212",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/documentSymbol",
+      "handler": "src/features/document_symbol.zig::@\"textDocument/documentSymbol\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/folding_range.zig:506",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/foldingRange",
+      "handler": "src/features/folding_range.zig::@\"textDocument/foldingRange\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/inlay_hints.zig:639",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/inlayHint",
+      "handler": "src/features/inlay_hints.zig::@\"textDocument/inlayHint\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/references.zig:926",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/references",
+      "handler": "src/features/references.zig::@\"textDocument/references\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/references.zig:933",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/documentHighlight",
+      "handler": "src/features/references.zig::@\"textDocument/documentHighlight\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/references.zig:944",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/rename",
+      "handler": "src/features/references.zig::@\"textDocument/rename\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/selection_range.zig:74",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/selectionRange",
+      "handler": "src/features/selection_range.zig::@\"textDocument/selectionRange\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/semantic_tokens.zig:2190",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/semanticTokens/full",
+      "handler": "src/features/semantic_tokens.zig::@\"textDocument/semanticTokens/full\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/signature_help.zig:389",
+      "module": "zls",
+      "method": "RPC",
+      "path": "textDocument/signatureHelp",
+      "handler": "src/features/signature_help.zig::@\"textDocument/signatureHelp\"",
+      "kind": "test harness"
+    },
+    {
+      "caller": "tests/lsp_features/workspace_symbols.zig:75",
+      "module": "zls",
+      "method": "RPC",
+      "path": "workspace/symbol",
+      "handler": "src/features/workspace_symbols.zig::@\"workspace/symbol\"",
+      "kind": "test harness"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/main.zig:72",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "window/logMessage",
+      "what": "sends server log messages over stdio transport"
+    },
+    {
+      "caller": "src/Server.zig:249",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "window/showMessage",
+      "what": "sends user-visible warning, error, and info notifications",
+      "used_by": [
+        "src/Server.zig:483"
+      ]
+    },
+    {
+      "caller": "src/Server.zig:641",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "client/registerCapability",
+      "what": "dynamically registers didChangeConfiguration and didChangeWatchedFiles",
+      "used_by": [
+        "src/Server.zig:586",
+        "src/Server.zig:599"
+      ]
+    },
+    {
+      "caller": "src/Server.zig:664",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "workspace/configuration",
+      "what": "pulls zls workspace settings from the editor",
+      "used_by": [
+        "src/Server.zig:604",
+        "src/Server.zig:930",
+        "src/Server.zig:939"
+      ]
+    },
+    {
+      "caller": "src/Server.zig:1179",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "workspace/applyEdit",
+      "what": "applies on-save autofix text edits when force_autofix workaround is active"
+    },
+    {
+      "caller": "src/DiagnosticsCollection.zig:286",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "textDocument/publishDiagnostics",
+      "what": "publishes aggregated parse, ast-check, style, and Build-On-Save diagnostics",
+      "used_by": [
+        "src/features/diagnostics.zig:87",
+        "src/bsp.zig:289",
+        "src/bsp.zig:564",
+        "src/bsp.zig:1130",
+        "src/bsp.zig:1204",
+        "src/Server.zig:1204"
+      ]
+    },
+    {
+      "caller": "src/DocumentStore.zig:1074",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "window/workDoneProgress/create",
+      "what": "creates work-done progress token when loading build.zig configuration"
+    },
+    {
+      "caller": "src/DocumentStore.zig:1098",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "$/progress",
+      "what": "reports start and completion of background build.zig loading",
+      "used_by": [
+        "src/DocumentStore.zig:1140"
+      ]
+    },
+    {
+      "caller": "src/DocumentStore.zig:1241",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "workspace/semanticTokens/refresh",
+      "what": "requests semantic token refresh after build configuration finishes loading"
+    },
+    {
+      "caller": "src/DocumentStore.zig:1255",
+      "to": "LSP editor client",
+      "method": "RPC",
+      "path": "workspace/inlayHint/refresh",
+      "what": "requests inlay hint refresh after build configuration finishes loading"
+    },
+    {
+      "caller": "src/configuration.zig:537",
+      "to": "Zig compiler toolchain",
+      "what": "runs `zig env` to resolve zig_exe, lib_dir, std_dir, global_cache_dir, and version",
+      "used_by": [
+        "src/configuration.zig:175"
+      ]
+    },
+    {
+      "caller": "src/configuration.zig:278",
+      "to": "Zig compiler toolchain",
+      "what": "runs `zig build-exe --show-builtin` to generate cached builtin.zig"
+    },
+    {
+      "caller": "src/features/diagnostics.zig:341",
+      "to": "Zig compiler toolchain",
+      "what": "spawns `zig ast-check --color off` and pipes document source on stdin",
+      "used_by": [
+        "src/features/diagnostics.zig:292"
+      ]
+    },
+    {
+      "caller": "src/bsp.zig:116",
+      "to": "Zig compiler toolchain",
+      "what": "spawns `zig build --listen=-` over Zig Build System Protocol to extract modules and compilations",
+      "used_by": [
+        "src/DocumentStore.zig:1190"
+      ]
+    },
+    {
+      "caller": "src/bsp.zig:856",
+      "to": "Zig compiler toolchain",
+      "what": "spawns persistent `zig build --listen=-` process for Build-On-Save diagnostics",
+      "used_by": [
+        "src/Server.zig:818"
+      ]
+    },
+    {
+      "caller": "build.zig.zon:18",
+      "to": "github",
+      "what": "fetches known_folders, diffz, lsp_kit, and optional tracy archives at build time"
+    },
+    {
+      "caller": ".github/workflows/main.yml:39",
+      "to": "github",
+      "what": "downloads Wasmtime v50.0.2 tarball for wasm32-wasi CI tests"
+    },
+    {
+      "caller": ".github/workflows/coverage.yml:29",
+      "to": "github",
+      "what": "downloads kcov v42 release tarball for coverage CI"
+    },
+    {
+      "caller": ".github/workflows/coverage.yml:39",
+      "to": "codecov",
+      "what": "uploads merged kcov coverage output to Codecov"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yml:28",
+      "to": "github",
+      "method": "GET",
+      "path": "/repos/zigtools/zls/actions/workflows/artifacts.yml/runs",
+      "what": "queries latest successful nightly deploy commit SHA"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yml:59",
+      "to": "github",
+      "what": "downloads Minisign 0.12 release tarball for artifact signing"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yml:76",
+      "to": "cloudflare.r2",
+      "what": "uploads ./zig-out/artifacts/ archives and signatures via s3cmd"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yml:87",
+      "to": "Zigtools Releases API",
+      "method": "POST",
+      "path": "/v1/zls/publish",
+      "what": "posts release version metadata, archive SHA-256 sums, and sizes with HTTP Basic auth"
+    }
+  ],
+  "stores": {
+    "memory/documents": {
+      "node_type": "entità",
+      "kind": "in-memory document AST and scope map (DocumentStore.handles)",
+      "declared_in": [
+        "src/DocumentStore.zig:26",
+        "src/DocumentStore.zig:157"
+      ],
+      "writes": [
+        "src/DocumentStore.zig::openLspSyncedDocument",
+        "src/DocumentStore.zig::refreshLspSyncedDocument",
+        "src/DocumentStore.zig::closeLspSyncedDocument",
+        "src/DocumentStore.zig::refreshDocumentFromFileSystem",
+        "src/DocumentStore.zig::getOrLoadHandle",
+        "src/DocumentStore.zig::loadDirectoryRecursive"
+      ],
+      "reads": [
+        "src/DocumentStore.zig::getHandle",
+        "src/DocumentStore.zig::getOrLoadHandle",
+        "src/features/completions.zig::@\"textDocument/completion\"",
+        "src/features/hover.zig::@\"textDocument/hover\"",
+        "src/features/goto.zig::@\"textDocument/definition\"",
+        "src/features/references.zig::@\"textDocument/references\"",
+        "src/features/code_actions.zig::@\"textDocument/codeAction\"",
+        "src/features/diagnostics.zig::generateDiagnostics",
+        "src/features/semantic_tokens.zig::@\"textDocument/semanticTokens/full\"",
+        "src/features/inlay_hints.zig::@\"textDocument/inlayHint\"",
+        "src/features/signature_help.zig::@\"textDocument/signatureHelp\"",
+        "src/features/document_symbol.zig::@\"textDocument/documentSymbol\"",
+        "src/features/folding_range.zig::@\"textDocument/foldingRange\"",
+        "src/features/selection_range.zig::@\"textDocument/selectionRange\"",
+        "src/Server.zig::formattingHandler"
+      ]
+    },
+    "memory/build_files": {
+      "node_type": "entità",
+      "kind": "in-memory map of build.zig BuildFile and BuildConfig records (DocumentStore.build_files)",
+      "declared_in": [
+        "src/DocumentStore.zig:27",
+        "src/DocumentStore.zig:53"
+      ],
+      "writes": [
+        "src/DocumentStore.zig::getOrLoadBuildFile",
+        "src/DocumentStore.zig::invalidateBuildFileWorker"
+      ],
+      "reads": [
+        "src/DocumentStore.zig::getBuildFile",
+        "src/DocumentStore.zig::uriFromImportStr"
+      ]
+    },
+    "memory/trigram_index": {
+      "node_type": "entità",
+      "kind": "per-handle lazy TrigramStore workspace symbol index",
+      "declared_in": [
+        "src/DocumentStore.zig:167",
+        "src/TrigramStore.zig:33"
+      ],
+      "writes": [
+        "src/DocumentStore.zig::loadTrigramStores"
+      ],
+      "reads": [
+        "src/features/workspace_symbols.zig::@\"workspace/symbol\"",
+        "src/TrigramStore.zig::declarationsForQuery"
+      ]
+    },
+    "memory/diagnostics": {
+      "node_type": "entità",
+      "kind": "tagged per-document and ErrorBundle diagnostics store (DiagnosticsCollection)",
+      "declared_in": [
+        "src/DiagnosticsCollection.zig:12"
+      ],
+      "writes": [
+        "src/DiagnosticsCollection.zig::pushSingleDocumentDiagnostics",
+        "src/DiagnosticsCollection.zig::pushErrorBundle",
+        "src/DiagnosticsCollection.zig::clearErrorBundle",
+        "src/DiagnosticsCollection.zig::clearSingleDocumentDiagnostics"
+      ],
+      "reads": [
+        "src/DiagnosticsCollection.zig::publishDiagnostics"
+      ]
+    },
+    "memory/intern_pool": {
+      "node_type": "entità",
+      "kind": "in-memory interned Zig type and comptime value table (Server.ip)",
+      "declared_in": [
+        "src/Server.zig:44",
+        "src/analyser/InternPool.zig:1"
+      ],
+      "writes": [
+        "src/Server.zig::create",
+        "src/analysis.zig:1285"
+      ],
+      "reads": [
+        "src/analysis.zig:887",
+        "src/analysis.zig:1086"
+      ]
+    },
+    "files/zls.json": {
+      "node_type": "filesystem",
+      "kind": "user JSON configuration file in local/global known config directory or --config-path",
+      "declared_in": [
+        "src/main.zig:356",
+        "schema.json:1"
+      ],
+      "writes": [],
+      "reads": [
+        "src/main.zig::loadConfigFromFile",
+        "src/main.zig::loadConfigFromSystem"
+      ]
+    },
+    "files/zls.log": {
+      "node_type": "filesystem",
+      "kind": "runtime log file in user cache directory (<cache>/zls/zls.log) or --log-file",
+      "declared_in": [
+        "src/main.zig:131",
+        "src/main.zig:153"
+      ],
+      "writes": [
+        "src/main.zig::createLogFile",
+        "src/main.zig::logFn"
+      ],
+      "reads": []
+    },
+    "files/builtin.zig": {
+      "node_type": "filesystem",
+      "kind": "cached compiler builtin source written to <global_cache_dir>/builtin.zig",
+      "declared_in": [
+        "src/configuration.zig:298"
+      ],
+      "writes": [
+        "src/configuration.zig::resolveConfiguration"
+      ],
+      "reads": [
+        "src/DocumentStore.zig::uriFromImportStr",
+        "src/DocumentStore.zig::readFile",
+        "src/analysis.zig:4853"
+      ]
+    },
+    "files/workspace_sources": {
+      "node_type": "filesystem",
+      "kind": "workspace .zig and .zon files, build.zig, optional zls.build.json, and Zig standard library",
+      "declared_in": [
+        "src/DocumentStore.zig:724",
+        "src/DocumentStore.zig:1288",
+        "src/DocumentStore.zig:1314"
+      ],
+      "writes": [],
+      "reads": [
+        "src/DocumentStore.zig::readFile",
+        "src/DocumentStore.zig::loadDirectoryRecursive",
+        "src/DocumentStore.zig::loadBuildAssociatedConfiguration",
+        "src/analysis.zig:4953",
+        "src/bsp.zig::loadBuildConfiguration",
+        "src/bsp.zig::BuildOnSave"
+      ]
+    },
+    "files/release_artifacts": {
+      "node_type": "filesystem",
+      "kind": "zig-out/artifacts/ compressed binaries and .minisig files plus zig-out/release.json",
+      "declared_in": [
+        "build.zig:595",
+        "build.zig:632"
+      ],
+      "writes": [
+        "build.zig::release"
+      ],
+      "reads": [
+        ".github/workflows/prepare_release_payload.zig::main",
+        ".github/workflows/artifacts.yml:76"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/configuration.zig:657"
+      ],
+      "reads": [
+        "src/configuration.zig:657"
+      ],
+      "note": "searched to locate the zig executable when zig_exe_path is unset"
+    },
+    {
+      "key": "PATHEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/configuration.zig:658"
+      ],
+      "reads": [
+        "src/configuration.zig:658"
+      ],
+      "note": "Windows executable suffix list used alongside PATH when searching for zig"
+    },
+    {
+      "key": "ZIG_LOCAL_CACHE_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/bsp.zig:305"
+      ],
+      "reads": [
+        "src/bsp.zig:305"
+      ],
+      "note": "overrides default .zig-cache path when resolving BSP lazy paths"
+    },
+    {
+      "key": "ZIG_GLOBAL_CACHE_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "flake.nix:68"
+      ],
+      "reads": [],
+      "note": "exported in Nix flake configurePhase for zig build"
+    },
+    {
+      "key": "ZIG_DEBUG_CMD",
+      "kind": "child process environment variable",
+      "declared_in": [
+        "src/bsp.zig:106",
+        "src/bsp.zig:846"
+      ],
+      "reads": [],
+      "note": "set to 1 on spawned zig build --listen=- child processes"
+    },
+    {
+      "key": "ZIG_LIB_DIR",
+      "kind": "child process environment variable",
+      "declared_in": [
+        "src/bsp.zig:107",
+        "src/bsp.zig:847"
+      ],
+      "reads": [],
+      "note": "set to resolved zig_lib_dir on spawned zig build --listen=- child processes"
+    },
+    {
+      "key": "XZ_OPT",
+      "kind": "child process environment variable",
+      "declared_in": [
+        "build.zig:572"
+      ],
+      "reads": [],
+      "note": "set to -9 on tar child processes during zig build release"
+    },
+    {
+      "key": "zls.json",
+      "kind": "user JSON configuration file",
+      "declared_in": [
+        "src/tools/config.json:1",
+        "src/Config.zig:1",
+        "schema.json:1"
+      ],
+      "reads": [
+        "src/main.zig:288",
+        "src/main.zig:356"
+      ]
+    },
+    {
+      "key": "zls.build.json",
+      "kind": "per-project build-associated JSON file",
+      "declared_in": [
+        "src/BuildAssociatedConfig.zig:1"
+      ],
+      "reads": [
+        "src/DocumentStore.zig:1288"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:28"
+      ]
+    },
+    {
+      "key": "MINISIGN_SECRET_FILE",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:71"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:67"
+      ]
+    },
+    {
+      "key": "AWS_ACCESS_KEY_ID",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:78"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:76"
+      ]
+    },
+    {
+      "key": "AWS_SECRET_ACCESS_KEY",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:76"
+      ]
+    },
+    {
+      "key": "R2_ACCOUNT_ID",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:80"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:76"
+      ]
+    },
+    {
+      "key": "R2_BUCKET",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:81"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:76"
+      ]
+    },
+    {
+      "key": "ZLS_WORKER_API_TOKEN",
+      "kind": "CI workflow secret",
+      "declared_in": [
+        ".github/workflows/artifacts.yml:89"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yml:87"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "All 31 LSP methods are invoked at runtime by an external LSP editor client over stdio JSON-RPC rather than an in-repository client; the 27 entries in routes join methods to their in-repository test harness callers, while 10 methods (textDocument/didChange, textDocument/didSave, textDocument/didClose, textDocument/willSaveWaitUntil, textDocument/formatting, textDocument/hover, textDocument/prepareRename, textDocument/semanticTokens/range, workspace/didChangeWatchedFiles, workspace/didChangeConfiguration) have no sendRequestSync/sendNotificationSync caller in tests/ (hover tests call zls.hover.hover directly at tests/lsp_features/hover.zig:1474)",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "The version_data module imported by src/analysis.zig, src/features/completions.zig, src/features/hover.zig, src/features/inlay_hints.zig, and src/features/signature_help.zig does not exist on disk in the checkout; build.zig compiles and runs src/tools/config_gen.zig on src/tools/langref.html.in at build time to synthesize version_data.zig",
+      "class": "build_generated_module"
+    },
+    {
+      "what": "build.zig.zon has no separate lockfile because Zig pins tarball URLs and package hashes inline; flake.lock locks only Nix flake inputs (nixpkgs and zig-flake) and deps.nix manually mirrors the three non-lazy Zig dependencies",
+      "class": "note"
+    },
+    {
+      "what": "Tracy profiling (src/tracy.zig) and C++ client compilation (build.zig:496) are guarded by the lazy tracy dependency and -Denable-tracy=false default",
+      "class": "optional_feature"
+    },
+    {
+      "what": "On wasm32-wasi builds, std.process.can_spawn is false so Zig compiler toolchain subprocesses (zig env, zig ast-check, BSP, Build-On-Save) are excluded at comptime",
+      "class": "build_variant"
+    },
+    {
+      "what": "Server.processMessage dispatches LSP requests and notifications generically via Zig comptime inline switch over HandledRequestParams and HandledNotificationParams tags (src/Server.zig:1538, src/Server.zig:1545)",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "Platform configuration and cache directory env vars (XDG_CONFIG_HOME, XDG_CACHE_HOME, HOME, APPDATA, LOCALAPPDATA) are read inside the external known-folders package rather than ZLS source",
+      "class": "dependency_internal"
+    },
+    {
+      "what": "src/print_ast.zig::main is a standalone AST inspection tool not wired into build.zig",
+      "class": "no_caller_in_repository"
+    }
+  ]
+}

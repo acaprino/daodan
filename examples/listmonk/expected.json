@@ -1,0 +1,1433 @@
+{
+  "languages": [
+    {
+      "path": "cmd/main.go",
+      "language": "Go"
+    },
+    {
+      "path": "internal/core/core.go",
+      "language": "Go"
+    },
+    {
+      "path": "models/campaigns.go",
+      "language": "Go"
+    },
+    {
+      "path": "schema.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "queries/campaigns.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "static/admin/views/base.html",
+      "language": "HTML"
+    },
+    {
+      "path": "static/public/templates/subscription-form.html",
+      "language": "HTML"
+    },
+    {
+      "path": "static/email-templates/base.html",
+      "language": "HTML"
+    },
+    {
+      "path": "static/email-templates/default.tpl",
+      "language": "HTML"
+    },
+    {
+      "path": "static/admin/build.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "static/admin/assets/js/main.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "static/public/static/script.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "tests/playwright.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "docs/i18n/main.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "static/admin/assets/js/email-builder/vite.config.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "static/admin/assets/js/email-builder/src/main.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "static/admin/assets/css/style.css",
+      "language": "CSS"
+    },
+    {
+      "path": "static/public/static/style.css",
+      "language": "CSS"
+    },
+    {
+      "path": "scripts/build-icons.py",
+      "language": "Python"
+    },
+    {
+      "path": "scripts/populate-dummy.py",
+      "language": "Python"
+    },
+    {
+      "path": "docker-entrypoint.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "scripts/refresh-i18n.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "dev/app.Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "Makefile",
+      "language": "Makefile"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "dev/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "tests/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/docs/content/",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/site/",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/swagger/",
+      "why": "documentation"
+    },
+    {
+      "path": "static/admin/assets/js/email-builder/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "static/admin/assets/js/email-builder/LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "static/admin/assets/static/fonts/LICENSE.txt",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/i18n/vue.min.js",
+      "why": "vendored"
+    },
+    {
+      "path": "internal/messenger/postback/postback_easyjson.go",
+      "why": "generated"
+    },
+    {
+      "path": "static/admin/assets/static/icons.svg",
+      "why": "generated"
+    },
+    {
+      "path": "static/admin/assets/static/favicon.png",
+      "why": "binary"
+    },
+    {
+      "path": "static/admin/assets/static/logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "static/admin/assets/static/fonts/Geist-Variable.woff2",
+      "why": "binary"
+    },
+    {
+      "path": "static/admin/assets/static/fonts/Geist-Italic-Variable.woff2",
+      "why": "binary"
+    },
+    {
+      "path": "static/public/static/favicon.png",
+      "why": "binary"
+    },
+    {
+      "path": "static/public/static/logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "static/public/static/auth/",
+      "why": "binary"
+    },
+    {
+      "path": "static/admin/assets/js/email-builder/src/favicon/",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "github.com/knadh/listmonk",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        "cmd",
+        "internal",
+        "models"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "cmd/main.go"
+        ],
+        "packages": [
+          "github.com/knadh/listmonk/cmd",
+          "github.com/knadh/listmonk/internal/auth",
+          "github.com/knadh/listmonk/internal/bounce",
+          "github.com/knadh/listmonk/internal/bounce/mailbox",
+          "github.com/knadh/listmonk/internal/bounce/webhooks",
+          "github.com/knadh/listmonk/internal/buflog",
+          "github.com/knadh/listmonk/internal/captcha",
+          "github.com/knadh/listmonk/internal/core",
+          "github.com/knadh/listmonk/internal/events",
+          "github.com/knadh/listmonk/internal/i18n",
+          "github.com/knadh/listmonk/internal/manager",
+          "github.com/knadh/listmonk/internal/media",
+          "github.com/knadh/listmonk/internal/media/providers/filesystem",
+          "github.com/knadh/listmonk/internal/media/providers/s3",
+          "github.com/knadh/listmonk/internal/messenger/email",
+          "github.com/knadh/listmonk/internal/messenger/postback",
+          "github.com/knadh/listmonk/internal/migrations",
+          "github.com/knadh/listmonk/internal/notifs",
+          "github.com/knadh/listmonk/internal/subimporter",
+          "github.com/knadh/listmonk/internal/throttle",
+          "github.com/knadh/listmonk/internal/tmptokens",
+          "github.com/knadh/listmonk/internal/urlsign",
+          "github.com/knadh/listmonk/internal/utils",
+          "github.com/knadh/listmonk/models"
+        ]
+      }
+    },
+    {
+      "name": "listmonk-admin",
+      "kind": "npm-package",
+      "root": "static/admin",
+      "manifest": "static/admin/package.json",
+      "source_roots": [
+        "static/admin/assets/js"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "static/admin/build.mjs",
+          "static/admin/assets/js/main.js",
+          "static/admin/assets/js/code-editor.js",
+          "static/admin/assets/js/richtext-editor.js",
+          "static/admin/assets/js/visual-editor.js"
+        ]
+      }
+    },
+    {
+      "name": "@listmonk/email-builder",
+      "kind": "npm-package",
+      "root": "static/admin/assets/js/email-builder",
+      "manifest": "static/admin/assets/js/email-builder/package.json",
+      "source_roots": [
+        "static/admin/assets/js/email-builder/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "static/admin/assets/js/email-builder/tsconfig.json"
+        ],
+        "entry_files": [
+          "static/admin/assets/js/email-builder/src/main.tsx"
+        ]
+      }
+    },
+    {
+      "name": "listmonk-tests",
+      "kind": "npm-package",
+      "root": "tests",
+      "manifest": "tests/package.json",
+      "source_roots": [
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "tests/playwright.config.js",
+          "tests/global-setup.js",
+          "tests/global-teardown.js"
+        ]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "scripts",
+      "manifest": "scripts/requirements.txt",
+      "source_roots": [
+        "scripts"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "scripts/build-icons.py",
+          "scripts/check-i18n.py",
+          "scripts/populate-dummy.py",
+          "scripts/translate-i18n.py"
+        ]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "docs/docs",
+      "manifest": "docs/docs/requirements.txt",
+      "source_roots": [
+        "docs/docs"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.27.3",
+      "declared_in": "go.mod"
+    },
+    {
+      "tool": "go",
+      "version": "1.26.1",
+      "declared_in": ".go-version"
+    },
+    {
+      "tool": "go",
+      "version": "1.27.3",
+      "declared_in": "dev/app.Dockerfile"
+    },
+    {
+      "tool": "go",
+      "version": "1.27.3",
+      "declared_in": ".github/workflows/build-sanity.yml"
+    },
+    {
+      "tool": "go",
+      "version": "1.27.3",
+      "declared_in": ".github/workflows/nightly.yml"
+    },
+    {
+      "tool": "go",
+      "version": "1.27.3",
+      "declared_in": ".github/workflows/release.yml"
+    },
+    {
+      "tool": "bun",
+      "version": "1.3.14",
+      "declared_in": "static/admin/assets/js/email-builder/package.json#packageManager"
+    },
+    {
+      "tool": "bun",
+      "version": "1.4.3",
+      "declared_in": "dev/app.Dockerfile"
+    },
+    {
+      "tool": "bun",
+      "version": "1.3.14",
+      "declared_in": ".github/workflows/build-sanity.yml"
+    },
+    {
+      "tool": "bun",
+      "version": "1.3.14",
+      "declared_in": ".github/workflows/nightly.yml"
+    },
+    {
+      "tool": "bun",
+      "version": "1.3.14",
+      "declared_in": ".github/workflows/release.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.x",
+      "declared_in": ".github/workflows/build-sanity.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.x",
+      "declared_in": ".github/workflows/nightly.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.x",
+      "declared_in": ".github/workflows/release.yml"
+    },
+    {
+      "tool": "python",
+      "version": "3.x",
+      "declared_in": ".github/workflows/github-pages.yml"
+    },
+    {
+      "tool": "hugo",
+      "version": "0.68.3",
+      "declared_in": ".github/workflows/github-pages.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/Masterminds/sprig/v3",
+      "declared": "v3.3.0",
+      "resolved": "v3.3.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/altcha-org/altcha-lib-go/v2",
+      "declared": "v2.4.1",
+      "resolved": "v2.4.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/coreos/go-oidc/v3",
+      "declared": "v3.21.0",
+      "resolved": "v3.21.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/disintegration/imaging",
+      "declared": "v1.6.2",
+      "resolved": "v1.6.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/emersion/go-message",
+      "declared": "v0.18.2",
+      "resolved": "v0.18.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/gdgvda/cron",
+      "declared": "v0.7.0",
+      "resolved": "v0.7.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/gofrs/uuid/v5",
+      "declared": "v5.5.1",
+      "resolved": "v5.5.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/gorilla/feeds",
+      "declared": "v1.2.0",
+      "resolved": "v1.2.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/jmoiron/sqlx",
+      "declared": "v1.4.0",
+      "resolved": "v1.4.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/go-pop3",
+      "declared": "v1.0.2",
+      "resolved": "v1.0.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/goyesql/v2",
+      "declared": "v2.2.0",
+      "resolved": "v2.2.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/maps",
+      "declared": "v0.1.3",
+      "resolved": "v0.1.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/parsers/json",
+      "declared": "v1.0.1",
+      "resolved": "v1.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/parsers/toml",
+      "declared": "v0.1.0",
+      "resolved": "v0.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/providers/confmap",
+      "declared": "v1.0.1",
+      "resolved": "v1.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/providers/env",
+      "declared": "v1.1.0",
+      "resolved": "v1.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/providers/file",
+      "declared": "v1.2.1",
+      "resolved": "v1.2.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/providers/posflag",
+      "declared": "v1.0.2",
+      "resolved": "v1.0.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/providers/rawbytes",
+      "declared": "v1.0.1",
+      "resolved": "v1.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/koanf/v2",
+      "declared": "v2.4.1",
+      "resolved": "v2.4.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/paginator/v2",
+      "declared": "v2.0.3",
+      "resolved": "v2.0.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/smtppool/v2",
+      "declared": "v2.3.2",
+      "resolved": "v2.3.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/knadh/stuffbin",
+      "declared": "v1.3.0",
+      "resolved": "v1.3.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/labstack/echo/v5",
+      "declared": "v5.4.2",
+      "resolved": "v5.4.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/lib/pq",
+      "declared": "v1.12.3",
+      "resolved": "v1.12.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/paulbellamy/ratecounter",
+      "declared": "v0.2.0",
+      "resolved": "v0.2.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/pquerna/otp",
+      "declared": "v1.5.0",
+      "resolved": "v1.5.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/rhnvrm/simples3",
+      "declared": "v0.11.1",
+      "resolved": "v0.11.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/spf13/pflag",
+      "declared": "v1.0.10",
+      "resolved": "v1.0.10",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/yuin/goldmark",
+      "declared": "v1.8.6",
+      "resolved": "v1.8.6",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/zerodha/easyjson",
+      "declared": "v1.0.1",
+      "resolved": "v1.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/zerodha/simplesessions/stores/postgres/v3",
+      "declared": "v3.0.0",
+      "resolved": "v3.0.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "github.com/zerodha/simplesessions/v3",
+      "declared": "v3.0.0",
+      "resolved": "v3.0.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "golang.org/x/mod",
+      "declared": "v0.42.0",
+      "resolved": "v0.42.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "golang.org/x/net",
+      "declared": "v0.60.0",
+      "resolved": "v0.60.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "golang.org/x/oauth2",
+      "declared": "v0.37.0",
+      "resolved": "v0.37.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "golang.org/x/text",
+      "declared": "v0.43.0",
+      "resolved": "v0.43.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/knadh/listmonk",
+      "name": "gopkg.in/volatiletech/null.v6",
+      "declared": "v6.0.0-20170828023728-0bef4e07ae1b",
+      "resolved": "v6.0.0-20170828023728-0bef4e07ae1b",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/commands",
+      "declared": "^6.10.4",
+      "resolved": "6.10.4",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/lang-css",
+      "declared": "^6.3.1",
+      "resolved": "6.3.1",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/lang-html",
+      "declared": "^6.4.11",
+      "resolved": "6.4.11",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/lang-javascript",
+      "declared": "^6.2.5",
+      "resolved": "6.2.5",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/lang-markdown",
+      "declared": "^6.5.0",
+      "resolved": "6.5.0",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/language",
+      "declared": "^6.12.4",
+      "resolved": "6.12.4",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/search",
+      "declared": "^6.7.1",
+      "resolved": "6.7.1",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/state",
+      "declared": "^6.7.0",
+      "resolved": "6.7.0",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@codemirror/view",
+      "declared": "^6.43.4",
+      "resolved": "6.43.4",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@knadh/autocomp",
+      "declared": "^2.0.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@knadh/oat",
+      "declared": "^1.1.0",
+      "resolved": "1.1.0",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "@lezer/highlight",
+      "declared": "^1.2.3",
+      "resolved": "1.2.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "alpinejs",
+      "declared": "^3.15.12",
+      "resolved": "3.15.12",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "altcha",
+      "declared": "^3.4.1",
+      "resolved": "3.4.1",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "chart.js",
+      "declared": "^4.4.1",
+      "resolved": "4.5.1",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "listmonk-admin",
+      "name": "squire-rte",
+      "declared": "2.4.8",
+      "resolved": "2.4.8",
+      "scope": "runtime",
+      "declared_in": "static/admin/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@emotion/react",
+      "declared": "^11.11.3",
+      "resolved": "11.13.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@emotion/styled",
+      "declared": "^11.11.0",
+      "resolved": "11.13.0",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@mui/icons-material",
+      "declared": "^5.15.10",
+      "resolved": "5.16.7",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@mui/material",
+      "declared": "^5.15.10",
+      "resolved": "5.16.7",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-avatar",
+      "declared": "^0.0.3",
+      "resolved": "0.0.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-button",
+      "declared": "^0.0.3",
+      "resolved": "0.0.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-columns-container",
+      "declared": "^0.0.3",
+      "resolved": "0.0.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-container",
+      "declared": "^0.0.2",
+      "resolved": "0.0.2",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-divider",
+      "declared": "^0.0.4",
+      "resolved": "0.0.4",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-heading",
+      "declared": "^0.0.3",
+      "resolved": "0.0.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-html",
+      "declared": "^0.0.3",
+      "resolved": "0.0.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-image",
+      "declared": "^0.0.5",
+      "resolved": "0.0.5",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-spacer",
+      "declared": "^0.0.3",
+      "resolved": "0.0.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/block-text",
+      "declared": "^0.0.6",
+      "resolved": "0.0.6",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/document-core",
+      "declared": "^0.0.6",
+      "resolved": "0.0.6",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@usewaypoint/email-builder",
+      "declared": "^0.0.8",
+      "resolved": "0.0.8",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "highlight.js",
+      "declared": "^11.9.0",
+      "resolved": "11.10.0",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "prettier",
+      "declared": "^3.2.5",
+      "resolved": "3.3.3",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "react",
+      "declared": "^18.2.0",
+      "resolved": "18.3.1",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "react-colorful",
+      "declared": "^5.6.1",
+      "resolved": "5.6.1",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "react-dom",
+      "declared": "^18.2.0",
+      "resolved": "18.3.1",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "zod",
+      "declared": "^3.22.4",
+      "resolved": "3.23.8",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "zustand",
+      "declared": "^4.5.1",
+      "resolved": "4.5.5",
+      "scope": "runtime",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@types/node",
+      "declared": "^22.7.4",
+      "resolved": "22.9.0",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@types/react",
+      "declared": "^18.2.55",
+      "resolved": "18.3.12",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@types/react-dom",
+      "declared": "^18.2.19",
+      "resolved": "18.3.1",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@typescript-eslint/eslint-plugin",
+      "declared": "^6.21.0",
+      "resolved": "6.21.0",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@typescript-eslint/parser",
+      "declared": "^6.21.0",
+      "resolved": "6.21.0",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "@vitejs/plugin-react-swc",
+      "declared": "^3.5.0",
+      "resolved": "3.7.1",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "eslint",
+      "declared": "^8.56.0",
+      "resolved": "8.57.1",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "eslint-plugin-react-hooks",
+      "declared": "^4.6.0",
+      "resolved": "4.6.2",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "eslint-plugin-react-refresh",
+      "declared": "^0.4.5",
+      "resolved": "0.4.14",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "eslint-plugin-simple-import-sort",
+      "declared": "^12.0.0",
+      "resolved": "12.1.1",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "terser",
+      "declared": "^5.34.1",
+      "resolved": "5.36.0",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "typescript",
+      "declared": "^5.2.2",
+      "resolved": "5.6.3",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "@listmonk/email-builder",
+      "name": "vite",
+      "declared": "^6.4.2",
+      "resolved": "6.4.2",
+      "scope": "dev",
+      "declared_in": "static/admin/assets/js/email-builder/package.json"
+    },
+    {
+      "unit": "listmonk-tests",
+      "name": "@playwright/test",
+      "declared": "^1.49.0",
+      "resolved": "1.62.1",
+      "scope": "dev",
+      "declared_in": "tests/package.json"
+    },
+    {
+      "unit": "scripts",
+      "name": "openai",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "scripts/requirements.txt"
+    },
+    {
+      "unit": "scripts",
+      "name": "pg8000",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "scripts/requirements.txt"
+    },
+    {
+      "unit": "docs/docs",
+      "name": "mkdocs",
+      "declared": ">=1.6.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "docs/docs/requirements.txt"
+    },
+    {
+      "unit": "docs/docs",
+      "name": "mkdocs-material",
+      "declared": ">=9.6.14",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "docs/docs/requirements.txt"
+    },
+    {
+      "unit": "docs/docs",
+      "name": "mkdocs-material-extensions",
+      "declared": ">=1.3.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "docs/docs/requirements.txt"
+    },
+    {
+      "unit": "docs/docs",
+      "name": "pymdown-extensions",
+      "declared": ">=10.15",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "docs/docs/requirements.txt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Echo",
+      "unit": "github.com/knadh/listmonk",
+      "evidence": "cmd/init.go#L1044"
+    },
+    {
+      "name": "Alpine.js",
+      "unit": "listmonk-admin",
+      "evidence": "static/admin/assets/js/main.js#L2"
+    },
+    {
+      "name": "React",
+      "unit": "@listmonk/email-builder",
+      "evidence": "static/admin/assets/js/email-builder/src/main.tsx#L1"
+    },
+    {
+      "name": "Vite",
+      "unit": "@listmonk/email-builder",
+      "evidence": "static/admin/assets/js/email-builder/vite.config.ts#L2"
+    },
+    {
+      "name": "Material UI",
+      "unit": "@listmonk/email-builder",
+      "evidence": "static/admin/assets/js/email-builder/package.json#L14"
+    },
+    {
+      "name": "Playwright",
+      "unit": "listmonk-tests",
+      "evidence": "tests/playwright.config.js#L1"
+    },
+    {
+      "name": "MkDocs",
+      "unit": "docs/docs",
+      "evidence": "docs/docs/mkdocs.yml#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "kind": "database",
+      "evidence": "cmd/init.go#L385"
+    },
+    {
+      "name": "SMTP",
+      "kind": "mail",
+      "evidence": "internal/messenger/email/email.go#L106"
+    },
+    {
+      "name": "POP3",
+      "kind": "mail",
+      "evidence": "internal/bounce/mailbox/pop.go#L71"
+    },
+    {
+      "name": "AWS S3",
+      "kind": "storage",
+      "evidence": "internal/media/providers/s3/s3.go#L40"
+    },
+    {
+      "name": "OIDC",
+      "kind": "authentication",
+      "evidence": "internal/auth/auth.go#L170"
+    },
+    {
+      "name": "hCaptcha",
+      "kind": "captcha",
+      "evidence": "internal/captcha/captcha.go#L20"
+    },
+    {
+      "name": "Amazon SES",
+      "kind": "mail",
+      "evidence": "internal/bounce/webhooks/ses.go#L26"
+    },
+    {
+      "name": "Azure Communication Services",
+      "kind": "mail",
+      "evidence": "internal/bounce/webhooks/azure.go#L1"
+    },
+    {
+      "name": "SendGrid",
+      "kind": "mail",
+      "evidence": "internal/bounce/webhooks/sendgrid.go#L1"
+    },
+    {
+      "name": "Postmark",
+      "kind": "mail",
+      "evidence": "internal/bounce/webhooks/postmark.go#L1"
+    },
+    {
+      "name": "ForwardEmail",
+      "kind": "mail",
+      "evidence": "internal/bounce/webhooks/forwardemail.go#L1"
+    },
+    {
+      "name": "Lettermint",
+      "kind": "mail",
+      "evidence": "internal/bounce/webhooks/lettermint.go#L1"
+    },
+    {
+      "name": "HTTP Postback Messenger",
+      "kind": "messaging",
+      "evidence": "internal/messenger/postback/postback.go#L141"
+    },
+    {
+      "name": "listmonk Update Service",
+      "kind": "api",
+      "evidence": "cmd/updates.go#L13"
+    },
+    {
+      "name": "OpenAI",
+      "kind": "ai",
+      "evidence": "scripts/translate-i18n.py#L6"
+    },
+    {
+      "name": "MailHog",
+      "kind": "mail",
+      "evidence": "dev/docker-compose.yml#L9"
+    },
+    {
+      "name": "Adminer",
+      "kind": "database-ui",
+      "evidence": "dev/docker-compose.yml#L3"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "the admin UI at this commit is server-rendered Go html/template views enhanced by Alpine.js and Oat bundled with Bun in static/admin/build.mjs (not a Vue SPA); only docs/i18n/ still uses a vendored Vue 2 script",
+    "@listmonk/email-builder (React + TypeScript + MUI + Vite) is nested inside static/admin/assets/js/email-builder/, compiles to a UMD library bundle, and is copied into static/admin/dist/email-builder/ by static/admin/build.mjs; neither package declares workspaces",
+    "Make dist embeds static assets, SQL queries, schema.sql, permissions.json, templates, i18n JSON, and static/admin/dist directly into the Go binary via stuffbin; in local dev mode initFS falls back to disk",
+    "Go toolchain versions disagree across manifests: go.mod, dev/app.Dockerfile and CI workflows specify 1.27.3 while .go-version specifies 1.26.1",
+    "Bun versions disagree across files: email-builder/package.json and CI workflows specify 1.3.14 while dev/app.Dockerfile uses oven/bun:1.4.3",
+    "static/admin/bun.lock, email-builder/bun.lock, and tests/bun.lock are Bun JSONC lockfiles (trailing commas), not standard JSON or package-lock.json",
+    "scripts/requirements.txt and docs/docs/requirements.txt are unnamed Python manifests (name: null) without lockfiles; scripts/build-icons.py downloads Feather icons from GitHub to generate static/admin/assets/static/icons.svg",
+    "internal/messenger/postback/postback_easyjson.go is generated by easyjson and committed alongside hand-written Go code",
+    "runtime integrations (SMTP, POP3, S3, OIDC, hCaptcha, bounce webhooks for SES/Azure/SendGrid/Postmark/ForwardEmail/Lettermint, HTTP postback messengers) are configured in PostgreSQL settings rows (schema.sql), not only in config.toml or env vars",
+    "the Go backend loads SQL queries from queries/*.sql via goyesql and prepares dynamic analytics queries in cmd/init.go",
+    "listmonk-tests runs Playwright E2E specs against a freshly installed PostgreSQL database and MailHog SMTP capture server started by playwright.config.js or dev/docker-compose.yml",
+    "docs/ contains three distinct web outputs built in .github/workflows/github-pages.yml: a Hugo landing site (docs/site), an MkDocs Material site (docs/docs), and a static Vue i18n helper (docs/i18n), plus an OpenAPI spec (docs/swagger/collections.yaml)"
+  ],
+  "connections": [
+    {
+      "kind": "static-bundle",
+      "key": "static/admin/dist/email-builder/email-builder.umd.js",
+      "provided_by": [
+        "@listmonk/email-builder"
+      ],
+      "used_by": [
+        "listmonk-admin"
+      ],
+      "evidence": [
+        "static/admin/assets/js/email-builder/vite.config.ts",
+        "static/admin/build.mjs",
+        "static/admin/assets/js/visual-editor.js",
+        "Makefile"
+      ]
+    },
+    {
+      "kind": "static-bundle",
+      "key": "static/admin/dist",
+      "provided_by": [
+        "listmonk-admin"
+      ],
+      "used_by": [
+        "github.com/knadh/listmonk"
+      ],
+      "evidence": [
+        "static/admin/build.mjs",
+        "cmd/init.go",
+        "Makefile"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "/api/*",
+      "provided_by": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_by": [
+        "listmonk-admin",
+        "listmonk-tests"
+      ],
+      "evidence": [
+        "cmd/handlers.go",
+        "static/admin/assets/js/main.js",
+        "tests/helpers.js"
+      ]
+    },
+    {
+      "kind": "address",
+      "key": "http://localhost:9000",
+      "provided_by": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_by": [
+        "listmonk-tests"
+      ],
+      "evidence": [
+        "config.toml.sample",
+        "tests/playwright.config.js"
+      ]
+    },
+    {
+      "kind": "database",
+      "key": "postgresql/listmonk",
+      "provided_by": [
+        "github.com/knadh/listmonk"
+      ],
+      "used_by": [
+        "listmonk-tests",
+        "scripts"
+      ],
+      "evidence": [
+        "schema.sql",
+        "tests/helpers.js",
+        "scripts/populate-dummy.py"
+      ]
+    }
+  ],
+  "cases": [
+    "independent-units",
+    "unit-no-name",
+    "version-disagree",
+    "version-range",
+    "version-in-image",
+    "locked-versions",
+    "no-lockfile",
+    "transitive-not-direct",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "service-from-config",
+    "saas-service",
+    "framework-from-files",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

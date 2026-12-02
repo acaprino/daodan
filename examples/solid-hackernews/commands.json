@@ -1,0 +1,402 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "solid-hackernews",
+  "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "solid-hackernews",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pnpm-lock.yaml:1",
+      "has": "lockfileVersion: '6.0'",
+      "needs": {
+        "files": [
+          {
+            "name": "package.json",
+            "at": "package.json:1"
+          },
+          {
+            "name": "pnpm-lock.yaml",
+            "at": "pnpm-lock.yaml:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "pnpm-lock.yaml:1"
+          }
+        ]
+      },
+      "what": "Installs the JavaScript dependencies locked in pnpm-lock.yaml.",
+      "note": "README.md:10 mentions npm install, while the repository commits pnpm-lock.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "solid-hackernews",
+      "root": ".",
+      "argv": [
+        "rollup",
+        "-c",
+        "--environment",
+        "production"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "rollup -c --environment production",
+      "configured_in": "rollup.config.js:31",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "pnpm-lock.yaml:1"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "production",
+            "at": "rollup.config.js:53"
+          }
+        ],
+        "files": [
+          {
+            "name": "rollup.config.js",
+            "at": "rollup.config.js:1"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
+        ]
+      },
+      "what": "Builds the minified production ESM bundle and generates public/index.html.",
+      "note": "Declared as the build script in package.json (run via pnpm run build); Rollup's --environment production flag sets process.env.production.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "solid-hackernews",
+      "root": ".",
+      "argv": [
+        "rollup",
+        "-w",
+        "-c"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "rollup -w -c",
+      "inside": "package.json",
+      "configured_in": "rollup.config.js:31",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "pnpm-lock.yaml:1"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "rollup.config.js",
+            "at": "rollup.config.js:1"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
+        ]
+      },
+      "what": "Builds the development ESM bundle and public/index.html in watch mode.",
+      "note": "Second half of the start script in package.json:8; runs without --environment production, enabling the solid-js dev alias and skipping Terser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "solid-hackernews",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "serve",
+        "public",
+        "-l",
+        "3000",
+        "-s",
+        "&",
+        "rollup",
+        "-w",
+        "-c"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "serve public -l 3000 -s & rollup -w -c",
+      "configured_in": "rollup.config.js:31",
+      "port": 3000,
+      "port_in": "package.json:8",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "pnpm-lock.yaml:1"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "pnpm-lock.yaml:1"
+          }
+        ]
+      },
+      "what": "Serves public/ on port 3000 with SPA fallback while watching and rebuilding the SolidJS bundle with Rollup.",
+      "note": "Declared as the start script in package.json (run via pnpm start). Uses POSIX backgrounding (&). README.md:12 says http://localhost:5000/ while package.json:8 binds -l 3000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "solid-hackernews",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "serve",
+        "public",
+        "-l",
+        "3000",
+        "-s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "serve public -l 3000 -s",
+      "also_in": [
+        "package.json:8"
+      ],
+      "port": 3000,
+      "port_in": "package.json:10",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "pnpm-lock.yaml:1"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "rollup",
+            "-c",
+            "--environment",
+            "production"
+          ],
+          "declared_in": "package.json:9"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "rollup -c --environment production",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "what": "Serves the built static SPA files from public/ on port 3000 with single-page fallback.",
+      "note": "Declared as the serve script in package.json (run via pnpm run serve). Requires a prior Rollup build to generate public/index.html and JS chunks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "solid-hackernews",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "wrangler",
+        "dev"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "wrangler.toml:1",
+      "has": "name = \"hackernews-csr\"",
+      "configured_in": "wrangler.toml:4",
+      "port": null,
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "pnpm-lock.yaml:1"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "rollup",
+            "-c",
+            "--environment",
+            "production"
+          ],
+          "declared_in": "package.json:9"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "wrangler.toml",
+            "at": "wrangler.toml:1"
+          },
+          {
+            "name": "index.js",
+            "at": "wrangler.toml:4"
+          }
+        ],
+        "tools": [
+          {
+            "name": "wrangler",
+            "at": "package.json:45"
+          }
+        ],
+        "commands": [
+          {
+            "name": "rollup -c --environment production",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "what": "Runs the Cloudflare Worker (index.js) and its public/ static site bucket locally with Wrangler.",
+      "note": "Wrangler CLI convention for a project declaring wrangler.toml and wrangler in package.json:45; no port is declared in wrangler.toml.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "production",
+      "secret": false,
+      "units": [
+        "solid-hackernews"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "rollup.config.js:53",
+        "rollup.config.js:75"
+      ],
+      "required": false,
+      "feature": "production Terser minification and disabling solid-js dev build alias",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Set by Rollup --environment production to disable the solid-js dev alias and enable Terser minification."
+    },
+    {
+      "name": "PUBLIC_URL",
+      "secret": false,
+      "units": [
+        "solid-hackernews"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "src/index.jsx:8"
+      ],
+      "required": false,
+      "default_in": "rollup.config.js:11",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "rollup.config.js:64",
+          "how": "literal"
+        }
+      ],
+      "what": "Router base URL referenced as process.env.PUBLIC_URL in src/index.jsx:8 and unconditionally replaced at build time with the empty string literal from rollup.config.js:11."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "solid-hackernews",
+      "what": "the package has no test files or test runner",
+      "why": "package.json:11 sets \"test\": \"test\" (a placeholder pointing at the POSIX test builtin) and no test suite exists in the repository"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "solid-hackernews",
+      "what": "Web app has no browser or UI tests",
+      "why": "no end-to-end or component test files exist in the checkout"
+    },
+    {
+      "class": "no_debug",
+      "unit": "solid-hackernews",
+      "what": "no debug command is declared or proposed",
+      "why": "no debugger configuration exists, and application logic executes in the browser or Cloudflare Workers edge runtime rather than a Node.js application server"
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "the system has no login or authentication",
+      "why": "Solid Hacker News is a read-only public Hacker News viewer with no user accounts or credentials"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "solid-hackernews",
+      "what": "listening port of wrangler dev",
+      "why": "wrangler.toml sets no [dev] port, so Wrangler falls back to its own default"
+    },
+    {
+      "class": "other_kind",
+      "unit": "solid-hackernews",
+      "what": "wrangler deploy (Cloudflare Workers release command implied by wrangler.toml and package.json:45)",
+      "why": "deployment/release is outside the five command kinds"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "solid-hackernews",
+      "what": "deploying to Cloudflare Workers with wrangler deploy",
+      "why": "publishing hackernews-csr (wrangler.toml:1) requires authenticating with a Cloudflare account outside the repository; local serve/rollup and wrangler dev do not"
+    },
+    {
+      "class": "not_established",
+      "unit": "solid-hackernews",
+      "what": "discrepancy between README.md and package.json/pnpm-lock.yaml",
+      "why": "README.md:10-12 documents npm install and http://localhost:5000/, whereas the checkout commits pnpm-lock.yaml and package.json:8-10 passes -l 3000 to serve"
+    }
+  ]
+}

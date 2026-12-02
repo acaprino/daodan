@@ -1,0 +1,425 @@
+{
+  "languages": [
+    {
+      "path": "src/root.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "src/routes/index.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "src/services/tmdb.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "vite.config.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": ".eslintrc.cjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "tailwind.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "src/global.css",
+      "language": "CSS"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "src/media/stars.png",
+      "why": "binary"
+    },
+    {
+      "path": "src/media/stars-filled.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "qwik-city-movies",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src",
+        "adapters"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "tsconfig.json"
+        ],
+        "paths": {
+          "~/*": [
+            "src/*"
+          ]
+        },
+        "entry_files": [
+          "src/root.tsx",
+          "src/entry.ssr.tsx",
+          "src/entry.dev.tsx",
+          "src/entry.preview.tsx",
+          "src/entry.cloudflare-pages.tsx",
+          "src/routes/layout.tsx",
+          "src/routes/index.tsx",
+          "src/routes/service-worker.ts",
+          "src/routes/movie/(all)/index.tsx",
+          "src/routes/movie/[movieId]/layout.tsx",
+          "src/routes/movie/[movieId]/(overview)/index.tsx",
+          "src/routes/movie/[movieId]/photos/index.tsx",
+          "src/routes/movie/[movieId]/videos/index.tsx",
+          "src/routes/movie/categories/[name]/index.tsx",
+          "src/routes/tv/(all)/index.tsx",
+          "src/routes/tv/[tvId]/index.tsx",
+          "src/routes/tv/categories/[name]/index.tsx",
+          "src/routes/genre/[genreId]/movie/index.tsx",
+          "src/routes/genre/[genreId]/tv/index.tsx",
+          "src/routes/person/[personId]/index.tsx",
+          "src/routes/search/index.tsx"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": ">=18.0.0",
+      "declared_in": "package.json#engines"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "qwik-city-movies",
+      "name": "clsx",
+      "declared": "^2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "@builder.io/qwik",
+      "declared": "1.5.1",
+      "resolved": "1.5.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "@builder.io/qwik-city",
+      "declared": "1.5.1",
+      "resolved": "1.5.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "@types/eslint",
+      "declared": "8.56.5",
+      "resolved": "8.56.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "@types/node",
+      "declared": "^20.11.27",
+      "resolved": "20.11.27",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "@types/node-fetch",
+      "declared": "latest",
+      "resolved": "2.6.10",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "@typescript-eslint/eslint-plugin",
+      "declared": "7.2.0",
+      "resolved": "7.2.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "@typescript-eslint/parser",
+      "declared": "7.2.0",
+      "resolved": "7.2.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "autoprefixer",
+      "declared": "10.4.18",
+      "resolved": "10.4.18",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint",
+      "declared": "8.57.0",
+      "resolved": "8.57.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-config-prettier",
+      "declared": "^9.1.0",
+      "resolved": "9.1.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-import-resolver-node",
+      "declared": "^0.3.9",
+      "resolved": "0.3.9",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-import-resolver-typescript",
+      "declared": "^3.6.1",
+      "resolved": "3.6.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-plugin-import",
+      "declared": "^2.29.1",
+      "resolved": "2.29.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-plugin-jsx-a11y",
+      "declared": "^6.8.0",
+      "resolved": "6.8.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-plugin-prettier",
+      "declared": "^5.1.3",
+      "resolved": "5.1.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-plugin-promise",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-plugin-qwik",
+      "declared": "1.5.1",
+      "resolved": "1.5.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-plugin-sort-keys-fix",
+      "declared": "^1.1.2",
+      "resolved": "1.1.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "eslint-plugin-tailwindcss",
+      "declared": "^3.15.1",
+      "resolved": "3.15.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "node-fetch",
+      "declared": "3.3.2",
+      "resolved": "3.3.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "postcss",
+      "declared": "^8.4.35",
+      "resolved": "8.4.35",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "prettier",
+      "declared": "3.2.5",
+      "resolved": "3.2.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "prettier-plugin-tailwindcss",
+      "declared": "^0.5.12",
+      "resolved": "0.5.12",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "tailwindcss",
+      "declared": "^3.4.1",
+      "resolved": "3.4.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "ts-prune",
+      "declared": "^0.10.3",
+      "resolved": "0.10.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "typescript",
+      "declared": "5.4.2",
+      "resolved": "5.4.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "undici",
+      "declared": "6.9.0",
+      "resolved": "6.9.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "vite",
+      "declared": "5.1.6",
+      "resolved": "5.1.6",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "vite-tsconfig-paths",
+      "declared": "4.3.2",
+      "resolved": "4.3.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "qwik-city-movies",
+      "name": "wrangler",
+      "declared": "^3.0.0",
+      "resolved": "3.34.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Qwik",
+      "unit": "qwik-city-movies",
+      "evidence": "package.json#L27"
+    },
+    {
+      "name": "Qwik City",
+      "unit": "qwik-city-movies",
+      "evidence": "package.json#L28"
+    },
+    {
+      "name": "Vite",
+      "unit": "qwik-city-movies",
+      "evidence": "vite.config.ts#L3"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "qwik-city-movies",
+      "evidence": "tailwind.config.js#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "TMDb",
+      "kind": "api",
+      "evidence": "src/services/tmdb.ts#L18"
+    },
+    {
+      "name": "Cloudflare Pages",
+      "kind": "hosting",
+      "evidence": "adapters/cloudflare-pages/vite.config.ts#L1"
+    },
+    {
+      "name": "Vercel",
+      "kind": "proxy",
+      "evidence": "src/routes/movie/[movieId]/videos/index.tsx#L21"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Qwik, Qwik City, Vite, Tailwind CSS, PostCSS, and wrangler are declared in devDependencies; clsx is the sole entry in dependencies because Qwik compiles and bundles its runtime at build time.",
+    "pnpm-lock.yaml (lockfileVersion 6.0) is committed while README.md gives yarn and npm commands; engines declares node >=18.0.0, and no file declares a pnpm version.",
+    "resolved versions in pnpm-lock.yaml carry peer suffixes such as 1.5.1(@types/node@20.11.27)(undici@6.9.0) which strip to 1.5.1; @types/node-fetch declares latest and resolves to 2.6.10.",
+    "Qwik City file-based routing under src/routes/ uses pathless route groups in parentheses: src/routes/movie/(all)/index.tsx serves /movie/, src/routes/movie/[movieId]/(overview)/index.tsx serves /movie/[movieId]/, and src/routes/tv/(all)/index.tsx serves /tv/.",
+    "One npm package holds browser UI components, SSR routeLoader$ loaders, five server$ RPC functions (getMore), a Cloudflare Pages edge adapter (adapters/cloudflare-pages/vite.config.ts and src/entry.cloudflare-pages.tsx), a Node preview entry (src/entry.preview.tsx), and a prefetching service worker (src/routes/service-worker.ts).",
+    "Zod validation is imported as z from @builder.io/qwik-city rather than declared directly in package.json; @qwik-city-plan and @qwik-client-manifest are virtual modules synthesized by the Qwik Vite plugins.",
+    "node-fetch and undici are declared in devDependencies but never imported in src/; src/services/tmdb.ts calls the global fetch API.",
+    "src/root.tsx, src/modules/MediaGrid/MediaGrid.tsx, and src/routes/search/index.tsx use DaisyUI utility classes (bg-base-200, bg-base-300, border-base-300, input, btn) and .vscode/settings.json lists daisyui, yet daisyui is not installed in package.json or configured in tailwind.config.js.",
+    "src/components/RouterHead/RouterHead.tsx emits preconnect links to fonts.googleapis.com and fonts.gstatic.com, while src/global.css uses only system fonts and loads no Google Fonts stylesheet.",
+    "SVG assets in src/media/*.svg and public/favicon.svg are text files (imported via Vite ?jsx query under src/media/), whereas src/media/stars.png and src/media/stars-filled.png are binary images.",
+    "Several route loaders redirect errors to paths.notFound (/404/), but no src/routes/404/index.tsx route exists in the repository.",
+    "src/routes/movie/[movieId]/videos/index.tsx loads YouTube video thumbnails through the external Vercel-hosted IPX image proxy movies-proxy.vercel.app."
+  ],
+  "cases": [
+    "one-unit-many-parts",
+    "custom-source-roots",
+    "path-alias",
+    "version-range",
+    "locked-versions",
+    "transitive-not-direct",
+    "documentation-tree",
+    "binary-file",
+    "framework-from-files",
+    "saas-service",
+    "service-from-config",
+    "undeclared-imports"
+  ]
+}

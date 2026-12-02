@@ -33,8 +33,10 @@
         "react-redux",
         "typescript",
         "webpack",
+        "webpack-dev-server",
         "babel",
         "jest",
+        "testing-library",
         "sass",
         "postcss",
         "autoprefixer",
@@ -56,6 +58,7 @@
         "jsdom",
         "date-fns",
         "lodash",
+        "make",
         "docker-compose",
         "buildkite"
       ],
@@ -541,6 +544,13 @@
       "declared_in": ["desktop/logger/index.js:65"],
       "writes": ["desktop/logger/index.js"],
       "reads": ["desktop/logger/archiver.js::zipContents"]
+    },
+    "filesystem/simplenote-logs.zip": {
+      "node_type": "filesystem",
+      "kind": "zip-archive",
+      "declared_in": ["desktop/logger/zip-logs.js:80", "desktop/logger/archiver.js:38"],
+      "writes": ["desktop/logger/archiver.js::zipContents"],
+      "reads": []
     },
     "filesystem/window-state.json": {
       "node_type": "filesystem",

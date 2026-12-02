@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/DuarteSantos8/openGym",
+  "commit": "e4a68a94c42a3c17cbd560d66ce2e46a7048ab99",
+  "licence": "AGPL-3.0",
+  "why": "Self-hosted gym and body-weight tracker with a plain node:http JSON-file API (WebAuthn passkeys, optional password/OIDC, Web Push, AI Coach, webhooks/Strava, community library, trainers, OAuth MCP), a React 19 + Vite PWA served by nginx, native Capacitor shells for Android (with a Wear OS Kotlin/Compose watch app) and iOS (with Apple Watch/WidgetKit extensions and Swift packages), Garmin Connect IQ (Monkey C) and Zepp OS watch apps, a stdio/HTTP MCP server, a static website with Cloudflare Worker failover, and a Telegram/GitHub community routines submission service."
+}

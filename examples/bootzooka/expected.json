@@ -1,0 +1,1480 @@
+{
+  "languages": [
+    {
+      "path": "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "build.sbt",
+      "language": "Scala"
+    },
+    {
+      "path": "project/plugins.sbt",
+      "language": "Scala"
+    },
+    {
+      "path": "project/RenameProject.scala",
+      "language": "Scala"
+    },
+    {
+      "path": "ui/src/App.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "ui/vite.config.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "ui/eslint.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V1__create_schema.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "backend/src/main/resources/application.conf",
+      "language": "HOCON"
+    },
+    {
+      "path": ".scalafmt.conf",
+      "language": "HOCON"
+    },
+    {
+      "path": "backend/src/main/resources/logback.xml",
+      "language": "XML"
+    },
+    {
+      "path": "project/build.properties",
+      "language": "INI"
+    },
+    {
+      "path": "backend/src/main/resources/psw4j.properties",
+      "language": "INI"
+    },
+    {
+      "path": "backend-start.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "frontend-start.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "backend-start.bat",
+      "language": "Batchfile"
+    },
+    {
+      "path": "ui/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "ui/src/index.css",
+      "language": "CSS"
+    },
+    {
+      "path": "ui/package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "docker-compose.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "helm/bootzooka/templates/deployment.yaml",
+      "language": "Go Template"
+    },
+    {
+      "path": "helm/bootzooka/templates/_helpers.tpl",
+      "language": "Go Template"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "backend/src/main/resources/templates/email/resetPassword.txt",
+      "language": "Text"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "ui/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "helm/bootzooka/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "helm/bootzooka/README.md.gotmpl",
+      "why": "documentation"
+    },
+    {
+      "path": "ui/src/api/apiComponents.ts",
+      "why": "generated"
+    },
+    {
+      "path": "ui/src/api/apiSchemas.ts",
+      "why": "generated"
+    },
+    {
+      "path": "banner.png",
+      "why": "binary"
+    },
+    {
+      "path": "ui/public/favicon.png",
+      "why": "binary"
+    },
+    {
+      "path": "ui/src/assets/sml-logo-vertical-rgb-trans.png",
+      "why": "binary"
+    },
+    {
+      "path": "ui/src/assets/sml-logo-vertical-white-all-trans.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "bootzooka",
+      "kind": "sbt-project",
+      "root": ".",
+      "manifest": "build.sbt",
+      "source_roots": [
+        "project"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "backend",
+      "kind": "sbt-project",
+      "root": "backend",
+      "manifest": "build.sbt",
+      "source_roots": [
+        "backend/src/main/scala",
+        "backend/src/test/scala"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala",
+          "backend/src/main/scala/com/softwaremill/bootzooka/OpenAPIDescription.scala"
+        ],
+        "packages": [
+          "com.softwaremill.bootzooka"
+        ],
+        "source_sets": {
+          "main": [
+            "backend/src/main/scala",
+            "backend/src/main/resources"
+          ],
+          "test": [
+            "backend/src/test/scala"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ui",
+      "kind": "sbt-project",
+      "root": "ui",
+      "manifest": "build.sbt",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "bootzooka-ui",
+      "kind": "npm-package",
+      "root": "ui",
+      "manifest": "ui/package.json",
+      "source_roots": [
+        "ui/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "ui/tsconfig.json",
+          "ui/tsconfig.app.json",
+          "ui/tsconfig.node.json"
+        ],
+        "paths": {
+          "@/*": [
+            "ui/src/*"
+          ]
+        },
+        "entry_files": [
+          "ui/index.html",
+          "ui/src/main.tsx"
+        ]
+      }
+    },
+    {
+      "name": "bootzooka",
+      "kind": "helm-chart",
+      "root": "helm/bootzooka",
+      "manifest": "helm/bootzooka/Chart.yaml",
+      "source_roots": [
+        "helm/bootzooka/templates"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "sbt",
+    "root": ".",
+    "members": [
+      "backend",
+      "ui"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "sbt",
+      "version": "2.1.1",
+      "declared_in": "project/build.properties"
+    },
+    {
+      "tool": "scala",
+      "version": "3.9.0",
+      "declared_in": "build.sbt"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": "build.sbt#dockerBaseImage"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": ".github/workflows/bootzooka-ci.yml#jobs.verify.steps.setup-java"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": ".github/workflows/bootzooka-ci.yml#jobs.publish.steps.setup-java"
+    },
+    {
+      "tool": "java",
+      "version": "21",
+      "declared_in": ".github/workflows/scala-steward.yml#jobs.scala-steward.with.java-version"
+    },
+    {
+      "tool": "node",
+      "version": ">=22",
+      "declared_in": "ui/package.json#engines"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".github/workflows/bootzooka-ci.yml#jobs.verify.steps.setup-node"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".github/workflows/bootzooka-ci.yml#jobs.publish.steps.setup-node"
+    },
+    {
+      "tool": "helm",
+      "version": "v3.17.1",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml#jobs.lint-chart.steps.setup-helm"
+    },
+    {
+      "tool": "python",
+      "version": "3.x",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml#jobs.lint-chart.steps.setup-python"
+    },
+    {
+      "tool": "kubernetes",
+      "version": "v1.33.2",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml#jobs.install-test-chart.strategy.matrix.k8s"
+    },
+    {
+      "tool": "kubernetes",
+      "version": "v1.32.5",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml#jobs.install-test-chart.strategy.matrix.k8s"
+    },
+    {
+      "tool": "kubernetes",
+      "version": "v1.31.9",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml#jobs.install-test-chart.strategy.matrix.k8s"
+    },
+    {
+      "tool": "helm",
+      "version": "v3.17.1",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml#jobs.install-test-chart.steps.setup-helm"
+    },
+    {
+      "tool": "python",
+      "version": "3.x",
+      "declared_in": ".github/workflows/bootzooka-helm-ci.yaml#jobs.install-test-chart.steps.setup-python"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": ".",
+      "name": "com.eed3si9n:sbt-buildinfo",
+      "declared": "0.14.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "project/plugins.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "com.github.sbt:sbt-native-packager",
+      "declared": "1.13.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "project/plugins.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "com.github.sbt:sbt-git",
+      "declared": "3.0.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "project/plugins.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "org.scalameta:sbt-scalafmt",
+      "declared": "2.6.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "project/plugins.sbt"
+    },
+    {
+      "unit": ".",
+      "name": "org.typelevel:sbt-tpolecat",
+      "declared": "0.5.7",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "project/plugins.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.augustnagro:magnum",
+      "declared": "1.3.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "org.postgresql:postgresql",
+      "declared": "42.7.15",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.zaxxer:HikariCP",
+      "declared": "7.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "org.flywaydb:flyway-database-postgresql",
+      "declared": "13.10.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.client4:core",
+      "declared": "4.1.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.client4:slf4j-backend",
+      "declared": "4.1.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.tapir:tapir-netty-server-sync",
+      "declared": "1.14.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.tapir:tapir-files",
+      "declared": "1.14.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.client4:opentelemetry-backend",
+      "declared": "4.1.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.tapir:tapir-opentelemetry-metrics",
+      "declared": "1.14.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.tapir:tapir-opentelemetry-tracing",
+      "declared": "1.14.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.ox:otel-context",
+      "declared": "1.1.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "io.opentelemetry:opentelemetry-exporter-otlp",
+      "declared": "1.68.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "io.opentelemetry:opentelemetry-exporter-sender-jdk",
+      "declared": "1.68.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure",
+      "declared": "1.68.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-runtime-telemetry-java17",
+      "declared": "2.17.1-alpha",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0",
+      "declared": "2.17.1-alpha",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.client4:jsoniter",
+      "declared": "4.1.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.tapir:tapir-jsoniter-scala",
+      "declared": "1.14.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.github.plokhotnyuk.jsoniter-scala:jsoniter-scala-macros",
+      "declared": "2.43.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "ch.qos.logback:logback-classic",
+      "declared": "1.6.8",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "org.slf4j:jul-to-slf4j",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.ox:mdc-logback",
+      "declared": "1.1.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "org.slf4j:slf4j-jdk-platform-logging",
+      "declared": "2.0.20",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.github.pureconfig:pureconfig-core",
+      "declared": "0.17.11",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.ox:core",
+      "declared": "1.1.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.quicklens:quicklens",
+      "declared": "1.9.15",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.macwire:macros",
+      "declared": "2.6.7",
+      "resolved": null,
+      "scope": "provided",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.tapir:tapir-swagger-ui-bundle",
+      "declared": "1.14.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.password4j:password4j",
+      "declared": "1.8.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.sun.mail:javax.mail",
+      "declared": "1.6.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "org.scalatest:scalatest",
+      "declared": "3.2.20",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.opentable.components:otj-pg-embedded",
+      "declared": "1.1.3",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.tapir:tapir-sttp-stub4-server",
+      "declared": "1.14.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "backend",
+      "name": "com.softwaremill.sttp.tapir:tapir-sttp-client4",
+      "declared": "1.14.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "build.sbt"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@hookform/resolvers",
+      "declared": "^7.0.9",
+      "resolved": "7.0.9",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@icons-pack/react-simple-icons",
+      "declared": "^13.16.0",
+      "resolved": "13.16.0",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@radix-ui/react-dropdown-menu",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@radix-ui/react-label",
+      "declared": "^2.1.17",
+      "resolved": "2.1.17",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@radix-ui/react-navigation-menu",
+      "declared": "^1.4.1",
+      "resolved": "1.4.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@radix-ui/react-slot",
+      "declared": "^1.5.0",
+      "resolved": "1.5.0",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@radix-ui/react-tooltip",
+      "declared": "^1.4.1",
+      "resolved": "1.4.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@tailwindcss/vite",
+      "declared": "^4.3.5",
+      "resolved": "4.3.5",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@tanstack/react-query",
+      "declared": "^5.108.4",
+      "resolved": "5.108.4",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@uidotdev/usehooks",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "class-variance-authority",
+      "declared": "^0.7.1",
+      "resolved": "0.7.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "clsx",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "immer",
+      "declared": "^11.2.10",
+      "resolved": "11.2.10",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "lucide-react",
+      "declared": "^1.83.0",
+      "resolved": "1.83.0",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "next-themes",
+      "declared": "^0.4.6",
+      "resolved": "0.4.6",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "react",
+      "declared": "^19.3.1",
+      "resolved": "19.3.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "react-dom",
+      "declared": "^19.3.1",
+      "resolved": "19.3.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "react-hook-form",
+      "declared": "^7.92.0",
+      "resolved": "7.92.0",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "react-icons",
+      "declared": "^5.7.0",
+      "resolved": "5.7.0",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "react-router",
+      "declared": "^8.5.3",
+      "resolved": "8.5.3",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "sonner",
+      "declared": "^2.0.8",
+      "resolved": "2.0.8",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "tailwind-merge",
+      "declared": "^3.7.1",
+      "resolved": "3.7.1",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "tailwindcss",
+      "declared": "^4.3.4",
+      "resolved": "4.3.5",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "zod",
+      "declared": "^4.6.7",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "ui/package.json#dependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@eslint/js",
+      "declared": "^10.0.1",
+      "resolved": "10.0.1",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@openapi-codegen/cli",
+      "declared": "^4.0.1",
+      "resolved": "4.0.1",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@openapi-codegen/typescript",
+      "declared": "^11.1.0",
+      "resolved": "11.1.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@testing-library/dom",
+      "declared": "^10.4.2",
+      "resolved": "10.4.2",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@testing-library/jest-dom",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@testing-library/react",
+      "declared": "^16.3.3",
+      "resolved": "16.3.3",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@testing-library/user-event",
+      "declared": "^14.6.13",
+      "resolved": "14.6.13",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@types/node",
+      "declared": "^26.6.11",
+      "resolved": "26.6.11",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@types/react",
+      "declared": "^19.3.3",
+      "resolved": "19.3.3",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@types/react-dom",
+      "declared": "^19.3.0",
+      "resolved": "19.3.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@vitejs/plugin-react-swc",
+      "declared": "^4.3.3",
+      "resolved": "4.3.3",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@vitest/coverage-v8",
+      "declared": "^5.0.0",
+      "resolved": "5.0.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "@vitest/ui",
+      "declared": "5.1.2",
+      "resolved": "5.1.2",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "chokidar-cli",
+      "declared": "^3.0.0",
+      "resolved": "3.0.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "concurrently",
+      "declared": "^10.0.7",
+      "resolved": "10.0.7",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "eslint",
+      "declared": "^9.39.2",
+      "resolved": "9.39.2",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "eslint-config-prettier",
+      "declared": "^10.1.9",
+      "resolved": "10.1.9",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "eslint-plugin-prettier",
+      "declared": "^5.5.7",
+      "resolved": "5.5.7",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "eslint-plugin-react",
+      "declared": "^7.37.5",
+      "resolved": "7.37.5",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "eslint-plugin-react-hooks",
+      "declared": "^7.1.1",
+      "resolved": "7.1.1",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "eslint-plugin-react-refresh",
+      "declared": "^0.5.8",
+      "resolved": "0.5.8",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "globals",
+      "declared": "^17.14.0",
+      "resolved": "17.14.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "jsdom",
+      "declared": "^31.0.1",
+      "resolved": "31.0.1",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "prettier",
+      "declared": "^3.10.1",
+      "resolved": "3.10.1",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "tw-animate-css",
+      "declared": "^1.4.0",
+      "resolved": "1.4.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "typescript",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "typescript-eslint",
+      "declared": "^8.74.0",
+      "resolved": "8.74.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "vite",
+      "declared": "^8.4.0",
+      "resolved": "8.4.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "bootzooka-ui",
+      "name": "vitest",
+      "declared": "^5.0.0",
+      "resolved": "5.0.0",
+      "scope": "dev",
+      "declared_in": "ui/package.json#devDependencies"
+    },
+    {
+      "unit": "helm/bootzooka",
+      "name": "postgresql",
+      "declared": "^16",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "helm/bootzooka/Chart.yaml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Tapir",
+      "unit": "backend",
+      "evidence": "build.sbt#L26"
+    },
+    {
+      "name": "Ox",
+      "unit": "backend",
+      "evidence": "build.sbt#L60"
+    },
+    {
+      "name": "Netty",
+      "unit": "backend",
+      "evidence": "build.sbt#L26"
+    },
+    {
+      "name": "Magnum",
+      "unit": "backend",
+      "evidence": "build.sbt#L17"
+    },
+    {
+      "name": "Flyway",
+      "unit": "backend",
+      "evidence": "build.sbt#L20"
+    },
+    {
+      "name": "HikariCP",
+      "unit": "backend",
+      "evidence": "build.sbt#L19"
+    },
+    {
+      "name": "PureConfig",
+      "unit": "backend",
+      "evidence": "build.sbt#L56"
+    },
+    {
+      "name": "MacWire",
+      "unit": "backend",
+      "evidence": "build.sbt#L62"
+    },
+    {
+      "name": "sttp",
+      "unit": "backend",
+      "evidence": "build.sbt#L24"
+    },
+    {
+      "name": "jsoniter-scala",
+      "unit": "backend",
+      "evidence": "build.sbt#L45"
+    },
+    {
+      "name": "OpenTelemetry",
+      "unit": "backend",
+      "evidence": "build.sbt#L35"
+    },
+    {
+      "name": "Logback",
+      "unit": "backend",
+      "evidence": "backend/src/main/resources/logback.xml#L3"
+    },
+    {
+      "name": "Password4j",
+      "unit": "backend",
+      "evidence": "build.sbt#L70"
+    },
+    {
+      "name": "Swagger UI",
+      "unit": "backend",
+      "evidence": "build.sbt#L66"
+    },
+    {
+      "name": "ScalaTest",
+      "unit": "backend",
+      "evidence": "build.sbt#L78"
+    },
+    {
+      "name": "React",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/package.json#L39"
+    },
+    {
+      "name": "React Router",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/package.json#L40"
+    },
+    {
+      "name": "Vite",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/vite.config.ts#L3"
+    },
+    {
+      "name": "TanStack Query",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/package.json#L34"
+    },
+    {
+      "name": "React Hook Form",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/package.json#L42"
+    },
+    {
+      "name": "Zod",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/package.json#L47"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/package.json#L46"
+    },
+    {
+      "name": "Radix UI",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/package.json#L26"
+    },
+    {
+      "name": "shadcn/ui",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/components.json#L2"
+    },
+    {
+      "name": "Vitest",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/vitest.config.ts#L1"
+    },
+    {
+      "name": "Testing Library",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/package.json#L55"
+    },
+    {
+      "name": "ESLint",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/eslint.config.js#L1"
+    },
+    {
+      "name": "Prettier",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/.prettierrc"
+    },
+    {
+      "name": "OpenAPI Codegen",
+      "unit": "bootzooka-ui",
+      "evidence": "ui/openapi-codegen.config.ts#L4"
+    },
+    {
+      "name": "Helm",
+      "unit": "helm/bootzooka",
+      "evidence": "helm/bootzooka/Chart.yaml#L1"
+    },
+    {
+      "name": "Kubernetes",
+      "unit": "helm/bootzooka",
+      "evidence": "helm/bootzooka/templates/deployment.yaml#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "kind": "database",
+      "evidence": "docker-compose.yml#L22"
+    },
+    {
+      "name": "Mailgun",
+      "kind": "email",
+      "evidence": "backend/src/main/resources/application.conf#L41"
+    },
+    {
+      "name": "SMTP",
+      "kind": "email",
+      "evidence": "backend/src/main/resources/application.conf#L54"
+    },
+    {
+      "name": "OpenTelemetry Collector",
+      "kind": "observability",
+      "evidence": "docker-compose.yml#L15"
+    },
+    {
+      "name": "Grafana LGTM",
+      "kind": "observability",
+      "evidence": "docker-compose.yml#L32"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".github/workflows/bootzooka-ci.yml#L82"
+    },
+    {
+      "name": "nginx",
+      "kind": "ingress",
+      "evidence": "helm/bootzooka/values.yaml#L74"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "POST /api/v1/user/register",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala",
+        "ui/src/pages/Register/index.tsx"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/v1/user/login",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala",
+        "ui/src/pages/Login/index.tsx"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/v1/user/logout",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala",
+        "ui/src/components/AppNavbar/index.tsx"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/v1/user/changepassword",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala",
+        "ui/src/pages/Profile/components/PasswordDetails.tsx"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /api/v1/user",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala",
+        "ui/src/hooks/auth.ts",
+        "ui/src/pages/Login/index.tsx"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/v1/user",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala",
+        "ui/src/pages/Profile/components/ProfileDetails.tsx"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/v1/passwordreset/forgot",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala",
+        "ui/src/pages/RecoverLostPassword/index.tsx"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/v1/passwordreset/reset",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala",
+        "ui/src/api/apiComponents.ts"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /api/v1/admin/version",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/admin/VersionApi.scala",
+        "ui/src/components/AppFooter/index.tsx"
+      ]
+    },
+    {
+      "kind": "openapi",
+      "key": "backend/target/openapi.yaml",
+      "provided_by": [
+        "backend"
+      ],
+      "used_by": [
+        "bootzooka-ui"
+      ],
+      "evidence": [
+        "build.sbt",
+        "backend/src/main/scala/com/softwaremill/bootzooka/OpenAPIDescription.scala",
+        "ui/openapi-codegen.config.ts",
+        "ui/package.json"
+      ]
+    },
+    {
+      "kind": "static-assets",
+      "key": "ui/dist -> classpath:/webapp",
+      "provided_by": [
+        "bootzooka-ui"
+      ],
+      "used_by": [
+        "backend"
+      ],
+      "evidence": [
+        "build.sbt",
+        "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala"
+      ]
+    }
+  ],
+  "traps": [
+    "build.sbt declares four sbt projects (root 'bootzooka', backend, ui, and docker), but the directory 'docker/' does not exist in the repository: docker is a packaging-only subproject using sbt-native-packager (DockerPlugin, JavaServerAppPackaging) that depends on backend and ui and copies ui/dist into classpath /webapp",
+    "ui/ is a shared root with two build systems: an sbt wrapper subproject ('ui' in build.sbt that shells out to yarn test:ci and cleans ui/dist) and the npm/yarn package 'bootzooka-ui' (ui/package.json)",
+    "root sbt project and helm/bootzooka/Chart.yaml both declare the name 'bootzooka', so references to them disambiguate by root ('.' vs 'helm/bootzooka')",
+    "the repository contains an empty 4-line yarn.lock stub at the root alongside the real 5037-line ui/yarn.lock; there is no root package.json",
+    "build.sbt defines backend dependency versions through Scala val constants (tapirVersion, sttpVersion, oxVersion, otelVersion, otelInstrumentationVersion, password4jVersion) and uses %% cross-versioning for Scala 3.9.0",
+    "sbt 2.1.1 is declared in project/build.properties and Scala 3.9.0 in build.sbt; neither sbt nor Helm has a lockfile",
+    "ui/src/api/apiComponents.ts and ui/src/api/apiSchemas.ts are generated by @openapi-codegen from backend/target/openapi.yaml and excluded from ui/tsconfig.app.json and Vitest coverage, whereas ui/src/api/apiFetcher.ts is hand-edited to attach Bearer tokens from localStorage",
+    "ui/package.json contains a stale jest block and a proxy field while tests actually run with Vitest (ui/vitest.config.ts) and the dev server runs on Vite port 8081 reading VITE_APP_BASE_URL (rewritten to process.env.REACT_APP_BASE_URL in ui/vite.config.ts)",
+    "backend/src/main/resources/application.conf, .scalafmt.conf, .scalafix.conf, and .scala-steward.conf are HOCON files under .conf; helm/bootzooka/templates/*.yaml are Go templates rather than plain YAML",
+    "backend tests run against an in-process embedded PostgreSQL (otj-pg-embedded) and TapirSyncStubInterpreter, requiring no external database server",
+    "ui/src/pages/RecoverLostPassword only calls POST /api/v1/passwordreset/forgot; POST /api/v1/passwordreset/reset has a generated hook in ui/src/api/apiComponents.ts but no UI route or caller, and the email reset-link-pattern points to /password-reset which falls through to NotFound in ui/src/App.tsx",
+    "ui/.env.docker is a committed non-template environment file used by sbt yarnTask (--mode docker); its values are not inspected",
+    "helm/bootzooka/Chart.yaml lists 'angular' and 'bootstrap' as stale keywords even though the UI is React 19 with Tailwind CSS 4 and Radix UI/shadcn components"
+  ],
+  "cases": [
+    "shared-root",
+    "shared-name",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "build-only-dependency",
+    "undeclared-connections",
+    "multi-ecosystem",
+    "build-generates-code",
+    "shared-contract",
+    "version-indirect",
+    "no-lockfile",
+    "locked-versions",
+    "path-alias",
+    "ambiguous-extension",
+    "version-in-image",
+    "version-matrix",
+    "service-from-config",
+    "service-in-infra",
+    "saas-service",
+    "framework-per-unit",
+    "framework-from-files",
+    "test-only-framework",
+    "virtual-root"
+  ]
+}

@@ -1,0 +1,4595 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "listmonk",
+  "modules": [
+    {
+      "name": "github.com/knadh/listmonk",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": [
+        "go",
+        "sql",
+        "html",
+        "shell",
+        "dockerfile",
+        "makefile"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.27.3",
+          "declared_in": "go.mod"
+        },
+        {
+          "tool": "go",
+          "version": "1.26.1",
+          "declared_in": ".go-version"
+        },
+        {
+          "tool": "go",
+          "version": "1.27.3",
+          "declared_in": "dev/app.Dockerfile"
+        },
+        {
+          "tool": "go",
+          "version": "1.27.3",
+          "declared_in": ".github/workflows/build-sanity.yml"
+        }
+      ],
+      "technologies": [
+        "go",
+        "echo",
+        "postgresql",
+        "sqlx",
+        "lib-pq",
+        "goyesql",
+        "koanf",
+        "pflag",
+        "stuffbin",
+        "smtppool",
+        "go-pop3",
+        "simples3",
+        "go-oidc",
+        "oauth2",
+        "simplesessions",
+        "altcha",
+        "hcaptcha",
+        "otp",
+        "goldmark",
+        "sprig",
+        "cron",
+        "easyjson",
+        "docker",
+        "docker-compose",
+        "goreleaser",
+        "systemd",
+        "make"
+      ],
+      "start": {
+        "command": "./listmonk",
+        "declared_in": "Dockerfile:26",
+        "port": 9000
+      },
+      "test": {
+        "command": "go test ./...",
+        "declared_in": "Makefile:118",
+        "runner": "go test",
+        "source": "project"
+      }
+    },
+    {
+      "name": "listmonk-admin",
+      "root": "static/admin",
+      "tool": "bun",
+      "manifest": "static/admin/package.json",
+      "lockfile": "static/admin/bun.lock",
+      "languages": [
+        "javascript",
+        "css",
+        "html"
+      ],
+      "toolchains": [
+        {
+          "tool": "bun",
+          "version": "1.3.14",
+          "declared_in": ".github/workflows/build-sanity.yml"
+        },
+        {
+          "tool": "bun",
+          "version": "1.4.3",
+          "declared_in": "dev/app.Dockerfile"
+        }
+      ],
+      "technologies": [
+        "bun",
+        "alpinejs",
+        "oat",
+        "codemirror",
+        "chartjs",
+        "squire-rte",
+        "altcha"
+      ],
+      "build": {
+        "command": "bun run build",
+        "declared_in": "static/admin/package.json:8"
+      }
+    },
+    {
+      "name": "@listmonk/email-builder",
+      "root": "static/admin/assets/js/email-builder",
+      "tool": "bun",
+      "manifest": "static/admin/assets/js/email-builder/package.json",
+      "lockfile": "static/admin/assets/js/email-builder/bun.lock",
+      "languages": [
+        "typescript",
+        "html"
+      ],
+      "toolchains": [
+        {
+          "tool": "bun",
+          "version": "1.3.14",
+          "declared_in": "static/admin/assets/js/email-builder/package.json"
+        }
+      ],
+      "technologies": [
+        "bun",
+        "react",
+        "typescript",
+        "vite",
+        "mui",
+        "emotion",
+        "zustand",
+        "zod",
+        "highlightjs",
+        "prettier",
+        "eslint",
+        "terser"
+      ],
+      "build": {
+        "command": "vite build",
+        "declared_in": "static/admin/assets/js/email-builder/package.json:7"
+      }
+    },
+    {
+      "name": "listmonk-tests",
+      "root": "tests",
+      "tool": "bun",
+      "manifest": "tests/package.json",
+      "lockfile": "tests/bun.lock",
+      "languages": [
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "bun",
+          "version": "1.4.3",
+          "declared_in": "dev/app.Dockerfile"
+        }
+      ],
+      "technologies": [
+        "bun",
+        "playwright",
+        "mailhog",
+        "postgresql"
+      ],
+      "test": {
+        "command": "playwright test",
+        "declared_in": "tests/package.json:7",
+        "runner": "playwright",
+        "source": "project"
+      }
+    },
+    {
+      "name": null,
+      "root": "scripts",
+      "tool": "pip",
+      "manifest": "scripts/requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.x",
+          "declared_in": ".github/workflows/build-sanity.yml"
+        }
+      ],
+      "technologies": [
+        "python",
+        "openai",
+        "pg8000",
+        "bash",
+        "jq"
+      ]
+    },
+    {
+      "name": null,
+      "root": "docs/docs",
+      "tool": "pip",
+      "manifest": "docs/docs/requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "markdown",
+        "css",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.x",
+          "declared_in": ".github/workflows/github-pages.yml"
+        },
+        {
+          "tool": "hugo",
+          "version": "0.68.3",
+          "declared_in": ".github/workflows/github-pages.yml"
+        }
+      ],
+      "technologies": [
+        "python",
+        "mkdocs",
+        "mkdocs-material",
+        "hugo",
+        "vuejs"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "listmonk-admin",
+      "to": "@listmonk/email-builder",
+      "kind": "bundles_output",
+      "at": "static/admin/build.mjs:28",
+      "note": "copies email-builder/dist into static/admin/dist/email-builder and loads email-builder.umd.js in visual-editor.js:23"
+    },
+    {
+      "from": "github.com/knadh/listmonk",
+      "to": "listmonk-admin",
+      "kind": "embeds_assets",
+      "at": "Makefile:45",
+      "note": "stuffs static/admin/dist into the Go binary via stuffbin and serves it at /admin/static/* (cmd/init.go:1110)"
+    },
+    {
+      "from": "listmonk-admin",
+      "to": "github.com/knadh/listmonk",
+      "kind": "calls_http_api",
+      "at": "static/admin/assets/js/main.js:178",
+      "note": "admin JS views call /api/* JSON endpoints and /api/events SSE stream"
+    },
+    {
+      "from": "listmonk-tests",
+      "to": "github.com/knadh/listmonk",
+      "kind": "tests_e2e",
+      "at": "tests/playwright.config.js:28",
+      "note": "spawns ./listmonk --install --yes and drives admin UI against http://localhost:9000"
+    },
+    {
+      "from": "github.com/knadh/listmonk",
+      "to": "scripts",
+      "kind": "build_asset_generator",
+      "at": "Makefile:85",
+      "note": "build-icons target runs scripts/build-icons.py to generate static/admin/assets/static/icons.svg"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": [
+        "go.mod:30",
+        "cmd/init.go:385",
+        "docker-compose.yml:47"
+      ],
+      "used_by": [
+        "cmd/init.go::initDB",
+        "cmd/install.go::install",
+        "cmd/upgrade.go::upgrade",
+        "internal/auth/auth.go::New",
+        "scripts/populate-dummy.py",
+        "tests/helpers.js"
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "declared_in": [
+        "go.mod:27",
+        "schema.sql:280"
+      ],
+      "used_by": [
+        "internal/messenger/email/email.go::New",
+        "internal/messenger/email/email.go::Push",
+        "internal/notifs/notifs.go::Notify"
+      ]
+    },
+    {
+      "name": "POP3 bounce mailbox",
+      "type": "servizio o API",
+      "declared_in": [
+        "go.mod:15",
+        "schema.sql:293"
+      ],
+      "used_by": [
+        "internal/bounce/mailbox/pop.go::NewPOP",
+        "internal/bounce/mailbox/pop.go::Scan"
+      ]
+    },
+    {
+      "name": "HTTP postback messenger",
+      "type": "servizio o API",
+      "declared_in": [
+        "schema.sql:282",
+        "cmd/init.go:824"
+      ],
+      "used_by": [
+        "internal/messenger/postback/postback.go::Push",
+        "internal/messenger/postback/postback.go::exec"
+      ]
+    },
+    {
+      "registry": "aws.s3",
+      "type": "servizio o API",
+      "declared_in": [
+        "go.mod:33",
+        "schema.sql:278"
+      ],
+      "used_by": [
+        "internal/media/providers/s3/s3.go::Put",
+        "internal/media/providers/s3/s3.go::GetBlob",
+        "internal/media/providers/s3/s3.go::Delete"
+      ]
+    },
+    {
+      "name": "OIDC identity provider",
+      "type": "autenticazione",
+      "declared_in": [
+        "go.mod:8",
+        "schema.sql:270"
+      ],
+      "used_by": [
+        "internal/auth/auth.go::initOIDC",
+        "internal/auth/auth.go::ExchangeOIDCToken",
+        "internal/auth/auth.go::GetOIDCLogoutURL",
+        "cmd/auth.go::OIDCLogin"
+      ]
+    },
+    {
+      "registry": "hcaptcha",
+      "type": "servizio o API",
+      "url": "https://hcaptcha.com/siteverify",
+      "declared_in": [
+        "internal/captcha/captcha.go:20",
+        "static/public/templates/subscription-form.html:41"
+      ],
+      "used_by": [
+        "internal/captcha/captcha.go::verifyHCaptcha",
+        "static/public/templates/subscription-form.html"
+      ]
+    },
+    {
+      "registry": "aws.ses",
+      "type": "servizio o API",
+      "declared_in": [
+        "schema.sql:286",
+        "cmd/bounce.go:268"
+      ],
+      "used_by": [
+        "internal/bounce/webhooks/ses.go::ProcessBounce"
+      ]
+    },
+    {
+      "registry": "aws.sns",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/bounce/webhooks/ses.go:26"
+      ],
+      "used_by": [
+        "internal/bounce/webhooks/ses.go::ProcessSubscription",
+        "internal/bounce/webhooks/ses.go::getCert"
+      ]
+    },
+    {
+      "registry": "azure",
+      "type": "servizio o API",
+      "declared_in": [
+        "schema.sql:287",
+        "cmd/bounce.go:292"
+      ],
+      "used_by": [
+        "internal/bounce/webhooks/azure.go::ProcessBounce",
+        "internal/bounce/webhooks/azure.go::ProcessSubscription"
+      ]
+    },
+    {
+      "registry": "sendgrid",
+      "type": "servizio o API",
+      "declared_in": [
+        "schema.sql:288",
+        "cmd/bounce.go:317"
+      ],
+      "used_by": [
+        "internal/bounce/webhooks/sendgrid.go::ProcessBounce"
+      ]
+    },
+    {
+      "registry": "postmark",
+      "type": "servizio o API",
+      "declared_in": [
+        "schema.sql:289",
+        "cmd/bounce.go:332"
+      ],
+      "used_by": [
+        "internal/bounce/webhooks/postmark.go::ProcessBounce"
+      ]
+    },
+    {
+      "name": "ForwardEmail",
+      "type": "servizio o API",
+      "declared_in": [
+        "schema.sql:290",
+        "cmd/bounce.go:345"
+      ],
+      "used_by": [
+        "internal/bounce/webhooks/forwardemail.go::ProcessBounce"
+      ]
+    },
+    {
+      "name": "Lettermint",
+      "type": "servizio o API",
+      "declared_in": [
+        "schema.sql:291",
+        "cmd/bounce.go:362"
+      ],
+      "used_by": [
+        "internal/bounce/webhooks/lettermint.go::ProcessBounce"
+      ]
+    },
+    {
+      "name": "listmonk update server",
+      "type": "servizio o API",
+      "url": "https://update.listmonk.app/update.json",
+      "declared_in": [
+        "cmd/updates.go:13"
+      ],
+      "used_by": [
+        "cmd/updates.go::checkUpdates"
+      ]
+    },
+    {
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/requirements.txt:1",
+        "scripts/translate-i18n.py:6"
+      ],
+      "used_by": [
+        "scripts/translate-i18n.py"
+      ]
+    },
+    {
+      "registry": "mailhog",
+      "type": "servizio o API",
+      "declared_in": [
+        "dev/docker-compose.yml:9",
+        "tests/playwright.config.js:6"
+      ],
+      "used_by": [
+        "tests/helpers.js",
+        "tests/global-setup.js"
+      ]
+    },
+    {
+      "registry": "adminer",
+      "type": "servizio o API",
+      "declared_in": [
+        "dev/docker-compose.yml:3"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-sanity.yml:1",
+        ".github/workflows/release.yml:1",
+        ".github/workflows/nightly.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/build-sanity.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/nightly.yml",
+        ".github/workflows/github-pages.yml",
+        ".github/workflows/issues.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/build-icons.py:10",
+        ".github/workflows/release.yml:46",
+        "docs/i18n/main.js:1"
+      ],
+      "used_by": [
+        "scripts/build-icons.py",
+        ".github/workflows/release.yml",
+        ".github/workflows/nightly.yml",
+        "docs/i18n/main.js"
+      ]
+    },
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/github-pages.yml:67"
+      ],
+      "used_by": [
+        ".github/workflows/github-pages.yml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        "Dockerfile:1",
+        "dev/app.Dockerfile:1",
+        ".goreleaser.yml:53"
+      ],
+      "used_by": [
+        "Dockerfile",
+        "dev/app.Dockerfile",
+        ".github/workflows/release.yml",
+        ".github/workflows/nightly.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/custom.css",
+        "handler": "cmd/handlers.go::serveCustomAppearance",
+        "at": "cmd/handlers.go:73",
+        "auth": "session_or_token",
+        "literal": "/custom.css"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/custom.js",
+        "handler": "cmd/handlers.go::serveCustomAppearance",
+        "at": "cmd/handlers.go:74",
+        "auth": "session_or_token",
+        "literal": "/custom.js"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin",
+        "handler": "cmd/dashboard.go::ViewDashboard",
+        "at": "cmd/handlers.go:75",
+        "auth": "session_or_token",
+        "literal": "uriAdmin"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/lists",
+        "handler": "cmd/lists.go::ViewLists",
+        "at": "cmd/handlers.go:76",
+        "auth": "session_or_token",
+        "literal": "/lists"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/lists/analytics",
+        "handler": "cmd/campaign_analytics.go::ViewListAnalytics",
+        "at": "cmd/handlers.go:77",
+        "auth": "session_or_token",
+        "literal": "/lists/analytics"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/lists/new",
+        "handler": "cmd/lists.go::ViewNewList",
+        "at": "cmd/handlers.go:78",
+        "auth": "session_or_token",
+        "literal": "/lists/new"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/lists/:id",
+        "handler": "cmd/lists.go::ViewList",
+        "at": "cmd/handlers.go:79",
+        "auth": "session_or_token",
+        "literal": "/lists/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/lists/:id/edit",
+        "handler": "cmd/lists.go::ViewList",
+        "at": "cmd/handlers.go:80",
+        "auth": "session_or_token",
+        "literal": "/lists/:id/edit"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/lists/forms",
+        "handler": "cmd/lists.go::ViewForms",
+        "at": "cmd/handlers.go:81",
+        "auth": "session_or_token",
+        "literal": "/lists/forms"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/campaigns",
+        "handler": "cmd/campaigns.go::ViewCampaigns",
+        "at": "cmd/handlers.go:82",
+        "auth": "session_or_token",
+        "literal": "/campaigns"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/campaigns/media",
+        "handler": "cmd/media.go::ViewMedia",
+        "at": "cmd/handlers.go:83",
+        "auth": "session_or_token",
+        "literal": "/campaigns/media"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/campaigns/media/fragment",
+        "handler": "cmd/media.go::ViewMediaFragment",
+        "at": "cmd/handlers.go:84",
+        "auth": "session_or_token",
+        "literal": "/campaigns/media/fragment"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/campaigns/analytics",
+        "handler": "cmd/campaign_analytics.go::ViewCampaignAnalytics",
+        "at": "cmd/handlers.go:85",
+        "auth": "session_or_token",
+        "literal": "/campaigns/analytics"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/campaigns/new",
+        "handler": "cmd/campaigns.go::ViewNewCampaign",
+        "at": "cmd/handlers.go:86",
+        "auth": "session_or_token",
+        "literal": "/campaigns/new"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/campaigns/:id",
+        "handler": "cmd/campaigns.go::ViewCampaign",
+        "at": "cmd/handlers.go:87",
+        "auth": "session_or_token",
+        "literal": "/campaigns/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/campaigns/:id/:tab",
+        "handler": "cmd/campaigns.go::ViewCampaign",
+        "at": "cmd/handlers.go:88",
+        "auth": "session_or_token",
+        "literal": "/campaigns/:id/:tab"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/templates",
+        "handler": "cmd/templates.go::ViewTemplates",
+        "at": "cmd/handlers.go:89",
+        "auth": "session_or_token",
+        "literal": "/templates"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/templates/new",
+        "handler": "cmd/templates.go::ViewNewTemplate",
+        "at": "cmd/handlers.go:90",
+        "auth": "session_or_token",
+        "literal": "/templates/new"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/templates/:id",
+        "handler": "cmd/templates.go::ViewTemplate",
+        "at": "cmd/handlers.go:91",
+        "auth": "session_or_token",
+        "literal": "/templates/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers/import",
+        "handler": "cmd/import.go::ViewImport",
+        "at": "cmd/handlers.go:92",
+        "auth": "session_or_token",
+        "literal": "/subscribers/import"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers/bounces",
+        "handler": "cmd/bounce.go::ViewBounces",
+        "at": "cmd/handlers.go:93",
+        "auth": "session_or_token",
+        "literal": "/subscribers/bounces"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers",
+        "handler": "cmd/subscribers.go::ViewSubscribers",
+        "at": "cmd/handlers.go:94",
+        "auth": "session_or_token",
+        "literal": "/subscribers"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/admin/subscribers",
+        "handler": "cmd/subscribers.go::ViewSubscribers",
+        "at": "cmd/handlers.go:95",
+        "auth": "session_or_token",
+        "literal": "/subscribers"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers/lists/:id",
+        "handler": "cmd/subscribers.go::ViewSubscribers",
+        "at": "cmd/handlers.go:96",
+        "auth": "session_or_token",
+        "literal": "/subscribers/lists/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/admin/subscribers/lists/:id",
+        "handler": "cmd/subscribers.go::ViewSubscribers",
+        "at": "cmd/handlers.go:97",
+        "auth": "session_or_token",
+        "literal": "/subscribers/lists/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers/new",
+        "handler": "cmd/subscribers.go::ViewNewSubscriber",
+        "at": "cmd/handlers.go:98",
+        "auth": "session_or_token",
+        "literal": "/subscribers/new"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers/:id/edit",
+        "handler": "cmd/subscribers.go::ViewSubscriber",
+        "at": "cmd/handlers.go:99",
+        "auth": "session_or_token",
+        "literal": "/subscribers/:id/edit"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers/:id",
+        "handler": "cmd/subscribers.go::ViewSubscriberInfo",
+        "at": "cmd/handlers.go:100",
+        "auth": "session_or_token",
+        "literal": "/subscribers/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers/:id/lists",
+        "handler": "cmd/subscribers.go::ViewSubscriber",
+        "at": "cmd/handlers.go:101",
+        "auth": "session_or_token",
+        "literal": "/subscribers/:id/lists"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/subscribers/:id/bounces",
+        "handler": "cmd/subscribers.go::ViewSubscriberBounces",
+        "at": "cmd/handlers.go:102",
+        "auth": "session_or_token",
+        "literal": "/subscribers/:id/bounces"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users",
+        "handler": "cmd/users.go::ViewUsers",
+        "at": "cmd/handlers.go:105",
+        "auth": "session_or_token",
+        "literal": "/users"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users/new",
+        "handler": "cmd/users.go::ViewUser",
+        "at": "cmd/handlers.go:106",
+        "auth": "session_or_token",
+        "literal": "/users/new"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users/roles",
+        "handler": "cmd/roles.go::ViewUserRoles",
+        "at": "cmd/handlers.go:107",
+        "auth": "session_or_token",
+        "literal": "/users/roles"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users/roles/new",
+        "handler": "cmd/roles.go::ViewUserRole",
+        "at": "cmd/handlers.go:108",
+        "auth": "session_or_token",
+        "literal": "/users/roles/new"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users/roles/lists",
+        "handler": "cmd/roles.go::ViewListRoles",
+        "at": "cmd/handlers.go:109",
+        "auth": "session_or_token",
+        "literal": "/users/roles/lists"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users/roles/lists/new",
+        "handler": "cmd/roles.go::ViewListRole",
+        "at": "cmd/handlers.go:110",
+        "auth": "session_or_token",
+        "literal": "/users/roles/lists/new"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users/roles/lists/:id",
+        "handler": "cmd/roles.go::ViewListRole",
+        "at": "cmd/handlers.go:111",
+        "auth": "session_or_token",
+        "literal": "/users/roles/lists/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users/roles/:id",
+        "handler": "cmd/roles.go::ViewUserRole",
+        "at": "cmd/handlers.go:112",
+        "auth": "session_or_token",
+        "literal": "/users/roles/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/users/:id",
+        "handler": "cmd/users.go::ViewUser",
+        "at": "cmd/handlers.go:113",
+        "auth": "session_or_token",
+        "literal": "/users/:id"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/user/profile",
+        "handler": "cmd/users.go::ViewProfile",
+        "at": "cmd/handlers.go:114",
+        "auth": "session_or_token",
+        "literal": "/user/profile"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/settings",
+        "handler": "cmd/settings.go::ViewSettings",
+        "at": "cmd/handlers.go:117",
+        "auth": "session_or_token",
+        "literal": "/settings"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/settings/logs",
+        "handler": "cmd/settings.go::ViewLogs",
+        "at": "cmd/handlers.go:118",
+        "auth": "session_or_token",
+        "literal": "/settings/logs"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/settings/maintenance",
+        "handler": "cmd/maintenance.go::ViewMaintenance",
+        "at": "cmd/handlers.go:119",
+        "auth": "session_or_token",
+        "literal": "/settings/maintenance"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/health",
+        "handler": "cmd/handlers.go::HealthCheck",
+        "at": "cmd/handlers.go:145",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/config",
+        "handler": "cmd/admin.go::GetServerConfig",
+        "at": "cmd/handlers.go:146",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/lang/:lang",
+        "handler": "cmd/i18n.go::GetI18nLang",
+        "at": "cmd/handlers.go:147",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/dashboard/charts",
+        "handler": "cmd/admin.go::GetDashboardCharts",
+        "at": "cmd/handlers.go:148",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/dashboard/counts",
+        "handler": "cmd/admin.go::GetDashboardCounts",
+        "at": "cmd/handlers.go:149",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/dashboard/campaigns",
+        "handler": "cmd/dashboard.go::GetDashboardCampaigns",
+        "at": "cmd/handlers.go:150",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/settings",
+        "handler": "cmd/settings.go::GetSettings",
+        "at": "cmd/handlers.go:152",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/settings",
+        "handler": "cmd/settings.go::UpdateSettings",
+        "at": "cmd/handlers.go:153",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/settings/:key",
+        "handler": "cmd/settings.go::UpdateSettingsByKey",
+        "at": "cmd/handlers.go:154",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/settings/smtp/test",
+        "handler": "cmd/settings.go::TestSMTPSettings",
+        "at": "cmd/handlers.go:155",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/admin/reload",
+        "handler": "cmd/admin.go::ReloadApp",
+        "at": "cmd/handlers.go:156",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/logs",
+        "handler": "cmd/settings.go::GetLogs",
+        "at": "cmd/handlers.go:157",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/events",
+        "handler": "cmd/events.go::EventStream",
+        "at": "cmd/handlers.go:158",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/about",
+        "handler": "cmd/settings.go::GetAboutInfo",
+        "at": "cmd/handlers.go:159",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/subscribers",
+        "handler": "cmd/subscribers.go::QuerySubscribers",
+        "at": "cmd/handlers.go:161",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/subscribers/:id",
+        "handler": "cmd/subscribers.go::GetSubscriber",
+        "at": "cmd/handlers.go:162",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/subscribers/:id/activity",
+        "handler": "cmd/subscribers.go::GetSubscriberActivity",
+        "at": "cmd/handlers.go:163",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/subscribers/:id/activity/:type",
+        "handler": "cmd/subscribers.go::DeleteSubscriberActivity",
+        "at": "cmd/handlers.go:164",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/subscribers/:id/export",
+        "handler": "cmd/subscribers.go::ExportSubscriberData",
+        "at": "cmd/handlers.go:165",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/subscribers/:id/bounces",
+        "handler": "cmd/bounce.go::GetSubscriberBounces",
+        "at": "cmd/handlers.go:166",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/subscribers/:id/bounces",
+        "handler": "cmd/subscribers.go::DeleteSubscriberBounces",
+        "at": "cmd/handlers.go:167",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/subscribers",
+        "handler": "cmd/subscribers.go::CreateSubscriber",
+        "at": "cmd/handlers.go:168",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/subscribers/:id",
+        "handler": "cmd/subscribers.go::UpdateSubscriber",
+        "at": "cmd/handlers.go:169",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PATCH",
+        "path": "/api/subscribers/:id",
+        "handler": "cmd/subscribers.go::PatchSubscriber",
+        "at": "cmd/handlers.go:170",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/subscribers/:id/optin",
+        "handler": "cmd/subscribers.go::SubscriberSendOptin",
+        "at": "cmd/handlers.go:171",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/subscribers/blocklist",
+        "handler": "cmd/subscribers.go::BlocklistSubscribers",
+        "at": "cmd/handlers.go:172",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/subscribers/:id/blocklist",
+        "handler": "cmd/subscribers.go::BlocklistSubscriber",
+        "at": "cmd/handlers.go:173",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/subscribers/lists/:id",
+        "handler": "cmd/subscribers.go::ManageSubscriberLists",
+        "at": "cmd/handlers.go:174",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/subscribers/lists",
+        "handler": "cmd/subscribers.go::ManageSubscriberLists",
+        "at": "cmd/handlers.go:175",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/subscribers/:id",
+        "handler": "cmd/subscribers.go::DeleteSubscriber",
+        "at": "cmd/handlers.go:176",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/subscribers",
+        "handler": "cmd/subscribers.go::DeleteSubscribers",
+        "at": "cmd/handlers.go:177",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/bounces",
+        "handler": "cmd/bounce.go::GetBounces",
+        "at": "cmd/handlers.go:179",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/bounces/blocklist",
+        "handler": "cmd/bounce.go::BlocklistBouncedSubscribers",
+        "at": "cmd/handlers.go:180",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/bounces/:id",
+        "handler": "cmd/bounce.go::GetBounce",
+        "at": "cmd/handlers.go:181",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/bounces",
+        "handler": "cmd/bounce.go::DeleteBounces",
+        "at": "cmd/handlers.go:182",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/bounces/:id",
+        "handler": "cmd/bounce.go::DeleteBounce",
+        "at": "cmd/handlers.go:183",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/subscribers/query/delete",
+        "handler": "cmd/subscribers.go::DeleteSubscribersByQuery",
+        "at": "cmd/handlers.go:187",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/subscribers/query/blocklist",
+        "handler": "cmd/subscribers.go::BlocklistSubscribersByQuery",
+        "at": "cmd/handlers.go:188",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/subscribers/query/lists",
+        "handler": "cmd/subscribers.go::ManageSubscriberListsByQuery",
+        "at": "cmd/handlers.go:189",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/subscribers/export",
+        "handler": "cmd/subscribers.go::ExportSubscribers",
+        "at": "cmd/handlers.go:190",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/import/subscribers",
+        "handler": "cmd/import.go::GetImportSubscribers",
+        "at": "cmd/handlers.go:193",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/import/subscribers/logs",
+        "handler": "cmd/import.go::GetImportSubscriberStats",
+        "at": "cmd/handlers.go:194",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/import/subscribers",
+        "handler": "cmd/import.go::ImportSubscribers",
+        "at": "cmd/handlers.go:195",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/import/subscribers",
+        "handler": "cmd/import.go::StopImportSubscribers",
+        "at": "cmd/handlers.go:196",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/lists",
+        "handler": "cmd/lists.go::GetLists",
+        "at": "cmd/handlers.go:199",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/lists/analytics/:type",
+        "handler": "cmd/campaign_analytics.go::GetListAnalytics",
+        "at": "cmd/handlers.go:200",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/lists/:id",
+        "handler": "cmd/lists.go::GetList",
+        "at": "cmd/handlers.go:201",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/lists",
+        "handler": "cmd/lists.go::CreateList",
+        "at": "cmd/handlers.go:202",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/lists/:id",
+        "handler": "cmd/lists.go::UpdateList",
+        "at": "cmd/handlers.go:203",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/lists",
+        "handler": "cmd/lists.go::DeleteLists",
+        "at": "cmd/handlers.go:204",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/lists/:id",
+        "handler": "cmd/lists.go::DeleteList",
+        "at": "cmd/handlers.go:205",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/campaigns",
+        "handler": "cmd/campaigns.go::GetCampaigns",
+        "at": "cmd/handlers.go:207",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/campaigns/running/stats",
+        "handler": "cmd/campaigns.go::GetRunningCampaignStats",
+        "at": "cmd/handlers.go:208",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/campaigns/:id",
+        "handler": "cmd/campaigns.go::GetCampaign",
+        "at": "cmd/handlers.go:209",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/campaigns/analytics/:type",
+        "handler": "cmd/campaign_analytics.go::GetCampaignViewAnalytics",
+        "at": "cmd/handlers.go:210",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/campaigns/:id/preview",
+        "handler": "cmd/campaigns.go::PreviewCampaign",
+        "at": "cmd/handlers.go:211",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/campaigns/:id/preview/archive",
+        "handler": "cmd/campaigns.go::PreviewCampaignArchive",
+        "at": "cmd/handlers.go:212",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/campaigns/:id/preview",
+        "handler": "cmd/campaigns.go::PreviewCampaign",
+        "at": "cmd/handlers.go:213",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/campaigns/:id/content",
+        "handler": "cmd/campaigns.go::CampaignContent",
+        "at": "cmd/handlers.go:214",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/campaigns/:id/text",
+        "handler": "cmd/campaigns.go::PreviewCampaign",
+        "at": "cmd/handlers.go:215",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/campaigns/:id/test",
+        "handler": "cmd/campaigns.go::TestCampaign",
+        "at": "cmd/handlers.go:216",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/campaigns",
+        "handler": "cmd/campaigns.go::CreateCampaign",
+        "at": "cmd/handlers.go:217",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/campaigns/:id",
+        "handler": "cmd/campaigns.go::UpdateCampaign",
+        "at": "cmd/handlers.go:218",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/campaigns/:id/status",
+        "handler": "cmd/campaigns.go::UpdateCampaignStatus",
+        "at": "cmd/handlers.go:219",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/campaigns/:id/archive",
+        "handler": "cmd/campaigns.go::UpdateCampaignArchive",
+        "at": "cmd/handlers.go:220",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/campaigns",
+        "handler": "cmd/campaigns.go::DeleteCampaigns",
+        "at": "cmd/handlers.go:221",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/campaigns/:id",
+        "handler": "cmd/campaigns.go::DeleteCampaign",
+        "at": "cmd/handlers.go:222",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/media",
+        "handler": "cmd/media.go::GetAllMedia",
+        "at": "cmd/handlers.go:224",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/media/tags",
+        "handler": "cmd/media.go::GetMediaTags",
+        "at": "cmd/handlers.go:225",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/media/:id",
+        "handler": "cmd/media.go::GetMedia",
+        "at": "cmd/handlers.go:226",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/media",
+        "handler": "cmd/media.go::UploadMedia",
+        "at": "cmd/handlers.go:227",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/media/:id",
+        "handler": "cmd/media.go::UpdateMedia",
+        "at": "cmd/handlers.go:228",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/media/:id",
+        "handler": "cmd/media.go::DeleteMedia",
+        "at": "cmd/handlers.go:229",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/templates",
+        "handler": "cmd/templates.go::GetTemplates",
+        "at": "cmd/handlers.go:231",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/templates/:id",
+        "handler": "cmd/templates.go::GetTemplate",
+        "at": "cmd/handlers.go:232",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/templates/:id/preview",
+        "handler": "cmd/templates.go::PreviewTemplate",
+        "at": "cmd/handlers.go:233",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/templates/preview",
+        "handler": "cmd/templates.go::PreviewTemplateBody",
+        "at": "cmd/handlers.go:234",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/templates",
+        "handler": "cmd/templates.go::CreateTemplate",
+        "at": "cmd/handlers.go:235",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/templates/:id",
+        "handler": "cmd/templates.go::UpdateTemplate",
+        "at": "cmd/handlers.go:236",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/templates/:id/default",
+        "handler": "cmd/templates.go::TemplateSetDefault",
+        "at": "cmd/handlers.go:237",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/templates/:id",
+        "handler": "cmd/templates.go::DeleteTemplate",
+        "at": "cmd/handlers.go:238",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/maintenance/subscribers/:type",
+        "handler": "cmd/maintenance.go::GCSubscribers",
+        "at": "cmd/handlers.go:240",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/maintenance/analytics/:type",
+        "handler": "cmd/maintenance.go::GCCampaignAnalytics",
+        "at": "cmd/handlers.go:241",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/maintenance/analytics/:type/export",
+        "handler": "cmd/maintenance.go::ExportCampaignAnalytics",
+        "at": "cmd/handlers.go:242",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/maintenance/subscriptions/unconfirmed",
+        "handler": "cmd/maintenance.go::GCSubscriptions",
+        "at": "cmd/handlers.go:243",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/tx",
+        "handler": "cmd/tx.go::SendTxMessage",
+        "at": "cmd/handlers.go:245",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/profile",
+        "handler": "cmd/users.go::GetUserProfile",
+        "at": "cmd/handlers.go:247",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/profile",
+        "handler": "cmd/users.go::UpdateUserProfile",
+        "at": "cmd/handlers.go:248",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/profile/email",
+        "handler": "cmd/users.go::RequestEmailChange",
+        "at": "cmd/handlers.go:249",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/users",
+        "handler": "cmd/users.go::GetUsers",
+        "at": "cmd/handlers.go:250",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/users/:id",
+        "handler": "cmd/users.go::GetUser",
+        "at": "cmd/handlers.go:251",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/users",
+        "handler": "cmd/users.go::CreateUser",
+        "at": "cmd/handlers.go:252",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/users/:id",
+        "handler": "cmd/users.go::UpdateUser",
+        "at": "cmd/handlers.go:253",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/users",
+        "handler": "cmd/users.go::DeleteUsers",
+        "at": "cmd/handlers.go:254",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/users/:id",
+        "handler": "cmd/users.go::DeleteUser",
+        "at": "cmd/handlers.go:255",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/logout",
+        "handler": "cmd/auth.go::Logout",
+        "at": "cmd/handlers.go:256",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/users/:id/twofa/totp",
+        "handler": "cmd/auth.go::GenerateTOTPQR",
+        "at": "cmd/handlers.go:259",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/users/:id/twofa",
+        "handler": "cmd/users.go::EnableTOTP",
+        "at": "cmd/handlers.go:260",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/users/:id/twofa",
+        "handler": "cmd/users.go::DisableTOTP",
+        "at": "cmd/handlers.go:261",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/roles/users",
+        "handler": "cmd/roles.go::GetUserRoles",
+        "at": "cmd/handlers.go:263",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/roles/lists",
+        "handler": "cmd/roles.go::GeListRoles",
+        "at": "cmd/handlers.go:264",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/roles/users",
+        "handler": "cmd/roles.go::CreateUserRole",
+        "at": "cmd/handlers.go:265",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/roles/lists",
+        "handler": "cmd/roles.go::CreateListRole",
+        "at": "cmd/handlers.go:266",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/roles/users/:id",
+        "handler": "cmd/roles.go::UpdateUserRole",
+        "at": "cmd/handlers.go:267",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "PUT",
+        "path": "/api/roles/lists/:id",
+        "handler": "cmd/roles.go::UpdateListRole",
+        "at": "cmd/handlers.go:268",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "DELETE",
+        "path": "/api/roles/:id",
+        "handler": "cmd/roles.go::DeleteRole",
+        "at": "cmd/handlers.go:269",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/webhooks/bounce",
+        "handler": "cmd/bounce.go::BounceWebhook",
+        "at": "cmd/handlers.go:273",
+        "auth": "session_or_token"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/webhooks/service/:service",
+        "handler": "cmd/bounce.go::BounceWebhook",
+        "at": "cmd/handlers.go:285",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/",
+        "handler": "cmd/handlers.go::initHTTPHandlers",
+        "at": "cmd/handlers.go:289",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/login",
+        "handler": "cmd/auth.go::LoginPage",
+        "at": "cmd/handlers.go:294",
+        "auth": "public",
+        "literal": "/login"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/admin/login",
+        "handler": "cmd/auth.go::LoginPage",
+        "at": "cmd/handlers.go:295",
+        "auth": "public",
+        "literal": "/login"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/login/twofa",
+        "handler": "cmd/auth.go::TwofaPage",
+        "at": "cmd/handlers.go:296",
+        "auth": "public",
+        "literal": "/login/twofa"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/admin/login/twofa",
+        "handler": "cmd/auth.go::TwofaPage",
+        "at": "cmd/handlers.go:297",
+        "auth": "public",
+        "literal": "/login/twofa"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/forgot",
+        "handler": "cmd/auth.go::ForgotPage",
+        "at": "cmd/handlers.go:298",
+        "auth": "public",
+        "literal": "/forgot"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/admin/forgot",
+        "handler": "cmd/auth.go::ForgotPage",
+        "at": "cmd/handlers.go:299",
+        "auth": "public",
+        "literal": "/forgot"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/verify-email",
+        "handler": "cmd/users.go::VerifyEmail",
+        "at": "cmd/handlers.go:300",
+        "auth": "public",
+        "literal": "/verify-email"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/admin/verify-email",
+        "handler": "cmd/users.go::VerifyEmail",
+        "at": "cmd/handlers.go:301",
+        "auth": "public",
+        "literal": "/verify-email"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/reset",
+        "handler": "cmd/auth.go::ResetPage",
+        "at": "cmd/handlers.go:302",
+        "auth": "public",
+        "literal": "/reset"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/admin/reset",
+        "handler": "cmd/auth.go::ResetPage",
+        "at": "cmd/handlers.go:303",
+        "auth": "public",
+        "literal": "/reset"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/auth/oidc",
+        "handler": "cmd/auth.go::OIDCLogin",
+        "at": "cmd/handlers.go:306",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/auth/oidc",
+        "handler": "cmd/auth.go::OIDCFinish",
+        "at": "cmd/handlers.go:307",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/public/lists",
+        "handler": "cmd/public.go::GetPublicLists",
+        "at": "cmd/handlers.go:311",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/api/public/subscription",
+        "handler": "cmd/public.go::PublicSubscription",
+        "at": "cmd/handlers.go:312",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/public/captcha/altcha",
+        "handler": "cmd/public.go::AltchaChallenge",
+        "at": "cmd/handlers.go:313",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/api/public/archive",
+        "handler": "cmd/archive.go::GetCampaignArchives",
+        "at": "cmd/handlers.go:315",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/subscription/form",
+        "handler": "cmd/public.go::SubscriptionFormPage",
+        "at": "cmd/handlers.go:320",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/subscription/form",
+        "handler": "cmd/public.go::SubscriptionForm",
+        "at": "cmd/handlers.go:321",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/subscription/:campUUID/:subUUID",
+        "handler": "cmd/public.go::SubscriptionPage",
+        "at": "cmd/handlers.go:322",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/subscription/:campUUID/:subUUID",
+        "handler": "cmd/public.go::SubscriptionPrefs",
+        "at": "cmd/handlers.go:323",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/subscription/optin/:subUUID",
+        "handler": "cmd/public.go::OptinPage",
+        "at": "cmd/handlers.go:324",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/subscription/optin/:subUUID",
+        "handler": "cmd/public.go::OptinPage",
+        "at": "cmd/handlers.go:325",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/subscription/export/:subUUID",
+        "handler": "cmd/public.go::SelfExportSubscriberData",
+        "at": "cmd/handlers.go:326",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "POST",
+        "path": "/subscription/wipe/:subUUID",
+        "handler": "cmd/public.go::WipeSubscriberData",
+        "at": "cmd/handlers.go:327",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/link/:linkUUID/:campUUID/:subUUID",
+        "handler": "cmd/public.go::LinkRedirect",
+        "at": "cmd/handlers.go:328",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/campaign/:campUUID/:subUUID",
+        "handler": "cmd/public.go::ViewCampaignMessage",
+        "at": "cmd/handlers.go:329",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/campaign/:campUUID/:subUUID/px.png",
+        "handler": "cmd/public.go::RegisterCampaignView",
+        "at": "cmd/handlers.go:330",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/archive",
+        "handler": "cmd/archive.go::CampaignArchivesPage",
+        "at": "cmd/handlers.go:333",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/archive.xml",
+        "handler": "cmd/archive.go::GetCampaignArchivesFeed",
+        "at": "cmd/handlers.go:334",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/archive/list/:listUUID",
+        "handler": "cmd/archive.go::ListArchivePage",
+        "at": "cmd/handlers.go:335",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/archive/:id",
+        "handler": "cmd/archive.go::CampaignArchivePage",
+        "at": "cmd/handlers.go:336",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/archive/latest",
+        "handler": "cmd/archive.go::CampaignArchivePageLatest",
+        "at": "cmd/handlers.go:337",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/public/custom.css",
+        "handler": "cmd/handlers.go::serveCustomAppearance",
+        "at": "cmd/handlers.go:340",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/public/custom.js",
+        "handler": "cmd/handlers.go::serveCustomAppearance",
+        "at": "cmd/handlers.go:341",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/health",
+        "handler": "cmd/handlers.go::HealthCheck",
+        "at": "cmd/handlers.go:344",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/robots.txt",
+        "handler": "cmd/handlers.go::RobotsTxt",
+        "at": "cmd/handlers.go:345",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/public/static/*",
+        "handler": "cmd/init.go::staticServer",
+        "at": "cmd/init.go:1107",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/admin/static/*",
+        "handler": "cmd/init.go::staticServer",
+        "at": "cmd/init.go:1110",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/uploads/*",
+        "literal": "uploadFsURI",
+        "handler": "cmd/init.go::initHTTPServer",
+        "at": "cmd/init.go:1147",
+        "auth": "public"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "method": "GET",
+        "path": "/s3/:filepath",
+        "literal": "/:filepath",
+        "handler": "cmd/media.go::ServeS3Media",
+        "at": "cmd/init.go:1149",
+        "auth": "public"
+      }
+    ],
+    "page": [
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/archive.html",
+        "name": "archive",
+        "rendered_by": "cmd/archive.go::CampaignArchivesPage",
+        "at": "cmd/archive.go:112"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/forgot-password.html",
+        "name": "admin-forgot-password",
+        "rendered_by": "cmd/auth.go::ForgotPage",
+        "at": "cmd/auth.go:364"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/login.html",
+        "name": "admin-login",
+        "rendered_by": "cmd/auth.go::renderLoginPage",
+        "at": "cmd/auth.go:466"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/login-setup.html",
+        "name": "admin-login-setup",
+        "rendered_by": "cmd/auth.go::renderLoginSetupPage",
+        "at": "cmd/auth.go:491"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/reset-password.html",
+        "name": "admin-reset-password",
+        "rendered_by": "cmd/auth.go::renderResetPasswordPage",
+        "at": "cmd/auth.go:672"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/twofa.html",
+        "name": "admin-twofa",
+        "rendered_by": "cmd/auth.go::renderTwofaPage",
+        "at": "cmd/auth.go:800"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/bounces.html",
+        "name": "admin-bounces",
+        "rendered_by": "cmd/bounce.go::ViewBounces",
+        "at": "cmd/bounce.go:58"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/analytics.html",
+        "name": "admin-analytics",
+        "rendered_by": "cmd/campaign_analytics.go::viewAnalytics",
+        "at": "cmd/campaign_analytics.go:148"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/analytics.html",
+        "name": "admin-analytics",
+        "rendered_by": "cmd/campaign_analytics.go::viewAnalytics",
+        "at": "cmd/campaign_analytics.go:222"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/campaign.html",
+        "name": "admin-campaign",
+        "rendered_by": "cmd/campaigns.go::ViewNewCampaign",
+        "at": "cmd/campaigns.go:121"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/campaign.html",
+        "name": "admin-campaign",
+        "rendered_by": "cmd/campaigns.go::ViewCampaign",
+        "at": "cmd/campaigns.go:232"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/campaigns.html",
+        "name": "admin-campaigns",
+        "rendered_by": "cmd/campaigns.go::ViewCampaigns",
+        "at": "cmd/campaigns.go:248"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/dashboard.html",
+        "name": "admin-dashboard",
+        "rendered_by": "cmd/dashboard.go::ViewDashboard",
+        "at": "cmd/dashboard.go:109"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/home.html",
+        "name": "home",
+        "rendered_by": "cmd/handlers.go::initHTTPHandlers",
+        "at": "cmd/handlers.go:290"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/import.html",
+        "name": "admin-import",
+        "rendered_by": "cmd/import.go::ViewImport",
+        "at": "cmd/import.go:56"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/lists.html",
+        "name": "admin-lists",
+        "rendered_by": "cmd/lists.go::ViewLists",
+        "at": "cmd/lists.go:93"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/list.html",
+        "name": "admin-list",
+        "rendered_by": "cmd/lists.go::ViewNewList",
+        "at": "cmd/lists.go:103"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/list.html",
+        "name": "admin-list",
+        "rendered_by": "cmd/lists.go::ViewList",
+        "at": "cmd/lists.go:148"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/forms.html",
+        "name": "admin-forms",
+        "rendered_by": "cmd/lists.go::ViewForms",
+        "at": "cmd/lists.go:177"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/maintenance.html",
+        "name": "admin-maintenance",
+        "rendered_by": "cmd/maintenance.go::ViewMaintenance",
+        "at": "cmd/maintenance.go:38"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/media.html",
+        "name": "admin-media",
+        "rendered_by": "cmd/media.go::ViewMedia",
+        "at": "cmd/media.go:71"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/media-fragment.html",
+        "name": "admin-media-fragment",
+        "rendered_by": "cmd/media.go::ViewMediaFragment",
+        "at": "cmd/media.go:94"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/subscription.html",
+        "name": "subscription",
+        "rendered_by": "cmd/public.go::SubscriptionPage",
+        "at": "cmd/public.go:378"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/optin.html",
+        "name": "optin",
+        "rendered_by": "cmd/public.go::OptinPage",
+        "at": "cmd/public.go:537"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/subscription-form.html",
+        "name": "subscription-form",
+        "rendered_by": "cmd/public.go::SubscriptionFormPage",
+        "at": "cmd/public.go:603"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/roles.html",
+        "name": "admin-roles",
+        "rendered_by": "cmd/roles.go::ViewUserRoles",
+        "at": "cmd/roles.go:75"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/roles.html",
+        "name": "admin-roles",
+        "rendered_by": "cmd/roles.go::ViewListRoles",
+        "at": "cmd/roles.go:98"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/user-role.html",
+        "name": "admin-user-role",
+        "rendered_by": "cmd/roles.go::ViewUserRole",
+        "at": "cmd/roles.go:134"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/list-role.html",
+        "name": "admin-list-role",
+        "rendered_by": "cmd/roles.go::ViewListRole",
+        "at": "cmd/roles.go:183"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/settings.html",
+        "name": "admin-settings",
+        "rendered_by": "cmd/settings.go::ViewSettings",
+        "at": "cmd/settings.go:145"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/logs.html",
+        "name": "admin-logs",
+        "rendered_by": "cmd/settings.go::ViewLogs",
+        "at": "cmd/settings.go:491"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/subscribers.html",
+        "name": "admin-subscribers",
+        "rendered_by": "cmd/subscribers.go::ViewSubscribers",
+        "at": "cmd/subscribers.go:157"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/subscriber.html",
+        "name": "admin-subscriber",
+        "rendered_by": "cmd/subscribers.go::ViewNewSubscriber",
+        "at": "cmd/subscribers.go:173"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/subscriber.html",
+        "name": "admin-subscriber",
+        "rendered_by": "cmd/subscribers.go::ViewSubscriber",
+        "at": "cmd/subscribers.go:200"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/subscriber.html",
+        "name": "admin-subscriber",
+        "rendered_by": "cmd/subscribers.go::ViewSubscriberBounces",
+        "at": "cmd/subscribers.go:233"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/subscriber.html",
+        "name": "admin-subscriber",
+        "rendered_by": "cmd/subscribers.go::ViewSubscriberInfo",
+        "at": "cmd/subscribers.go:271"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/templates.html",
+        "name": "admin-templates",
+        "rendered_by": "cmd/templates.go::ViewTemplates",
+        "at": "cmd/templates.go:75"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/template.html",
+        "name": "admin-template",
+        "rendered_by": "cmd/templates.go::ViewNewTemplate",
+        "at": "cmd/templates.go:86"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/template.html",
+        "name": "admin-template",
+        "rendered_by": "cmd/templates.go::ViewTemplate",
+        "at": "cmd/templates.go:102"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/users.html",
+        "name": "admin-users",
+        "rendered_by": "cmd/users.go::ViewUsers",
+        "at": "cmd/users.go:110"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/user.html",
+        "name": "admin-user",
+        "rendered_by": "cmd/users.go::ViewUser",
+        "at": "cmd/users.go:158"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/profile.html",
+        "name": "admin-profile",
+        "rendered_by": "cmd/users.go::ViewProfile",
+        "at": "cmd/users.go:180"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/public/templates/verify-email.html",
+        "name": "verify-email",
+        "rendered_by": "cmd/users.go::VerifyEmail",
+        "at": "cmd/users.go:531"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "template": "static/admin/views/message.html",
+        "name": "admin-message",
+        "rendered_by": "cmd/views.go::renderAdminMessage",
+        "at": "cmd/views.go:63"
+      }
+    ],
+    "main": [
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "cmd/main.go::main",
+        "at": "cmd/main.go:206",
+        "how": "Go binary entry point (HTTP server, campaign engine, bounce manager, cron, CLI flags)"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "docker-entrypoint.sh",
+        "at": "docker-entrypoint.sh:1",
+        "how": "container entrypoint loading LISTMONK_*_FILE env files and running listmonk as PUID:PGID"
+      },
+      {
+        "module": "listmonk-admin",
+        "symbol": "static/admin/build.mjs",
+        "at": "static/admin/build.mjs:1",
+        "how": "Bun asset bundler building static/admin/dist and gzip-compressing assets"
+      },
+      {
+        "module": "listmonk-admin",
+        "symbol": "static/admin/assets/js/main.js",
+        "at": "static/admin/assets/js/main.js:203",
+        "how": "admin browser entry module starting Alpine.js and SSE error listener"
+      },
+      {
+        "module": "@listmonk/email-builder",
+        "symbol": "static/admin/assets/js/email-builder/src/main.tsx",
+        "at": "static/admin/assets/js/email-builder/src/main.tsx:1",
+        "how": "UMD React visual email builder entry"
+      },
+      {
+        "module": "scripts",
+        "symbol": "scripts/build-icons.py",
+        "at": "scripts/build-icons.py:1",
+        "how": "Feather SVG icon sprite builder invoked by make build-icons"
+      },
+      {
+        "module": "scripts",
+        "symbol": "scripts/check-i18n.py",
+        "at": "scripts/check-i18n.py:1",
+        "how": "i18n translation validator"
+      },
+      {
+        "module": "scripts",
+        "symbol": "scripts/populate-dummy.py",
+        "at": "scripts/populate-dummy.py:1",
+        "how": "dummy PostgreSQL data seeder"
+      },
+      {
+        "module": "scripts",
+        "symbol": "scripts/translate-i18n.py",
+        "at": "scripts/translate-i18n.py:1",
+        "how": "OpenAI i18n pack translator"
+      }
+    ],
+    "command": [
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "listmonk --install [--idempotent] [--yes]",
+        "symbol": "cmd/install.go::install",
+        "at": "cmd/main.go:155"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "listmonk --upgrade [--yes]",
+        "symbol": "cmd/upgrade.go::upgrade",
+        "at": "cmd/main.go:175"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "listmonk --new-config",
+        "symbol": "cmd/install.go::newConfigFile",
+        "at": "cmd/main.go:116"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "listmonk --version",
+        "symbol": "cmd/main.go::initApp",
+        "at": "cmd/main.go:108"
+      }
+    ],
+    "job": [
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "campaign manager pipe and N message worker goroutines",
+        "symbol": "internal/manager/manager.go::Run",
+        "at": "cmd/main.go:277"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "bounce manager channel consumer goroutine",
+        "symbol": "internal/bounce/bounce.go::Run",
+        "at": "cmd/main.go:269"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "async bulk CSV/ZIP subscriber import session",
+        "symbol": "internal/subimporter/importer.go::Start",
+        "at": "cmd/import.go:157"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "active campaign DB scan every 5s",
+        "symbol": "internal/manager/manager.go::scanCampaigns",
+        "at": "internal/manager/manager.go:312",
+        "every": "5s"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "POP3 bounce mailbox scan every scan_interval (default 15m)",
+        "symbol": "internal/bounce/bounce.go::runMailboxScanner",
+        "at": "internal/bounce/bounce.go:132",
+        "every": "15m"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "slow-query materialized view refresh cron (default 0 3 * * *)",
+        "symbol": "cmd/init.go::initCron",
+        "at": "cmd/init.go:1253",
+        "every": "0 3 * * *"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "database VACUUM ANALYZE cron (default 0 2 * * *)",
+        "symbol": "cmd/maintenance.go::RunDBVacuum",
+        "at": "cmd/init.go:1275",
+        "every": "0 2 * * *"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "remote release update check every 24h",
+        "symbol": "cmd/updates.go::checkUpdates",
+        "at": "cmd/main.go:325",
+        "every": "24h"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "what": "expired login session pruning goroutine (defines 12h sessPruneInterval; executes st.Prune() once on startup without a loop)",
+        "symbol": "internal/auth/auth.go::New",
+        "at": "internal/auth/auth.go:121",
+        "every": "12h"
+      }
+    ],
+    "hook": [
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "cmd/init.go::initHTTPServer",
+        "at": "cmd/init.go:1047",
+        "runs": "injects *App and start_time into every Echo request"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "internal/auth/auth.go::Middleware",
+        "at": "cmd/handlers.go:54",
+        "runs": "authenticates session cookie or API token/Basic header on /admin/* and /api/*"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "internal/auth/auth.go::Perm",
+        "at": "internal/auth/auth.go:404",
+        "runs": "enforces RBAC permissions on protected routes"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "cmd/handlers.go::hasSignedURL",
+        "at": "cmd/handlers.go:422",
+        "runs": "verifies HMAC URL signature on subscriber unsubscribe, opt-in, and campaign view links"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "cmd/handlers.go::hasManageLink",
+        "at": "cmd/handlers.go:440",
+        "runs": "verifies emailed manage-link token on self-export and wipe routes"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "cmd/handlers.go::handleHTTPErr",
+        "at": "cmd/handlers.go:34",
+        "runs": "Echo global HTTP error handler"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "symbol": "cmd/init.go::awaitReload",
+        "at": "cmd/main.go:338",
+        "runs": "SIGHUP graceful shutdown and syscall.Exec process respawn"
+      }
+    ],
+    "event": [
+      {
+        "module": "listmonk-admin",
+        "what": "EventSource /api/events?type=error server error stream",
+        "symbol": "static/admin/assets/js/main.js::listenErrorEvents",
+        "at": "static/admin/assets/js/main.js:90"
+      },
+      {
+        "module": "listmonk-admin",
+        "what": "postMessage bridge with sandboxed email-builder iframe",
+        "symbol": "static/admin/assets/js/visual-editor.js::VisualEditor",
+        "at": "static/admin/assets/js/visual-editor.js:34"
+      }
+    ],
+    "test": [
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "cmd/settings_validation_test.go:52",
+        "symbol": "cmd/settings_validation_test.go::TestSettingsDefaults",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "cmd/settings_validation_test.go:65",
+        "symbol": "cmd/settings_validation_test.go::TestSettingsValidation",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "cmd/settings_validation_test.go:162",
+        "symbol": "cmd/settings_validation_test.go::TestSettingsURLs",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "cmd/settings_validation_test.go:183",
+        "symbol": "cmd/settings_validation_test.go::TestSettingsDurations",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "cmd/settings_validation_test.go:202",
+        "symbol": "cmd/settings_validation_test.go::TestSettingsPreparation",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "cmd/settings_validation_test.go:242",
+        "symbol": "cmd/settings_validation_test.go::TestSettingsSingleKey",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "cmd/settings_validation_test.go:287",
+        "symbol": "cmd/settings_validation_test.go::TestSettingsIntegrations",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "cmd/settings_validation_test.go:320",
+        "symbol": "cmd/settings_validation_test.go::TestSettingsCompatibility",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/bounce/mailbox/pop_test.go:12",
+        "symbol": "internal/bounce/mailbox/pop_test.go::TestClassifyBounce",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/bounce/mailbox/pop_test.go:37",
+        "symbol": "internal/bounce/mailbox/pop_test.go::TestParseBounceDSN",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/bounce/mailbox/pop_test.go:74",
+        "symbol": "internal/bounce/mailbox/pop_test.go::TestBounceStatus",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/i18n/i18n_test.go:9",
+        "symbol": "internal/i18n/i18n_test.go::TestFormatDate",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/i18n/i18n_test.go:37",
+        "symbol": "internal/i18n/i18n_test.go::TestFormatDateFallback",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/manager/message_test.go:16",
+        "symbol": "internal/manager/message_test.go::TestSignedMessageLinks",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/manager/message_test.go:125",
+        "symbol": "internal/manager/message_test.go::TestHostedMessageExpiry",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/manager/message_test.go:177",
+        "symbol": "internal/manager/message_test.go::TestLegacyOptinScope",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:46",
+        "symbol": "internal/subimporter/importer_test.go::TestImportScopeJSON",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:75",
+        "symbol": "internal/subimporter/importer_test.go::TestImportSessionLifecycle",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:127",
+        "symbol": "internal/subimporter/importer_test.go::TestImportValidateFields",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:152",
+        "symbol": "internal/subimporter/importer_test.go::TestImportDomainRules",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:179",
+        "symbol": "internal/subimporter/importer_test.go::TestImportCSV",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:255",
+        "symbol": "internal/subimporter/importer_test.go::TestImportZIP",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:335",
+        "symbol": "internal/subimporter/importer_test.go::TestImportSubscriberScope",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:408",
+        "symbol": "internal/subimporter/importer_test.go::TestImportOverwriteAndDestinations",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:436",
+        "symbol": "internal/subimporter/importer_test.go::TestImportBlocklistWithoutMemberships",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:475",
+        "symbol": "internal/subimporter/importer_test.go::TestImportBatches",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:544",
+        "symbol": "internal/subimporter/importer_test.go::TestImportCSVTransactions",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:601",
+        "symbol": "internal/subimporter/importer_test.go::TestImportListDates",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:617",
+        "symbol": "internal/subimporter/importer_test.go::TestImportSubscriptionStatus",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:648",
+        "symbol": "internal/subimporter/importer_test.go::TestImportZIPTransactions",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:726",
+        "symbol": "internal/subimporter/importer_test.go::TestImportStopAndRestart",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:953",
+        "symbol": "internal/subimporter/importer_test.go::TestRecordLimit",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:983",
+        "symbol": "internal/subimporter/importer_test.go::TestRecordLimitReadAhead",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/subimporter/importer_test.go:996",
+        "symbol": "internal/subimporter/importer_test.go::TestImportZIPExpansionLimit",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/throttle/throttle_test.go:12",
+        "symbol": "internal/throttle/throttle_test.go::TestInsertWithTTL",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/throttle/throttle_test.go:38",
+        "symbol": "internal/throttle/throttle_test.go::TestSetWithTTLLimit",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/throttle/throttle_test.go:75",
+        "symbol": "internal/throttle/throttle_test.go::TestInsert",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/throttle/throttle_test.go:102",
+        "symbol": "internal/throttle/throttle_test.go::TestExpiry",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/throttle/throttle_test.go:135",
+        "symbol": "internal/throttle/throttle_test.go::TestConcurrentInsert",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:18",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestSet",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:41",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestSetNX",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:79",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestReserve",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:116",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestReserveExisting",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:139",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestCheck",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:170",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestGet",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:198",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestMissingAndExpired",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:222",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestMatch",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:264",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestMatchAfterChecks",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:288",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestDeleteAndClean",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/tmptokens/tmptokens_test.go:320",
+        "symbol": "internal/tmptokens/tmptokens_test.go::TestConcurrent",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:12",
+        "symbol": "internal/urlsign/urlsign_test.go::TestSignVerify",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:64",
+        "symbol": "internal/urlsign/urlsign_test.go::TestUnrelatedQueryParams",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:92",
+        "symbol": "internal/urlsign/urlsign_test.go::TestDisabled",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:117",
+        "symbol": "internal/urlsign/urlsign_test.go::TestExpiry",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:169",
+        "symbol": "internal/urlsign/urlsign_test.go::TestInvalidExpiry",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:203",
+        "symbol": "internal/urlsign/urlsign_test.go::TestTamperedExpiry",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:226",
+        "symbol": "internal/urlsign/urlsign_test.go::TestSignTimeExpiry",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:248",
+        "symbol": "internal/urlsign/urlsign_test.go::TestSignBasePath",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "internal/urlsign/urlsign_test.go:276",
+        "symbol": "internal/urlsign/urlsign_test.go::TestAuth",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "models/common_test.go:11",
+        "symbol": "models/common_test.go::TestTrackLinkUnicode",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "models/common_test.go:54",
+        "symbol": "models/common_test.go::TestTrackLinkBoundaries",
+        "runner": "go test"
+      },
+      {
+        "module": "github.com/knadh/listmonk",
+        "at": "models/common_test.go:91",
+        "symbol": "models/common_test.go::TestTrackLinkReplacement",
+        "runner": "go test"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/bounces.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/campaigns.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/forms.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/import.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/lists.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/media.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/settings.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/subscribers.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/templates.spec.js:1",
+        "runner": "playwright"
+      },
+      {
+        "module": "listmonk-tests",
+        "at": "tests/specs/users.spec.js:1",
+        "runner": "playwright"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "static/admin/assets/js/main.js:56",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/admin/reload",
+      "handler": "cmd/admin.go::ReloadApp"
+    },
+    {
+      "caller": "static/admin/assets/js/main.js:63",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/health",
+      "handler": "cmd/handlers.go::HealthCheck"
+    },
+    {
+      "caller": "static/admin/assets/js/main.js:73",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/logout",
+      "handler": "cmd/auth.go::Logout"
+    },
+    {
+      "caller": "static/admin/assets/js/main.js:90",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/events",
+      "handler": "cmd/events.go::EventStream"
+    },
+    {
+      "caller": "static/admin/assets/js/richtext-editor.js:538",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/media",
+      "handler": "cmd/media.go::UploadMedia"
+    },
+    {
+      "caller": "static/admin/assets/js/views/bounces.js:25",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/bounces/:id",
+      "handler": "cmd/bounce.go::DeleteBounce"
+    },
+    {
+      "caller": "static/admin/assets/js/views/bounces.js:39",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/bounces",
+      "handler": "cmd/bounce.go::DeleteBounces"
+    },
+    {
+      "caller": "static/admin/assets/js/views/bounces.js:62",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/bounces/blocklist",
+      "handler": "cmd/bounce.go::BlocklistBouncedSubscribers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaign.js:293",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "handler": "cmd/campaigns.go::CreateCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaign.js:304",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/campaigns/:id",
+      "handler": "cmd/campaigns.go::UpdateCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaign.js:331",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/campaigns/:id/status",
+      "handler": "cmd/campaigns.go::UpdateCampaignStatus"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaign.js:354",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/campaigns/:id/test",
+      "handler": "cmd/campaigns.go::TestCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaign.js:366",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/campaigns/:id/archive",
+      "handler": "cmd/campaigns.go::UpdateCampaignArchive"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaign.js:403",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/templates/:id",
+      "handler": "cmd/templates.go::GetTemplate"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaign.js:418",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/campaigns/:id/preview",
+      "handler": "cmd/campaigns.go::PreviewCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaign.js:430",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/campaigns/:id/preview/archive",
+      "handler": "cmd/campaigns.go::PreviewCampaignArchive"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaigns.js:38",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/campaigns/:id/preview",
+      "handler": "cmd/campaigns.go::PreviewCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaigns.js:52",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/campaigns/:id/status",
+      "handler": "cmd/campaigns.go::UpdateCampaignStatus"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaigns.js:63",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/campaigns/:id",
+      "handler": "cmd/campaigns.go::GetCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaigns.js:88",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "handler": "cmd/campaigns.go::CreateCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaigns.js:96",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/campaigns/:id",
+      "handler": "cmd/campaigns.go::DeleteCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaigns.js:110",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/campaigns",
+      "handler": "cmd/campaigns.go::DeleteCampaigns"
+    },
+    {
+      "caller": "static/admin/assets/js/views/campaigns.js:123",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/campaigns/running/stats",
+      "handler": "cmd/campaigns.go::GetRunningCampaignStats"
+    },
+    {
+      "caller": "static/admin/assets/js/views/import.js:110",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/import/subscribers",
+      "handler": "cmd/import.go::ImportSubscribers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/import.js:137",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/import/subscribers",
+      "handler": "cmd/import.go::StopImportSubscribers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/import.js:158",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/import/subscribers",
+      "handler": "cmd/import.go::GetImportSubscribers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/import.js:179",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/import/subscribers/logs",
+      "handler": "cmd/import.go::GetImportSubscriberStats"
+    },
+    {
+      "caller": "static/admin/assets/js/views/lists.js:35",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/lists",
+      "handler": "cmd/lists.go::CreateList"
+    },
+    {
+      "caller": "static/admin/assets/js/views/lists.js:40",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/lists/:id",
+      "handler": "cmd/lists.go::UpdateList"
+    },
+    {
+      "caller": "static/admin/assets/js/views/lists.js:49",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/lists/:id",
+      "handler": "cmd/lists.go::DeleteList"
+    },
+    {
+      "caller": "static/admin/assets/js/views/lists.js:61",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/lists",
+      "handler": "cmd/lists.go::DeleteLists"
+    },
+    {
+      "caller": "static/admin/assets/js/views/lists.js:75",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "handler": "cmd/campaigns.go::CreateCampaign"
+    },
+    {
+      "caller": "static/admin/assets/js/views/logs.js:38",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/logs",
+      "handler": "cmd/settings.go::GetLogs"
+    },
+    {
+      "caller": "static/admin/assets/js/views/maintenance.js:46",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/maintenance/analytics/:type/export",
+      "handler": "cmd/maintenance.go::ExportCampaignAnalytics"
+    },
+    {
+      "caller": "static/admin/assets/js/views/maintenance.js:56",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/maintenance/subscribers/:type",
+      "handler": "cmd/maintenance.go::GCSubscribers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/maintenance.js:69",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/maintenance/subscriptions/unconfirmed",
+      "handler": "cmd/maintenance.go::GCSubscriptions"
+    },
+    {
+      "caller": "static/admin/assets/js/views/maintenance.js:82",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/maintenance/analytics/:type",
+      "handler": "cmd/maintenance.go::GCCampaignAnalytics"
+    },
+    {
+      "caller": "static/admin/assets/js/views/maintenance.js:89",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/settings/:key",
+      "handler": "cmd/settings.go::UpdateSettingsByKey"
+    },
+    {
+      "caller": "static/admin/assets/js/views/maintenance.js:102",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/health",
+      "handler": "cmd/handlers.go::HealthCheck"
+    },
+    {
+      "caller": "static/admin/assets/js/views/media.js:81",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/media",
+      "handler": "cmd/media.go::UploadMedia"
+    },
+    {
+      "caller": "static/admin/assets/js/views/media.js:106",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/media/:id",
+      "handler": "cmd/media.go::UpdateMedia"
+    },
+    {
+      "caller": "static/admin/assets/js/views/media.js:117",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/media/:id",
+      "handler": "cmd/media.go::DeleteMedia"
+    },
+    {
+      "caller": "static/admin/assets/js/views/profile.js:23",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/profile/email",
+      "handler": "cmd/users.go::RequestEmailChange"
+    },
+    {
+      "caller": "static/admin/assets/js/views/profile.js:49",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/profile",
+      "handler": "cmd/users.go::UpdateUserProfile"
+    },
+    {
+      "caller": "static/admin/assets/js/views/profile.js:60",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/users/:id/twofa/totp",
+      "handler": "cmd/auth.go::GenerateTOTPQR"
+    },
+    {
+      "caller": "static/admin/assets/js/views/profile.js:75",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/users/:id/twofa",
+      "handler": "cmd/users.go::EnableTOTP"
+    },
+    {
+      "caller": "static/admin/assets/js/views/profile.js:95",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/users/:id/twofa",
+      "handler": "cmd/users.go::DisableTOTP"
+    },
+    {
+      "caller": "static/admin/assets/js/views/roles.js:42",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/roles/:id",
+      "handler": "cmd/roles.go::DeleteRole"
+    },
+    {
+      "caller": "static/admin/assets/js/views/settings.js:328",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/settings/smtp/test",
+      "handler": "cmd/settings.go::TestSMTPSettings"
+    },
+    {
+      "caller": "static/admin/assets/js/views/settings.js:455",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/settings",
+      "handler": "cmd/settings.go::UpdateSettings"
+    },
+    {
+      "caller": "static/admin/assets/js/views/settings.js:468",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/health",
+      "handler": "cmd/handlers.go::HealthCheck"
+    },
+    {
+      "caller": "static/admin/assets/js/views/settings.js:472",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/settings",
+      "handler": "cmd/settings.go::GetSettings"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:63",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/subscribers",
+      "handler": "cmd/subscribers.go::CreateSubscriber"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:73",
+      "module": "listmonk-admin",
+      "method": "PATCH",
+      "path": "/api/subscribers/:id",
+      "handler": "cmd/subscribers.go::PatchSubscriber"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:105",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/subscribers/lists",
+      "handler": "cmd/subscribers.go::ManageSubscriberLists"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:114",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/subscribers/:id",
+      "handler": "cmd/subscribers.go::DeleteSubscriber"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:126",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/subscribers/:id/optin",
+      "handler": "cmd/subscribers.go::SubscriberSendOptin"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:221",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/subscribers",
+      "handler": "cmd/subscribers.go::DeleteSubscribers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:223",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/subscribers/query/delete",
+      "handler": "cmd/subscribers.go::DeleteSubscribersByQuery"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:236",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/subscribers/blocklist",
+      "handler": "cmd/subscribers.go::BlocklistSubscribers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:238",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/subscribers/query/blocklist",
+      "handler": "cmd/subscribers.go::BlocklistSubscribersByQuery"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:271",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/subscribers/query/lists",
+      "handler": "cmd/subscribers.go::ManageSubscriberListsByQuery"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:285",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/subscribers/:id/activity/:type",
+      "handler": "cmd/subscribers.go::DeleteSubscriberActivity"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:295",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/subscribers/:id/bounces",
+      "handler": "cmd/subscribers.go::DeleteSubscriberBounces"
+    },
+    {
+      "caller": "static/admin/assets/js/views/subscribers.js:208",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/subscribers/export",
+      "handler": "cmd/subscribers.go::ExportSubscribers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/templates.js:19",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/templates/:id/preview",
+      "handler": "cmd/templates.go::PreviewTemplate"
+    },
+    {
+      "caller": "static/admin/assets/js/views/templates.js:44",
+      "module": "listmonk-admin",
+      "method": "GET",
+      "path": "/api/templates/:id",
+      "handler": "cmd/templates.go::GetTemplate"
+    },
+    {
+      "caller": "static/admin/assets/js/views/templates.js:45",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/templates",
+      "handler": "cmd/templates.go::CreateTemplate"
+    },
+    {
+      "caller": "static/admin/assets/js/views/templates.js:59",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/templates/:id/default",
+      "handler": "cmd/templates.go::TemplateSetDefault"
+    },
+    {
+      "caller": "static/admin/assets/js/views/templates.js:67",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/templates/:id",
+      "handler": "cmd/templates.go::DeleteTemplate"
+    },
+    {
+      "caller": "static/admin/assets/js/views/templates.js:93",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/templates/preview",
+      "handler": "cmd/templates.go::PreviewTemplateBody"
+    },
+    {
+      "caller": "static/admin/assets/js/views/templates.js:122",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/templates",
+      "handler": "cmd/templates.go::CreateTemplate"
+    },
+    {
+      "caller": "static/admin/assets/js/views/templates.js:127",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/templates/:id",
+      "handler": "cmd/templates.go::UpdateTemplate"
+    },
+    {
+      "caller": "static/admin/assets/js/views/users.js:19",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/users/:id",
+      "handler": "cmd/users.go::DeleteUser"
+    },
+    {
+      "caller": "static/admin/assets/js/views/users.js:31",
+      "module": "listmonk-admin",
+      "method": "DELETE",
+      "path": "/api/users",
+      "handler": "cmd/users.go::DeleteUsers"
+    },
+    {
+      "caller": "static/admin/assets/js/views/users.js:98",
+      "module": "listmonk-admin",
+      "method": "POST",
+      "path": "/api/users",
+      "handler": "cmd/users.go::CreateUser"
+    },
+    {
+      "caller": "static/admin/assets/js/views/users.js:112",
+      "module": "listmonk-admin",
+      "method": "PUT",
+      "path": "/api/users/:id",
+      "handler": "cmd/users.go::UpdateUser"
+    },
+    {
+      "caller": "static/admin/views/base.html:72",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/api/logout",
+      "handler": "cmd/auth.go::Logout"
+    },
+    {
+      "caller": "static/admin/views/base.html:71",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/user/profile",
+      "handler": "cmd/users.go::ViewProfile"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:7",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin",
+      "handler": "cmd/dashboard.go::ViewDashboard"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:14",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/lists",
+      "handler": "cmd/lists.go::ViewLists"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:16",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/lists/analytics",
+      "handler": "cmd/campaign_analytics.go::ViewListAnalytics"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:17",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/lists/forms",
+      "handler": "cmd/lists.go::ViewForms"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:28",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/subscribers",
+      "handler": "cmd/subscribers.go::ViewSubscribers"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:31",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/subscribers/import",
+      "handler": "cmd/import.go::ViewImport"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:34",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/subscribers/bounces",
+      "handler": "cmd/bounce.go::ViewBounces"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:47",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/campaigns",
+      "handler": "cmd/campaigns.go::ViewCampaigns"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:50",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/campaigns/new",
+      "handler": "cmd/campaigns.go::ViewNewCampaign"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:53",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/campaigns/media",
+      "handler": "cmd/media.go::ViewMedia"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:56",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/templates",
+      "handler": "cmd/templates.go::ViewTemplates"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:59",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/campaigns/analytics",
+      "handler": "cmd/campaign_analytics.go::ViewCampaignAnalytics"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:72",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/users",
+      "handler": "cmd/users.go::ViewUsers"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:75",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/users/roles",
+      "handler": "cmd/roles.go::ViewUserRoles"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:76",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/users/roles/lists",
+      "handler": "cmd/roles.go::ViewListRoles"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:89",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/settings",
+      "handler": "cmd/settings.go::ViewSettings"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:90",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/settings/logs",
+      "handler": "cmd/settings.go::ViewLogs"
+    },
+    {
+      "caller": "static/admin/partials/sidebar.html:93",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/settings/maintenance",
+      "handler": "cmd/maintenance.go::ViewMaintenance"
+    },
+    {
+      "caller": "static/admin/views/subscribers.html:153",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/api/subscribers/:id/export",
+      "handler": "cmd/subscribers.go::ExportSubscriberData"
+    },
+    {
+      "caller": "static/public/templates/login.html:7",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/admin/login",
+      "handler": "cmd/auth.go::LoginPage"
+    },
+    {
+      "caller": "static/public/templates/login.html:26",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/auth/oidc",
+      "handler": "cmd/auth.go::OIDCLogin"
+    },
+    {
+      "caller": "static/public/templates/login.html:36",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/admin/forgot",
+      "handler": "cmd/auth.go::ForgotPage"
+    },
+    {
+      "caller": "static/public/templates/twofa.html:7",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/admin/login/twofa",
+      "handler": "cmd/auth.go::TwofaPage"
+    },
+    {
+      "caller": "static/public/templates/forgot-password.html:7",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/admin/forgot",
+      "handler": "cmd/auth.go::ForgotPage"
+    },
+    {
+      "caller": "static/public/templates/reset-password.html:7",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/admin/reset",
+      "handler": "cmd/auth.go::ResetPage"
+    },
+    {
+      "caller": "static/public/templates/verify-email.html:6",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/admin/verify-email",
+      "handler": "cmd/users.go::VerifyEmail"
+    },
+    {
+      "caller": "static/public/templates/home.html:9",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/subscription/form",
+      "handler": "cmd/public.go::SubscriptionFormPage"
+    },
+    {
+      "caller": "static/public/templates/home.html:12",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/archive",
+      "handler": "cmd/archive.go::CampaignArchivesPage"
+    },
+    {
+      "caller": "static/public/templates/subscription-form.html:6",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/subscription/form",
+      "handler": "cmd/public.go::SubscriptionForm"
+    },
+    {
+      "caller": "static/public/templates/subscription-form.html:43",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/api/public/captcha/altcha",
+      "handler": "cmd/public.go::AltchaChallenge"
+    },
+    {
+      "caller": "static/public/templates/optin.html:9",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/subscription/optin/:subUUID",
+      "handler": "cmd/public.go::OptinPage"
+    },
+    {
+      "caller": "static/public/templates/subscription.html:15",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/subscription/:campUUID/:subUUID",
+      "handler": "cmd/public.go::SubscriptionPrefs"
+    },
+    {
+      "caller": "static/public/templates/subscription.html:97",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/subscription/export/:subUUID",
+      "handler": "cmd/public.go::SelfExportSubscriberData"
+    },
+    {
+      "caller": "static/public/templates/subscription.html:100",
+      "module": "github.com/knadh/listmonk",
+      "method": "POST",
+      "path": "/subscription/wipe/:subUUID",
+      "handler": "cmd/public.go::WipeSubscriberData"
+    },
+    {
+      "caller": "static/public/templates/archive.html:27",
+      "module": "github.com/knadh/listmonk",
+      "method": "GET",
+      "path": "/archive.xml",
+      "handler": "cmd/archive.go::GetCampaignArchivesFeed"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "cmd/init.go:385",
+      "to": "postgresql",
+      "what": "opens sqlx PostgreSQL connection pool"
+    },
+    {
+      "caller": "internal/messenger/email/email.go:226",
+      "to": "SMTP mail server",
+      "what": "sends rendered campaign, transactional, and notification emails via smtppool",
+      "used_by": [
+        "internal/manager/manager.go:594",
+        "internal/notifs/notifs.go:112",
+        "cmd/auth.go:733",
+        "cmd/public.go:794"
+      ]
+    },
+    {
+      "caller": "internal/messenger/postback/postback.go:197",
+      "to": "HTTP postback messenger",
+      "method": "POST",
+      "what": "posts JSON campaign or transactional message payload to configured postback RootURL",
+      "used_by": [
+        "internal/manager/manager.go:594",
+        "internal/manager/manager.go:626"
+      ]
+    },
+    {
+      "caller": "internal/bounce/mailbox/pop.go:116",
+      "to": "POP3 bounce mailbox",
+      "what": "retrieves raw DSN/ARF bounce messages via POP3 RETR and deletes them via DELE (line 135)",
+      "used_by": [
+        "internal/bounce/bounce.go:150"
+      ]
+    },
+    {
+      "caller": "internal/media/providers/s3/s3.go:84",
+      "to": "aws.s3",
+      "method": "PUT",
+      "what": "uploads media file and thumbnail objects via simples3",
+      "used_by": [
+        "cmd/media.go:164",
+        "cmd/media.go:205"
+      ]
+    },
+    {
+      "caller": "internal/media/providers/s3/s3.go:120",
+      "to": "aws.s3",
+      "method": "GET",
+      "what": "downloads media blob for S3 proxy or campaign attachments",
+      "used_by": [
+        "cmd/media.go:327",
+        "cmd/manager_store.go:97"
+      ]
+    },
+    {
+      "caller": "internal/media/providers/s3/s3.go:140",
+      "to": "aws.s3",
+      "method": "DELETE",
+      "what": "deletes media object and thumbnail from S3 bucket",
+      "used_by": [
+        "cmd/media.go:314"
+      ]
+    },
+    {
+      "caller": "internal/auth/auth.go:170",
+      "to": "OIDC identity provider",
+      "method": "GET",
+      "what": "OpenID Connect provider discovery"
+    },
+    {
+      "caller": "internal/auth/auth.go:279",
+      "to": "OIDC identity provider",
+      "method": "POST",
+      "what": "exchanges authorization code for ID/access tokens and fetches optional UserInfo (line 321)",
+      "used_by": [
+        "cmd/auth.go:272"
+      ]
+    },
+    {
+      "caller": "internal/captcha/captcha.go:175",
+      "to": "hcaptcha",
+      "method": "POST",
+      "path": "/siteverify",
+      "what": "verifies public subscription form hCaptcha response token",
+      "used_by": [
+        "cmd/public.go:639"
+      ]
+    },
+    {
+      "caller": "static/public/templates/subscription-form.html:41",
+      "to": "hcaptcha",
+      "method": "GET",
+      "what": "loads hCaptcha widget script in browser when hCaptcha is enabled"
+    },
+    {
+      "caller": "internal/bounce/webhooks/ses.go:107",
+      "to": "aws.sns",
+      "method": "GET",
+      "what": "confirms Amazon SNS topic subscription or unsubscription URL",
+      "used_by": [
+        "cmd/bounce.go:273"
+      ]
+    },
+    {
+      "caller": "internal/bounce/webhooks/ses.go:251",
+      "to": "aws.sns",
+      "method": "GET",
+      "what": "downloads and caches Amazon SNS X.509 signing certificate",
+      "used_by": [
+        "internal/bounce/webhooks/ses.go:217"
+      ]
+    },
+    {
+      "caller": "cmd/updates.go:44",
+      "to": "listmonk update server",
+      "method": "GET",
+      "path": "/update.json",
+      "what": "polls latest listmonk version and announcement feed every 24 hours"
+    },
+    {
+      "caller": "scripts/translate-i18n.py:21",
+      "to": "openai",
+      "method": "POST",
+      "what": "calls OpenAI Chat Completions API (gpt-4.1-mini) to translate missing i18n keys"
+    },
+    {
+      "caller": "scripts/build-icons.py:28",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads Feather icons master.zip archive from GitHub to build icons.svg"
+    },
+    {
+      "caller": "tests/helpers.js:54",
+      "to": "mailhog",
+      "method": "DELETE",
+      "path": "/api/v2/messages",
+      "what": "clears captured emails in MailHog between Playwright E2E tests"
+    },
+    {
+      "caller": "tests/helpers.js:59",
+      "to": "mailhog",
+      "method": "GET",
+      "path": "/api/v2/messages",
+      "what": "fetches captured emails from MailHog for Playwright assertions"
+    },
+    {
+      "caller": "docs/i18n/main.js:25",
+      "to": "github",
+      "method": "GET",
+      "what": "fetches raw i18n JSON files from raw.githubusercontent.com/knadh/listmonk/master/i18n/"
+    },
+    {
+      "caller": "Dockerfile:1",
+      "to": "docker-hub",
+      "what": "pulls alpine:latest base image at container build time"
+    },
+    {
+      "caller": "dev/app.Dockerfile:1",
+      "to": "docker-hub",
+      "what": "pulls oven/bun:1.4.3 and golang:1.27.3-trixie base images"
+    }
+  ],
+  "stores": {
+    "postgres/subscribers": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:20",
+        "models/subscribers.go:1",
+        "queries/subscribers.sql:1"
+      ],
+      "writes": [
+        "internal/core/subscribers.go::InsertSubscriber",
+        "internal/core/subscribers.go::UpdateSubscriber",
+        "internal/core/subscribers.go::DeleteSubscribers",
+        "internal/core/subscribers.go::BlocklistSubscribers",
+        "internal/subimporter/importer.go::Start",
+        "cmd/install.go::installSubs"
+      ],
+      "reads": [
+        "internal/core/subscribers.go::GetSubscriber",
+        "internal/core/subscribers.go::QuerySubscribers",
+        "cmd/subscribers.go::ExportSubscribers",
+        "cmd/manager_store.go::NextSubscribers"
+      ]
+    },
+    "postgres/lists": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:39",
+        "models/lists.go:1",
+        "queries/lists.sql:1"
+      ],
+      "writes": [
+        "internal/core/lists.go::CreateList",
+        "internal/core/lists.go::UpdateList",
+        "internal/core/lists.go::DeleteList",
+        "cmd/install.go::installLists"
+      ],
+      "reads": [
+        "internal/core/lists.go::GetLists",
+        "internal/core/lists.go::QueryLists",
+        "internal/core/lists.go::GetList"
+      ]
+    },
+    "postgres/subscriber_lists": {
+      "node_type": "entità",
+      "kind": "PostgreSQL association table",
+      "declared_in": [
+        "schema.sql:61",
+        "queries/subscribers.sql:1"
+      ],
+      "writes": [
+        "internal/core/subscriptions.go::AddSubscriptions",
+        "internal/core/subscriptions.go::DeleteSubscriptions",
+        "internal/core/subscriptions.go::UnsubscribeLists",
+        "internal/core/subscribers.go::ConfirmOptionSubscription",
+        "internal/core/subscriptions.go::DeleteUnconfirmedSubscriptions"
+      ],
+      "reads": [
+        "internal/core/subscriptions.go::GetSubscriptions",
+        "cmd/public.go::OptinPage"
+      ]
+    },
+    "postgres/templates": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:80",
+        "models/templates.go:1",
+        "queries/templates.sql:1"
+      ],
+      "writes": [
+        "internal/core/templates.go::CreateTemplate",
+        "internal/core/templates.go::UpdateTemplate",
+        "internal/core/templates.go::DeleteTemplate",
+        "cmd/install.go::installTemplates"
+      ],
+      "reads": [
+        "internal/core/templates.go::GetTemplate",
+        "internal/core/templates.go::GetTemplates",
+        "cmd/init.go::initTxTemplates"
+      ]
+    },
+    "postgres/campaigns": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:97",
+        "models/campaigns.go:1",
+        "queries/campaigns.sql:1"
+      ],
+      "writes": [
+        "internal/core/campaigns.go::CreateCampaign",
+        "internal/core/campaigns.go::UpdateCampaign",
+        "internal/core/campaigns.go::UpdateCampaignStatus",
+        "internal/core/campaigns.go::UpdateCampaignArchive",
+        "internal/core/campaigns.go::DeleteCampaign",
+        "cmd/manager_store.go::UpdateCampaignCounts"
+      ],
+      "reads": [
+        "internal/core/campaigns.go::GetCampaign",
+        "internal/core/campaigns.go::QueryCampaigns",
+        "internal/core/campaigns.go::GetArchivedCampaigns",
+        "cmd/manager_store.go::NextCampaigns"
+      ]
+    },
+    "postgres/campaign_lists": {
+      "node_type": "entità",
+      "kind": "PostgreSQL association table",
+      "declared_in": [
+        "schema.sql:144",
+        "queries/campaigns.sql:1"
+      ],
+      "writes": [
+        "internal/core/campaigns.go::CreateCampaign",
+        "internal/core/campaigns.go::UpdateCampaign"
+      ],
+      "reads": [
+        "internal/core/campaigns.go::GetCampaign",
+        "cmd/manager_store.go::NextSubscribers"
+      ]
+    },
+    "postgres/campaign_media": {
+      "node_type": "entità",
+      "kind": "PostgreSQL association table",
+      "declared_in": [
+        "schema.sql:188",
+        "queries/campaigns.sql:1"
+      ],
+      "writes": [
+        "internal/core/campaigns.go::CreateCampaign",
+        "internal/core/campaigns.go::UpdateCampaign"
+      ],
+      "reads": [
+        "internal/core/campaigns.go::GetCampaign",
+        "cmd/manager_store.go::GetAttachment"
+      ]
+    },
+    "postgres/media": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:172",
+        "internal/media/media.go:1",
+        "queries/media.sql:1"
+      ],
+      "writes": [
+        "internal/core/media.go::InsertMedia",
+        "internal/core/media.go::UpdateMedia",
+        "internal/core/media.go::DeleteMedia"
+      ],
+      "reads": [
+        "internal/core/media.go::QueryMedia",
+        "internal/core/media.go::GetMedia",
+        "internal/core/media.go::GetMediaTags"
+      ]
+    },
+    "postgres/links": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:203",
+        "queries/links.sql:1"
+      ],
+      "writes": [
+        "cmd/manager_store.go::CreateLink"
+      ],
+      "reads": [
+        "internal/core/campaigns.go::GetLinkURL",
+        "internal/core/campaigns.go::RegisterCampaignLinkClick"
+      ]
+    },
+    "postgres/link_clicks": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:211",
+        "queries/links.sql:1"
+      ],
+      "writes": [
+        "internal/core/campaigns.go::RegisterCampaignLinkClick",
+        "internal/core/campaigns.go::DeleteCampaignLinkClicks"
+      ],
+      "reads": [
+        "internal/core/campaigns.go::GetCampaignAnalyticsCounts",
+        "internal/core/campaigns.go::ExportCampaignLinkClicks"
+      ]
+    },
+    "postgres/campaign_views": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:158",
+        "queries/campaigns.sql:1"
+      ],
+      "writes": [
+        "internal/core/campaigns.go::RegisterCampaignView",
+        "internal/core/campaigns.go::DeleteCampaignViews"
+      ],
+      "reads": [
+        "internal/core/campaigns.go::GetCampaignAnalyticsCounts",
+        "internal/core/campaigns.go::ExportCampaignViews"
+      ]
+    },
+    "postgres/settings": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:227",
+        "models/settings.go:1",
+        "queries/misc.sql:1"
+      ],
+      "writes": [
+        "internal/core/settings.go::UpdateSettings",
+        "internal/core/settings.go::UpdateSettingsByKey",
+        "cmd/install.go::installSchema",
+        "tests/helpers.js:85"
+      ],
+      "reads": [
+        "cmd/init.go::initSettings",
+        "internal/core/settings.go::GetSettings"
+      ]
+    },
+    "postgres/bounces": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:302",
+        "models/bounces.go:1",
+        "queries/bounces.sql:1"
+      ],
+      "writes": [
+        "internal/core/bounces.go::RecordBounce",
+        "internal/core/bounces.go::DeleteBounces"
+      ],
+      "reads": [
+        "internal/core/bounces.go::QueryBounces",
+        "internal/core/bounces.go::GetBounce"
+      ]
+    },
+    "postgres/roles": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:318",
+        "internal/auth/models.go:1",
+        "queries/roles.sql:1"
+      ],
+      "writes": [
+        "internal/core/roles.go::CreateRole",
+        "internal/core/roles.go::CreateListRole",
+        "internal/core/roles.go::UpdateUserRole",
+        "internal/core/roles.go::UpdateListRole",
+        "internal/core/roles.go::DeleteRole",
+        "cmd/install.go::installUser"
+      ],
+      "reads": [
+        "internal/core/roles.go::GetRole",
+        "internal/core/roles.go::GetRoles",
+        "internal/core/roles.go::GetListRoles"
+      ]
+    },
+    "postgres/users": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "schema.sql:333",
+        "internal/auth/models.go:1",
+        "queries/users.sql:1"
+      ],
+      "writes": [
+        "internal/core/users.go::CreateUser",
+        "internal/core/users.go::UpdateUser",
+        "internal/core/users.go::UpdateUserProfile",
+        "internal/core/users.go::UpdateUserLogin",
+        "internal/core/users.go::DeleteUsers",
+        "cmd/install.go::installUser"
+      ],
+      "reads": [
+        "internal/core/users.go::GetUser",
+        "internal/core/users.go::GetUsers",
+        "internal/core/users.go::LoginUser"
+      ]
+    },
+    "postgres/sessions": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (simplesessions)",
+      "declared_in": [
+        "schema.sql:354",
+        "internal/auth/auth.go:112"
+      ],
+      "writes": [
+        "internal/auth/auth.go::SaveSession",
+        "cmd/auth.go::Logout",
+        "internal/core/users.go::DeleteUserSessions"
+      ],
+      "reads": [
+        "internal/auth/auth.go::validateSession"
+      ]
+    },
+    "postgres/mat_views": {
+      "node_type": "entità",
+      "kind": "PostgreSQL materialized views (mat_dashboard_counts, mat_dashboard_charts, mat_list_subscriber_stats, mat_list_charts)",
+      "declared_in": [
+        "schema.sql:365",
+        "schema.sql:400",
+        "schema.sql:436",
+        "schema.sql:446"
+      ],
+      "writes": [
+        "internal/core/core.go::RefreshMatViews"
+      ],
+      "reads": [
+        "internal/core/dashboard.go::GetDashboardCounts",
+        "internal/core/dashboard.go::GetDashboardCharts",
+        "internal/core/lists.go::GetListCharts"
+      ]
+    },
+    "files/uploads": {
+      "node_type": "filesystem",
+      "kind": "Local media upload directory (default uploads/)",
+      "declared_in": [
+        "internal/media/providers/filesystem/filesystem.go:34",
+        "schema.sql:277"
+      ],
+      "writes": [
+        "internal/media/providers/filesystem/filesystem.go::Put",
+        "internal/media/providers/filesystem/filesystem.go::Delete"
+      ],
+      "reads": [
+        "internal/media/providers/filesystem/filesystem.go::GetBlob",
+        "cmd/init.go:1147"
+      ]
+    },
+    "files/config.toml": {
+      "node_type": "filesystem",
+      "kind": "TOML server and DB configuration file",
+      "declared_in": [
+        "config.toml.sample:1",
+        "cmd/init.go:194"
+      ],
+      "writes": [
+        "cmd/main.go:118"
+      ],
+      "reads": [
+        "cmd/init.go::initConfigFiles"
+      ]
+    },
+    "cookies/session": {
+      "node_type": "entità",
+      "kind": "HTTP-only session cookie plus OIDC nonce and PKCE code verifier cookies",
+      "declared_in": [
+        "internal/auth/auth.go:107",
+        "cmd/auth.go:240",
+        "cmd/auth.go:456"
+      ],
+      "writes": [
+        "internal/auth/auth.go::SaveSession",
+        "cmd/auth.go::setOIDCVerifierCookie",
+        "cmd/auth.go::renderLoginPage"
+      ],
+      "reads": [
+        "internal/auth/auth.go::validateSession",
+        "cmd/auth.go::OIDCLogin",
+        "cmd/auth.go::OIDCFinish"
+      ]
+    },
+    "browser/storage": {
+      "node_type": "entità",
+      "kind": "Browser localStorage (theme) and sessionStorage (reload-toast)",
+      "declared_in": [
+        "static/admin/assets/js/main.js:34",
+        "static/admin/assets/js/main.js:205"
+      ],
+      "writes": [
+        "static/admin/assets/js/main.js:43",
+        "static/admin/assets/js/main.js:210"
+      ],
+      "reads": [
+        "static/admin/views/base.html:7",
+        "static/admin/assets/js/main.js:34",
+        "static/admin/assets/js/main.js:205"
+      ]
+    },
+    "memory/queues": {
+      "node_type": "coda",
+      "kind": "In-memory Go channels (nextPipes, campMsgQ, msgQ, bounce.queue), buffered log ring (5000 lines), and SSE event bus",
+      "declared_in": [
+        "internal/manager/manager.go:215",
+        "internal/bounce/bounce.go:80",
+        "cmd/main.go:84"
+      ],
+      "writes": [
+        "internal/manager/manager.go::PushMessage",
+        "internal/manager/manager.go::PushCampaignMessage",
+        "internal/bounce/bounce.go::Record"
+      ],
+      "reads": [
+        "internal/manager/manager.go::Run",
+        "internal/manager/manager.go::worker",
+        "internal/bounce/bounce.go::Run",
+        "cmd/events.go::EventStream"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "config.toml (app.address, db.*)",
+      "declared_in": [
+        "config.toml.sample:1",
+        "dev/config.toml:1"
+      ],
+      "reads": [
+        "cmd/init.go:218",
+        "cmd/init.go:353",
+        "cmd/init.go:1156"
+      ]
+    },
+    {
+      "key": "LISTMONK_*",
+      "declared_in": [
+        "cmd/main.go:132",
+        "docker-compose.yml:28"
+      ],
+      "reads": [
+        "cmd/main.go:132"
+      ],
+      "note": "Koanf env provider maps LISTMONK_foo__bar -> foo.bar and LISTMONK_flag_name -> flag-name"
+    },
+    {
+      "key": "LISTMONK_*_FILE",
+      "declared_in": [
+        "docker-entrypoint.sh:44",
+        "docker-compose.yml:2"
+      ],
+      "reads": [
+        "docker-entrypoint.sh:44"
+      ],
+      "note": "Docker entrypoint reads file contents and exports the matching LISTMONK_* variable"
+    },
+    {
+      "key": "LISTMONK_ADMIN_USER",
+      "declared_in": [
+        "cmd/install.go:82",
+        "docker-compose.yml:39"
+      ],
+      "reads": [
+        "cmd/install.go:82",
+        "internal/migrations/v4.0.0.go:102"
+      ]
+    },
+    {
+      "key": "LISTMONK_ADMIN_PASSWORD",
+      "declared_in": [
+        "cmd/install.go:83",
+        "docker-compose.yml:40"
+      ],
+      "reads": [
+        "cmd/install.go:83",
+        "internal/migrations/v4.0.0.go:103"
+      ]
+    },
+    {
+      "key": "LISTMONK_ADMIN_API_USER",
+      "declared_in": [
+        "cmd/install.go:84"
+      ],
+      "reads": [
+        "cmd/install.go:84"
+      ]
+    },
+    {
+      "key": "LISTMONK_TEST_DB",
+      "declared_in": [
+        "internal/subimporter/importer_test.go:812"
+      ],
+      "reads": [
+        "internal/subimporter/importer_test.go:812"
+      ]
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "declared_in": [
+        "scripts/translate-i18n.py:8"
+      ],
+      "reads": [
+        "scripts/translate-i18n.py:8"
+      ]
+    },
+    {
+      "key": "PostgreSQL settings table (app.*, privacy.*, security.*, upload.*, smtp, messengers, bounce.*, appearance.*, maintenance.db)",
+      "declared_in": [
+        "schema.sql:233"
+      ],
+      "reads": [
+        "cmd/init.go:483"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "admin UI routes are built with path.Join(uriAdmin, ...) where uriAdmin = \"/admin\" (cmd/handlers.go:21), so full route paths are split across two lines",
+      "class": "prefix_elsewhere"
+    },
+    {
+      "what": "admin JS views call API endpoints through the helper api(name, uri, method, data) in static/admin/assets/js/main.js:175 which prepends urls.api (\"/api\")",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "static/admin/assets/js/views/analytics.js:185 constructs GET /api/${window._analyticsResource} dynamically for campaigns/analytics/* and lists/analytics/*",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "static/admin/assets/js/views/roles.js:151 and :156 construct /roles/users and /roles/lists from the role type variable",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "static/admin/partials/campaign-preview.html:8 and template-preview.html:8 post preview forms to a dynamically bound :action=\"preview.url\" targeting sandboxed iframes",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "REST endpoints intended for external API clients (/api/tx, /api/public/lists, /api/public/subscription, /api/public/archive, /webhooks/bounce, /webhooks/service/:service, /api/config, /api/about, /api/lang/:lang, /api/dashboard/*) have no caller in the admin JS bundle",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "SQL queries are loaded from queries/*.sql at runtime via goyesql and several analytics queries are dynamically formatted with fmt.Sprintf in cmd/init.go:440-471",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "runtime external service endpoints and credentials (SMTP, POP3, AWS S3, OIDC provider, hCaptcha, bounce webhooks, HTTP postback messengers) are stored in PostgreSQL settings rows rather than static config files",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "in production builds (make dist) static/admin/dist, queries/, schema.sql, permissions.json, i18n/, and templates are embedded into the Go binary via stuffbin; in local dev mode initFS falls back to disk",
+      "class": "note"
+    },
+    {
+      "what": "visual email editor communicates with parent admin pages across a sandboxed iframe boundary via window.postMessage (static/admin/assets/js/visual-editor.js:34-98)",
+      "class": "indirect_call"
+    },
+    {
+      "what": "routes joined callers enumerate all static JS API calls and primary HTML navigation/form callers; pagination/table-row links across 26 admin views and 40 partials and 143 Playwright E2E test actions in tests/specs/*.spec.js are not enumerated individually",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "observing all runtime flows requires PostgreSQL plus optional external services (SMTP/MailHog, POP3, S3, OIDC provider, hCaptcha, bounce webhook providers, postback endpoints)",
+      "class": "needs_live_service"
+    }
+  ]
+}

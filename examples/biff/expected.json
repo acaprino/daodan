@@ -1,0 +1,640 @@
+{
+  "languages": [
+    {"path": "dev/tasks.clj", "language": "Clojure"},
+    {"path": "deps.edn", "language": "Clojure"},
+    {"path": "libs/core/src/com/biffweb/core.clj", "language": "Clojure"},
+    {"path": "libs/admin/resources/com/biffweb/admin/main.js", "language": "JavaScript"},
+    {"path": "libs/admin/dev/tailwind.css", "language": "CSS"},
+    {"path": "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/tailwind.css", "language": "CSS"},
+    {"path": "libs/ring/test/public/css/test.css", "language": "CSS"},
+    {"path": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh", "language": "Shell"},
+    {"path": "bin/update-version", "language": "Shell"}
+  ],
+  "excluded": [
+    {"path": "README.md", "why": "documentation"},
+    {"path": "AGENTS.md", "why": "documentation"},
+    {"path": "CHANGELOG.md", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "RELEASES/", "why": "documentation"},
+    {"path": "docs/", "why": "documentation"},
+    {"path": "libs/admin/README.md", "why": "documentation"},
+    {"path": "libs/admin/docs/", "why": "documentation"},
+    {"path": "libs/authenticate/README.md", "why": "documentation"},
+    {"path": "libs/authenticate/docs/api/", "why": "documentation"},
+    {"path": "libs/authenticate/docs/routes.md", "why": "documentation"},
+    {"path": "libs/authenticate/docs/schema.md", "why": "documentation"},
+    {"path": "libs/authenticate/docs/images/signin-form.png", "why": "binary"},
+    {"path": "libs/authenticate/docs/images/verify-code-form.png", "why": "binary"},
+    {"path": "libs/background/README.md", "why": "documentation"},
+    {"path": "libs/background/docs/", "why": "documentation"},
+    {"path": "libs/config/README.md", "why": "documentation"},
+    {"path": "libs/config/docs/", "why": "documentation"},
+    {"path": "libs/core/README.md", "why": "documentation"},
+    {"path": "libs/core/docs/", "why": "documentation"},
+    {"path": "libs/datastar/README.md", "why": "documentation"},
+    {"path": "libs/datastar/docs/", "why": "documentation"},
+    {"path": "libs/datastar/src/META-INF/licenses/clj-uuid-EPL-1.0", "why": "documentation"},
+    {"path": "libs/fx/README.md", "why": "documentation"},
+    {"path": "libs/fx/docs/", "why": "documentation"},
+    {"path": "libs/graph/README.md", "why": "documentation"},
+    {"path": "libs/graph/docs/", "why": "documentation"},
+    {"path": "libs/ring/README.md", "why": "documentation"},
+    {"path": "libs/ring/docs/", "why": "documentation"},
+    {"path": "libs/run/README.md", "why": "documentation"},
+    {"path": "libs/run/docs/", "why": "documentation"},
+    {"path": "libs/sqlite/README.md", "why": "documentation"},
+    {"path": "libs/sqlite/docs/", "why": "documentation"},
+    {"path": "libs/stuff/README.md", "why": "documentation"},
+    {"path": "libs/tasks/README.md", "why": "documentation"},
+    {"path": "libs/tasks/docs/", "why": "documentation"},
+    {"path": "libs/xtdb/README.md", "why": "documentation"},
+    {"path": "libs/xtdb/docs/", "why": "documentation"},
+    {"path": "libs/admin/resources/com/biffweb/admin/main.css", "why": "generated"},
+    {"path": ".clj-kondo/imports/", "why": "generated"},
+    {"path": ".clj-kondo/inline-configs/", "why": "generated"},
+    {"path": "deps/.clj-kondo/", "why": "generated"},
+    {"path": "libs/authenticate/.clj-kondo/", "why": "generated"},
+    {"path": "libs/datastar/.clj-kondo/", "why": "generated"},
+    {"path": "libs/fx/.clj-kondo/", "why": "generated"},
+    {"path": "libs/graph/.clj-kondo/", "why": "generated"},
+    {"path": "libs/ring/.clj-kondo/", "why": "generated"},
+    {"path": "libs/sqlite/.clj-kondo/", "why": "generated"}
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": ".",
+      "manifest": "deps.edn",
+      "source_roots": ["dev"],
+      "depends_on": [
+        "com.biffweb/admin",
+        "com.biffweb/authenticate",
+        "com.biffweb/background",
+        "com.biffweb/config",
+        "com.biffweb/core",
+        "com.biffweb/datastar",
+        "com.biffweb/fx",
+        "com.biffweb/graph",
+        "com.biffweb/ring",
+        "com.biffweb/sqlite",
+        "com.biffweb/tasks",
+        "com.biffweb/xtdb"
+      ],
+      "config": {
+        "entry_files": ["dev/tasks.clj", "bin/update-version"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "deps",
+      "manifest": "deps/deps.edn",
+      "source_roots": [],
+      "depends_on": ["com.biffweb/tasks"],
+      "config": {}
+    },
+    {
+      "name": "com.biffweb/admin",
+      "kind": "source-tree",
+      "root": "libs/admin",
+      "manifest": "libs/admin/deps.edn",
+      "source_roots": ["libs/admin/src", "libs/admin/resources", "libs/admin/test", "libs/admin/dev"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/fx", "com.biffweb/stuff", "com.biffweb/tasks"],
+      "config": {
+        "entry_files": ["libs/admin/dev/tasks.clj"],
+        "packages": ["com.biffweb.admin"]
+      }
+    },
+    {
+      "name": "com.biffweb/authenticate",
+      "kind": "source-tree",
+      "root": "libs/authenticate",
+      "manifest": "libs/authenticate/deps.edn",
+      "source_roots": ["libs/authenticate/src", "libs/authenticate/test", "libs/authenticate/dev", "libs/authenticate/demo"],
+      "depends_on": ["com.biffweb/fx", "com.biffweb/stuff", "com.biffweb/tasks"],
+      "config": {
+        "entry_files": ["libs/authenticate/demo/demo.clj"],
+        "packages": ["com.biffweb.authenticate"]
+      }
+    },
+    {
+      "name": "com.biffweb/background",
+      "kind": "source-tree",
+      "root": "libs/background",
+      "manifest": "libs/background/deps.edn",
+      "source_roots": ["libs/background/src", "libs/background/test", "libs/background/dev"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/fx", "com.biffweb/tasks"],
+      "config": {
+        "packages": ["com.biffweb.background"]
+      }
+    },
+    {
+      "name": "com.biffweb/config",
+      "kind": "source-tree",
+      "root": "libs/config",
+      "manifest": "libs/config/deps.edn",
+      "source_roots": ["libs/config/src", "libs/config/test", "libs/config/dev"],
+      "depends_on": ["com.biffweb/stuff", "com.biffweb/tasks"],
+      "config": {
+        "packages": ["com.biffweb.config"]
+      }
+    },
+    {
+      "name": "com.biffweb/core",
+      "kind": "source-tree",
+      "root": "libs/core",
+      "manifest": "libs/core/deps.edn",
+      "source_roots": ["libs/core/src", "libs/core/test", "libs/core/dev", "libs/core/demo"],
+      "depends_on": ["com.biffweb/stuff", "com.biffweb/tasks"],
+      "config": {
+        "entry_files": ["libs/core/demo/com/example.clj"],
+        "packages": ["com.biffweb.core"]
+      }
+    },
+    {
+      "name": "com.biffweb/datastar",
+      "kind": "source-tree",
+      "root": "libs/datastar",
+      "manifest": "libs/datastar/deps.edn",
+      "source_roots": ["libs/datastar/src", "libs/datastar/test", "libs/datastar/dev", "libs/datastar/demo"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/tasks"],
+      "config": {
+        "entry_files": ["libs/datastar/demo/com/biffweb/datastar/demo.clj"],
+        "packages": ["com.biffweb.datastar"]
+      }
+    },
+    {
+      "name": "com.biffweb/defaults",
+      "kind": "source-tree",
+      "root": "libs/defaults",
+      "manifest": "libs/defaults/deps.edn",
+      "source_roots": ["libs/defaults/dev"],
+      "depends_on": [
+        "com.biffweb/core",
+        "com.biffweb/config",
+        "com.biffweb/fx",
+        "com.biffweb/graph",
+        "com.biffweb/sqlite",
+        "com.biffweb/ring",
+        "com.biffweb/datastar",
+        "com.biffweb/background",
+        "com.biffweb/authenticate",
+        "com.biffweb/admin",
+        "com.biffweb/tasks"
+      ],
+      "config": {}
+    },
+    {
+      "name": "com.biffweb/fx",
+      "kind": "source-tree",
+      "root": "libs/fx",
+      "manifest": "libs/fx/deps.edn",
+      "source_roots": ["libs/fx/src", "libs/fx/resources", "libs/fx/test", "libs/fx/dev"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/tasks"],
+      "config": {
+        "packages": ["com.biffweb.fx"]
+      }
+    },
+    {
+      "name": "com.biffweb/graph",
+      "kind": "source-tree",
+      "root": "libs/graph",
+      "manifest": "libs/graph/deps.edn",
+      "source_roots": ["libs/graph/src", "libs/graph/resources", "libs/graph/test", "libs/graph/dev"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/fx", "com.biffweb/tasks"],
+      "config": {
+        "entry_files": ["libs/graph/dev/com/biffweb/graph/tasks.clj"],
+        "packages": ["com.biffweb.graph"]
+      }
+    },
+    {
+      "name": "com.biffweb/ring",
+      "kind": "source-tree",
+      "root": "libs/ring",
+      "manifest": "libs/ring/deps.edn",
+      "source_roots": ["libs/ring/src", "libs/ring/resources", "libs/ring/test", "libs/ring/dev"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/tasks"],
+      "config": {
+        "packages": ["com.biffweb.ring"]
+      }
+    },
+    {
+      "name": "com.biffweb/run",
+      "kind": "source-tree",
+      "root": "libs/run",
+      "manifest": "libs/run/deps.edn",
+      "source_roots": ["libs/run/src", "libs/run/test", "libs/run/dev"],
+      "depends_on": ["com.biffweb/tasks"],
+      "config": {
+        "packages": ["com.biffweb.run"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "libs/run/demo",
+      "manifest": "libs/run/demo/deps.edn",
+      "source_roots": ["libs/run/demo/dev"],
+      "depends_on": ["com.biffweb/run"],
+      "config": {
+        "entry_files": ["libs/run/demo/dev/tasks.clj"]
+      }
+    },
+    {
+      "name": "com.biffweb/sqlite",
+      "kind": "source-tree",
+      "root": "libs/sqlite",
+      "manifest": "libs/sqlite/deps.edn",
+      "source_roots": ["libs/sqlite/src", "libs/sqlite/test", "libs/sqlite/dev"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/fx", "com.biffweb/graph", "com.biffweb/stuff", "com.biffweb/tasks"],
+      "config": {
+        "packages": ["com.biffweb.sqlite", "com.biffweb.sqlite.schema"]
+      }
+    },
+    {
+      "name": "com.biffweb/stuff",
+      "kind": "source-tree",
+      "root": "libs/stuff",
+      "manifest": "libs/stuff/deps.edn",
+      "source_roots": ["libs/stuff/src", "libs/stuff/test", "libs/stuff/dev"],
+      "depends_on": ["com.biffweb/tasks"],
+      "config": {
+        "packages": ["com.biffweb.stuff", "com.biffweb.stuff.bin", "com.biffweb.stuff.secret"]
+      }
+    },
+    {
+      "name": "com.biffweb/tasks",
+      "kind": "source-tree",
+      "root": "libs/tasks",
+      "manifest": "libs/tasks/deps.edn",
+      "source_roots": ["libs/tasks/src", "libs/tasks/resources", "libs/tasks/test", "libs/tasks/dev"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/run", "com.biffweb/config", "com.biffweb/stuff"],
+      "config": {
+        "entry_files": [
+          "libs/tasks/src/com/biffweb/tasks/app.clj",
+          "libs/tasks/src/com/biffweb/tasks/lib.clj",
+          "libs/tasks/dev/tasks.clj",
+          "libs/tasks/resources/com/biffweb/tasks/server-setup.sh"
+        ],
+        "packages": ["com.biffweb.tasks", "com.biffweb.tasks.app", "com.biffweb.tasks.lib"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "manifest": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+      "source_roots": [
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/src",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/test",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/dev"
+      ],
+      "depends_on": ["com.biffweb/tasks"],
+      "config": {
+        "entry_files": [
+          "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj",
+          "libs/tasks/dev/com/biffweb/tasks/e2e-app/dev/tasks.clj"
+        ]
+      }
+    },
+    {
+      "name": "com.biffweb/xtdb",
+      "kind": "source-tree",
+      "root": "libs/xtdb",
+      "manifest": "libs/xtdb/deps.edn",
+      "source_roots": ["libs/xtdb/src", "libs/xtdb/test", "libs/xtdb/dev"],
+      "depends_on": ["com.biffweb/core", "com.biffweb/fx", "com.biffweb/graph", "com.biffweb/tasks"],
+      "config": {
+        "packages": ["com.biffweb.xtdb"]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "java", "version": "21", "declared_in": ".github/workflows/code-quality.yml"},
+    {"tool": "clojure", "version": "latest", "declared_in": ".github/workflows/code-quality.yml"},
+    {"tool": "clojure", "version": "latest", "declared_in": "libs/fx/pending-workflows/test.yml"}
+  ],
+  "dependencies": [
+    {"unit": ".", "name": "borkdude/rewrite-edn", "declared": "0.5.9", "resolved": null, "scope": "dev", "declared_in": "deps.edn#aliases.run.extra-deps"},
+    {"unit": ".", "name": "com.taoensso/telemere", "declared": "1.2.1", "resolved": null, "scope": "dev", "declared_in": "deps.edn#aliases.run.extra-deps"},
+    {"unit": ".", "name": "dev.onionpancakes/chassis", "declared": "1.0.365", "resolved": null, "scope": "dev", "declared_in": "deps.edn#aliases.run.extra-deps"},
+    {"unit": ".", "name": "metosin/malli", "declared": "0.20.1", "resolved": null, "scope": "dev", "declared_in": "deps.edn#aliases.run.extra-deps"},
+    {"unit": ".", "name": "org.slf4j/slf4j-simple", "declared": "2.0.18", "resolved": null, "scope": "dev", "declared_in": "deps.edn#aliases.run.extra-deps"},
+    {"unit": ".", "name": "rewrite-clj/rewrite-clj", "declared": "1.1.47", "resolved": null, "scope": "dev", "declared_in": "deps.edn#aliases.run.extra-deps"},
+    {"unit": ".", "name": "ring/ring-jetty-adapter", "declared": "1.15.4", "resolved": null, "scope": "dev", "declared_in": "deps.edn#aliases.run.extra-deps"},
+    {"unit": ".", "name": "ring/ring-json", "declared": "0.5.1", "resolved": null, "scope": "dev", "declared_in": "deps.edn#aliases.run.extra-deps"},
+
+    {"unit": "deps", "name": "aero/aero", "declared": "1.1.6", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "babashka/fs", "declared": "0.5.34", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "babashka/process", "declared": "0.6.25", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.github.liquidz/antq", "declared": "2.11.1276", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "camel-snake-kebab/camel-snake-kebab", "declared": "0.4.3", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "cider/cider-nrepl", "declared": "0.62.2", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "codox/codox", "declared": "0.10.8", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.aayushatharva.brotli4j/brotli4j", "declared": "1.23.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.github.seancorfield/honeysql", "declared": "2.7.1437", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.github.seancorfield/next.jdbc", "declared": "1.3.1118", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.nextjournal/beholder", "declared": "1.0.3", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.taoensso/nippy", "declared": "3.8.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.taoensso/telemere", "declared": "1.4.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.taoensso/tufte", "declared": "3.1.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.xtdb/xtdb-api", "declared": "2.1.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.xtdb/xtdb-core", "declared": "2.1.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.zaxxer/HikariCP", "declared": "7.1.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "dev.onionpancakes/chassis", "declared": "1.0.365", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "dev.weavejester/cljfmt", "declared": "0.16.5", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "hato/hato", "declared": "1.0.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "io.github.clojure/tools.build", "declared": "v0.10.14", "resolved": "1176afd", "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "io.netty/netty-buffer", "declared": "4.2.17.Final", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "jarohen/chime", "declared": "0.3.3", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "lambdaisland/kaocha", "declared": "1.91.1392", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "metosin/malli", "declared": "0.20.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "metosin/muuntaja", "declared": "0.6.12", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "metosin/reitit-ring", "declared": "0.10.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "nrepl/nrepl", "declared": "1.7.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "org.clojure/clojure", "declared": "1.12.6", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "org.clojure/data.json", "declared": "2.5.2", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "org.clojure/tools.logging", "declared": "1.3.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "org.clojure/tools.namespace", "declared": "1.5.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "org.slf4j/slf4j-simple", "declared": "2.0.19", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "org.xerial/sqlite-jdbc", "declared": "3.53.4.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "ring/ring-core", "declared": "1.15.5", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "ring/ring-defaults", "declared": "0.7.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "ring/ring-jetty-adapter", "declared": "1.15.5", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "ring/ring-json", "declared": "0.5.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "rewrite-clj/rewrite-clj", "declared": "1.2.57", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "slipset/deps-deploy", "declared": "0.2.5", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "tick/tick", "declared": "1.0.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "borkdude/rewrite-edn", "declared": "0.5.9", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "cheshire/cheshire", "declared": "6.2.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "com.taoensso/encore", "declared": "3.171.1", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "refactor-nrepl/refactor-nrepl", "declared": "3.14.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+    {"unit": "deps", "name": "ring/ring-anti-forgery", "declared": "1.4.0", "resolved": null, "scope": "runtime", "declared_in": "deps/deps.edn"},
+
+    {"unit": "com.biffweb/admin", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/admin/deps.edn"},
+    {"unit": "com.biffweb/admin", "name": "com.taoensso/encore", "declared": "3.159.0", "resolved": null, "scope": "runtime", "declared_in": "libs/admin/deps.edn"},
+    {"unit": "com.biffweb/admin", "name": "com.taoensso/tufte", "declared": "3.0.2", "resolved": null, "scope": "runtime", "declared_in": "libs/admin/deps.edn"},
+    {"unit": "com.biffweb/admin", "name": "com.taoensso/telemere", "declared": "1.2.1", "resolved": null, "scope": "runtime", "declared_in": "libs/admin/deps.edn"},
+    {"unit": "com.biffweb/admin", "name": "org.clojure/tools.logging", "declared": "1.3.1", "resolved": null, "scope": "runtime", "declared_in": "libs/admin/deps.edn"},
+    {"unit": "com.biffweb/admin", "name": "dev.onionpancakes/chassis", "declared": "1.0.365", "resolved": null, "scope": "runtime", "declared_in": "libs/admin/deps.edn"},
+    {"unit": "com.biffweb/admin", "name": "ring/ring-core", "declared": "1.15.4", "resolved": null, "scope": "runtime", "declared_in": "libs/admin/deps.edn"},
+    {"unit": "com.biffweb/admin", "name": "tick/tick", "declared": "1.0.1", "resolved": null, "scope": "runtime", "declared_in": "libs/admin/deps.edn"},
+
+    {"unit": "com.biffweb/authenticate", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/authenticate/deps.edn"},
+    {"unit": "com.biffweb/authenticate", "name": "tick/tick", "declared": "1.0.1", "resolved": null, "scope": "runtime", "declared_in": "libs/authenticate/deps.edn"},
+    {"unit": "com.biffweb/authenticate", "name": "hato/hato", "declared": "1.0.0", "resolved": null, "scope": "runtime", "declared_in": "libs/authenticate/deps.edn"},
+    {"unit": "com.biffweb/authenticate", "name": "ring/ring-anti-forgery", "declared": "1.4.0", "resolved": null, "scope": "runtime", "declared_in": "libs/authenticate/deps.edn"},
+    {"unit": "com.biffweb/authenticate", "name": "dev.onionpancakes/chassis", "declared": "1.0.365", "resolved": null, "scope": "runtime", "declared_in": "libs/authenticate/deps.edn"},
+    {"unit": "com.biffweb/authenticate", "name": "org.slf4j/slf4j-simple", "declared": "2.0.18", "resolved": null, "scope": "dev", "declared_in": "libs/authenticate/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/authenticate", "name": "nrepl/nrepl", "declared": "1.7.0", "resolved": null, "scope": "dev", "declared_in": "libs/authenticate/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/authenticate", "name": "cider/cider-nrepl", "declared": "0.62.2", "resolved": null, "scope": "dev", "declared_in": "libs/authenticate/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/authenticate", "name": "ring/ring-jetty-adapter", "declared": "1.15.4", "resolved": null, "scope": "dev", "declared_in": "libs/authenticate/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/authenticate", "name": "ring/ring-defaults", "declared": "0.7.0", "resolved": null, "scope": "dev", "declared_in": "libs/authenticate/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/authenticate", "name": "metosin/reitit-ring", "declared": "0.10.1", "resolved": null, "scope": "dev", "declared_in": "libs/authenticate/deps.edn#aliases.demo.extra-deps"},
+
+    {"unit": "com.biffweb/background", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/background/deps.edn"},
+    {"unit": "com.biffweb/background", "name": "jarohen/chime", "declared": "0.3.3", "resolved": null, "scope": "runtime", "declared_in": "libs/background/deps.edn"},
+    {"unit": "com.biffweb/background", "name": "org.clojure/tools.logging", "declared": "1.3.1", "resolved": null, "scope": "runtime", "declared_in": "libs/background/deps.edn"},
+
+    {"unit": "com.biffweb/config", "name": "aero/aero", "declared": "1.1.6", "resolved": null, "scope": "runtime", "declared_in": "libs/config/deps.edn"},
+
+    {"unit": "com.biffweb/core", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/core/deps.edn"},
+    {"unit": "com.biffweb/core", "name": "org.clojure/tools.logging", "declared": "1.3.1", "resolved": null, "scope": "runtime", "declared_in": "libs/core/deps.edn"},
+    {"unit": "com.biffweb/core", "name": "metosin/malli", "declared": "0.20.1", "resolved": null, "scope": "runtime", "declared_in": "libs/core/deps.edn"},
+    {"unit": "com.biffweb/core", "name": "ring/ring-jetty-adapter", "declared": "1.15.4", "resolved": null, "scope": "dev", "declared_in": "libs/core/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/core", "name": "org.clojure/tools.namespace", "declared": "1.5.1", "resolved": null, "scope": "dev", "declared_in": "libs/core/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/core", "name": "org.slf4j/slf4j-simple", "declared": "2.0.18", "resolved": null, "scope": "dev", "declared_in": "libs/core/deps.edn#aliases.demo.extra-deps"},
+
+    {"unit": "com.biffweb/datastar", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/datastar/deps.edn"},
+    {"unit": "com.biffweb/datastar", "name": "org.clojure/data.json", "declared": "2.5.2", "resolved": null, "scope": "runtime", "declared_in": "libs/datastar/deps.edn"},
+    {"unit": "com.biffweb/datastar", "name": "ring/ring-core", "declared": "1.15.4", "resolved": null, "scope": "runtime", "declared_in": "libs/datastar/deps.edn"},
+    {"unit": "com.biffweb/datastar", "name": "com.aayushatharva.brotli4j/brotli4j", "declared": "1.23.0", "resolved": null, "scope": "runtime", "declared_in": "libs/datastar/deps.edn"},
+    {"unit": "com.biffweb/datastar", "name": "org.clojure/tools.logging", "declared": "1.3.1", "resolved": null, "scope": "runtime", "declared_in": "libs/datastar/deps.edn"},
+    {"unit": "com.biffweb/datastar", "name": "dev.onionpancakes/chassis", "declared": "1.0.365", "resolved": null, "scope": "dev", "declared_in": "libs/datastar/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/datastar", "name": "ring/ring-json", "declared": "0.5.1", "resolved": null, "scope": "dev", "declared_in": "libs/datastar/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/datastar", "name": "ring/ring-jetty-adapter", "declared": "1.15.4", "resolved": null, "scope": "dev", "declared_in": "libs/datastar/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/datastar", "name": "org.slf4j/slf4j-simple", "declared": "2.0.18", "resolved": null, "scope": "dev", "declared_in": "libs/datastar/deps.edn#aliases.demo.extra-deps"},
+    {"unit": "com.biffweb/datastar", "name": "metosin/malli", "declared": "0.20.1", "resolved": null, "scope": "dev", "declared_in": "libs/datastar/deps.edn#aliases.demo.extra-deps"},
+
+    {"unit": "com.biffweb/fx", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/fx/deps.edn"},
+
+    {"unit": "com.biffweb/graph", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/graph/deps.edn"},
+    {"unit": "com.biffweb/graph", "name": "com.taoensso/telemere", "declared": "1.2.1", "resolved": null, "scope": "dev", "declared_in": "libs/graph/deps.edn#aliases.run.extra-deps"},
+
+    {"unit": "com.biffweb/ring", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/ring/deps.edn"},
+    {"unit": "com.biffweb/ring", "name": "com.taoensso/nippy", "declared": "3.6.2", "resolved": null, "scope": "runtime", "declared_in": "libs/ring/deps.edn"},
+    {"unit": "com.biffweb/ring", "name": "ring/ring-jetty-adapter", "declared": "1.15.4", "resolved": null, "scope": "runtime", "declared_in": "libs/ring/deps.edn"},
+    {"unit": "com.biffweb/ring", "name": "ring/ring-defaults", "declared": "0.7.0", "resolved": null, "scope": "runtime", "declared_in": "libs/ring/deps.edn"},
+    {"unit": "com.biffweb/ring", "name": "metosin/muuntaja", "declared": "0.6.11", "resolved": null, "scope": "runtime", "declared_in": "libs/ring/deps.edn"},
+    {"unit": "com.biffweb/ring", "name": "metosin/reitit-ring", "declared": "0.10.1", "resolved": null, "scope": "runtime", "declared_in": "libs/ring/deps.edn"},
+    {"unit": "com.biffweb/ring", "name": "org.clojure/tools.logging", "declared": "1.3.1", "resolved": null, "scope": "runtime", "declared_in": "libs/ring/deps.edn"},
+
+    {"unit": "com.biffweb/sqlite", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+    {"unit": "com.biffweb/sqlite", "name": "com.github.seancorfield/next.jdbc", "declared": "1.3.1108", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+    {"unit": "com.biffweb/sqlite", "name": "com.zaxxer/HikariCP", "declared": "7.0.2", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+    {"unit": "com.biffweb/sqlite", "name": "com.github.seancorfield/honeysql", "declared": "2.7.1368", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+    {"unit": "com.biffweb/sqlite", "name": "metosin/malli", "declared": "0.20.1", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+    {"unit": "com.biffweb/sqlite", "name": "com.taoensso/nippy", "declared": "3.6.2", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+    {"unit": "com.biffweb/sqlite", "name": "org.xerial/sqlite-jdbc", "declared": "3.53.2.0", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+    {"unit": "com.biffweb/sqlite", "name": "org.clojure/tools.logging", "declared": "1.3.1", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+    {"unit": "com.biffweb/sqlite", "name": "camel-snake-kebab/camel-snake-kebab", "declared": "0.4.3", "resolved": null, "scope": "runtime", "declared_in": "libs/sqlite/deps.edn"},
+
+    {"unit": "com.biffweb/tasks", "name": "babashka/fs", "declared": "0.5.33", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "babashka/process", "declared": "0.6.25", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "borkdude/rewrite-edn", "declared": "0.5.9", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "cider/cider-nrepl", "declared": "0.59.0", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "com.github.liquidz/antq", "declared": "2.11.1276", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "com.nextjournal/beholder", "declared": "1.0.3", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "hato/hato", "declared": "1.0.0", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "io.github.clojure/tools.build", "declared": "0.10.14", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "lambdaisland/kaocha", "declared": "1.91.1392", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "nrepl/nrepl", "declared": "1.7.0", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "org.clojure/data.json", "declared": "2.5.2", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "org.clojure/tools.namespace", "declared": "1.5.1", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "rewrite-clj/rewrite-clj", "declared": "1.1.47", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+    {"unit": "com.biffweb/tasks", "name": "slipset/deps-deploy", "declared": "0.2.5", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/deps.edn"},
+
+    {"unit": "libs/tasks/dev/com/biffweb/tasks/e2e-app", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn"},
+    {"unit": "libs/tasks/dev/com/biffweb/tasks/e2e-app", "name": "nrepl/nrepl", "declared": "1.7.0", "resolved": null, "scope": "runtime", "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn"},
+
+    {"unit": "com.biffweb/xtdb", "name": "org.clojure/clojure", "declared": "1.12.5", "resolved": null, "scope": "runtime", "declared_in": "libs/xtdb/deps.edn"},
+    {"unit": "com.biffweb/xtdb", "name": "com.xtdb/xtdb-api", "declared": "2.1.0", "resolved": null, "scope": "runtime", "declared_in": "libs/xtdb/deps.edn"},
+    {"unit": "com.biffweb/xtdb", "name": "com.xtdb/xtdb-core", "declared": "2.1.0", "resolved": null, "scope": "runtime", "declared_in": "libs/xtdb/deps.edn"},
+    {"unit": "com.biffweb/xtdb", "name": "com.zaxxer/HikariCP", "declared": "7.0.2", "resolved": null, "scope": "runtime", "declared_in": "libs/xtdb/deps.edn"},
+    {"unit": "com.biffweb/xtdb", "name": "com.github.seancorfield/honeysql", "declared": "2.7.1368", "resolved": null, "scope": "runtime", "declared_in": "libs/xtdb/deps.edn"},
+    {"unit": "com.biffweb/xtdb", "name": "com.github.seancorfield/next.jdbc", "declared": "1.3.1108", "resolved": null, "scope": "runtime", "declared_in": "libs/xtdb/deps.edn"},
+    {"unit": "com.biffweb/xtdb", "name": "com.taoensso/nippy", "declared": "3.6.2", "resolved": null, "scope": "runtime", "declared_in": "libs/xtdb/deps.edn"}
+  ],
+  "frameworks": [
+    {"name": "Ring", "unit": "com.biffweb/ring", "evidence": "libs/ring/deps.edn#L5"},
+    {"name": "Reitit", "unit": "com.biffweb/ring", "evidence": "libs/ring/src/com/biffweb/ring/impl/server.clj#L5"},
+    {"name": "Jetty", "unit": "com.biffweb/ring", "evidence": "libs/ring/src/com/biffweb/ring/impl/server.clj#L48"},
+    {"name": "Ring", "unit": "com.biffweb/admin", "evidence": "libs/admin/deps.edn#L11"},
+    {"name": "Reitit", "unit": "com.biffweb/admin", "evidence": "libs/admin/src/com/biffweb/admin/impl/profiling.clj#L103"},
+    {"name": "Tailwind CSS", "unit": "com.biffweb/admin", "evidence": "libs/admin/dev/tailwind.css#L1"},
+    {"name": "Ring", "unit": "com.biffweb/authenticate", "evidence": "libs/authenticate/deps.edn#L7"},
+    {"name": "Reitit", "unit": "com.biffweb/authenticate", "evidence": "libs/authenticate/demo/demo.clj#L7"},
+    {"name": "Jetty", "unit": "com.biffweb/authenticate", "evidence": "libs/authenticate/demo/demo.clj#L5"},
+    {"name": "Ring", "unit": "com.biffweb/datastar", "evidence": "libs/datastar/deps.edn#L7"},
+    {"name": "Datastar", "unit": "com.biffweb/datastar", "evidence": "libs/datastar/demo/com/biffweb/datastar/demo.clj#L52"},
+    {"name": "Jetty", "unit": "com.biffweb/datastar", "evidence": "libs/datastar/demo/com/biffweb/datastar/demo.clj#L8"},
+    {"name": "Malli", "unit": "com.biffweb/datastar", "evidence": "libs/datastar/deps.edn#L20"},
+    {"name": "Jetty", "unit": "com.biffweb/core", "evidence": "libs/core/demo/com/example/lib/ring.clj#L3"},
+    {"name": "Malli", "unit": "com.biffweb/core", "evidence": "libs/core/deps.edn#L4"},
+    {"name": "Malli", "unit": "com.biffweb/sqlite", "evidence": "libs/sqlite/deps.edn#L10"},
+    {"name": "Aero", "unit": "com.biffweb/config", "evidence": "libs/config/deps.edn#L2"},
+    {"name": "Kaocha", "unit": "com.biffweb/tasks", "evidence": "libs/tasks/deps.edn#L11"},
+    {"name": "Tailwind CSS", "unit": "com.biffweb/tasks", "evidence": "libs/tasks/src/com/biffweb/tasks/impl/css.clj#L32"},
+    {"name": "Tailwind CSS", "unit": "libs/tasks/dev/com/biffweb/tasks/e2e-app", "evidence": "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/tailwind.css#L1"},
+    {"name": "Kaocha", "unit": ".", "evidence": "tests.edn#L1"}
+  ],
+  "services": [
+    {"name": "SQLite", "kind": "database", "evidence": "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj#L20"},
+    {"name": "XTDB", "kind": "database", "evidence": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj#L62"},
+    {"name": "Amazon S3", "kind": "storage", "evidence": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj#L73"},
+    {"name": "Apache Kafka", "kind": "queue", "evidence": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj#L44"},
+    {"name": "Cloudflare Turnstile", "kind": "security", "evidence": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj#L9"},
+    {"name": "Google reCAPTCHA", "kind": "security", "evidence": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj#L45"},
+    {"name": "hCaptcha", "kind": "security", "evidence": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj#L94"},
+    {"name": "Clojars", "kind": "registry", "evidence": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj#L11"},
+    {"name": "Caddy", "kind": "gateway", "evidence": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh#L119"}
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Clojure deps.edn has no dedicated unit kind in score.py KINDS yet, so all 19 deps.edn manifests are encoded with kind source-tree and their deps.edn path in manifest",
+    "This commit (bb789b6b) is Biff 2.0.6, a 15-library modular monorepo using Datastar (not HTMX) and SQLite by default with XTDB as an optional alternative, plus runnable library demos and an Incus e2e app rather than a single starter app",
+    "deps/deps.edn is a central version catalog synced by dev/tasks/sync_deps.clj, and at this commit its versions are ahead of individual libs/*/deps.edn files (e.g. Clojure 1.12.6 vs 1.12.5, sqlite-jdbc 3.53.4.0 vs 3.53.2.0, tools.build as a git tag/sha coordinate vs mvn/version)",
+    "com.biffweb/tasks depends on core, run, config and stuff at runtime, while almost every library declares com.biffweb/tasks under :aliases :run :extra-deps, creating an alias-scoped cycle in depends_on",
+    "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn uses a placeholder string {:local/root \"TASKS_ROOT\"} that libs/tasks/dev/com/biffweb/tasks/e2e.clj rewrites to the absolute path of libs/tasks when copying the fixture to a temp directory",
+    "libs/sqlite/deps.edn and libs/xtdb/deps.edn declare \"resources\" in :paths and libs/tasks/deps.edn and e2e-app/deps.edn declare \"target/resources\", none of which exist in the clean checkout because they are created at runtime or build time",
+    "libs/defaults is a pure dependency-aggregator library with no src/ or test/ directory, and its :run alias names -m tasks even though libs/defaults/dev only contains config.edn",
+    "libs/fx/pending-workflows/test.yml is a dormant GitHub Actions workflow outside .github/workflows/ that runs clojure -X:test, an alias that libs/fx/deps.edn does not define",
+    "Standalone tool binaries (tailwindcss 4.3.5 / 4.2.4, cljfmt 0.16.4 / 0.16.3, clj-kondo 2026.05.25 / 2026.04.15, litestream 0.5.9, sqlite3def 3.10.1, trench 0.4.0) are pinned in Clojure code/config and downloaded at runtime from GitHub Releases rather than declared in deps.edn",
+    "There is no lockfile in Clojure deps.edn: all Maven dependency versions have resolved null, while io.github.clojure/tools.build in deps/deps.edn pins :git/sha 1176afd",
+    "libs/admin/resources/com/biffweb/admin/main.css is generated output compiled by Tailwind CSS v4.3.5 from libs/admin/dev/tailwind.css, and .clj-kondo/imports/ directories are copied from dependencies by clj-kondo --copy-configs",
+    "Datastar v1.0.1 JavaScript is loaded from jsDelivr CDN in libs/datastar/demo/com/biffweb/datastar/demo.clj rather than from any npm manifest"
+  ],
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "GET /signin",
+      "provided_by": ["com.biffweb/authenticate"],
+      "used_by": ["com.biffweb/authenticate"],
+      "evidence": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj",
+        "libs/authenticate/demo/demo.clj"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /_biff/auth/send-code",
+      "provided_by": ["com.biffweb/authenticate"],
+      "used_by": ["com.biffweb/authenticate"],
+      "evidence": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /_biff/auth/verify-code",
+      "provided_by": ["com.biffweb/authenticate"],
+      "used_by": ["com.biffweb/authenticate"],
+      "evidence": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /_biff/auth/signout",
+      "provided_by": ["com.biffweb/authenticate"],
+      "used_by": ["com.biffweb/authenticate"],
+      "evidence": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj",
+        "libs/authenticate/demo/demo.clj"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /_biff/admin",
+      "provided_by": ["com.biffweb/admin"],
+      "used_by": ["com.biffweb/admin"],
+      "evidence": [
+        "libs/admin/src/com/biffweb/admin/impl/metrics.clj",
+        "libs/admin/src/com/biffweb/admin/impl/ui.clj"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /",
+      "provided_by": ["libs/tasks/dev/com/biffweb/tasks/e2e-app"],
+      "used_by": ["com.biffweb/tasks"],
+      "evidence": [
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj",
+        "libs/tasks/dev/com/biffweb/tasks/e2e.clj"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "key": "nREPL localhost:17888",
+      "provided_by": ["libs/tasks/dev/com/biffweb/tasks/e2e-app"],
+      "used_by": ["com.biffweb/tasks"],
+      "evidence": [
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj",
+        "libs/tasks/dev/com/biffweb/tasks/e2e.clj"
+      ]
+    },
+    {
+      "kind": "table",
+      "key": "biff_sqlite_kv",
+      "provided_by": ["com.biffweb/sqlite"],
+      "used_by": ["com.biffweb/authenticate", "com.biffweb/admin"],
+      "evidence": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj",
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj",
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj",
+        "libs/admin/src/com/biffweb/admin/impl/users.clj"
+      ]
+    },
+    {
+      "kind": "table",
+      "key": "biff-xtdb-kv",
+      "provided_by": ["com.biffweb/xtdb"],
+      "used_by": ["com.biffweb/authenticate", "com.biffweb/admin"],
+      "evidence": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/kv.clj",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj",
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj",
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj",
+        "libs/admin/src/com/biffweb/admin/impl/users.clj"
+      ]
+    }
+  ],
+  "cases": [
+    "no-build-file",
+    "unit-no-name",
+    "internal-link",
+    "nested-module",
+    "custom-source-roots",
+    "version-disagree",
+    "no-lockfile",
+    "git-dependency",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "framework-from-files",
+    "framework-per-unit",
+    "service-from-config",
+    "saas-service",
+    "undeclared-connections"
+  ]
+}

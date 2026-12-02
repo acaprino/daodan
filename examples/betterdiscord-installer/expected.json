@@ -67,6 +67,10 @@
       "why": "generated"
     },
     {
+      "path": "build/windows/installer/wails_tools.nsh",
+      "why": "generated"
+    },
+    {
       "path": "README.md",
       "why": "documentation"
     },

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/linkwarden/linkwarden",
+  "commit": "7edc0198daf4f3647f3070de251fff132346c172",
+  "licence": "AGPL-3.0",
+  "why": "Real-world repository linkwarden/linkwarden (Next.js + Prisma + Playwright worker + Postgres)."
+}

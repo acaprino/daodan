@@ -1,0 +1,524 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "saaskit-deno",
+  "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "test", "-A", "--parallel", "--coverage"],
+      "env": {"DENO_KV_PATH": ":memory:"},
+      "runner": "deno test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:11",
+      "has": "DENO_KV_PATH=:memory: deno test -A --parallel --coverage",
+      "needs": {
+        "env": [{"name": "DENO_KV_PATH", "at": "deno.json:11"}],
+        "tools": [{"name": "deno", "at": "deno.json:11"}]
+      },
+      "what": "Runs unit tests in utils/*_test.ts and in-process Fresh HTTP end-to-end tests in e2e_test.ts on an in-memory Deno KV store with coverage.",
+      "note": "e2e_test.ts stubs GitHub and Stripe calls and sets random env values in setupEnv(), so no external service is required.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "fmt", "--check", "&&", "deno", "lint", "&&", "deno", "task", "check:license", "--check", "&&", "deno", "task", "check:types", "&&", "deno", "task", "test"],
+      "shell": true,
+      "runner": "deno test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:14",
+      "has": "deno fmt --check && deno lint",
+      "needs": {
+        "tools": [{"name": "deno", "at": "deno.json:14"}]
+      },
+      "what": "Project task deno task ok: checks formatting, linting, MIT license headers, and TypeScript types, then runs deno task test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "task", "ok"],
+      "runner": "deno test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:32",
+      "has": "run: deno task ok",
+      "needs": {
+        "tools": [{"name": "deno", "at": ".github/workflows/ci.yml:25"}]
+      },
+      "what": "CI verification step running formatting, linting, license check, type check, and tests on Ubuntu, Windows, and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "cache", "main.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:7",
+      "has": "RUN deno cache main.ts",
+      "needs": {
+        "files": [{"name": "deno.json", "at": "Dockerfile:4"}],
+        "tools": [{"name": "deno", "at": "Dockerfile:1"}]
+      },
+      "what": "Downloads and caches Deno dependencies reachable from main.ts inside the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "run", "--allow-read", "--allow-env", "--allow-net", "--env", "tasks/init_stripe.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:4",
+      "has": "tasks/init_stripe.ts",
+      "needs": {
+        "services": [{"name": "Stripe", "at": "tasks/init_stripe.ts:11"}],
+        "env": [{"name": "STRIPE_SECRET_KEY", "at": "utils/stripe.ts:5"}],
+        "tools": [{"name": "deno", "at": "deno.json:4"}]
+      },
+      "what": "Project task deno task init:stripe: creates the Premium $5/month product and default Billing Portal configuration in Stripe.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "run", "--allow-read", "--allow-env", "--allow-net", "tasks/db_seed.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:7",
+      "has": "tasks/db_seed.ts",
+      "needs": {
+        "services": [{"name": "Hacker News API", "at": "tasks/db_seed.ts:7"}],
+        "tools": [{"name": "deno", "at": "deno.json:7"}]
+      },
+      "what": "Project task deno task db:seed: populates Deno KV with top stories and author users fetched from the Hacker News API.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "run", "--allow-read", "--allow-env", "tasks/db_restore.ts"],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:6",
+      "has": "tasks/db_restore.ts",
+      "needs": {
+        "tools": [{"name": "deno", "at": "deno.json:6"}]
+      },
+      "what": "Project task deno task db:restore: prompts for confirmation and restores Deno KV entries from a JSON backup file argument.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "run", "--allow-read", "--allow-env", "--allow-net", "tasks/db_migrate.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:8",
+      "has": "tasks/db_migrate.ts",
+      "needs": {
+        "tools": [{"name": "deno", "at": "deno.json:8"}]
+      },
+      "what": "Project task deno task db:migrate: entry point for Deno KV migrations (currently a comment-only placeholder).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "run", "-A", "dev.ts", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:16",
+      "has": "deno run -A dev.ts build",
+      "needs": {
+        "tools": [{"name": "deno", "at": "deno.json:16"}]
+      },
+      "what": "Project task deno task build: compiles Fresh production bundles and islands into _fresh/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["deno", "task", "build"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:28",
+      "has": "run: deno task build",
+      "needs": {
+        "env": [
+          {"name": "GITHUB_CLIENT_ID", "at": ".github/workflows/deploy.yml:13"},
+          {"name": "GITHUB_CLIENT_SECRET", "at": ".github/workflows/deploy.yml:14"}
+        ],
+        "tools": [{"name": "deno", "at": ".github/workflows/deploy.yml:25"}]
+      },
+      "what": "Deploy workflow build step compiling Fresh production assets before uploading to Deno Deploy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["docker", "build", "."],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:1",
+      "has": "FROM denoland/deno",
+      "needs": {
+        "tools": [{"name": "docker", "at": "Dockerfile:1"}]
+      },
+      "what": "Builds the Docker container image of the Fresh web application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["deno", "run", "-A", "--watch=static/,routes/", "--env", "dev.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:10",
+      "has": "deno run -A --watch=static/,routes/ --env dev.ts",
+      "port": 8000,
+      "port_in": "README.md:54",
+      "surface": "web",
+      "needs": {
+        "env": [
+          {"name": "GITHUB_CLIENT_ID", "at": ".example.env:1"},
+          {"name": "GITHUB_CLIENT_SECRET", "at": ".example.env:2"}
+        ],
+        "tools": [{"name": "deno", "at": "deno.json:10"}]
+      },
+      "what": "Project task deno task start: starts the Fresh development server with file watching and .env loading on port 8000.",
+      "note": "Starts even without GitHub OAuth credentials, redirecting / to /welcome until GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are set; Stripe and GA4 are optional.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["deno", "run", "-A", "main.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deno.json:17",
+      "has": "deno run -A main.ts",
+      "port": 8000,
+      "port_in": "README.md:54",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["deno", "run", "-A", "dev.ts", "build"], "declared_in": "deno.json:16"}
+      ],
+      "needs": {
+        "tools": [{"name": "deno", "at": "deno.json:17"}]
+      },
+      "what": "Project task deno task preview: runs the built production Fresh server from main.ts on port 8000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["deno", "task", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:8",
+      "has": "CMD [\"task\", \"start\"]",
+      "port": 8000,
+      "port_in": "Dockerfile:2",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["deno", "cache", "main.ts"], "declared_in": "Dockerfile:7"}
+      ],
+      "needs": {
+        "tools": [{"name": "deno", "at": "Dockerfile:1"}]
+      },
+      "what": "Container CMD starting the Fresh server inside the denoland/deno image on port 8000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["docker", "compose", "up"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:4",
+      "has": "web:",
+      "port": 8000,
+      "port_in": "docker-compose.yml:16",
+      "surface": "web",
+      "needs": {
+        "env": [
+          {"name": "DENO_DEPLOYMENT_ID", "at": "docker-compose.yml:9"},
+          {"name": "GITHUB_CLIENT_ID", "at": "docker-compose.yml:10"},
+          {"name": "GITHUB_CLIENT_SECRET", "at": "docker-compose.yml:11"},
+          {"name": "STRIPE_SECRET_KEY", "at": "docker-compose.yml:12"},
+          {"name": "STRIPE_WEBHOOK_SECRET", "at": "docker-compose.yml:13"},
+          {"name": "STRIPE_PREMIUM_PLAN_PRICE_ID", "at": "docker-compose.yml:14"}
+        ],
+        "tools": [{"name": "docker", "at": "docker-compose.yml:5"}]
+      },
+      "what": "Builds and starts the whole containerized web app with its built-in Deno KV runtime on port 8000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["stripe", "listen", "--forward-to", "localhost:8000/api/stripe-webhooks", "--events=customer.subscription.created,customer.subscription.deleted"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:105",
+      "has": "stripe listen --forward-to localhost:8000/api/stripe-webhooks",
+      "port": null,
+      "needs": {
+        "tools": [{"name": "stripe", "at": "README.md:80"}]
+      },
+      "what": "Optional Stripe CLI webhook listener forwarding subscription events to the local Fresh server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["deno", "run", "--inspect", "-A", "--watch=static/,routes/", "--env", "dev.ts"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8000,
+      "port_in": "README.md:54",
+      "surface": "web",
+      "rests_on": ["deno.json:10", "dev.ts:7", "README.md:54"],
+      "why": "No debug command is declared; Deno supports the V8 inspector flag --inspect in front of the declared start command.",
+      "what": "Starts the Fresh development server with the Deno V8 inspector enabled for debugger attachment.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "GITHUB_CLIENT_ID",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts", "builds", "release"],
+      "read_in": ["plugins/kv_oauth.ts:34", "plugins/kv_oauth.ts:41", "utils/github.ts:7"],
+      "required": false,
+      "feature": "GitHub OAuth sign-in and home feed access (redirects / to /welcome when unset)",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".example.env:1", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:10", "how": "reference"},
+        {"where": "ci", "at": ".github/workflows/deploy.yml:13", "how": "secret"},
+        {"where": "docs", "at": "README.md:59", "how": "empty"}
+      ],
+      "what": "GitHub OAuth application client ID read internally by deno_kv_oauth."
+    },
+    {
+      "name": "GITHUB_CLIENT_SECRET",
+      "secret": true,
+      "units": ["."],
+      "used_for": ["starts", "builds", "release"],
+      "read_in": ["plugins/kv_oauth.ts:34", "plugins/kv_oauth.ts:41", "utils/github.ts:7"],
+      "required": false,
+      "feature": "GitHub OAuth sign-in and home feed access",
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".example.env:2", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:11", "how": "reference"},
+        {"where": "ci", "at": ".github/workflows/deploy.yml:14", "how": "secret"},
+        {"where": "docs", "at": "README.md:64", "how": "empty"}
+      ],
+      "what": "GitHub OAuth application client secret read internally by deno_kv_oauth."
+    },
+    {
+      "name": "STRIPE_SECRET_KEY",
+      "secret": true,
+      "units": ["."],
+      "used_for": ["starts", "prepares"],
+      "read_in": ["utils/stripe.ts:5", "utils/stripe.ts:8"],
+      "required": false,
+      "feature": "Stripe billing, pricing page, checkout/portal routes, webhooks, and init:stripe task",
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yml:12", "how": "reference"},
+        {"where": "docs", "at": "README.md:92", "how": "empty"}
+      ],
+      "what": "Stripe API secret key enabling Stripe billing integration across the app and init:stripe task."
+    },
+    {
+      "name": "STRIPE_PREMIUM_PLAN_PRICE_ID",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": ["utils/stripe.ts:12"],
+      "required": false,
+      "feature": "Stripe Checkout subscription upgrade (/account/upgrade)",
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yml:14", "how": "reference"},
+        {"where": "docs", "at": "README.md:100", "how": "empty"}
+      ],
+      "what": "Stripe recurring Price ID for the Premium Plan used when creating Checkout sessions."
+    },
+    {
+      "name": "STRIPE_WEBHOOK_SECRET",
+      "secret": true,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": ["routes/api/stripe-webhooks.ts:27"],
+      "required": false,
+      "feature": "Stripe webhook signature verification (/api/stripe-webhooks)",
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yml:13", "how": "reference"},
+        {"where": "docs", "at": "README.md:109", "how": "empty"}
+      ],
+      "what": "Signing secret verifying incoming Stripe webhook signatures."
+    },
+    {
+      "name": "DENO_KV_PATH",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts", "tests", "prepares"],
+      "read_in": ["utils/db.ts:13"],
+      "required": false,
+      "feature": "custom local file, :memory:, or remote KV Connect database path",
+      "default_in": null,
+      "set_in": [
+        {"where": "script", "at": "deno.json:11", "how": "literal"}
+      ],
+      "what": "Optional path passed to Deno.openKv(); defaults to Deno's local KV store when unset and :memory: in tests."
+    },
+    {
+      "name": "DENO_DEPLOYMENT_ID",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": ["docker-compose.yml:9"],
+      "required": false,
+      "feature": "Fresh static asset caching in Docker deployments",
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yml:9", "how": "reference"},
+        {"where": "docs", "at": "README.md:243", "how": "empty"}
+      ],
+      "what": "Commit hash or deployment ID read internally by Fresh to enable asset caching outside Deno Deploy."
+    },
+    {
+      "name": "GA4_MEASUREMENT_ID",
+      "secret": false,
+      "units": ["."],
+      "used_for": ["starts"],
+      "read_in": ["fresh.config.ts:12"],
+      "required": false,
+      "feature": "Google Analytics 4 event reporting",
+      "default_in": null,
+      "set_in": [
+        {"where": "docs", "at": "README.md:282", "how": "empty"}
+      ],
+      "what": "Optional Google Analytics 4 measurement ID read internally by fresh_ga4."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web app",
+      "unit": ".",
+      "external": "GitHub OAuth",
+      "method": "external provider",
+      "at": "plugins/kv_oauth.ts:33",
+      "has": "path: \"/signin\"",
+      "checked_at": "plugins/session.ts:32",
+      "account": {
+        "from": "external",
+        "env": ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"],
+        "at": "plugins/kv_oauth.ts:34",
+        "documented_in": "README.md:51"
+      },
+      "needed_for": [
+        "Project submission",
+        "Project upvoting",
+        "User sign-out",
+        "Subscription checkout upgrade",
+        "Billing portal access",
+        "Dashboard stats and users directory view"
+      ],
+      "what": "Users sign in through GitHub OAuth 2.0 via /signin and /callback, receiving a site-session cookie verified by plugins/session.ts."
+    },
+    {
+      "interface": "Web app",
+      "unit": ".",
+      "method": "token",
+      "at": "plugins/session.ts:32",
+      "has": "getSessionId(req)",
+      "checked_at": "plugins/session.ts:34",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "e2e_test.ts:253"
+      },
+      "needed_for": ["tests of ."],
+      "what": "In-process e2e tests insert a random User into in-memory Deno KV and send its sessionId via the site-session request cookie."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": ".",
+      "what": "No browser-driven UI tests exercise hydrated Preact islands (ItemsList, UsersTable, Chart)",
+      "why": "e2e_test.ts calls Fresh's createHandler() directly in-process rather than driving a web browser."
+    },
+    {
+      "class": "no_test_account",
+      "unit": ".",
+      "what": "Live browser sign-in cannot be performed without a real GitHub account and OAuth app credentials",
+      "why": "Authentication relies exclusively on GitHub OAuth (GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET); only in-process e2e tests stub the OAuth callback."
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "Live Stripe checkout, billing portal, webhooks, and deno task init:stripe require a Stripe account and Stripe CLI",
+      "why": "Stripe features require STRIPE_SECRET_KEY, STRIPE_PREMIUM_PLAN_PRICE_ID, and STRIPE_WEBHOOK_SECRET from a Stripe account."
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "deno task db:dump (deno.json:5), deno task db:reset (deno.json:9), deno task check:license (deno.json:12), deno task check:types (deno.json:13), deno task update (deno.json:15), deno fmt --check, deno lint (deno.json:14), crate-ci/typos (.github/workflows/ci.yml:29), codecov/codecov-action@v5 (.github/workflows/ci.yml:35), and denoland/deployctl@v1 (.github/workflows/deploy.yml:31)",
+      "why": "Backup, reset, formatting, linting, license/type/typo checks, Fresh updater, coverage upload, and Deno Deploy release are outside the five command kinds."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "Port 8000 is Fresh's default rather than an explicit CLI flag on deno task start or main.ts",
+      "why": "Dockerfile:2, docker-compose.yml:16, and README.md:54 name port 8000, while deno.json:10 and main.ts:21 pass no port option."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "Executable migration steps of deno task db:migrate",
+      "why": "tasks/db_migrate.ts contains only a JSDoc comment and no migration code at this commit."
+    }
+  ]
+}

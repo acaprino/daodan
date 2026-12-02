@@ -1,0 +1,477 @@
+{
+  "languages": [
+    {"path": "api/server.js", "language": "JavaScript"},
+    {"path": "api/scripts/build-checkin-copy.mjs", "language": "JavaScript"},
+    {"path": "frontend/src/App.jsx", "language": "JavaScript"},
+    {"path": "frontend/index.html", "language": "HTML"},
+    {"path": "frontend/src/index.css", "language": "CSS"},
+    {"path": "frontend/android/app/src/main/java/ch/duartesantos/opengym/MainActivity.java", "language": "Java"},
+    {"path": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/MainActivity.kt", "language": "Kotlin"},
+    {"path": "frontend/ios/App/App/MainViewController.swift", "language": "Swift"},
+    {"path": "frontend/garmin/source/App.mc", "language": "Monkey C"},
+    {"path": "frontend/ios/ci/add-watch-app.rb", "language": "Ruby"},
+    {"path": "frontend/ios/App/Podfile", "language": "Ruby"},
+    {"path": "frontend/android/build.gradle", "language": "Groovy"},
+    {"path": "frontend/scripts/pdf/check-pdf.py", "language": "Python"},
+    {"path": "cloudflare/build.sh", "language": "Shell"},
+    {"path": "web/05-check-base-path.sh", "language": "Shell"},
+    {"path": "contrib/nix/flake.nix", "language": "Nix"},
+    {"path": "api/Dockerfile", "language": "Dockerfile"},
+    {"path": "web/nginx.conf.template", "language": "Nginx"},
+    {"path": "api/openapi.yaml", "language": "YAML"},
+    {"path": "cloudflare/wrangler.jsonc", "language": "JSON with Comments"},
+    {"path": "frontend/garmin/manifest.xml", "language": "XML"},
+    {"path": "watch-zepp/page/i18n/en-US.po", "language": "Gettext Catalog"},
+    {"path": "frontend/android/gradlew.bat", "language": "Batchfile"}
+  ],
+  "excluded": [
+    {"path": "README.md", "why": "documentation"},
+    {"path": "CHANGELOG.md", "why": "documentation"},
+    {"path": "CLA.md", "why": "documentation"},
+    {"path": "CLAUDE.md", "why": "documentation"},
+    {"path": "CONTRIBUTING.md", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "NOTICE.md", "why": "documentation"},
+    {"path": "ROADMAP.md", "why": "documentation"},
+    {"path": "SECURITY.md", "why": "documentation"},
+    {"path": "docs/", "why": "documentation"},
+    {"path": "catalogue/README.md", "why": "documentation"},
+    {"path": "catalogue/i18n-glossary-pt-sv.md", "why": "documentation"},
+    {"path": "catalogue/browse/", "why": "documentation"},
+    {"path": "fastlane/", "why": "documentation"},
+    {"path": "mcp/README.md", "why": "documentation"},
+    {"path": "routines/README.md", "why": "documentation"},
+    {"path": "scripts/README.md", "why": "documentation"},
+    {"path": "scripts/routines/service/README.md", "why": "documentation"},
+    {"path": "website/README.md", "why": "documentation"},
+    {"path": "helm/README.md", "why": "documentation"},
+    {"path": "frontend/src/lib/exercises-data.js", "why": "generated"},
+    {"path": "frontend/src/lib/catalogue-langs.js", "why": "generated"},
+    {"path": "frontend/src/lib/hevy-id-map.js", "why": "generated"},
+    {"path": "frontend/src/instr/", "why": "generated"},
+    {"path": "frontend/src/exercise-names/", "why": "generated"},
+    {"path": "frontend/src/exercise-desc/", "why": "generated"},
+    {"path": "api/coach/core/library-data.js", "why": "generated"},
+    {"path": "api/coach/core/prompts.js", "why": "generated"},
+    {"path": "api/checkin-copy.js", "why": "generated"},
+    {"path": "api/nudge-copy.js", "why": "generated"},
+    {"path": "api/wrapped-copy.js", "why": "generated"},
+    {"path": "api/trainers/push-copy.js", "why": "generated"},
+    {"path": "api/library/catalogue-hashes.json", "why": "generated"},
+    {"path": "website/api.html", "why": "generated"},
+    {"path": "frontend/android/app/capacitor.build.gradle", "why": "generated"},
+    {"path": "frontend/android/capacitor.settings.gradle", "why": "generated"},
+    {"path": "catalogue/media/", "why": "binary"},
+    {"path": "assets/", "why": "binary"},
+    {"path": "frontend/android/gradle/wrapper/gradle-wrapper.jar", "why": "binary"},
+    {"path": "website/brand/kit/", "why": "binary"},
+    {"path": "website/brand/preview/", "why": "binary"},
+    {"path": "frontend/public/app-icons/", "why": "binary"},
+    {"path": "frontend/public/badge-96.png", "why": "binary"},
+    {"path": "frontend/public/icon-180.png", "why": "binary"},
+    {"path": "frontend/public/icon-512.png", "why": "binary"},
+    {"path": "watch-zepp/assets/", "why": "binary"},
+    {"path": "frontend/ios/App/WatchCore/Tests/WatchCoreTests/Fixtures/", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": ["scripts"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["scripts/routines/service/server.mjs"]
+      }
+    },
+    {
+      "name": "gym-api",
+      "kind": "npm-package",
+      "root": "api",
+      "manifest": "api/package.json",
+      "source_roots": ["api"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["api/server.js", "api/recover.js"]
+      }
+    },
+    {
+      "name": "opengym-frontend",
+      "kind": "npm-package",
+      "root": "frontend",
+      "manifest": "frontend/package.json",
+      "source_roots": ["frontend/src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["frontend/index.html", "frontend/src/main.jsx"]
+      }
+    },
+    {
+      "name": "opengym-mcp",
+      "kind": "npm-package",
+      "root": "mcp",
+      "manifest": "mcp/package.json",
+      "source_roots": ["mcp/src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["mcp/src/index.js", "mcp/src/http.js"]
+      }
+    },
+    {
+      "name": "opengym-zepp",
+      "kind": "npm-package",
+      "root": "watch-zepp",
+      "manifest": "watch-zepp/package.json",
+      "source_roots": ["watch-zepp/page", "watch-zepp/app-side", "watch-zepp/app-widget", "watch-zepp/setting", "watch-zepp/lib"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["watch-zepp/app.js", "watch-zepp/page/index.js", "watch-zepp/app-side/index.js", "watch-zepp/app-widget/index.js", "watch-zepp/setting/index.js"]
+      }
+    },
+    {
+      "name": ":",
+      "kind": "gradle-project",
+      "root": "frontend/android",
+      "manifest": "frontend/android/build.gradle",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": ":app",
+      "kind": "gradle-project",
+      "root": "frontend/android/app",
+      "manifest": "frontend/android/app/build.gradle",
+      "source_roots": [
+        "frontend/android/app/src/main/java",
+        "frontend/android/app/src/gms/java",
+        "frontend/android/app/src/ciq/java",
+        "frontend/android/app/src/fdroid/java",
+        "frontend/android/app/src/play/java",
+        "frontend/android/app/src/sideload/java",
+        "frontend/android/app/src/sideloadDebug/java"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": ":wear",
+      "kind": "gradle-project",
+      "root": "frontend/android/wear",
+      "manifest": "frontend/android/wear/build.gradle",
+      "source_roots": ["frontend/android/wear/src/main/java", "frontend/android/wear/src/debug/java"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "App",
+      "kind": "xcode-target",
+      "root": "frontend/ios/App",
+      "manifest": "frontend/ios/App/App.xcodeproj/project.pbxproj",
+      "source_roots": ["frontend/ios/App/App"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "CueAudioCore",
+      "kind": "swift-package",
+      "root": "frontend/ios/App/CueAudioCore",
+      "manifest": "frontend/ios/App/CueAudioCore/Package.swift",
+      "source_roots": ["frontend/ios/App/CueAudioCore/Sources/CueAudioCore"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "GymReminderCore",
+      "kind": "swift-package",
+      "root": "frontend/ios/App/GymReminderCore",
+      "manifest": "frontend/ios/App/GymReminderCore/Package.swift",
+      "source_roots": ["frontend/ios/App/GymReminderCore/Sources/GymReminderCore"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "WatchCore",
+      "kind": "swift-package",
+      "root": "frontend/ios/App/WatchCore",
+      "manifest": "frontend/ios/App/WatchCore/Package.swift",
+      "source_roots": ["frontend/ios/App/WatchCore/Sources/WatchCore"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "opengym",
+      "kind": "helm-chart",
+      "root": "helm",
+      "manifest": "helm/Chart.yaml",
+      "source_roots": ["helm/templates"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "frontend/garmin",
+      "manifest": null,
+      "source_roots": ["frontend/garmin/source"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["frontend/garmin/source/App.mc"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "cloudflare",
+      "manifest": null,
+      "source_roots": ["cloudflare"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["cloudflare/worker.js"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "website",
+      "manifest": null,
+      "source_roots": ["website"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["website/index.html"]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "gradle",
+    "root": "frontend/android",
+    "members": ["frontend/android", "frontend/android/app", "frontend/android/wear"]
+  },
+  "toolchains": [
+    {"tool": "node", "version": "26", "declared_in": ".github/workflows/test.yml#env.NODE_VERSION"},
+    {"tool": "node", "version": "26", "declared_in": ".github/workflows/ios.yml#jobs.simulator"},
+    {"tool": "node", "version": "26-alpine", "declared_in": "api/Dockerfile"},
+    {"tool": "node", "version": "26-alpine", "declared_in": "web/Dockerfile"},
+    {"tool": "node", "version": "22.23.4-alpine", "declared_in": "mcp/Dockerfile"},
+    {"tool": "node", "version": "22-alpine", "declared_in": "scripts/routines/service/Dockerfile"},
+    {"tool": "gradle", "version": "8.14.3", "declared_in": "frontend/android/gradle/wrapper/gradle-wrapper.properties"},
+    {"tool": "java", "version": "21", "declared_in": ".github/workflows/test.yml#jobs.android"},
+    {"tool": "java", "version": "21", "declared_in": "frontend/android/app/capacitor.build.gradle"},
+    {"tool": "java", "version": "17", "declared_in": "frontend/android/wear/build.gradle"},
+    {"tool": "kotlin", "version": "2.2.20", "declared_in": "frontend/android/build.gradle#buildscript.ext.wear_kotlin_version"},
+    {"tool": "swift", "version": "5.9", "declared_in": "frontend/ios/App/CueAudioCore/Package.swift"},
+    {"tool": "swift", "version": "5.9", "declared_in": "frontend/ios/App/GymReminderCore/Package.swift"},
+    {"tool": "swift", "version": "5.9", "declared_in": "frontend/ios/App/WatchCore/Package.swift"},
+    {"tool": "swift", "version": "5.0", "declared_in": "frontend/ios/App/App.xcodeproj/project.pbxproj#SWIFT_VERSION"},
+    {"tool": "python", "version": "3.13-alpine", "declared_in": ".gitlab-ci.yml#mr:fork-pipelines"}
+  ],
+  "dependencies": [
+    {"unit": ".", "name": "js-yaml", "declared": "^4.1.0", "resolved": "4.3.2", "scope": "dev", "declared_in": "package.json"},
+
+    {"unit": "gym-api", "name": "@simplewebauthn/server", "declared": "^13.3.3", "resolved": "13.3.3", "scope": "runtime", "declared_in": "api/package.json"},
+    {"unit": "gym-api", "name": "undici", "declared": "^7.30.1", "resolved": "7.30.1", "scope": "runtime", "declared_in": "api/package.json"},
+    {"unit": "gym-api", "name": "web-push", "declared": "^3.6.7", "resolved": "3.6.7", "scope": "runtime", "declared_in": "api/package.json"},
+    {"unit": "gym-api", "name": "@anthropic-ai/claude-agent-sdk", "declared": "^0.3.302", "resolved": "0.3.302", "scope": "optional", "declared_in": "api/package.json"},
+
+    {"unit": "opengym-frontend", "name": "@aparajita/capacitor-secure-storage", "declared": "^8.0.1", "resolved": "8.0.1", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor-mlkit/barcode-scanning", "declared": "^8.2.1", "resolved": "8.2.1", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/app", "declared": "^8.0.0", "resolved": "8.1.2", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/core", "declared": "^8.5.3", "resolved": "8.5.3", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/filesystem", "declared": "^8.1.5", "resolved": "8.1.5", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/local-notifications", "declared": "^8.0.0", "resolved": "8.3.1", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/share", "declared": "^8.0.0", "resolved": "8.0.3", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/splash-screen", "declared": "^8.0.2", "resolved": "8.0.2", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "jsqr", "declared": "^1.4.0", "resolved": "1.4.0", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "leaflet", "declared": "^1.9.4", "resolved": "1.9.4", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "lean-qr", "declared": "^2.7.4", "resolved": "2.7.4", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "react", "declared": "^19.3.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "react-dom", "declared": "^19.3.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "react-router-dom", "declared": "^7.18.4", "resolved": "7.18.4", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "zustand", "declared": "^5.0.15", "resolved": "5.0.16", "scope": "runtime", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/android", "declared": "^8.5.3", "resolved": "8.5.3", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/cli", "declared": "^8.5.3", "resolved": "8.5.3", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@capacitor/ios", "declared": "^8.5.3", "resolved": "8.5.3", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@vitejs/plugin-react", "declared": "^6.1.2", "resolved": "6.1.2", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "@vitest/coverage-v8", "declared": "^4.1.12", "resolved": "4.1.12", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "fast-check", "declared": "^4.10.2", "resolved": "4.10.2", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "happy-dom", "declared": "^20.14.6", "resolved": "20.14.6", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "linkedom", "declared": "^0.18.13", "resolved": "0.18.13", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "vite", "declared": "^8.3.4", "resolved": "8.3.5", "scope": "dev", "declared_in": "frontend/package.json"},
+    {"unit": "opengym-frontend", "name": "vitest", "declared": "^4.1.12", "resolved": "4.1.12", "scope": "dev", "declared_in": "frontend/package.json"},
+
+    {"unit": "opengym-mcp", "name": "@modelcontextprotocol/sdk", "declared": "^1.0.4", "resolved": "1.32.1", "scope": "runtime", "declared_in": "mcp/package.json"},
+    {"unit": "opengym-mcp", "name": "zod", "declared": "^4.6.7", "resolved": "4.6.7", "scope": "runtime", "declared_in": "mcp/package.json"},
+    {"unit": "opengym-mcp", "name": "@vitest/coverage-v8", "declared": "^4.1.12", "resolved": "4.1.12", "scope": "dev", "declared_in": "mcp/package.json"},
+    {"unit": "opengym-mcp", "name": "vitest", "declared": "^4.1.12", "resolved": "4.1.12", "scope": "dev", "declared_in": "mcp/package.json"},
+
+    {"unit": "opengym-zepp", "name": "@zeppos/device-types", "declared": "4.0.0", "resolved": "4.0.0", "scope": "dev", "declared_in": "watch-zepp/package.json"},
+    {"unit": "opengym-zepp", "name": "@zeppos/zeus-cli", "declared": "1.9.3", "resolved": "1.9.3", "scope": "dev", "declared_in": "watch-zepp/package.json"},
+    {"unit": "opengym-zepp", "name": "@zeppos/zml", "declared": "0.0.27", "resolved": "0.0.27", "scope": "dev", "declared_in": "watch-zepp/package.json"},
+
+    {"unit": ":", "name": "com.android.tools.build:gradle", "declared": "8.13.0", "resolved": null, "scope": "build", "declared_in": "frontend/android/build.gradle"},
+    {"unit": ":", "name": "org.jetbrains.kotlin:kotlin-gradle-plugin", "declared": "2.2.20", "resolved": null, "scope": "build", "declared_in": "frontend/android/build.gradle#buildscript.ext.wear_kotlin_version"},
+    {"unit": ":", "name": "org.jetbrains.kotlin:compose-compiler-gradle-plugin", "declared": "2.2.20", "resolved": null, "scope": "build", "declared_in": "frontend/android/build.gradle#buildscript.ext.wear_kotlin_version"},
+    {"unit": ":", "name": "org.jetbrains.kotlin:kotlin-serialization", "declared": "2.2.20", "resolved": null, "scope": "build", "declared_in": "frontend/android/build.gradle#buildscript.ext.wear_kotlin_version"},
+
+    {"unit": ":app", "name": "androidx.appcompat:appcompat", "declared": "1.7.1", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.androidxAppCompatVersion"},
+    {"unit": ":app", "name": "androidx.coordinatorlayout:coordinatorlayout", "declared": "1.3.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.androidxCoordinatorLayoutVersion"},
+    {"unit": ":app", "name": "androidx.core:core-splashscreen", "declared": "1.2.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.coreSplashScreenVersion"},
+    {"unit": ":app", "name": "androidx.health.connect:connect-client", "declared": "1.1.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.healthConnectVersion"},
+    {"unit": ":app", "name": "com.google.android.play:asset-delivery", "declared": "2.2.2", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.assetDeliveryVersion"},
+    {"unit": ":app", "name": "com.google.android.gms:play-services-wearable", "declared": "19.0.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.playServicesWearableVersion"},
+    {"unit": ":app", "name": "com.garmin.connectiq:ciq-companion-app-sdk", "declared": "2.4.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.connectIqMobileSdkVersion"},
+    {"unit": ":app", "name": "junit:junit", "declared": "4.13.2", "resolved": null, "scope": "test", "declared_in": "frontend/android/variables.gradle#ext.junitVersion"},
+    {"unit": ":app", "name": "org.json:json", "declared": "20240303", "resolved": null, "scope": "test", "declared_in": "frontend/android/app/build.gradle"},
+    {"unit": ":app", "name": "androidx.test.ext:junit", "declared": "1.3.0", "resolved": null, "scope": "test", "declared_in": "frontend/android/variables.gradle#ext.androidxJunitVersion"},
+    {"unit": ":app", "name": "androidx.test.espresso:espresso-core", "declared": "3.7.0", "resolved": null, "scope": "test", "declared_in": "frontend/android/variables.gradle#ext.androidxEspressoCoreVersion"},
+
+    {"unit": ":wear", "name": "androidx.core:core-ktx", "declared": "1.17.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.androidxCoreVersion"},
+    {"unit": ":wear", "name": "androidx.activity:activity-compose", "declared": "1.11.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.androidxActivityVersion"},
+    {"unit": ":wear", "name": "androidx.fragment:fragment", "declared": "1.8.9", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.androidxFragmentVersion"},
+    {"unit": ":wear", "name": "androidx.wear.compose:compose-material3", "declared": "1.5.6", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.wearComposeVersion"},
+    {"unit": ":wear", "name": "androidx.wear.compose:compose-foundation", "declared": "1.5.6", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.wearComposeVersion"},
+    {"unit": ":wear", "name": "androidx.wear:wear", "declared": "1.3.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/wear/build.gradle"},
+    {"unit": ":wear", "name": "androidx.health:health-services-client", "declared": "1.1.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.wearHealthServicesVersion"},
+    {"unit": ":wear", "name": "androidx.wear:wear-ongoing", "declared": "1.1.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.wearOngoingVersion"},
+    {"unit": ":wear", "name": "androidx.wear.tiles:tiles", "declared": "1.5.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.wearTilesVersion"},
+    {"unit": ":wear", "name": "androidx.wear.protolayout:protolayout", "declared": "1.3.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.wearProtolayoutVersion"},
+    {"unit": ":wear", "name": "androidx.wear.protolayout:protolayout-expression", "declared": "1.3.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.wearProtolayoutVersion"},
+    {"unit": ":wear", "name": "androidx.wear.watchface:watchface-complications-data-source", "declared": "1.2.1", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.wearComplicationsVersion"},
+    {"unit": ":wear", "name": "com.google.guava:guava", "declared": "33.4.8-android", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/wear/build.gradle"},
+    {"unit": ":wear", "name": "com.google.android.gms:play-services-wearable", "declared": "19.0.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/variables.gradle#ext.playServicesWearableVersion"},
+    {"unit": ":wear", "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android", "declared": "1.10.2", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/wear/build.gradle"},
+    {"unit": ":wear", "name": "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", "declared": "1.10.2", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/wear/build.gradle"},
+    {"unit": ":wear", "name": "org.jetbrains.kotlinx:kotlinx-coroutines-guava", "declared": "1.10.2", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/wear/build.gradle"},
+    {"unit": ":wear", "name": "org.jetbrains.kotlinx:kotlinx-serialization-json", "declared": "1.9.0", "resolved": null, "scope": "runtime", "declared_in": "frontend/android/wear/build.gradle"},
+    {"unit": ":wear", "name": "junit:junit", "declared": "4.13.2", "resolved": null, "scope": "test", "declared_in": "frontend/android/variables.gradle#ext.junitVersion"}
+  ],
+  "frameworks": [
+    {"name": "React", "unit": "opengym-frontend", "evidence": "frontend/package.json#L30"},
+    {"name": "React Router", "unit": "opengym-frontend", "evidence": "frontend/package.json#L32"},
+    {"name": "Zustand", "unit": "opengym-frontend", "evidence": "frontend/package.json#L33"},
+    {"name": "Vite", "unit": "opengym-frontend", "evidence": "frontend/vite.config.js#L5"},
+    {"name": "Vitest", "unit": "opengym-frontend", "evidence": "frontend/package.json#L45"},
+    {"name": "Capacitor", "unit": "opengym-frontend", "evidence": "frontend/capacitor.config.json#L1"},
+    {"name": "Leaflet", "unit": "opengym-frontend", "evidence": "frontend/package.json#L28"},
+    {"name": "SimpleWebAuthn", "unit": "gym-api", "evidence": "api/package.json#L13"},
+    {"name": "Model Context Protocol SDK", "unit": "opengym-mcp", "evidence": "mcp/package.json#L18"},
+    {"name": "Vitest", "unit": "opengym-mcp", "evidence": "mcp/vitest.config.js#L1"},
+    {"name": "Zepp OS", "unit": "opengym-zepp", "evidence": "watch-zepp/app.json#L1"},
+    {"name": "Compose for Wear OS", "unit": ":wear", "evidence": "frontend/android/wear/build.gradle#L79"},
+    {"name": "SwiftUI", "unit": "App", "evidence": "frontend/ios/App/Watch/OpenGymWatchApp.swift#L2"},
+    {"name": "CocoaPods", "unit": "App", "evidence": "frontend/ios/App/Podfile#L9"},
+    {"name": "Connect IQ", "unit": "frontend/garmin", "evidence": "frontend/garmin/manifest.xml#L6"},
+    {"name": "Cloudflare Workers", "unit": "cloudflare", "evidence": "cloudflare/wrangler.jsonc#L6"},
+    {"name": "Helm", "unit": "opengym", "evidence": "helm/Chart.yaml#L1"}
+  ],
+  "services": [
+    {"name": "Nginx", "kind": "proxy", "evidence": "web/nginx.conf.template#L16"},
+    {"name": "Docker Hub", "kind": "registry", "evidence": "api/Dockerfile#L14"},
+    {"name": "GitHub Container Registry", "kind": "registry", "evidence": "docker-compose.yml#L7"},
+    {"name": "GitLab", "kind": "registry", "evidence": ".github/workflows/mirror.yml#L14"},
+    {"name": "GitHub Actions", "kind": "ci", "evidence": ".github/workflows/test.yml#L1"},
+    {"name": "GitLab CI", "kind": "ci", "evidence": ".gitlab-ci.yml#L38"},
+    {"name": "GitHub Pages", "kind": "hosting", "evidence": ".github/workflows/pages.yml#L11"},
+    {"name": "Cloudflare Workers", "kind": "hosting", "evidence": "cloudflare/wrangler.jsonc#L6"},
+    {"name": "Cloudflare", "kind": "api", "evidence": "cloudflare/worker.js#L84"},
+    {"name": "Anthropic", "kind": "ai", "evidence": "api/coach/core/providers.js#L16"},
+    {"name": "OpenAI", "kind": "ai", "evidence": "api/coach/core/providers.js#L26"},
+    {"name": "Gemini AI", "kind": "ai", "evidence": "api/coach/core/providers.js#L36"},
+    {"name": "OpenRouter", "kind": "ai", "evidence": "api/coach/core/providers.js#L59"},
+    {"name": "MiniMax", "kind": "ai", "evidence": "api/coach/core/providers.js#L48"},
+    {"name": "Ollama", "kind": "ai", "evidence": "api/coach/core/local-discovery.js#L1"},
+    {"name": "Strava", "kind": "api", "evidence": "api/integrations/providers/strava.js#L21"},
+    {"name": "Web Push", "kind": "notifications", "evidence": "api/server.js#L13"},
+    {"name": "OpenID Connect", "kind": "auth", "evidence": "api/oidc/provider.js#L46"},
+    {"name": "Telegram", "kind": "api", "evidence": "scripts/routines/service/server.mjs#L185"},
+    {"name": "GitHub", "kind": "api", "evidence": "frontend/src/lib/update.js#L17"},
+    {"name": "Discord", "kind": "api", "evidence": "website/site.js#L12"},
+    {"name": "Hevy", "kind": "api", "evidence": "frontend/src/lib/import-hevy.js#L17"},
+    {"name": "OpenStreetMap", "kind": "maps", "evidence": "frontend/src/lib/gym-places.js#L25"},
+    {"name": "Photon", "kind": "maps", "evidence": "frontend/src/lib/gym-places.js#L26"},
+    {"name": "YouTube", "kind": "media", "evidence": "frontend/src/components/YouTubeVideo.jsx#L24"},
+    {"name": "WebDAV", "kind": "storage", "evidence": "frontend/src/lib/webdav.js#L37"},
+    {"name": "Umami", "kind": "analytics", "evidence": "frontend/vite.config.js#L42"},
+    {"name": "openNutrition", "kind": "api", "evidence": "api/sources/nutrition.js#L63"},
+    {"name": "Health Connect", "kind": "health", "evidence": "frontend/android/app/build.gradle#L116"},
+    {"name": "Apple Health", "kind": "health", "evidence": "frontend/ios/App/App/AppleHealthPlugin.swift#L3"},
+    {"name": "Kubernetes", "kind": "orchestrator", "evidence": "kubernetes/deployment.yaml#L1"}
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "/api/*",
+      "provided_by": ["gym-api"],
+      "used_by": ["opengym-frontend", "opengym-mcp", "opengym-zepp", ":app", "App"],
+      "evidence": ["api/server.js", "frontend/src/lib/api.js", "mcp/src/api-client.js", "watch-zepp/lib/relay-client.js", "web/nginx.conf.template", "frontend/android/app/src/main/java/ch/duartesantos/opengym/GymReminder.java", "frontend/android/app/src/main/java/ch/duartesantos/opengym/NudgeCheckJob.java", "frontend/ios/App/App/GymReminderPlugin.swift", "frontend/ios/App/App/NudgeCheckPlugin.swift"]
+    },
+    {
+      "kind": "http-route",
+      "key": "/mcp",
+      "provided_by": ["opengym-mcp"],
+      "used_by": [],
+      "evidence": ["mcp/src/http.js", "web/nginx.conf.template"]
+    },
+    {
+      "kind": "http-route",
+      "key": "/routines/api/*",
+      "provided_by": ["."],
+      "used_by": ["website"],
+      "evidence": ["scripts/routines/service/server.mjs", "website/routines/submit.js", "website/routines/list.js", "website/routines/routine.js"]
+    },
+    {
+      "kind": "shared-source",
+      "key": "api/coach/core/*",
+      "provided_by": ["gym-api"],
+      "used_by": ["opengym-frontend", "opengym-mcp"],
+      "evidence": ["frontend/vite.config.js", "frontend/src/lib/coach-local.js", "mcp/Dockerfile"]
+    },
+    {
+      "kind": "shared-source",
+      "key": "frontend/src/lib/*",
+      "provided_by": ["opengym-frontend"],
+      "used_by": ["opengym-mcp"],
+      "evidence": ["mcp/Dockerfile", "mcp/src/write-tools.js"]
+    },
+    {
+      "kind": "shared-filesystem",
+      "key": "DATA_DIR/state-<uid>.json",
+      "provided_by": ["gym-api"],
+      "used_by": ["opengym-mcp"],
+      "evidence": ["api/server.js", "mcp/src/state.js"]
+    },
+    {
+      "kind": "capacitor-bridge",
+      "key": "WatchBridge / HealthConnect / AppleHealth / WidgetBridge / LiveActivity / GymReminder / RestAlert / NfcTags / OidcBrowser",
+      "provided_by": [":app", "App"],
+      "used_by": ["opengym-frontend"],
+      "evidence": ["frontend/android/app/src/main/java/ch/duartesantos/opengym/MainActivity.java", "frontend/ios/App/App/MainViewController.swift", "frontend/src/lib/watch-sync.js"]
+    },
+    {
+      "kind": "watch-protocol",
+      "key": "Wearable Data Layer / WatchConnectivity / Connect IQ",
+      "provided_by": [":app", "App"],
+      "used_by": [":wear", "WatchCore", "frontend/garmin"],
+      "evidence": ["frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/PhoneLink.kt", "frontend/ios/App/WatchCore/Sources/WatchCore/SessionCore.swift", "frontend/garmin/source/App.mc"]
+    }
+  ],
+  "traps": [
+    "There is no npm workspace: five separate package.json files (root, api, frontend, mcp, watch-zepp) each have their own package-lock.json; root package.json has no name and only devDependency js-yaml for build-api-docs.mjs.",
+    "Cross-package relative imports bypass npm manifests: frontend/src imports ../../../api/coach/core/* directly (allowed by frontend/vite.config.js server.fs.allow and copied into web/Dockerfile), and mcp/src imports both frontend/src/lib/* and api/coach/core/* directly (copied into mcp/Dockerfile).",
+    "api/Dockerfile has two targets (`coach` and `default`, with `default` last) and installs @openai/codex@0.160.0 globally and bubblewrap via apk only in the opt-in `coach` stage; @anthropic-ai/claude-agent-sdk is an optionalDependency omitted from the default image.",
+    "The API uses no SQL or NoSQL database engine: all persistence is atomic JSON files and media blobs under DATA_DIR (db.json, state-<uid>.json, watch-<uid>.json, org.json, coach.json, vapid.json, audit.log, uploads/, shared/, integrations/, share/).",
+    "frontend/ios/App/App.xcodeproj/project.pbxproj statically declares only the `App` target; the Apple Watch app (Watch/), WatchWidgets, OpenGymWidgets, AnimationPacksDownloader, AppUITests, and the closed-source Garmin Connect IQ Swift package are injected at build time by Ruby scripts in frontend/ios/ci/add-*.rb.",
+    "frontend/ios/App/Podfile references Capacitor pods only via local paths into ../../node_modules/ rather than external CocoaPods versions.",
+    "frontend/android/app/build.gradle defines four product flavors (sideload, play, fdroid, offline) with flavor-specific source sets (src/gms, src/ciq, src/fdroid) and excludes @capacitor-mlkit/barcode-scanning on fdroid and offline flavors; :capacitor-android and plugin subprojects live in frontend/node_modules and are not tracked in git.",
+    "frontend/android/app/capacitor.build.gradle and frontend/android/capacitor.settings.gradle are generated by `cap sync`, and frontend/src/lib/exercises-data.js, frontend/src/instr/, frontend/src/exercise-names/, frontend/src/exercise-desc/, api/coach/core/library-data.js, api/library/catalogue-hashes.json, and website/api.html are generated and committed.",
+    "catalogue/media/ contains 13,108 licensed 180 px exercise stills (.webp) and clips (.mp4) that are binary assets under a separate non-AGPL licence (catalogue/media/NOTICE.md).",
+    "scripts/routines/service/server.mjs is a standalone zero-dependency Node HTTP server with its own Dockerfile and Telegram/GitHub integrations living under scripts/ without its own package.json.",
+    "cloudflare/ holds a Cloudflare Worker failover (wrangler.jsonc + worker.js + worker.test.mjs) with a once-a-minute Cron Trigger that toggles the opengym.ch/* route via the Cloudflare API when the homelab goes down.",
+    "Node versions differ across Dockerfiles and CI: node:26-alpine in api/Dockerfile, web/Dockerfile, and GitHub Actions; node:22.23.4-alpine in mcp/Dockerfile; node:22-alpine in scripts/routines/service/Dockerfile; Java 21 for Android :app vs Java 17 for Wear OS :wear."
+  ]
+}

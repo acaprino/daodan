@@ -98,7 +98,7 @@
       "root": "ios",
       "manifest": "ios/Runner.xcodeproj/project.pbxproj",
       "source_roots": ["ios/Runner"],
-      "depends_on": [],
+      "depends_on": ["WonderousWidgetExtension"],
       "config": {}
     },
     {
@@ -116,7 +116,7 @@
       "root": "ios",
       "manifest": "ios/Runner.xcodeproj/project.pbxproj",
       "source_roots": [],
-      "depends_on": [],
+      "depends_on": ["ios"],
       "config": {}
     },
     {
@@ -133,8 +133,26 @@
       "kind": "cmake-target",
       "root": "windows/flutter",
       "manifest": "windows/flutter/CMakeLists.txt",
-      "source_roots": ["windows/flutter"],
+      "source_roots": [],
       "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "flutter_wrapper_plugin",
+      "kind": "cmake-target",
+      "root": "windows/flutter",
+      "manifest": "windows/flutter/CMakeLists.txt",
+      "source_roots": [],
+      "depends_on": ["flutter"],
+      "config": {}
+    },
+    {
+      "name": "flutter_wrapper_app",
+      "kind": "cmake-target",
+      "root": "windows/flutter",
+      "manifest": "windows/flutter/CMakeLists.txt",
+      "source_roots": [],
+      "depends_on": ["flutter"],
       "config": {}
     },
     {
@@ -143,7 +161,7 @@
       "root": "windows/runner",
       "manifest": "windows/runner/CMakeLists.txt",
       "source_roots": ["windows/runner"],
-      "depends_on": ["flutter"],
+      "depends_on": ["flutter", "flutter_wrapper_app"],
       "config": {
         "entry_files": ["windows/runner/main.cpp"]
       }
@@ -242,7 +260,7 @@
     {"name": "Provider", "unit": "wonders", "evidence": "pubspec.yaml#L49"},
     {"name": "Android", "unit": ":app", "evidence": "android/app/build.gradle.kts#L5"},
     {"name": "Flutter", "unit": ":app", "evidence": "android/app/build.gradle.kts#L8"},
-    {"name": "Flutter", "unit": "ios", "evidence": "ios/Runner/AppDelegate.swift#L1"},
+    {"name": "Flutter", "unit": "ios", "evidence": "ios/Runner/AppDelegate.swift#L2"},
     {"name": "SwiftUI", "unit": "WonderousWidgetExtension", "evidence": "ios/WonderousWidget/WonderousWidget.swift#L2"},
     {"name": "WidgetKit", "unit": "WonderousWidgetExtension", "evidence": "ios/WonderousWidget/WonderousWidget.swift#L1"},
     {"name": "Flutter", "unit": "macos", "evidence": "macos/Runner/AppDelegate.swift#L2"},

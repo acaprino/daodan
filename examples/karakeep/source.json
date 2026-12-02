@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/karakeep-app/karakeep",
+  "commit": "c95ec8a7264289e7fd021a286f4ffb109bf689fd",
+  "licence": "AGPL-3.0",
+  "why": "Real-world repository karakeep-app/karakeep (Turborepo + Next + Workers + Meilisearch + Chrome)."
+}

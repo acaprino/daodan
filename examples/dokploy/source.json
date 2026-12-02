@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/Dokploy/dokploy",
+  "commit": "6e37e1a4d4fb99df7f5d87dc7158f7d4dc54b1b5",
+  "licence": "NOASSERTION",
+  "why": "Real-world repository Dokploy/dokploy (Turborepo + Next + Drizzle + Traefik/Docker)."
+}

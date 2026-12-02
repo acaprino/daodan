@@ -1,0 +1,351 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "qwik-city-movies",
+  "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": ["pnpm", "install"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "package.json:2",
+      "has": "\"name\": \"qwik-city-movies\"",
+      "needs": {
+        "files": [
+          {"name": "pnpm-lock.yaml", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"},
+          {"name": "pnpm", "at": "pnpm-lock.yaml:1"}
+        ]
+      },
+      "what": "Installs the Node.js dependencies locked in pnpm-lock.yaml.",
+      "note": "No script or CI workflow writes the install command; pnpm is indicated by pnpm-lock.yaml (lockfileVersion 6.0), though README.md mentions yarn and npm for running scripts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "qwik-city-movies",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["vite", "--mode", "ssr"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "\"dev\": \"vite --mode ssr\"",
+      "configured_in": "vite.config.ts:6",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "services": [
+          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+        ],
+        "env": [
+          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+        ],
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Starts the Vite development server in Qwik SSR mode for the single-module web application.",
+      "note": "No file declares Vite's listen port; this single process is the whole local application (only the external TMDb API is required).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "qwik-city-movies",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["vite", "--open", "--mode", "ssr"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "\"start\": \"vite --open --mode ssr\"",
+      "configured_in": "vite.config.ts:6",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "services": [
+          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+        ],
+        "env": [
+          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+        ],
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Starts the Vite SSR development server and opens the site in the default browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "qwik-city-movies",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["qwik", "build", "preview", "&&", "vite", "preview", "--open"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "\"preview\": \"qwik build preview && vite preview --open\"",
+      "configured_in": "vite.config.ts:9",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "services": [
+          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+        ],
+        "env": [
+          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+        ],
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Builds the client and Node preview bundles and starts the Vite preview server.",
+      "note": "vite.config.ts:9 sets preview Cache-Control headers but declares no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "qwik-city-movies",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["wrangler", "pages", "dev", "./dist", "--compatibility-flags=nodejs_als"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"serve\": \"wrangler pages dev ./dist --compatibility-flags=nodejs_als\"",
+      "port": 8787,
+      "port_in": "README.md:88",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+        ],
+        "env": [
+          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+        ],
+        "commands": [
+          {"name": "qwik build", "at": "package.json:10"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Serves the production Cloudflare Pages ./dist build locally with Wrangler Pages dev on port 8787.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": ["qwik", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "\"build\": \"qwik build\"",
+      "needs": {
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Runs the full production build: client bundle, Cloudflare Pages server bundle, and TypeScript type check.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": ["vite", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "\"build.client\": \"vite build\"",
+      "configured_in": "vite.config.ts:6",
+      "needs": {
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Builds the client-side Qwik bundles and manifest with Vite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": ["vite", "build", "--ssr", "src/entry.preview.tsx"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "\"build.preview\": \"vite build --ssr src/entry.preview.tsx\"",
+      "configured_in": "vite.config.ts:6",
+      "needs": {
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Builds the Node.js SSR preview bundle from src/entry.preview.tsx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": ["vite", "build", "-c", "adapters/cloudflare-pages/vite.config.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "\"build.server\": \"vite build -c adapters/cloudflare-pages/vite.config.ts\"",
+      "configured_in": "adapters/cloudflare-pages/vite.config.ts:5",
+      "needs": {
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Builds the Cloudflare Pages SSR worker bundle from src/entry.cloudflare-pages.tsx.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "qwik-city-movies",
+      "root": ".",
+      "argv": ["tsc", "--incremental", "--noEmit"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "\"build.types\": \"tsc --incremental --noEmit\"",
+      "configured_in": "tsconfig.json:1",
+      "needs": {
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Runs incremental TypeScript type checking without emitting files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "qwik-city-movies",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["node", "--inspect-brk", "./node_modules/vite/bin/vite.js", "--mode", "ssr", "--force"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "\"dev.debug\": \"node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force\"",
+      "configured_in": "vite.config.ts:6",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "services": [
+          {"name": "TMDb", "at": "src/services/tmdb.ts:18"}
+        ],
+        "env": [
+          {"name": "VITE_TMDB_API_KEY", "at": "src/services/tmdb.ts:17"}
+        ],
+        "commands": [
+          {"name": "pnpm install", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node", "at": "package.json:5"}
+        ]
+      },
+      "what": "Starts the Vite SSR development server paused under Node.js inspector for debugging.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "VITE_TMDB_API_KEY",
+      "secret": true,
+      "units": ["qwik-city-movies"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/services/tmdb.ts:17",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "TMDB v3 API key passed as the api_key query parameter on server-side requests to api.themoviedb.org/3."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "qwik-city-movies",
+      "what": "The module has no automated unit, integration, or browser tests.",
+      "why": "package.json declares no test runner dependency or test script, and no test files exist in the repository."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "qwik-city-movies",
+      "what": "The Web app interface has no automated UI or browser tests.",
+      "why": "No Playwright, Cypress, or Vitest browser test suite is present in the repository."
+    },
+    {
+      "class": "no_login",
+      "unit": "qwik-city-movies",
+      "what": "The application has no user sign-in or authentication.",
+      "why": "All catalog pages and search endpoints are public and read-only."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "qwik-city-movies",
+      "what": "Running catalog pages or search locally requires a TMDb API key.",
+      "why": "src/services/tmdb.ts:17 reads VITE_TMDB_API_KEY and passes it to api.themoviedb.org/3; without a valid key, TMDB rejects requests and loaders redirect to /404/."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "qwik-city-movies",
+      "what": "Listen ports of dev, start, preview, and dev.debug are not declared in any file.",
+      "why": "Only wrangler pages dev (serve) names a port (8787 at README.md:88); Vite's default dev and preview ports are not configured in vite.config.ts or package.json."
+    },
+    {
+      "class": "other_kind",
+      "unit": "qwik-city-movies",
+      "what": "Declared scripts outside the five command kinds: deploy (wrangler pages deploy ./dist, package.json:15), fmt (prettier --write ., package.json:18), fmt.check (prettier --check ., package.json:19), lint (eslint \"src/**/*.ts*\", package.json:20), and qwik (qwik, package.json:24).",
+      "why": "Deployment, formatting, linting, and generic framework CLI wrapper commands are outside tests, starts, builds, prepares, and debug."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "qwik-city-movies",
+      "what": "Cloudflare Pages project configuration and production VITE_TMDB_API_KEY binding.",
+      "why": "No wrangler.toml or CI deployment workflow is committed; Cloudflare Pages settings live in the Cloudflare dashboard as described in README.md:92-96."
+    },
+    {
+      "class": "not_established",
+      "unit": "qwik-city-movies",
+      "what": "How VITE_TMDB_API_KEY is stored locally for Vite dev and Wrangler Pages dev.",
+      "why": ".gitignore:9-10 ignores .env and .env.*, and no .env.example or .dev.vars template file is committed in the repository."
+    }
+  ]
+}

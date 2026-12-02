@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/softwaremill/bootzooka",
+  "commit": "b6028a0864f1b87bd30f68b8b6450803f35a340d",
+  "licence": "Apache-2.0",
+  "why": "Scala 3 and sbt multi-project backend (Tapir, Ox, Magnum, Flyway, PostgreSQL, OpenTelemetry, Mailgun/SMTP) paired with a React/TypeScript/Vite SPA frontend using generated OpenAPI React Query hooks and a Helm chart"
+}

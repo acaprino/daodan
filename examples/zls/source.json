@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/zigtools/zls",
+  "commit": "37a0d59803419dda5f97133cbc8fe6c68098386d",
+  "licence": "MIT",
+  "why": "Zig Language Server (ZLS) built with build.zig and build.zig.zon, serving JSON-RPC Language Server Protocol (LSP) requests over stdio without a GUI, featuring build-time code generation, Zig Build System Protocol integration, Nix flake packaging, and native plus WASI test suites."
+}

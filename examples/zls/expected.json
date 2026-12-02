@@ -1,0 +1,236 @@
+{
+  "languages": [
+    {
+      "path": "src/main.zig",
+      "language": "Zig"
+    },
+    {
+      "path": "build.zig",
+      "language": "Zig"
+    },
+    {
+      "path": "build.zig.zon",
+      "language": "Zig"
+    },
+    {
+      "path": "src/tools/langref.html.in",
+      "language": "HTML"
+    },
+    {
+      "path": "flake.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "deps.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "src/tools/config.json",
+      "language": "JSON"
+    },
+    {
+      "path": "flake.lock",
+      "language": "JSON"
+    },
+    {
+      "path": ".github/workflows/main.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "codecov.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": ".github/assets/zls-opt.svg",
+      "language": "SVG"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "src/Config.zig",
+      "why": "generated"
+    },
+    {
+      "path": "schema.json",
+      "why": "generated"
+    },
+    {
+      "path": "src/tools/langref.html.in",
+      "why": "vendored"
+    },
+    {
+      "path": "src/analyser/segmented_list.zig",
+      "why": "vendored"
+    },
+    {
+      "path": "src/tracy.zig",
+      "why": "vendored"
+    }
+  ],
+  "units": [
+    {
+      "name": "zls",
+      "kind": "zig-package",
+      "root": ".",
+      "manifest": "build.zig.zon",
+      "source_roots": [
+        "src",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/main.zig",
+          "src/zls.zig",
+          "src/tools/config_gen.zig",
+          "tests/tests.zig",
+          "tests/analysis_check.zig"
+        ],
+        "build_tags": [
+          "single-threaded",
+          "pie",
+          "strip",
+          "test-filter",
+          "use-llvm",
+          "coverage",
+          "enable-failing-allocator",
+          "enable-failing-allocator-likelihood",
+          "debug-allocator",
+          "enable-tracy",
+          "tracy-allocation",
+          "tracy-callstack",
+          "version-string",
+          "release-minisign"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "zig",
+      "version": "0.18.0-dev.1260+833623422",
+      "declared_in": "build.zig.zon#minimum_zig_version"
+    },
+    {
+      "tool": "zig",
+      "version": "0.18.0-dev.897+117fd40fb",
+      "declared_in": "build.zig#minimum_runtime_zig_version"
+    },
+    {
+      "tool": "zig",
+      "version": "master",
+      "declared_in": ".github/workflows/main.yml#jobs.build.steps.setup-zig"
+    },
+    {
+      "tool": "zig",
+      "version": "master",
+      "declared_in": ".github/workflows/coverage.yml#jobs.coverage.steps.setup-zig"
+    },
+    {
+      "tool": "wasmtime",
+      "version": "v50.0.2",
+      "declared_in": ".github/workflows/main.yml#WASMTIME_VERSION"
+    },
+    {
+      "tool": "kcov",
+      "version": "v42",
+      "declared_in": ".github/workflows/coverage.yml#kcov"
+    },
+    {
+      "tool": "minisign",
+      "version": "0.12",
+      "declared_in": ".github/workflows/artifacts.yml#MINISIGN_VERSION"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "zls",
+      "name": "known_folders",
+      "declared": "https://github.com/ziglibs/known-folders/archive/c7a8a1974ccf8b5b022ee7f4b13fd734cdd89ae1.tar.gz",
+      "resolved": "known_folders-0.0.0-Fy-PJiLLAABzqCdF6GWFmE36oCwioOh6Uxj4FF1Neanr",
+      "scope": "runtime",
+      "declared_in": "build.zig.zon#dependencies.known_folders"
+    },
+    {
+      "unit": "zls",
+      "name": "diffz",
+      "declared": "https://github.com/ziglibs/diffz/archive/aac8aa99c436ab8277b0711922aad062c0167b12.tar.gz",
+      "resolved": "diffz-0.0.1-G2tlISvOAQDORzPTSxDgiKwlHuADKeJMdJrw4kRfLufj",
+      "scope": "runtime",
+      "declared_in": "build.zig.zon#dependencies.diffz"
+    },
+    {
+      "unit": "zls",
+      "name": "lsp_kit",
+      "declared": "https://github.com/zigtools/lsp-kit/archive/3e1058db66079911fdde82f833fdce6856e0a706.tar.gz",
+      "resolved": "lsp_kit-0.1.0-bi_PL9o2DADHS1PDra3MGz1MXnsboN_ewNvrc419z7Fb",
+      "scope": "runtime",
+      "declared_in": "build.zig.zon#dependencies.lsp_kit"
+    },
+    {
+      "unit": "zls",
+      "name": "tracy",
+      "declared": "https://github.com/wolfpld/tracy/archive/refs/tags/v0.15.0.tar.gz",
+      "resolved": "N-V-__8AABliiwINsxd0JlQwa91JejjvuOTL4S_Y6biDBTQG",
+      "scope": "optional",
+      "declared_in": "build.zig.zon#dependencies.tracy"
+    },
+    {
+      "unit": "zls",
+      "name": "advapi32",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "build.zig#createZLSModule"
+    },
+    {
+      "unit": "zls",
+      "name": "dbghelp",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "build.zig#createTracyModule"
+    },
+    {
+      "unit": "zls",
+      "name": "ws2_32",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "build.zig#createTracyModule"
+    }
+  ],
+  "frameworks": [],
+  "services": [],
+  "needs": {
+    "container": true,
+    "reason": "build.zig executes Zig build code (invoking git describe to derive development versions and compiling/running src/tools/config_gen.zig to generate version_data.zig from src/tools/langref.html.in) and enforces a minimum Zig 0.18.0-dev compiler version at comptime; Daodan runs builds only in a container"
+  },
+  "traps": [
+    "build.zig is executable Zig code that checks builtin.zig_version against build.zig.zon minimum_zig_version (0.18.0-dev.1260+833623422) at comptime, runs git describe to resolve development version strings, and compiles and executes src/tools/config_gen.zig (zls_gen) at build time to generate the synthetic version_data module from src/tools/langref.html.in",
+    "build.zig.zon uses Zig Object Notation (.zon) and pins external dependencies (known_folders, diffz, lsp_kit, and lazy tracy) via GitHub tarball URLs and Zig package hashes instead of a separate lockfile; deps.nix mirrors the three non-lazy dependencies for offline Nix builds",
+    "src/Config.zig and schema.json are committed generated files produced from src/tools/config.json by src/tools/config_gen.zig via zig build gen",
+    "src/tools/langref.html.in (Zig's upstream HTML language reference), src/analyser/segmented_list.zig, and src/tracy.zig are vendored from ziglang/zig",
+    "tracy is declared with .lazy = true in build.zig.zon and is fetched and compiled as C++ (public/TracyClient.cpp, linking libc, libcpp, and Windows dbghelp/ws2_32) only when -Denable-tracy is enabled",
+    "src/main.zig:40 sets .networking = false in std_options; ZLS is a local stdio JSON-RPC LSP server with no HTTP listener or GUI, integrating with the local zig toolchain via child processes (zig env, zig build-exe --show-builtin, zig ast-check, and zig build --listen=- over Zig's Build System Protocol)",
+    "src/analyser/ is largely experimental future work (src/analyser/README.md); InternPool, error_msg, string_pool, and segmented_list are used by src/analysis.zig (and src/Server.zig), src/analyser/completions.zig is used by src/features/completions.zig, while src/analyser/degibberish.zig is only re-exported and tested in src/analyser/analyser.zig",
+    "zig build test runs three distinct suites: inline test blocks inside src/ (src_tests), LSP/utility tests rooted at tests/tests.zig, and 25 annotation-driven analysis test files under tests/analysis/*.zig executed by the standalone tests/analysis_check.zig binary; CI also cross-compiles and runs tests on wasm32-wasi via wasmtime",
+    "two standalone Zig programs exist outside the main zls executable: src/print_ast.zig (defines pub fn main for dumping Zig/ZON ASTs) and .github/workflows/prepare_release_payload.zig (run via zig run in the release workflow)",
+    "flake.nix parses version and minimum_zig_version from build.zig.zon with a regex and builds ZLS offline against deps.nix using zig-flake and flake.lock"
+  ],
+  "cases": [
+    "generated-file",
+    "vendored-code",
+    "needs-build",
+    "build-generates-code",
+    "no-lockfile",
+    "ambiguous-extension",
+    "build-variants",
+    "dot-folder-facts"
+  ]
+}

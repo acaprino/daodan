@@ -403,7 +403,7 @@
         ".github/workflows/build_and_deploy_web_staging.yml:33",
         ".github/workflows/build_and_deploy_web_production.yml:25"
       ],
-      "required": true,
+      "required": false,
       "default_in": ".github/workflows/build_and_deploy_web_staging.yml:13",
       "set_in": [
         {"where": "ci", "at": ".github/workflows/build_and_deploy_web_staging.yml:13", "how": "literal"},
@@ -420,7 +420,7 @@
         ".github/workflows/build_and_deploy_web_staging.yml:42",
         ".github/workflows/build_and_deploy_web_production.yml:34"
       ],
-      "required": true,
+      "required": false,
       "default_in": ".github/workflows/build_and_deploy_web_staging.yml:14",
       "set_in": [
         {"where": "ci", "at": ".github/workflows/build_and_deploy_web_staging.yml:14", "how": "literal"},

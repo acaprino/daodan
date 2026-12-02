@@ -420,7 +420,7 @@
       "members": [".github/dependabot.yml"],
       "what": "Dependabot configuration checking devcontainers updates weekly.",
       "proof": [
-        {"at": ".github/dependabot.yml:8", "has": "package-ecosystem: \"devcontainers\""}
+        {"at": ".github/dependabot.yml:9", "has": "package-ecosystem: \"devcontainers\""}
       ]
     },
 
@@ -576,10 +576,10 @@
       "family": "provider",
       "role": "automated dependency update bot",
       "mode": "weekly schedule configured in .github/dependabot.yml for devcontainers",
-      "evidence": [".github/dependabot.yml:8"],
+      "evidence": [".github/dependabot.yml:9"],
       "what": "GitHub Dependabot checking devcontainers updates on a weekly schedule.",
       "proof": [
-        {"at": ".github/dependabot.yml:11", "has": "interval: weekly"}
+        {"at": ".github/dependabot.yml:12", "has": "interval: weekly"}
       ]
     },
     {
@@ -806,10 +806,10 @@
       ],
       "arrows": [
         {"from": "User", "to": "Messenger chat view", "data": "click or context-menu Copy Link on an external URL", "kind": "attiva", "cite": "source/index.ts:54", "has": "defaultActions.copyLink"},
-        {"from": "Messenger chat view", "to": "Main window manager", "data": "window-open or will-navigate event with Facebook redirect URL", "kind": "chiama", "cite": "source/index.ts:502", "has": "stripTrackingFromUrl(details.url)"},
+        {"from": "Messenger chat view", "to": "Main window manager", "data": "window-open event with Facebook redirect URL (or non-Messenger will-navigate URL)", "kind": "chiama", "cite": "source/index.ts:502", "has": "stripTrackingFromUrl(details.url)"},
         {"from": "Main window manager", "to": "macOS computer", "data": "tracking-stripped URL passed to OS default browser", "kind": "chiama", "cite": "source/index.ts:503", "has": "shell.openExternal(url)"},
         {"from": "Main window manager", "to": "Linux computer", "data": "tracking-stripped URL passed to OS default browser", "kind": "chiama", "cite": "source/index.ts:525", "has": "shell.openExternal(url)"},
-        {"from": "Main window manager", "to": "Windows PC", "data": "tracking-stripped URL passed to OS default browser", "kind": "chiama", "cite": "source/index.ts:573", "has": "shell.openExternal(url)"}
+        {"from": "Main window manager", "to": "Windows PC", "data": "tracking-stripped URL passed to OS default browser", "kind": "chiama", "cite": "source/index.ts:503", "has": "shell.openExternal(url)"}
       ],
       "entries": [
         {"node": "Messenger chat view", "kind": "controllo dell'interfaccia", "what": "Link click or context-menu Copy Link"}
@@ -1118,7 +1118,9 @@
         {"from": "Native notifications", "to": "macOS computer", "data": "app.badgeCount and Dock informational bounce", "kind": "scrive", "cite": "source/index.ts:119", "has": "app.dock.bounce('informational')"},
         {"from": "Native notifications", "to": "System tray and menu bar", "data": "unread flag and tooltip message count", "kind": "chiama", "cite": "source/index.ts:134", "has": "tray.update(messageCount)"},
         {"from": "Static icon and emoji assets", "to": "System tray and menu bar", "data": "normal or unread tray/menu-bar PNG icon", "kind": "legge", "cite": "source/tray.ts:129", "has": "tray.setImage(getIconPath"},
+        {"from": "System tray and menu bar", "to": "macOS computer", "data": "menu bar tray icon image and unread tooltip", "kind": "scrive", "cite": "source/tray.ts:129", "has": "tray.setImage(getIconPath"},
         {"from": "System tray and menu bar", "to": "Linux computer", "data": "tray icon image and unread tooltip", "kind": "scrive", "cite": "source/tray.ts:153", "has": "tray.setToolTip(tooltip)"},
+        {"from": "System tray and menu bar", "to": "Windows PC", "data": "tray icon image and unread tooltip", "kind": "scrive", "cite": "source/tray.ts:153", "has": "tray.setToolTip(tooltip)"},
         {"from": "Native notifications", "to": "Messenger chat view", "data": "render-overlay-icon IPC request to draw red badge canvas on Windows", "kind": "chiama", "cite": "source/index.ts:141", "has": "render-overlay-icon"},
         {"from": "Messenger chat view", "to": "Native notifications", "data": "rendered overlay badge PNG data URL", "kind": "trasferisce", "cite": "source/browser.ts:469", "has": "renderOverlayIcon(messageCount).toDataURL()"},
         {"from": "Native notifications", "to": "Windows PC", "data": "taskbar overlay icon and window flashFrame", "kind": "scrive", "cite": "source/index.ts:148", "has": "mainWindow.setOverlayIcon"}
@@ -1282,8 +1284,8 @@
         "GitHub"
       ],
       "arrows": [
-        {"from": "Dependency update settings", "to": "Dependabot", "data": "weekly devcontainers update schedule", "kind": "legge", "cite": ".github/dependabot.yml:8", "has": "package-ecosystem: \"devcontainers\""},
-        {"from": "Dependabot", "to": "GitHub", "data": "dependency update pull requests", "kind": "scrive", "cite": ".github/dependabot.yml:11", "has": "interval: weekly"}
+        {"from": "Dependency update settings", "to": "Dependabot", "data": "weekly devcontainers update schedule", "kind": "legge", "cite": ".github/dependabot.yml:9", "has": "package-ecosystem: \"devcontainers\""},
+        {"from": "Dependabot", "to": "GitHub", "data": "dependency update pull requests", "kind": "scrive", "cite": ".github/dependabot.yml:12", "has": "interval: weekly"}
       ],
       "entries": [
         {"node": "Dependabot", "kind": "orario", "what": "Weekly Dependabot schedule"}

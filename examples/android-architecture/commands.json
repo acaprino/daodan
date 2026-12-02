@@ -284,7 +284,7 @@
       "name": "GRADLE_USER_HOME",
       "secret": false,
       "units": [":", ":app", ":shared-test"],
-      "used_for": ["tests", "builds", "prepares"],
+      "used_for": ["tests", "builds", "starts", "debug"],
       "read_in": [
         "gradle/wrapper/gradle-wrapper.properties:1",
         "gradle/wrapper/gradle-wrapper.properties:4"
@@ -293,6 +293,48 @@
       "default_in": null,
       "set_in": [],
       "what": "Directory used by the Gradle wrapper to store downloaded Gradle distributions and caches; defaults to ~/.gradle when unset."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [":", ":app", ":shared-test"],
+      "used_for": ["tests", "builds", "starts", "debug"],
+      "read_in": [
+        "gradlew:121",
+        "gradlew.bat:40"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "JDK directory used by gradlew and gradlew.bat; falls back to java on PATH when unset."
+    },
+    {
+      "name": "JAVA_OPTS",
+      "secret": false,
+      "units": [":", ":app", ":shared-test"],
+      "used_for": ["tests", "builds", "starts", "debug"],
+      "read_in": [
+        "gradlew:238",
+        "gradlew.bat:75"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional JVM flags passed to the Gradle wrapper launcher process by gradlew and gradlew.bat."
+    },
+    {
+      "name": "GRADLE_OPTS",
+      "secret": false,
+      "units": [":", ":app", ":shared-test"],
+      "used_for": ["tests", "builds", "starts", "debug"],
+      "read_in": [
+        "gradlew:238",
+        "gradlew.bat:75"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional Gradle-specific JVM flags passed to the Gradle wrapper launcher process by gradlew and gradlew.bat."
     }
   ],
   "logins": [],

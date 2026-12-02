@@ -2,5 +2,5 @@
   "repo": "https://github.com/denoland/saaskit",
   "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
   "licence": "MIT",
-  "why": "Real-world Deno SaaS web application (Deno Hunt) built with Fresh, Preact, Tailwind CSS, Deno KV, GitHub OAuth, and optional Stripe subscriptions, run via deno task start."
+  "why": "Deno, Fresh, Preact, and Tailwind CSS SaaS web application template (Deno Hunt) backed by Deno KV, GitHub OAuth, and optional Stripe billing, run locally via deno task start."
 }

@@ -1,0 +1,625 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "convertx",
+  "modules": [
+    {
+      "name": "convertx-frontend",
+      "root": ".",
+      "tool": "bun",
+      "manifest": "package.json",
+      "lockfile": "bun.lock",
+      "languages": ["typescript", "javascript", "css", "shell", "dockerfile"],
+      "toolchains": [
+        {"tool": "bun", "version": "1.4.5", "declared_in": ".bun-version"},
+        {"tool": "bun", "version": "1.4.5", "declared_in": "mise.toml"},
+        {"tool": "bun", "version": "1.4.5-slim", "declared_in": "Dockerfile"},
+        {"tool": "bun", "version": "1.4.2", "declared_in": ".devcontainer/Dockerfile"}
+      ],
+      "technologies": [
+        "bun",
+        "typescript",
+        "elysia",
+        "elysia-eden",
+        "elysia-html",
+        "elysia-jwt",
+        "elysia-static",
+        "kitajs-html",
+        "sanitize-filename",
+        "sqlite",
+        "tailwindcss",
+        "postcss",
+        "tailwind-scrollbar",
+        "happy-dom",
+        "bun-test",
+        "eslint",
+        "typescript-eslint",
+        "knip",
+        "npm-run-all2",
+        "biome",
+        "prettier",
+        "docker",
+        "docker-compose",
+        "github-actions",
+        "renovate",
+        "mise",
+        "bash",
+        "assimp",
+        "calibre",
+        "dasel",
+        "djvulibre",
+        "dvisvgm",
+        "ffmpeg",
+        "graphicsmagick",
+        "imagemagick",
+        "inkscape",
+        "libheif",
+        "libjxl",
+        "libreoffice",
+        "markitdown",
+        "msgconvert",
+        "pandoc",
+        "poppler",
+        "potrace",
+        "resvg",
+        "libvips",
+        "vtracer",
+        "xelatex"
+      ],
+      "start": {"command": "bun run dev", "declared_in": "package.json:8", "port": 3000},
+      "build": {"command": "bun run build", "declared_in": "package.json:21"},
+      "lint": {"command": "bun run lint", "declared_in": "package.json:22"},
+      "test": {"command": "bun test", "declared_in": "package.json:28", "runner": "bun test", "source": "project"}
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "SQLite",
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": ["src/db/db.ts:1", "src/db/db.ts:55"],
+      "used_by": [
+        "src/db/db.ts::initializeDatabase",
+        "src/pages/user.tsx::user",
+        "src/pages/root.tsx::root",
+        "src/pages/upload.tsx::upload",
+        "src/pages/convert.tsx::convert",
+        "src/pages/results.tsx::results",
+        "src/pages/download.tsx::download",
+        "src/pages/history.tsx::history",
+        "src/pages/deleteJob.tsx::deleteJob",
+        "src/pages/deleteFile.tsx::deleteFile",
+        "src/converters/main.ts::handleConvert",
+        "src/index.tsx::clearJobs"
+      ]
+    },
+    {
+      "name": "FFmpeg",
+      "registry": "ffmpeg",
+      "type": "altro",
+      "declared_in": ["Dockerfile:26", "src/converters/ffmpeg.ts:911"],
+      "used_by": ["src/converters/ffmpeg.ts::convert", "src/helpers/printVersions.ts:31"]
+    },
+    {
+      "name": "Assimp",
+      "type": "altro",
+      "declared_in": ["Dockerfile:18", "src/converters/assimp.ts:126"],
+      "used_by": ["src/converters/assimp.ts::convert", "src/helpers/printVersions.ts:131"]
+    },
+    {
+      "name": "Calibre",
+      "type": "altro",
+      "declared_in": ["Dockerfile:20", "src/converters/calibre.ts:83"],
+      "used_by": ["src/converters/calibre.ts::convert", "src/helpers/printVersions.ts:143"]
+    },
+    {
+      "name": "Dasel",
+      "type": "altro",
+      "declared_in": ["Dockerfile:22", "src/converters/dasel.ts:30"],
+      "used_by": ["src/converters/dasel.ts::convert", "src/helpers/printVersions.ts:97"]
+    },
+    {
+      "name": "DjVuLibre",
+      "type": "altro",
+      "declared_in": ["Dockerfile:24", "src/converters/djvu.ts:23"],
+      "used_by": ["src/converters/djvu.ts::convert"]
+    },
+    {
+      "name": "dvisvgm",
+      "type": "altro",
+      "declared_in": ["Dockerfile:25", "src/converters/dvisvgm.ts:34"],
+      "used_by": ["src/converters/dvisvgm.ts::convert"]
+    },
+    {
+      "name": "GraphicsMagick",
+      "type": "altro",
+      "declared_in": ["Dockerfile:29", "src/converters/graphicsmagick.ts:324"],
+      "used_by": ["src/converters/graphicsmagick.ts::convert", "src/helpers/printVersions.ts:64"]
+    },
+    {
+      "name": "ImageMagick",
+      "type": "altro",
+      "declared_in": ["Dockerfile:30", "src/converters/imagemagick.ts:483"],
+      "used_by": ["src/converters/imagemagick.ts::convert", "src/helpers/printVersions.ts:53"]
+    },
+    {
+      "name": "Inkscape",
+      "type": "altro",
+      "declared_in": ["Dockerfile:31", "src/converters/inkscape.ts:41"],
+      "used_by": ["src/converters/inkscape.ts::convert", "src/helpers/printVersions.ts:75"]
+    },
+    {
+      "name": "libheif",
+      "type": "altro",
+      "declared_in": ["Dockerfile:33", "src/converters/libheif.ts:23"],
+      "used_by": ["src/converters/libheif.ts::convert", "src/helpers/printVersions.ts:154"]
+    },
+    {
+      "name": "libjxl",
+      "type": "altro",
+      "declared_in": ["Dockerfile:34", "src/converters/libjxl.ts:27", "src/converters/libjxl.ts:31"],
+      "used_by": ["src/converters/libjxl.ts::convert", "src/helpers/printVersions.ts:86"]
+    },
+    {
+      "name": "LibreOffice",
+      "type": "altro",
+      "declared_in": ["Dockerfile:35", "src/converters/libreoffice.ts:186"],
+      "used_by": ["src/converters/libreoffice.ts::convert", "src/helpers/printVersions.ts:177"]
+    },
+    {
+      "name": "MarkItDown",
+      "type": "altro",
+      "declared_in": ["Dockerfile:59", "src/converters/markitdown.ts:38"],
+      "used_by": ["src/converters/markitdown.ts::convert", "src/helpers/printVersions.ts:203"]
+    },
+    {
+      "name": "msgconvert",
+      "type": "altro",
+      "declared_in": ["Dockerfile:41", "src/converters/msgconvert.ts:29"],
+      "used_by": ["src/converters/msgconvert.ts::convert", "src/helpers/printVersions.ts:189"]
+    },
+    {
+      "name": "Pandoc",
+      "type": "altro",
+      "declared_in": ["Dockerfile:44", "src/converters/pandoc.ts:148"],
+      "used_by": ["src/converters/pandoc.ts::convert", "src/helpers/printVersions.ts:20"]
+    },
+    {
+      "name": "Poppler pdftops",
+      "type": "altro",
+      "declared_in": ["Dockerfile:45", "src/converters/pdftops.ts:31"],
+      "used_by": ["src/converters/pdftops.ts::convert"]
+    },
+    {
+      "name": "Potrace",
+      "type": "altro",
+      "declared_in": ["Dockerfile:46", "src/converters/potrace.ts:35"],
+      "used_by": ["src/converters/potrace.ts::convert", "src/helpers/printVersions.ts:165"]
+    },
+    {
+      "name": "resvg",
+      "type": "altro",
+      "declared_in": ["Dockerfile:49", "src/converters/resvg.ts:23"],
+      "used_by": ["src/converters/resvg.ts::convert", "src/helpers/printVersions.ts:120"]
+    },
+    {
+      "name": "libvips",
+      "type": "altro",
+      "declared_in": ["Dockerfile:39", "src/converters/vips.ts:124"],
+      "used_by": ["src/converters/vips.ts::convert", "src/helpers/printVersions.ts:42"]
+    },
+    {
+      "name": "VTracer",
+      "type": "altro",
+      "declared_in": ["Dockerfile:75", "src/converters/vtracer.ts:64"],
+      "used_by": ["src/converters/vtracer.ts::convert"]
+    },
+    {
+      "name": "TeX Live XeLaTeX",
+      "type": "altro",
+      "declared_in": ["Dockerfile:32", "Dockerfile:54", "src/converters/xelatex.ts:27"],
+      "used_by": ["src/converters/xelatex.ts::convert", "src/helpers/printVersions.ts:109"]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/run-bun-test.yml:19",
+        ".github/workflows/check-lint.yml:19",
+        ".github/workflows/autofix.yml:15",
+        ".github/workflows/docker-publish.yml:36"
+      ],
+      "used_by": [
+        ".github/workflows/run-bun-test.yml",
+        ".github/workflows/check-lint.yml",
+        ".github/workflows/autofix.yml",
+        ".github/workflows/docker-publish.yml",
+        ".github/workflows/dockerhub-description.yml",
+        ".github/workflows/remove-docker-tag.yml",
+        ".github/workflows/conventional-label.yml"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": ["Dockerfile:75", ".devcontainer/Dockerfile:48", "src/components/base.tsx:30", "src/pages/user.tsx:217"],
+      "used_by": ["Dockerfile", ".devcontainer/Dockerfile", "src/components/base.tsx", "src/pages/user.tsx"]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": ["Dockerfile:1", "Dockerfile:9", ".github/workflows/docker-publish.yml:167", ".github/workflows/dockerhub-description.yml:23"],
+      "used_by": ["Dockerfile", ".devcontainer/Dockerfile", ".github/workflows/docker-publish.yml", ".github/workflows/dockerhub-description.yml"]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "url": "https://ghcr.io",
+      "declared_in": [".github/workflows/docker-publish.yml:73", ".github/workflows/remove-docker-tag.yml:18", ".devcontainer/devcontainer.json:7"],
+      "used_by": [".github/workflows/docker-publish.yml", ".github/workflows/remove-docker-tag.yml", ".devcontainer/devcontainer.json"]
+    },
+    {
+      "name": "Debian APT repositories",
+      "type": "servizio o API",
+      "declared_in": ["Dockerfile:17", ".devcontainer/Dockerfile:5"],
+      "used_by": ["Dockerfile", ".devcontainer/Dockerfile"]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": ["Dockerfile:59", "Dockerfile:63"],
+      "used_by": ["Dockerfile"]
+    },
+    {
+      "name": "npm registry",
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": ["Dockerfile:4", ".github/workflows/run-bun-test.yml:30", "bun.lock:1"],
+      "used_by": ["Dockerfile", ".github/workflows/run-bun-test.yml", ".github/workflows/check-lint.yml", ".github/workflows/autofix.yml"]
+    },
+    {
+      "name": "Renovate",
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": ["renovate.json:2"],
+      "used_by": ["renovate.json"]
+    },
+    {
+      "name": "autofix.ci",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/autofix.yml:30"],
+      "used_by": [".github/workflows/autofix.yml"]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "at": "src/pages/root.tsx:23", "auth": "manual JWT or anonymous session"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/setup", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:167", "auth": "FIRST_RUN only"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/register", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:228", "auth": "ACCOUNT_REGISTRATION only"},
+      {"module": "convertx-frontend", "method": "POST", "path": "/register", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:284", "auth": "FIRST_RUN or ACCOUNT_REGISTRATION"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:339", "auth": null},
+      {"module": "convertx-frontend", "method": "POST", "path": "/login", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:361", "auth": null},
+      {"module": "convertx-frontend", "method": "GET", "path": "/logoff", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:401", "auth": null},
+      {"module": "convertx-frontend", "method": "POST", "path": "/logoff", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:408", "auth": null},
+      {"module": "convertx-frontend", "method": "GET", "path": "/account", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:416", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "POST", "path": "/account", "handler": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:435", "auth": "manual JWT check on auth cookie"},
+      {"module": "convertx-frontend", "method": "POST", "path": "/upload", "handler": "src/pages/upload.tsx::upload", "at": "src/pages/upload.tsx:10", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "POST", "path": "/conversions", "handler": "src/pages/chooseConverter.tsx::chooseConverter", "at": "src/pages/chooseConverter.tsx:7", "auth": null},
+      {"module": "convertx-frontend", "method": "POST", "path": "/convert", "handler": "src/pages/convert.tsx::convert", "at": "src/pages/convert.tsx:15", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "POST", "path": "/delete", "handler": "src/pages/deleteFile.tsx::deleteFile", "at": "src/pages/deleteFile.tsx:13", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/results/:jobId", "handler": "src/pages/results.tsx::results", "at": "src/pages/results.tsx:156", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "POST", "path": "/progress/:jobId", "handler": "src/pages/results.tsx::results", "at": "src/pages/results.tsx:207", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/download/:userId/:jobId/:fileName", "handler": "src/pages/download.tsx::download", "at": "src/pages/download.tsx:18", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/archive/:jobId", "handler": "src/pages/download.tsx::download", "at": "src/pages/download.tsx:46", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/history", "handler": "src/pages/history.tsx::history", "at": "src/pages/history.tsx:20", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "POST", "path": "/delete/:jobId", "handler": "src/pages/deleteJob.tsx::deleteJob", "at": "src/pages/deleteJob.tsx:16", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "POST", "path": "/delete-multiple", "handler": "src/pages/deleteJob.tsx::deleteJob", "at": "src/pages/deleteJob.tsx:46", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/converters", "handler": "src/pages/listConverters.tsx::listConverters", "at": "src/pages/listConverters.tsx:10", "auth": "userService auth macro"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/healthcheck", "handler": "src/pages/healthcheck.tsx::healthcheck", "at": "src/pages/healthcheck.tsx:6", "auth": false},
+      {"module": "convertx-frontend", "method": "GET", "path": "/generated.css", "handler": "src/index.tsx:69", "at": "src/index.tsx:69", "note": "registered dynamically only when NODE_ENV !== production; in production served from public/generated.css"},
+      {"module": "convertx-frontend", "method": "GET", "path": "/*", "literal": "staticPlugin", "kind": "static files served from public/ via @elysiajs/static", "static": "public", "at": "src/index.tsx:40"}
+    ],
+    "page": [
+      {"module": "convertx-frontend", "template": "src/pages/root.tsx", "route": "/", "title": "ConvertX", "rendered_by": "src/pages/root.tsx::root", "at": "src/pages/root.tsx:135", "components": ["BaseHtml", "Header"], "script": "public/script.ts"},
+      {"module": "convertx-frontend", "template": "src/pages/user.tsx", "route": "/setup", "title": "ConvertX | Setup", "rendered_by": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:173", "components": ["BaseHtml"]},
+      {"module": "convertx-frontend", "template": "src/pages/user.tsx", "route": "/register", "title": "ConvertX | Register", "rendered_by": "src/pages/user.tsx::user", "at": "src/pages/user.tsx:234", "components": ["BaseHtml", "Header"]},
+      {"module": "convertx-frontend", "template": "src/pages/user.tsx", "route": "/login", "title": "ConvertX | Login", "rendered_by": "src/pages/user.tsx::LoginPage", "at": "src/pages/user.tsx:32", "components": ["BaseHtml", "Header", "ErrorBanner"]},
+      {"module": "convertx-frontend", "template": "src/pages/user.tsx", "route": "/account", "title": "ConvertX | Account", "rendered_by": "src/pages/user.tsx::AccountPage", "at": "src/pages/user.tsx:98", "components": ["BaseHtml", "Header", "ErrorBanner"]},
+      {"module": "convertx-frontend", "template": "src/pages/results.tsx", "route": "/results/:jobId", "title": "ConvertX | Result", "rendered_by": "src/pages/results.tsx::results", "at": "src/pages/results.tsx:183", "components": ["BaseHtml", "Header", "ResultsArticle"], "script": "public/results.ts"},
+      {"module": "convertx-frontend", "template": "src/pages/results.tsx", "route": "/progress/:jobId", "title": null, "kind": "HTML fragment", "rendered_by": "src/pages/results.tsx::ResultsArticle", "at": "src/pages/results.tsx:14"},
+      {"module": "convertx-frontend", "template": "src/pages/history.tsx", "route": "/history", "title": "ConvertX | Results", "rendered_by": "src/pages/history.tsx::history", "at": "src/pages/history.tsx:43", "components": ["BaseHtml", "Header", "DeleteIcon", "EyeIcon"], "script": "public/history.ts"},
+      {"module": "convertx-frontend", "template": "src/pages/listConverters.tsx", "route": "/converters", "title": "ConvertX | Converters", "rendered_by": "src/pages/listConverters.tsx::listConverters", "at": "src/pages/listConverters.tsx:13", "components": ["BaseHtml", "Header"]},
+      {"module": "convertx-frontend", "template": "src/pages/chooseConverter.tsx", "route": "/conversions", "title": null, "kind": "HTML fragment", "rendered_by": "src/pages/chooseConverter.tsx::chooseConverter", "at": "src/pages/chooseConverter.tsx:14"}
+    ],
+    "component": [
+      {"module": "convertx-frontend", "symbol": "src/components/base.tsx::BaseHtml", "at": "src/components/base.tsx:3", "kind": "HTML shell layout"},
+      {"module": "convertx-frontend", "symbol": "src/components/header.tsx::Header", "at": "src/components/header.tsx:1", "kind": "navigation header"},
+      {"module": "convertx-frontend", "symbol": "src/pages/user.tsx::ErrorBanner", "at": "src/pages/user.tsx:21", "kind": "alert banner"},
+      {"module": "convertx-frontend", "symbol": "src/icons/delete.tsx::DeleteIcon", "at": "src/icons/delete.tsx:1", "kind": "SVG icon"},
+      {"module": "convertx-frontend", "symbol": "src/icons/download.tsx::DownloadIcon", "at": "src/icons/download.tsx:1", "kind": "SVG icon"},
+      {"module": "convertx-frontend", "symbol": "src/icons/eye.tsx::EyeIcon", "at": "src/icons/eye.tsx:1", "kind": "SVG icon"}
+    ],
+    "client_script": [
+      {"module": "convertx-frontend", "at": "public/script.ts:29", "bundle": "public/script.js", "used_by": ["src/pages/root.tsx:267"], "uses_eden": true, "what": "Drag-and-drop/file upload via XHR, format discovery via Eden POST /conversions, staged file removal via Eden POST /delete and preset target selection"},
+      {"module": "convertx-frontend", "at": "public/results.ts:11", "bundle": "public/results.js", "used_by": ["src/pages/results.tsx:199"], "uses_eden": true, "what": "Polls Eden POST /progress/:jobId every 1s until conversion finishes and triggers staggered Download All clicks"},
+      {"module": "convertx-frontend", "at": "public/history.ts:15", "bundle": "public/history.js", "used_by": ["src/pages/history.tsx:245"], "uses_eden": true, "what": "Expands job detail rows, tracks checkbox selection and posts batched Eden POST /delete-multiple requests"},
+      {"module": "convertx-frontend", "symbol": "src/eden.ts::createEdenClient", "at": "src/eden.ts:42", "used_by": ["src/index.tsx:93"], "what": "Typed Eden client factory derived from composed Elysia App type"}
+    ],
+    "action": [
+      {"label": "Branding / Home", "in": "src/components/header.tsx", "at": "src/components/header.tsx:98", "does": "GET /"},
+      {"label": "History", "in": "src/components/header.tsx", "at": "src/components/header.tsx:27", "does": "GET /history (when loggedIn and !hideHistory)"},
+      {"label": "Account", "in": "src/components/header.tsx", "at": "src/components/header.tsx:40", "does": "GET /account (when loggedIn and !allowUnauthenticated)"},
+      {"label": "Logout", "in": "src/components/header.tsx", "at": "src/components/header.tsx:53", "does": "GET /logoff (when loggedIn and !allowUnauthenticated)"},
+      {"label": "Login", "in": "src/components/header.tsx", "at": "src/components/header.tsx:70", "does": "GET /login (when logged out)"},
+      {"label": "Register (header)", "in": "src/components/header.tsx", "at": "src/components/header.tsx:82", "does": "GET /register (when logged out and accountRegistration)"},
+      {"label": "Create account", "in": "src/pages/user.tsx", "at": "src/pages/user.tsx:208", "does": "POST /register from /setup form"},
+      {"label": "Register (login page link)", "in": "src/pages/user.tsx", "at": "src/pages/user.tsx:81", "does": "GET /register (when ACCOUNT_REGISTRATION)"},
+      {"label": "Login (submit)", "in": "src/pages/user.tsx", "at": "src/pages/user.tsx:88", "does": "POST /login"},
+      {"label": "Register (submit)", "in": "src/pages/user.tsx", "at": "src/pages/user.tsx:275", "does": "POST /register"},
+      {"label": "Update", "in": "src/pages/user.tsx", "at": "src/pages/user.tsx:155", "does": "POST /account"},
+      {"label": "Choose a file / Dropzone", "in": "src/pages/root.tsx", "at": "src/pages/root.tsx:176", "does": "uploads via XHR POST /upload and queries POST /conversions", "handler": "public/script.ts:252"},
+      {"label": "Remove staged file", "in": "public/script.ts", "at": "public/script.ts:102", "does": "POST /delete via Eden", "handler": "public/script.ts::deleteRow"},
+      {"label": "Search for conversions / target button", "in": "src/pages/root.tsx", "at": "src/pages/root.tsx:191", "does": "filters and picks target format and converter", "handler": "public/script.ts::updateSearchBar"},
+      {"label": "Convert", "in": "src/pages/root.tsx", "at": "src/pages/root.tsx:261", "does": "POST /convert with file_names JSON and convert_to"},
+      {"label": "Delete job (results page)", "in": "src/pages/results.tsx", "at": "src/pages/results.tsx:34", "does": "POST /delete/:jobId"},
+      {"label": "Tar", "in": "src/pages/results.tsx", "at": "src/pages/results.tsx:46", "does": "GET /archive/:jobId"},
+      {"label": "All", "in": "src/pages/results.tsx", "at": "src/pages/results.tsx:53", "does": "clicks each file download link with 300ms stagger", "handler": "public/results.ts:42"},
+      {"label": "Preview converted file", "in": "src/pages/results.tsx", "at": "src/pages/results.tsx:127", "does": "GET /download/:userId/:jobId/:fileName"},
+      {"label": "Download converted file", "in": "src/pages/results.tsx", "at": "src/pages/results.tsx:136", "does": "GET /download/:userId/:jobId/:fileName"},
+      {"label": "Delete Selected", "in": "src/pages/history.tsx", "at": "src/pages/history.tsx:63", "does": "batched Eden POST /delete-multiple", "handler": "public/history.ts:61"},
+      {"label": "View job results (history row)", "in": "src/pages/history.tsx", "at": "src/pages/history.tsx:193", "does": "GET /results/:jobId"},
+      {"label": "Delete job (history row)", "in": "src/pages/history.tsx", "at": "src/pages/history.tsx:197", "does": "POST /delete/:jobId"},
+      {"label": "Expand job details", "in": "src/pages/history.tsx", "at": "src/pages/history.tsx:162", "does": "toggles file list row in DOM", "handler": "public/history.ts:21"}
+    ],
+    "main": [
+      {"module": "convertx-frontend", "at": "src/index.tsx:76", "what": "Elysia HTTP server entrypoint listening on process.env.PORT || 3000"},
+      {"module": "convertx-frontend", "at": "entrypoint.sh:1", "what": "Docker container entrypoint configuring PUID, PGID, UMASK and execing /app/convertx"}
+    ],
+    "scheduled": [
+      {"module": "convertx-frontend", "symbol": "src/index.tsx::clearJobs", "at": "src/index.tsx:99", "schedule": "every AUTO_DELETE_EVERY_N_HOURS hours (default 24h) via scheduleDelayed", "what": "Deletes expired jobs from SQLite and removes their upload and output directories"}
+    ],
+    "event": [
+      {"module": "convertx-frontend", "symbol": "src/services/user.ts::userService", "at": "src/services/user.ts:34", "kind": "Elysia auth macro", "what": "Verifies auth JWT cookie on every route with auth: true"},
+      {"module": "convertx-frontend", "at": "src/index.tsx:57", "kind": "Elysia onError hook", "what": "Logs 404 warnings and uncaught server errors"},
+      {"module": "convertx-frontend", "symbol": "src/index.tsx::handleShutdown", "at": "src/index.tsx:144", "kind": "SIGINT/SIGTERM signal handler", "what": "Cancels cleanup timer, stops Elysia server and closes SQLite DB"}
+    ],
+    "test": [
+      {"module": "convertx-frontend", "at": "tests/preload.ts:1", "runner": "bun test", "scope": "unit", "what": "Preload hook isolating DB_PATH, CONVERTX_TEST_ROOT, env flags and src/index dirs for all 48 non-integration test files"},
+      {"module": "convertx-frontend", "at": "tests/client/dom.ts:46", "runner": "bun test", "scope": "unit", "what": "Happy DOM harness testing public/script.ts, public/results.ts and public/history.ts"},
+      {"module": "convertx-frontend", "at": "tests/pages/helpers/app.ts:33", "runner": "bun test", "scope": "unit", "what": "In-process Elysia app harness used by 13 of the 14 tests/pages/*.test.ts files (tests/pages/auth.test.ts builds a minimal Elysia instance directly)"},
+      {"module": "convertx-frontend", "at": "tests/eden/app.test.ts:5", "runner": "bun test", "scope": "unit", "what": "Verifies src/eden.ts app route composition"},
+      {"module": "convertx-frontend", "at": "tests/integration/converters/all-formats.test.ts:24", "runner": "bun test", "scope": "integration", "what": "Runs real CLI converters in Docker test image against sample inputs and matches snapshot"},
+      {"module": "convertx-frontend", "at": "tests/integration/printVersions.test.ts:17", "runner": "bun test", "scope": "integration", "what": "Verifies production version logging of all installed CLI binaries inside Docker test image"}
+    ]
+  },
+  "routes": [
+    {"caller": "src/components/header.tsx:98", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root"},
+    {"caller": "src/components/header.tsx:27", "module": "convertx-frontend", "method": "GET", "path": "/history", "handler": "src/pages/history.tsx::history"},
+    {"caller": "src/components/header.tsx:40", "module": "convertx-frontend", "method": "GET", "path": "/account", "handler": "src/pages/user.tsx::user"},
+    {"caller": "src/components/header.tsx:53", "module": "convertx-frontend", "method": "GET", "path": "/logoff", "handler": "src/pages/user.tsx::user"},
+    {"caller": "src/components/header.tsx:70", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user"},
+    {"caller": "src/components/header.tsx:82", "module": "convertx-frontend", "method": "GET", "path": "/register", "handler": "src/pages/user.tsx::user"},
+    {"caller": "src/components/base.tsx:18", "module": "convertx-frontend", "method": "GET", "path": "/generated.css", "handler": "src/index.tsx:69", "note": "dev route or static public/generated.css"},
+    {"caller": "src/components/base.tsx:19", "module": "convertx-frontend", "method": "GET", "path": "/*", "kind": "static asset apple-touch-icon.png"},
+    {"caller": "src/components/base.tsx:20", "module": "convertx-frontend", "method": "GET", "path": "/*", "kind": "static asset favicon-32x32.png"},
+    {"caller": "src/components/base.tsx:21", "module": "convertx-frontend", "method": "GET", "path": "/*", "kind": "static asset favicon-16x16.png"},
+    {"caller": "src/components/base.tsx:22", "module": "convertx-frontend", "method": "GET", "path": "/*", "kind": "static asset site.webmanifest"},
+    {"caller": "src/pages/user.tsx:50", "module": "convertx-frontend", "method": "POST", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "form post to current URL"},
+    {"caller": "src/pages/user.tsx:81", "module": "convertx-frontend", "method": "GET", "path": "/register", "handler": "src/pages/user.tsx::user"},
+    {"caller": "src/pages/user.tsx:117", "module": "convertx-frontend", "method": "POST", "path": "/account", "handler": "src/pages/user.tsx::user", "kind": "form post to current URL"},
+    {"caller": "src/pages/user.tsx:183", "module": "convertx-frontend", "method": "POST", "path": "/register", "handler": "src/pages/user.tsx::user"},
+    {"caller": "src/pages/user.tsx:250", "module": "convertx-frontend", "method": "POST", "path": "/register", "handler": "src/pages/user.tsx::user", "kind": "form post to current URL"},
+    {"caller": "src/pages/root.tsx:186", "module": "convertx-frontend", "method": "POST", "path": "/convert", "handler": "src/pages/convert.tsx::convert"},
+    {"caller": "src/pages/root.tsx:267", "module": "convertx-frontend", "method": "GET", "path": "/*", "kind": "static script script.js"},
+    {"caller": "public/script.ts:33", "module": "convertx-frontend", "method": "POST", "path": "/conversions", "handler": "src/pages/chooseConverter.tsx::chooseConverter", "kind": "Eden client call"},
+    {"caller": "public/script.ts:39", "module": "convertx-frontend", "method": "POST", "path": "/delete", "handler": "src/pages/deleteFile.tsx::deleteFile", "kind": "Eden client call"},
+    {"caller": "public/script.ts:328", "module": "convertx-frontend", "method": "POST", "path": "/upload", "handler": "src/pages/upload.tsx::upload", "kind": "XMLHttpRequest multipart upload"},
+    {"caller": "src/pages/results.tsx:34", "module": "convertx-frontend", "method": "POST", "path": "/delete/:jobId", "handler": "src/pages/deleteJob.tsx::deleteJob"},
+    {"caller": "src/pages/results.tsx:46", "module": "convertx-frontend", "method": "GET", "path": "/archive/:jobId", "handler": "src/pages/download.tsx::download"},
+    {"caller": "src/pages/results.tsx:127", "module": "convertx-frontend", "method": "GET", "path": "/download/:userId/:jobId/:fileName", "handler": "src/pages/download.tsx::download", "through": "src/helpers/buildDownloadUrl.ts::buildDownloadUrl"},
+    {"caller": "src/pages/results.tsx:136", "module": "convertx-frontend", "method": "GET", "path": "/download/:userId/:jobId/:fileName", "handler": "src/pages/download.tsx::download", "through": "src/helpers/buildDownloadUrl.ts::buildDownloadUrl"},
+    {"caller": "src/pages/results.tsx:199", "module": "convertx-frontend", "method": "GET", "path": "/*", "kind": "static script results.js"},
+    {"caller": "public/results.ts:18", "module": "convertx-frontend", "method": "POST", "path": "/progress/:jobId", "handler": "src/pages/results.tsx::results", "kind": "Eden client polling call"},
+    {"caller": "src/pages/history.tsx:193", "module": "convertx-frontend", "method": "GET", "path": "/results/:jobId", "handler": "src/pages/results.tsx::results"},
+    {"caller": "src/pages/history.tsx:197", "module": "convertx-frontend", "method": "POST", "path": "/delete/:jobId", "handler": "src/pages/deleteJob.tsx::deleteJob"},
+    {"caller": "src/pages/history.tsx:245", "module": "convertx-frontend", "method": "GET", "path": "/*", "kind": "static script history.js"},
+    {"caller": "public/history.ts:71", "module": "convertx-frontend", "method": "POST", "path": "/delete-multiple", "handler": "src/pages/deleteJob.tsx::deleteJob", "kind": "Eden client batched call"},
+    {"caller": "src/services/user.ts:39", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "302 redirect on unauthorized HTML request"},
+    {"caller": "src/pages/user.tsx:169", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:230", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:287", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:334", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:342", "module": "convertx-frontend", "method": "GET", "path": "/setup", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:350", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:397", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:406", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:413", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:419", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:425", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:438", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:443", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:451", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/user.tsx:488", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/root.tsx:27", "module": "convertx-frontend", "method": "GET", "path": "/setup", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/root.tsx:31", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/root.tsx:101", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/root.tsx:107", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/upload.tsx:13", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/upload.tsx:21", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:18", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:23", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:27", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:36", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:61", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:68", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:72", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:76", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/convert.tsx:104", "module": "convertx-frontend", "method": "GET", "path": "/results/:jobId", "handler": "src/pages/results.tsx::results", "kind": "redirect"},
+    {"caller": "src/pages/deleteFile.tsx:16", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/deleteFile.tsx:24", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/history.tsx:23", "module": "convertx-frontend", "method": "GET", "path": "/", "handler": "src/pages/root.tsx::root", "kind": "redirect"},
+    {"caller": "src/pages/history.tsx:27", "module": "convertx-frontend", "method": "GET", "path": "/login", "handler": "src/pages/user.tsx::user", "kind": "redirect"},
+    {"caller": "src/pages/deleteJob.tsx:39", "module": "convertx-frontend", "method": "GET", "path": "/history", "handler": "src/pages/history.tsx::history", "kind": "redirect"}
+  ],
+  "external_calls": [
+    {"caller": "src/converters/assimp.ts:125", "to": "Assimp", "what": "execFile assimp export <input> <output> -f<format>", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/calibre.ts:83", "to": "Calibre", "what": "execFile ebook-convert <input> <output>", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/dasel.ts:30", "to": "Dasel", "what": "execFile dasel reading input format and writing converted output via fs.writeFile", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/djvu.ts:23", "to": "DjVuLibre", "what": "execFile ddjvu -format=<convertTo> <input> <output>", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/dvisvgm.ts:34", "to": "dvisvgm", "what": "execFile dvisvgm converting DVI/EPS/PDF/PS to SVG/SVGZ", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/ffmpeg.ts:910", "to": "ffmpeg", "what": "execFile ffmpeg with FFMPEG_ARGS, codec/audio flags, FFMPEG_OUTPUT_ARGS and 50MB maxBuffer", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/graphicsmagick.ts:324", "to": "GraphicsMagick", "what": "execFile gm convert <input> -auto-orient <output>", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/imagemagick.ts:482", "to": "ImageMagick", "what": "execFile magick converting raster/vector/PDF/EMF images with -auto-orient", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/inkscape.ts:41", "to": "Inkscape", "what": "execFile inkscape <input> -o <output>", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/libheif.ts:23", "to": "libheif", "what": "execFile heif-convert <input> <output>", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/libjxl.ts:35", "to": "libjxl", "what": "execFile djxl or cjxl <input> <output>", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/libreoffice.ts:186", "to": "LibreOffice", "what": "execFile soffice --headless --convert-to <target> ...", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/markitdown.ts:38", "to": "MarkItDown", "what": "execFile markitdown <input> -o <output>", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/msgconvert.ts:29", "to": "msgconvert", "what": "execFile msgconvert converting Outlook .msg to .eml", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/pandoc.ts:148", "to": "Pandoc", "what": "execFile pandoc converting documents across markup and office formats", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/pdftops.ts:31", "to": "Poppler pdftops", "what": "execFile pdftops converting PDF to PS/EPS", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/potrace.ts:35", "to": "Potrace", "what": "execFile potrace tracing bitmap to vector output", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/resvg.ts:23", "to": "resvg", "what": "execFile resvg rendering SVG to PNG", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/vips.ts:124", "to": "libvips", "what": "execFile vips converting images", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/vtracer.ts:64", "to": "VTracer", "what": "execFile vtracer tracing raster images to SVG", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/converters/xelatex.ts:26", "to": "TeX Live XeLaTeX", "what": "execFile latexmk -xelatex compiling LaTeX to PDF", "used_by": ["src/converters/main.ts::mainConverter"]},
+    {"caller": "src/helpers/printVersions.ts:20", "to": "Pandoc", "what": "exec pandoc -v on production startup (alongside 16 other CLI version probes in printVersions.ts:31-203)"},
+    {"caller": "Dockerfile:1", "to": "docker-hub", "what": "pulls oven/bun:1.4.5-slim and debian:testing-slim base images at build time"},
+    {"caller": "Dockerfile:4", "to": "npm", "what": "bun install --frozen-lockfile downloads npm packages at build time"},
+    {"caller": "Dockerfile:17", "to": "Debian APT repositories", "what": "apt-get install downloads converter system packages at build time"},
+    {"caller": "Dockerfile:59", "to": "PyPI", "what": "pipx install markitdown[all] and Brotli upgrade at build time"},
+    {"caller": "Dockerfile:75", "to": "github", "what": "curl downloads VTracer 0.6.4 release tarball from GitHub Releases at build time"},
+    {"caller": ".github/workflows/docker-publish.yml:104", "to": "GitHub Container Registry", "what": "pushes per-arch digests and merged multi-arch manifest to ghcr.io"},
+    {"caller": ".github/workflows/docker-publish.yml:167", "to": "docker-hub", "what": "pushes merged multi-arch image manifest and README description to Docker Hub"},
+    {"caller": ".github/workflows/autofix.yml:30", "to": "autofix.ci", "what": "commits lint/format fixes on pull requests"}
+  ],
+  "stores": {
+    "database/users": {
+      "node_type": "entità",
+      "kind": "SQLite table",
+      "declared_in": ["src/db/db.ts:11", "src/db/types.ts:19"],
+      "writes": ["src/pages/user.tsx::user"],
+      "reads": ["src/pages/user.tsx::user", "src/pages/root.tsx::root"]
+    },
+    "database/jobs": {
+      "node_type": "entità",
+      "kind": "SQLite table",
+      "declared_in": ["src/db/db.ts:24", "src/db/types.ts:9"],
+      "writes": [
+        "src/pages/root.tsx::root",
+        "src/pages/convert.tsx::convert",
+        "src/pages/deleteJob.tsx::deleteJob",
+        "src/index.tsx::clearJobs"
+      ],
+      "reads": [
+        "src/pages/root.tsx::root",
+        "src/pages/upload.tsx::upload",
+        "src/pages/convert.tsx::convert",
+        "src/pages/results.tsx::results",
+        "src/pages/download.tsx::download",
+        "src/pages/history.tsx::history",
+        "src/pages/deleteJob.tsx::deleteJob",
+        "src/pages/deleteFile.tsx::deleteFile",
+        "src/index.tsx::clearJobs"
+      ]
+    },
+    "database/file_names": {
+      "node_type": "entità",
+      "kind": "SQLite table",
+      "declared_in": ["src/db/db.ts:16", "src/db/types.ts:1"],
+      "writes": ["src/converters/main.ts::handleConvert"],
+      "reads": ["src/pages/results.tsx::results", "src/pages/history.tsx::history"]
+    },
+    "cookies/auth": {
+      "node_type": "entità",
+      "kind": "HTTP-only signed JWT cookie in browser",
+      "declared_in": ["src/services/user.ts:26", "src/services/user.ts:30"],
+      "writes": ["src/pages/user.tsx::user", "src/pages/root.tsx::root", "src/services/user.ts::userService"],
+      "reads": ["src/services/user.ts::userService", "src/pages/user.tsx::user", "src/pages/root.tsx::root", "src/pages/convert.tsx::convert"]
+    },
+    "cookies/jobId": {
+      "node_type": "entità",
+      "kind": "HTTP-only cookie tracking current upload job id",
+      "declared_in": ["src/services/user.ts:27", "src/pages/root.tsx:124"],
+      "writes": ["src/pages/root.tsx::root"],
+      "reads": ["src/pages/upload.tsx::upload", "src/pages/convert.tsx::convert", "src/pages/deleteFile.tsx::deleteFile"]
+    },
+    "cookies/job_id": {
+      "node_type": "entità",
+      "kind": "cookie name read/removed by results routes (mismatched with jobId)",
+      "declared_in": ["src/pages/results.tsx:157", "src/pages/results.tsx:208"],
+      "writes": ["src/pages/results.tsx::results"],
+      "reads": ["src/pages/results.tsx::results"]
+    },
+    "files/data/mydb.sqlite": {
+      "node_type": "filesystem",
+      "kind": "SQLite database file at DB_PATH or ./data/mydb.sqlite",
+      "declared_in": ["src/db/db.ts:53"],
+      "writes": ["src/db/db.ts::initializeDatabase"],
+      "reads": ["src/db/db.ts::initializeDatabase"]
+    },
+    "files/data/uploads": {
+      "node_type": "filesystem",
+      "kind": "directory ./data/uploads/<userId>/<jobId>/ holding uploaded input files",
+      "declared_in": ["src/index.tsx:26"],
+      "writes": ["src/pages/upload.tsx::upload", "src/pages/deleteFile.tsx::deleteFile", "src/pages/deleteJob.tsx::deleteJob", "src/index.tsx::clearJobs"],
+      "reads": ["src/converters/main.ts::handleConvert", "src/converters/vcf.ts::convert"]
+    },
+    "files/data/output": {
+      "node_type": "filesystem",
+      "kind": "directory ./data/output/<userId>/<jobId>/ holding converted files and .tar archives",
+      "declared_in": ["src/index.tsx:27"],
+      "writes": ["src/pages/convert.tsx::convert", "src/converters/vcf.ts::convert", "src/converters/dasel.ts::convert", "src/pages/download.tsx::download", "src/pages/deleteJob.tsx::deleteJob", "src/index.tsx::clearJobs"],
+      "reads": ["src/converters/main.ts::handleConvert", "src/pages/download.tsx::download"]
+    },
+    "files/public": {
+      "node_type": "filesystem",
+      "kind": "static assets folder served by @elysiajs/static including generated JS bundles and CSS",
+      "declared_in": ["src/index.tsx:41", "package.json:16", "package.json:17"],
+      "writes": ["package.json:16", "package.json:17"],
+      "reads": ["src/index.tsx:40"]
+    }
+  },
+  "config": [
+    {"key": "ACCOUNT_REGISTRATION", "declared_in": ["src/helpers/env.ts:1", "compose.yaml:15"], "reads": ["src/pages/user.tsx:39", "src/pages/user.tsx:79", "src/pages/user.tsx:229", "src/pages/user.tsx:286", "src/pages/root.tsx:140"], "value": false},
+    {"key": "HTTP_ALLOWED", "declared_in": ["src/helpers/env.ts:4", "compose.yaml:17"], "reads": ["src/pages/user.tsx:329", "src/pages/user.tsx:392", "src/pages/root.tsx:76", "src/pages/root.tsx:127"], "value": false},
+    {"key": "ALLOW_UNAUTHENTICATED", "declared_in": ["src/helpers/env.ts:6", "compose.yaml:18"], "reads": ["src/pages/root.tsx:25", "src/pages/root.tsx:37", "src/pages/user.tsx:40", "src/pages/history.tsx:48", "src/pages/results.tsx:187", "src/pages/listConverters.tsx:17"], "value": false},
+    {"key": "AUTO_DELETE_EVERY_N_HOURS", "declared_in": ["src/helpers/env.ts:9", "compose.yaml:19"], "reads": ["src/index.tsx:96", "src/index.tsx:123"], "value": 24},
+    {"key": "HIDE_HISTORY", "declared_in": ["src/helpers/env.ts:13", "compose.yaml:22"], "reads": ["src/pages/history.tsx:22", "src/pages/root.tsx:142", "src/pages/user.tsx:41"], "value": false},
+    {"key": "BRANDING", "declared_in": ["src/helpers/env.ts:15"], "reads": ["src/pages/root.tsx:139", "src/pages/user.tsx:38", "src/pages/history.tsx:47", "src/pages/results.tsx:189", "src/pages/listConverters.tsx:18"], "value": "ConvertX"},
+    {"key": "WEBROOT", "declared_in": ["src/helpers/env.ts:17", "compose.yaml:21"], "reads": ["src/index.tsx:36", "src/services/user.ts:39", "src/pages/user.tsx:34", "src/pages/root.tsx:27", "src/pages/upload.tsx:13", "src/pages/convert.tsx:18", "src/pages/results.tsx:34", "src/pages/download.tsx:26", "src/pages/history.tsx:23", "src/pages/deleteJob.tsx:24", "src/pages/deleteFile.tsx:16", "src/pages/listConverters.tsx:13"], "value": ""},
+    {"key": "LANGUAGE", "declared_in": ["src/helpers/env.ts:19"], "reads": ["src/pages/history.tsx:180"], "value": "en"},
+    {"key": "MAX_CONVERT_PROCESS", "declared_in": ["src/helpers/env.ts:21"], "reads": ["src/converters/main.ts:182"], "value": 0},
+    {"key": "UNAUTHENTICATED_USER_SHARING", "declared_in": ["src/helpers/env.ts:26", "compose.yaml:24"], "reads": ["src/pages/root.tsx:61"], "value": false},
+    {"key": "TZ", "declared_in": ["src/helpers/env.ts:29", "compose.yaml:23", "tests/preload.ts:34"], "reads": ["src/pages/history.tsx:181"]},
+    {"key": "JWT_SECRET", "declared_in": ["src/services/user.ts:16", "mise.toml:5", "compose.yaml:16", ".devcontainer/devcontainer.json:51"], "reads": ["src/services/user.ts:16"], "note": "secret; falls back to crypto.randomUUID() at startup"},
+    {"key": "PORT", "declared_in": ["src/index.tsx:76"], "reads": ["src/index.tsx:76", "src/index.tsx:86"], "value": 3000},
+    {"key": "NODE_ENV", "declared_in": ["Dockerfile:93", ".devcontainer/Dockerfile:69", "package.json:19"], "reads": ["src/index.tsx:65", "src/helpers/printVersions.ts:8"]},
+    {"key": "DB_PATH", "declared_in": ["src/db/db.ts:53"], "reads": ["src/db/db.ts:53"], "value": "./data/mydb.sqlite"},
+    {"key": "FFMPEG_ARGS", "declared_in": ["src/converters/ffmpeg.ts:898", "compose.yaml:20"], "reads": ["src/converters/ffmpeg.ts:898"]},
+    {"key": "FFMPEG_OUTPUT_ARGS", "declared_in": ["src/converters/ffmpeg.ts:903", "mise.toml:6"], "reads": ["src/converters/ffmpeg.ts:903"]},
+    {"key": "PUID", "declared_in": ["entrypoint.sh:4", "compose.yaml:12"], "reads": ["entrypoint.sh:4", "entrypoint.sh:10", "entrypoint.sh:20", "entrypoint.sh:29"]},
+    {"key": "PGID", "declared_in": ["entrypoint.sh:4", "compose.yaml:13"], "reads": ["entrypoint.sh:4", "entrypoint.sh:20", "entrypoint.sh:25"]},
+    {"key": "UMASK", "declared_in": ["entrypoint.sh:11", "compose.yaml:14"], "reads": ["entrypoint.sh:11", "entrypoint.sh:21"]},
+    {"key": "QTWEBENGINE_CHROMIUM_FLAGS", "declared_in": ["Dockerfile:92", ".devcontainer/Dockerfile:70"], "reads": [], "note": "read by Calibre QtWebEngine child processes"},
+    {"key": "CONVERTX_TEST_ROOT", "declared_in": ["tests/preload.ts:11"], "reads": ["tests/converters/main.test.ts:12", "tests/db/db.test.ts:6", "tests/pages/helpers/app.ts:8"]}
+  ],
+  "gaps": [
+    {"what": "Every route can be mounted under a runtime WEBROOT prefix (src/index.tsx:36) propagated to client scripts via <meta name='webroot'> (src/components/base.tsx:16)", "class": "prefix_elsewhere"},
+    {"what": "public/script.js, public/results.js, public/history.js and public/generated.css are gitignored build artifacts generated by bun run build:client and bun run build:css (package.json:16-17); src/pages/root.tsx:267 loads relative 'script.js' without WEBROOT prefix", "class": "generated_asset"},
+    {"what": "POST /logoff (src/pages/user.tsx:408), GET /converters (src/pages/listConverters.tsx:10) and GET /healthcheck (src/pages/healthcheck.tsx:6) have no UI callers in the repository (only tests call them; Header links to GET /logoff)", "class": "no_caller_in_repository"},
+    {"what": "src/pages/download.tsx:26, src/pages/download.tsx:54 and src/pages/deleteJob.tsx:24 redirect to ${WEBROOT}/results, which is not a registered route", "class": "dead_redirect"},
+    {"what": "src/pages/results.tsx:157 and src/pages/results.tsx:208 read and remove cookie job_id while src/pages/root.tsx:124 sets cookie jobId", "class": "cookie_name_mismatch"},
+    {"what": "POST /conversions (src/pages/chooseConverter.tsx:7) omits auth: true and is publicly accessible without a session", "class": "note"},
+    {"what": "Converters are dispatched dynamically by string key via properties[converterName]?.converter in src/converters/main.ts:246 and 21 of 22 spawn external OS binaries via child_process.execFile", "class": "dynamic_dispatch"},
+    {"what": "src/eden.ts composes a second Elysia instance solely to export type App for @elysiajs/eden client inference (public/script.ts:29, public/results.ts:11, public/history.ts:15); the runtime server in src/index.tsx registers the same route plugins plus staticPlugin and dev /generated.css", "class": "type_only_bridge"},
+    {"what": "src/pages/user.tsx:50, src/pages/user.tsx:117 and src/pages/user.tsx:250 omit the form action attribute, posting back to their own page URLs (/login, /account, /register)", "class": "indirect_call"},
+    {"what": "src/helpers/printVersions.ts runs 17 child_process.exec version probes asynchronously on production startup (plus readFile on /etc/os-release); only pandoc is listed individually in external_calls while the remaining 16 are referenced in externals.used_by", "class": "not_enumerated"},
+    {"what": "48 non-integration test files under tests/ are summarized by harness in entry_points.test rather than enumerating each individual test file", "class": "not_enumerated"},
+    {"what": "Running the full conversion pipeline and tests/integration requires the 21 external CLI converter binaries installed in Dockerfile (Debian APT, pipx markitdown, VTracer tarball)", "class": "needs_live_service"},
+    {"what": "mise.toml:5, compose.yaml:16 and .devcontainer/devcontainer.json:51 contain literal example JWT_SECRET values (not copied)", "class": "secret_in_source"}
+  ]
+}

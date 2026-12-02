@@ -92,7 +92,6 @@
       "name": "Container image",
       "type": "altro",
       "inside": "Deno SaaSKit",
-      "on": ["Docker Hub"],
       "members": ["Dockerfile", "docker-compose.yml", ".dockerignore"],
       "what": "Docker image and Compose configuration for building and running the Fresh server on port 8000.",
       "proof": [
@@ -773,7 +772,7 @@
       "name": "Session resolution and access guard",
       "area": "accesso e identità",
       "types": ["tecnico"],
-      "nodes": ["Visitor", "Fresh server", "Authentication and session", "Session cookie", "User", "REST API"],
+      "nodes": ["Visitor", "Fresh server", "Authentication and session", "Session cookie", "User"],
       "arrows": [
         {"from": "Visitor", "to": "Fresh server", "data": "HTTP request to any route", "kind": "attiva", "cite": "plugins/session.ts:68", "has": "path: \"/\""},
         {"from": "Fresh server", "to": "Authentication and session", "data": "dispatch to setSessionState and ensureSignedIn middlewares", "kind": "chiama", "cite": "plugins/session.ts:69", "has": "handler: setSessionState"},
@@ -781,14 +780,14 @@
         {"from": "User", "to": "Authentication and session", "data": "user lookup by sessionId (eventual then strong consistency)", "kind": "legge", "cite": "plugins/session.ts:34", "has": "getUserBySession(sessionId)"},
         {"from": "Authentication and session", "to": "Fresh server", "data": "UnauthorizedError when sessionUser is absent on guarded routes", "kind": "chiama", "cite": "plugins/session.ts:19", "has": "throw new UnauthorizedError"},
         {"from": "Fresh server", "to": "Authentication and session", "data": "redirect to /signin for unauthenticated page routes", "kind": "chiama", "cite": "plugins/error_handling.ts:36", "has": "return redirect(\"/signin\")"},
-        {"from": "Fresh server", "to": "REST API", "data": "401 Unauthorized text response for guarded /api routes", "kind": "chiama", "cite": "plugins/error_handling.ts:50", "has": "toErrorStatus(error as Error)"}
+        {"from": "Fresh server", "to": "Visitor", "data": "401 Unauthorized text response for guarded /api routes", "kind": "trasferisce", "cite": "plugins/error_handling.ts:51", "has": "return new Response((error as Error).message"}
       ],
       "entries": [
         {"node": "Fresh server", "kind": "rotta", "what": "Middleware pipeline on /, /account, /dashboard, /api/me, and /api/vote"}
       ],
       "effects": [
         {"node": "Authentication and session", "kind": "returned value", "what": "ctx.state.sessionUser populated or 303 redirect to /signin"},
-        {"node": "REST API", "kind": "returned value", "what": "401 Unauthorized error response on unauthenticated /api/me or /api/vote requests"}
+        {"node": "Fresh server", "kind": "returned value", "what": "401 Unauthorized error response returned on unauthenticated /api/me or /api/vote requests"}
       ]
     },
     {

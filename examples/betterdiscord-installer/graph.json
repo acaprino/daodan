@@ -1,0 +1,481 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "betterdiscord-installer",
+  "modules": [
+    {
+      "name": "installer",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": ["go", "javascript", "shell", "nsis"],
+      "toolchains": [
+        {"tool": "go", "version": "1.26.0", "declared_in": "go.mod"},
+        {"tool": "goreleaser", "version": "~> v2", "declared_in": ".github/workflows/ci.yml:62"}
+      ],
+      "technologies": [
+        "go",
+        "wails",
+        "gopsutil",
+        "winres",
+        "pkg-browser",
+        "goreleaser",
+        "taskfile",
+        "github-actions",
+        "appimage",
+        "nsis"
+      ],
+      "start": {"command": "wails dev", "declared_in": "Taskfile.yml:15", "port": null},
+      "test": {"command": "go test ./...", "declared_in": ".github/workflows/ci.yml:78", "runner": "go test", "source": "ci"}
+    },
+    {
+      "name": "betterdiscord-installer",
+      "root": "frontend",
+      "tool": "bun",
+      "manifest": "frontend/package.json",
+      "lockfile": "frontend/bun.lock",
+      "languages": ["svelte", "typescript", "javascript", "html", "css"],
+      "toolchains": [
+        {"tool": "bun", "version": "1.3.14", "declared_in": ".github/workflows/ci.yml:29"}
+      ],
+      "technologies": [
+        "bun",
+        "svelte",
+        "sveltekit",
+        "vite",
+        "vitest",
+        "typescript",
+        "eslint",
+        "testing-library",
+        "jsdom",
+        "focus-visible",
+        "wails-runtime"
+      ],
+      "start": {"command": "bun run --bun vite dev", "declared_in": "frontend/package.json:10", "port": null},
+      "test": {"command": "vitest", "declared_in": "frontend/package.json:17", "runner": "vitest", "source": "project"}
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "betterdiscord-installer",
+      "to": "installer",
+      "kind": "wails-ipc-binding",
+      "declared_in": ["main.go:52", "wails.json:9", "frontend/svelte.config.js:13"],
+      "note": "Frontend invokes Go methods bound via Wails (@api, @app, @models) and subscribes to Wails runtime events (log, success, failure, reset, navigate)."
+    },
+    {
+      "from": "installer",
+      "to": "betterdiscord-installer",
+      "kind": "embedded-assets",
+      "declared_in": ["main.go:17", "wails.json:6", "scripts/build-frontend.sh:7"],
+      "note": "Go embeds static SvelteKit build artifacts from frontend/build via //go:embed all:frontend/build."
+    }
+  ],
+  "externals": [
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com",
+      "declared_in": [
+        "app.go:39",
+        "betterdiscord/download.go:15",
+        "betterdiscord/download.go:20",
+        "frontend/src/lib/components/SocialLinks.svelte:6",
+        "frontend/src/lib/components/SocialLinks.svelte:7",
+        ".goreleaser.yaml:142",
+        "scripts/build-appimage.sh:41"
+      ],
+      "used_by": [
+        "app.go::CheckForUpdate",
+        "betterdiscord/download.go::downloadFromGitHubRelease",
+        "frontend/src/lib/components/SocialLinks.svelte:12",
+        "scripts/build-appimage.sh:41"
+      ]
+    },
+    {
+      "name": "BetterDiscord Website",
+      "type": "servizio o API",
+      "url": "https://betterdiscord.app",
+      "declared_in": [
+        "betterdiscord/download.go:14",
+        "frontend/src/lib/components/SocialLinks.svelte:5",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte:30"
+      ],
+      "used_by": [
+        "betterdiscord/download.go::download",
+        "frontend/src/lib/components/SocialLinks.svelte:12"
+      ]
+    },
+    {
+      "name": "Inter Font CDN",
+      "type": "servizio o API",
+      "url": "https://rsms.me/inter/inter.css",
+      "declared_in": ["frontend/src/lib/styles/global.css:1"],
+      "used_by": ["frontend/src/routes/+layout.svelte:4"]
+    },
+    {
+      "registry": "discord",
+      "name": "Discord desktop client",
+      "type": "applicazione",
+      "declared_in": [
+        "discord/paths_windows.go:13",
+        "discord/paths_darwin.go:17",
+        "discord/paths_linux.go:20",
+        "discord/process.go:59",
+        "discord/process.go:85"
+      ],
+      "used_by": [
+        "discord/process.go::stop",
+        "discord/process.go::start",
+        "discord/injection.go::inject",
+        "discord/injection.go::uninject"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/release.yml:1",
+        ".github/workflows/snapshot.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/snapshot.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "installer", "method": "INVOKE", "path": "main.App.GetVersion", "literal": "GetVersion", "handler": "app.go::GetVersion", "at": "app.go:27", "generated_binding": "frontend/src/lib/wailsjs/go/main/App.js:9"},
+      {"module": "installer", "method": "INVOKE", "path": "main.App.CheckForUpdate", "literal": "CheckForUpdate", "handler": "app.go::CheckForUpdate", "at": "app.go:31", "generated_binding": "frontend/src/lib/wailsjs/go/main/App.js:5"},
+      {"module": "installer", "method": "INVOKE", "path": "api.Controller.GetDiscordPath", "literal": "GetDiscordPath", "handler": "api/controller.go::GetDiscordPath", "at": "api/controller.go:34", "generated_binding": "frontend/src/lib/wailsjs/go/api/Controller.js:13"},
+      {"module": "installer", "method": "INVOKE", "path": "api.Controller.BrowseForDiscord", "literal": "BrowseForDiscord", "handler": "api/controller.go::BrowseForDiscord", "at": "api/controller.go:120", "generated_binding": "frontend/src/lib/wailsjs/go/api/Controller.js:5"},
+      {"module": "installer", "method": "INVOKE", "path": "api.Controller.Install", "literal": "Install", "handler": "api/controller.go::Install", "at": "api/controller.go:39", "generated_binding": "frontend/src/lib/wailsjs/go/api/Controller.js:17"},
+      {"module": "installer", "method": "INVOKE", "path": "api.Controller.Repair", "literal": "Repair", "handler": "api/controller.go::Repair", "at": "api/controller.go:75", "generated_binding": "frontend/src/lib/wailsjs/go/api/Controller.js:21"},
+      {"module": "installer", "method": "INVOKE", "path": "api.Controller.Uninstall", "literal": "Uninstall", "handler": "api/controller.go::Uninstall", "at": "api/controller.go:58", "generated_binding": "frontend/src/lib/wailsjs/go/api/Controller.js:33"},
+      {"module": "installer", "method": "INVOKE", "path": "api.Controller.ConfirmAction", "literal": "ConfirmAction", "handler": "api/controller.go::ConfirmAction", "at": "api/controller.go:141", "generated_binding": "frontend/src/lib/wailsjs/go/api/Controller.js:9"},
+      {"module": "installer", "method": "INVOKE", "path": "api.Controller.ShowNotice", "literal": "ShowNotice", "handler": "api/controller.go::ShowNotice", "at": "api/controller.go:159", "generated_binding": "frontend/src/lib/wailsjs/go/api/Controller.js:29"},
+      {"module": "betterdiscord-installer", "method": "GET", "path": "/", "literal": "License Agreement", "handler": "frontend/src/routes/+page.svelte", "at": "frontend/src/routes/+page.svelte:9"},
+      {"module": "betterdiscord-installer", "method": "GET", "path": "/actions", "literal": "Choose an Action", "handler": "frontend/src/routes/actions/+page.svelte", "at": "frontend/src/routes/actions/+page.svelte:16"},
+      {"module": "betterdiscord-installer", "method": "GET", "path": "/actions/setup/[action]", "literal": "Choose Discord Versions", "handler": "frontend/src/routes/actions/setup/[action]/+page.svelte", "at": "frontend/src/routes/actions/setup/[action]/+page.svelte:22"},
+      {"module": "betterdiscord-installer", "method": "GET", "path": "/actions/configure/[action]", "literal": "titleByAction[app.action]", "handler": "frontend/src/routes/actions/configure/[action]/+page.svelte", "at": "frontend/src/routes/actions/configure/[action]/+page.svelte:97"},
+      {"module": "betterdiscord-installer", "method": "GET", "path": "/actions/perform/[action]", "literal": "nextAction={quit}", "handler": "frontend/src/routes/actions/perform/[action]/+page.svelte", "at": "frontend/src/routes/actions/perform/[action]/+page.svelte:91"}
+    ],
+    "page": [
+      {"module": "betterdiscord-installer", "template": "frontend/src/routes/+page.svelte", "title": "License Agreement", "route": "/", "at": "frontend/src/routes/+page.svelte:9"},
+      {"module": "betterdiscord-installer", "template": "frontend/src/routes/actions/+page.svelte", "title": "Choose an Action", "route": "/actions", "at": "frontend/src/routes/actions/+page.svelte:16"},
+      {"module": "betterdiscord-installer", "template": "frontend/src/routes/actions/setup/[action]/+page.svelte", "title": "Choose Discord Versions", "route": "/actions/setup/[action]", "at": "frontend/src/routes/actions/setup/[action]/+page.svelte:22"},
+      {"module": "betterdiscord-installer", "template": "frontend/src/routes/actions/configure/[action]/+page.svelte", "title": "Configure Install / Configure Repair / Configure Uninstall", "route": "/actions/configure/[action]", "at": "frontend/src/routes/actions/configure/[action]/+page.svelte:97"},
+      {"module": "betterdiscord-installer", "template": "frontend/src/routes/actions/perform/[action]/+page.svelte", "title": "Install / Repair / Uninstall", "route": "/actions/perform/[action]", "at": "frontend/src/routes/actions/perform/[action]/+page.svelte:91"},
+      {"module": "betterdiscord-installer", "template": "frontend/src/routes/+error.svelte", "title": null, "route": null, "at": "frontend/src/routes/+error.svelte:5"}
+    ],
+    "action": [
+      {"module": "betterdiscord-installer", "label": "I accept the license agreement.", "in": "frontend/src/routes/+page.svelte", "at": "frontend/src/routes/+page.svelte:18", "does": "toggles app.eulaAgreed enabling Next to /actions"},
+      {"module": "betterdiscord-installer", "label": "Copy", "in": "frontend/src/lib/components/TextDisplay.svelte", "at": "frontend/src/lib/components/TextDisplay.svelte:59", "does": "writes displayed license text or installation logs to OS clipboard"},
+      {"module": "betterdiscord-installer", "label": "Install BetterDiscord", "in": "frontend/src/routes/actions/+page.svelte", "at": "frontend/src/routes/actions/+page.svelte:24", "does": "selects app.action = install"},
+      {"module": "betterdiscord-installer", "label": "Repair BetterDiscord", "in": "frontend/src/routes/actions/+page.svelte", "at": "frontend/src/routes/actions/+page.svelte:28", "does": "selects app.action = repair"},
+      {"module": "betterdiscord-installer", "label": "Uninstall BetterDiscord", "in": "frontend/src/routes/actions/+page.svelte", "at": "frontend/src/routes/actions/+page.svelte:32", "does": "selects app.action = uninstall"},
+      {"module": "betterdiscord-installer", "label": "Browse", "in": "frontend/src/routes/actions/setup/[action]/+page.svelte", "at": "frontend/src/routes/actions/setup/[action]/+page.svelte:32", "does": "INVOKE api.Controller.BrowseForDiscord for the channel"},
+      {"module": "betterdiscord-installer", "label": "Channel checkbox", "in": "frontend/src/routes/actions/setup/[action]/+page.svelte", "at": "frontend/src/routes/actions/setup/[action]/+page.svelte:34", "does": "selects or deselects discovered Discord channel for the action"},
+      {"module": "betterdiscord-installer", "label": "Action option toggle", "in": "frontend/src/routes/actions/configure/[action]/+page.svelte", "at": "frontend/src/routes/actions/configure/[action]/+page.svelte:120", "does": "toggles install, repair, or uninstall option boolean in app.options"},
+      {"module": "betterdiscord-installer", "label": "Back", "in": "frontend/src/lib/components/Footer.svelte", "at": "frontend/src/lib/components/Footer.svelte:78", "does": "navigates to app.navigation.previous (or Ctrl+ArrowLeft)"},
+      {"module": "betterdiscord-installer", "label": "Next / Install / Repair / Uninstall / Quit", "in": "frontend/src/lib/components/Footer.svelte", "at": "frontend/src/lib/components/Footer.svelte:81", "does": "navigates to app.navigation.next or invokes nextAction (quit on perform page)"},
+      {"module": "betterdiscord-installer", "label": "minimize", "in": "frontend/src/lib/components/Titlebar.svelte", "at": "frontend/src/lib/components/Titlebar.svelte:83", "does": "minimizes native Wails window via WindowMinimise"},
+      {"module": "betterdiscord-installer", "label": "close", "in": "frontend/src/lib/components/Titlebar.svelte", "at": "frontend/src/lib/components/Titlebar.svelte:94", "does": "INVOKE api.Controller.ConfirmAction and exits via Wails Quit on Yes"},
+      {"module": "betterdiscord-installer", "label": "version text (10 clicks / right-click)", "in": "frontend/src/lib/components/Titlebar.svelte", "at": "frontend/src/lib/components/Titlebar.svelte:66", "does": "unlocks or relocks hidden developer build install option in app.devUnlocked"},
+      {"module": "betterdiscord-installer", "label": "Website", "in": "frontend/src/lib/components/SocialLinks.svelte", "at": "frontend/src/lib/components/SocialLinks.svelte:17", "does": "opens https://betterdiscord.app via Wails BrowserOpenURL"},
+      {"module": "betterdiscord-installer", "label": "GitHub", "in": "frontend/src/lib/components/SocialLinks.svelte", "at": "frontend/src/lib/components/SocialLinks.svelte:22", "does": "opens https://github.com/BetterDiscord/BetterDiscord via Wails BrowserOpenURL"},
+      {"module": "betterdiscord-installer", "label": "Donate", "in": "frontend/src/lib/components/SocialLinks.svelte", "at": "frontend/src/lib/components/SocialLinks.svelte:27", "does": "opens https://github.com/sponsors/zerebos/ via Wails BrowserOpenURL"}
+    ],
+    "main": [
+      {"module": "installer", "symbol": "main.go::main", "at": "main.go:23", "how": "Wails desktop application entry point (wails dev / wails build / GoReleaser)"},
+      {"module": "installer", "symbol": "scripts/winres/main.go::main", "at": "scripts/winres/main.go:33", "how": "Windows .syso resource generator invoked by GoReleaser pre-build hook (.goreleaser.yaml:57)"},
+      {"module": "installer", "symbol": "discord/assets/app_index.js", "at": "discord/assets/app_index.js:1", "how": "Embedded Electron entry point written to Discord resources/app/index.js during injection"},
+      {"module": "betterdiscord-installer", "symbol": "frontend/src/app.html", "at": "frontend/src/app.html:1", "how": "SvelteKit SPA root HTML template built into frontend/build and embedded in Go"}
+    ],
+    "hook": [
+      {"module": "installer", "symbol": "main.go::main", "at": "main.go:39", "runs": "Wails OnStartup callback: sets contexts, invokes CheckForUpdate, wires log.SetOutput(controller)"},
+      {"module": "installer", "symbol": "backend_linux.go::init", "at": "backend_linux.go:12", "runs": "Linux init(): defaults GDK_BACKEND to x11,wayland when unset"},
+      {"module": "installer", "symbol": "discord/paths_windows.go::init", "at": "discord/paths_windows.go:11", "runs": "Windows init(): discovers Discord installs under LOCALAPPDATA and PROGRAMDATA"},
+      {"module": "installer", "symbol": "discord/paths_darwin.go::init", "at": "discord/paths_darwin.go:10", "runs": "macOS init(): discovers Discord app bundles under /Applications and ~/Applications"},
+      {"module": "installer", "symbol": "discord/paths_linux.go::init", "at": "discord/paths_linux.go:12", "runs": "Linux/WSL init(): discovers native, Flatpak, and WSL Discord installs"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/routes/+layout.svelte:14", "runs": "Svelte onMount: installs keydown listener blocking Ctrl/Cmd +/- zoom"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/routes/actions/perform/[action]/+page.svelte:68", "runs": "Svelte onMount: registers Wails event listeners and triggers Install, Repair, or Uninstall"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/routes/actions/perform/[action]/+page.svelte:47", "runs": "Svelte onDestroy: unregisters log, success, failure, reset, and navigate Wails listeners"}
+    ],
+    "event": [
+      {"module": "installer", "what": "Wails runtime event log: streams Go log.Printf output from Controller.Write to Perform Action", "at": "api/controller.go:30", "listener": "frontend/src/routes/actions/perform/[action]/+page.svelte:71"},
+      {"module": "installer", "what": "Wails runtime event success: signals completion of Install, Repair, or Uninstall", "at": "api/controller.go:55", "listener": "frontend/src/routes/actions/perform/[action]/+page.svelte:72"},
+      {"module": "installer", "what": "Wails runtime event failure: signals error during Install, Repair, or Uninstall", "at": "api/controller.go:50", "listener": "frontend/src/routes/actions/perform/[action]/+page.svelte:73"},
+      {"module": "installer", "what": "Wails runtime event reset: clears Perform Action logs before repair-to-install navigation", "at": "api/controller.go:107", "listener": "frontend/src/routes/actions/perform/[action]/+page.svelte:74"},
+      {"module": "installer", "what": "Wails runtime event navigate: redirects UI to /actions/configure/install after Repair Complete Yes", "at": "api/controller.go:108", "listener": "frontend/src/routes/actions/perform/[action]/+page.svelte:75"},
+      {"module": "betterdiscord-installer", "what": "svelte:window onkeydown for Ctrl+ArrowLeft and Ctrl+ArrowRight wizard navigation", "at": "frontend/src/lib/components/Footer.svelte:73"}
+    ],
+    "test": [
+      {"module": "installer", "at": "betterdiscord/download_test.go:56", "symbol": "betterdiscord/download_test.go::TestDownload_FromWebsite", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/download_test.go:82", "symbol": "betterdiscord/download_test.go::TestDownload_FallsBackToGitHub", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/download_test.go:112", "symbol": "betterdiscord/download_test.go::TestDownload_GitHubMissingAsset", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/download_test.go:131", "symbol": "betterdiscord/download_test.go::TestDownload_DevBuildUsesCanaryAndSkipsWebsite", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/download_test.go:169", "symbol": "betterdiscord/download_test.go::TestDownload_DevBuildHardFailsWithoutStableFallback", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/download_test.go:201", "symbol": "betterdiscord/download_test.go::TestDownload_SkipsWhenAlreadyDownloaded", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:10", "symbol": "betterdiscord/install_test.go::TestNew", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:43", "symbol": "betterdiscord/install_test.go::TestBDInstall_GettersSetters", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:70", "symbol": "betterdiscord/install_test.go::TestBDInstall_Prepare", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:97", "symbol": "betterdiscord/install_test.go::TestBDInstall_Prepare_AlreadyExists", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:129", "symbol": "betterdiscord/install_test.go::TestBDInstall_Repair", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:163", "symbol": "betterdiscord/install_test.go::TestBDInstall_Repair_NoPluginsFile", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:177", "symbol": "betterdiscord/install_test.go::TestBDInstall_Repair_MultipleChannels", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:217", "symbol": "betterdiscord/install_test.go::TestBDInstall_RepairWithOptions_AllToggles", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:290", "symbol": "betterdiscord/install_test.go::TestBDInstall_RepairWithOptions_PartialToggles", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:327", "symbol": "betterdiscord/install_test.go::TestGetInstallation_WithBase", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:337", "symbol": "betterdiscord/install_test.go::TestGetInstallation_Singleton", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:356", "symbol": "betterdiscord/install_test.go::TestMakeDirectory", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:378", "symbol": "betterdiscord/install_test.go::TestBDInstall_HasDownloaded", "runner": "go test"},
+      {"module": "installer", "at": "betterdiscord/install_test.go:393", "symbol": "betterdiscord/install_test.go::TestBDInstall_PathStructure", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:26", "symbol": "discord/injection_test.go::TestIsInjected", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:54", "symbol": "discord/injection_test.go::TestInject_Clean", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:89", "symbol": "discord/injection_test.go::TestInject_Idempotent", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:124", "symbol": "discord/injection_test.go::TestInject_LiveAsarWinsOverStalePreserved", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:157", "symbol": "discord/injection_test.go::TestUninject_RestoresExactly", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:189", "symbol": "discord/injection_test.go::TestUninject_RemovesStalePreservedWhenLiveAsarPresent", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:221", "symbol": "discord/injection_test.go::TestUninject_NotInjectedIsNoop", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:240", "symbol": "discord/injection_test.go::TestUninject_RefusesWhenNoAsarPresent", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:258", "symbol": "discord/injection_test.go::TestInject_NoAppAsarErrors", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:270", "symbol": "discord/injection_test.go::TestInject_EmptyResourcesPathErrors", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:277", "symbol": "discord/injection_test.go::TestUninject_EmptyResourcesPathErrors", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:287", "symbol": "discord/injection_test.go::TestInject_RollbackRestoresLaunchableOnReinject", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:317", "symbol": "discord/injection_test.go::TestInject_ProbeFailAbortsBeforeRename", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:353", "symbol": "discord/injection_test.go::TestInjectThenResolve_RemainsDiscoverable", "runner": "go test"},
+      {"module": "installer", "at": "discord/injection_test.go:389", "symbol": "discord/injection_test.go::TestInject_RollbackOnMidOpFailure", "runner": "go test"},
+      {"module": "installer", "at": "discord/install_test.go:15", "symbol": "discord/install_test.go::TestUninstallBD_UninjectOnly", "runner": "go test"},
+      {"module": "installer", "at": "discord/install_test.go:46", "symbol": "discord/install_test.go::TestGetBetterDiscordInstall_Global", "runner": "go test"},
+      {"module": "installer", "at": "discord/install_test.go:60", "symbol": "discord/install_test.go::TestGetBetterDiscordInstall_FlatpakRecomputesDataRoot", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:39", "symbol": "discord/paths_common_test.go::TestValidateWindowsStyleInstall_ResolvesInjected", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:54", "symbol": "discord/paths_common_test.go::TestResolveResources_InjectedResourcesDir", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:64", "symbol": "discord/paths_common_test.go::TestValidateWindowsStyleInstall_FromDiscordRoot", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:79", "symbol": "discord/paths_common_test.go::TestValidateWindowsStyleInstall_PicksLatestVersion", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:96", "symbol": "discord/paths_common_test.go::TestValidateWindowsStyleInstall_FromAppFolder", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:111", "symbol": "discord/paths_common_test.go::TestValidateWindowsStyleInstall_FromResourcesFolder", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:124", "symbol": "discord/paths_common_test.go::TestValidateWindowsStyleInstall_MissingAsar", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:137", "symbol": "discord/paths_common_test.go::TestValidateUnixStyleInstall_FromChannelRoot", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:155", "symbol": "discord/paths_common_test.go::TestValidateUnixStyleInstall_FromVersionFolder", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:170", "symbol": "discord/paths_common_test.go::TestValidateUnixStyleInstall_FlatpakDetection", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:188", "symbol": "discord/paths_common_test.go::TestValidateUnixStyleInstall_MacOSBundle", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:216", "symbol": "discord/paths_common_test.go::TestIsSnapPath", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:239", "symbol": "discord/paths_common_test.go::TestValidateWindowsStyleInstall_SkipsBrokenLatestVersion", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:260", "symbol": "discord/paths_common_test.go::TestReadBuildInfo", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:293", "symbol": "discord/paths_common_test.go::TestNewResourcesInstall_PrefersBuildInfo", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_common_test.go:311", "symbol": "discord/paths_common_test.go::TestNewResourcesInstall_FallsBackToPath", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_test.go:9", "symbol": "discord/paths_test.go::TestGetVersion", "runner": "go test"},
+      {"module": "installer", "at": "discord/paths_test.go:42", "symbol": "discord/paths_test.go::TestGetChannel", "runner": "go test"},
+      {"module": "installer", "at": "types/channel_test.go:8", "symbol": "types/channel_test.go::TestDiscordChannel_String", "runner": "go test"},
+      {"module": "installer", "at": "types/channel_test.go:28", "symbol": "types/channel_test.go::TestDiscordChannel_Name", "runner": "go test"},
+      {"module": "installer", "at": "types/channel_test.go:48", "symbol": "types/channel_test.go::TestDiscordChannel_Exe", "runner": "go test"},
+      {"module": "installer", "at": "types/channel_test.go:128", "symbol": "types/channel_test.go::TestDiscordChannel_Exe_CurrentPlatform", "runner": "go test"},
+      {"module": "installer", "at": "types/channel_test.go:166", "symbol": "types/channel_test.go::TestParseChannel", "runner": "go test"},
+      {"module": "installer", "at": "types/channel_test.go:195", "symbol": "types/channel_test.go::TestDiscordChannel_TSName", "runner": "go test"},
+      {"module": "installer", "at": "types/channel_test.go:215", "symbol": "types/channel_test.go::TestChannelsConstant", "runner": "go test"},
+      {"module": "installer", "at": "types/channel_test.go:229", "symbol": "types/channel_test.go::TestDiscordChannel_EnumValues", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:13", "symbol": "utils/download_test.go::TestDownloadFile", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:60", "symbol": "utils/download_test.go::TestDownloadFile_BadStatusCode", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:76", "symbol": "utils/download_test.go::TestDownloadFile_InvalidURL", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:86", "symbol": "utils/download_test.go::TestDownloadFile_InvalidPath", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:101", "symbol": "utils/download_test.go::TestDownloadJSON", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:141", "symbol": "utils/download_test.go::TestDownloadJSON_BadStatusCode", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:157", "symbol": "utils/download_test.go::TestDownloadJSON_InvalidJSON", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:174", "symbol": "utils/download_test.go::TestDownloadJSON_ComplexStruct", "runner": "go test"},
+      {"module": "installer", "at": "utils/download_test.go:221", "symbol": "utils/download_test.go::TestDownloadJSON_InvalidURL", "runner": "go test"},
+      {"module": "installer", "at": "utils/paths_test.go:9", "symbol": "utils/paths_test.go::TestExists", "runner": "go test"},
+      {"module": "installer", "at": "utils/paths_test.go:41", "symbol": "utils/paths_test.go::TestFilter", "runner": "go test"},
+      {"module": "installer", "at": "utils/paths_test.go:98", "symbol": "utils/paths_test.go::TestFilterWithStrings", "runner": "go test"},
+      {"module": "installer", "at": "utils/paths_test.go:119", "symbol": "utils/paths_test.go::TestFilterWithStructs", "runner": "go test"},
+      {"module": "installer", "at": "utils/strings_test.go:8", "symbol": "utils/strings_test.go::TestFormatVersion", "runner": "go test"},
+      {"module": "installer", "at": "utils/strings_test.go:56", "symbol": "utils/strings_test.go::TestSplitVersion", "runner": "go test"},
+      {"module": "installer", "at": "utils/strings_test.go:94", "symbol": "utils/strings_test.go::TestCompareVersions", "runner": "go test"},
+      {"module": "installer", "at": "wsl/wsl_test.go:14", "symbol": "wsl/wsl_test.go::TestInfo_NotWSLWhenNoSignals", "runner": "go test"},
+      {"module": "installer", "at": "wsl/wsl_test.go:35", "symbol": "wsl/wsl_test.go::TestInfo_WSLDistroName", "runner": "go test"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/components/Button.test.ts:8", "what": "Button: renders content inside the button", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/components/Button.test.ts:22", "what": "Button: uses the primary style when requested", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/components/Checkbox.test.ts:7", "what": "Checkbox: renders the label and initial checked state", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/components/Checkbox.test.ts:19", "what": "Checkbox: toggles when pressing Enter on the label", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/components/ProgressBar.test.ts:7", "what": "ProgressBar: renders a determinate width from value and max", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/components/ProgressBar.test.ts:20", "what": "ProgressBar: renders two fills in indeterminate mode", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/components/Radio.test.ts:8", "what": "Radio: renders radio input with value and content", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/components/Spinner.test.ts:7", "what": "Spinner: renders an indeterminate progressbar", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/utils/handlers.test.ts:24", "what": "handlers: checkItem toggles and dispatches change", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/utils/handlers.test.ts:35", "what": "handlers: checkItem dispatches a bubbling change so delegated onchange handlers fire", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/utils/handlers.test.ts:49", "what": "handlers: handleKeyboardToggle toggles on Enter", "runner": "vitest"},
+      {"module": "betterdiscord-installer", "at": "frontend/src/lib/utils/handlers.test.ts:58", "what": "handlers: handleArrowKeys cycles with ArrowDown", "runner": "vitest"}
+    ]
+  },
+  "routes": [
+    {"caller": "frontend/src/lib/components/Titlebar.svelte:12", "module": "installer", "method": "INVOKE", "path": "main.App.GetVersion", "handler": "app.go::GetVersion", "through": "frontend/src/lib/wailsjs/go/main/App.js:9"},
+    {"caller": "frontend/src/lib/stores/state.svelte.ts:31", "module": "installer", "method": "INVOKE", "path": "api.Controller.GetDiscordPath", "handler": "api/controller.go::GetDiscordPath", "through": "frontend/src/lib/wailsjs/go/api/Controller.js:13"},
+    {"caller": "frontend/src/routes/actions/setup/[action]/+page.svelte:16", "module": "installer", "method": "INVOKE", "path": "api.Controller.BrowseForDiscord", "handler": "api/controller.go::BrowseForDiscord", "through": "frontend/src/lib/wailsjs/go/api/Controller.js:5"},
+    {"caller": "frontend/src/routes/actions/perform/[action]/+page.svelte:79", "module": "installer", "method": "INVOKE", "path": "api.Controller.Install", "handler": "api/controller.go::Install", "through": "frontend/src/lib/wailsjs/go/api/Controller.js:17"},
+    {"caller": "frontend/src/routes/actions/perform/[action]/+page.svelte:82", "module": "installer", "method": "INVOKE", "path": "api.Controller.Repair", "handler": "api/controller.go::Repair", "through": "frontend/src/lib/wailsjs/go/api/Controller.js:21"},
+    {"caller": "frontend/src/routes/actions/perform/[action]/+page.svelte:85", "module": "installer", "method": "INVOKE", "path": "api.Controller.Uninstall", "handler": "api/controller.go::Uninstall", "through": "frontend/src/lib/wailsjs/go/api/Controller.js:33"},
+    {"caller": "frontend/src/lib/utils/quit.ts:6", "module": "installer", "method": "INVOKE", "path": "api.Controller.ConfirmAction", "handler": "api/controller.go::ConfirmAction", "through": "frontend/src/lib/wailsjs/go/api/Controller.js:9"},
+    {"caller": "frontend/src/routes/+page.svelte:9", "module": "betterdiscord-installer", "method": "GET", "path": "/actions", "handler": "frontend/src/routes/actions/+page.svelte", "through": "frontend/src/lib/components/Footer.svelte:38"},
+    {"caller": "frontend/src/routes/actions/+page.svelte:16", "module": "betterdiscord-installer", "method": "GET", "path": "/", "handler": "frontend/src/routes/+page.svelte", "through": "frontend/src/lib/components/Footer.svelte:45"},
+    {"caller": "frontend/src/routes/actions/+page.svelte:16", "module": "betterdiscord-installer", "method": "GET", "path": "/actions/setup/[action]", "handler": "frontend/src/routes/actions/setup/[action]/+page.svelte", "through": "frontend/src/lib/components/Footer.svelte:38"},
+    {"caller": "frontend/src/routes/actions/setup/[action]/+page.svelte:22", "module": "betterdiscord-installer", "method": "GET", "path": "/actions", "handler": "frontend/src/routes/actions/+page.svelte", "through": "frontend/src/lib/components/Footer.svelte:45"},
+    {"caller": "frontend/src/routes/actions/setup/[action]/+page.svelte:22", "module": "betterdiscord-installer", "method": "GET", "path": "/actions/configure/[action]", "handler": "frontend/src/routes/actions/configure/[action]/+page.svelte", "through": "frontend/src/lib/components/Footer.svelte:38"},
+    {"caller": "frontend/src/routes/actions/configure/[action]/+page.svelte:97", "module": "betterdiscord-installer", "method": "GET", "path": "/actions/setup/[action]", "handler": "frontend/src/routes/actions/setup/[action]/+page.svelte", "through": "frontend/src/lib/components/Footer.svelte:45"},
+    {"caller": "frontend/src/routes/actions/configure/[action]/+page.svelte:97", "module": "betterdiscord-installer", "method": "GET", "path": "/actions/perform/[action]", "handler": "frontend/src/routes/actions/perform/[action]/+page.svelte", "through": "frontend/src/lib/components/Footer.svelte:38"},
+    {"caller": "frontend/src/routes/actions/perform/[action]/+page.svelte:91", "module": "betterdiscord-installer", "method": "GET", "path": "/actions/configure/[action]", "handler": "frontend/src/routes/actions/configure/[action]/+page.svelte", "through": "frontend/src/lib/components/Footer.svelte:45"},
+    {"caller": "frontend/src/routes/actions/perform/[action]/+page.svelte:44", "module": "betterdiscord-installer", "method": "GET", "path": "/actions/configure/[action]", "handler": "frontend/src/routes/actions/configure/[action]/+page.svelte", "kind": "event-driven redirect from api/controller.go:108"}
+  ],
+  "external_calls": [
+    {"caller": "app.go:39", "to": "github", "method": "GET", "path": "/repos/BetterDiscord/Installer/releases/latest", "what": "fetches latest installer release metadata for startup update check", "used_by": ["main.go:46"]},
+    {"caller": "app.go:69", "to": "github", "what": "opens latest installer release HTML URL in default system browser on Yes", "used_by": ["main.go:46"]},
+    {"caller": "betterdiscord/download.go:37", "to": "BetterDiscord Website", "method": "GET", "path": "/Download/betterdiscord.asar", "what": "downloads stable betterdiscord.asar from betterdiscord.app", "used_by": ["discord/install.go:46"]},
+    {"caller": "betterdiscord/download.go:61", "to": "github", "method": "GET", "path": "/repos/BetterDiscord/BetterDiscord/releases/latest", "what": "fetches stable BetterDiscord release metadata on website download fallback", "used_by": ["betterdiscord/download.go:54"]},
+    {"caller": "betterdiscord/download.go:61", "to": "github", "method": "GET", "path": "/repos/BetterDiscord/BetterDiscord/releases/tags/canary", "what": "fetches rolling canary development build release metadata when useDevBuild is true", "used_by": ["betterdiscord/download.go:34"]},
+    {"caller": "betterdiscord/download.go:89", "to": "github", "method": "GET", "what": "downloads betterdiscord.asar release asset URL returned by GitHub Releases API", "used_by": ["betterdiscord/download.go:34", "betterdiscord/download.go:54"]},
+    {"caller": "frontend/src/lib/styles/global.css:1", "to": "Inter Font CDN", "method": "GET", "path": "/inter/inter.css", "what": "loads Inter webfont stylesheet into the Wails webview", "used_by": ["frontend/src/routes/+layout.svelte:4"]},
+    {"caller": "frontend/src/lib/components/SocialLinks.svelte:12", "to": "BetterDiscord Website", "what": "opens https://betterdiscord.app in default browser via Wails BrowserOpenURL", "used_by": ["frontend/src/lib/components/SocialLinks.svelte:17"]},
+    {"caller": "frontend/src/lib/components/SocialLinks.svelte:12", "to": "github", "what": "opens BetterDiscord repository and GitHub Sponsors pages via Wails BrowserOpenURL", "used_by": ["frontend/src/lib/components/SocialLinks.svelte:22", "frontend/src/lib/components/SocialLinks.svelte:27"]},
+    {"caller": "scripts/build-appimage.sh:41", "to": "github", "method": "GET", "path": "/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage", "what": "downloads pinned appimagetool binary (verified against SHA-256) during Linux release packaging", "used_by": [".goreleaser.yaml:34"]},
+    {"caller": ".goreleaser.yaml:142", "to": "github", "what": "publishes GitHub release assets, pushes BetterDiscord/homebrew-tap cask update, and opens winget-pkgs PR", "used_by": [".github/workflows/release.yml:115"]}
+  ],
+  "stores": {
+    "frontend-memory/app": {
+      "node_type": "entità",
+      "kind": "Svelte 5 reactive $state object in webview memory",
+      "declared_in": ["frontend/src/lib/stores/state.svelte.ts:5"],
+      "writes": [
+        "frontend/src/lib/stores/state.svelte.ts:32",
+        "frontend/src/routes/+page.svelte:18",
+        "frontend/src/routes/actions/+page.svelte:24",
+        "frontend/src/routes/actions/setup/[action]/+page.svelte:17",
+        "frontend/src/routes/actions/setup/[action]/+page.svelte:34",
+        "frontend/src/routes/actions/configure/[action]/+page.svelte:120",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte:42",
+        "frontend/src/lib/components/Titlebar.svelte:33",
+        "frontend/src/lib/components/Titlebar.svelte:39",
+        "frontend/src/lib/components/Page.svelte:24",
+        "frontend/src/lib/components/Footer.svelte:35"
+      ],
+      "reads": [
+        "frontend/src/routes/+page.svelte:9",
+        "frontend/src/routes/actions/+page.svelte:9",
+        "frontend/src/routes/actions/setup/[action]/+page.svelte:14",
+        "frontend/src/routes/actions/configure/[action]/+page.svelte:27",
+        "frontend/src/routes/actions/configure/[action]/+page.svelte:82",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte:55",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte:58",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte:79",
+        "frontend/src/lib/components/Titlebar.svelte:31",
+        "frontend/src/lib/components/Footer.svelte:18"
+      ]
+    },
+    "backend-memory/allDiscordInstalls": {
+      "node_type": "entità",
+      "kind": "in-memory Go package map of discovered DiscordInstall records by channel",
+      "declared_in": ["discord/paths.go:14"],
+      "writes": [
+        "discord/paths.go::GetAllInstalls",
+        "discord/paths.go::AddCustomPath"
+      ],
+      "reads": [
+        "discord/paths.go::GetSuggestedPath",
+        "discord/paths.go::ResolvePath"
+      ]
+    },
+    "backend-memory/globalBDInstall": {
+      "node_type": "entità",
+      "kind": "in-memory Go singleton BDInstall holding paths and hasDownloaded cache flag",
+      "declared_in": ["betterdiscord/install.go:91"],
+      "writes": [
+        "betterdiscord/install.go::GetInstallation",
+        "betterdiscord/download.go::download",
+        "betterdiscord/download.go::downloadFromGitHubRelease"
+      ],
+      "reads": [
+        "betterdiscord/install.go::GetInstallation",
+        "betterdiscord/download.go::download"
+      ]
+    },
+    "backend-memory/wslInfo": {
+      "node_type": "entità",
+      "kind": "in-memory sync.Once cached WSL environment info",
+      "declared_in": ["wsl/wsl.go:12"],
+      "writes": ["wsl/wsl.go::loadWSLInfo"],
+      "reads": [
+        "wsl/wsl.go::Info",
+        "wsl/wsl.go::IsWSL",
+        "wsl/wsl.go::WindowsHome"
+      ]
+    },
+    "files/discord-resources": {
+      "node_type": "filesystem",
+      "kind": "local Discord resources directory holding build_info.json, app.asar, preserved betterdiscord.app.asar, and injected app/ loader",
+      "declared_in": ["discord/paths_common.go:24", "discord/injection.go:69"],
+      "writes": [
+        "discord/injection.go::probeWritable",
+        "discord/injection.go::inject",
+        "discord/injection.go::uninject"
+      ],
+      "reads": [
+        "discord/paths_common.go::readBuildInfo",
+        "discord/paths_common.go::hasDiscordApp",
+        "discord/paths_common.go::latestAppDir",
+        "discord/injection.go::IsInjected"
+      ]
+    },
+    "files/betterdiscord-data": {
+      "node_type": "filesystem",
+      "kind": "user BetterDiscord folder (or Flatpak ~/.var/app/com.discordapp.*/config/BetterDiscord) holding data/betterdiscord.asar, plugins/, themes/, channel configs/caches, and backup/repair-*",
+      "declared_in": ["betterdiscord/install.go:124", "betterdiscord/setup.go:45"],
+      "writes": [
+        "betterdiscord/setup.go::prepare",
+        "betterdiscord/setup.go::repair",
+        "betterdiscord/setup.go::backupFile",
+        "betterdiscord/download.go::download",
+        "betterdiscord/download.go::downloadFromGitHubRelease",
+        "betterdiscord/install.go::RemoveAll"
+      ],
+      "reads": [
+        "betterdiscord/install.go::IsAsarInstalled",
+        "betterdiscord/setup.go::backupFile",
+        "discord/assets/app_index.js:22"
+      ]
+    },
+    "files/proc-version": {
+      "node_type": "filesystem",
+      "kind": "Linux /proc/version pseudo-file read to detect Microsoft WSL kernel signature",
+      "declared_in": ["wsl/wsl.go:40"],
+      "writes": [],
+      "reads": ["wsl/wsl.go::loadWSLInfo"]
+    }
+  },
+  "config": [
+    {"key": "GDK_BACKEND", "declared_in": ["backend_linux.go:13"], "reads": ["backend_linux.go:13"], "value": "x11,wayland", "note": "set automatically on Linux if unset to prevent KWin double titlebars on Wayland"},
+    {"key": "LOCALAPPDATA", "declared_in": ["discord/paths_windows.go:13"], "reads": ["discord/paths_windows.go:13", "discord/paths_windows.go:36"]},
+    {"key": "PROGRAMDATA", "declared_in": ["discord/paths_windows.go:14"], "reads": ["discord/paths_windows.go:14"]},
+    {"key": "USERNAME", "declared_in": ["discord/paths_windows.go:14"], "reads": ["discord/paths_windows.go:14"]},
+    {"key": "HOME", "declared_in": ["discord/paths_linux.go:89", "discord/assets/app_index.js:18"], "reads": ["discord/paths_linux.go:89", "discord/assets/app_index.js:18"]},
+    {"key": "XDG_CONFIG_HOME", "declared_in": ["discord/assets/app_index.js:19"], "reads": ["discord/assets/app_index.js:19"]},
+    {"key": "WSL_DISTRO_NAME", "declared_in": ["wsl/wsl.go:34"], "reads": ["wsl/wsl.go:34"]},
+    {"key": "WSL_INTEROP", "declared_in": ["wsl/wsl.go:51"], "reads": ["wsl/wsl.go:51"]},
+    {"key": "RELEASE_OS", "declared_in": [".goreleaser.yaml:16", ".github/workflows/release.yml:125", ".github/workflows/snapshot.yml:59"], "reads": [".goreleaser.yaml:16", ".goreleaser.yaml:37", ".goreleaser.yaml:60", ".goreleaser.yaml:140"]},
+    {"key": "GORELEASER_CURRENT_TAG", "declared_in": [".github/workflows/release.yml:119"], "reads": [".github/workflows/release.yml:119"]},
+    {"key": "GITHUB_TOKEN", "declared_in": [".github/workflows/release.yml:117"], "reads": [".github/workflows/release.yml:117", ".github/workflows/release.yml:124"]},
+    {"key": "GH_PAT", "declared_in": [".github/workflows/release.yml:124", ".goreleaser.yaml:197", ".goreleaser.yaml:224"], "reads": [".goreleaser.yaml:197", ".goreleaser.yaml:224"]},
+    {"key": "main.version", "kind": "Go ldflags build variable", "value": "v0.0.0-dev", "declared_in": ["main.go:21", ".goreleaser.yaml:31"], "reads": ["app.go:28", "app.go:34", "app.go:47"]},
+    {"key": "__INSTALLER_LICENSE__", "kind": "Vite compile-time define from frontend/src/lib/assets/license.txt", "declared_in": ["frontend/vite.config.ts:18"], "reads": ["frontend/src/routes/+page.svelte:17"]}
+  ],
+  "gaps": [
+    {"what": "Wails exposes Go methods via generated JS wrappers in frontend/src/lib/wailsjs/go/ calling window['go'][pkg][struct][method]; frontend code imports them through SvelteKit aliases (@api, @app, @wails/*, @models) defined in frontend/svelte.config.js:10-16", "class": "indirect_call"},
+    {"what": "api/controller.go::ShowNotice (line 159) and app.go::CheckForUpdate (line 31) are exported Wails bindings with no frontend caller; CheckForUpdate is invoked only from Go OnStartup (main.go:46) and ShowNotice is unused", "class": "no_caller_in_repository"},
+    {"what": "SetContext (app.go:23, api/controller.go:24) and Write (api/controller.go:28) are exported Go lifecycle/io.Writer methods that Wails also wraps in generated JS bindings, not UI RPC endpoints", "class": "framework_callback"},
+    {"what": "betterdiscord/setup.go::removeFile (line 89) and removeDir (line 155) have no callers in the repository", "class": "no_caller_in_repository"},
+    {"what": "GitHub release download URLs (apiData.Assets[index].URL at betterdiscord/download.go:89 and apiData.HTMLURL at app.go:69) are resolved dynamically from JSON responses at runtime", "class": "dynamic_url"},
+    {"what": "Wizard navigation routes (/actions/setup/[action], /actions/configure/[action], /actions/perform/[action]) are built via template strings from app.action and routed centrally through Footer.svelte:38,45 and the backend navigate event in perform/[action]/+page.svelte:44", "class": "dynamic_url"},
+    {"what": "OS-specific Discord path discovery lives in build-constrained files (paths_windows.go, paths_darwin.go, paths_linux.go, backend_linux.go) initialized via package init() hooks", "class": "framework_callback"},
+    {"what": "End-to-end execution of the Wails desktop webview and real Discord patching requires a graphical desktop host (WebView2/WKWebView/WebKitGTK) and a local Discord install", "class": "needs_live_service"}
+  ]
+}

@@ -1156,25 +1156,51 @@
       ]
     },
     {
-      "name": "Speaker contact and link sharing",
+      "name": "Speaker contact and profile sharing",
       "area": "comunicazioni",
       "types": ["funzionale"],
-      "nodes": ["Conference attendee", "Speaker Detail", "Session Detail", "Schedule", "Browser"],
+      "nodes": ["Conference attendee", "Speaker Detail", "Browser"],
       "arrows": [
         {"from": "Conference attendee", "to": "Speaker Detail", "data": "tap Contact, Share, or social profile chip", "kind": "attiva", "cite": "src/app/pages/speaker-detail/speaker-detail.html:10", "has": "openContact(speaker)"},
-        {"from": "Speaker Detail", "to": "Browser", "data": "mailto:/tel: launch, Twitter clipboard copy, or external social window", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:118", "has": "window.open('mailto:' + speaker.email)"},
+        {"from": "Speaker Detail", "to": "Browser", "data": "mailto:/tel: launch, Twitter clipboard copy, or external social window", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:118", "has": "window.open('mailto:' + speaker.email)"}
+      ],
+      "entries": [
+        {"node": "Speaker Detail", "kind": "controllo dell'interfaccia", "what": "Contact, Share, and social chip controls"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "mailto:/tel:/social link opened or speaker Twitter URL copied to clipboard"}
+      ]
+    },
+    {
+      "name": "Session link sharing",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Session Detail", "Browser"],
+      "arrows": [
         {"from": "Conference attendee", "to": "Session Detail", "data": "tap Share button and Copy Link", "kind": "attiva", "cite": "src/app/pages/session-detail/session-detail.html:14", "has": "shareSession()"},
-        {"from": "Session Detail", "to": "Browser", "data": "current session URL copied to clipboard", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:113", "has": "navigator.clipboard.writeText(link)"},
+        {"from": "Session Detail", "to": "Browser", "data": "current session URL copied to clipboard", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:113", "has": "navigator.clipboard.writeText(link)"}
+      ],
+      "entries": [
+        {"node": "Session Detail", "kind": "controllo dell'interfaccia", "what": "Share action sheet Copy Link option"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "current session URL written to clipboard"}
+      ]
+    },
+    {
+      "name": "Simulated social sharing from schedule",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Schedule"],
+      "arrows": [
         {"from": "Conference attendee", "to": "Schedule", "data": "tap social share FAB network button", "kind": "attiva", "cite": "src/app/pages/schedule/schedule.html:98", "has": "openSocial('Vimeo')"},
         {"from": "Schedule", "to": "Conference attendee", "data": "simulated 1-second Posting loading indicator", "kind": "trasferisce", "cite": "src/app/pages/schedule/schedule.ts:224", "has": "Posting to"}
       ],
       "entries": [
-        {"node": "Speaker Detail", "kind": "controllo dell'interfaccia", "what": "Contact, Share, and social chip controls"},
-        {"node": "Session Detail", "kind": "controllo dell'interfaccia", "what": "Share action sheet"},
-        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "Share FAB social buttons"}
+        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "Share FAB Vimeo, Instagram, Twitter, and Facebook buttons"}
       ],
       "effects": [
-        {"node": "Browser", "kind": "state change", "what": "link copied to clipboard or external mailto/tel/social URL opened"}
+        {"node": "Schedule", "kind": "shown value", "what": "1-second loading indicator with no outbound network request"}
       ]
     },
     {

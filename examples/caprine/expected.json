@@ -105,7 +105,7 @@
     {"name": "Microsoft Entra ID OAuth", "kind": "authentication", "evidence": "source/index.ts#L561"},
     {"name": "GitHub", "kind": "hosting", "evidence": "package.json#L169"},
     {"name": "Github Actions", "kind": "ci", "evidence": ".github/workflows/tests.yml#L12"},
-    {"name": "Dependabot", "kind": "automation", "evidence": ".github/dependabot.yml#L8"},
+    {"name": "Dependabot", "kind": "automation", "evidence": ".github/dependabot.yml#L9"},
     {"name": "Snap Store", "kind": "distribution", "evidence": "package.json#L172"},
     {"name": "Gemfury", "kind": "distribution", "evidence": ".github/workflows/build.yml#L59"}
   ],

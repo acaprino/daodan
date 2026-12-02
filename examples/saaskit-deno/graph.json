@@ -184,7 +184,8 @@
     "hook": [
       {"module": ".", "symbol": "plugins/session.ts::setSessionState", "at": "plugins/session.ts:23", "runs": "before every route under / to populate ctx.state.sessionUser from site-session cookie"},
       {"module": ".", "symbol": "plugins/session.ts::ensureSignedIn", "at": "plugins/session.ts:42", "runs": "before /account, /dashboard, /api/me, and /api/vote to enforce authentication"},
-      {"module": ".", "symbol": "plugins/error_handling.ts::toErrorStatus", "at": "plugins/error_handling.ts:18", "runs": "inside /api error middleware to map NotFound, UnauthorizedError, and BadRequestError to HTTP codes"},
+      {"module": ".", "symbol": "plugins/error_handling.ts", "at": "plugins/error_handling.ts:31", "runs": "around every route under / to catch UnauthorizedError and redirect to /signin"},
+      {"module": ".", "symbol": "plugins/error_handling.ts::toErrorStatus", "at": "plugins/error_handling.ts:46", "runs": "around every route under /api to map NotFound, UnauthorizedError, and BadRequestError via toErrorStatus to HTTP status responses"},
       {"module": ".", "symbol": "middlewares/security_headers.ts", "at": "middlewares/security_headers.ts:4", "runs": "on non-API route responses to add HSTS, Referrer-Policy, X-Content-Type-Options, X-Frame-Options, and X-XSS-Protection"}
     ],
     "action": [
@@ -364,7 +365,7 @@
       "reads": ["utils/db.ts::getItem", "utils/db.ts::listItems", "utils/db.ts::createVote", "tasks/db_dump.ts:19"],
       "through": {
         "writes": ["routes/submit.tsx::handler", "routes/api/vote.ts::handler", "tasks/db_seed.ts:47"],
-        "reads": ["routes/api/items/index.ts::handler", "routes/api/items/[id].ts::handler"]
+        "reads": ["routes/api/items/index.ts::handler", "routes/api/items/[id].ts::handler", "routes/api/vote.ts::handler"]
       }
     },
     "deno-kv/items_by_user": {
@@ -386,7 +387,7 @@
       "reads": ["utils/db.ts::getUser", "utils/db.ts::listUsers", "utils/db.ts::createVote", "tasks/db_dump.ts:19"],
       "through": {
         "writes": ["plugins/kv_oauth.ts:57", "plugins/kv_oauth.ts:59", "routes/api/stripe-webhooks.ts::handler", "tasks/db_seed.ts:54"],
-        "reads": ["plugins/kv_oauth.ts:45", "routes/users/[login].tsx", "routes/api/users/index.ts::handler", "routes/api/users/[login]/index.ts::handler", "routes/api/users/[login]/items.ts::handler"]
+        "reads": ["plugins/kv_oauth.ts:45", "routes/users/[login].tsx", "routes/api/users/index.ts::handler", "routes/api/users/[login]/index.ts::handler", "routes/api/users/[login]/items.ts::handler", "routes/api/vote.ts::handler"]
       }
     },
     "deno-kv/users_by_session": {

@@ -189,7 +189,7 @@
     "reason": "Gradle Kotlin DSL build scripts, KSP/Hilt/Room annotation processors, and Android SDK/emulator instrumentation tests require executing Gradle and Android build tooling."
   },
   "traps": [
-    "gradle/libs.versions.toml defines ~40 unused libraries and plugins (Retrofit, OkHttp, Coil, WorkManager, DataStore, Protobuf, Kotlinx Serialization, Turbine, Hamcrest, etc.) copied from another Android template that neither :app nor :shared-test references.",
+    "gradle/libs.versions.toml defines 37 unused [libraries] and 4 unused [plugins] (Coil, WorkManager, DataStore, Protobuf plugin, Kotlinx Serialization, Hamcrest, etc.) plus 31 unused [versions] entries (including retrofit, okhttp, and turbine) copied from another Android template that neither :app nor :shared-test references.",
     "Circular Gradle project dependency between modules: :shared-test depends on :app via implementation(project(\":app\")), while :app depends on :shared-test via testImplementation and androidTestImplementation.",
     "README.md mentions mock and prod product flavors, but app/build.gradle.kts defines no productFlavors (only debug and release buildTypes).",
     "TaskNetworkDataSource is an in-memory fake with a 2-second coroutine delay and two hardcoded tasks; the app makes no real HTTP requests and declares no android.permission.INTERNET.",

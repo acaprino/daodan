@@ -2,5 +2,5 @@
   "repo": "https://github.com/C4illin/ConvertX",
   "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
   "licence": "AGPL-3.0",
-  "why": "Real-world repository C4illin/ConvertX."
+  "why": "Self-hosted multi-format online file converter built with Bun, Elysia, server-rendered JSX (@kitajs/html), typed Eden client scripts, embedded SQLite (bun:sqlite), and 21 external CLI converters invoked via child_process.execFile plus an in-process VCF-to-CSV converter."
 }
