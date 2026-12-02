@@ -611,17 +611,7 @@
     ],
     "packages": [
      "mitmproxy"
-    ],
-    "entry_points": {
-     "console_scripts": [
-      "mitmproxy = mitmproxy.tools.main:mitmproxy",
-      "mitmdump = mitmproxy.tools.main:mitmdump",
-      "mitmweb = mitmproxy.tools.main:mitmweb"
-     ],
-     "pyinstaller40": [
-      "hook-dirs = mitmproxy.utils.pyinstaller:hook_dirs"
-     ]
-    }
+    ]
    }
   },
   {

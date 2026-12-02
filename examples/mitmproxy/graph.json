@@ -1,0 +1,1649 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "mitmproxy",
+ "modules": [
+  {
+   "name": "mitmproxy",
+   "root": ".",
+   "tool": "setuptools",
+   "manifest": "pyproject.toml",
+   "lockfile": "uv.lock",
+   "languages": [
+    "python",
+    "html",
+    "css",
+    "shell",
+    "powershell",
+    "c",
+    "kaitai-struct",
+    "dockerfile",
+    "yaml",
+    "toml",
+    "xml"
+   ],
+   "toolchains": [
+    {
+     "tool": "python",
+     "version": ">=3.12",
+     "declared_in": "pyproject.toml:5"
+    },
+    {
+     "tool": "python",
+     "version": "3.15",
+     "declared_in": ".python-version:1"
+    },
+    {
+     "tool": "python",
+     "version": "3.12..3.15",
+     "declared_in": ".github/workflows/main.yml:43"
+    },
+    {
+     "tool": "python",
+     "version": "3.15",
+     "declared_in": "release/docker/Dockerfile:1"
+    }
+   ],
+   "technologies": [
+    "python",
+    "setuptools",
+    "uv",
+    "asyncio",
+    "tornado",
+    "flask",
+    "urwid",
+    "aioquic",
+    "h11",
+    "h2",
+    "hyperframe",
+    "wsproto",
+    "cryptography",
+    "pyopenssl",
+    "certifi",
+    "argon2-cffi",
+    "bcrypt",
+    "ldap3",
+    "asgiref",
+    "mitmproxy_rs",
+    "pydivert",
+    "brotli",
+    "backports.zstd",
+    "kaitaistruct",
+    "pyparsing",
+    "pyperclip",
+    "ruamel.yaml",
+    "sortedcontainers",
+    "publicsuffix2",
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "pytest-timeout",
+    "pytest-xdist",
+    "hypothesis",
+    "tox",
+    "tox-uv",
+    "mypy",
+    "ruff",
+    "pyinstaller",
+    "pdoc",
+    "docker",
+    "twine",
+    "awscli"
+   ],
+   "start": {
+    "command": "mitmproxy",
+    "declared_in": "pyproject.toml:103",
+    "port": 8080
+   },
+   "test": {
+    "command": "pytest",
+    "declared_in": "pyproject.toml:291",
+    "runner": "pytest",
+    "source": "project"
+   }
+  },
+  {
+   "name": "mitmproxy",
+   "root": "web",
+   "tool": "npm",
+   "manifest": "web/package.json",
+   "lockfile": "web/package-lock.json",
+   "languages": [
+    "typescript",
+    "tsx",
+    "javascript",
+    "less",
+    "html",
+    "pegjs",
+    "shell"
+   ],
+   "toolchains": [
+    {
+     "tool": "node",
+     "version": "24",
+     "declared_in": ".github/node-version.txt:1"
+    }
+   ],
+   "technologies": [
+    "typescript",
+    "react",
+    "redux-toolkit",
+    "react-redux",
+    "vite",
+    "babel-plugin-react-compiler",
+    "less",
+    "codemirror",
+    "floating-ui",
+    "popperjs",
+    "lodash",
+    "lucide-react",
+    "qrcode",
+    "pegjs",
+    "jest",
+    "esbuild-jest",
+    "testing-library",
+    "eslint",
+    "prettier"
+   ],
+   "start": {
+    "command": "npm start",
+    "declared_in": "web/package.json:6",
+    "port": null
+   },
+   "test": {
+    "command": "npm test",
+    "declared_in": "web/package.json:5",
+    "runner": "jest",
+    "source": "project"
+   }
+  },
+  {
+   "name": null,
+   "root": "docs",
+   "tool": "hugo",
+   "manifest": "docs/src/config.toml",
+   "lockfile": null,
+   "languages": [
+    "markdown",
+    "html",
+    "scss",
+    "css",
+    "javascript",
+    "python",
+    "jinja",
+    "shell",
+    "toml"
+   ],
+   "toolchains": [
+    {
+     "tool": "hugo",
+     "version": "0.139.3",
+     "declared_in": ".github/workflows/main.yml:201"
+    }
+   ],
+   "technologies": [
+    "hugo",
+    "pdoc",
+    "python",
+    "scss",
+    "elasticlunr",
+    "asciinema-player"
+   ]
+  }
+ ],
+ "module_edges": [
+  {
+   "from": "web",
+   "to": ".",
+   "kind": "http-api",
+   "at": "web/vite.config.ts:35",
+   "what": "React SPA calls mitmweb Tornado REST routes and /updates WebSocket on 127.0.0.1:8081"
+  },
+  {
+   "from": "web",
+   "to": ".",
+   "kind": "build-output",
+   "at": "web/vite.config.ts:15",
+   "what": "Vite builds web/ production assets into mitmproxy/tools/web/index.html and static/"
+  },
+  {
+   "from": ".",
+   "to": "web",
+   "kind": "code-generation",
+   "at": "web/gen/options_js.py:16",
+   "what": "web/gen/*.py imports mitmproxy options/state to generate _options_gen.ts, consts.ts, _tbackendstate.ts, _tflow.ts, and web_columns.py"
+  },
+  {
+   "from": "docs",
+   "to": ".",
+   "kind": "code-generation",
+   "at": "docs/build.py:9",
+   "what": "docs/build.py runs docs/scripts/*.py importing mitmproxy to generate options, commands, events, and pdoc API docs"
+  }
+ ],
+ "externals": [
+  {
+   "name": "Upstream Target Server",
+   "type": "servizio o API",
+   "declared_in": [
+    "mitmproxy/proxy/server.py:182",
+    "mitmproxy/addons/dns_resolver.py:116"
+   ],
+   "used_by": [
+    "mitmproxy/proxy/server.py::ConnectionHandler.open_connection",
+    "mitmproxy/addons/dns_resolver.py::DnsResolver.resolve"
+   ]
+  },
+  {
+   "name": "LDAP Directory Server",
+   "type": "autenticazione",
+   "declared_in": [
+    "pyproject.toml:48",
+    "mitmproxy/addons/proxyauth.py:235"
+   ],
+   "used_by": [
+    "mitmproxy/addons/proxyauth.py::Ldap"
+   ]
+  },
+  {
+   "registry": "aws.s3",
+   "type": "servizio o API",
+   "declared_in": [
+    "release/deploy.py:39",
+    "release/deploy.py:87"
+   ],
+   "used_by": [
+    "release/deploy.py",
+    "docs/upload-stable.sh",
+    "docs/upload-archive.sh"
+   ]
+  },
+  {
+   "registry": "aws.cloudfront",
+   "type": "servizio o API",
+   "declared_in": [
+    "release/deploy.py:93"
+   ],
+   "used_by": [
+    "release/deploy.py",
+    "docs/upload-stable.sh",
+    "docs/upload-archive.sh"
+   ]
+  },
+  {
+   "registry": "cloudflare.r2",
+   "type": "servizio o API",
+   "declared_in": [
+    "release/deploy.py:55"
+   ],
+   "used_by": [
+    "release/deploy.py"
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "url": "https://pypi.org/pypi/mitmproxy/json",
+   "declared_in": [
+    "release/deploy.py:73",
+    "release/release.py:188"
+   ],
+   "used_by": [
+    "release/deploy.py",
+    "release/release.py"
+   ]
+  },
+  {
+   "registry": "docker-hub",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/main.yml:280",
+    "release/release.py:197"
+   ],
+   "used_by": [
+    ".github/workflows/main.yml",
+    "release/release.py"
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "url": "https://ghcr.io",
+   "declared_in": [
+    ".github/workflows/main.yml:269",
+    ".github/workflows/main.yml:281"
+   ],
+   "used_by": [
+    ".github/workflows/main.yml"
+   ]
+  },
+  {
+   "name": "Microsoft Store",
+   "type": "servizio o API",
+   "url": "https://manage.devcenter.microsoft.com",
+   "declared_in": [
+    "release/deploy-microsoft-store.py:71",
+    "release/deploy-microsoft-store.py:110"
+   ],
+   "used_by": [
+    "release/deploy-microsoft-store.py"
+   ]
+  },
+  {
+   "name": "Apple Notary Service",
+   "type": "servizio o API",
+   "declared_in": [
+    "release/build.py:181"
+   ],
+   "used_by": [
+    "release/build.py::macos_app"
+   ]
+  },
+  {
+   "registry": "codecov",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/main.yml:63",
+    ".github/workflows/main.yml:175",
+    "codecov.yml"
+   ],
+   "used_by": [
+    ".github/workflows/main.yml"
+   ]
+  },
+  {
+   "registry": "github",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/main.yml:1",
+    ".github/workflows/release.yml:1",
+    "release/release.py:63"
+   ],
+   "used_by": [
+    "release/release.py",
+    ".github/workflows/main.yml",
+    ".github/workflows/release.yml"
+   ]
+  }
+ ],
+ "entry_points": {
+  "route": [
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/",
+    "handler": "mitmproxy/tools/web/app.py::IndexHandler.get",
+    "at": "mitmproxy/tools/web/app.py:890",
+    "auth": "mitmweb token/cookie (renders login.html on 403)"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/",
+    "handler": "mitmproxy/tools/web/app.py::IndexHandler.get",
+    "at": "mitmproxy/tools/web/app.py:890",
+    "auth": "login form submitting token + XSRF cookie"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/filter-help",
+    "literal": "/filter-help",
+    "handler": "mitmproxy/tools/web/app.py::FilterHelp.get",
+    "at": "mitmproxy/tools/web/app.py:891",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/updates",
+    "kind": "websocket",
+    "handler": "mitmproxy/tools/web/app.py::ClientConnection",
+    "at": "mitmproxy/tools/web/app.py:892",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/commands",
+    "literal": "/commands",
+    "handler": "mitmproxy/tools/web/app.py::Commands.get",
+    "at": "mitmproxy/tools/web/app.py:893",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/commands/<cmd>",
+    "literal": "/commands/(?P<cmd>[a-z.]+)",
+    "handler": "mitmproxy/tools/web/app.py::ExecuteCommand.post",
+    "at": "mitmproxy/tools/web/app.py:894",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/events",
+    "literal": "/events",
+    "handler": "mitmproxy/tools/web/app.py::Events.get",
+    "at": "mitmproxy/tools/web/app.py:895",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/flows",
+    "literal": "/flows",
+    "handler": "mitmproxy/tools/web/app.py::Flows.get",
+    "at": "mitmproxy/tools/web/app.py:896",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/flows/dump",
+    "handler": "mitmproxy/tools/web/app.py::DumpFlows.get",
+    "at": "mitmproxy/tools/web/app.py:897",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/dump",
+    "handler": "mitmproxy/tools/web/app.py::DumpFlows.post",
+    "at": "mitmproxy/tools/web/app.py:897",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/resume",
+    "handler": "mitmproxy/tools/web/app.py::ResumeFlows.post",
+    "at": "mitmproxy/tools/web/app.py:898",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/kill",
+    "handler": "mitmproxy/tools/web/app.py::KillFlows.post",
+    "at": "mitmproxy/tools/web/app.py:899",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "PUT",
+    "path": "/flows/<flow_id>",
+    "literal": "/flows/(?P<flow_id>[0-9a-f\\-]+)",
+    "handler": "mitmproxy/tools/web/app.py::FlowHandler.put",
+    "at": "mitmproxy/tools/web/app.py:900",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "DELETE",
+    "path": "/flows/<flow_id>",
+    "literal": "/flows/(?P<flow_id>[0-9a-f\\-]+)",
+    "handler": "mitmproxy/tools/web/app.py::FlowHandler.delete",
+    "at": "mitmproxy/tools/web/app.py:900",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/<flow_id>/resume",
+    "literal": "/flows/(?P<flow_id>[0-9a-f\\-]+)/resume",
+    "handler": "mitmproxy/tools/web/app.py::ResumeFlow.post",
+    "at": "mitmproxy/tools/web/app.py:901",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/<flow_id>/kill",
+    "literal": "/flows/(?P<flow_id>[0-9a-f\\-]+)/kill",
+    "handler": "mitmproxy/tools/web/app.py::KillFlow.post",
+    "at": "mitmproxy/tools/web/app.py:902",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/<flow_id>/duplicate",
+    "literal": "/flows/(?P<flow_id>[0-9a-f\\-]+)/duplicate",
+    "handler": "mitmproxy/tools/web/app.py::DuplicateFlow.post",
+    "at": "mitmproxy/tools/web/app.py:903",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/<flow_id>/replay",
+    "literal": "/flows/(?P<flow_id>[0-9a-f\\-]+)/replay",
+    "handler": "mitmproxy/tools/web/app.py::ReplayFlow.post",
+    "at": "mitmproxy/tools/web/app.py:904",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/<flow_id>/revert",
+    "literal": "/flows/(?P<flow_id>[0-9a-f\\-]+)/revert",
+    "handler": "mitmproxy/tools/web/app.py::RevertFlow.post",
+    "at": "mitmproxy/tools/web/app.py:905",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/flows/<flow_id>/<message>/content.data",
+    "literal": "/content.data",
+    "handler": "mitmproxy/tools/web/app.py::FlowContent.get",
+    "at": "mitmproxy/tools/web/app.py:906",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/flows/<flow_id>/<message>/content.data",
+    "literal": "/content.data",
+    "handler": "mitmproxy/tools/web/app.py::FlowContent.post",
+    "at": "mitmproxy/tools/web/app.py:906",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/flows/<flow_id>/<message>/content/<content_view>",
+    "literal": "/content/(?P<content_view>",
+    "handler": "mitmproxy/tools/web/app.py::FlowContentView.get",
+    "at": "mitmproxy/tools/web/app.py:907",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/clear",
+    "handler": "mitmproxy/tools/web/app.py::ClearAll.post",
+    "at": "mitmproxy/tools/web/app.py:908",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/options",
+    "literal": "/options",
+    "handler": "mitmproxy/tools/web/app.py::Options.get",
+    "at": "mitmproxy/tools/web/app.py:909",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "PUT",
+    "path": "/options",
+    "literal": "/options",
+    "handler": "mitmproxy/tools/web/app.py::Options.put",
+    "at": "mitmproxy/tools/web/app.py:909",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "POST",
+    "path": "/options/save",
+    "handler": "mitmproxy/tools/web/app.py::SaveOptions.post",
+    "at": "mitmproxy/tools/web/app.py:910",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/state",
+    "literal": "/state",
+    "handler": "mitmproxy/tools/web/app.py::State.get",
+    "at": "mitmproxy/tools/web/app.py:911",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/processes",
+    "handler": "mitmproxy/tools/web/app.py::ProcessList.get",
+    "at": "mitmproxy/tools/web/app.py:912",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/executable-icon",
+    "handler": "mitmproxy/tools/web/app.py::ProcessImage.get",
+    "at": "mitmproxy/tools/web/app.py:913",
+    "auth": "AuthRequestHandler"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/static/<path>",
+    "literal": "static_path=",
+    "kind": "Tornado static file handler serving built Vite assets from mitmproxy/tools/web/static",
+    "at": "mitmproxy/tools/web/app.py:928"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/",
+    "host": "mitm.it",
+    "handler": "mitmproxy/addons/onboardingapp/__init__.py::index",
+    "at": "mitmproxy/addons/onboardingapp/__init__.py:15",
+    "kind": "in-proxy Flask WSGI onboarding app"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/cert/pem",
+    "host": "mitm.it",
+    "handler": "mitmproxy/addons/onboardingapp/__init__.py::pem",
+    "at": "mitmproxy/addons/onboardingapp/__init__.py:20",
+    "kind": "in-proxy Flask WSGI onboarding app"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/cert/p12",
+    "host": "mitm.it",
+    "handler": "mitmproxy/addons/onboardingapp/__init__.py::p12",
+    "at": "mitmproxy/addons/onboardingapp/__init__.py:25",
+    "kind": "in-proxy Flask WSGI onboarding app"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/cert/cer",
+    "host": "mitm.it",
+    "handler": "mitmproxy/addons/onboardingapp/__init__.py::cer",
+    "at": "mitmproxy/addons/onboardingapp/__init__.py:30",
+    "kind": "in-proxy Flask WSGI onboarding app"
+   },
+   {
+    "module": "mitmproxy",
+    "method": "GET",
+    "path": "/cert/magisk",
+    "host": "mitm.it",
+    "handler": "mitmproxy/addons/onboardingapp/__init__.py::magisk",
+    "at": "mitmproxy/addons/onboardingapp/__init__.py:35",
+    "kind": "in-proxy Flask WSGI onboarding app"
+   }
+  ],
+  "page": [
+   {
+    "module": "mitmproxy",
+    "template": "mitmproxy/tools/web/templates/login.html",
+    "title": "mitmproxy (403 Authentication Required)",
+    "rendered_by": "mitmproxy/tools/web/app.py::IndexHandler.auth_fail",
+    "at": "mitmproxy/tools/web/app.py:363",
+    "route": "/"
+   },
+   {
+    "module": "mitmproxy",
+    "template": "web/index.html",
+    "title": "mitmproxy",
+    "rendered_by": "mitmproxy/tools/web/app.py::IndexHandler.get",
+    "at": "mitmproxy/tools/web/app.py:366",
+    "route": "/",
+    "note": "Vite builds web/index.html into mitmproxy/tools/web/index.html"
+   },
+   {
+    "module": "mitmproxy",
+    "template": "mitmproxy/addons/onboardingapp/templates/index.html",
+    "title": "Install mitmproxy's Certificate Authority",
+    "rendered_by": "mitmproxy/addons/onboardingapp/__init__.py::index",
+    "at": "mitmproxy/addons/onboardingapp/__init__.py:17",
+    "route": "http://mitm.it/"
+   }
+  ],
+  "main": [
+   {
+    "module": "mitmproxy",
+    "symbol": "mitmproxy/tools/main.py::mitmproxy",
+    "at": "mitmproxy/tools/main.py:146",
+    "how": "console_script `mitmproxy` launching ConsoleMaster urwid TUI (pyproject.toml:103)"
+   },
+   {
+    "module": "mitmproxy",
+    "symbol": "mitmproxy/tools/main.py::mitmdump",
+    "at": "mitmproxy/tools/main.py:153",
+    "how": "console_script `mitmdump` launching DumpMaster CLI (pyproject.toml:104)"
+   },
+   {
+    "module": "mitmproxy",
+    "symbol": "mitmproxy/tools/main.py::mitmweb",
+    "at": "mitmproxy/tools/main.py:170",
+    "how": "console_script `mitmweb` launching WebMaster Tornado server (pyproject.toml:105)"
+   },
+   {
+    "module": "mitmproxy",
+    "symbol": "web/src/js/app.tsx",
+    "at": "web/src/js/app.tsx:33",
+    "how": "browser entry module mounting React ProxyApp into #mitmproxy (web/index.html:10)"
+   },
+   {
+    "module": "docs",
+    "symbol": "docs/build.py",
+    "at": "docs/build.py:9",
+    "how": "generates Python-derived HTML fragments then invokes hugo in docs/src"
+   },
+   {
+    "module": "mitmproxy",
+    "symbol": "release/docker/docker-entrypoint.sh",
+    "at": "release/docker/docker-entrypoint.sh:21",
+    "how": "Docker container ENTRYPOINT dropping privileges via gosu for mitmproxy, mitmdump, mitmweb"
+   }
+  ],
+  "command": [
+   {
+    "module": "mitmproxy",
+    "what": "browser.start (launches Chrome/Firefox preconfigured for mitmproxy)",
+    "symbol": "mitmproxy/addons/browser.py::Browser.start",
+    "at": "mitmproxy/addons/browser.py:39"
+   },
+   {
+    "module": "mitmproxy",
+    "what": "save.file (writes flows to .mitm file)",
+    "symbol": "mitmproxy/addons/save.py::Save.save",
+    "at": "mitmproxy/addons/save.py:133"
+   },
+   {
+    "module": "mitmproxy",
+    "what": "readfile.reading (reports whether flow reader is active)",
+    "symbol": "mitmproxy/addons/readfile.py::ReadFile",
+    "at": "mitmproxy/addons/readfile.py:84"
+   }
+  ],
+  "hook": [
+   {
+    "module": "mitmproxy",
+    "symbol": "mitmproxy/tools/web/app.py::AuthRequestHandler._require_auth",
+    "at": "mitmproxy/tools/web/app.py:242",
+    "runs": "automatically wraps every HTTP and WebSocket handler method via __init_subclass__"
+   },
+   {
+    "module": "mitmproxy",
+    "symbol": "mitmproxy/tools/web/app.py::RequestHandler.prepare",
+    "at": "mitmproxy/tools/web/app.py:284",
+    "runs": "checks Sec-Fetch-Site same-origin CSRF protection on mutating requests"
+   },
+   {
+    "module": "mitmproxy",
+    "symbol": "mitmproxy/addons/proxyauth.py::ProxyAuth.http_connect",
+    "at": "mitmproxy/addons/proxyauth.py:70",
+    "runs": "addon lifecycle hook enforcing HTTP Proxy-Authorization on CONNECT"
+   },
+   {
+    "module": "mitmproxy",
+    "symbol": "mitmproxy/addons/proxyauth.py::ProxyAuth.socks5_auth",
+    "at": "mitmproxy/addons/proxyauth.py:65",
+    "runs": "addon lifecycle hook enforcing SOCKS5 username/password authentication"
+   },
+   {
+    "module": "mitmproxy",
+    "symbol": "mitmproxy/addons/onboarding.py::Onboarding.request",
+    "at": "mitmproxy/addons/onboarding.py:32",
+    "runs": "addon lifecycle hook intercepting http://mitm.it requests for the Flask WSGI app"
+   }
+  ],
+  "event": [
+   {
+    "module": "mitmproxy",
+    "what": "View flow signals broadcast over /updates WebSocket",
+    "symbol": "mitmproxy/tools/web/master.py::WebMaster._sig_view_add",
+    "at": "mitmproxy/tools/web/master.py:57"
+   },
+   {
+    "module": "mitmproxy",
+    "what": "EventStore log signals broadcast over /updates WebSocket",
+    "symbol": "mitmproxy/tools/web/master.py::WebMaster._sig_events_add",
+    "at": "mitmproxy/tools/web/master.py:72"
+   },
+   {
+    "module": "mitmproxy",
+    "what": "Options change signal broadcast over /updates WebSocket",
+    "symbol": "mitmproxy/tools/web/master.py::WebMaster._sig_options_update",
+    "at": "mitmproxy/tools/web/master.py:83"
+   },
+   {
+    "module": "mitmproxy",
+    "what": "Proxyserver servers changed signal broadcast over /updates WebSocket",
+    "symbol": "mitmproxy/tools/web/master.py::WebMaster._sig_servers_changed",
+    "at": "mitmproxy/tools/web/master.py:90"
+   },
+   {
+    "module": "mitmproxy",
+    "what": "WebSocket flows/updateFilter client message updates server-side per-connection flow filter",
+    "symbol": "mitmproxy/tools/web/app.py::ClientConnection.on_message",
+    "at": "mitmproxy/tools/web/app.py:487"
+   }
+  ],
+  "test": [
+   {
+    "module": "mitmproxy",
+    "at": "test/mitmproxy/tools/web/test_app.py:1",
+    "symbol": "test/mitmproxy/tools/web/test_app.py",
+    "runner": "pytest"
+   },
+   {
+    "module": "mitmproxy",
+    "at": "test/mitmproxy/addons/test_proxyauth.py:1",
+    "symbol": "test/mitmproxy/addons/test_proxyauth.py",
+    "runner": "pytest"
+   },
+   {
+    "module": "mitmproxy",
+    "at": "test/mitmproxy/addons/test_onboarding.py:1",
+    "symbol": "test/mitmproxy/addons/test_onboarding.py",
+    "runner": "pytest"
+   },
+   {
+    "module": "mitmproxy",
+    "at": "test/examples/test_examples.py:1",
+    "symbol": "test/examples/test_examples.py",
+    "runner": "pytest"
+   },
+   {
+    "module": "mitmproxy",
+    "at": "web/src/js/__tests__/backends/websocketSpec.tsx:1",
+    "symbol": "web/src/js/__tests__/backends/websocketSpec.tsx",
+    "runner": "jest"
+   },
+   {
+    "module": "mitmproxy",
+    "at": "web/src/js/__tests__/components/CommandBarSpec.tsx:1",
+    "symbol": "web/src/js/__tests__/components/CommandBarSpec.tsx",
+    "runner": "jest"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "caller": "mitmproxy/tools/web/templates/login.html:27",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/",
+   "handler": "mitmproxy/tools/web/app.py::IndexHandler.get"
+  },
+  {
+   "caller": "web/src/js/components/Header/FilterDocs.tsx:33",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/filter-help",
+   "handler": "mitmproxy/tools/web/app.py::FilterHelp.get"
+  },
+  {
+   "caller": "web/src/js/backends/websocket.tsx:62",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/updates",
+   "handler": "mitmproxy/tools/web/app.py::ClientConnection",
+   "kind": "websocket"
+  },
+  {
+   "caller": "web/src/js/components/CommandBar.tsx:150",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/commands",
+   "handler": "mitmproxy/tools/web/app.py::Commands.get"
+  },
+  {
+   "caller": "web/src/js/components/CommandBar.tsx:204",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/commands/<cmd>",
+   "handler": "mitmproxy/tools/web/app.py::ExecuteCommand.post"
+  },
+  {
+   "caller": "web/src/js/utils.ts:139",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/commands/<cmd>",
+   "handler": "mitmproxy/tools/web/app.py::ExecuteCommand.post",
+   "used_by": [
+    "web/src/js/components/CommandBar.tsx:161",
+    "web/src/js/components/CommandBar.tsx:201",
+    "web/src/js/flow/export.ts:8"
+   ]
+  },
+  {
+   "caller": "web/src/js/backends/websocket.tsx:86",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/events",
+   "handler": "mitmproxy/tools/web/app.py::Events.get",
+   "through": "web/src/js/backends/websocket.tsx:114"
+  },
+  {
+   "caller": "web/src/js/backends/websocket.tsx:85",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/flows",
+   "handler": "mitmproxy/tools/web/app.py::Flows.get",
+   "through": "web/src/js/backends/websocket.tsx:114"
+  },
+  {
+   "caller": "web/src/js/backends/static.tsx:21",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/flows",
+   "handler": "mitmproxy/tools/web/app.py::Flows.get",
+   "through": "web/src/js/backends/static.tsx:27"
+  },
+  {
+   "caller": "web/src/js/components/Header/FileMenu.tsx:35",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/flows/dump",
+   "handler": "mitmproxy/tools/web/app.py::DumpFlows.get"
+  },
+  {
+   "caller": "web/src/js/components/Header/FileMenu.tsx:40",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/flows/dump",
+   "handler": "mitmproxy/tools/web/app.py::DumpFlows.get"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:97",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/dump",
+   "handler": "mitmproxy/tools/web/app.py::DumpFlows.post"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:16",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/resume",
+   "handler": "mitmproxy/tools/web/app.py::ResumeFlows.post"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:30",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/kill",
+   "handler": "mitmproxy/tools/web/app.py::KillFlows.post"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:76",
+   "module": "mitmproxy",
+   "method": "PUT",
+   "path": "/flows/<flow_id>",
+   "handler": "mitmproxy/tools/web/app.py::FlowHandler.put"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:37",
+   "module": "mitmproxy",
+   "method": "DELETE",
+   "path": "/flows/<flow_id>",
+   "handler": "mitmproxy/tools/web/app.py::FlowHandler.delete"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:10",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/<flow_id>/resume",
+   "handler": "mitmproxy/tools/web/app.py::ResumeFlow.post"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:24",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/<flow_id>/kill",
+   "handler": "mitmproxy/tools/web/app.py::KillFlow.post"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:46",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/<flow_id>/duplicate",
+   "handler": "mitmproxy/tools/web/app.py::DuplicateFlow.post"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:56",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/<flow_id>/replay",
+   "handler": "mitmproxy/tools/web/app.py::ReplayFlow.post"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:66",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/<flow_id>/revert",
+   "handler": "mitmproxy/tools/web/app.py::RevertFlow.post"
+  },
+  {
+   "caller": "web/src/js/components/Header/FlowMenu.tsx:147",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/flows/<flow_id>/<message>/content.data",
+   "handler": "mitmproxy/tools/web/app.py::FlowContent.get",
+   "through": "web/src/js/flow/utils.ts:71"
+  },
+  {
+   "caller": "web/src/js/components/contentviews/HttpMessage.tsx:246",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/flows/<flow_id>/<message>/content.data",
+   "handler": "mitmproxy/tools/web/app.py::FlowContent.get",
+   "through": "web/src/js/flow/utils.ts:71"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:84",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/flows/<flow_id>/<message>/content.data",
+   "handler": "mitmproxy/tools/web/app.py::FlowContent.post"
+  },
+  {
+   "caller": "web/src/js/components/contentviews/useContentView.tsx:38",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/flows/<flow_id>/<message>/content/<content_view>",
+   "handler": "mitmproxy/tools/web/app.py::FlowContentView.get",
+   "through": "web/src/js/components/contentviews/useContent.tsx:14"
+  },
+  {
+   "caller": "web/src/js/components/contentviews/HttpMessage.tsx:201",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/flows/<flow_id>/<message>/content/<content_view>",
+   "handler": "mitmproxy/tools/web/app.py::FlowContentView.get",
+   "through": "web/src/js/flow/utils.ts:71"
+  },
+  {
+   "caller": "web/src/js/ducks/flows/_backend_actions.ts:91",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/clear",
+   "handler": "mitmproxy/tools/web/app.py::ClearAll.post"
+  },
+  {
+   "caller": "web/src/js/backends/websocket.tsx:87",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/options",
+   "handler": "mitmproxy/tools/web/app.py::Options.get",
+   "through": "web/src/js/backends/websocket.tsx:114"
+  },
+  {
+   "caller": "web/src/js/backends/static.tsx:22",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/options",
+   "handler": "mitmproxy/tools/web/app.py::Options.get",
+   "through": "web/src/js/backends/static.tsx:27"
+  },
+  {
+   "caller": "web/src/js/ducks/options.ts:56",
+   "module": "mitmproxy",
+   "method": "PUT",
+   "path": "/options",
+   "handler": "mitmproxy/tools/web/app.py::Options.put"
+  },
+  {
+   "caller": "web/src/js/ducks/modes/utils.ts:42",
+   "module": "mitmproxy",
+   "method": "PUT",
+   "path": "/options",
+   "handler": "mitmproxy/tools/web/app.py::Options.put"
+  },
+  {
+   "caller": "web/src/js/ducks/options.ts:84",
+   "module": "mitmproxy",
+   "method": "POST",
+   "path": "/options/save",
+   "handler": "mitmproxy/tools/web/app.py::SaveOptions.post"
+  },
+  {
+   "caller": "web/src/js/backends/websocket.tsx:84",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/state",
+   "handler": "mitmproxy/tools/web/app.py::State.get",
+   "through": "web/src/js/backends/websocket.tsx:114"
+  },
+  {
+   "caller": "web/src/js/ducks/processes.ts:21",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/processes",
+   "handler": "mitmproxy/tools/web/app.py::ProcessList.get"
+  },
+  {
+   "caller": "web/src/js/components/Modes/LocalDropdown.tsx:167",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/executable-icon",
+   "handler": "mitmproxy/tools/web/app.py::ProcessImage.get"
+  },
+  {
+   "caller": "mitmproxy/addons/onboardingapp/templates/index.html:123",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/cert/pem",
+   "host": "mitm.it",
+   "handler": "mitmproxy/addons/onboardingapp/__init__.py::pem"
+  },
+  {
+   "caller": "mitmproxy/addons/onboardingapp/templates/index.html:124",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/cert/p12",
+   "host": "mitm.it",
+   "handler": "mitmproxy/addons/onboardingapp/__init__.py::p12"
+  },
+  {
+   "caller": "mitmproxy/addons/onboardingapp/templates/index.html:13",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/cert/cer",
+   "host": "mitm.it",
+   "handler": "mitmproxy/addons/onboardingapp/__init__.py::cer"
+  },
+  {
+   "caller": "mitmproxy/addons/onboardingapp/templates/index.html:106",
+   "module": "mitmproxy",
+   "method": "GET",
+   "path": "/cert/magisk",
+   "host": "mitm.it",
+   "handler": "mitmproxy/addons/onboardingapp/__init__.py::magisk"
+  }
+ ],
+ "external_calls": [
+  {
+   "caller": "mitmproxy/proxy/server.py:182",
+   "to": "Upstream Target Server",
+   "what": "opens outbound TCP/TLS/UDP connections to proxied destination servers or upstream proxies"
+  },
+  {
+   "caller": "mitmproxy/addons/proxyauth.py:236",
+   "to": "LDAP Directory Server",
+   "what": "service-account LDAP/LDAPS bind to search user DN in configured subtree"
+  },
+  {
+   "caller": "mitmproxy/addons/proxyauth.py:295",
+   "to": "LDAP Directory Server",
+   "what": "user-credential LDAP/LDAPS bind validating proxy client password"
+  },
+  {
+   "caller": "release/deploy.py:39",
+   "to": "aws.s3",
+   "what": "syncs release/dist snapshot binaries to s3://snapshots.mitmproxy.org"
+  },
+  {
+   "caller": "release/deploy.py:87",
+   "to": "aws.s3",
+   "what": "syncs generated docs/public and docs/archive to s3://docs.mitmproxy.org"
+  },
+  {
+   "caller": "release/deploy.py:93",
+   "to": "aws.cloudfront",
+   "what": "invalidates CloudFront distribution E1TH3USJHFQZ5Q after docs upload"
+  },
+  {
+   "caller": "release/deploy.py:55",
+   "to": "cloudflare.r2",
+   "what": "syncs tagged release binaries to Cloudflare R2 downloads bucket"
+  },
+  {
+   "caller": "release/deploy.py:73",
+   "to": "PyPI",
+   "what": "uploads built Python wheel via twine upload"
+  },
+  {
+   "caller": "release/release.py:188",
+   "to": "PyPI",
+   "method": "GET",
+   "path": "/pypi/mitmproxy/json",
+   "what": "verifies published wheel version on PyPI"
+  },
+  {
+   "caller": ".github/workflows/main.yml:280",
+   "to": "docker-hub",
+   "what": "builds and pushes multi-arch mitmproxy/mitmproxy container images"
+  },
+  {
+   "caller": "release/release.py:197",
+   "to": "docker-hub",
+   "method": "GET",
+   "path": "/v2/repositories/mitmproxy/mitmproxy/tags/<version>",
+   "what": "verifies pushed Docker Hub release tag"
+  },
+  {
+   "caller": ".github/workflows/main.yml:281",
+   "to": "GitHub Container Registry",
+   "what": "builds, pushes, and attests multi-arch ghcr.io/mitmproxy/mitmproxy images"
+  },
+  {
+   "caller": "release/deploy-microsoft-store.py:72",
+   "to": "Microsoft Store",
+   "method": "POST",
+   "path": "/<tenant_id>/oauth2/token",
+   "what": "requests Azure AD OAuth2 access token for Dev Center API"
+  },
+  {
+   "caller": "release/deploy-microsoft-store.py:112",
+   "to": "Microsoft Store",
+   "method": "GET",
+   "path": "/v1.0/my/applications/<app_id>",
+   "what": "queries, creates, uploads, and commits Windows MSIX store submission"
+  },
+  {
+   "caller": "release/build.py:181",
+   "to": "Apple Notary Service",
+   "what": "notarizes signed macOS mitmproxy.app bundle via xcrun notarytool"
+  },
+  {
+   "caller": ".github/workflows/main.yml:63",
+   "to": "codecov",
+   "what": "uploads Python coverage.xml and web coverage-final.json from CI"
+  },
+  {
+   "caller": "release/release.py:63",
+   "to": "github",
+   "method": "GET",
+   "path": "/repos/<repo>/commits/<branch>/status",
+   "what": "checks CI commit status, workflow runs, and release tags on GitHub API"
+  }
+ ],
+ "stores": {
+  "memory/flows": {
+   "node_type": "entità",
+   "kind": "in-memory sorted View of Flow objects",
+   "declared_in": [
+    "mitmproxy/addons/view.py:146"
+   ],
+   "writes": [
+    "mitmproxy/addons/view.py::View.add",
+    "mitmproxy/addons/view.py::View.update",
+    "mitmproxy/addons/view.py::View.remove",
+    "mitmproxy/tools/web/app.py::FlowHandler.put",
+    "mitmproxy/tools/web/app.py::FlowHandler.delete",
+    "mitmproxy/tools/web/app.py::ClearAll.post",
+    "mitmproxy/tools/web/app.py::DumpFlows.post"
+   ],
+   "reads": [
+    "mitmproxy/tools/web/app.py::Flows.get",
+    "mitmproxy/tools/web/app.py::DumpFlows.get",
+    "mitmproxy/tools/web/app.py::RequestHandler.flow",
+    "mitmproxy/tools/console/flowlist.py"
+   ]
+  },
+  "memory/events": {
+   "node_type": "entità",
+   "kind": "in-memory EventStore log buffer",
+   "declared_in": [
+    "mitmproxy/addons/eventstore.py:12"
+   ],
+   "writes": [
+    "mitmproxy/addons/eventstore.py::EventStore",
+    "mitmproxy/tools/web/app.py::ClearAll.post"
+   ],
+   "reads": [
+    "mitmproxy/tools/web/app.py::Events.get",
+    "mitmproxy/tools/console/eventlog.py"
+   ]
+  },
+  "cookies/mitmproxy-auth": {
+   "node_type": "entità",
+   "kind": "signed HttpOnly authentication cookie mitmproxy-auth-<web_port>",
+   "declared_in": [
+    "mitmproxy/tools/web/webaddons.py:72"
+   ],
+   "writes": [
+    "mitmproxy/tools/web/app.py::AuthRequestHandler._require_auth"
+   ],
+   "reads": [
+    "mitmproxy/tools/web/app.py::AuthRequestHandler.get_current_user"
+   ]
+  },
+  "cookies/_mitmproxy_xsrf": {
+   "node_type": "entità",
+   "kind": "Tornado XSRF protection cookie read by web frontend fetchApi",
+   "declared_in": [
+    "mitmproxy/tools/web/app.py:932"
+   ],
+   "writes": [
+    "mitmproxy/tools/web/app.py::Application"
+   ],
+   "reads": [
+    "web/src/js/utils.ts::fetchApi"
+   ]
+  },
+  "files/confdir-ca": {
+   "node_type": "filesystem",
+   "kind": "mitmproxy CA private key, PEM/CER/P12 certs, and Magisk zip in ~/.mitmproxy",
+   "declared_in": [
+    "mitmproxy/certs.py:615",
+    "mitmproxy/certs.py:690"
+   ],
+   "writes": [
+    "mitmproxy/certs.py::CertStore.create_store",
+    "mitmproxy/addons/onboardingapp/__init__.py::magisk"
+   ],
+   "reads": [
+    "mitmproxy/certs.py::CertStore.from_store",
+    "mitmproxy/addons/tlsconfig.py::TlsConfig.configure",
+    "mitmproxy/addons/onboardingapp/__init__.py::read_cert"
+   ]
+  },
+  "files/config.yaml": {
+   "node_type": "filesystem",
+   "kind": "YAML options file in ~/.mitmproxy",
+   "declared_in": [
+    "mitmproxy/tools/main.py:88"
+   ],
+   "writes": [],
+   "reads": [
+    "mitmproxy/tools/main.py::run"
+   ]
+  },
+  "files/keys.yaml": {
+   "node_type": "filesystem",
+   "kind": "console custom keybindings YAML file in ~/.mitmproxy",
+   "declared_in": [
+    "mitmproxy/tools/console/keymap.py:189"
+   ],
+   "writes": [],
+   "reads": [
+    "mitmproxy/tools/console/keymap.py::KeymapConfig.running"
+   ]
+  },
+  "files/command_history": {
+   "node_type": "filesystem",
+   "kind": "line-delimited interactive command history in ~/.mitmproxy/command_history",
+   "declared_in": [
+    "mitmproxy/addons/command_history.py:28"
+   ],
+   "writes": [
+    "mitmproxy/addons/command_history.py::CommandHistory"
+   ],
+   "reads": [
+    "mitmproxy/addons/command_history.py::CommandHistory"
+   ]
+  },
+  "files/wireguard.conf": {
+   "node_type": "filesystem",
+   "kind": "WireGuard server and client keypair config in ~/.mitmproxy/wireguard.conf",
+   "declared_in": [
+    "mitmproxy/proxy/mode_servers.py:350"
+   ],
+   "writes": [
+    "mitmproxy/proxy/mode_servers.py::WireGuardServerInstance"
+   ],
+   "reads": [
+    "mitmproxy/proxy/mode_servers.py::WireGuardServerInstance"
+   ]
+  },
+  "files/flow-dumps": {
+   "node_type": "filesystem",
+   "kind": "binary tnetstring .mitm capture files",
+   "declared_in": [
+    "mitmproxy/addons/save.py:100",
+    "mitmproxy/addons/readfile.py:64"
+   ],
+   "writes": [
+    "mitmproxy/addons/save.py::Save.save_flow",
+    "mitmproxy/addons/save.py::Save.save"
+   ],
+   "reads": [
+    "mitmproxy/addons/readfile.py::ReadFile.load_flows_from_path"
+   ]
+  },
+  "files/har-exports": {
+   "node_type": "filesystem",
+   "kind": "HTTP Archive (.har) JSON export files",
+   "declared_in": [
+    "mitmproxy/addons/savehar.py:45"
+   ],
+   "writes": [
+    "mitmproxy/addons/savehar.py::SaveHar"
+   ],
+   "reads": []
+  },
+  "files/sslkeylogfile": {
+   "node_type": "filesystem",
+   "kind": "TLS master secret key log file when MITMPROXY_SSLKEYLOGFILE or SSLKEYLOGFILE is set",
+   "declared_in": [
+    "mitmproxy/net/tls.py:148"
+   ],
+   "writes": [
+    "mitmproxy/net/tls.py"
+   ],
+   "reads": []
+  },
+  "files/static-viewer": {
+   "node_type": "filesystem",
+   "kind": "self-contained static HTML/JS/JSON flow viewer export directory",
+   "declared_in": [
+    "mitmproxy/tools/web/static_viewer.py:102"
+   ],
+   "writes": [
+    "mitmproxy/tools/web/static_viewer.py::save_static",
+    "mitmproxy/tools/web/static_viewer.py::save_flows",
+    "mitmproxy/tools/web/static_viewer.py::save_flows_content"
+   ],
+   "reads": []
+  }
+ },
+ "config": [
+  {
+   "key": "confdir",
+   "kind": "mitmproxy option",
+   "value": "~/.mitmproxy",
+   "declared_in": [
+    "mitmproxy/options.py:49"
+   ],
+   "reads": [
+    "mitmproxy/tools/main.py:88",
+    "mitmproxy/addons/tlsconfig.py:509",
+    "mitmproxy/addons/onboarding.py:30",
+    "mitmproxy/addons/command_history.py:28",
+    "mitmproxy/tools/console/keymap.py:202",
+    "mitmproxy/proxy/mode_servers.py:350"
+   ]
+  },
+  {
+   "key": "listen_port",
+   "kind": "mitmproxy option",
+   "value": 8080,
+   "declared_in": [
+    "mitmproxy/options.py:101"
+   ],
+   "reads": [
+    "mitmproxy/addons/proxyserver.py:277",
+    "mitmproxy/addons/browser.py:92"
+   ]
+  },
+  {
+   "key": "web_port",
+   "kind": "mitmproxy option",
+   "value": 8081,
+   "declared_in": [
+    "mitmproxy/tools/web/webaddons.py:92"
+   ],
+   "reads": [
+    "mitmproxy/tools/web/master.py:113",
+    "mitmproxy/tools/web/webaddons.py:69",
+    "mitmproxy/tools/web/webaddons.py:73"
+   ]
+  },
+  {
+   "key": "web_host",
+   "kind": "mitmproxy option",
+   "value": "127.0.0.1",
+   "declared_in": [
+    "mitmproxy/tools/web/webaddons.py:93"
+   ],
+   "reads": [
+    "mitmproxy/tools/web/master.py:113",
+    "mitmproxy/tools/web/webaddons.py:65"
+   ]
+  },
+  {
+   "key": "web_password",
+   "kind": "mitmproxy option (secret)",
+   "declared_in": [
+    "mitmproxy/tools/web/webaddons.py:32"
+   ],
+   "reads": [
+    "mitmproxy/tools/web/webaddons.py:45",
+    "mitmproxy/tools/web/webaddons.py:57",
+    "mitmproxy/tools/web/webaddons.py:61"
+   ]
+  },
+  {
+   "key": "proxyauth",
+   "kind": "mitmproxy option (secret when inline user:pass or LDAP bind password)",
+   "declared_in": [
+    "mitmproxy/addons/proxyauth.py:36"
+   ],
+   "reads": [
+    "mitmproxy/addons/proxyauth.py:50"
+   ]
+  },
+  {
+   "key": "onboarding_host",
+   "kind": "mitmproxy option",
+   "value": "mitm.it",
+   "declared_in": [
+    "mitmproxy/addons/onboarding.py:19"
+   ],
+   "reads": [
+    "mitmproxy/addons/onboarding.py:29"
+   ]
+  },
+  {
+   "key": "MITMPROXY_SSLKEYLOGFILE",
+   "declared_in": [
+    "mitmproxy/net/tls.py:148"
+   ],
+   "reads": [
+    "mitmproxy/net/tls.py:148"
+   ]
+  },
+  {
+   "key": "SSLKEYLOGFILE",
+   "declared_in": [
+    "mitmproxy/net/tls.py:148"
+   ],
+   "reads": [
+    "mitmproxy/net/tls.py:148"
+   ]
+  },
+  {
+   "key": "MITMPROXY_CASE_SENSITIVE_FILTERS",
+   "declared_in": [
+    "mitmproxy/flowfilter.py:59"
+   ],
+   "reads": [
+    "mitmproxy/flowfilter.py:59"
+   ]
+  },
+  {
+   "key": "MITMPROXY_EDITOR",
+   "declared_in": [
+    "mitmproxy/tools/console/master.py:115"
+   ],
+   "reads": [
+    "mitmproxy/tools/console/master.py:115",
+    "mitmproxy/tools/console/master.py:172"
+   ]
+  },
+  {
+   "key": "EDITOR",
+   "declared_in": [
+    "mitmproxy/tools/console/master.py:117"
+   ],
+   "reads": [
+    "mitmproxy/tools/console/master.py:117",
+    "mitmproxy/tools/console/master.py:174"
+   ]
+  },
+  {
+   "key": "PAGER",
+   "declared_in": [
+    "mitmproxy/tools/console/master.py:173"
+   ],
+   "reads": [
+    "mitmproxy/tools/console/master.py:173"
+   ]
+  },
+  {
+   "key": "MITMPROXY_DEBUG_EXIT",
+   "declared_in": [
+    "mitmproxy/utils/debug.py:110"
+   ],
+   "reads": [
+    "mitmproxy/utils/debug.py:110",
+    "mitmproxy/utils/debug.py:124"
+   ]
+  },
+  {
+   "key": "DOCS_ARCHIVE",
+   "declared_in": [
+    "docs/scripts/api-render.py:11",
+    "docs/src/config.toml:16"
+   ],
+   "reads": [
+    "docs/scripts/api-render.py:11"
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Two modules share the same manifest name `mitmproxy`: the root Python distribution (pyproject.toml, root `.`) and the npm frontend (web/package.json, root `web`); they are distinguished by their `root`.",
+   "class": "shared_module_name"
+  },
+  {
+   "what": "Not all individual tests are enumerated in entry_points.test: the repository contains 185 pytest files under test/ (plus 8 test_*.py files under examples/contrib/ excluded by pyproject.toml testpaths = 'test') and 85 Jest *Spec.{ts,tsx,js} files under web/src/js/__tests__/.",
+   "class": "not_enumerated"
+  },
+  {
+   "what": "Not all mitmproxy console/addon commands and hooks are enumerated in entry_points.command and entry_points.hook: mitmproxy registers dozens of @command.command handlers and addon lifecycle hooks dynamically across 30+ default addons in mitmproxy/addons/.",
+   "class": "not_enumerated"
+  },
+  {
+   "what": "Tornado web API routes in mitmproxy/tools/web/app.py use regex URL patterns with optional `.json` suffixes (e.g. /flows(?:\\.json)?, /options(?:\\.json)?, /state(?:\\.json)?) so the same routes work live and against static viewer JSON exports.",
+   "class": "dynamic_url"
+  },
+  {
+   "what": "mitmweb SPA constructs flow content and resource URLs dynamically via MessageUtils.getContentURL (web/src/js/flow/utils.ts:71) and WebsocketBackend.fetchData (`./${resource}`, web/src/js/backends/websocket.tsx:114).",
+   "class": "dynamic_url"
+  },
+  {
+   "what": "POST /options/save (mitmproxy/tools/web/app.py:818) is currently a commented-out no-op stub (`pass`), though still called by web/src/js/ducks/options.ts:84.",
+   "class": "note"
+  },
+  {
+   "what": "The Flask onboarding app (mitmproxy/addons/onboardingapp/__init__.py) does not bind its own TCP socket; it is mounted inside the proxy HTTP pipeline via asgiapp.WSGIApp whenever a proxied request targets onboarding_host (`mitm.it`).",
+   "class": "note"
+  },
+  {
+   "what": "mitmproxy/tools/web/index.html and mitmproxy/tools/web/static/*.{js,css} are committed Vite build outputs of web/; mitmproxy/tools/web/web_columns.py, web/src/js/ducks/_options_gen.ts, web/src/js/backends/consts.ts, and web/src/js/filt/{filt,command}.js are committed generated files.",
+   "class": "generated_code"
+  },
+  {
+   "what": "web/index.html:8 links src/css/vendor.less which does not exist in the repository.",
+   "class": "missing_file"
+  },
+  {
+   "what": "docs/src/examples is a symlink to the root examples/ folder.",
+   "class": "symlink"
+  },
+  {
+   "what": "Native WireGuard, local redirector, TUN interface, UDP server, and OS process info implementations live in the external Rust package `mitmproxy_rs` outside this repository.",
+   "class": "outside_repository"
+  },
+  {
+   "what": "Reusable GitHub Actions workflows (mhils/workflows/.github/workflows/python-build.yml and alls-green.yml) live outside this repository.",
+   "class": "outside_repository"
+  }
+ ]
+}

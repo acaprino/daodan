@@ -1,0 +1,1632 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "mitmproxy",
+  "commit": "046618526875cad96d23043bef78b3ffd422b033",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:96",
+      "has": "uv pip install .",
+      "also_in": [
+        ".github/workflows/main.yml:145"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/main.yml:94"
+          }
+        ]
+      },
+      "what": "Install mitmproxy non-editably into the uv environment before PyInstaller packaging.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mitmproxy",
+      "root": "web",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:172",
+      "has": "run: npm ci",
+      "also_in": [
+        "release/release.py:80"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yml:159"
+          }
+        ],
+        "files": [
+          {
+            "name": "web/package-lock.json",
+            "at": ".github/workflows/main.yml:167"
+          }
+        ]
+      },
+      "what": "Install locked npm dependencies for the mitmweb React/Vite frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mitmproxy",
+      "root": "web",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "web/README.md:6",
+      "has": "npm install",
+      "what": "Install web UI npm dependencies for local frontend development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mitmproxy",
+        "--version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:24",
+      "has": "uv run mitmproxy --version",
+      "what": "Create the local .venv via uv, install mitmproxy with dev dependencies, and print version info.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "mitmproxy",
+      "targets": [
+        "mitmproxy"
+      ],
+      "root": ".",
+      "argv": [
+        "./web/gen/all"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/gen/all:7",
+      "has": "for file in \"$script_dir\"/*.py; do",
+      "also_in": [
+        ".github/workflows/autofix.yml:26"
+      ],
+      "what": "Regenerate cross-unit Python and TypeScript files (options, backend constants, web columns, test fixtures) via web/gen/*.py.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "tox",
+        "-e",
+        "py${{ matrix.py }}"
+      ],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:62",
+      "has": "tox -e py${{ matrix.py }}",
+      "configured_in": "pyproject.toml:285",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/main.yml:57"
+          },
+          {
+            "name": "tox",
+            "at": ".github/workflows/main.yml:60"
+          }
+        ]
+      },
+      "what": "Run the Python pytest suite with coverage across the CI OS and Python 3.12-3.15 matrix via tox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "tox",
+        "-e",
+        "test-offline"
+      ],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:35",
+      "has": "tox -e ${{ matrix.env }}",
+      "configured_in": "pyproject.toml:301",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/main.yml:30"
+          },
+          {
+            "name": "tox",
+            "at": ".github/workflows/main.yml:33"
+          }
+        ]
+      },
+      "what": "Run the Python pytest suite inside an isolated network namespace without external internet access.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "tox",
+        "-e",
+        "old-dependencies"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:35",
+      "has": "tox -e ${{ matrix.env }}",
+      "configured_in": "pyproject.toml:319",
+      "what": "Run the Python pytest suite against the lowest-direct dependency resolution via tox.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "tox",
+        "-e",
+        "individual_coverage"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:35",
+      "has": "tox -e ${{ matrix.env }}",
+      "configured_in": "pyproject.toml:316",
+      "what": "Verify per-file 100% test coverage on non-excluded mitmproxy modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "tox",
+        "-e",
+        "filename_matching"
+      ],
+      "runner": "python",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:35",
+      "has": "tox -e ${{ matrix.env }}",
+      "configured_in": "pyproject.toml:309",
+      "what": "Check that mitmproxy source files have matching test filenames.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "pytest",
+        "-vv",
+        "--cov-report",
+        "xml",
+        "--continue-on-collection-errors",
+        "--cov=mitmproxy",
+        "--cov=release",
+        "--timeout",
+        "60"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:291",
+      "has": "[\"pytest\",",
+      "configured_in": "pyproject.toml:143",
+      "what": "Run the Python pytest test suite with XML coverage reporting and 60s per-test timeout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "bash",
+        "test/run-tests-offline.sh"
+      ],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:302",
+      "has": "commands = [[\"bash\", \"test/run-tests-offline.sh\"]]",
+      "what": "Run pytest inside sudo unshare --net with only loopback enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "tox"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:53",
+      "has": "uv run tox",
+      "configured_in": "pyproject.toml:282",
+      "what": "Run the default tox environments (lint, mypy, py) locally via uv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": "web",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "jest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:174",
+      "has": "run: npm test",
+      "configured_in": "web/jest.config.js:2",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/main.yml:172"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/main.yml:159"
+          }
+        ]
+      },
+      "what": "Run ESLint, TypeScript type checking, and Jest unit/component tests with coverage in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "mitmproxy",
+      "root": "web",
+      "argv": [
+        "eslint",
+        ".",
+        "&&",
+        "tsc",
+        "--noEmit",
+        "&&",
+        "jest",
+        "--coverage"
+      ],
+      "shell": true,
+      "runner": "jest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:5",
+      "has": "\"test\": \"eslint . && tsc --noEmit && jest --coverage\",",
+      "configured_in": "web/jest.config.js:2",
+      "what": "Lint, type-check, and execute the web UI Jest jsdom test suite with coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-v",
+        "$PWD/release:/release",
+        "localtesting",
+        "mitmdump",
+        "-s",
+        "/release/selftest.py"
+      ],
+      "shell": true,
+      "runner": "mitmdump",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:192",
+      "has": "docker run --rm -v $PWD/release:/release localtesting mitmdump -s /release/selftest.py",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "--tag",
+            "localtesting",
+            "release/docker"
+          ],
+          "declared_in": ".github/workflows/main.yml:190"
+        }
+      ],
+      "what": "Smoke-test the built mitmproxy Docker image by running release/selftest.py inside mitmdump.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "mitmproxy",
+      "interface": "mitmproxy Console",
+      "surface": "tui",
+      "root": ".",
+      "argv": [
+        "mitmproxy"
+      ],
+      "port": 8080,
+      "port_in": "mitmproxy/proxy/mode_specs.py:90",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:103",
+      "has": "mitmproxy = \"mitmproxy.tools.main:mitmproxy\"",
+      "also_in": [
+        "release/docker/Dockerfile:27"
+      ],
+      "what": "Start the interactive urwid console TUI and proxy server listening on port 8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "mitmdump"
+      ],
+      "port": 8080,
+      "port_in": "mitmproxy/proxy/mode_specs.py:90",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:104",
+      "has": "mitmdump = \"mitmproxy.tools.main:mitmdump\"",
+      "what": "Start the headless mitmdump CLI proxy listening on port 8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "mitmproxy",
+      "interface": "mitmweb UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "mitmweb"
+      ],
+      "port": 8081,
+      "port_in": "mitmproxy/tools/web/webaddons.py:92",
+      "ports": [
+        {
+          "service": "mitmweb",
+          "port": 8081,
+          "port_in": "mitmproxy/tools/web/webaddons.py:92"
+        },
+        {
+          "service": "proxy",
+          "port": 8080,
+          "port_in": "mitmproxy/proxy/mode_specs.py:90"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:105",
+      "has": "mitmweb = \"mitmproxy.tools.main:mitmweb\"",
+      "what": "Start the mitmweb Tornado server on 127.0.0.1:8081 serving the compiled web UI and proxy on port 8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "mitmproxy",
+      "interface": "mitmweb UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "mitmweb"
+      ],
+      "port": 8081,
+      "port_in": "mitmproxy/tools/web/webaddons.py:92",
+      "ports": [
+        {
+          "service": "mitmweb",
+          "port": 8081,
+          "port_in": "mitmproxy/tools/web/webaddons.py:92"
+        },
+        {
+          "service": "proxy",
+          "port": 8080,
+          "port_in": "mitmproxy/proxy/mode_specs.py:90"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "web/README.md:7",
+      "has": "uv run mitmweb",
+      "what": "Start mitmweb via uv for local backend and frontend development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "mitmproxy",
+      "interface": "mitmweb UI",
+      "surface": "web",
+      "root": "web",
+      "argv": [
+        "vite"
+      ],
+      "port": null,
+      "port_in": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:6",
+      "has": "\"start\": \"vite\",",
+      "configured_in": "web/vite.config.ts:31",
+      "what": "Start the Vite development server for the mitmweb React UI proxying API and /updates WebSocket to 127.0.0.1:8081.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "docs",
+      "interface": "Documentation Site",
+      "surface": "web",
+      "root": "docs/src",
+      "argv": [
+        "hugo",
+        "server",
+        "-D"
+      ],
+      "port": null,
+      "port_in": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/modd.conf:6",
+      "has": "daemon: cd src; hugo server -D",
+      "also_in": [
+        "docs/README.md:14"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./docs/build.py"
+          ],
+          "declared_in": "docs/README.md:13"
+        }
+      ],
+      "what": "Start the Hugo local documentation preview server with drafts enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "mitmweb UI",
+      "surface": "web",
+      "root": "web",
+      "argv": [
+        "npm",
+        "start"
+      ],
+      "port": null,
+      "port_in": null,
+      "ports": [
+        {
+          "service": "mitmweb",
+          "port": 8081,
+          "port_in": "mitmproxy/tools/web/webaddons.py:92"
+        },
+        {
+          "service": "proxy",
+          "port": 8080,
+          "port_in": "mitmproxy/proxy/mode_specs.py:90"
+        }
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "mitmweb"
+          ],
+          "declared_in": "web/README.md:7"
+        }
+      ],
+      "rests_on": [
+        "web/README.md:7",
+        "web/README.md:8",
+        "web/vite.config.ts:35"
+      ],
+      "why": "No single script starts both mitmweb and the Vite dev server together; web/README.md documents starting uv run mitmweb first and npm start in web/ second.",
+      "what": "Start the full mitmweb Python backend (proxy on 8080, Tornado API on 8081) together with the Vite live-reloading frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mitmproxy",
+      "root": "web",
+      "argv": [
+        "rm",
+        "-rf",
+        "../mitmproxy/tools/web/static",
+        "&&",
+        "vite",
+        "build"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:9",
+      "has": "\"ci-build-release\": \"rm -rf ../mitmproxy/tools/web/static && vite build\"",
+      "configured_in": "web/vite.config.ts:14",
+      "what": "Build the mitmweb React production bundle into mitmproxy/tools/web/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "build",
+        "--outdir",
+        "release/dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/build.py:46",
+      "has": "subprocess.check_call(",
+      "what": "Build the mitmproxy Python wheel and sdist into release/dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "python",
+        "-u",
+        "release/build.py",
+        "standalone-binaries"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:118",
+      "has": "run: python -u release/build.py standalone-binaries",
+      "also_in": [
+        ".github/workflows/main.yml:122"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "pip",
+            "install",
+            "."
+          ],
+          "declared_in": ".github/workflows/main.yml:96"
+        }
+      ],
+      "what": "Package Linux or Windows standalone mitmproxy, mitmdump, and mitmweb binaries using PyInstaller.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "python",
+        "-u",
+        "release/build.py",
+        "macos-app",
+        "--keychain",
+        "${{ runner.temp }}/temp.keychain",
+        "--team-id",
+        "S8XHQB96PW",
+        "--apple-id",
+        "$APPLE_ID",
+        "--password",
+        "$APPLE_APP_PASSWORD"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:110",
+      "has": "python -u release/build.py macos-app",
+      "needs": {
+        "env": [
+          {
+            "name": "APPLE_ID",
+            "at": ".github/workflows/main.yml:113"
+          },
+          {
+            "name": "APPLE_APP_PASSWORD",
+            "at": ".github/workflows/main.yml:114"
+          },
+          {
+            "name": "APPLE_CERTIFICATE",
+            "at": ".github/workflows/main.yml:104"
+          },
+          {
+            "name": "APPLE_CERTIFICATE_PASSWORD",
+            "at": ".github/workflows/main.yml:105"
+          }
+        ]
+      },
+      "what": "Build, code-sign, and notarize the macOS mitmproxy.app bundle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "python",
+        "-u",
+        "release/build.py",
+        "installbuilder-installer",
+        "msix-installer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:146",
+      "has": "python -u release/build.py installbuilder-installer msix-installer",
+      "needs": {
+        "env": [
+          {
+            "name": "CI_BUILD_KEY",
+            "at": ".github/workflows/main.yml:148"
+          }
+        ]
+      },
+      "what": "Build the Windows InstallBuilder executable installer and Microsoft Store MSIX package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mitmproxy",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--tag",
+        "localtesting",
+        "release/docker"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:190",
+      "has": "docker build --tag localtesting release/docker",
+      "configured_in": "release/docker/Dockerfile:1",
+      "what": "Build the mitmproxy Docker container image from release/docker/Dockerfile and a prebuilt wheel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": ".",
+      "argv": [
+        "./docs/build.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:205",
+      "has": "run: ./docs/build.py",
+      "also_in": [
+        ".github/workflows/main.yml:211",
+        "docs/README.md:13"
+      ],
+      "configured_in": "docs/src/config.toml:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "hugo",
+            "at": ".github/workflows/main.yml:201"
+          }
+        ]
+      },
+      "what": "Generate API/options/filter fragments with docs/scripts/*.py and build the Hugo documentation site into docs/public.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "mitmproxy",
+      "interface": "mitmweb UI",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "-c",
+        "from mitmproxy.tools.main import mitmweb; mitmweb()",
+        "--set",
+        "web_debug=true"
+      ],
+      "port": 8081,
+      "port_in": "mitmproxy/tools/web/webaddons.py:92",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "pyproject.toml:105",
+        "mitmproxy/tools/main.py:170",
+        "mitmproxy/tools/web/webaddons.py:91"
+      ],
+      "why": "No debugger configuration is checked into the repository; debugpy is the standard Python attach convention and web_debug enables Tornado debug mode.",
+      "what": "Run mitmweb under debugpy on port 5678 with Tornado web_debug enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "mitmproxy",
+      "interface": "mitmweb UI",
+      "surface": "web",
+      "root": "web",
+      "argv": [
+        "node",
+        "--inspect",
+        "./node_modules/vite/bin/vite.js"
+      ],
+      "port": null,
+      "port_in": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "web/package.json:6",
+        "web/vite.config.ts:5"
+      ],
+      "why": "No debugger configuration is declared for web/; node --inspect is the standard Node.js debugger attach convention for Vite.",
+      "what": "Start the Vite dev server with the Node.js inspector attached.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "MITMPROXY_SSLKEYLOGFILE",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "mitmproxy/net/tls.py:148",
+      "required": false,
+      "feature": "TLS master secret key logging",
+      "default_in": null,
+      "set_in": [],
+      "what": "Path to write NSS TLS key log entries for decrypting captured traffic in Wireshark."
+    },
+    {
+      "name": "SSLKEYLOGFILE",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "mitmproxy/net/tls.py:148",
+      "required": false,
+      "feature": "TLS master secret key logging fallback",
+      "default_in": null,
+      "set_in": [],
+      "what": "Fallback path for TLS key logging when MITMPROXY_SSLKEYLOGFILE is unset."
+    },
+    {
+      "name": "MITMPROXY_CASE_SENSITIVE_FILTERS",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "mitmproxy/flowfilter.py:59",
+      "required": false,
+      "feature": "case-sensitive regex flow filters",
+      "default_in": null,
+      "set_in": [],
+      "what": "When set to 1, compiles flowfilter regular expressions case-sensitively instead of IGNORECASE."
+    },
+    {
+      "name": "MITMPROXY_EDITOR",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "mitmproxy/tools/console/master.py:115",
+        "mitmproxy/tools/console/master.py:172"
+      ],
+      "required": false,
+      "feature": "console TUI external editor and viewer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Preferred external editor/viewer command spawned by the mitmproxy console TUI."
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "mitmproxy/tools/console/master.py:117",
+        "mitmproxy/tools/console/master.py:174"
+      ],
+      "required": false,
+      "feature": "console TUI fallback external editor",
+      "default_in": null,
+      "set_in": [],
+      "what": "Fallback external editor command used by the mitmproxy console TUI when MITMPROXY_EDITOR is unset."
+    },
+    {
+      "name": "PAGER",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mitmproxy/tools/console/master.py:173",
+      "required": false,
+      "feature": "console TUI external read-only viewer",
+      "default_in": null,
+      "set_in": [],
+      "what": "External pager command used by the console TUI when viewing message bodies."
+    },
+    {
+      "name": "MITMPROXY_DEBUG_EXIT",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": [
+        "mitmproxy/utils/debug.py:110",
+        "mitmproxy/utils/debug.py:124"
+      ],
+      "required": false,
+      "feature": "exit after SIGUSR1/SIGUSR2 debug info dump",
+      "default_in": null,
+      "set_in": [],
+      "what": "Causes mitmproxy to exit after dumping system/thread debug info on SIGUSR1 or SIGUSR2."
+    },
+    {
+      "name": "PYTEST_CURRENT_TEST",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "mitmproxy/log.py:73",
+        "mitmproxy/utils/asyncio_utils.py:46"
+      ],
+      "required": false,
+      "feature": "pytest test isolation checks",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set automatically by pytest to filter cross-test log records and annotate asyncio tasks."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds"
+      ],
+      "read_in": "web/src/js/ducks/store.ts:39",
+      "required": false,
+      "feature": "Redux Toolkit development middleware checks",
+      "default_in": null,
+      "set_in": [],
+      "what": "Controls whether Redux Toolkit enables immutability and serializability checks outside production."
+    },
+    {
+      "name": "DOCS_ARCHIVE",
+      "secret": false,
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "docs/scripts/api-render.py:11",
+        "docs/src/config.toml:16"
+      ],
+      "required": false,
+      "feature": "versioned documentation archive build",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:213",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag or version name enabling archive-mode output during Hugo and pdoc documentation builds."
+    },
+    {
+      "name": "BUILD_VERSION",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "release/build.py:95",
+      "required": false,
+      "feature": "custom release archive version label",
+      "default_in": "release/build.py:95",
+      "set_in": [],
+      "what": "Version string embedded in locally built binary archives when GITHUB_REF is unset (defaults to dev)."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/main.yml:65",
+        ".github/workflows/main.yml:177"
+      ],
+      "required": false,
+      "feature": "Codecov CI coverage upload",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:65",
+          "how": "secret"
+        }
+      ],
+      "what": "Token authenticating CI test coverage uploads to Codecov."
+    },
+    {
+      "name": "APPLE_CERTIFICATE",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/main.yml:104",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:104",
+          "how": "secret"
+        }
+      ],
+      "what": "Base64-encoded Apple Developer ID PKCS#12 code-signing certificate for macOS builds."
+    },
+    {
+      "name": "APPLE_CERTIFICATE_PASSWORD",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/main.yml:105",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:105",
+          "how": "secret"
+        }
+      ],
+      "what": "Password unlocking the macOS code-signing certificate imported into the CI keychain."
+    },
+    {
+      "name": "APPLE_ID",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/main.yml:113",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:113",
+          "how": "secret"
+        }
+      ],
+      "what": "Apple Developer account email used by notarytool to notarize mitmproxy.app."
+    },
+    {
+      "name": "APPLE_APP_PASSWORD",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/main.yml:114",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:114",
+          "how": "secret"
+        }
+      ],
+      "what": "App-specific Apple ID password used by xcrun notarytool during macOS release builds."
+    },
+    {
+      "name": "CI_BUILD_KEY",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/build.py:305",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:148",
+          "how": "secret"
+        }
+      ],
+      "what": "Fernet key decrypting release/installbuilder/license.xml.enc for Windows InstallBuilder builds."
+    },
+    {
+      "name": "DOCKER_PASSWORD",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/main.yml:265",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:265",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub password for pushing mitmproxy/mitmproxy images as mitmbot."
+    },
+    {
+      "name": "TWINE_USERNAME",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy.py:73",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:318",
+          "how": "literal"
+        }
+      ],
+      "what": "PyPI Twine username (__token__) used when uploading release wheels."
+    },
+    {
+      "name": "TWINE_PASSWORD",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy.py:73",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:319",
+          "how": "secret"
+        }
+      ],
+      "what": "PyPI API token authenticating twine wheel uploads."
+    },
+    {
+      "name": "AWS_ACCESS_KEY_ID",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy.py:30",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:320",
+          "how": "secret"
+        }
+      ],
+      "what": "AWS access key ID used by release/deploy.py for S3 sync and CloudFront invalidation."
+    },
+    {
+      "name": "AWS_SECRET_ACCESS_KEY",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy.py:30",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:321",
+          "how": "secret"
+        }
+      ],
+      "what": "AWS secret access key authenticating S3 and CloudFront release deployments."
+    },
+    {
+      "name": "AWS_DEFAULT_REGION",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy.py:30",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:322",
+          "how": "literal"
+        }
+      ],
+      "what": "AWS region (us-west-2) for S3 and CloudFront deployment operations."
+    },
+    {
+      "name": "R2_ACCOUNT_ID",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy.py:55",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:327",
+          "how": "secret"
+        }
+      ],
+      "what": "Cloudflare account ID forming the R2 S3-compatible endpoint URL."
+    },
+    {
+      "name": "R2_ACCESS_KEY_ID",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy.py:64",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:328",
+          "how": "secret"
+        }
+      ],
+      "what": "Cloudflare R2 access key ID for syncing tagged release binaries."
+    },
+    {
+      "name": "R2_SECRET_ACCESS_KEY",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy.py:65",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:329",
+          "how": "secret"
+        }
+      ],
+      "what": "Cloudflare R2 secret access key for syncing tagged release binaries."
+    },
+    {
+      "name": "MSFT_APP_ID",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy-microsoft-store.py:28",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:323",
+          "how": "literal"
+        }
+      ],
+      "what": "Microsoft Store product ID (9NWNDLQMNZD7) targeted by MSIX submissions."
+    },
+    {
+      "name": "MSFT_APP_FLIGHT",
+      "secret": false,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy-microsoft-store.py:33",
+      "required": false,
+      "feature": "Microsoft Store test flight deployment",
+      "default_in": "release/deploy-microsoft-store.py:33",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:367",
+          "how": "literal"
+        }
+      ],
+      "what": "Optional Microsoft Store flight ID used on citest branch builds."
+    },
+    {
+      "name": "MSFT_TENANT_ID",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy-microsoft-store.py:37",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:324",
+          "how": "secret"
+        }
+      ],
+      "what": "Azure Entra ID tenant ID used to request a Microsoft Store submission token."
+    },
+    {
+      "name": "MSFT_CLIENT_ID",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy-microsoft-store.py:42",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:325",
+          "how": "secret"
+        }
+      ],
+      "what": "Azure Entra ID application client ID for Microsoft Store submissions."
+    },
+    {
+      "name": "MSFT_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/deploy-microsoft-store.py:47",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/main.yml:326",
+          "how": "secret"
+        }
+      ],
+      "what": "Azure Entra ID client secret authenticating Microsoft Store Partner Center submissions."
+    },
+    {
+      "name": "GH_PUSH_TOKEN",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:27",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:27",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token with permission to push release commits and tags to the protected main branch."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [
+        "mitmproxy"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:35",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:35",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub CLI token used by release/release.py to create releases and dispatch main.yml."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "mitmweb UI",
+      "unit": "mitmproxy",
+      "method": "token",
+      "at": "mitmproxy/tools/web/templates/login.html:27",
+      "has": "<form method=\"POST\">",
+      "checked_at": "mitmproxy/tools/web/app.py:259",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "mitmproxy/tools/web/webaddons.py:27"
+      },
+      "needed_for": [
+        "Authenticate and manage flows in mitmweb",
+        "Configure capture modes and execute commands in mitmweb",
+        "Save, replay and export captured flows"
+      ],
+      "what": "mitmweb web UI login via startup-generated random token (printed in the console URL ?token=...) or configured --set web_password option, setting a signed mitmproxy-auth-<port> cookie."
+    },
+    {
+      "interface": null,
+      "unit": "mitmproxy",
+      "method": "token",
+      "at": "mitmproxy/tools/web/app.py:253",
+      "has": "if auth_scheme == \"Bearer\":",
+      "checked_at": "mitmproxy/tools/web/app.py:259",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "mitmproxy/tools/web/webaddons.py:27"
+      },
+      "needed_for": [
+        "Authenticate and manage flows in mitmweb"
+      ],
+      "what": "Automated HTTP API authentication to mitmweb using Authorization: Bearer <token> or the token query parameter."
+    },
+    {
+      "interface": null,
+      "unit": "mitmproxy",
+      "method": "basic",
+      "at": "mitmproxy/addons/proxyauth.py:101",
+      "has": "scheme, username, password = parse_http_basic_auth(auth_value)",
+      "checked_at": "mitmproxy/addons/proxyauth.py:102",
+      "account": {
+        "from": "none",
+        "env": []
+      },
+      "needed_for": [
+        "Authenticate proxy clients against LDAP or credentials"
+      ],
+      "what": "Optional HTTP Basic Proxy-Authorization / Authorization and SOCKS5 username/password authentication enabled via --proxyauth (single user:pass, htpasswd file, or LDAP directory)."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "unit": "mitmproxy",
+      "what": "Linting (tox -e lint -> ruff check .), static type checking (tox -e mypy -> mypy), formatting/lockfile maintenance (tox -e fix -> ruff check --fix-only . and ruff format ., uv lock in autofix.yml), and release/deploy commands (./release/release.py, ./release/deploy.py, ./release/deploy-microsoft-store.py)",
+      "why": "Declared in pyproject.toml, .github/workflows/main.yml, .github/workflows/autofix.yml, and .github/workflows/release.yml, outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "mitmproxy",
+      "what": "Web UI formatting (npm run prettier -> prettier --write .) and lint autofix (npm run eslint -> eslint --fix .) in web/package.json",
+      "why": "Declared in web/package.json:7-8, outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "docs",
+      "what": "Documentation upload and bucket provisioning scripts (docs/upload-stable.sh, docs/upload-archive.sh, docs/setup.sh)",
+      "why": "Deployment/release scripts in docs/ outside the five command kinds."
+    },
+    {
+      "class": "no_tests",
+      "unit": "docs",
+      "what": "No automated test suite for the Hugo documentation site",
+      "why": "CI builds docs/ via ./docs/build.py (.github/workflows/main.yml:205) but declares no test suite for docs/."
+    },
+    {
+      "class": "no_debug",
+      "unit": "docs",
+      "what": "No debugger configuration for the Hugo documentation server",
+      "why": "Hugo static site generation has no standard attach debugger configuration in the repository."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "mitmproxy",
+      "what": "No browser end-to-end or live terminal UI tests for mitmweb UI, mitmproxy Console, Onboarding App, or Documentation Site",
+      "why": "web/ tests run in Jest with jsdom (web/jest.config.js:4) and Python tests exercise Tornado, Flask, and urwid widgets in-process without driving a real browser or TTY."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "mitmproxy",
+      "what": "Vite development server port for web/ (npm start)",
+      "why": "web/vite.config.ts sets server.host and proxy target 127.0.0.1:8081 but omits server.port, relying on Vite's default 5173."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "docs",
+      "what": "Hugo documentation preview server port (hugo server -D)",
+      "why": "docs/modd.conf:6 and docs/README.md:14 invoke hugo server -D without specifying --port, relying on Hugo's default 1313."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "mitmproxy",
+      "what": "Reusable GitHub Actions and workflows under mhils/workflows (checkout, setup-uv, uv-sync, setup-python, python-build.yml, alls-green.yml)",
+      "why": "Referenced from .github/workflows/main.yml and release.yml, but defined in an external GitHub repository outside this checkout."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "mitmproxy",
+      "what": "Release builds and multi-target deployments (macOS notarization, InstallBuilder license decryption, PyPI, Docker Hub, AWS S3/CloudFront, Cloudflare R2, Microsoft Store)",
+      "why": "Require maintainer credentials and vendor accounts configured as GitHub Actions secrets; local runs and tests require none."
+    }
+  ]
+}

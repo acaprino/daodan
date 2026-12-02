@@ -1,0 +1,1982 @@
+{
+ "case": "mitmproxy",
+ "root": "mitmproxy",
+ "scope": "sistema",
+ "commit": "046618526875cad96d23043bef78b3ffd422b033",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "mitmproxy",
+   "type": "altro",
+   "what": "Interactive TLS-capable intercepting proxy suite shipping a Python core engine, urwid console TUI, mitmdump CLI, mitmweb Tornado+React web interface, in-proxy CA onboarding app, Hugo docs site, and multi-platform release pipeline.",
+   "members": [
+    "pyproject.toml",
+    "mitmproxy/__init__.py",
+    "web/package.json"
+   ],
+   "proof": [
+    {
+     "at": "pyproject.toml:2",
+     "has": "name = \"mitmproxy\""
+    },
+    {
+     "at": "web/package.json:2",
+     "has": "\"name\": \"mitmproxy\""
+    }
+   ]
+  },
+  {
+   "name": "Proxy Core",
+   "type": "gateway",
+   "inside": "mitmproxy",
+   "what": "Core asyncio proxy engine handling multi-mode listeners, protocol layers (HTTP/1/2/3, WebSocket, TLS, TCP, UDP, DNS), addon lifecycle, content views, flow serialization, and certificate generation.",
+   "members": [
+    "mitmproxy/master.py",
+    "mitmproxy/addonmanager.py",
+    "mitmproxy/options.py",
+    "mitmproxy/optmanager.py",
+    "mitmproxy/proxy/",
+    "mitmproxy/net/",
+    "mitmproxy/platform/",
+    "mitmproxy/contentviews/",
+    "mitmproxy/coretypes/",
+    "mitmproxy/utils/",
+    "mitmproxy/script/",
+    "mitmproxy/command.py",
+    "mitmproxy/command_lexer.py",
+    "mitmproxy/ctx.py",
+    "mitmproxy/eventsequence.py",
+    "mitmproxy/exceptions.py",
+    "mitmproxy/flowfilter.py",
+    "mitmproxy/hooks.py",
+    "mitmproxy/log.py",
+    "mitmproxy/types.py",
+    "mitmproxy/version.py",
+    "mitmproxy/test/"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/master.py:19",
+     "has": "class Master:"
+    },
+    {
+     "at": "mitmproxy/addons/__init__.py:34",
+     "has": "def default_addons():"
+    }
+   ]
+  },
+  {
+   "name": "Proxy Listeners & Protocol Layers",
+   "type": "gateway",
+   "inside": "Proxy Core",
+   "what": "Mode-specific server instances (regular, transparent, reverse, upstream, SOCKS5, DNS, WireGuard, local redirector, TUN) and sans-IO protocol layers dispatching network traffic.",
+   "members": [
+    "mitmproxy/addons/proxyserver.py",
+    "mitmproxy/proxy/"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/proxyserver.py:113",
+     "has": "class Proxyserver(ServerManager):"
+    },
+    {
+     "at": "mitmproxy/proxy/mode_specs.py:189",
+     "has": "class RegularMode(ProxyMode):"
+    }
+   ]
+  },
+  {
+   "name": "Addon Engine & Traffic Addons",
+   "type": "funzionalità",
+   "inside": "Proxy Core",
+   "what": "Hook-driven addon manager, built-in traffic manipulation addons (replay, map local/remote, modify headers/body, blocklist, DNS resolver, script loader, browser launcher, content views, command registry).",
+   "members": [
+    "mitmproxy/addonmanager.py",
+    "mitmproxy/addons/__init__.py",
+    "mitmproxy/addons/anticache.py",
+    "mitmproxy/addons/anticomp.py",
+    "mitmproxy/addons/asgiapp.py",
+    "mitmproxy/addons/block.py",
+    "mitmproxy/addons/blocklist.py",
+    "mitmproxy/addons/browser.py",
+    "mitmproxy/addons/clientplayback.py",
+    "mitmproxy/addons/command_history.py",
+    "mitmproxy/addons/comment.py",
+    "mitmproxy/addons/core.py",
+    "mitmproxy/addons/cut.py",
+    "mitmproxy/addons/disable_h2c.py",
+    "mitmproxy/addons/dns_resolver.py",
+    "mitmproxy/addons/dumper.py",
+    "mitmproxy/addons/errorcheck.py",
+    "mitmproxy/addons/export.py",
+    "mitmproxy/addons/intercept.py",
+    "mitmproxy/addons/keepserving.py",
+    "mitmproxy/addons/maplocal.py",
+    "mitmproxy/addons/mapremote.py",
+    "mitmproxy/addons/modifybody.py",
+    "mitmproxy/addons/modifyheaders.py",
+    "mitmproxy/addons/next_layer.py",
+    "mitmproxy/addons/script.py",
+    "mitmproxy/addons/serverplayback.py",
+    "mitmproxy/addons/stickyauth.py",
+    "mitmproxy/addons/stickycookie.py",
+    "mitmproxy/addons/strip_dns_https_records.py",
+    "mitmproxy/addons/update_alt_svc.py",
+    "mitmproxy/addons/upstream_auth.py",
+    "mitmproxy/contentviews/",
+    "mitmproxy/script/",
+    "mitmproxy/command.py",
+    "mitmproxy/flowfilter.py"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/__init__.py:34",
+     "has": "def default_addons():"
+    },
+    {
+     "at": "mitmproxy/addons/script.py:153",
+     "has": "class ScriptLoader:"
+    }
+   ]
+  },
+  {
+   "name": "Proxy Authentication",
+   "type": "autenticazione",
+   "inside": "Proxy Core",
+   "what": "Optional HTTP Proxy-Authorization and SOCKS5 credential validation supporting single-user pairs, Apache htpasswd files, and LDAP/LDAPS directory binds.",
+   "members": [
+    "mitmproxy/addons/proxyauth.py",
+    "mitmproxy/utils/htpasswd.py"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/proxyauth.py:25",
+     "has": "class ProxyAuth:"
+    },
+    {
+     "at": "mitmproxy/addons/proxyauth.py:219",
+     "has": "class Ldap(Validator):"
+    }
+   ]
+  },
+  {
+   "name": "TLS Certificate Authority",
+   "type": "funzionalità",
+   "inside": "Proxy Core",
+   "what": "On-the-fly X.509 certificate store and TLS context builder that creates or loads the local mitmproxy CA and signs leaf certificates for intercepted TLS/QUIC connections.",
+   "members": [
+    "mitmproxy/certs.py",
+    "mitmproxy/addons/tlsconfig.py",
+    "mitmproxy/net/tls.py",
+    "mitmproxy/tls.py"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/certs.py:536",
+     "has": "class CertStore:"
+    },
+    {
+     "at": "mitmproxy/addons/tlsconfig.py:634",
+     "has": "def get_cert(self, conn_context: context.Context)"
+    }
+   ]
+  },
+  {
+   "name": "Flow",
+   "type": "entità",
+   "inside": "Proxy Core",
+   "on": [
+    "In-Memory Flow Store",
+    "Flow Capture Files"
+   ],
+   "what": "Core intercepted traffic record representing HTTP, WebSocket, TCP, UDP, or DNS exchanges together with client/server connection metadata and errors.",
+   "members": [
+    "mitmproxy/flow.py",
+    "mitmproxy/http.py",
+    "mitmproxy/tcp.py",
+    "mitmproxy/udp.py",
+    "mitmproxy/dns.py",
+    "mitmproxy/websocket.py",
+    "mitmproxy/connection.py",
+    "mitmproxy/io/"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/web/app.py:82",
+     "has": "def flow_to_json(flow: mitmproxy.flow.Flow) -> dict:"
+    },
+    {
+     "at": "mitmproxy/addons/view.py:146",
+     "has": "class View(collections.abc.Sequence):"
+    }
+   ]
+  },
+  {
+   "name": "In-Memory Flow Store",
+   "type": "database",
+   "inside": "Proxy Core",
+   "what": "In-memory indexed View of captured flows and EventStore of log entries emitting signals to console and web UI subscribers.",
+   "members": [
+    "mitmproxy/addons/view.py",
+    "mitmproxy/addons/eventstore.py"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/view.py:146",
+     "has": "class View(collections.abc.Sequence):"
+    },
+    {
+     "at": "mitmproxy/addons/eventstore.py:12",
+     "has": "class EventStore:"
+    }
+   ]
+  },
+  {
+   "name": "Config & CA Directory",
+   "type": "filesystem",
+   "inside": "Proxy Core",
+   "what": "User configuration directory (~/.mitmproxy) storing CA keys and certificates, config.yaml options, keys.yaml console bindings, command_history, and wireguard.conf.",
+   "members": [
+    "mitmproxy/options.py",
+    "mitmproxy/certs.py",
+    "mitmproxy/addons/command_history.py",
+    "mitmproxy/tools/console/keymap.py",
+    "mitmproxy/proxy/mode_servers.py",
+    "mitmproxy/utils/magisk.py"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/options.py:6",
+     "has": "CONF_DIR = \"~/.mitmproxy\""
+    },
+    {
+     "at": "mitmproxy/tools/main.py:88",
+     "has": "os.path.join(opts.confdir, \"config.yaml\")"
+    }
+   ]
+  },
+  {
+   "name": "Flow Capture Files",
+   "type": "filesystem",
+   "inside": "Proxy Core",
+   "what": "Disk files for streaming/reading .mitm tnetstring captures, exporting HAR archives, logging TLS session keys (SSLKEYLOGFILE), and writing static web viewer dumps.",
+   "members": [
+    "mitmproxy/addons/save.py",
+    "mitmproxy/addons/savehar.py",
+    "mitmproxy/addons/readfile.py",
+    "mitmproxy/tools/web/static_viewer.py",
+    "mitmproxy/net/tls.py"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/save.py:100",
+     "has": "f = new_log_file.open(_mode(ctx.options.save_stream_file))"
+    },
+    {
+     "at": "mitmproxy/addons/readfile.py:64",
+     "has": "with open(path, \"rb\") as f:"
+    }
+   ]
+  },
+  {
+   "name": "mitmproxy Console",
+   "type": "applicazione",
+   "inside": "mitmproxy",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Interactive urwid terminal user interface launched via the `mitmproxy` console script for live flow inspection, interception, editing, and command execution.",
+   "members": [
+    "mitmproxy/tools/console/",
+    "mitmproxy/tools/main.py::mitmproxy",
+    "mitmproxy/tools/cmdline.py"
+   ],
+   "proof": [
+    {
+     "at": "pyproject.toml:103",
+     "has": "mitmproxy = \"mitmproxy.tools.main:mitmproxy\""
+    },
+    {
+     "at": "mitmproxy/tools/console/master.py:37",
+     "has": "class ConsoleMaster(master.Master):"
+    }
+   ]
+  },
+  {
+   "name": "Console Flow List & Inspector",
+   "type": "schermata",
+   "inside": "mitmproxy Console",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Primary urwid TUI screens for browsing captured flows, inspecting request/response/detail tabs, and editing headers, cookies, forms, query parameters, and bodies.",
+   "members": [
+    "mitmproxy/tools/console/window.py",
+    "mitmproxy/tools/console/flowlist.py",
+    "mitmproxy/tools/console/flowview.py",
+    "mitmproxy/tools/console/flowdetailview.py",
+    "mitmproxy/tools/console/grideditor/"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/console/window.py:56",
+     "has": "flowlist=flowlist.FlowListBox(master),"
+    },
+    {
+     "at": "mitmproxy/tools/console/window.py:57",
+     "has": "flowview=flowview.FlowView(master),"
+    }
+   ]
+  },
+  {
+   "name": "Console Options, Commands & Event Log",
+   "type": "schermata",
+   "inside": "mitmproxy Console",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Secondary urwid TUI views for editing options, browsing/running commands, viewing keybindings and help, and tailing the event log.",
+   "members": [
+    "mitmproxy/tools/console/options.py",
+    "mitmproxy/tools/console/commands.py",
+    "mitmproxy/tools/console/commander/",
+    "mitmproxy/tools/console/eventlog.py",
+    "mitmproxy/tools/console/keybindings.py",
+    "mitmproxy/tools/console/help.py",
+    "mitmproxy/tools/console/statusbar.py"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/console/window.py:60",
+     "has": "options=options.Options(master),"
+    },
+    {
+     "at": "mitmproxy/tools/console/window.py:62",
+     "has": "eventlog=eventlog.EventLog(master),"
+    }
+   ]
+  },
+  {
+   "name": "mitmdump CLI",
+   "type": "applicazione",
+   "inside": "mitmproxy",
+   "on": [
+    "Terminal"
+   ],
+   "what": "Headless command-line proxy interface launched via `mitmdump` for scripted traffic interception, terminal dumping, and reading/writing capture files.",
+   "members": [
+    "mitmproxy/tools/dump.py",
+    "mitmproxy/tools/main.py::mitmdump",
+    "mitmproxy/tools/cmdline.py"
+   ],
+   "proof": [
+    {
+     "at": "pyproject.toml:104",
+     "has": "mitmdump = \"mitmproxy.tools.main:mitmdump\""
+    },
+    {
+     "at": "mitmproxy/tools/dump.py:10",
+     "has": "class DumpMaster(master.Master):"
+    }
+   ]
+  },
+  {
+   "name": "mitmweb Server",
+   "type": "servizio o API",
+   "inside": "mitmproxy",
+   "what": "Tornado HTTP and WebSocket server launched via `mitmweb` (default 127.0.0.1:8081) serving the compiled React UI, authentication wall, REST API, and live update stream.",
+   "members": [
+    "mitmproxy/tools/web/",
+    "mitmproxy/tools/main.py::mitmweb"
+   ],
+   "proof": [
+    {
+     "at": "pyproject.toml:105",
+     "has": "mitmweb = \"mitmproxy.tools.main:mitmweb\""
+    },
+    {
+     "at": "mitmproxy/tools/web/master.py:27",
+     "has": "class WebMaster(master.Master):"
+    }
+   ]
+  },
+  {
+   "name": "Web Auth & Login Page",
+   "type": "autenticazione",
+   "inside": "mitmweb Server",
+   "on": [
+    "Web Browser"
+   ],
+   "what": "Token and password authentication gate protecting all mitmweb HTTP/WebSocket handlers via signed cookies, login.html form, query token, or Bearer header.",
+   "members": [
+    "mitmproxy/tools/web/webaddons.py",
+    "mitmproxy/tools/web/templates/login.html",
+    "mitmproxy/tools/web/app.py::AuthRequestHandler",
+    "mitmproxy/tools/web/app.py::IndexHandler"
+   ],
+   "routes": [
+    "GET /",
+    "POST /"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/web/app.py:224",
+     "has": "class AuthRequestHandler(tornado.web.RequestHandler):"
+    },
+    {
+     "at": "mitmproxy/tools/web/webaddons.py:22",
+     "has": "class WebAuth:"
+    }
+   ]
+  },
+  {
+   "name": "Web Flow API",
+   "type": "servizio o API",
+   "inside": "mitmweb Server",
+   "what": "Tornado REST endpoints for listing, dumping, uploading, editing, resuming, killing, duplicating, replaying, reverting, deleting, and inspecting flow content.",
+   "members": [
+    "mitmproxy/tools/web/app.py::Flows",
+    "mitmproxy/tools/web/app.py::DumpFlows",
+    "mitmproxy/tools/web/app.py::FlowHandler",
+    "mitmproxy/tools/web/app.py::ResumeFlows",
+    "mitmproxy/tools/web/app.py::KillFlows",
+    "mitmproxy/tools/web/app.py::ResumeFlow",
+    "mitmproxy/tools/web/app.py::KillFlow",
+    "mitmproxy/tools/web/app.py::DuplicateFlow",
+    "mitmproxy/tools/web/app.py::ReplayFlow",
+    "mitmproxy/tools/web/app.py::RevertFlow",
+    "mitmproxy/tools/web/app.py::FlowContent",
+    "mitmproxy/tools/web/app.py::FlowContentView",
+    "mitmproxy/tools/web/app.py::ClearAll"
+   ],
+   "routes": [
+    "GET /flows",
+    "GET /flows/dump",
+    "POST /flows/dump",
+    "POST /flows/resume",
+    "POST /flows/kill",
+    "PUT /flows/<flow_id>",
+    "DELETE /flows/<flow_id>",
+    "POST /flows/<flow_id>/resume",
+    "POST /flows/<flow_id>/kill",
+    "POST /flows/<flow_id>/duplicate",
+    "POST /flows/<flow_id>/replay",
+    "POST /flows/<flow_id>/revert",
+    "GET /flows/<flow_id>/<message>/content.data",
+    "POST /flows/<flow_id>/<message>/content.data",
+    "GET /flows/<flow_id>/<message>/content/<content_view>",
+    "POST /clear"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/web/app.py:896",
+     "has": "(r\"/flows(?:\\.json)?\", Flows),"
+    },
+    {
+     "at": "mitmproxy/tools/web/app.py:900",
+     "has": "(r\"/flows/(?P<flow_id>[0-9a-f\\-]+)\", FlowHandler),"
+    }
+   ]
+  },
+  {
+   "name": "Web Control & State API",
+   "type": "servizio o API",
+   "inside": "mitmweb Server",
+   "what": "Tornado REST endpoints for runtime state, options reading/updating, command listing/execution, event log, filter help, and local OS process listing/icons.",
+   "members": [
+    "mitmproxy/tools/web/app.py::State",
+    "mitmproxy/tools/web/app.py::Options",
+    "mitmproxy/tools/web/app.py::SaveOptions",
+    "mitmproxy/tools/web/app.py::Commands",
+    "mitmproxy/tools/web/app.py::ExecuteCommand",
+    "mitmproxy/tools/web/app.py::Events",
+    "mitmproxy/tools/web/app.py::FilterHelp",
+    "mitmproxy/tools/web/app.py::ProcessList",
+    "mitmproxy/tools/web/app.py::ProcessImage"
+   ],
+   "routes": [
+    "GET /state",
+    "GET /options",
+    "PUT /options",
+    "POST /options/save",
+    "GET /commands",
+    "POST /commands/<cmd>",
+    "GET /events",
+    "GET /filter-help",
+    "GET /processes",
+    "GET /executable-icon"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/web/app.py:909",
+     "has": "(r\"/options(?:\\.json)?\", Options),"
+    },
+    {
+     "at": "mitmproxy/tools/web/app.py:911",
+     "has": "(r\"/state(?:\\.json)?\", State),"
+    }
+   ]
+  },
+  {
+   "name": "Web Live Updates WebSocket",
+   "type": "servizio o API",
+   "inside": "mitmweb Server",
+   "what": "WebSocket broadcaster at /updates pushing real-time flow, event log, option, and proxy server state deltas and handling per-client filter updates.",
+   "members": [
+    "mitmproxy/tools/web/app.py::ClientConnection",
+    "mitmproxy/tools/web/app.py::WebSocketEventBroadcaster",
+    "mitmproxy/tools/web/master.py::WebMaster"
+   ],
+   "routes": [
+    "GET /updates"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/web/app.py:892",
+     "has": "(r\"/updates\", ClientConnection),"
+    },
+    {
+     "at": "mitmproxy/tools/web/master.py:58",
+     "has": "app.ClientConnection.broadcast_flow(\"flows/add\", flow)"
+    }
+   ]
+  },
+  {
+   "name": "mitmweb UI",
+   "type": "applicazione",
+   "inside": "mitmproxy",
+   "on": [
+    "Web Browser"
+   ],
+   "what": "React, Redux Toolkit, and TypeScript single-page web application in web/ bundled by Vite into mitmproxy/tools/web/ and also usable as a static offline flow viewer.",
+   "members": [
+    "web/package.json",
+    "web/index.html",
+    "web/vite.config.ts",
+    "web/src/"
+   ],
+   "proof": [
+    {
+     "at": "web/src/js/app.tsx:37",
+     "has": "<Provider store={store}>"
+    },
+    {
+     "at": "web/vite.config.ts:15",
+     "has": "outDir: \"../mitmproxy/tools/web\","
+    }
+   ]
+  },
+  {
+   "name": "Flow List & Detail Screen",
+   "type": "schermata",
+   "inside": "mitmweb UI",
+   "on": [
+    "Web Browser"
+   ],
+   "what": "Primary web UI workspace displaying the virtualized flow table, request/response/WebSocket/DNS/TCP/UDP/connection/timing tabs, content views, editors, and flow action toolbars.",
+   "members": [
+    "web/src/js/components/MainView.tsx",
+    "web/src/js/components/FlowTable.tsx",
+    "web/src/js/components/FlowTable/",
+    "web/src/js/components/FlowView.tsx",
+    "web/src/js/components/FlowView/",
+    "web/src/js/components/contentviews/",
+    "web/src/js/components/editors/",
+    "web/src/js/components/Header/FlowListMenu.tsx",
+    "web/src/js/components/Header/FlowMenu.tsx",
+    "web/src/js/components/Header/FileMenu.tsx"
+   ],
+   "proof": [
+    {
+     "at": "web/src/js/components/MainView.tsx:23",
+     "has": "{hasFlows ? <FlowTable /> : <CaptureSetup />}"
+    },
+    {
+     "at": "web/src/js/components/MainView.tsx:27",
+     "has": "<FlowView key=\"flowDetails\" />"
+    }
+   ]
+  },
+  {
+   "name": "Capture Modes Screen",
+   "type": "schermata",
+   "inside": "mitmweb UI",
+   "on": [
+    "Web Browser"
+   ],
+   "what": "Web UI tab and onboarding screen for toggling and configuring proxy modes (regular, local app capture, WireGuard QR code, reverse, SOCKS5, DNS, transparent, upstream).",
+   "members": [
+    "web/src/js/components/Modes.tsx",
+    "web/src/js/components/Modes/",
+    "web/src/js/components/Header/CaptureMenu.tsx"
+   ],
+   "proof": [
+    {
+     "at": "web/src/js/components/MainView.tsx:20",
+     "has": "<Modes />"
+    },
+    {
+     "at": "web/src/js/components/Modes/LocalDropdown.tsx:167",
+     "has": "src={`./executable-icon?path=${option.executable}`}"
+    }
+   ]
+  },
+  {
+   "name": "Options, Command Bar & Event Log",
+   "type": "schermata",
+   "inside": "mitmweb UI",
+   "on": [
+    "Web Browser"
+   ],
+   "what": "Web UI controls for the header tabs, interactive command bar, options editor modal, filter documentation popover, and live event log pane.",
+   "members": [
+    "web/src/js/components/Header.tsx",
+    "web/src/js/components/Header/OptionMenu.tsx",
+    "web/src/js/components/Header/FilterDocs.tsx",
+    "web/src/js/components/Header/FilterInput.tsx",
+    "web/src/js/components/Header/ConnectionIndicator.tsx",
+    "web/src/js/components/Header/MenuToggle.tsx",
+    "web/src/js/components/Modal/",
+    "web/src/js/components/CommandBar.tsx",
+    "web/src/js/components/EventLog.tsx",
+    "web/src/js/components/EventLog/",
+    "web/src/js/components/Footer.tsx",
+    "web/src/js/components/common/",
+    "web/src/js/components/helpers/"
+   ],
+   "proof": [
+    {
+     "at": "web/src/js/components/Header.tsx:21",
+     "has": "export default function Header()"
+    },
+    {
+     "at": "web/src/js/components/CommandBar.tsx:130",
+     "has": "export default function CommandBar()"
+    }
+   ]
+  },
+  {
+   "name": "Web Frontend State & Backend Client",
+   "type": "funzionalità",
+   "inside": "mitmweb UI",
+   "what": "Redux store slices, WebSocket/Static backend adapters, XSRF-aware fetchApi HTTP client, URL hash state sync, and PEG filter/command parsers.",
+   "members": [
+    "web/src/js/app.tsx",
+    "web/src/js/components/ProxyApp.tsx",
+    "web/src/js/ducks/",
+    "web/src/js/backends/",
+    "web/src/js/flow/",
+    "web/src/js/filt/",
+    "web/src/js/utils.ts",
+    "web/src/js/urlState.ts"
+   ],
+   "proof": [
+    {
+     "at": "web/src/js/backends/websocket.tsx:45",
+     "has": "export default class WebsocketBackend {"
+    },
+    {
+     "at": "web/src/js/utils.ts:93",
+     "has": "export function fetchApi("
+    }
+   ]
+  },
+  {
+   "name": "Onboarding App",
+   "type": "applicazione",
+   "inside": "mitmproxy",
+   "on": [
+    "Web Browser"
+   ],
+   "what": "In-proxy Flask WSGI application intercepted at mitm.it providing OS-specific setup instructions and downloads for mitmproxy CA certificates and the Magisk module.",
+   "members": [
+    "mitmproxy/addons/onboarding.py",
+    "mitmproxy/addons/onboardingapp/"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/onboarding.py:5",
+     "has": "APP_HOST = \"mitm.it\""
+    },
+    {
+     "at": "mitmproxy/addons/onboardingapp/__init__.py:10",
+     "has": "app = Flask(__name__)"
+    }
+   ]
+  },
+  {
+   "name": "CA Certificate Download Page",
+   "type": "schermata",
+   "inside": "Onboarding App",
+   "on": [
+    "Web Browser"
+   ],
+   "what": "HTML page and certificate download routes (/cert/pem, /cert/p12, /cert/cer, /cert/magisk) served by the in-proxy Flask onboarding app.",
+   "members": [
+    "mitmproxy/addons/onboardingapp/__init__.py",
+    "mitmproxy/addons/onboardingapp/templates/",
+    "mitmproxy/addons/onboardingapp/static/"
+   ],
+   "routes": [
+    "GET /",
+    "GET /cert/pem",
+    "GET /cert/p12",
+    "GET /cert/cer",
+    "GET /cert/magisk"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/onboardingapp/__init__.py:15",
+     "has": "@app.route(\"/\")"
+    },
+    {
+     "at": "mitmproxy/addons/onboardingapp/__init__.py:20",
+     "has": "@app.route(\"/cert/pem\")"
+    }
+   ]
+  },
+  {
+   "name": "Documentation Site",
+   "type": "applicazione",
+   "inside": "mitmproxy",
+   "on": [
+    "Web Browser"
+   ],
+   "what": "Hugo static documentation website in docs/ with Python generator scripts that import mitmproxy to emit options, commands, events, and pdoc API pages.",
+   "members": [
+    "docs/"
+   ],
+   "proof": [
+    {
+     "at": "docs/src/config.toml:3",
+     "has": "title = \"mitmproxy.org docs\""
+    },
+    {
+     "at": "docs/build.py:21",
+     "has": "subprocess.run([\"hugo\"], cwd=here / \"src\", check=True)"
+    }
+   ]
+  },
+  {
+   "name": "Release & Packaging",
+   "type": "altro",
+   "inside": "mitmproxy",
+   "what": "Build, code-generation, Docker containerization, PyInstaller/macOS/Windows packaging, and multi-channel deployment automation in release/, web/gen/, and .github/workflows/.",
+   "members": [
+    "release/",
+    "web/gen/",
+    ".github/workflows/"
+   ],
+   "proof": [
+    {
+     "at": "release/deploy.py:39",
+     "has": "f\"s3://snapshots.mitmproxy.org/{upload_dir}\","
+    },
+    {
+     "at": "release/docker/Dockerfile:27",
+     "has": "CMD [\"mitmproxy\"]"
+    }
+   ]
+  },
+  {
+   "name": "Proxy Operator",
+   "type": "attore",
+   "position": "external",
+   "what": "Developer, tester, or security engineer running mitmproxy, mitmdump, or mitmweb to intercept, inspect, and modify traffic.",
+   "evidence": [
+    "pyproject.toml:103",
+    "mitmproxy/tools/web/templates/login.html:26"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/web/templates/login.html:26",
+     "has": "To access mitmproxy, please enter the password or authentication token printed in the console."
+    }
+   ]
+  },
+  {
+   "name": "Proxied Client User",
+   "type": "attore",
+   "position": "external",
+   "what": "User or client application routing HTTP/HTTPS, WebSocket, TCP, UDP, or DNS traffic through mitmproxy or downloading the CA certificate from mitm.it.",
+   "evidence": [
+    "mitmproxy/addons/onboarding.py:5",
+    "mitmproxy/addons/proxyauth.py:36"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/onboardingapp/templates/index.html:6",
+     "has": "Install mitmproxy's Certificate Authority"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "what": "Project maintainer dispatching release workflows and pushing release tags.",
+   "evidence": [
+    ".github/workflows/release.yml:4"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:33",
+     "has": "run: ./release/release.py"
+    }
+   ]
+  },
+  {
+   "name": "Terminal",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "POSIX or Windows terminal emulator hosting the mitmproxy urwid console TUI and mitmdump CLI.",
+   "evidence": [
+    "pyproject.toml:14",
+    "mitmproxy/tools/console/master.py:14"
+   ],
+   "proof": [
+    {
+     "at": "pyproject.toml:14",
+     "has": "\"Environment :: Console :: Curses\","
+    }
+   ]
+  },
+  {
+   "name": "Web Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Desktop or mobile web browser accessing mitmweb, the mitm.it CA onboarding page, or the documentation site.",
+   "evidence": [
+    "mitmproxy/tools/web/webaddons.py:123",
+    "web/index.html:1"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/tools/web/webaddons.py:111",
+     "has": "success = open_browser(master.web_url)"
+    }
+   ]
+  },
+  {
+   "name": "Upstream Target Server",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "destination origin server or upstream proxy receiving forwarded traffic",
+   "mode": "outbound TCP, TLS, HTTP/1/2/3, UDP, and DNS client connections",
+   "what": "Any external origin server or upstream proxy to which mitmproxy opens outbound connections on behalf of proxied clients.",
+   "evidence": [
+    "mitmproxy/proxy/server.py:182",
+    "mitmproxy/addons/dns_resolver.py:116"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/proxy/server.py:182",
+     "has": "async def open_connection(self, command: commands.OpenConnection)"
+    }
+   ]
+  },
+  {
+   "name": "LDAP Directory Server",
+   "type": "autenticazione",
+   "position": "external",
+   "family": "provider",
+   "role": "optional directory server validating proxy client credentials",
+   "mode": "LDAP or LDAPS bind and subtree search via ldap3",
+   "what": "External LDAP/LDAPS directory server optionally configured via the proxyauth option to authenticate proxy clients.",
+   "evidence": [
+    "mitmproxy/addons/proxyauth.py:235"
+   ],
+   "proof": [
+    {
+     "at": "mitmproxy/addons/proxyauth.py:235",
+     "has": "server = ldap3.Server(url, port=port, use_ssl=use_ssl)"
+    }
+   ]
+  },
+  {
+   "name": "AWS S3",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "aws.s3",
+   "family": "provider",
+   "role": "object storage for snapshot binaries and static documentation",
+   "mode": "AWS CLI s3 sync commands in release/deploy.py and docs upload scripts",
+   "what": "Amazon S3 buckets (snapshots.mitmproxy.org and docs.mitmproxy.org) hosting CI snapshots and documentation.",
+   "evidence": [
+    "release/deploy.py:39",
+    "release/deploy.py:87"
+   ],
+   "proof": [
+    {
+     "at": "release/deploy.py:39",
+     "has": "f\"s3://snapshots.mitmproxy.org/{upload_dir}\","
+    }
+   ]
+  },
+  {
+   "name": "AWS CloudFront",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "aws.cloudfront",
+   "family": "provider",
+   "role": "CDN cache invalidation for docs.mitmproxy.org",
+   "mode": "AWS CLI cloudfront create-invalidation calls in release/deploy.py",
+   "what": "Amazon CloudFront distribution serving docs.mitmproxy.org and invalidated after doc uploads.",
+   "evidence": [
+    "release/deploy.py:93"
+   ],
+   "proof": [
+    {
+     "at": "release/deploy.py:93",
+     "has": "\"cloudfront\","
+    }
+   ]
+  },
+  {
+   "name": "Cloudflare R2",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "cloudflare.r2",
+   "family": "provider",
+   "role": "release binary storage behind downloads.mitmproxy.org",
+   "mode": "S3-compatible AWS CLI sync in release/deploy.py",
+   "what": "Cloudflare R2 bucket hosting tagged release binaries for downloads.mitmproxy.org.",
+   "evidence": [
+    "release/deploy.py:55"
+   ],
+   "proof": [
+    {
+     "at": "release/deploy.py:55",
+     "has": "r2.cloudflarestorage.com"
+    }
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Python package registry for distributing mitmproxy wheels",
+   "mode": "twine upload in release/deploy.py",
+   "what": "Python Package Index receiving tagged mitmproxy wheel releases.",
+   "evidence": [
+    "release/deploy.py:73"
+   ],
+   "proof": [
+    {
+     "at": "release/deploy.py:73",
+     "has": "subprocess.check_call([\"twine\", \"upload\", whl])"
+    }
+   ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "container registry publishing mitmproxy/mitmproxy images",
+   "mode": "docker/build-push-action in CI and Hub v2 API check in release/release.py",
+   "what": "Docker Hub registry receiving multi-architecture mitmproxy container images.",
+   "evidence": [
+    ".github/workflows/main.yml:280",
+    "release/release.py:197"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:280",
+     "has": "mitmproxy/mitmproxy"
+    }
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "OCI container registry publishing ghcr.io/mitmproxy/mitmproxy images",
+   "mode": "docker/build-push-action and provenance attestation in CI",
+   "what": "GitHub Container Registry hosting multi-architecture mitmproxy images with build provenance.",
+   "evidence": [
+    ".github/workflows/main.yml:269",
+    ".github/workflows/main.yml:281"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:281",
+     "has": "ghcr.io/mitmproxy/mitmproxy"
+    }
+   ]
+  },
+  {
+   "name": "Microsoft Store",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Windows app store publishing MSIX installer packages",
+   "mode": "OAuth2 token request and Dev Center submission REST API",
+   "what": "Microsoft Store Dev Center API receiving mitmproxy Windows MSIX submissions.",
+   "evidence": [
+    "release/deploy-microsoft-store.py:71",
+    "release/deploy-microsoft-store.py:110"
+   ],
+   "proof": [
+    {
+     "at": "release/deploy-microsoft-store.py:110",
+     "has": "conn = http.client.HTTPSConnection(\"manage.devcenter.microsoft.com\")"
+    }
+   ]
+  },
+  {
+   "name": "Apple Notary Service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "macOS app bundle notarization service",
+   "mode": "xcrun notarytool CLI invocation in release/build.py",
+   "what": "Apple notarization service used during macOS release builds to notarize mitmproxy.app.",
+   "evidence": [
+    "release/build.py:181"
+   ],
+   "proof": [
+    {
+     "at": "release/build.py:181",
+     "has": "\"notarytool\","
+    }
+   ]
+  },
+  {
+   "name": "Codecov",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "codecov",
+   "family": "provider",
+   "role": "CI code coverage reporting for Python and web test suites",
+   "mode": "codecov/codecov-action uploads in CI",
+   "what": "Codecov service receiving Python coverage.xml and web coverage-final.json reports from GitHub Actions.",
+   "evidence": [
+    ".github/workflows/main.yml:63",
+    ".github/workflows/main.yml:175",
+    "codecov.yml"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:63",
+     "has": "uses: codecov/codecov-action"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source hosting, CI/CD execution, and release status verification",
+   "mode": "GitHub Actions workflows and GraphQL queries via gh CLI",
+   "what": "GitHub repository and Actions platform running CI, autofix, and release automation.",
+   "evidence": [
+    ".github/workflows/main.yml:1",
+    ".github/workflows/release.yml:1"
+   ],
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:1",
+     "has": "name: CI"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Intercept and inspect network traffic",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Proxied Client User",
+    "Proxy Listeners & Protocol Layers",
+    "Config & CA Directory",
+    "TLS Certificate Authority",
+    "Addon Engine & Traffic Addons",
+    "Upstream Target Server",
+    "In-Memory Flow Store",
+    "Console Flow List & Inspector"
+   ],
+   "entries": [
+    {
+     "node": "Proxied Client User",
+     "kind": "messaggio",
+     "what": "Client sends HTTP, HTTPS, WebSocket, TCP, UDP, or DNS traffic through a configured proxy mode"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Upstream Target Server",
+     "what": "Receives the proxied or modified request and returns its response through mitmproxy"
+    },
+    {
+     "node": "In-Memory Flow Store",
+     "what": "Records the completed or intercepted flow for inspection in console or web UI"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Proxied Client User",
+     "to": "Proxy Listeners & Protocol Layers",
+     "data": "proxied network connection and protocol frames",
+     "kind": "attiva",
+     "cite": "mitmproxy/proxy/mode_servers.py:129",
+     "has": "async def start(self) -> None:"
+    },
+    {
+     "from": "Config & CA Directory",
+     "to": "TLS Certificate Authority",
+     "data": "mitmproxy CA certificate and private key",
+     "kind": "legge",
+     "cite": "mitmproxy/addons/tlsconfig.py:510",
+     "has": "self.certstore = certs.CertStore.from_store("
+    },
+    {
+     "from": "Proxy Listeners & Protocol Layers",
+     "to": "TLS Certificate Authority",
+     "data": "TLS handshake context for dynamic leaf certificate generation",
+     "kind": "chiama",
+     "cite": "mitmproxy/addons/tlsconfig.py:634",
+     "has": "def get_cert(self, conn_context: context.Context)"
+    },
+    {
+     "from": "Proxy Listeners & Protocol Layers",
+     "to": "Addon Engine & Traffic Addons",
+     "data": "protocol lifecycle hook events and Flow objects",
+     "kind": "chiama",
+     "cite": "mitmproxy/proxy/mode_servers.py:73",
+     "has": "await self.master.addons.handle_lifecycle(hook)"
+    },
+    {
+     "from": "Proxy Listeners & Protocol Layers",
+     "to": "Upstream Target Server",
+     "data": "outbound TCP/TLS/HTTP/UDP connection and forwarded payload",
+     "kind": "chiama",
+     "cite": "mitmproxy/proxy/server.py:182",
+     "has": "async def open_connection(self, command: commands.OpenConnection)"
+    },
+    {
+     "from": "Addon Engine & Traffic Addons",
+     "to": "In-Memory Flow Store",
+     "data": "captured Flow entries",
+     "kind": "scrive",
+     "cite": "mitmproxy/addons/view.py:511",
+     "has": "def add(self, flows: Sequence[mitmproxy.flow.Flow]) -> None:"
+    },
+    {
+     "from": "In-Memory Flow Store",
+     "to": "Console Flow List & Inspector",
+     "data": "filtered and ordered flow list for terminal rendering",
+     "kind": "legge",
+     "cite": "mitmproxy/tools/console/window.py:56",
+     "has": "flowlist=flowlist.FlowListBox(master),"
+    }
+   ]
+  },
+  {
+   "name": "Authenticate and manage flows in mitmweb",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Proxy Operator",
+    "Web Auth & Login Page",
+    "Flow List & Detail Screen",
+    "Web Frontend State & Backend Client",
+    "Web Flow API",
+    "In-Memory Flow Store",
+    "Web Live Updates WebSocket"
+   ],
+   "entries": [
+    {
+     "node": "Proxy Operator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens mitmweb in a browser, authenticates with the startup token or password, and inspects or edits flows"
+    }
+   ],
+   "effects": [
+    {
+     "node": "In-Memory Flow Store",
+     "what": "Flows are resumed, killed, edited, duplicated, replayed, reverted, uploaded, or cleared"
+    },
+    {
+     "node": "Flow List & Detail Screen",
+     "what": "Browser UI stays synchronized via WebSocket deltas"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Proxy Operator",
+     "to": "Web Auth & Login Page",
+     "data": "startup token or password via login form, query string, or Bearer header",
+     "kind": "attiva",
+     "cite": "mitmproxy/tools/web/app.py:259",
+     "has": "if not self.settings[\"is_valid_password\"](password):"
+    },
+    {
+     "from": "Web Auth & Login Page",
+     "to": "Flow List & Detail Screen",
+     "data": "signed auth cookie and mitmweb SPA index.html",
+     "kind": "chiama",
+     "cite": "mitmproxy/tools/web/app.py:366",
+     "has": "self.render(\"../index.html\")"
+    },
+    {
+     "from": "Flow List & Detail Screen",
+     "to": "Web Frontend State & Backend Client",
+     "data": "user flow actions (resume, kill, edit, duplicate, replay, delete, clear)",
+     "kind": "chiama",
+     "cite": "web/src/js/ducks/flows/_backend_actions.ts:10",
+     "has": "fetchApi(`/flows/${flow.id}/resume`, { method: \"POST\" }),"
+    },
+    {
+     "from": "Web Frontend State & Backend Client",
+     "to": "Web Flow API",
+     "data": "authenticated HTTP REST requests with XSRF token",
+     "kind": "chiama",
+     "cite": "web/src/js/ducks/flows/_backend_actions.ts:76",
+     "has": "return () => fetchApi.put(`/flows/${flow.id}`, data);"
+    },
+    {
+     "from": "Web Flow API",
+     "to": "In-Memory Flow Store",
+     "data": "flow mutations (update, resume, kill, remove, add, clear)",
+     "kind": "scrive",
+     "cite": "mitmproxy/tools/web/app.py:641",
+     "has": "self.view.update([flow])"
+    },
+    {
+     "from": "In-Memory Flow Store",
+     "to": "Web Live Updates WebSocket",
+     "data": "View add/update/remove/refresh signals",
+     "kind": "legge",
+     "cite": "mitmproxy/tools/web/master.py:31",
+     "has": "self.view.sig_view_add.connect(self._sig_view_add)"
+    },
+    {
+     "from": "Web Live Updates WebSocket",
+     "to": "Web Frontend State & Backend Client",
+     "data": "JSON flow/event/option/state delta messages over /updates",
+     "kind": "trasferisce",
+     "cite": "web/src/js/backends/websocket.tsx:65",
+     "has": "\"/updates\","
+    }
+   ]
+  },
+  {
+   "name": "Authenticate proxy clients against LDAP or credentials",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Proxied Client User",
+    "Proxy Listeners & Protocol Layers",
+    "Proxy Authentication",
+    "LDAP Directory Server"
+   ],
+   "entries": [
+    {
+     "node": "Proxied Client User",
+     "kind": "messaggio",
+     "what": "Client sends Proxy-Authorization HTTP Basic header or SOCKS5 username/password credentials"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Proxy Authentication",
+     "what": "Allows the connection or responds with HTTP 407/401 or SOCKS5 auth rejection"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Proxied Client User",
+     "to": "Proxy Listeners & Protocol Layers",
+     "data": "HTTP CONNECT/request headers or SOCKS5 credentials",
+     "kind": "attiva",
+     "cite": "mitmproxy/addons/proxyauth.py:70",
+     "has": "def http_connect(self, f: http.HTTPFlow) -> None:"
+    },
+    {
+     "from": "Proxy Listeners & Protocol Layers",
+     "to": "Proxy Authentication",
+     "data": "flow or SOCKS5 auth hook payload",
+     "kind": "chiama",
+     "cite": "mitmproxy/addons/proxyauth.py:85",
+     "has": "def authenticate_http(self, f: http.HTTPFlow) -> bool:"
+    },
+    {
+     "from": "Proxy Authentication",
+     "to": "LDAP Directory Server",
+     "data": "LDAP bind and subtree user search credentials",
+     "kind": "chiama",
+     "cite": "mitmproxy/addons/proxyauth.py:295",
+     "has": "c = ldap3.Connection("
+    }
+   ]
+  },
+  {
+   "name": "Install mitmproxy CA certificate via onboarding app",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Proxied Client User",
+    "Proxy Listeners & Protocol Layers",
+    "CA Certificate Download Page",
+    "Config & CA Directory"
+   ],
+   "entries": [
+    {
+     "node": "Proxied Client User",
+     "kind": "rotta",
+     "what": "Visits http://mitm.it through mitmproxy and clicks a certificate download button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CA Certificate Download Page",
+     "what": "Returns the platform CA certificate (.pem, .cer, .p12) or Magisk zip module"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Proxied Client User",
+     "to": "Proxy Listeners & Protocol Layers",
+     "data": "HTTP request to mitm.it",
+     "kind": "attiva",
+     "cite": "mitmproxy/addons/onboarding.py:32",
+     "has": "async def request(self, f):"
+    },
+    {
+     "from": "Proxy Listeners & Protocol Layers",
+     "to": "CA Certificate Download Page",
+     "data": "WSGI request dispatched for host mitm.it",
+     "kind": "chiama",
+     "cite": "mitmproxy/addons/onboarding.py:12",
+     "has": "super().__init__(app, APP_HOST, None)"
+    },
+    {
+     "from": "Config & CA Directory",
+     "to": "CA Certificate Download Page",
+     "data": "mitmproxy-ca-cert files and generated Magisk zip archive",
+     "kind": "legge",
+     "cite": "mitmproxy/addons/onboardingapp/__init__.py:57",
+     "has": "with open(p, \"rb\") as f:"
+    }
+   ]
+  },
+  {
+   "name": "Configure capture modes and execute commands in mitmweb",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Proxy Operator",
+    "Capture Modes Screen",
+    "Options, Command Bar & Event Log",
+    "Web Frontend State & Backend Client",
+    "Web Control & State API",
+    "Addon Engine & Traffic Addons",
+    "Proxy Listeners & Protocol Layers"
+   ],
+   "entries": [
+    {
+     "node": "Proxy Operator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Toggles proxy capture modes, edits options, or runs a mitmproxy command in mitmweb"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Proxy Listeners & Protocol Layers",
+     "what": "Starts or stops mode server instances according to updated mode options"
+    },
+    {
+     "node": "Addon Engine & Traffic Addons",
+     "what": "Executes the requested mitmproxy command and updates runtime options"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Proxy Operator",
+     "to": "Capture Modes Screen",
+     "data": "proxy mode selection and local process filter",
+     "kind": "attiva",
+     "cite": "web/src/js/ducks/modes/utils.ts:42",
+     "has": "const response = await fetchApi.put(\"/options\", {"
+    },
+    {
+     "from": "Capture Modes Screen",
+     "to": "Web Frontend State & Backend Client",
+     "data": "mode option update and active process query",
+     "kind": "chiama",
+     "cite": "web/src/js/ducks/processes.ts:21",
+     "has": "const response = await fetchApi(\"/processes\");"
+    },
+    {
+     "from": "Proxy Operator",
+     "to": "Options, Command Bar & Event Log",
+     "data": "option values or command bar invocation",
+     "kind": "attiva",
+     "cite": "web/src/js/components/CommandBar.tsx:204",
+     "has": ".post(`/commands/${cmd}`, { arguments: args })"
+    },
+    {
+     "from": "Options, Command Bar & Event Log",
+     "to": "Web Frontend State & Backend Client",
+     "data": "REST requests for /options, /commands, and /commands/<cmd>",
+     "kind": "chiama",
+     "cite": "web/src/js/ducks/options.ts:56",
+     "has": "const response = await fetchApi.put(\"/options\", {"
+    },
+    {
+     "from": "Web Frontend State & Backend Client",
+     "to": "Web Control & State API",
+     "data": "HTTP calls to /options, /commands, /state, and /processes",
+     "kind": "chiama",
+     "cite": "mitmproxy/tools/web/app.py:809",
+     "has": "def put(self):"
+    },
+    {
+     "from": "Web Control & State API",
+     "to": "Addon Engine & Traffic Addons",
+     "data": "option updates and command registry execution",
+     "kind": "chiama",
+     "cite": "mitmproxy/tools/web/app.py:788",
+     "has": "result = self.master.commands.call_strings(cmd, args)"
+    },
+    {
+     "from": "Addon Engine & Traffic Addons",
+     "to": "Proxy Listeners & Protocol Layers",
+     "data": "updated proxy mode specifications",
+     "kind": "chiama",
+     "cite": "mitmproxy/addons/proxyserver.py:301",
+     "has": "self.servers.update(modes),"
+    }
+   ]
+  },
+  {
+   "name": "Save, replay and export captured flows",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Proxy Operator",
+    "mitmdump CLI",
+    "Addon Engine & Traffic Addons",
+    "In-Memory Flow Store",
+    "Flow Capture Files"
+   ],
+   "entries": [
+    {
+     "node": "Proxy Operator",
+     "kind": "comando",
+     "what": "Runs mitmdump with -w/-r or executes save.file / save.har / static_viewer commands"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Flow Capture Files",
+     "what": "Persists captured flows as .mitm streams, HAR JSON files, or static viewer bundles"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Proxy Operator",
+     "to": "mitmdump CLI",
+     "data": "CLI options for flow capture, filter, and replay files",
+     "kind": "attiva",
+     "cite": "mitmproxy/tools/main.py:153",
+     "has": "def mitmdump(args=None)"
+    },
+    {
+     "from": "mitmdump CLI",
+     "to": "Addon Engine & Traffic Addons",
+     "data": "configured Save, SaveHar, and ReadFileStdin addons",
+     "kind": "chiama",
+     "cite": "mitmproxy/tools/dump.py:19",
+     "has": "self.addons.add(*addons.default_addons())"
+    },
+    {
+     "from": "Addon Engine & Traffic Addons",
+     "to": "Flow Capture Files",
+     "data": "serialized .mitm flow stream, HAR JSON, or static viewer files",
+     "kind": "scrive",
+     "cite": "mitmproxy/addons/save.py:139",
+     "has": "with open(_path(path), _mode(path)) as f:"
+    },
+    {
+     "from": "Flow Capture Files",
+     "to": "Addon Engine & Traffic Addons",
+     "data": "saved .mitm flow records read back for replay or inspection",
+     "kind": "legge",
+     "cite": "mitmproxy/addons/readfile.py:64",
+     "has": "with open(path, \"rb\") as f:"
+    },
+    {
+     "from": "In-Memory Flow Store",
+     "to": "Flow Capture Files",
+     "data": "serialized Flow records mirrored between memory and disk dump files",
+     "kind": "stessa informazione",
+     "cite": "mitmproxy/tools/web/app.py:524",
+     "has": "fw = io.FlowWriter(bio)"
+    }
+   ]
+  },
+  {
+   "name": "Load configuration, keymaps and command history",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Proxy Operator",
+    "mitmproxy Console",
+    "Config & CA Directory",
+    "Addon Engine & Traffic Addons",
+    "Console Options, Commands & Event Log"
+   ],
+   "entries": [
+    {
+     "node": "Proxy Operator",
+     "kind": "comando",
+     "what": "Starts mitmproxy console and executes interactive commands"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Config & CA Directory",
+     "what": "Reads user YAML configuration and keybindings and appends executed commands to command_history"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Proxy Operator",
+     "to": "mitmproxy Console",
+     "data": "CLI flags and interactive keyboard commands",
+     "kind": "attiva",
+     "cite": "mitmproxy/tools/main.py:146",
+     "has": "def mitmproxy(args=None)"
+    },
+    {
+     "from": "Config & CA Directory",
+     "to": "Addon Engine & Traffic Addons",
+     "data": "config.yaml options and saved command_history entries",
+     "kind": "legge",
+     "cite": "mitmproxy/tools/main.py:86",
+     "has": "optmanager.load_paths("
+    },
+    {
+     "from": "Config & CA Directory",
+     "to": "Console Options, Commands & Event Log",
+     "data": "custom keys.yaml keybindings",
+     "kind": "legge",
+     "cite": "mitmproxy/tools/console/keymap.py:211",
+     "has": "with open(p, encoding=\"utf8\") as f:"
+    },
+    {
+     "from": "Addon Engine & Traffic Addons",
+     "to": "Config & CA Directory",
+     "data": "appended command_history lines",
+     "kind": "scrive",
+     "cite": "mitmproxy/addons/command_history.py:58",
+     "has": "with self.history_file.open(\"a\") as f:"
+    }
+   ]
+  },
+  {
+   "name": "Sync web frontend generated code and bundle",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "dati"
+   ],
+   "nodes": [
+    "Proxy Operator",
+    "Release & Packaging",
+    "Addon Engine & Traffic Addons",
+    "Web Frontend State & Backend Client",
+    "mitmweb UI",
+    "mitmweb Server"
+   ],
+   "entries": [
+    {
+     "node": "Proxy Operator",
+     "kind": "comando",
+     "what": "Runs web/gen/all or npm run ci-build-release to regenerate shared types and static assets"
+    }
+   ],
+   "effects": [
+    {
+     "node": "mitmweb Server",
+     "what": "Receives updated compiled static JS/CSS and index.html under mitmproxy/tools/web/"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Proxy Operator",
+     "to": "Release & Packaging",
+     "data": "code generation and Vite release build commands",
+     "kind": "attiva",
+     "cite": "web/gen/all:7",
+     "has": "for file in \"$script_dir\"/*.py; do"
+    },
+    {
+     "from": "Addon Engine & Traffic Addons",
+     "to": "Release & Packaging",
+     "data": "Python option definitions and backend state schema",
+     "kind": "legge",
+     "cite": "web/gen/options_js.py:36",
+     "has": "o = options.Options()"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "Web Frontend State & Backend Client",
+     "data": "generated _options_gen.ts and backend consts.ts",
+     "kind": "scrive",
+     "cite": "web/gen/options_js.py:16",
+     "has": "filename = here / \"../src/js/ducks/_options_gen.ts\""
+    },
+    {
+     "from": "mitmweb UI",
+     "to": "mitmweb Server",
+     "data": "compiled Vite production assets in mitmproxy/tools/web/",
+     "kind": "trasferisce",
+     "cite": "web/vite.config.ts:15",
+     "has": "outDir: \"../mitmproxy/tools/web\","
+    }
+   ]
+  },
+  {
+   "name": "Run CI tests and upload coverage",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Release & Packaging",
+    "Proxy Core",
+    "mitmweb UI",
+    "Codecov"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "Push, pull request, or merge group triggers .github/workflows/main.yml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codecov",
+     "what": "Receives Python and web frontend test coverage reports"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Release & Packaging",
+     "data": "workflow trigger for test, tox, and test-web-ui jobs",
+     "kind": "attiva",
+     "cite": ".github/workflows/main.yml:37",
+     "has": "test:"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "Proxy Core",
+     "data": "tox/pytest execution across Python 3.12-3.15",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:62",
+     "has": "run: tox -e py"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "mitmweb UI",
+     "data": "npm ci and npm test (eslint, tsc, jest)",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:174",
+     "has": "run: npm test"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "Codecov",
+     "data": "coverage.xml and web/coverage/coverage-final.json reports",
+     "kind": "scrive",
+     "cite": ".github/workflows/main.yml:66",
+     "has": "files: ./coverage.xml"
+    }
+   ]
+  },
+  {
+   "name": "Build, sign and deploy releases",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub",
+    "Release & Packaging",
+    "Apple Notary Service",
+    "AWS S3",
+    "Cloudflare R2",
+    "PyPI",
+    "Docker Hub",
+    "GitHub Container Registry",
+    "Microsoft Store"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Dispatches release.yml or pushes a version tag triggering CI build and deploy jobs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "PyPI",
+     "what": "Publishes the new mitmproxy Python wheel"
+    },
+    {
+     "node": "Docker Hub",
+     "what": "Publishes updated multi-arch container images"
+    },
+    {
+     "node": "Microsoft Store",
+     "what": "Submits the signed Windows MSIX package"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "data": "workflow_dispatch version input or git tag push",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:33",
+     "has": "run: ./release/release.py"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release & Packaging",
+     "data": "CI build, deploy-docker, and deploy job invocations",
+     "kind": "chiama",
+     "cite": ".github/workflows/main.yml:361",
+     "has": "run: ./release/deploy.py"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "Apple Notary Service",
+     "data": "signed macOS mitmproxy.app zip for notarization",
+     "kind": "chiama",
+     "cite": "release/build.py:181",
+     "has": "\"notarytool\","
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "AWS S3",
+     "data": "standalone binaries and installers synced to snapshots.mitmproxy.org",
+     "kind": "scrive",
+     "cite": "release/deploy.py:39",
+     "has": "f\"s3://snapshots.mitmproxy.org/{upload_dir}\","
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "Cloudflare R2",
+     "data": "tagged release binaries synced to downloads.mitmproxy.org",
+     "kind": "scrive",
+     "cite": "release/deploy.py:55",
+     "has": "r2.cloudflarestorage.com"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "PyPI",
+     "data": "built mitmproxy wheel via twine upload",
+     "kind": "scrive",
+     "cite": "release/deploy.py:73",
+     "has": "subprocess.check_call([\"twine\", \"upload\", whl])"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "Docker Hub",
+     "data": "multi-arch linux/amd64 and linux/arm64 images",
+     "kind": "scrive",
+     "cite": ".github/workflows/main.yml:280",
+     "has": "mitmproxy/mitmproxy"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "GitHub Container Registry",
+     "data": "multi-arch OCI images and build provenance attestation",
+     "kind": "scrive",
+     "cite": ".github/workflows/main.yml:281",
+     "has": "ghcr.io/mitmproxy/mitmproxy"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "Microsoft Store",
+     "data": "OAuth2 token request and MSIX submission zip",
+     "kind": "scrive",
+     "cite": "release/deploy-microsoft-store.py:112",
+     "has": "request(\"GET\", f\"/v1.0/my/applications/{app_id}\")"
+    }
+   ]
+  },
+  {
+   "name": "Build and publish documentation site",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Documentation Site",
+    "Addon Engine & Traffic Addons",
+    "Release & Packaging",
+    "AWS S3",
+    "AWS CloudFront"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "CI docs and deploy jobs build and publish docs.mitmproxy.org"
+    }
+   ],
+   "effects": [
+    {
+     "node": "AWS S3",
+     "what": "Updates static HTML pages under /dev, /stable, or /archive/v<major>"
+    },
+    {
+     "node": "AWS CloudFront",
+     "what": "Invalidates cached documentation paths"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Documentation Site",
+     "data": "CI docs build trigger running ./docs/build.py",
+     "kind": "attiva",
+     "cite": ".github/workflows/main.yml:205",
+     "has": "run: ./docs/build.py"
+    },
+    {
+     "from": "Addon Engine & Traffic Addons",
+     "to": "Documentation Site",
+     "data": "introspected options, commands, events, and Python API modules",
+     "kind": "legge",
+     "cite": "docs/build.py:9",
+     "has": "for script in sorted((here / \"scripts\").glob(\"*.py\")):"
+    },
+    {
+     "from": "Documentation Site",
+     "to": "Release & Packaging",
+     "data": "generated Hugo static HTML artifact docs/public",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/main.yml:209",
+     "has": "path: docs/public"
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "AWS S3",
+     "data": "static documentation site synced to s3://docs.mitmproxy.org",
+     "kind": "scrive",
+     "cite": "release/deploy.py:87",
+     "has": "f\"s3://docs.mitmproxy.org{path}\","
+    },
+    {
+     "from": "Release & Packaging",
+     "to": "AWS CloudFront",
+     "data": "cache invalidation for distribution E1TH3USJHFQZ5Q",
+     "kind": "chiama",
+     "cite": "release/deploy.py:93",
+     "has": "\"cloudfront\","
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": true
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "pyproject.toml",
+   "kind": "python-package"
+  },
+  {
+   "path": "web",
+   "manifest": "web/package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "examples/ folder (example addons, contrib scripts, and keys.yaml)",
+   "why": "documentation and sample user addons, not part of the running mitmproxy runtime; also symlinked from docs/src/examples"
+  },
+  {
+   "what": "test/ folder (pytest suite, benchmarks, offline test script, WireGuard test client binaries)",
+   "why": "automated test suite and test fixtures rather than production runtime code"
+  },
+  {
+   "what": "mitmproxy/contrib/ folder",
+   "why": "vendored third-party libraries (wbxml, imghdr, Kaitai Struct TLS/DTLS parsers)"
+  },
+  {
+   "what": "Reusable GitHub workflows in mhils/workflows",
+   "why": "external repository referenced by .github/workflows/main.yml (build-wheel and check jobs) outside this checkout"
+  },
+  {
+   "what": "mitmproxy_rs native Rust networking layer",
+   "why": "external dependency installed from PyPI providing WireGuard, local redirector, TUN, UDP server, and OS process info implementations outside this repository"
+  }
+ ]
+}
