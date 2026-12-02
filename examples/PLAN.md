@@ -237,7 +237,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 13 | `supersonic` | `dweymouth/supersonic` | `f28980f8d79d0c6b43d43b512c99d84a66632e47` | test | Done (`680 KB`, reviewed, verified) |
 | 14 | `tiny-rdm` | `tiny-craft/tiny-rdm` | `c46b9934ff52cb82bc31bdd3738e77832520f1ea` | test | Done (`948 KB`, reviewed, verified) |
 
-### Split `val` (12/18 Done)
+### Split `val` (13/18 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 15 | `alacritty` | `alacritty/alacritty` | `791efff6d74c66bee390c259e322626ca93aadb6` | val | Done (`496 KB`, reviewed, verified) |
@@ -248,7 +248,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 20 | `clap` | `clap-rs/clap` | `275db34ea9ac56b0f07bba784ab77a535bb492cc` | val | Done (`556 KB`, reviewed, verified) |
 | 21 | `ctk-theme-builder` | `avalon60/ctk_theme_builder` | `c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b` | val | Done (`660 KB`, reviewed, verified) |
 | 22 | `got` | `sindresorhus/got` | `c196ad006b5c5c21717bafb93a384e68d2f33998` | val | Done (`584 KB`, reviewed, verified) |
-| 23 | `graphiql` | `graphql/graphiql` | `7a6311da0c617e7d2759b59036442c6ef26ced3d` | val | Pending |
+| 23 | `graphiql` | `graphql/graphiql` | `7a6311da0c617e7d2759b59036442c6ef26ced3d` | val | Done (`856 KB`, reviewed, verified) |
 | 24 | `heroui` | `heroui-inc/heroui` | `9adb9c89305ed814ff160a7368b7e8575a50f790` | val | Done (`852 KB`, reviewed, verified) |
 | 25 | `icecubesapp` | `Dimillian/IceCubesApp` | `98098b9c4b5928f89f338203193c2bf40ab7f38c` | val | Done (`720 KB`, reviewed, verified) |
 | 26 | `mitmproxy` | `mitmproxy/mitmproxy` | `046618526875cad96d23043bef78b3ffd422b033` | val | Pending |

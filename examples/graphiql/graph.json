@@ -212,7 +212,7 @@
    {"label": "Query builder field", "in": "packages/graphiql-plugin-query-builder/src/components/field-row.tsx", "at": "packages/graphiql-plugin-query-builder/src/components/field-row.tsx:111", "does": "rewrites the operation in the editor"},
    {"label": "Execute Query", "in": "packages/vscode-graphql-execution/src/providers/exec-codelens.ts", "at": "packages/vscode-graphql-execution/src/providers/exec-codelens.ts:43", "does": "command vscode-graphql-execution.contentProvider"},
    {"label": "GraphQL: Restart", "in": "packages/vscode-graphql/src/extension.ts", "at": "packages/vscode-graphql/src/extension.ts:141", "does": "command vscode-graphql.restart restarts the language client and server"},
-   {"label": "GitHub token", "in": "examples/monaco-graphql-webpack/src/index.ts", "at": "examples/monaco-graphql-webpack/src/index.ts:20", "does": "keeps a GitHub token in localStorage ghapi"}
+   {"label": "GitHub Login", "in": "examples/monaco-graphql-webpack/src/index.ts", "at": "examples/monaco-graphql-webpack/src/index.ts:308", "does": "authenticates with GitHub OAuth via Netlify and stores the token in localStorage ghapi"}
   ],
   "main": [
    {"module": "test-server", "symbol": "packages/graphiql-e2e/test/e2e-server.js", "how": "node test/e2e-server with GRAPHIQL_E2E_TARGET and PORT (package.json scripts server:source and server:built)"},
@@ -323,7 +323,7 @@
    "writes": ["packages/graphiql-plugin-collections/src/storage/local-storage.ts:39"], "reads": ["packages/graphiql-plugin-collections/src/storage/local-storage.ts:17"]},
   "localStorage/graphiql:collections:tab-links": {"node_type": "entità", "kind": "browser localStorage, raw", "declared_in": ["packages/graphiql-plugin-collections/src/storage/tab-links.ts:10"],
    "writes": ["packages/graphiql-plugin-collections/src/storage/tab-links.ts:45"], "reads": ["packages/graphiql-plugin-collections/src/storage/tab-links.ts:23"]},
-  "localStorage/ghapi": {"node_type": "entità", "kind": "browser localStorage of the Monaco webpack example: a GitHub personal access token", "declared_in": ["examples/monaco-graphql-webpack/src/schema.ts:14"],
+  "localStorage/ghapi": {"node_type": "entità", "kind": "browser localStorage of the Monaco webpack example: a GitHub OAuth token", "declared_in": ["examples/monaco-graphql-webpack/src/schema.ts:14"],
    "writes": ["examples/monaco-graphql-webpack/src/schema.ts:69"], "reads": ["examples/monaco-graphql-webpack/src/schema.ts:12"]},
   "file/graphiql-collections.json": {"node_type": "filesystem", "kind": "file downloaded by the browser and chosen again to import", "declared_in": ["packages/graphiql-plugin-collections/src/components/export-dialog.tsx:31"],
    "writes": ["packages/graphiql-plugin-collections/src/components/export-dialog.tsx:31"], "reads": ["packages/graphiql-plugin-collections/src/components/import-dialog.tsx:53"]},
