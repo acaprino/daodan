@@ -1,0 +1,627 @@
+{
+ "languages": [
+  {
+   "path": "main.go",
+   "language": "Go"
+  },
+  {
+   "path": "go.mod",
+   "language": "Go Module"
+  },
+  {
+   "path": "go.sum",
+   "language": "Go Checksums"
+  },
+  {
+   "path": "backend/player/mpv/peaks.c",
+   "language": "C"
+  },
+  {
+   "path": "backend/windows/taskbar_buttons.c",
+   "language": "C"
+  },
+  {
+   "path": "backend/windows/taskbar_buttons.h",
+   "language": "C"
+  },
+  {
+   "path": "backend/mpmediabridge.h",
+   "language": "Objective-C"
+  },
+  {
+   "path": "backend/mpmediabridge.m",
+   "language": "Objective-C"
+  },
+  {
+   "path": "ui/app_delegate_darwin.m",
+   "language": "Objective-C"
+  },
+  {
+   "path": "ui/controller/windowtheme.m",
+   "language": "Objective-C"
+  },
+  {
+   "path": "Makefile",
+   "language": "Makefile"
+  },
+  {
+   "path": "scripts/appimage-build.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "scripts/copy_python_dep_osx.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "res/bundled_gen.sh",
+   "language": "Shell"
+  },
+  {
+   "path": ".devcontainer/init-go.sh",
+   "language": "Shell"
+  },
+  {
+   "path": ".devcontainer/init-keychain.sh",
+   "language": "Shell"
+  },
+  {
+   "path": ".devcontainer/Dockerfile",
+   "language": "Dockerfile"
+  },
+  {
+   "path": "win_inno_installscript.iss",
+   "language": "Inno Setup"
+  },
+  {
+   "path": "FyneApp.toml",
+   "language": "TOML"
+  },
+  {
+   "path": "res/themes/default.toml",
+   "language": "TOML"
+  },
+  {
+   "path": ".devcontainer/default-config.toml",
+   "language": "TOML"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "language": "YAML"
+  },
+  {
+   "path": ".github/workflows/release.yml",
+   "language": "YAML"
+  },
+  {
+   "path": ".golangci.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "res/translations/en.json",
+   "language": "JSON"
+  },
+  {
+   "path": ".devcontainer/devcontainer.json",
+   "language": "JSON with Comments"
+  },
+  {
+   "path": "supersonic.code-workspace",
+   "language": "JSON with Comments"
+  },
+  {
+   "path": "res/io.github.dweymouth.supersonic.appdata.xml",
+   "language": "XML"
+  },
+  {
+   "path": "README.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "res/bundled.go",
+   "why": "generated"
+  },
+  {
+   "path": "res/libs/",
+   "why": "binary"
+  },
+  {
+   "path": "res/icons/",
+   "why": "vendored"
+  },
+  {
+   "path": "res/screenshots/",
+   "why": "binary"
+  },
+  {
+   "path": "res/appicon.png",
+   "why": "binary"
+  },
+  {
+   "path": "res/appicon-128.png",
+   "why": "binary"
+  },
+  {
+   "path": "res/appicon-256.png",
+   "why": "binary"
+  },
+  {
+   "path": "res/appicon-512.png",
+   "why": "binary"
+  },
+  {
+   "path": "res/wintaskbarthumbs/media_pause.png",
+   "why": "binary"
+  },
+  {
+   "path": "res/wintaskbarthumbs/media_play.png",
+   "why": "binary"
+  },
+  {
+   "path": "res/wintaskbarthumbs/media_seek_next.png",
+   "why": "binary"
+  },
+  {
+   "path": "res/wintaskbarthumbs/media_seek_previous.png",
+   "why": "binary"
+  },
+  {
+   "path": ".devcontainer/login.keyring",
+   "why": "binary"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "BUILD.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".devcontainer/DEVCONTAINER.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "res/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "res/licenses/",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "github.com/supersonic-app/supersonic",
+   "kind": "go-module",
+   "root": ".",
+   "manifest": "go.mod",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "main.go"
+    ],
+    "packages": [
+     "github.com/supersonic-app/supersonic",
+     "github.com/supersonic-app/supersonic/backend",
+     "github.com/supersonic-app/supersonic/backend/ipc",
+     "github.com/supersonic-app/supersonic/backend/mediaprovider",
+     "github.com/supersonic-app/supersonic/backend/mediaprovider/helpers",
+     "github.com/supersonic-app/supersonic/backend/mediaprovider/jellyfin",
+     "github.com/supersonic-app/supersonic/backend/mediaprovider/subsonic",
+     "github.com/supersonic-app/supersonic/backend/player",
+     "github.com/supersonic-app/supersonic/backend/player/dlna",
+     "github.com/supersonic-app/supersonic/backend/player/jukebox",
+     "github.com/supersonic-app/supersonic/backend/player/mpv",
+     "github.com/supersonic-app/supersonic/backend/util",
+     "github.com/supersonic-app/supersonic/backend/windows",
+     "github.com/supersonic-app/supersonic/res",
+     "github.com/supersonic-app/supersonic/res/wintaskbarthumbs",
+     "github.com/supersonic-app/supersonic/sharedutil",
+     "github.com/supersonic-app/supersonic/ui",
+     "github.com/supersonic-app/supersonic/ui/browsing",
+     "github.com/supersonic-app/supersonic/ui/container",
+     "github.com/supersonic-app/supersonic/ui/controller",
+     "github.com/supersonic-app/supersonic/ui/dialogs",
+     "github.com/supersonic-app/supersonic/ui/layouts",
+     "github.com/supersonic-app/supersonic/ui/shortcuts",
+     "github.com/supersonic-app/supersonic/ui/theme",
+     "github.com/supersonic-app/supersonic/ui/util",
+     "github.com/supersonic-app/supersonic/ui/visualizations",
+     "github.com/supersonic-app/supersonic/ui/widgets"
+    ],
+    "build_tags": [
+     "darwin",
+     "windows",
+     "linux"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "go",
+   "version": "1.24.0",
+   "declared_in": "go.mod#go"
+  },
+  {
+   "tool": "go",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml"
+  },
+  {
+   "tool": "go",
+   "version": "stable",
+   "declared_in": ".github/workflows/release.yml"
+  },
+  {
+   "tool": "go",
+   "version": "1.24",
+   "declared_in": ".github/workflows/release.yml"
+  },
+  {
+   "tool": "go",
+   "version": "1.24",
+   "declared_in": ".golangci.yml#run.go"
+  },
+  {
+   "tool": "go",
+   "version": "1.24",
+   "declared_in": ".devcontainer/Dockerfile"
+  },
+  {
+   "tool": "golangci-lint",
+   "version": "v2.8",
+   "declared_in": ".github/workflows/ci.yml"
+  },
+  {
+   "tool": "fyne",
+   "version": "latest",
+   "declared_in": ".github/workflows/ci.yml"
+  },
+  {
+   "tool": "fyne",
+   "version": "latest",
+   "declared_in": ".github/workflows/release.yml"
+  },
+  {
+   "tool": "fyne",
+   "version": "latest",
+   "declared_in": ".devcontainer/Dockerfile"
+  },
+  {
+   "tool": "xcode",
+   "version": "latest",
+   "declared_in": ".github/workflows/ci.yml"
+  },
+  {
+   "tool": "xcode",
+   "version": "latest",
+   "declared_in": ".github/workflows/release.yml"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "fyne.io/fyne/v2",
+   "declared": "v2.8.0",
+   "resolved": "v2.3.0-rc1.0.20260809142433-9ca176ed4373",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/20after4/configdir",
+   "declared": "v0.1.1",
+   "resolved": "v0.1.1",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/Microsoft/go-winio",
+   "declared": "v0.6.2",
+   "resolved": "v0.6.2",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/boxes-ltd/imaging",
+   "declared": "v1.7.5",
+   "resolved": "v1.7.5",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/cenkalti/dominantcolor",
+   "declared": "v1.0.3",
+   "resolved": "v1.0.3",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/charlievieth/strcase",
+   "declared": "v0.0.6",
+   "resolved": "v0.0.6",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/deluan/sanitize",
+   "declared": "v0.0.0-20241120162836-fdfd8fdfaa55",
+   "resolved": "v0.0.0-20241120162836-fdfd8fdfaa55",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/dweymouth/fyne-advanced-list",
+   "declared": "v0.0.0-20250211191927-58ea85eec72c",
+   "resolved": "v0.0.0-20250211191927-58ea85eec72c",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/dweymouth/fyne-tooltip",
+   "declared": "v0.4.0",
+   "resolved": "v0.4.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/dweymouth/go-jellyfin",
+   "declared": "v0.0.0-20260422144755-ac6d50639b1a",
+   "resolved": "v0.0.0-20260422144755-ac6d50639b1a",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/go-audio/audio",
+   "declared": "v1.0.0",
+   "resolved": "v1.0.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/go-audio/wav",
+   "declared": "v1.1.0",
+   "resolved": "v0.0.0-20250719173115-e60429a83eb0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/godbus/dbus/v5",
+   "declared": "v5.2.2",
+   "resolved": "v5.2.2",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/google/uuid",
+   "declared": "v1.6.0",
+   "resolved": "v1.6.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/hashicorp/go-retryablehttp",
+   "declared": "v0.7.8",
+   "resolved": "v0.7.8",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/pelletier/go-toml/v2",
+   "declared": "v2.4.2",
+   "resolved": "v2.4.2",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/quarckster/go-mpris-server",
+   "declared": "v1.2.0",
+   "resolved": "v1.2.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/supersonic-app/fyne-lyrics",
+   "declared": "v0.0.0-20250614151306-b1880a70a410",
+   "resolved": "v0.0.0-20250614151306-b1880a70a410",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/supersonic-app/go-mpv",
+   "declared": "v0.1.1-0.20250822102843-7a8cde5f5449",
+   "resolved": "v0.1.1-0.20250822102843-7a8cde5f5449",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/supersonic-app/go-subsonic",
+   "declared": "v0.0.0-20260416152144-7a5f505a273c",
+   "resolved": "v0.0.0-20260416152144-7a5f505a273c",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/supersonic-app/go-upnpcast",
+   "declared": "v0.1.1-0.20260517163705-d76cd97c192f",
+   "resolved": "v0.1.1-0.20260517163705-d76cd97c192f",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "github.com/zalando/go-keyring",
+   "declared": "v0.2.8",
+   "resolved": "v0.2.8",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "golang.org/x/net",
+   "declared": "v0.50.0",
+   "resolved": "v0.50.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "golang.org/x/sys",
+   "declared": "v0.41.0",
+   "resolved": "v0.41.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "golang.org/x/term",
+   "declared": "v0.40.0",
+   "resolved": "v0.40.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/supersonic-app/supersonic",
+   "name": "golang.org/x/text",
+   "declared": "v0.34.0",
+   "resolved": "v0.34.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Fyne",
+   "unit": "github.com/supersonic-app/supersonic",
+   "evidence": "main.go#L25"
+  }
+ ],
+ "services": [
+  {
+   "name": "Subsonic",
+   "kind": "api",
+   "evidence": "backend/servermanager.go#L216"
+  },
+  {
+   "name": "Jellyfin",
+   "kind": "api",
+   "evidence": "backend/servermanager.go#L192"
+  },
+  {
+   "name": "LRCLIB",
+   "kind": "api",
+   "evidence": "backend/lrclib.go#L127"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "backend/autoeq.go#L27"
+  },
+  {
+   "name": "DLNA",
+   "kind": "device",
+   "evidence": "backend/playbackmanager.go#L257"
+  },
+  {
+   "name": "D-Bus",
+   "kind": "ipc",
+   "evidence": "backend/mpris.go#L60"
+  },
+  {
+   "name": "OS keyring",
+   "kind": "secrets",
+   "evidence": "backend/servermanager.go#L174"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "go.mod replaces fyne.io/fyne/v2 v2.8.0 with the fork github.com/dweymouth/fyne/v2 at a pseudo-version, and github.com/go-audio/wav v1.1.0 with github.com/dweymouth/go-wav; go.sum holds only the replacements, so the version written next to the name is not the one built",
+  "the module path is github.com/supersonic-app/supersonic while the checkout comes from github.com/dweymouth/supersonic and the appdata file is named io.github.dweymouth.supersonic, but FyneApp.toml and res/metadata.go give the app ID io.github.supersonic-app.supersonic",
+  "the .m files are Objective-C (macOS media and window bridges), not MATLAB; backend/mpmediabridge.h is compiled as Objective-C (cgo CFLAGS -x objective-c) while backend/windows/taskbar_buttons.h is C",
+  "res/libs/mac_x64/mpv holds 156 committed macOS dylibs, 30 of them symbolic links, although .gitignore ignores *.dylib; they are copied into the app bundle by make bundledeps_macos_highsierra and are not code",
+  "res/bundled.go is generated by res/bundled_gen.sh with fyne bundle and committed; the build does not regenerate it",
+  "platform code is selected only by //go:build constraints (darwin, windows, linux and their negations) and the cgo libraries (libmpv, Cocoa, MediaPlayer, ole32) must be installed on the machine; CI never runs go test, it only lints and packages",
+  "the Makefile tag migrated_fynedo is consumed by the Fyne fork, not by any file of the project",
+  ".devcontainer/devcontainer.json is JSON with comments and trailing commas, and it copies .devcontainer/custom-config.toml, a file that .devcontainer/.gitignore keeps out of the repository",
+  "the program is at the same time the GUI and its own command-line remote: with control flags it sends an HTTP request over a Unix socket or Windows named pipe to the running instance and exits"
+ ],
+ "connections": [
+  {
+   "kind": "ipc-command",
+   "key": "GET http://supersonic/transport/* over $XDG_RUNTIME_DIR/supersonic.sock or \\\\.\\pipe\\supersonic",
+   "provided_by": [
+    "github.com/supersonic-app/supersonic"
+   ],
+   "used_by": [
+    "github.com/supersonic-app/supersonic"
+   ],
+   "evidence": [
+    "backend/ipc/server.go",
+    "backend/ipc/client.go",
+    "backend/ipc/api.go"
+   ]
+  }
+ ],
+ "cases": [
+  "build-variants",
+  "version-disagree",
+  "version-in-image",
+  "locked-versions",
+  "transitive-not-direct",
+  "ambiguous-extension",
+  "generated-file",
+  "vendored-code",
+  "documentation-tree",
+  "binary-file",
+  "committed-ignored",
+  "symlinks",
+  "templated-config",
+  "dot-folder-facts",
+  "missing-file",
+  "saas-service",
+  "name-mismatch",
+  "platform-sdk",
+  "undeclared-connections"
+ ]
+}

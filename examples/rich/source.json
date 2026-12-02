@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/Textualize/rich",
+ "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+ "licence": "MIT",
+ "why": "Flat-layout pure-Python terminal rendering library built with uv_build (module-root \"\"), with a python -m rich demo, generated Unicode width and emoji tables, a large pytest suite run by an OS and Python matrix in CI, Sphinx docs on Read the Docs, asv benchmarks and runnable examples, proving that a library with nothing to start is still mapped with its parts, demos and devops flows."
+}

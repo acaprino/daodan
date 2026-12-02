@@ -685,7 +685,9 @@
    "source_roots": [
     "benchmarks/jsx/src"
    ],
-   "depends_on": [],
+   "depends_on": [
+    "hono"
+   ],
    "config": {
     "tsconfig": [
      "benchmarks/jsx/tsconfig.json",
@@ -743,9 +745,7 @@
    "source_roots": [
     "benchmarks/utils/src"
    ],
-   "depends_on": [
-    "hono"
-   ],
+   "depends_on": [],
    "config": {}
   }
  ],
@@ -1574,7 +1574,8 @@
   "the 'test' script first type-checks with tsc -p tsconfig.spec.json, then runs vp test; @typescript/native-preview gives tsgo, used only by the perf-measures action",
   "runtime-tests/deno-jsx has no deno.json: its two configurations deno.precompile.json and deno.react-jsx.json are passed with -c and are not discovered",
   "benchmarks/routers/bun.lock is stale: it pins express 4.21.2, find-my-way 9.3.0, koa-router 12.0.1, memoirist 0.4.0 and rou3 0.7.3 while package.json asks ^5.2.1, ^9.6.0, ^14.0.0, ^1.1.0 and ^0.9.1, so those resolved versions are null",
-  "benchmarks/query-param has two lockfiles (package-lock.json and the binary bun.lockb); benchmarks/jsx has a yarn.lock and depends on the published hono ^3.10.4, not on the workspace; benchmarks/fetch and benchmarks/utils have no lockfile",
+  "benchmarks/query-param has two lockfiles (package-lock.json and the binary bun.lockb); benchmarks/jsx has a yarn.lock and declares the published hono ^3.10.4, yet src/hono.ts imports hono/jsx from ../../../src/jsx; benchmarks/fetch and benchmarks/utils have no lockfile",
+  "the benchmarks reach the framework by relative imports of ../../../src (routers, routers-deno, query-param, jsx) or a path default (fetch), not through a package dependency; benchmarks/utils does not use it",
   "benchmarks/routers-deno/deno.json only maps the prefix npm/ to unpkg.com; its benchmark files import npm: specifiers inline, which no manifest declares",
   "benchmarks/http-server and benchmarks/jsx-dom have no manifest and run against ../../src with bun; the HTTP benchmark checks out git refs and needs bombardier, installed only in perf.yml",
   "vitest.config.ts excludes src/test-utils from coverage, a folder that does not exist at this commit",

@@ -1,0 +1,398 @@
+{
+ "languages": [
+  {
+   "path": "rich/console.py",
+   "language": "Python"
+  },
+  {
+   "path": "Makefile",
+   "language": "Makefile"
+  },
+  {
+   "path": "make.bat",
+   "language": "Batchfile"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "docs/",
+   "why": "documentation"
+  },
+  {
+   "path": "questions/",
+   "why": "documentation"
+  },
+  {
+   "path": ".faq/",
+   "why": "documentation"
+  },
+  {
+   "path": "FAQ.md",
+   "why": "generated"
+  },
+  {
+   "path": "imgs/",
+   "why": "binary"
+  },
+  {
+   "path": "assets/logo.ai",
+   "why": "binary"
+  },
+  {
+   "path": "benchmarks/results/",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_emoji_codes.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/_versions.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode10-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode11-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode12-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode12-1-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode13-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode14-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode15-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode15-1-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode16-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode17-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode4-1-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode5-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode5-1-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode5-2-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode6-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode6-1-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode6-2-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode6-3-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode7-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode8-0-0.py",
+   "why": "generated"
+  },
+  {
+   "path": "rich/_unicode_data/unicode9-0-0.py",
+   "why": "generated"
+  }
+ ],
+ "units": [
+  {
+   "name": "rich",
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "pyproject.toml",
+   "source_roots": [
+    "rich",
+    "tests"
+   ],
+   "depends_on": [],
+   "config": {
+    "packages": [
+     "rich"
+    ],
+    "entry_files": [
+     "rich/__main__.py"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "python",
+   "version": ">=3.10",
+   "declared_in": "pyproject.toml#project.requires-python"
+  },
+  {
+   "tool": "python",
+   "version": "3.15",
+   "declared_in": ".python-version"
+  },
+  {
+   "tool": "python",
+   "version": "3.10",
+   "declared_in": ".github/workflows/pythonpackage.yml#jobs.build.strategy.matrix.python-version"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/pythonpackage.yml#jobs.build.strategy.matrix.python-version"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".github/workflows/pythonpackage.yml#jobs.build.strategy.matrix.python-version"
+  },
+  {
+   "tool": "python",
+   "version": "3.13",
+   "declared_in": ".github/workflows/pythonpackage.yml#jobs.build.strategy.matrix.python-version"
+  },
+  {
+   "tool": "python",
+   "version": "3.14",
+   "declared_in": ".github/workflows/pythonpackage.yml#jobs.build.strategy.matrix.python-version"
+  },
+  {
+   "tool": "python",
+   "version": "3.15",
+   "declared_in": ".github/workflows/pythonpackage.yml#jobs.build.strategy.matrix.python-version"
+  },
+  {
+   "tool": "python",
+   "version": "py310",
+   "declared_in": "tox.ini#tox.envlist"
+  },
+  {
+   "tool": "python",
+   "version": "py311",
+   "declared_in": "tox.ini#tox.envlist"
+  },
+  {
+   "tool": "python",
+   "version": "py312",
+   "declared_in": "tox.ini#tox.envlist"
+  },
+  {
+   "tool": "python",
+   "version": "py313",
+   "declared_in": "tox.ini#tox.envlist"
+  },
+  {
+   "tool": "python",
+   "version": "py314",
+   "declared_in": "tox.ini#tox.envlist"
+  },
+  {
+   "tool": "python",
+   "version": "py315",
+   "declared_in": "tox.ini#tox.envlist"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".readthedocs.yml#build.tools.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.10",
+   "declared_in": "asv.conf.json#pythons"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".pre-commit-config.yaml#repos.hooks.language_version"
+  },
+  {
+   "tool": "tox",
+   "version": "4.0.0",
+   "declared_in": "tox.ini#tox.minversion"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "rich",
+   "name": "markdown-it-py",
+   "declared": ">=2.2.0",
+   "resolved": "4.2.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "rich",
+   "name": "pygments",
+   "declared": ">=2.13.0,<3.0.0",
+   "resolved": "2.21.0",
+   "scope": "runtime",
+   "declared_in": "pyproject.toml#project.dependencies"
+  },
+  {
+   "unit": "rich",
+   "name": "ipywidgets",
+   "declared": ">=7.5.1,<9",
+   "resolved": "8.1.9",
+   "scope": "optional",
+   "declared_in": "pyproject.toml#project.optional-dependencies.jupyter"
+  },
+  {
+   "unit": "rich",
+   "name": "attrs",
+   "declared": ">=21.4.0",
+   "resolved": "26.1.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "rich",
+   "name": "black",
+   "declared": ">=26",
+   "resolved": "26.10.1",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "rich",
+   "name": "mypy",
+   "declared": ">=1.11",
+   "resolved": "2.4.1",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "rich",
+   "name": "pre-commit",
+   "declared": ">=2.17.0",
+   "resolved": "4.7.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "rich",
+   "name": "pytest",
+   "declared": ">=7.0.0",
+   "resolved": "9.2.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "rich",
+   "name": "pytest-cov",
+   "declared": ">=3.0.0",
+   "resolved": "7.1.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "rich",
+   "name": "typing-extensions",
+   "declared": ">=4.0.0,<5.0",
+   "resolved": "4.16.0",
+   "scope": "dev",
+   "declared_in": "pyproject.toml#dependency-groups.dev"
+  },
+  {
+   "unit": "rich",
+   "name": "uv_build",
+   "declared": ">=0.9.0,<0.13.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "pyproject.toml#build-system.requires"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "pytest",
+   "unit": "rich",
+   "evidence": "pyproject.toml"
+  },
+  {
+   "name": "Sphinx",
+   "unit": "rich",
+   "evidence": "docs/source/conf.py"
+  },
+  {
+   "name": "asv",
+   "unit": "rich",
+   "evidence": "asv.conf.json"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "flat layout read from the build configuration: [tool.uv.build-backend] module-root = \"\" (pyproject.toml), so uv_build takes the package rich from the project root and not from its default src/",
+  "the package version is static (version = \"15.1.0\" in pyproject.toml); uv_build is the build backend and is not locked in uv.lock: resolved is null",
+  "one dependency group, dev, holds the test tools (pytest, pytest-cov) together with black, mypy, pre-commit, attrs and typing-extensions: all are scope dev",
+  "uv.lock pins two versions of pre-commit by marker: 4.6.2 for python_full_version < '3.11' and 4.7.0 for >= '3.11'; resolved gives 4.7.0, the one for .python-version 3.15",
+  "the Python asked disagrees across files: requires-python >=3.10, .python-version 3.15, CI matrix 3.10 to 3.15 (3.13 excluded on Windows), tox py310 to py315, Read the Docs 3.12, asv 3.10, the isort pre-commit hook 3.11",
+  "tests/pytest.ini (junit_family=legacy) sits beside pyproject.toml [tool.pytest.ini_options] testpaths = [\"tests\"]: run as pytest tests, pytest finds tests/pytest.ini first and takes tests/ as rootdir, so the pyproject section is not the configuration in force",
+  "docs/requirements.txt pins alabaster, Sphinx 8.2.3, sphinx-rtd-theme and sphinx-copybutton for Read the Docs and the tox docs env; it is inside the excluded docs/ tree and is not a dependency of the unit",
+  "tox.ini installs its own deps per env (pytest, pytest-cov, attrs, typing-extensions; uv for lint; -r docs/requirements.txt for docs): tool environments, not declared dependencies",
+  "the root make.bat is a Sphinx batch file with SOURCEDIR=source, but there is no source/ folder at the root: only docs/make.bat matches docs/source",
+  "asv.conf.json build_command runs pip install poetry and python setup.py build, but there is no setup.py and the project is built with uv_build",
+  "tools/make_width_tables.py imports wcwidth and tools/make_emoji.py imports emoji, declared by no manifest; wcwidth is in uv.lock only as a transitive package",
+  "rich/_unicode_data/unicode*.py and _versions.py are generated by tools/make_width_tables.py and imported at run time by name through import_module; rich/_emoji_codes.py is generated by tools/make_emoji.py",
+  "FAQ.md is generated by FAQtory from questions/ with the templates of .faq/ (faq.yml)",
+  "46 modules of rich/ end with an if __name__ == \"__main__\" demo, and python -m rich runs rich/__main__.py: a library with runnable demos, not an application"
+ ],
+ "cases": [
+  "custom-source-roots",
+  "version-disagree",
+  "version-matrix",
+  "version-range",
+  "locked-versions",
+  "transitive-not-direct",
+  "scope-from-groups",
+  "build-only-dependency",
+  "undeclared-imports",
+  "generated-file",
+  "documentation-tree",
+  "binary-file",
+  "dot-folder-facts",
+  "missing-file",
+  "framework-from-files",
+  "test-only-framework"
+ ]
+}
