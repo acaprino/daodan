@@ -285,7 +285,7 @@
    ],
    "start": {
     "command": "adm-downloader-rs /verysilent",
-    "declared_in": "adm-downloader-rs/README.md:9"
+    "declared_in": "adm-downloader-rs/README.md:10"
    },
    "test": null
   }
