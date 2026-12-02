@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/avalon60/ctk_theme_builder",
+ "commit": "c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b",
+ "licence": "MIT",
+ "why": "Poetry-packaged CustomTkinter desktop theme editor whose control panel drives a separate preview process over a localhost TCP command channel, keeps preferences in SQLite and themes as JSON files under the user's home, and ships migration CLIs and shell release scripts; the case proves a multi-process desktop GUI with no CI and no HTTP routes."
+}

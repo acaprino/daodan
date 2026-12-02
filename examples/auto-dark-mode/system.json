@@ -1,0 +1,2280 @@
+{
+ "case": "auto-dark-mode",
+ "root": "auto-dark-mode",
+ "scope": "sistema",
+ "commit": "a199a26bdb9c4a2ad0c957248ccd3761909cf5e9",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Auto Dark Mode",
+   "type": "altro",
+   "members": [
+    ".github",
+    "AutoDarkModeApp",
+    "AutoDarkModeComms",
+    "AutoDarkModeLib",
+    "AutoDarkModeShell",
+    "AutoDarkModeSvc",
+    "AutoDarkModeUpdater",
+    "adm-updater-rs",
+    "adm-downloader-rs",
+    "WindowsAutoDarkMode.slnx",
+    "publish.bat",
+    "version.xml",
+    "crowdin.yml",
+    ".vsconfig"
+   ],
+   "what": "Windows utility that switches Windows between light and dark theme by time, location, sensors and events, with a settings app, a tray service, a console shell and Rust update helpers.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Program.cs:235",
+     "has": "Service.Text = \"Auto Dark Mode\""
+    },
+    {
+     "at": "WindowsAutoDarkMode.slnx:7",
+     "has": "AutoDarkModeApp/AutoDarkModeApp.csproj"
+    }
+   ]
+  },
+  {
+   "name": "Settings app",
+   "type": "applicazione",
+   "inside": "Auto Dark Mode",
+   "on": [
+    "Windows PC"
+   ],
+   "members": [
+    "AutoDarkModeApp"
+   ],
+   "what": "WinUI 3 desktop app where the user configures when and what to switch; it writes the shared configuration and sends commands to the service over a named pipe.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:16",
+     "has": "<UseWinUI>true</UseWinUI>"
+    },
+    {
+     "at": "AutoDarkModeApp/App.xaml.cs:159",
+     "has": "OnLaunched"
+    }
+   ]
+  },
+  {
+   "name": "Background service",
+   "type": "servizio o API",
+   "inside": "Auto Dark Mode",
+   "on": [
+    "Windows PC"
+   ],
+   "members": [
+    "AutoDarkModeSvc"
+   ],
+   "what": "WinForms tray process that runs the timers and governors, applies the theme, watches the configuration and answers the named-pipe command API.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Program.cs:234",
+     "has": "Service = new Service(timerMillis)"
+    },
+    {
+     "at": "AutoDarkModeSvc/Service.cs:88",
+     "has": "new AsyncPipeServer(this, 5)"
+    }
+   ]
+  },
+  {
+   "name": "Configuration library",
+   "type": "funzionalità",
+   "inside": "Auto Dark Mode",
+   "members": [
+    "AutoDarkModeLib"
+   ],
+   "what": "Shared .NET library with the configuration model, the YAML loader and saver and the installation paths used by the app and the service.",
+   "proof": [
+    {
+     "at": "AutoDarkModeLib/AdmConfigBuilder.cs:42",
+     "has": "config.yaml"
+    },
+    {
+     "at": "AutoDarkModeLib/Helper.cs:168",
+     "has": "AutoDarkModeSvc.exe"
+    }
+   ]
+  },
+  {
+   "name": "Pipe client",
+   "type": "funzionalità",
+   "inside": "Auto Dark Mode",
+   "members": [
+    "AutoDarkModeComms"
+   ],
+   "what": "Small .NET library that sends a command string to the service request pipe and reads the reply from a response pipe.",
+   "proof": [
+    {
+     "at": "AutoDarkModeComms/PipeClient.cs:30",
+     "has": "NamedPipeClientStream"
+    },
+    {
+     "at": "AutoDarkModeComms/AutoDarkModeComms.csproj:15",
+     "has": "Command.cs"
+    }
+   ]
+  },
+  {
+   "name": "Command shell",
+   "type": "applicazione",
+   "inside": "Auto Dark Mode",
+   "on": [
+    "Windows PC"
+   ],
+   "members": [
+    "AutoDarkModeShell"
+   ],
+   "what": "Console program that sends one command given as argument, or lets the user pick commands from an interactive list, to the service.",
+   "proof": [
+    {
+     "at": "AutoDarkModeShell/Program.cs:101",
+     "has": "Prompt.Select(\"Select a command\", fields)"
+    }
+   ]
+  },
+  {
+   "name": "Updater",
+   "type": "funzionalità",
+   "inside": "Auto Dark Mode",
+   "members": [
+    "adm-updater-rs"
+   ],
+   "what": "Rust executable the service launches after downloading an update: it stops the running processes, swaps the installation folder with the unpacked patch, rolls back on failure and relaunches the service and app.",
+   "proof": [
+    {
+     "at": "adm-updater-rs/src/main.rs:73",
+     "has": "fn main()"
+    },
+    {
+     "at": "AutoDarkModeLib/Helper.cs:30",
+     "has": "AutoDarkModeUpdater.exe"
+    }
+   ]
+  },
+  {
+   "name": "Installer downloader",
+   "type": "applicazione",
+   "inside": "Auto Dark Mode",
+   "on": [
+    "Windows PC"
+   ],
+   "members": [
+    "adm-downloader-rs"
+   ],
+   "what": "Rust console bootstrapper that downloads the matching Inno Setup installer from GitHub releases, verifies its SHA-256 and runs it with the given arguments.",
+   "proof": [
+    {
+     "at": "adm-downloader-rs/src/main.rs:76",
+     "has": "releases/download"
+    }
+   ]
+  },
+  {
+   "name": "Legacy updater",
+   "type": "funzionalità",
+   "inside": "Auto Dark Mode",
+   "members": [
+    "AutoDarkModeUpdater"
+   ],
+   "what": "Older .NET 5 updater kept in the tree; it is not in the solution and its publish line is commented out.",
+   "proof": [
+    {
+     "at": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj:5",
+     "has": "net5.0-windows10.0.19041.0"
+    },
+    {
+     "at": "publish.bat:5",
+     "has": "REM call dotnet publish AutoDarkModeUpdater"
+    }
+   ]
+  },
+  {
+   "name": "Release script",
+   "type": "funzionalità",
+   "inside": "Auto Dark Mode",
+   "members": [
+    "publish.bat"
+   ],
+   "what": "Batch script that publishes the app, service and shell for x64 and ARM64 and builds the two Rust executables into bin/Publish.",
+   "proof": [
+    {
+     "at": "publish.bat:2",
+     "has": "dotnet publish AutoDarkModeApp"
+    }
+   ]
+  },
+  {
+   "name": "Stale issue workflow",
+   "type": "lavoro a orario",
+   "inside": "Auto Dark Mode",
+   "on": [
+    "Github Actions"
+   ],
+   "members": [
+    ".github/workflows/stale.yml"
+   ],
+   "what": "Daily GitHub Actions workflow that labels and closes inactive issues of the repository.",
+   "proof": [
+    {
+     "at": ".github/workflows/stale.yml:10",
+     "has": "cron: '42 16 * * *'"
+    }
+   ]
+  },
+  {
+   "name": "Auto Switch",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml",
+    "AutoDarkModeApp/Views/AutoSwitchPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.AmbientLight.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Core.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.TimeLocation.cs",
+    "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Triggers.cs"
+   ],
+   "what": "Chooses the switch trigger (schedule, location, night light, ambient light), the times and offsets, and postpones or delays the next switch.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:15",
+     "has": "AutoSwitchPage"
+    }
+   ]
+  },
+  {
+   "name": "Conditions",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/ConditionsPage.xaml",
+    "AutoDarkModeApp/Views/ConditionsPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/ConditionsViewModel.cs"
+   ],
+   "what": "Sets the conditions that hold a switch back: idle time, blocked processes, GPU usage, battery and energy saver.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:16",
+     "has": "ConditionsPage"
+    }
+   ]
+  },
+  {
+   "name": "Hotkeys",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/HotkeysPage.xaml",
+    "AutoDarkModeApp/Views/HotkeysPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/HotkeysViewModel.cs",
+    "AutoDarkModeApp/UserControls/ShortcutDialogContentControl.xaml",
+    "AutoDarkModeApp/UserControls/ShortcutDialogContentControl.xaml.cs"
+   ],
+   "what": "Edits the global keyboard shortcuts the service registers.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:17",
+     "has": "HotkeysPage"
+    }
+   ]
+  },
+  {
+   "name": "System areas",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/SystemAreasPage.xaml",
+    "AutoDarkModeApp/Views/SystemAreasPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs"
+   ],
+   "what": "Chooses which parts of Windows follow the switch: apps, system, taskbar and title bar colours, touch keyboard, colour filter.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:18",
+     "has": "SystemAreasPage"
+    }
+   ]
+  },
+  {
+   "name": "Personalization",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/PersonalizationPage.xaml",
+    "AutoDarkModeApp/Views/PersonalizationPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/PersonalizationViewModel.cs"
+   ],
+   "what": "Entry page to the background, accent colour, mouse pointer and theme pickers.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:19",
+     "has": "PersonalizationPage"
+    }
+   ]
+  },
+  {
+   "name": "Scripts",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/ScriptsPage.xaml",
+    "AutoDarkModeApp/Views/ScriptsPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/ScriptsViewModel.cs"
+   ],
+   "what": "Turns on the user scripts that run on each switch.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:20",
+     "has": "ScriptsPage"
+    }
+   ]
+  },
+  {
+   "name": "Donate",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/DonationPage.xaml",
+    "AutoDarkModeApp/Views/DonationPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/DonationViewModel.cs"
+   ],
+   "what": "Links to donation pages.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:21",
+     "has": "DonationPage"
+    }
+   ]
+  },
+  {
+   "name": "About",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/AboutPage.xaml",
+    "AutoDarkModeApp/Views/AboutPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/AboutViewModel.cs"
+   ],
+   "what": "Version, credits and troubleshooting links.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:22",
+     "has": "AboutPage"
+    }
+   ]
+  },
+  {
+   "name": "Settings",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/Views/SettingsPage.xaml",
+    "AutoDarkModeApp/Views/SettingsPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/SettingsViewModel.cs"
+   ],
+   "what": "App and service settings: autostart, updates, language, logging, restart.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:23",
+     "has": "SettingsPage"
+    }
+   ]
+  },
+  {
+   "name": "Background",
+   "type": "schermata",
+   "inside": "Personalization",
+   "members": [
+    "AutoDarkModeApp/Views/WallpaperPickerPage.xaml",
+    "AutoDarkModeApp/Views/WallpaperPickerPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/WallpaperPickerViewModel.cs",
+    "AutoDarkModeApp/UserControls/DesktopPreview.xaml",
+    "AutoDarkModeApp/UserControls/DesktopPreview.xaml.cs"
+   ],
+   "what": "Picks light and dark wallpapers per monitor or a solid colour.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:24",
+     "has": "WallpaperPickerPage"
+    }
+   ]
+  },
+  {
+   "name": "Accent color",
+   "type": "schermata",
+   "inside": "Personalization",
+   "members": [
+    "AutoDarkModeApp/Views/ColorizationPage.xaml",
+    "AutoDarkModeApp/Views/ColorizationPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/ColorizationViewModel.cs",
+    "AutoDarkModeApp/UserControls/ColorPickerDialogContentControl.xaml",
+    "AutoDarkModeApp/UserControls/ColorPickerDialogContentControl.xaml.cs"
+   ],
+   "what": "Picks the light and dark accent colours.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:25",
+     "has": "ColorizationPage"
+    }
+   ]
+  },
+  {
+   "name": "Mouse pointers",
+   "type": "schermata",
+   "inside": "Personalization",
+   "members": [
+    "AutoDarkModeApp/Views/CursorsPage.xaml",
+    "AutoDarkModeApp/Views/CursorsPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/CursorsViewModel.cs"
+   ],
+   "what": "Picks the light and dark mouse pointer schemes.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:26",
+     "has": "CursorsPage"
+    }
+   ]
+  },
+  {
+   "name": "Theme",
+   "type": "schermata",
+   "inside": "Personalization",
+   "members": [
+    "AutoDarkModeApp/Views/ThemePickerPage.xaml",
+    "AutoDarkModeApp/Views/ThemePickerPage.xaml.cs",
+    "AutoDarkModeApp/ViewModels/ThemePickerViewModel.cs"
+   ],
+   "what": "Picks the Windows .theme files to apply for light and dark.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/PageService.cs:27",
+     "has": "ThemePickerPage"
+    }
+   ]
+  },
+  {
+   "name": "Main window",
+   "type": "schermata",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/MainWindow.xaml",
+    "AutoDarkModeApp/MainWindow.xaml.cs",
+    "AutoDarkModeApp/Services/NavigationService.cs",
+    "AutoDarkModeApp/Services/PageService.cs"
+   ],
+   "what": "Window with the navigation pane that hosts every page.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/MainWindow.xaml:38",
+     "has": "IsSettingsVisible=\"True\""
+    }
+   ]
+  },
+  {
+   "name": "App startup and services",
+   "type": "funzionalità",
+   "inside": "Settings app",
+   "members": [
+    "AutoDarkModeApp/App.xaml",
+    "AutoDarkModeApp/App.xaml.cs",
+    "AutoDarkModeApp/Services",
+    "AutoDarkModeApp/Contracts",
+    "AutoDarkModeApp/Utils",
+    "AutoDarkModeApp/Helpers",
+    "AutoDarkModeApp/Models",
+    "AutoDarkModeApp/appsettings.json"
+   ],
+   "what": "Host, dependency injection, single-instance mutex, service start and liveness check, jump list and the helpers the pages share.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/Services/ActivationService.cs:164",
+     "has": "Helper.ExecutionPathService"
+    },
+    {
+     "at": "AutoDarkModeApp/App.xaml.cs:169",
+     "has": "SendMessageAndGetReply"
+    }
+   ]
+  },
+  {
+   "name": "Tray menu",
+   "type": "schermata",
+   "inside": "Background service",
+   "on": [
+    "Windows PC"
+   ],
+   "members": [
+    "AutoDarkModeSvc/Service.cs"
+   ],
+   "what": "Notification-area icon and menu: open the app, force light or dark, toggle or pause automatic switching, open the configuration folder, exit.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Service.cs:165",
+     "has": "NotifyIcon.MouseDown"
+    }
+   ]
+  },
+  {
+   "name": "Command API",
+   "type": "servizio o API",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Communication"
+   ],
+   "what": "Named-pipe server on admpipe_request_<user> that parses command strings such as --switch or --delay-by and answers on a per-request response pipe.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Communication/AsyncPipeServer.cs:152",
+     "has": "NamedPipeServerStream"
+    }
+   ]
+  },
+  {
+   "name": "Theme switching engine",
+   "type": "funzionalità",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Core/ThemeManager.cs",
+    "AutoDarkModeSvc/Core/ComponentManager.cs",
+    "AutoDarkModeSvc/SwitchComponents",
+    "AutoDarkModeSvc/Handlers/ThemeHandler.cs",
+    "AutoDarkModeSvc/Handlers/ThemeFiles",
+    "AutoDarkModeSvc/Handlers/RegistryHandler.cs",
+    "AutoDarkModeSvc/Handlers/WallpaperHandler.cs",
+    "AutoDarkModeSvc/Handlers/IThemeManager",
+    "AutoDarkModeSvc/Handlers/IThemeManager2",
+    "AutoDarkModeSvc/Handlers/DwmRefreshHandler.cs",
+    "AutoDarkModeSvc/Handlers/ScriptHandler.cs",
+    "AutoDarkModeSvc/Handlers/DisplayHandler.cs",
+    "AutoDarkModeSvc/Handlers/ThemeDllHandler.cs"
+   ],
+   "what": "Decides which theme wins (forced theme, postpones, governor request) and applies it through the switch components and a managed .theme file.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Core/ThemeManager.cs:253",
+     "has": "public static void UpdateTheme"
+    }
+   ]
+  },
+  {
+   "name": "Postpone queue",
+   "type": "funzionalità",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Core/PostponeManager.cs"
+   ],
+   "what": "Queue of reasons that hold the next switch back (user delay, skip next, idle, blocked process, GPU), persisted to disk.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Core/PostponeManager.cs:447",
+     "has": "SavePostponeData"
+    }
+   ]
+  },
+  {
+   "name": "Switch scheduler",
+   "type": "lavoro a orario",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Timers",
+    "AutoDarkModeSvc/Modules/WardenModule.cs",
+    "AutoDarkModeSvc/Modules/GovernorModule.cs",
+    "AutoDarkModeSvc/Governors",
+    "AutoDarkModeSvc/Modules/SystemIdleCheckModule.cs",
+    "AutoDarkModeSvc/Modules/ProcessBlockListModule.cs",
+    "AutoDarkModeSvc/Modules/GPUMonitorModule.cs",
+    "AutoDarkModeSvc/Modules/AutoDarkModeModule.cs"
+   ],
+   "what": "Main 60-second timer with the warden, the active governor (time, night light or ambient light) and the postpone modules.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Modules/GovernorModule.cs:33",
+     "has": "ActiveGovernor.Run()"
+    }
+   ]
+  },
+  {
+   "name": "Location update job",
+   "type": "lavoro a orario",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Modules/GeopositionUpdateModule.cs",
+    "AutoDarkModeSvc/Handlers/LocationHandler.cs",
+    "AutoDarkModeSvc/Handlers/Sunriset.cs"
+   ],
+   "what": "Hourly job that reads the position from Windows location services and stores coordinates and sun times.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Modules/GeopositionUpdateModule.cs:46",
+     "has": "LocationHandler.UpdateGeoposition"
+    }
+   ]
+  },
+  {
+   "name": "Update check job",
+   "type": "lavoro a orario",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Modules/UpdaterModule.cs",
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs",
+    "AutoDarkModeSvc/HttpClientProgressExtensions.cs"
+   ],
+   "what": "Two-hourly job that reads the published version, notifies, downloads and unpacks the update and launches the updater.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Modules/UpdaterModule.cs:69",
+     "has": "UpdateHandler.CheckNewVersion()"
+    }
+   ]
+  },
+  {
+   "name": "Configuration monitor",
+   "type": "funzionalità",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs",
+    "AutoDarkModeSvc/Monitors/ConfigUpdateEvents"
+   ],
+   "what": "File watchers on the configuration, script and location files that reload them and re-register modules and events.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:79",
+     "has": "ConfigWatcher.Changed"
+    }
+   ]
+  },
+  {
+   "name": "System event listeners",
+   "type": "funzionalità",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Handlers/SystemEventHandler.cs",
+    "AutoDarkModeSvc/Monitors/WindowsThemeMonitor.cs",
+    "AutoDarkModeSvc/Handlers/WMIHandler.cs"
+   ],
+   "what": "Battery, energy saver, resume, unlock, time change and external theme change events that request or force a switch.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:128",
+     "has": "PowerManager.PowerSupplyStatusChanged"
+    }
+   ]
+  },
+  {
+   "name": "Global hotkeys",
+   "type": "funzionalità",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Handlers/HotkeyHandler.cs"
+   ],
+   "what": "Registers the configured global shortcuts and runs their actions.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Handlers/HotkeyHandler.cs:144",
+     "has": "RegisterHotKey(Service.Handle"
+    }
+   ]
+  },
+  {
+   "name": "Notifications",
+   "type": "funzionalità",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Handlers/ToastHandler.cs"
+   ],
+   "what": "Windows toast notifications for upcoming switches, pauses and updates, and the handling of their buttons.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Handlers/ToastHandler.cs:72",
+     "has": "new ToastContentBuilder()"
+    }
+   ]
+  },
+  {
+   "name": "Autostart",
+   "type": "funzionalità",
+   "inside": "Background service",
+   "members": [
+    "AutoDarkModeSvc/Handlers/AutostartHandler.cs",
+    "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs"
+   ],
+   "what": "Creates, validates and removes the logon task that starts the service.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55",
+     "has": "RegisterTaskDefinition"
+    }
+   ]
+  },
+  {
+   "name": "Configuration",
+   "type": "entità",
+   "inside": "Configuration library",
+   "on": [
+    "Configuration files"
+   ],
+   "members": [
+    "AutoDarkModeLib/Configs/AdmConfig.cs",
+    "AutoDarkModeLib/ComponentSettings"
+   ],
+   "what": "All user settings: trigger, times, location, components, events, hotkeys, updater.",
+   "proof": [
+    {
+     "at": "AutoDarkModeLib/Configs/AdmConfig.cs:25",
+     "has": "public class AdmConfig"
+    }
+   ]
+  },
+  {
+   "name": "Location data",
+   "type": "entità",
+   "inside": "Configuration library",
+   "on": [
+    "Configuration files"
+   ],
+   "members": [
+    "AutoDarkModeLib/Configs/LocationData.cs"
+   ],
+   "what": "Last known coordinates and the computed sunrise and sunset.",
+   "proof": [
+    {
+     "at": "AutoDarkModeLib/Configs/LocationData.cs:21",
+     "has": "public class LocationData"
+    }
+   ]
+  },
+  {
+   "name": "Postpone data",
+   "type": "entità",
+   "inside": "Configuration library",
+   "on": [
+    "Configuration files"
+   ],
+   "members": [
+    "AutoDarkModeLib/Configs/PostponeData.cs",
+    "AutoDarkModeLib/PostponeQueueDto.cs"
+   ],
+   "what": "The persisted postpone queue.",
+   "proof": [
+    {
+     "at": "AutoDarkModeLib/Configs/PostponeData.cs:5",
+     "has": "public class PostponeData"
+    }
+   ]
+  },
+  {
+   "name": "Updater data",
+   "type": "entità",
+   "inside": "Configuration library",
+   "on": [
+    "Configuration files"
+   ],
+   "members": [
+    "AutoDarkModeLib/Configs/UpdaterData.cs"
+   ],
+   "what": "Last update check time and related state.",
+   "proof": [
+    {
+     "at": "AutoDarkModeLib/Configs/UpdaterData.cs:21",
+     "has": "public class UpdaterData"
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "AutoDarkModeSvc/Service.cs:165"
+   ],
+   "what": "Person who uses the app, the tray menu, hotkeys, toasts and the shell.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Service.cs:165",
+     "has": "NotifyIcon.MouseDown"
+    }
+   ]
+  },
+  {
+   "name": "Windows PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "AutoDarkModeApp/AutoDarkModeApp.csproj:11"
+   ],
+   "what": "Windows 10 or 11 x64 or ARM64 machine: its registry, theme engine, location service, light sensor, task scheduler and notification centre.",
+   "proof": [
+    {
+     "at": "AutoDarkModeApp/AutoDarkModeApp.csproj:11",
+     "has": "win-x64;win-arm64"
+    }
+   ]
+  },
+  {
+   "name": "Configuration files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "AutoDarkModeLib/AdmConfigBuilder.cs:41"
+   ],
+   "what": "%APPDATA%/AutoDarkMode with config.yaml, scripts.yaml, location_data.yaml, postpone_data.yaml and update.yaml.",
+   "proof": [
+    {
+     "at": "AutoDarkModeLib/AdmConfigBuilder.cs:41",
+     "has": "\"AutoDarkMode\""
+    },
+    {
+     "at": "AutoDarkModeLib/AdmConfigBuilder.cs:42",
+     "has": "config.yaml"
+    }
+   ]
+  },
+  {
+   "name": "Log files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "AutoDarkModeSvc/Core/LoggerSetup.cs:33",
+    "adm-updater-rs/src/main.rs:350"
+   ],
+   "what": "service.log of the service and updater.log of the Rust updater in the configuration folder.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Core/LoggerSetup.cs:33",
+     "has": "service.log"
+    },
+    {
+     "at": "adm-updater-rs/src/main.rs:350",
+     "has": "updater.log"
+    }
+   ]
+  },
+  {
+   "name": "Windows themes folder",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "AutoDarkModeLib/Helper.cs:49"
+   ],
+   "what": "%LOCALAPPDATA%/Microsoft/Windows/Themes, where the service writes ADMTheme.theme and its unmanaged copies.",
+   "proof": [
+    {
+     "at": "AutoDarkModeLib/Helper.cs:50",
+     "has": "ADMTheme.theme"
+    }
+   ]
+  },
+  {
+   "name": "Update data folder",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "AutoDarkModeLib/Helper.cs:215"
+   ],
+   "what": "adm-update-data next to the installation, where the service downloads and unpacks an update for the updater.",
+   "proof": [
+    {
+     "at": "AutoDarkModeLib/Helper.cs:215",
+     "has": "adm-update-data"
+    }
+   ]
+  },
+  {
+   "name": "Installation folder",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "adm-updater-rs/src/extensions.rs:93"
+   ],
+   "what": "adm-app folder with core and ui executables that the updater replaces.",
+   "proof": [
+    {
+     "at": "adm-updater-rs/src/extensions.rs:11",
+     "has": "\"adm-app\""
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "AutoDarkModeSvc/Handlers/UpdateHandler.cs:41",
+    "adm-downloader-rs/src/main.rs:76"
+   ],
+   "what": "Hosts the published version file, the update archives and the installers.",
+   "proof": [
+    {
+     "at": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:41",
+     "has": "raw.githubusercontent.com"
+    },
+    {
+     "at": "adm-downloader-rs/src/main.rs:76",
+     "has": "github.com"
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "source of version information, update archives and installers",
+   "mode": "HTTPS downloads"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/stale.yml:15"
+   ],
+   "what": "Runs the repository's scheduled workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/stale.yml:15",
+     "has": "runs-on: ubuntu-latest"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI runner of the repository maintenance workflow",
+   "mode": "scheduled workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Scheduled theme switch",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Configuration files",
+    "Switch scheduler",
+    "Theme switching engine",
+    "Postpone queue",
+    "Windows themes folder",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "Configuration files",
+     "to": "Switch scheduler",
+     "data": "trigger, switch times and offsets",
+     "kind": "legge",
+     "cite": "AutoDarkModeSvc/Modules/WardenModule.cs:57",
+     "has": "ConfigBuilder.Config"
+    },
+    {
+     "from": "Switch scheduler",
+     "to": "Theme switching engine",
+     "data": "switch request from the active governor",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:61",
+     "has": "ThemeManager.RequestSwitch(result.SwitchEventArgs)"
+    },
+    {
+     "from": "Postpone queue",
+     "to": "Theme switching engine",
+     "data": "whether a postpone holds the switch",
+     "kind": "legge",
+     "cite": "AutoDarkModeSvc/Core/ThemeManager.cs:62",
+     "has": "state.PostponeManager.IsPostponed"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows themes folder",
+     "data": "managed theme file",
+     "kind": "scrive",
+     "cite": "AutoDarkModeSvc/Core/ThemeManager.cs:377",
+     "has": "state.ManagedThemeFile.Save()"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "theme file to apply",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+     "has": "ApplyTheme(themeFilePath)"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "user script process with light or dark arguments",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ScriptHandler.cs:41",
+     "has": "p.StartInfo.FileName = path"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Switch scheduler",
+     "kind": "orario",
+     "what": "main timer tick, every 60 s by default"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "comando a un dispositivo",
+     "what": "light or dark theme applied to Windows"
+    },
+    {
+     "node": "Windows themes folder",
+     "kind": "cambio di stato",
+     "what": "ADMTheme.theme rewritten"
+    }
+   ]
+  },
+  {
+   "name": "Theme switch from the tray menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Tray menu",
+    "Theme switching engine",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Tray menu",
+     "data": "click on Force light or Force dark",
+     "kind": "attiva",
+     "cite": "AutoDarkModeSvc/Service.cs:157",
+     "has": "forceLightMenuItem.Click"
+    },
+    {
+     "from": "Tray menu",
+     "to": "Theme switching engine",
+     "data": "forced theme",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Service.cs:428",
+     "has": "ThemeManager.UpdateTheme"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "theme file to apply",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+     "has": "ApplyTheme(themeFilePath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Tray menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "Force light or Force dark menu item"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "comando a un dispositivo",
+     "what": "forced theme applied"
+    }
+   ]
+  },
+  {
+   "name": "Settings change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "System areas",
+    "Configuration files",
+    "Configuration monitor",
+    "Switch scheduler",
+    "Theme switching engine",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "System areas",
+     "data": "choice of the apps or system mode",
+     "kind": "attiva",
+     "cite": "AutoDarkModeApp/Views/SystemAreasPage.xaml:24",
+     "has": "ViewModel.SystemSwitchComponentMode"
+    },
+    {
+     "from": "System areas",
+     "to": "Configuration files",
+     "data": "updated config.yaml",
+     "kind": "scrive",
+     "cite": "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153",
+     "has": "_builder.Save()"
+    },
+    {
+     "from": "Configuration files",
+     "to": "Configuration monitor",
+     "data": "change notification and new configuration",
+     "kind": "legge",
+     "cite": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:79",
+     "has": "ConfigWatcher.Changed"
+    },
+    {
+     "from": "Configuration monitor",
+     "to": "Switch scheduler",
+     "data": "re-registration of modules and governor",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Monitors/AdmConfigMonitor.cs:183",
+     "has": "warden.Fire()"
+    },
+    {
+     "from": "Switch scheduler",
+     "to": "Theme switching engine",
+     "data": "switch request from the active governor",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:61",
+     "has": "ThemeManager.RequestSwitch(result.SwitchEventArgs)"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "theme file to apply",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+     "has": "ApplyTheme(themeFilePath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "System areas",
+     "kind": "controllo dell'interfaccia",
+     "what": "a setting changed on the page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration files",
+     "kind": "cambio di stato",
+     "what": "config.yaml saved"
+    },
+    {
+     "node": "Windows PC",
+     "kind": "comando a un dispositivo",
+     "what": "theme re-applied with the new settings"
+    }
+   ]
+  },
+  {
+   "name": "Postpone cancellation and immediate switch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Auto Switch",
+    "Pipe client",
+    "Command API",
+    "Postpone queue",
+    "Theme switching engine",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Auto Switch",
+     "data": "postpone toggle turned off",
+     "kind": "attiva",
+     "cite": "AutoDarkModeApp/Views/AutoSwitchPage.xaml:599",
+     "has": "ViewModel.IsPostponed"
+    },
+    {
+     "from": "Auto Switch",
+     "to": "Pipe client",
+     "data": "--clear-postpone-queue then --switch",
+     "kind": "chiama",
+     "cite": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs:109",
+     "has": "Command.RequestSwitch"
+    },
+    {
+     "from": "Pipe client",
+     "to": "Command API",
+     "data": "command string on the request pipe",
+     "kind": "chiama",
+     "cite": "AutoDarkModeComms/PipeClient.cs:30",
+     "has": "NamedPipeClientStream"
+    },
+    {
+     "from": "Command API",
+     "to": "Postpone queue",
+     "data": "removal of user postpones",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Communication/MessageParser.cs:349",
+     "has": "RemoveUserClearablePostpones"
+    },
+    {
+     "from": "Command API",
+     "to": "Theme switching engine",
+     "data": "switch request",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Communication/MessageParser.cs:53",
+     "has": "ThemeManager.RequestSwitch"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "theme file to apply",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+     "has": "ApplyTheme(themeFilePath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Auto Switch",
+     "kind": "controllo dell'interfaccia",
+     "what": "postpone toggle"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "comando a un dispositivo",
+     "what": "theme due now applied"
+    }
+   ]
+  },
+  {
+   "name": "Delay of the next switch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Auto Switch",
+    "Pipe client",
+    "Command API",
+    "Postpone queue",
+    "Configuration files"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Auto Switch",
+     "data": "chosen delay and postpone toggle",
+     "kind": "attiva",
+     "cite": "AutoDarkModeApp/Views/AutoSwitchPage.xaml:599",
+     "has": "ViewModel.IsPostponed"
+    },
+    {
+     "from": "Auto Switch",
+     "to": "Pipe client",
+     "data": "--delay-by with minutes",
+     "kind": "chiama",
+     "cite": "AutoDarkModeApp/ViewModels/AutoSwitchViewModel.Postpone.cs:100",
+     "has": "Command.DelayBy"
+    },
+    {
+     "from": "Pipe client",
+     "to": "Command API",
+     "data": "command string on the request pipe",
+     "kind": "chiama",
+     "cite": "AutoDarkModeComms/PipeClient.cs:30",
+     "has": "NamedPipeClientStream"
+    },
+    {
+     "from": "Command API",
+     "to": "Postpone queue",
+     "data": "delay postpone with expiry",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Communication/MessageParser.cs:364",
+     "has": "state.PostponeManager.Add"
+    },
+    {
+     "from": "Postpone queue",
+     "to": "Configuration files",
+     "data": "postpone_data.yaml",
+     "kind": "scrive",
+     "cite": "AutoDarkModeSvc/Core/PostponeManager.cs:447",
+     "has": "builder.SavePostponeData()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Auto Switch",
+     "kind": "controllo dell'interfaccia",
+     "what": "postpone toggle with a delay"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration files",
+     "kind": "cambio di stato",
+     "what": "postpone saved until its expiry"
+    }
+   ]
+  },
+  {
+   "name": "Location update",
+   "area": "funzioni principali",
+   "types": [
+    "operativo",
+    "hardware"
+   ],
+   "nodes": [
+    "Location update job",
+    "Windows PC",
+    "Configuration files"
+   ],
+   "arrows": [
+    {
+     "from": "Location update job",
+     "to": "Windows PC",
+     "data": "position request",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/LocationHandler.cs:109",
+     "has": "GetGeopositionAsync"
+    },
+    {
+     "from": "Location update job",
+     "to": "Configuration files",
+     "data": "coordinates and sun times in location_data.yaml",
+     "kind": "scrive",
+     "cite": "AutoDarkModeSvc/Handlers/LocationHandler.cs:78",
+     "has": "configBuilder.SaveLocationData()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Location update job",
+     "kind": "orario",
+     "what": "geoposition timer, every hour"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration files",
+     "kind": "cambio di stato",
+     "what": "new location data"
+    }
+   ]
+  },
+  {
+   "name": "Theme switch by ambient light",
+   "area": "funzioni principali",
+   "types": [
+    "hardware",
+    "operativo"
+   ],
+   "nodes": [
+    "Windows PC",
+    "Switch scheduler",
+    "Theme switching engine"
+   ],
+   "arrows": [
+    {
+     "from": "Windows PC",
+     "to": "Switch scheduler",
+     "data": "light sensor reading in lux",
+     "kind": "legge",
+     "cite": "AutoDarkModeSvc/Governors/AmbientLightGovernor.cs:292",
+     "has": "OnReadingChanged"
+    },
+    {
+     "from": "Switch scheduler",
+     "to": "Theme switching engine",
+     "data": "switch request from the active governor",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:61",
+     "has": "ThemeManager.RequestSwitch(result.SwitchEventArgs)"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "theme file to apply",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+     "has": "ApplyTheme(themeFilePath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows PC",
+     "kind": "evento hardware",
+     "what": "ambient light sensor reading changed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "comando a un dispositivo",
+     "what": "theme that matches the light level"
+    }
+   ]
+  },
+  {
+   "name": "Theme switch with Windows night light",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Windows PC",
+    "Switch scheduler",
+    "Theme switching engine"
+   ],
+   "arrows": [
+    {
+     "from": "Windows PC",
+     "to": "Switch scheduler",
+     "data": "night light registry state",
+     "kind": "legge",
+     "cite": "AutoDarkModeSvc/Governors/NightLightGovernor.cs:194",
+     "has": "CreateHKCURegistryValueMonitor"
+    },
+    {
+     "from": "Switch scheduler",
+     "to": "Theme switching engine",
+     "data": "switch request from the active governor",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:61",
+     "has": "ThemeManager.RequestSwitch(result.SwitchEventArgs)"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "theme file to apply",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+     "has": "ApplyTheme(themeFilePath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows PC",
+     "kind": "evento del sistema operativo",
+     "what": "night light turned on or off"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "comando a un dispositivo",
+     "what": "theme that follows night light"
+    }
+   ]
+  },
+  {
+   "name": "Theme switch by hotkey",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Global hotkeys",
+    "Theme switching engine",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Global hotkeys",
+     "data": "registered key combination",
+     "kind": "attiva",
+     "cite": "AutoDarkModeSvc/Service.cs:495",
+     "has": "HotkeyHandler.GetRegistered"
+    },
+    {
+     "from": "Global hotkeys",
+     "to": "Theme switching engine",
+     "data": "switch or toggle request",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/HotkeyHandler.cs:57",
+     "has": "ThemeManager.RequestSwitch"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "theme file to apply",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+     "has": "ApplyTheme(themeFilePath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Global hotkeys",
+     "kind": "controllo dell'interfaccia",
+     "what": "global shortcut pressed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "comando a un dispositivo",
+     "what": "theme switched"
+    }
+   ]
+  },
+  {
+   "name": "Battery and energy saver override",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Windows PC",
+    "System event listeners",
+    "Theme switching engine"
+   ],
+   "arrows": [
+    {
+     "from": "Windows PC",
+     "to": "System event listeners",
+     "data": "power supply status change",
+     "kind": "attiva",
+     "cite": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:128",
+     "has": "PowerManager.PowerSupplyStatusChanged"
+    },
+    {
+     "from": "System event listeners",
+     "to": "Theme switching engine",
+     "data": "switch request on battery change",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/SystemEventHandler.cs:166",
+     "has": "ThemeManager.RequestSwitch"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Windows PC",
+     "data": "theme file to apply",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ThemeHandler.cs:230",
+     "has": "ApplyTheme(themeFilePath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows PC",
+     "kind": "evento del sistema operativo",
+     "what": "battery or energy saver state changed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "comando a un dispositivo",
+     "what": "dark theme on battery, or the scheduled theme back"
+    }
+   ]
+  },
+  {
+   "name": "Switch notification and grace period",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Switch scheduler",
+    "Theme switching engine",
+    "Notifications",
+    "Windows PC",
+    "User",
+    "Postpone queue"
+   ],
+   "arrows": [
+    {
+     "from": "Switch scheduler",
+     "to": "Theme switching engine",
+     "data": "switch request from the active governor",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:61",
+     "has": "ThemeManager.RequestSwitch(result.SwitchEventArgs)"
+    },
+    {
+     "from": "Theme switching engine",
+     "to": "Notifications",
+     "data": "upcoming switch",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Core/ThemeManager.cs:303",
+     "has": "ToastHandler.InvokeDelayAutoSwitchNotifyToast()"
+    },
+    {
+     "from": "Notifications",
+     "to": "Windows PC",
+     "data": "toast with delay buttons",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ToastHandler.cs:90",
+     "has": ".Show(toast =>"
+    },
+    {
+     "from": "User",
+     "to": "Notifications",
+     "data": "click on a toast button",
+     "kind": "attiva",
+     "cite": "AutoDarkModeSvc/Program.cs:219",
+     "has": "ToastHandler.HandleToastAction(toastArgs)"
+    },
+    {
+     "from": "Notifications",
+     "to": "Postpone queue",
+     "data": "delay chosen on the toast",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/ToastHandler.cs:452",
+     "has": "state.PostponeManager.Add"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Switch scheduler",
+     "kind": "orario",
+     "what": "switch time reached with notifications on"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "evento emesso",
+     "what": "toast shown"
+    },
+    {
+     "node": "Postpone queue",
+     "kind": "cambio di stato",
+     "what": "switch delayed"
+    }
+   ]
+  },
+  {
+   "name": "Autostart registration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Settings",
+    "Pipe client",
+    "Command API",
+    "Autostart",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "Settings",
+     "to": "Pipe client",
+     "data": "--add-autostart",
+     "kind": "chiama",
+     "cite": "AutoDarkModeApp/ViewModels/SettingsViewModel.cs:582",
+     "has": "Command.AddAutostart"
+    },
+    {
+     "from": "Pipe client",
+     "to": "Command API",
+     "data": "command string on the request pipe",
+     "kind": "chiama",
+     "cite": "AutoDarkModeComms/PipeClient.cs:30",
+     "has": "NamedPipeClientStream"
+    },
+    {
+     "from": "Command API",
+     "to": "Autostart",
+     "data": "add autostart request",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Communication/MessageParser.cs:76",
+     "has": "AutoStartHandler.AddAutostart()"
+    },
+    {
+     "from": "Autostart",
+     "to": "Windows PC",
+     "data": "logon task definition",
+     "kind": "scrive",
+     "cite": "AutoDarkModeSvc/Handlers/TaskSchdHandler.cs:55",
+     "has": "RegisterTaskDefinition"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "autostart switch"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "cambio di stato",
+     "what": "logon task registered"
+    }
+   ]
+  },
+  {
+   "name": "Command from the shell",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Command shell",
+    "Pipe client",
+    "Command API",
+    "Theme switching engine"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Command shell",
+     "data": "command picked from the list or given as argument",
+     "kind": "attiva",
+     "cite": "AutoDarkModeShell/Program.cs:101",
+     "has": "Prompt.Select"
+    },
+    {
+     "from": "Command shell",
+     "to": "Pipe client",
+     "data": "command string",
+     "kind": "chiama",
+     "cite": "AutoDarkModeShell/Program.cs:112",
+     "has": "SendMessageAndGetReply(selection"
+    },
+    {
+     "from": "Pipe client",
+     "to": "Command API",
+     "data": "command string on the request pipe",
+     "kind": "chiama",
+     "cite": "AutoDarkModeComms/PipeClient.cs:30",
+     "has": "NamedPipeClientStream"
+    },
+    {
+     "from": "Command API",
+     "to": "Theme switching engine",
+     "data": "switch request for --switch",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Communication/MessageParser.cs:53",
+     "has": "ThemeManager.RequestSwitch"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Command shell",
+     "kind": "comando",
+     "what": "AutoDarkModeShell with a command or interactively"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme switching engine",
+     "kind": "valore restituito",
+     "what": "API response printed by the shell"
+    }
+   ]
+  },
+  {
+   "name": "App launch and service check",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Tray menu",
+    "App startup and services",
+    "Background service",
+    "Pipe client",
+    "Command API"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Tray menu",
+     "data": "left click on the tray icon",
+     "kind": "attiva",
+     "cite": "AutoDarkModeSvc/Service.cs:165",
+     "has": "NotifyIcon.MouseDown"
+    },
+    {
+     "from": "Tray menu",
+     "to": "App startup and services",
+     "data": "app process start",
+     "kind": "attiva",
+     "cite": "AutoDarkModeSvc/Service.cs:466",
+     "has": "Helper.ExecutionPathApp"
+    },
+    {
+     "from": "App startup and services",
+     "to": "Background service",
+     "data": "service process start when it is not running",
+     "kind": "attiva",
+     "cite": "AutoDarkModeApp/Services/ActivationService.cs:164",
+     "has": "Helper.ExecutionPathService"
+    },
+    {
+     "from": "App startup and services",
+     "to": "Pipe client",
+     "data": "--alive",
+     "kind": "chiama",
+     "cite": "AutoDarkModeApp/Services/ActivationService.cs:180",
+     "has": "Command.Alive"
+    },
+    {
+     "from": "Pipe client",
+     "to": "Command API",
+     "data": "command string on the request pipe",
+     "kind": "chiama",
+     "cite": "AutoDarkModeComms/PipeClient.cs:30",
+     "has": "NamedPipeClientStream"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Tray menu",
+     "kind": "controllo dell'interfaccia",
+     "what": "tray icon click"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command API",
+     "kind": "valore restituito",
+     "what": "service confirmed alive"
+    }
+   ]
+  },
+  {
+   "name": "Automatic update",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Update check job",
+    "GitHub",
+    "Notifications",
+    "Update data folder",
+    "Updater",
+    "Command API",
+    "Installation folder",
+    "Log files",
+    "Background service"
+   ],
+   "arrows": [
+    {
+     "from": "Update check job",
+     "to": "GitHub",
+     "data": "request for version.yaml",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:212",
+     "has": "client.GetStringAsync(GetUpdateUrl())"
+    },
+    {
+     "from": "GitHub",
+     "to": "Update check job",
+     "data": "update archive",
+     "kind": "trasferisce",
+     "cite": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:474",
+     "has": "client.DownloadDataAsync"
+    },
+    {
+     "from": "Update check job",
+     "to": "Notifications",
+     "data": "update available",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Modules/UpdaterModule.cs:82",
+     "has": "ToastHandler.InvokeUpdateToast()"
+    },
+    {
+     "from": "Update check job",
+     "to": "Update data folder",
+     "data": "unpacked update",
+     "kind": "scrive",
+     "cite": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:505",
+     "has": "ZipFile.ExtractToDirectory"
+    },
+    {
+     "from": "Update check job",
+     "to": "Updater",
+     "data": "updater process with restart flags",
+     "kind": "attiva",
+     "cite": "AutoDarkModeSvc/Handlers/UpdateHandler.cs:374",
+     "has": "Process.Start(startInfo)"
+    },
+    {
+     "from": "Updater",
+     "to": "Command API",
+     "data": "--exit",
+     "kind": "chiama",
+     "cite": "adm-updater-rs/src/main.rs:173",
+     "has": "send_message_and_get_reply(\"--exit\""
+    },
+    {
+     "from": "Update data folder",
+     "to": "Updater",
+     "data": "patch content",
+     "kind": "legge",
+     "cite": "adm-updater-rs/src/io_v3.rs:61",
+     "has": "fs::rename(&patch_content_dir, adm_app_dir)"
+    },
+    {
+     "from": "Updater",
+     "to": "Installation folder",
+     "data": "new program files",
+     "kind": "scrive",
+     "cite": "adm-updater-rs/src/io_v3.rs:61",
+     "has": "fs::rename(&patch_content_dir, adm_app_dir)"
+    },
+    {
+     "from": "Updater",
+     "to": "Log files",
+     "data": "updater log",
+     "kind": "scrive",
+     "cite": "adm-updater-rs/src/main.rs:350",
+     "has": "updater.log"
+    },
+    {
+     "from": "Updater",
+     "to": "Background service",
+     "data": "relaunch of the service",
+     "kind": "attiva",
+     "cite": "adm-updater-rs/src/main.rs:284",
+     "has": "Command::new(Rc::clone(&service_path)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Update check job",
+     "kind": "orario",
+     "what": "IO timer, every two hours"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Installation folder",
+     "kind": "cambio di stato",
+     "what": "new version installed"
+    },
+    {
+     "node": "Background service",
+     "kind": "avvio di un processo",
+     "what": "service restarted"
+    }
+   ]
+  },
+  {
+   "name": "Installation with the web installer",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Installer downloader",
+    "GitHub",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Installer downloader",
+     "data": "run with optional installer arguments",
+     "kind": "attiva",
+     "cite": "adm-downloader-rs/src/main.rs:59",
+     "has": "fn main()"
+    },
+    {
+     "from": "Installer downloader",
+     "to": "GitHub",
+     "data": "installer and SHA-256 download",
+     "kind": "chiama",
+     "cite": "adm-downloader-rs/src/main.rs:123",
+     "has": "client.get(url).send()"
+    },
+    {
+     "from": "Installer downloader",
+     "to": "Windows PC",
+     "data": "verified installer process",
+     "kind": "chiama",
+     "cite": "adm-downloader-rs/src/main.rs:255",
+     "has": "Command::new(path)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Installer downloader",
+     "kind": "comando",
+     "what": "adm-downloader-rs run by a person"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "kind": "avvio di un processo",
+     "what": "Auto Dark Mode installer running"
+    }
+   ]
+  },
+  {
+   "name": "Service logging",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Background service",
+    "Log files"
+   ],
+   "arrows": [
+    {
+     "from": "Background service",
+     "to": "Log files",
+     "data": "service log entries",
+     "kind": "scrive",
+     "cite": "AutoDarkModeSvc/Core/LoggerSetup.cs:33",
+     "has": "service.log"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Background service",
+     "kind": "avvio di un processo",
+     "what": "service start"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Log files",
+     "kind": "cambio di stato",
+     "what": "service.log appended"
+    }
+   ]
+  },
+  {
+   "name": "Release packaging",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Release script",
+    "Settings app",
+    "Background service",
+    "Command shell",
+    "Updater",
+    "Installer downloader"
+   ],
+   "arrows": [
+    {
+     "from": "Release script",
+     "to": "Settings app",
+     "data": "dotnet publish of the app for x64",
+     "kind": "chiama",
+     "cite": "publish.bat:2",
+     "has": "dotnet publish AutoDarkModeApp"
+    },
+    {
+     "from": "Release script",
+     "to": "Background service",
+     "data": "dotnet publish of the service",
+     "kind": "chiama",
+     "cite": "publish.bat:3",
+     "has": "dotnet publish AutoDarkModeSvc"
+    },
+    {
+     "from": "Release script",
+     "to": "Command shell",
+     "data": "dotnet publish of the shell",
+     "kind": "chiama",
+     "cite": "publish.bat:4",
+     "has": "dotnet publish AutoDarkModeShell"
+    },
+    {
+     "from": "Release script",
+     "to": "Updater",
+     "data": "cargo release build",
+     "kind": "chiama",
+     "cite": "publish.bat:13",
+     "has": "cargo build --release --manifest-path adm-updater-rs"
+    },
+    {
+     "from": "Release script",
+     "to": "Installer downloader",
+     "data": "cargo release build",
+     "kind": "chiama",
+     "cite": "publish.bat:15",
+     "has": "cargo build --release --manifest-path adm-downloader-rs"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release script",
+     "kind": "comando",
+     "what": "publish.bat run by a maintainer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Updater",
+     "kind": "cambio di stato",
+     "what": "binaries in bin/Publish for x64 and ARM64"
+    }
+   ]
+  },
+  {
+   "name": "Stale issue cleanup",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "operativo"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Stale issue workflow",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Stale issue workflow",
+     "data": "daily schedule",
+     "kind": "attiva",
+     "cite": ".github/workflows/stale.yml:10",
+     "has": "cron: '42 16 * * *'"
+    },
+    {
+     "from": "Stale issue workflow",
+     "to": "GitHub",
+     "data": "stale labels and closures",
+     "kind": "scrive",
+     "cite": ".github/workflows/stale.yml:21",
+     "has": "actions/stale@v5"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Stale issue workflow",
+     "kind": "orario",
+     "what": "cron 42 16 * * *"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "inactive issues labelled and closed"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": true
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": "AutoDarkModeApp",
+   "manifest": "AutoDarkModeApp/AutoDarkModeApp.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "AutoDarkModeComms",
+   "manifest": "AutoDarkModeComms/AutoDarkModeComms.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "AutoDarkModeLib",
+   "manifest": "AutoDarkModeLib/AutoDarkModeLib.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "AutoDarkModeShell",
+   "manifest": "AutoDarkModeShell/AutoDarkModeShell.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "AutoDarkModeSvc",
+   "manifest": "AutoDarkModeSvc/AutoDarkModeSvc.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "AutoDarkModeUpdater",
+   "manifest": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "adm-updater-rs",
+   "manifest": "adm-updater-rs/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "adm-downloader-rs",
+   "manifest": "adm-downloader-rs/Cargo.toml",
+   "kind": "cargo-crate"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "IThemeManager2Bridge executable",
+   "why": "AutoDarkModeSvc/Handlers/ThemeDllHandler.cs launches core/IThemeManager2Bridge, which is not built from this repository, and no code calls SetThemeViaBridge; no node or flow is drawn for it"
+  },
+  {
+   "what": "translation synchronisation",
+   "why": "crowdin.yml names /AutoDarkModeLib/Properties/Resources.resx, which does not exist, and the README points to Weblate; no flow can be cited"
+  },
+  {
+   "what": "donation and community links",
+   "why": "the Donate and About pages open PayPal, GitHub Sponsors, Telegram and wiki links in the browser; they are links, not services the program uses, so no external node is drawn and the payments area is absent"
+  },
+  {
+   "what": "app local settings store",
+   "why": "LocalSettingsService keeps app-only values (for example TwelveHourClock) in ApplicationData.GetForUnpackaged; where Windows App SDK stores them for an unpackaged app was not established, so it is not a node"
+  },
+  {
+   "what": "unshipped code",
+   "why": "AutoDarkModeComms/ZeroMQClient.cs and AutoDarkModeSvc/Communication/ZeroMQServer.cs are fully commented out; AutoDarkModeUpdater (Legacy updater) is not in the solution and cannot restore against the net9.0 AutoDarkModeComms; no flow uses them"
+  },
+  {
+   "what": "documentation, assets and repository metadata",
+   "why": "docs/, Wiki/, .github/README.md, .github/assets/, .github/ISSUE_TEMPLATE/, .github/FUNDING.yml, CODEOWNERS, PRIVACY.md, CODE_OF_CONDUCT.md and LICENSE are documentation; the root .ico files are icons embedded at build; version.xml is an old version file that no code reads"
+  },
+  {
+   "what": "postpone modules and governors are not separate nodes",
+   "why": "the idle, process block list and GPU modules and the three governors are kept inside Switch scheduler, the job a person names; docs/backend-flow.md describes them"
+  },
+  {
+   "what": "the switch components are not separate nodes",
+   "why": "apps, system, wallpaper, accent colour, cursor, colour filter, taskbar, touch keyboard and script components stay inside Theme switching engine; each writes the registry, a COM interface or the theme file of Windows PC"
+  }
+ ]
+}

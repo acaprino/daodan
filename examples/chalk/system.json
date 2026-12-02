@@ -377,7 +377,7 @@
    "name": "Test run in CI",
    "area": "esercizio",
    "types": ["devops"],
-   "nodes": ["GitHub", "Github Actions", "CI workflow", "npm", "Package manifest", "Style and instance tests", "Color detection tests", "Child-process fixtures", "Chalk API", "Color support detection"],
+   "nodes": ["GitHub", "Github Actions", "CI workflow", "npm", "Package manifest", "Style and instance tests", "Color detection tests", "Child-process fixtures", "Chalk API"],
    "arrows": [
     {"from": "GitHub", "to": "Github Actions", "data": "push or pull request event", "kind": "attiva", "cite": ".github/workflows/main.yml:4", "has": "pull_request"},
     {"from": "Github Actions", "to": "CI workflow", "data": "one test job per Node.js version (26, 22)", "kind": "attiva", "cite": ".github/workflows/main.yml:7", "has": "matrix.node-version"},
@@ -390,7 +390,7 @@
     {"from": "Style and instance tests", "to": "Chalk API", "data": "styles, levels and instances under test", "kind": "chiama", "cite": "test/chalk.js:4", "has": "import chalk, {"},
     {"from": "Style and instance tests", "to": "Child-process fixtures", "data": "empty environment, to check colors are off", "kind": "chiama", "cite": "test/level.js:43", "has": "execaNode(fileURLToPath(new URL('_fixture.js', import.meta.url))"},
     {"from": "Color detection tests", "to": "Child-process fixtures", "data": "FORCE_COLOR values and --color flags in a clean environment", "kind": "chiama", "cite": "test/force-color.js:10", "has": "execaNode(fixture, flags"},
-    {"from": "Color support detection", "to": "Child-process fixtures", "data": "detected color level", "kind": "legge", "cite": "test/_force-color-fixture.js:1", "has": "import {supportsColor} from '../source/index.js';"}
+    {"from": "Chalk API", "to": "Child-process fixtures", "data": "detected color level, re-exported as supportsColor", "kind": "legge", "cite": "test/_force-color-fixture.js:1", "has": "import {supportsColor} from '../source/index.js';"}
    ],
    "entries": [
     {"node": "GitHub", "kind": "evento del repository", "what": "push or pull_request"}

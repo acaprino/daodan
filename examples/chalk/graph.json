@@ -1,0 +1,124 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "chalk",
+ "modules": [
+  {
+   "name": "chalk",
+   "root": ".",
+   "tool": "npm",
+   "manifest": "package.json",
+   "lockfile": null,
+   "languages": ["javascript", "typescript", "yaml"],
+   "toolchains": [
+    {"tool": "node", "version": ">=22", "declared_in": "package.json:22"},
+    {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml:13"},
+    {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml:14"}
+   ],
+   "technologies": [
+    "node",
+    "esm",
+    "npm",
+    "package.json subpath imports",
+    "typescript declarations",
+    "ansi-styles (vendored)",
+    "supports-color (vendored)",
+    "node:test",
+    "node:bench",
+    "c8",
+    "xo",
+    "typescript",
+    "execa",
+    "color-convert",
+    "log-update",
+    "github-actions"
+   ],
+   "test": {
+    "command": "xo && c8 node --test 'test/[!_]*.js' && tsc --noEmit --types node source/index.d.ts",
+    "declared_in": "package.json:25",
+    "runner": "node:test",
+    "source": "project"
+   }
+  }
+ ],
+ "module_edges": [],
+ "externals": [
+  {
+   "registry": "github.actions",
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "declared_in": [".github/workflows/main.yml:1"],
+   "used_by": [".github/workflows/main.yml"]
+  },
+  {
+   "registry": "github",
+   "name": "GitHub",
+   "type": "servizio o API",
+   "declared_in": ["package.json:6", "package.json:7"],
+   "used_by": [".github/workflows/main.yml:16"]
+  },
+  {
+   "registry": "npm",
+   "name": "npm",
+   "type": "servizio o API",
+   "declared_in": ["package.json:53", ".npmrc:1"],
+   "used_by": [".github/workflows/main.yml:20"]
+  }
+ ],
+ "entry_points": {
+  "public_api": [
+   {"module": "chalk", "symbol": "source/index.js::chalk", "at": "source/index.js:259", "what": "Default export: the chalk instance whose level is detected for stdout"},
+   {"module": "chalk", "symbol": "source/index.js::Chalk", "at": "source/index.js:45", "what": "Class that returns an isolated chalk instance with its own level option"},
+   {"module": "chalk", "symbol": "source/index.js::chalkStderr", "at": "source/index.js:238", "what": "Instance whose level is detected for stderr"},
+   {"module": "chalk", "symbol": "source/index.js::supportsColor", "at": "source/index.js:255", "what": "Color support detected for stdout (level, hasBasic, has256, has16m) or false"},
+   {"module": "chalk", "symbol": "source/index.js::supportsColorStderr", "at": "source/index.js:256", "what": "Color support detected for stderr"},
+   {"module": "chalk", "symbol": "source/index.js::modifierNames", "at": "source/index.js:241", "what": "Re-exported style name lists (modifierNames, foregroundColorNames, backgroundColorNames, underlineColorNames, colorNames) and their deprecated aliases"},
+   {"module": "chalk", "symbol": "source/index.d.ts::ChalkInstance", "at": "source/index.d.ts:36", "what": "Hand-written type declarations exposed through the types condition of exports"}
+  ],
+  "main": [
+   {"module": "chalk", "at": "examples/rainbow.js:37", "symbol": "examples/rainbow.js::animateString", "what": "Rainbow animation example, top-level await"},
+   {"module": "chalk", "at": "examples/screenshot.js:6", "what": "Style screenshot example, top-level loop over ansi-styles names"},
+   {"module": "chalk", "at": "benchmark.js:26", "what": "node:bench suite started by npm run bench"}
+  ],
+  "test": [
+   {"module": "chalk", "at": "test/chalk.js:18", "runner": "node:test", "tests": 31},
+   {"module": "chalk", "at": "test/force-color.js:14", "runner": "node:test", "tests": 13},
+   {"module": "chalk", "at": "test/instance.js:7", "runner": "node:test", "tests": 7},
+   {"module": "chalk", "at": "test/level.js:9", "runner": "node:test", "tests": 4},
+   {"module": "chalk", "at": "test/visible.js:7", "runner": "node:test", "tests": 3},
+   {"module": "chalk", "at": "test/no-color-support.js:22", "runner": "node:test", "tests": 1}
+  ],
+  "workflow": [
+   {"module": "chalk", "at": ".github/workflows/main.yml:2", "what": "GitHub Actions CI on push and pull_request: npm install and npm test on Node.js 26 and 22"}
+  ]
+ },
+ "routes": [],
+ "external_calls": [
+  {"caller": ".github/workflows/main.yml:16", "to": "github", "what": "checks out the repository with actions/checkout@v7"},
+  {"caller": ".github/workflows/main.yml:17", "to": "github.actions", "what": "installs the Node.js version of the matrix with actions/setup-node@v7"},
+  {"caller": ".github/workflows/main.yml:20", "to": "npm", "what": "installs the devDependencies from the npm registry, without a lockfile"}
+ ],
+ "stores": {},
+ "config": [
+  {"key": "FORCE_COLOR", "kind": "environment variable", "declared_in": ["source/vendor/supports-color/index.js:39"], "reads": ["source/vendor/supports-color/index.js:39", "source/vendor/supports-color/index.js:35", "source/vendor/supports-color/index.js:55"], "note": "0 or false disables color, true or empty enables it and lets the level be detected, a number sets the level exactly (clamped to 3)."},
+  {"key": "TERM", "kind": "environment variable", "declared_in": ["source/vendor/supports-color/index.js:112"], "reads": ["source/vendor/supports-color/index.js:112", "source/vendor/supports-color/index.js:150", "source/vendor/supports-color/index.js:177", "source/vendor/supports-color/index.js:181"]},
+  {"key": "COLORTERM", "kind": "environment variable", "declared_in": ["source/vendor/supports-color/index.js:146"], "reads": ["source/vendor/supports-color/index.js:146", "source/vendor/supports-color/index.js:185"]},
+  {"key": "TERM_PROGRAM", "kind": "environment variable", "declared_in": ["source/vendor/supports-color/index.js:162"], "reads": ["source/vendor/supports-color/index.js:165"]},
+  {"key": "TERM_PROGRAM_VERSION", "kind": "environment variable", "declared_in": ["source/vendor/supports-color/index.js:163"], "reads": ["source/vendor/supports-color/index.js:163"]},
+  {"key": "CI", "kind": "environment variable", "declared_in": ["source/vendor/supports-color/index.js:130"], "reads": ["source/vendor/supports-color/index.js:130"], "note": "With CI set, GITHUB_ACTIONS, GITEA_ACTIONS or CIRCLECI give level 3; TRAVIS, APPVEYOR, GITLAB_CI, BUILDKITE, DRONE or CI_NAME=codeship give level 1 (lines 131 and 135)."},
+  {"key": "TF_BUILD", "kind": "environment variable", "declared_in": ["source/vendor/supports-color/index.js:102"], "reads": ["source/vendor/supports-color/index.js:102"], "note": "Azure DevOps: TF_BUILD with AGENT_NAME gives level 1 even without a TTY."},
+  {"key": "TEAMCITY_VERSION", "kind": "environment variable", "declared_in": ["source/vendor/supports-color/index.js:142"], "reads": ["source/vendor/supports-color/index.js:143"]},
+  {"key": "--color, --no-color, --color=256, --color=16m", "kind": "command-line flags of the calling process", "declared_in": ["source/vendor/supports-color/index.js:18", "source/vendor/supports-color/index.js:25", "source/vendor/supports-color/index.js:84", "source/vendor/supports-color/index.js:90"], "reads": ["source/vendor/supports-color/index.js:7"]},
+  {"key": "exports", "kind": "package.json entry points", "value": "types ./source/index.d.ts, default ./source/index.js", "declared_in": ["package.json:9"], "reads": []},
+  {"key": "imports", "kind": "package.json subpath imports", "value": "#ansi-styles -> source/vendor/ansi-styles/index.js; #supports-color -> node: source/vendor/supports-color/index.js, default: source/vendor/supports-color/browser.js", "declared_in": ["package.json:13"], "reads": ["source/index.js:5", "source/index.js:6"]},
+  {"key": "package-lock", "kind": "npm setting", "value": "false", "declared_in": [".npmrc:1"], "reads": []},
+  {"key": "xo", "kind": "linter settings", "value": "ignores source/vendor; six rules off", "declared_in": ["package.json:64"], "reads": ["package.json:25"]},
+  {"key": "c8", "kind": "coverage settings", "value": "reporters text and lcov; excludes source/vendor", "declared_in": ["package.json:81"], "reads": ["package.json:25"]}
+ ],
+ "gaps": [
+  {"class": "library_without_runtime_entry", "what": "chalk is an in-process library: no server, route, screen or worker; callers import source/index.js. The only runnable files are the two examples and the benchmark."},
+  {"class": "no_lockfile", "what": ".npmrc:1 sets package-lock=false and .gitignore drops yarn.lock: devDependency versions are ranges resolved at install time."},
+  {"class": "vendored_code", "what": "source/vendor/ansi-styles and source/vendor/supports-color are copies of third-party packages with no recorded version; the public API is built on them."},
+  {"class": "grouped_test_entries", "what": "entry_points.test lists the six test files with their counts of test() calls (59 in all) rather than each test."},
+  {"class": "release_outside_repository", "what": "no workflow or script publishes chalk to npm; the release is done outside the checkout."}
+ ]
+}
