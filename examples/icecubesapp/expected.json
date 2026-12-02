@@ -168,7 +168,7 @@
   {"name": "SwiftUI", "unit": "IceCubesShareExtension", "evidence": "IceCubesShareExtension/ShareViewController.swift#L8"},
   {"name": "SwiftUI", "unit": "IceCubesAppWidgetsExtensionExtension", "evidence": "IceCubesAppWidgetsExtension/AccountWidget/AccountWidget.swift#L4"},
   {"name": "WidgetKit", "unit": "IceCubesAppWidgetsExtensionExtension", "evidence": "IceCubesAppWidgetsExtension/IceCubesAppWidgetsExtensionBundle.swift#L2"},
-  {"name": "App Intents", "unit": "IceCubesAppWidgetsExtensionExtension", "evidence": "IceCubesAppIntents/AppAccountEntity.swift"},
+  {"name": "App Intents", "unit": "IceCubesAppWidgetsExtensionExtension", "evidence": "IceCubesAppIntents/AppAccountEntity.swift#L2"},
   {"name": "SwiftUI", "unit": "Account", "evidence": "Packages/Account/Sources/Account/Lists/ListsListView.swift#L4"},
   {"name": "SwiftData", "unit": "Account", "evidence": "Packages/Account/Sources/Account/Metrics/AccountMetricsView.swift#L7"},
   {"name": "XCTest", "unit": "Account", "evidence": "Packages/Account/Tests/AccountTests/AccountMetricsStoreTests.swift#L4"},
@@ -193,7 +193,7 @@
   {"name": "SwiftUI", "unit": "Timeline", "evidence": "Packages/Timeline/Sources/Timeline/actors/TimelineCache.swift#L4"},
   {"name": "SwiftData", "unit": "Timeline", "evidence": "Packages/Timeline/Sources/Timeline/View/TimelineListView.swift#L7"},
   {"name": "Swift Testing", "unit": "Timeline", "evidence": "Packages/Timeline/Tests/TimelineTests/TimelineFilterTests.swift#L4"},
-  {"name": "XCTest", "unit": "Timeline", "evidence": "Packages/Timeline/Tests/TimelineTests"}
+  {"name": "XCTest", "unit": "Timeline", "evidence": "Packages/Timeline/Tests/TimelineTests/TimelineViewModelTests.swift#L4"}
  ],
  "services": [
   {"name": "Mastodon", "kind": "api", "evidence": "Packages/NetworkClient/Sources/NetworkClient/MastodonClient.swift#L153"},
@@ -202,6 +202,7 @@
   {"name": "DeepL", "kind": "translation", "evidence": "Packages/NetworkClient/Sources/NetworkClient/DeepLClient.swift#L12"},
   {"name": "instances.social", "kind": "directory", "evidence": "Packages/NetworkClient/Sources/NetworkClient/InstanceSocialClient.swift#L8"},
   {"name": "Apple Push Notification service", "kind": "push", "evidence": "IceCubesApp/App/Main/IceCubesApp.swift#L107"},
+  {"name": "Apple CloudKit", "kind": "sync", "evidence": "IceCubesApp/App/IceCubesApp.entitlements#L13"},
   {"name": "RevenueCat", "kind": "payments", "evidence": "IceCubesApp/App/Main/IceCubesApp.swift#L76"},
   {"name": "TelemetryDeck", "kind": "analytics", "evidence": "Packages/Env/Sources/Env/Telemetry.swift#L8"},
   {"name": "WishKit", "kind": "feedback", "evidence": "IceCubesApp/App/Tabs/Settings/WishlistView.swift#L8"},

@@ -246,6 +246,12 @@
    "writes": ["apps/docs/src/app/[lang]/themes/components/onboarding.tsx:32"], "reads": ["apps/docs/src/app/[lang]/themes/components/onboarding.tsx:28"]},
   "localStorage/github repository cache": {"node_type": "entità", "kind": "browser localStorage keys, one per repository", "declared_in": ["apps/docs/src/components/github-link.tsx:25"], "holds": "the GitHub API answer with its time",
    "writes": ["apps/docs/src/components/github-link.tsx:58"], "reads": ["apps/docs/src/components/github-link.tsx:26"]},
+  "localStorage/heroui-theme": {"node_type": "entità", "kind": "browser localStorage key", "declared_in": ["packages/react/src/hooks/use-theme.ts:7"], "holds": "the user's theme intent in @heroui/react's useTheme hook",
+   "writes": ["packages/react/src/hooks/use-theme.ts:104"], "reads": ["packages/react/src/hooks/use-theme.ts:71"]},
+  "localStorage/heroui-theme": {"node_type": "entità", "kind": "browser localStorage key", "declared_in": ["packages/react/src/hooks/use-theme.ts:7"], "holds": "the theme name persisted by @heroui/react's useTheme hook",
+   "writes": ["packages/react/src/hooks/use-theme.ts:104"], "reads": ["packages/react/src/hooks/use-theme.ts:71"]},
+  "localStorage/react-scan-options": {"node_type": "entità", "kind": "browser localStorage key", "declared_in": ["packages/storybook/.storybook/addons/react-scan/constants.ts:9"], "holds": "whether react-scan is enabled in Storybook",
+   "writes": ["packages/storybook/.storybook/addons/react-scan/decorator.tsx:43"], "reads": ["packages/storybook/.storybook/addons/react-scan/decorator.tsx:26", "packages/storybook/.storybook/addons/react-scan/decorator.tsx:40"]},
   "sessionStorage/heroui-pro-banner-dismissed-session": {"node_type": "entità", "kind": "browser sessionStorage key", "declared_in": ["apps/docs/src/app/[lang]/(home)/components/pro-banner.tsx:189"],
    "writes": ["apps/docs/src/app/[lang]/(home)/components/pro-banner.tsx:243"], "reads": ["apps/docs/src/app/[lang]/(home)/components/pro-banner.tsx:198"]},
   "url/theme builder query": {"node_type": "entità", "kind": "query parameters of /[lang]/themes kept by nuqs", "declared_in": ["apps/docs/src/app/[lang]/themes/hooks/use-variables-state.ts:15", "apps/docs/src/app/[lang]/themes/hooks/use-preview-tab.tsx:8"], "holds": "the edited theme variables and the preview tab",
@@ -291,7 +297,9 @@
   {"key": "BASE_URL", "declared_in": ["apps/docs/skills/install.sh:20"], "reads": ["apps/docs/skills/install.sh:21"], "default": "the {{BASE_URL}} the /install route fills in"},
   {"key": "HEROUI_SKILL_SCOPE", "declared_in": ["apps/docs/skills/install.sh:16"], "reads": ["apps/docs/skills/install.sh:26"], "default": "global"},
   {"key": "CODEX_HOME", "declared_in": ["apps/docs/skills/install.sh:24"], "reads": ["apps/docs/skills/install.sh:24"], "default": "$HOME/.codex"},
-  {"key": "GITHUB_TOKEN", "declared_in": [".github/workflows/release.yml:65"], "reads": [".github/workflows/release.yml:63"], "secret": true}
+  {"key": "GITHUB_TOKEN", "declared_in": [".github/workflows/release.yml:65"], "reads": [".github/workflows/release.yml:63"], "secret": true},
+  {"key": "MCP_DISPATCH_TOKEN", "declared_in": [".github/workflows/trigger-mcp-extraction.yml:20", ".github/workflows/trigger-mcp-extraction.yml:39"], "reads": [".github/workflows/trigger-mcp-extraction.yml:18", ".github/workflows/trigger-mcp-extraction.yml:37"], "secret": true},
+  {"key": "MCP_DISPATCH_TOKEN", "declared_in": [".github/workflows/trigger-mcp-extraction.yml:20", ".github/workflows/trigger-mcp-extraction.yml:39"], "reads": [".github/workflows/trigger-mcp-extraction.yml:20", ".github/workflows/trigger-mcp-extraction.yml:39"], "secret": true}
  ],
  "gaps": [
   {"what": "the routes of apps/docs are files: no line writes the path of a page or route handler, it comes from the place of the file under src/app; each route's at is its exported handler with a literal", "class": "file_based_routing"},
