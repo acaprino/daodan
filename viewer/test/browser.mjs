@@ -1823,6 +1823,7 @@ try {
   await serverToStripe.evaluate(el => el.focus());
   await page.keyboard.press('Enter');
   await mapStep5.and(page.locator('[aria-current="true"]')).waitFor();
+  await serverToStripe.and(page.locator('[aria-current="true"]')).waitFor({ state: 'attached' });
   assert.ok(await flowPanel.isVisible());
   assert.deepEqual([await current(mapStep2), await current(serverToStripe)], [null, 'true']);
   await mapStep5.focus();
