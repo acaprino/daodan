@@ -1734,7 +1734,7 @@
     {
      "node": "Test workflow",
      "kind": "returned value",
-     "what": "pass or fail of the lint job and of 40 test jobs"
+     "what": "pass or fail of the lint job and of the 20 matrix test jobs"
     },
     {
      "node": "Codecov",
