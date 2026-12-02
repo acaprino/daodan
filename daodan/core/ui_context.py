@@ -469,18 +469,36 @@ def ensure(
         root = store["root"]
         digest = _inputs_digest(inventory_digest(store), root, graph_data, stack_data, tech_data)
 
-    active_model = model if model is not None else ui.LlamaServerModel.from_env()
-    if active_model is None:
+    from daodan.core import ui_runtime
+
+    env_model = ui.LlamaServerModel.from_env() if model is None else None
+    has_runtime = model is not None or env_model is not None or ui_runtime.configured()
+    if model is None:
         cached = recorded(manifest)
-        if cached.get("state") in ui.STATES and cached.get("inputs_digest") == digest:
-            return cached
-    elif model is None:
-        cached = recorded(manifest)
-        if cached.get("state") == "ran" and cached.get("inputs_digest") == digest:
-            return cached
+        if cached.get("inputs_digest") == digest:
+            if not has_runtime and cached.get("state") in ui.STATES:
+                return cached
+            if has_runtime and cached.get("state") == "ran":
+                return cached
 
     packet = build_packet(manifest, graph=graph_data, tech_record=tech_data, stack_record=stack_data)
-    detected = ui.detect(packet, root=root, model=active_model)
+    runtime_error: str | None = None
+    active_model = model if model is not None else env_model
+    if active_model is None and has_runtime:
+        try:
+            active_model = ui_runtime.model()
+        except (OSError, RuntimeError, ValueError) as error:
+            runtime_error = str(error)
+
+    if runtime_error is not None:
+        gap = ui.Gap(
+            kind=ui.RUNTIME_ERROR_GAP_KIND,
+            detail=runtime_error,
+            remedy="verify DAODAN_UI_LLAMA_BIN/URL and DAODAN_UI_GGUF_PATH/URL with matching SHA-256 digests",
+        )
+        detected = ui.Detection(state="stub", stack=packet.stack, targets=(), gaps=(gap,))
+    else:
+        detected = ui.detect(packet, root=root, model=active_model)
     record: dict[str, object] = {**detected.to_dict(), "inputs_digest": digest}
 
     target = path(manifest)

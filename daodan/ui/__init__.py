@@ -40,6 +40,21 @@ from .llama import (
     LlamaServerModel,
     response_schema,
 )
+from .server import (
+    ENV_GGUF_PATH,
+    ENV_GGUF_SHA256,
+    ENV_GGUF_URL,
+    ENV_LLAMA_BIN,
+    ENV_LLAMA_SHA256,
+    ENV_LLAMA_URL,
+    RUNTIME_ERROR_GAP_KIND,
+    ManagedLlamaServer,
+    download_verified,
+    file_sha256,
+    unpack_archive_safe,
+    validate_sha256,
+    verify_sha256,
+)
 from .validate import COMMAND_REJECTED_GAP_KIND, check_command
 
 SCHEMA = "daodan/ui/v1"
@@ -56,6 +71,12 @@ __all__ = [
     "CONTEXT_SCHEMA",
     "ContextPacket",
     "Detection",
+    "ENV_GGUF_PATH",
+    "ENV_GGUF_SHA256",
+    "ENV_GGUF_URL",
+    "ENV_LLAMA_BIN",
+    "ENV_LLAMA_SHA256",
+    "ENV_LLAMA_URL",
     "ENV_URL",
     "FileSnippet",
     "Gap",
@@ -64,10 +85,12 @@ __all__ = [
     "MAX_SNIPPET_CHARS",
     "MODEL_ERROR_GAP_KIND",
     "MODEL_MALFORMED_GAP_KIND",
+    "ManagedLlamaServer",
     "Model",
     "ModuleEdge",
     "ModuleNode",
     "RESPONSE_SCHEMA",
+    "RUNTIME_ERROR_GAP_KIND",
     "SCHEMA",
     "STATES",
     "STUB_GAP_KIND",
@@ -79,11 +102,16 @@ __all__ = [
     "UITarget",
     "check",
     "detect",
+    "download_verified",
+    "file_sha256",
     "main",
     "normalize_context",
     "normalize_stack",
+    "unpack_archive_safe",
     "validate_command",
+    "validate_sha256",
     "validate_targets",
+    "verify_sha256",
 ]
 
 
@@ -549,6 +577,16 @@ def main(
         default=None,
         help=f"Optional local llama-server base URL (defaults to ${ENV_URL} if set, else stub).",
     )
+    detect_parser.add_argument(
+        "--llama-bin",
+        default=None,
+        help="Optional prebuilt llama-server binary path (used with --gguf to manage a temporary local server).",
+    )
+    detect_parser.add_argument(
+        "--gguf",
+        default=None,
+        help="Optional local GGUF model path (used with --llama-bin to manage a temporary local server).",
+    )
 
     args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
     if args.command == "check":
@@ -562,9 +600,15 @@ def main(
 
     try:
         payload = json.loads(_read_input_bytes(args.stack, in_stream).decode("utf-8"))
-        active_model = LlamaServerModel(endpoint=args.model_url) if args.model_url else LlamaServerModel.from_env()
-        result = detect(payload, root=args.root, model=active_model)
-    except (OSError, UnicodeDecodeError, ValueError) as error:
+        if bool(args.llama_bin) != bool(args.gguf):
+            raise ValueError("--llama-bin and --gguf must be passed together")
+        if args.llama_bin and args.gguf:
+            with ManagedLlamaServer(Path(args.llama_bin), Path(args.gguf)) as managed_model:
+                result = detect(payload, root=args.root, model=managed_model)
+        else:
+            active_model = LlamaServerModel(endpoint=args.model_url) if args.model_url else LlamaServerModel.from_env()
+            result = detect(payload, root=args.root, model=active_model)
+    except (OSError, RuntimeError, UnicodeDecodeError, ValueError) as error:
         err_stream.write(f"{prog}: {error}\n")
         return 2
     out_stream.write(json.dumps(result.to_dict(), ensure_ascii=False, indent=2) + "\n")

@@ -321,13 +321,13 @@ def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
 
     report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
     assert report["schema"] == builder.DATASET_SCHEMA
-    assert report["projects"] >= 107
-    assert report["no_ui_projects"] >= 20
+    assert report["projects"] >= 165
+    assert report["no_ui_projects"] >= 35
     assert set(report["surfaces"]) == set(ui.SURFACES)
-    for rare in ("tui", "desktop", "webview", "ios", "android"):
-        assert report["surfaces"][rare] >= 8, rare
-    assert report["surfaces"]["windows"] >= 5
+    for rare in ("tui", "desktop", "webview", "ios", "android", "windows"):
+        assert report["surfaces"][rare] >= 15, rare
     assert set(report["kinds"]) == set(ui.UI_KINDS)
+    assert report["kinds"]["workbench"] >= 15
     assert report["grounding_pct"] == 100.0
     assert report["valid_pct"] == 100.0
     assert report["commands_valid"] == report["commands_total"]
@@ -338,7 +338,7 @@ def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
         for ln in (out_dir / "all.jsonl").read_text(encoding="utf-8").splitlines()
         if ln.strip()
     }
-    assert {"codex-monitor", "geolibre", "tududi"} <= all_ids
+    assert {"codex-monitor", "geolibre", "tududi", "czkawka", "flameshot", "halloy", "screentogif", "winui-gallery", "blueprint"} <= all_ids
 
     for split_name in ("train", "val", "test"):
         recs = [json.loads(ln) for ln in (out_dir / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -346,6 +346,8 @@ def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
         assert all(r["meta"]["files_included"] >= 1 for r in recs), f"{split_name} has record with zero fetched files"
         split_surfaces = {t["surface"] for r in recs for t in r["output"]["targets"]}
         assert split_surfaces == set(ui.SURFACES), f"{split_name} missing surfaces: {set(ui.SURFACES) - split_surfaces}"
+        split_kinds = {t["kind"] for r in recs for t in r["output"]["targets"]}
+        assert split_kinds == set(ui.UI_KINDS), f"{split_name} missing kinds: {set(ui.UI_KINDS) - split_kinds}"
 
 
 def test_dataset_builder_helpers_trim_manifests_and_fix_surface_labels():
@@ -353,6 +355,8 @@ def test_dataset_builder_helpers_trim_manifests_and_fix_surface_labels():
     assert builder._infer_missing_surface("polar", {"interface": "CLI", "surface": "desktop", "argv": ["bun", "cli.ts"]}) is None
     assert builder._infer_missing_surface("atuin", {"interface": "Search", "surface": None, "argv": ["cargo", "run", "--", "search", "-i"]}) == "tui"
     assert builder._infer_missing_surface("actual", {"interface": "iOS app", "surface": None, "argv": ["cap", "run", "ios"]}) == "ios"
+    assert builder._infer_missing_surface("ice-macos", {"interface": "Desktop app", "surface": None, "argv": []}) == "desktop"
+    assert builder._infer_missing_surface("win-app", {"interface": "Windows app", "surface": None, "argv": []}) == "windows"
     assert builder._is_secret_path(".env") is True
     assert builder._is_secret_path(".env.example") is False
     assert builder._path_tier("src-tauri/tauri.windows.conf.json", set()) == 3
@@ -438,6 +442,18 @@ def test_dataset_builder_resolves_package_scripts_ranking_and_cross_platform_tec
     assert builder._resolve_technology(ios_clean, "app", mod, [mod, mcp_mod], stack) == "tauri"
     assert builder._resolve_technology(mcp_cand, "app", mcp_mod, [mod, mcp_mod], stack) == "vite"
     assert builder._resolve_technology(ios_clean, "app", None, [], []) == "ios"
+
+    # Library-backed UI frameworks (iced/gtk4/qt6 stored on module.libraries) beat bare language fallbacks.
+    iced_mod = builder.ModuleRecord(
+        node=ui.ModuleNode(name="halloy", root=".", tool="cargo", manifest="Cargo.toml",
+                           languages=("rust",), technologies=("rust", "cargo"), libraries=("iced",)),
+        catalog_techs=frozenset({"rust", "cargo"}),
+    )
+    iced_cand = builder.CandidateStart(
+        interface="Desktop client", surface="desktop", unit="halloy", root=".",
+        argv=("cargo", "run"), port=None, declared_in="Cargo.toml:2", grade="dichiarato", whole_system=False, shell=False,
+    )
+    assert builder._resolve_technology(iced_cand, "app", iced_mod, [iced_mod], list(ui.normalize_stack(["rust"]))) == "iced"
 
 
 @pytest.mark.parametrize(
@@ -669,3 +685,192 @@ def test_llama_server_model_end_to_end_http_validation_error_fallback_and_cli(tm
     finally:
         server.shutdown()
         server.server_close()
+
+
+def _make_fake_llama_bin(directory: Path, name: str, script_source: str) -> Path:
+    """Create a cross-platform runnable fake `llama-server` executable backed by Python."""
+    import os
+    import sys
+
+    directory.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt":
+        py_path = directory / f"{name}_impl.py"
+        py_path.write_text(script_source, encoding="utf-8")
+        cmd_path = directory / f"{name}.cmd"
+        cmd_path.write_text(f'@"{sys.executable}" "{py_path}" %*\r\n', encoding="utf-8")
+        return cmd_path
+    exe_path = directory / name
+    exe_path.write_text(f"#!{sys.executable}\n{script_source}", encoding="utf-8")
+    exe_path.chmod(0o755)
+    return exe_path
+
+
+def test_download_verified_and_safe_archive_unpack(tmp_path: Path) -> None:
+    import hashlib
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import tarfile
+    import threading
+    import zipfile
+
+    payload = b"gguf-verified-model-bytes-v1"
+    good_sha = hashlib.sha256(payload).hexdigest()
+    bad_sha = "0" * 64
+    hits = {"count": 0}
+
+    class FileHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+        def do_GET(self):
+            hits["count"] += 1
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), FileHandler)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{port}/model.gguf"
+        dest = tmp_path / "cache" / "model.gguf"
+        got = ui.download_verified(url, dest, sha256=good_sha)
+        assert got == dest
+        assert ui.verify_sha256(dest, good_sha) is True
+        assert ui.file_sha256(dest) == good_sha
+        assert hits["count"] == 1
+
+        # Second download is an idempotent cache hit with zero HTTP requests.
+        got_cached = ui.download_verified(url, dest, sha256=good_sha)
+        assert got_cached == dest
+        assert hits["count"] == 1
+
+        # Mismatched SHA-256 fails closed and writes no file.
+        tampered = tmp_path / "cache" / "tampered.gguf"
+        with pytest.raises(ValueError, match="sha256 mismatch"):
+            ui.download_verified(url, tampered, sha256=bad_sha)
+        assert not tampered.exists()
+
+        # Plain HTTP to non-loopback and embedded credentials are rejected.
+        with pytest.raises(ValueError, match="https"):
+            ui.download_verified("http://example.com/model.gguf", tampered, sha256=good_sha)
+        with pytest.raises(ValueError, match="credentials"):
+            ui.download_verified("https://user:pass@example.com/model.gguf", tampered, sha256=good_sha)
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    # Zip Slip and Tar Slip archives are rejected; clean archives unpack safely.
+    good_zip = tmp_path / "good.zip"
+    with zipfile.ZipFile(good_zip, "w") as zf:
+        zf.writestr("bin/llama-server", b"fake-bin")
+        zf.writestr("bin/libllama.so", b"fake-lib")
+    out_zip = tmp_path / "out-zip"
+    ui.unpack_archive_safe(good_zip, out_zip)
+    assert (out_zip / "bin" / "llama-server").read_bytes() == b"fake-bin"
+    assert (out_zip / "bin" / "libllama.so").read_bytes() == b"fake-lib"
+
+    evil_zip = tmp_path / "evil.zip"
+    with zipfile.ZipFile(evil_zip, "w") as zf:
+        zf.writestr("../escape.txt", b"boom")
+    with pytest.raises(ValueError, match="escapes destination"):
+        ui.unpack_archive_safe(evil_zip, tmp_path / "out-evil-zip")
+
+    evil_tar = tmp_path / "evil.tar.gz"
+    with tarfile.open(evil_tar, "w:gz") as tf:
+        info = tarfile.TarInfo(name="link")
+        info.type = tarfile.SYMTYPE
+        info.linkname = "/etc/passwd"
+        tf.addfile(info)
+    with pytest.raises(ValueError, match="unsafe entry"):
+        ui.unpack_archive_safe(evil_tar, tmp_path / "out-evil-tar")
+
+
+def test_managed_llama_server_lifecycle_and_cli(tmp_path: Path) -> None:
+    fake_server_code = """
+import json
+import sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+args = sys.argv[1:]
+port = int(args[args.index("--port") + 1])
+host = args[args.index("--host") + 1]
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, format, *args):
+        return
+    def do_GET(self):
+        if self.path == "/health":
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"status":"ok"}')
+            return
+        self.send_response(404)
+        self.end_headers()
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        self.rfile.read(length)
+        payload = {
+            "choices": [{
+                "message": {
+                    "content": json.dumps({
+                        "targets": [{
+                            "name": "Managed Web",
+                            "technology": "react",
+                            "kind": "app",
+                            "surface": "web",
+                            "root": ".",
+                            "command": {"argv": ["npm", "run", "dev"], "cwd": ".", "port": 5173},
+                        }],
+                        "gaps": [],
+                    })
+                }
+            }]
+        }
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(payload).encode("utf-8"))
+
+HTTPServer((host, port), Handler).serve_forever()
+"""
+    binary = _make_fake_llama_bin(tmp_path / "bin", "llama-server", fake_server_code)
+    gguf = tmp_path / "daodan-ui.gguf"
+    gguf.write_bytes(b"GGUF-stub-weights")
+    packet = ui.ContextPacket(
+        stack=(ui.StackEntry("react"),),
+        modules=(ui.ModuleNode(name="web", root=".", tool="npm"),),
+        files=(ui.FileSnippet("package.json", '{"scripts":{"dev":"vite"}}'),),
+    )
+
+    with ui.ManagedLlamaServer(binary, gguf, work_dir=tmp_path / "run", start_timeout=10.0) as client:
+        assert client.endpoint.startswith("http://127.0.0.1:")
+        detected = ui.detect(packet, model=client)
+        assert detected.state == "ran"
+        assert len(detected.targets) == 1
+        assert detected.targets[0].name == "Managed Web"
+        assert detected.targets[0].command == ui.StartCommand(argv=("npm", "run", "dev"), cwd=".", port=5173)
+
+    # CLI --llama-bin + --gguf runs ManagedLlamaServer and tears it down cleanly.
+    pkt_file = tmp_path / "packet.json"
+    pkt_file.write_text(json.dumps(packet.to_dict()), encoding="utf-8")
+    out = io.StringIO()
+    assert ui.main(["detect", str(pkt_file), "--llama-bin", str(binary), "--gguf", str(gguf)], stdout=out) == 0
+    assert json.loads(out.getvalue())["targets"][0]["name"] == "Managed Web"
+
+    # Passing only --gguf without --llama-bin fails clearly with exit code 2.
+    err = io.StringIO()
+    assert ui.main(["detect", str(pkt_file), "--gguf", str(gguf)], stderr=err) == 2
+    assert "--llama-bin and --gguf" in err.getvalue()
+
+    # Early-crashing binary raises RuntimeError with exit code and log tail.
+    crashing = _make_fake_llama_bin(
+        tmp_path / "bad-bin",
+        "llama-server",
+        "import sys; sys.stderr.write('bad-gguf-header\\n'); sys.exit(7)\n",
+    )
+    server = ui.ManagedLlamaServer(crashing, gguf, work_dir=tmp_path / "run-bad", start_timeout=5.0)
+    with pytest.raises(RuntimeError, match="exited early with code 7.*bad-gguf-header"):
+        server.start()
+    assert not server.is_running()
