@@ -24,14 +24,6 @@
      "root": ".",
      "argv": [
       "pnpm",
-      "install"
-     ],
-     "declared_in": ".github/workflows/ci.yml:54"
-    },
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
       "run",
       "check"
      ],
@@ -60,11 +52,15 @@
      {
       "name": "pnpm",
       "at": ".github/workflows/ci.yml:51"
+     },
+     {
+      "name": "workspace dependencies installed by pnpm/action-setup (run_install: true)",
+      "at": ".github/workflows/ci.yml:54"
      }
     ]
    },
    "what": "Type-checks the tests and runs the Vitest projects main, jsx-runtime-default, jsx-runtime-dom and the runtime-tests projects with coverage, in the Main job.",
-   "note": "vitest.config.ts:25 also takes runtime-tests/*/vitest.config.ts as projects, so node, workerd and fastly run here too unless filtered; workerd starts a local worker through wrangler.",
+   "note": "vitest.config.ts:25 adds runtime-tests/*/vitest.config.ts to the projects and the script passes no --project, so the node, workerd and fastly projects run here too (the Main job builds first, ci.yml:62); workerd starts a local worker through wrangler.",
    "in_daodan": "not measured"
   },
   {
@@ -106,7 +102,8 @@
     ]
    },
    "what": "Type-checks the test files with tsc, then runs every Vitest project once through vite-plus.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "note": "vitest.config.ts:24-25: the projects are main, jsx-runtime-default, jsx-runtime-dom and runtime-tests/*/vitest.config.ts (node, workerd, fastly)."
   },
   {
    "kind": "tests",
@@ -380,16 +377,6 @@
    "grade": "dichiarato",
    "declared_in": ".github/workflows/ci.yml:122",
    "has": "pnpm run test:bun",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install"
-     ],
-     "declared_in": ".github/workflows/ci.yml:118"
-    }
-   ],
    "needs": {
     "tools": [
      {
@@ -399,6 +386,10 @@
      {
       "name": "pnpm",
       "at": ".github/workflows/ci.yml:115"
+     },
+     {
+      "name": "workspace dependencies installed by pnpm/action-setup (run_install: true)",
+      "at": ".github/workflows/ci.yml:118"
      }
     ]
    },
@@ -459,14 +450,6 @@
      "root": ".",
      "argv": [
       "pnpm",
-      "install"
-     ],
-     "declared_in": ".github/workflows/ci.yml:156"
-    },
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
       "run",
       "build"
      ],
@@ -477,15 +460,19 @@
     "tools": [
      {
       "name": "node",
-      "at": ".github/workflows/ci.yml:45"
+      "at": ".github/workflows/ci.yml:157"
      },
      {
       "name": "bun",
-      "at": ".github/workflows/ci.yml:48"
+      "at": ".github/workflows/ci.yml:150"
      },
      {
       "name": "pnpm",
-      "at": ".github/workflows/ci.yml:51"
+      "at": ".github/workflows/ci.yml:153"
+     },
+     {
+      "name": "workspace dependencies installed by pnpm/action-setup (run_install: true)",
+      "at": ".github/workflows/ci.yml:156"
      }
     ]
    },
@@ -540,14 +527,6 @@
      "root": ".",
      "argv": [
       "pnpm",
-      "install"
-     ],
-     "declared_in": ".github/workflows/ci.yml:180"
-    },
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
       "run",
       "build"
      ],
@@ -558,15 +537,19 @@
     "tools": [
      {
       "name": "node",
-      "at": ".github/workflows/ci.yml:45"
+      "at": ".github/workflows/ci.yml:171"
      },
      {
       "name": "bun",
-      "at": ".github/workflows/ci.yml:48"
+      "at": ".github/workflows/ci.yml:174"
      },
      {
       "name": "pnpm",
-      "at": ".github/workflows/ci.yml:51"
+      "at": ".github/workflows/ci.yml:177"
+     },
+     {
+      "name": "workspace dependencies installed by pnpm/action-setup (run_install: true)",
+      "at": ".github/workflows/ci.yml:180"
      }
     ]
    },
@@ -621,14 +604,6 @@
      "root": ".",
      "argv": [
       "pnpm",
-      "install"
-     ],
-     "declared_in": ".github/workflows/ci.yml:201"
-    },
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
       "run",
       "build"
      ],
@@ -639,15 +614,19 @@
     "tools": [
      {
       "name": "node",
-      "at": ".github/workflows/ci.yml:45"
+      "at": ".github/workflows/ci.yml:192"
      },
      {
       "name": "bun",
-      "at": ".github/workflows/ci.yml:48"
+      "at": ".github/workflows/ci.yml:195"
      },
      {
       "name": "pnpm",
-      "at": ".github/workflows/ci.yml:51"
+      "at": ".github/workflows/ci.yml:198"
+     },
+     {
+      "name": "workspace dependencies installed by pnpm/action-setup (run_install: true)",
+      "at": ".github/workflows/ci.yml:201"
      }
     ]
    },
@@ -732,14 +711,6 @@
      "root": ".",
      "argv": [
       "pnpm",
-      "install"
-     ],
-     "declared_in": ".github/workflows/ci-adapters.yml:40"
-    },
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
       "run",
       "build"
      ],
@@ -768,6 +739,10 @@
      {
       "name": "pnpm",
       "at": ".github/workflows/ci-adapters.yml:37"
+     },
+     {
+      "name": "workspace dependencies installed by pnpm/action-setup (run_install: true)",
+      "at": ".github/workflows/ci-adapters.yml:40"
      }
     ]
    },
@@ -1175,16 +1150,6 @@
    "grade": "dichiarato",
    "declared_in": ".github/workflows/ci.yml:62",
    "has": "pnpm run build",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "pnpm",
-      "install"
-     ],
-     "declared_in": ".github/workflows/ci.yml:54"
-    }
-   ],
    "needs": {
     "tools": [
      {
@@ -1198,6 +1163,10 @@
      {
       "name": "pnpm",
       "at": ".github/workflows/ci.yml:51"
+     },
+     {
+      "name": "workspace dependencies installed by pnpm/action-setup (run_install: true)",
+      "at": ".github/workflows/ci.yml:54"
      }
     ]
    },
@@ -1683,53 +1652,6 @@
    "root": ".",
    "argv": [
     "pnpm",
-    "install"
-   ],
-   "also_in": [
-    ".github/workflows/ci.yml:83",
-    ".github/workflows/ci.yml:118",
-    ".github/workflows/ci.yml:139",
-    ".github/workflows/ci.yml:156",
-    ".github/workflows/ci.yml:180",
-    ".github/workflows/ci.yml:201",
-    ".github/workflows/ci-adapters.yml:40",
-    ".github/workflows/release.yml:34",
-    ".github/workflows/release.yml:83",
-    ".github/workflows/cr.yml:40"
-   ],
-   "targets": [
-    "hono",
-    "@hono/aws-lambda",
-    "@hono/bun",
-    "@hono/cloudflare-workers",
-    "@hono/deno",
-    "@hono/lambda-edge",
-    "@hono/netlify",
-    "@hono/service-worker",
-    "@hono/vercel"
-   ],
-   "source": "ci",
-   "grade": "dichiarato",
-   "declared_in": ".github/workflows/ci.yml:54",
-   "has": "run_install: true",
-   "needs": {
-    "tools": [
-     {
-      "name": "pnpm",
-      "at": ".github/workflows/ci.yml:51"
-     }
-    ]
-   },
-   "what": "Installs the workspace dependencies (pnpm/action-setup with run_install) in every job that needs them.",
-   "note": "The words are the action's: run_install: true runs pnpm install; pnpm-workspace.yaml:5 turns off the install scripts of esbuild, msw, sharp, unrs-resolver and workerd.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "prepares",
-   "unit": "hono",
-   "root": ".",
-   "argv": [
-    "pnpm",
     "install",
     "--frozen-lockfile"
    ],
@@ -2124,7 +2046,7 @@
   {
    "class": "secret_in_source",
    "unit": "hono",
-   "what": "test credentials and keys written in test files (basic-auth, bearer-auth, jwt and jwk tests under src/middleware, runtime-tests/*/index.test.ts)",
+   "what": "test credentials, tokens and keys written in test files: src/middleware/basic-auth/index.test.ts, src/middleware/bearer-auth/index.test.ts, src/middleware/jwt/index.test.ts, src/utils/jwt/jwt.test.ts, src/middleware/jwk/index.test.ts with the private RSA keys of src/middleware/jwk/keys.test.json, runtime-tests/bun/index.test.tsx, runtime-tests/deno/middleware.test.tsx, runtime-tests/fastly/index.test.ts and runtime-tests/node/index.test.ts",
    "why": "fixtures of the authentication tests; values not copied"
   },
   {
@@ -2132,12 +2054,6 @@
    "unit": "benchmarks/routers",
    "what": "whether bun install --frozen-lockfile works in benchmarks/routers",
    "why": "bun.lock pins express 4.21.2, find-my-way 9.3.0, koa-router 12.0.1, memoirist 0.4.0 and rou3 0.7.3, outside the ranges of package.json"
-  },
-  {
-   "class": "not_established",
-   "unit": "hono",
-   "what": "whether pnpm run test runs the node, workerd and fastly projects as well",
-   "why": "vitest.config.ts:25 includes runtime-tests/*/vitest.config.ts among the projects, while CI also runs them one by one after a build"
   }
  ]
 }

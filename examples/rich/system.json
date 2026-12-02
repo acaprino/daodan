@@ -2372,7 +2372,7 @@
    "why": "benchmarks/README.md:25-29 describes a manual copy to another repository, and no workflow or script of this repository uploads the package; both happen outside the checkout."
   },
   {
-   "what": "The asv build command (asv.conf.json:15-16) cannot work at this commit.",
+   "what": "The asv build command (asv.conf.json:14-15) cannot work at this commit.",
    "why": "It runs pip install poetry and python setup.py build, but there is no setup.py; the project is built by uv_build."
   },
   {

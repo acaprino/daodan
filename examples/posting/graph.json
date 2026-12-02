@@ -1,0 +1,1562 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "posting",
+ "modules": [
+  {
+   "name": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "tool": "go",
+   "manifest": "go.mod",
+   "lockfile": "go.sum",
+   "languages": [
+    "go",
+    "protobuf",
+    "yaml",
+    "markdown"
+   ],
+   "toolchains": [
+    {
+     "tool": "go",
+     "version": "1.25.5",
+     "declared_in": "go.mod:3"
+    },
+    {
+     "tool": "go",
+     "version": "1.25.5",
+     "declared_in": "go.work:1"
+    },
+    {
+     "tool": "goreleaser",
+     "version": "~> v2",
+     "declared_in": ".github/workflows/test.yml:43"
+    }
+   ],
+   "technologies": [
+    "go",
+    "terma",
+    "ultraviolet",
+    "grpc",
+    "protobuf",
+    "protocompile",
+    "gorilla-websocket",
+    "golang-oauth2",
+    "go-keyring",
+    "chroma",
+    "yaml.v3",
+    "jsonpath",
+    "goreleaser",
+    "go-workspace"
+   ],
+   "note": "Posting 3: one binary (cmd/posting) with the TUI and the run, import, remote, locate and version subcommands; examples/grpc is a second main package of the same module; skills embeds SKILL.md; go.work (use .) makes the root a one-member Go workspace."
+  },
+  {
+   "name": "posting",
+   "root": ".",
+   "tool": "uv",
+   "manifest": "pyproject.toml",
+   "lockfile": "uv.lock",
+   "languages": [
+    "python",
+    "css",
+    "yaml",
+    "jinja"
+   ],
+   "toolchains": [
+    {
+     "tool": "python",
+     "version": ">= 3.11",
+     "declared_in": "pyproject.toml:26"
+    },
+    {
+     "tool": "python",
+     "version": "3.11.7",
+     "declared_in": ".python-version:1"
+    },
+    {
+     "tool": "uv",
+     "version": "0.6.3",
+     "declared_in": ".github/workflows/test.yml:60"
+    }
+   ],
+   "technologies": [
+    "python",
+    "textual",
+    "textual-autocomplete",
+    "click",
+    "click-default-group",
+    "httpx",
+    "pydantic",
+    "pydantic-settings",
+    "python-dotenv",
+    "watchfiles",
+    "pyyaml",
+    "openapi-pydantic",
+    "xdg-base-dirs",
+    "hatchling",
+    "pytest",
+    "pytest-textual-snapshot",
+    "syrupy",
+    "pytest-xdist",
+    "pytest-cov",
+    "mkdocs-material"
+   ],
+   "note": "Posting 2 (2.11.2), the Python Textual version, in the same folder as the Go module; its build is hatchling with packages = [\"src/posting\"]; the docs dependency group serves the MkDocs site."
+  }
+ ],
+ "module_edges": [
+  {
+   "from": "posting",
+   "to": "github.com/darrenburns/posting/v3",
+   "kind": "shared_files",
+   "declared_in": "internal/paths/paths.go:2",
+   "what": "Both versions read and write the same XDG config file, default collection, themes and history directory; no manifest declares it."
+  }
+ ],
+ "externals": [
+  {
+   "name": "Target APIs",
+   "type": "servizio o API",
+   "declared_in": [
+    "internal/client/http.go:216",
+    "src/posting/app.py:442"
+   ],
+   "used_by": [
+    "internal/client/http.go::HTTP.Send",
+    "internal/client/grpc.go::GRPC.Send",
+    "internal/client/websocket.go::WebSocket.Send",
+    "src/posting/app.py::MainScreen.send_request"
+   ]
+  },
+  {
+   "name": "OAuth 2 authorization server",
+   "type": "autenticazione",
+   "declared_in": [
+    "go.mod:14",
+    "internal/client/oauth.go:255"
+   ],
+   "used_by": [
+    "internal/client/oauth.go::OAuth.authorize",
+    "internal/client/oauth.go::OAuth.browserToken"
+   ]
+  },
+  {
+   "name": "OS credential store",
+   "type": "servizio o API",
+   "declared_in": [
+    "go.mod:12",
+    "internal/client/oauth.go:44"
+   ],
+   "used_by": [
+    "internal/client/oauth.go::keyringTokens.Get",
+    "internal/client/oauth.go::keyringTokens.Set",
+    "internal/client/oauth.go::keyringTokens.Delete"
+   ]
+  },
+  {
+   "name": "External editor and pager",
+   "type": "altro",
+   "declared_in": [
+    "internal/config/config.go:152",
+    "src/posting/config.py:190"
+   ],
+   "used_by": [
+    "internal/ui/external.go::App.runOnText"
+   ]
+  },
+  {
+   "registry": "sqlite",
+   "type": "database",
+   "declared_in": [
+    "src/posting/history.py:5"
+   ],
+   "used_by": [
+    "src/posting/history.py::HistoryStore._connect"
+   ]
+  },
+  {
+   "registry": "github",
+   "type": "servizio o API",
+   "declared_in": [
+    ".goreleaser.yaml:38",
+    ".github/workflows/coverage.yml:24"
+   ],
+   "used_by": [
+    ".github/workflows/release.yml",
+    ".github/workflows/coverage.yml",
+    ".github/workflows/test.yml"
+   ]
+  },
+  {
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/test.yml:1",
+    ".github/workflows/release.yml:1",
+    ".github/workflows/docs.yml:1",
+    ".github/workflows/coverage.yml:3"
+   ],
+   "used_by": [
+    ".github/workflows/test.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/docs.yml",
+    ".github/workflows/coverage.yml"
+   ]
+  },
+  {
+   "registry": "github.pages",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/docs.yml:28",
+    "docs/CNAME:1"
+   ],
+   "used_by": [
+    ".github/workflows/docs.yml"
+   ]
+  },
+  {
+   "name": "Homebrew",
+   "type": "servizio o API",
+   "declared_in": [
+    ".goreleaser.yaml:36",
+    ".github/workflows/release.yml:49"
+   ],
+   "used_by": [
+    ".goreleaser.yaml",
+    ".github/workflows/release.yml"
+   ]
+  }
+ ],
+ "entry_points": {
+  "main": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "posting",
+    "kind": "go_main",
+    "at": "cmd/posting/main.go:35",
+    "handler": "cmd/posting/main.go::run"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "examples/grpc",
+    "kind": "go_main",
+    "at": "examples/grpc/main.go:33",
+    "handler": "examples/grpc/main.go::newServer"
+   },
+   {
+    "module": "posting",
+    "name": "posting",
+    "kind": "console_script",
+    "at": "pyproject.toml:50",
+    "handler": "src/posting/__main__.py::cli"
+   },
+   {
+    "module": "posting",
+    "name": "python -m posting",
+    "kind": "module_main",
+    "at": "src/posting/__main__.py:213",
+    "handler": "src/posting/__main__.py::cli"
+   },
+   {
+    "module": null,
+    "name": "demo/server.py",
+    "kind": "script",
+    "at": "demo/server.py:92",
+    "handler": "demo/server.py::Handler"
+   },
+   {
+    "module": null,
+    "name": "docs/scripts/home_screens.py",
+    "kind": "script",
+    "at": "docs/scripts/home_screens.py:7",
+    "handler": "docs/scripts/home_screens.py"
+   },
+   {
+    "module": null,
+    "name": "docs/scripts/dev_styles.py",
+    "kind": "mkdocs_hook",
+    "at": "mkdocs.yml:63",
+    "handler": "docs/scripts/dev_styles.py"
+   },
+   {
+    "module": null,
+    "name": "demo/record.sh",
+    "kind": "script",
+    "at": "Makefile:25",
+    "handler": "demo/record.sh"
+   },
+   {
+    "module": null,
+    "name": ".agents/setup",
+    "kind": "script",
+    "at": ".agents/setup:1",
+    "handler": ".agents/setup"
+   }
+  ],
+  "command": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "posting import",
+    "at": "cmd/posting/main.go:57",
+    "handler": "cmd/posting/import.go::importCommand"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "posting locate",
+    "at": "cmd/posting/main.go:59",
+    "handler": "cmd/posting/main.go::locate"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "posting remote",
+    "at": "cmd/posting/main.go:61",
+    "handler": "cmd/posting/remote.go::remoteCommand"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "posting run",
+    "at": "cmd/posting/main.go:63",
+    "handler": "cmd/posting/run.go::runCommand"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "posting version",
+    "at": "cmd/posting/main.go:65",
+    "handler": "cmd/posting/main.go::run"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "posting remote skill",
+    "at": "cmd/posting/remote.go:210",
+    "handler": "skills/skills.go::UsingPosting"
+   },
+   {
+    "module": "posting",
+    "name": "posting (default)",
+    "at": "src/posting/__main__.py:64",
+    "handler": "src/posting/__main__.py::default"
+   },
+   {
+    "module": "posting",
+    "name": "posting locate",
+    "at": "src/posting/__main__.py:80",
+    "handler": "src/posting/__main__.py::locate"
+   },
+   {
+    "module": "posting",
+    "name": "posting import",
+    "at": "src/posting/__main__.py:96",
+    "handler": "src/posting/__main__.py::import_spec"
+   },
+   {
+    "module": "posting",
+    "name": "posting sponsors",
+    "at": "src/posting/__main__.py:177",
+    "handler": "src/posting/__main__.py::sponsors"
+   }
+  ],
+  "screen": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Workspace (request editor, response viewer, sidebar)",
+    "at": "internal/ui/app.go:921",
+    "symbol": "internal/ui/app.go::App.Build"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Command palette",
+    "at": "internal/ui/overlays.go:58",
+    "symbol": "internal/ui/overlays.go::App.openPalette"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Help overlay",
+    "at": "internal/ui/overlays.go:466",
+    "symbol": "internal/ui/overlays.go::helpOverlay"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Save request dialog",
+    "at": "internal/ui/overlays.go:585",
+    "symbol": "internal/ui/overlays.go::saveOverlay"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Variables overlay",
+    "at": "internal/ui/overlays.go:813",
+    "symbol": "internal/ui/overlays.go::variablesOverlay"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Confirmation overlay",
+    "at": "internal/ui/overlays.go:978",
+    "symbol": "internal/ui/overlays.go::confirmOverlay"
+   },
+   {
+    "module": "posting",
+    "name": "MainScreen",
+    "at": "src/posting/app.py:122",
+    "symbol": "src/posting/app.py::MainScreen"
+   },
+   {
+    "module": "posting",
+    "name": "HelpScreen",
+    "at": "src/posting/help_screen.py:48",
+    "symbol": "src/posting/help_screen.py::HelpScreen"
+   },
+   {
+    "module": "posting",
+    "name": "JumpOverlay",
+    "at": "src/posting/jump_overlay.py:16",
+    "symbol": "src/posting/jump_overlay.py::JumpOverlay"
+   },
+   {
+    "module": "posting",
+    "name": "VariablesModal",
+    "at": "src/posting/widgets/variables_modal.py:12",
+    "symbol": "src/posting/widgets/variables_modal.py::VariablesModal"
+   },
+   {
+    "module": "posting",
+    "name": "NewRequestModal",
+    "at": "src/posting/widgets/collection/new_request_modal.py:58",
+    "symbol": "src/posting/widgets/collection/new_request_modal.py::NewRequestModal"
+   },
+   {
+    "module": "posting",
+    "name": "LoadEnvFileDialog",
+    "at": "src/posting/widgets/load_env_file_dialog.py:214",
+    "symbol": "src/posting/widgets/load_env_file_dialog.py::LoadEnvFileDialog"
+   },
+   {
+    "module": "posting",
+    "name": "ConfirmationModal",
+    "at": "src/posting/widgets/confirmation.py:12",
+    "symbol": "src/posting/widgets/confirmation.py::ConfirmationModal"
+   },
+   {
+    "module": "posting",
+    "name": "KeyValueCopyModal",
+    "at": "src/posting/widgets/key_value_copy_modal.py:15",
+    "symbol": "src/posting/widgets/key_value_copy_modal.py::KeyValueCopyModal"
+   }
+  ],
+  "action": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "Send (ctrl+j, alt+enter)",
+    "in": "internal/ui/actions.go",
+    "at": "internal/ui/actions.go:26",
+    "handler": "internal/ui/app.go::App.send"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "Search requests (ctrl+g)",
+    "in": "internal/ui/actions.go",
+    "at": "internal/ui/actions.go:28",
+    "handler": "internal/ui/actions.go::App.actions"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "Toggle gRPC stream or WebSocket (alt+j)",
+    "in": "internal/ui/actions.go",
+    "at": "internal/ui/actions.go:29",
+    "handler": "internal/ui/app.go::App.toggleStream"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "Save (ctrl+s)",
+    "in": "internal/ui/actions.go",
+    "at": "internal/ui/actions.go:30",
+    "handler": "internal/ui/app.go::App.saveRequest"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "New tab (ctrl+n)",
+    "in": "internal/ui/actions.go",
+    "at": "internal/ui/actions.go:31",
+    "handler": "internal/ui/app.go::App.newTab"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "Commands (ctrl+p)",
+    "in": "internal/ui/actions.go",
+    "at": "internal/ui/actions.go:32",
+    "handler": "internal/ui/overlays.go::App.openPalette"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "Editor (f4)",
+    "in": "internal/ui/external.go",
+    "at": "internal/ui/external.go:86",
+    "handler": "internal/ui/external.go::App.openInEditor"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "Pager (f3)",
+    "in": "internal/ui/external.go",
+    "at": "internal/ui/external.go:85",
+    "handler": "internal/ui/external.go::App.openInPager"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "label": "Switch environment (palette item)",
+    "in": "internal/ui/environments.go",
+    "at": "internal/ui/environments.go:236",
+    "handler": "internal/ui/environments.go::App.switchEnvironment"
+   },
+   {
+    "module": "posting",
+    "label": "Send request (ctrl+j, alt+enter)",
+    "in": "src/posting/app.py",
+    "at": "src/posting/app.py:127",
+    "handler": "src/posting/app.py::MainScreen.send_request"
+   },
+   {
+    "module": "posting",
+    "label": "Save request",
+    "in": "src/posting/app.py",
+    "at": "src/posting/app.py:779",
+    "handler": "src/posting/app.py::MainScreen.action_save_request"
+   }
+  ],
+  "event": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "collection file polling",
+    "kind": "interval",
+    "at": "internal/ui/watch.go:25",
+    "handler": "internal/ui/watch.go::App.watchCollection"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "SIGINT/SIGTERM during posting run",
+    "kind": "os_signal",
+    "at": "cmd/posting/run.go:201",
+    "handler": "cmd/posting/run.go::runCommand"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "OAuth loopback redirect",
+    "kind": "local_http_listener",
+    "at": "internal/client/oauth.go:289",
+    "handler": "internal/client/oauth.go::OAuth.browserToken"
+   },
+   {
+    "module": "posting",
+    "name": "environment files change",
+    "kind": "file_watch",
+    "at": "src/posting/app.py:1434",
+    "handler": "src/posting/app.py::Posting.reload_variables"
+   },
+   {
+    "module": "posting",
+    "name": "collection folder change",
+    "kind": "file_watch",
+    "at": "src/posting/app.py:1448",
+    "handler": "src/posting/app.py::Posting"
+   }
+  ],
+  "ipc": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "kind": "unix_domain_socket",
+    "protocol": "one JSON Request and one JSON Reply per connection on <socket dir>/<pid>.sock",
+    "at": "internal/remote/server.go:48",
+    "handler": "internal/remote/server.go::Server.serveConn",
+    "caller": "internal/remote/client.go::Call"
+   }
+  ],
+  "route": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "method": "RPC",
+    "path": "info",
+    "at": "internal/remote/protocol.go:24",
+    "handler": "internal/remote/server.go::Server.serveConn",
+    "literal": "\"info\""
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "method": "RPC",
+    "path": "requests",
+    "at": "internal/remote/protocol.go:26",
+    "handler": "internal/ui/remote.go::App.handleRemote",
+    "literal": "\"requests\""
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "method": "RPC",
+    "path": "show",
+    "at": "internal/remote/protocol.go:28",
+    "handler": "internal/ui/remote.go::App.handleRemote",
+    "literal": "\"show\""
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "method": "RPC",
+    "path": "open",
+    "at": "internal/remote/protocol.go:30",
+    "handler": "internal/ui/remote.go::App.handleRemote",
+    "literal": "\"open\""
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "method": "RPC",
+    "path": "send",
+    "at": "internal/remote/protocol.go:33",
+    "handler": "internal/ui/remote.go::App.handleRemote",
+    "literal": "\"send\""
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "method": "RPC",
+    "path": "response",
+    "at": "internal/remote/protocol.go:35",
+    "handler": "internal/ui/remote.go::App.handleRemote",
+    "literal": "\"response\""
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "method": "RPC",
+    "path": "env",
+    "at": "internal/remote/protocol.go:38",
+    "handler": "internal/ui/remote.go::App.handleRemote",
+    "literal": "\"env\""
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "method": "RPC",
+    "path": "save",
+    "at": "internal/remote/protocol.go:41",
+    "handler": "internal/ui/remote.go::App.handleRemote",
+    "literal": "\"save\""
+   },
+   {
+    "module": null,
+    "method": "RPC",
+    "path": "/demo.v1.Greeter/SayHello",
+    "at": "examples/grpc/main.go:72",
+    "handler": "examples/grpc/main.go::newServer",
+    "literal": "SayHello"
+   },
+   {
+    "module": null,
+    "method": "RPC",
+    "path": "/demo.v1.Greeter/StreamGreetings",
+    "at": "examples/grpc/main.go:88",
+    "handler": "examples/grpc/main.go::newServer",
+    "literal": "StreamGreetings"
+   },
+   {
+    "module": null,
+    "method": "RPC",
+    "path": "/demo.v1.Greeter/CollectNames",
+    "at": "examples/grpc/main.go:114",
+    "handler": "examples/grpc/main.go::newServer",
+    "literal": "CollectNames"
+   },
+   {
+    "module": null,
+    "method": "RPC",
+    "path": "/demo.v1.Greeter/Chat",
+    "at": "examples/grpc/main.go:137",
+    "handler": "examples/grpc/main.go::newServer",
+    "literal": "Chat"
+   },
+   {
+    "module": null,
+    "method": "GET",
+    "path": "/health",
+    "at": "demo/server.py:53",
+    "handler": "demo/server.py::Handler.do_GET"
+   },
+   {
+    "module": null,
+    "method": "GET",
+    "path": "/users",
+    "at": "demo/server.py:55",
+    "handler": "demo/server.py::Handler.do_GET"
+   },
+   {
+    "module": null,
+    "method": "GET",
+    "path": "/users/{id}",
+    "at": "demo/server.py:57",
+    "handler": "demo/server.py::Handler.do_GET",
+    "literal": "/users/"
+   },
+   {
+    "module": null,
+    "method": "GET",
+    "path": "/auth/me",
+    "at": "demo/server.py:59",
+    "handler": "demo/server.py::Handler.do_GET"
+   },
+   {
+    "module": null,
+    "method": "GET",
+    "path": "/orders*",
+    "at": "demo/server.py:61",
+    "handler": "demo/server.py::Handler.do_GET",
+    "literal": "/orders"
+   },
+   {
+    "module": null,
+    "method": "POST",
+    "path": "/users",
+    "at": "demo/server.py:68",
+    "handler": "demo/server.py::Handler.do_POST"
+   },
+   {
+    "module": null,
+    "method": "POST",
+    "path": "/graphql",
+    "at": "demo/server.py:71",
+    "handler": "demo/server.py::Handler.do_POST"
+   },
+   {
+    "module": null,
+    "method": "POST",
+    "path": "/auth/login",
+    "at": "demo/server.py:78",
+    "handler": "demo/server.py::Handler.do_POST"
+   },
+   {
+    "module": null,
+    "method": "POST",
+    "path": "/orders",
+    "at": "demo/server.py:80",
+    "handler": "demo/server.py::Handler.do_POST"
+   },
+   {
+    "module": null,
+    "method": "POST",
+    "path": "/*",
+    "at": "demo/server.py:83",
+    "handler": "demo/server.py::Handler.do_POST",
+    "literal": "self.respond(204)"
+   },
+   {
+    "module": null,
+    "method": "PATCH",
+    "path": "/*",
+    "at": "demo/server.py:85",
+    "handler": "demo/server.py::Handler.do_PATCH",
+    "literal": "def do_PATCH"
+   },
+   {
+    "module": null,
+    "method": "DELETE",
+    "path": "/*",
+    "at": "demo/server.py:88",
+    "handler": "demo/server.py::Handler.do_DELETE",
+    "literal": "def do_DELETE"
+   }
+  ],
+  "test": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "go test ./... (unit tests beside every package)",
+    "runner": "go test",
+    "at": "internal/client/http_test.go:1"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "internal/ui (Terma SVG snapshot tests in internal/ui/testdata)",
+    "runner": "go test",
+    "at": "internal/ui/commands_test.go:182"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "TestGenerateHomepageScenes (docs screens, only with HOMEPAGE_OUT)",
+    "runner": "go test",
+    "at": "internal/ui/homepage_scenes_test.go:119"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "examples/grpc server test",
+    "runner": "go test",
+    "at": "examples/grpc/main_test.go:1"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "importer fuzz seeds",
+    "runner": "go test",
+    "at": "internal/importing/openapi/testdata/fuzz/FuzzParameterRoundtrip/295b3d32146579ad"
+   },
+   {
+    "module": "posting",
+    "name": "Textual snapshot tests",
+    "runner": "pytest",
+    "at": "tests/test_snapshots.py:43"
+   },
+   {
+    "module": "posting",
+    "name": "unit and pilot tests",
+    "runner": "pytest",
+    "at": "tests/test_curl_import.py:1"
+   }
+  ],
+  "ci": [
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Continuous Integration / go (ubuntu, macos)",
+    "at": ".github/workflows/test.yml:13"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Continuous Integration / goreleaser",
+    "at": ".github/workflows/test.yml:32"
+   },
+   {
+    "module": "posting",
+    "name": "Continuous Integration / python",
+    "at": ".github/workflows/test.yml:50"
+   },
+   {
+    "module": "posting",
+    "name": "Post Coverage Comment",
+    "at": ".github/workflows/coverage.yml:12"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Release / release",
+    "at": ".github/workflows/release.yml:14"
+   },
+   {
+    "module": "github.com/darrenburns/posting/v3",
+    "name": "Release / homebrew",
+    "at": ".github/workflows/release.yml:33"
+   },
+   {
+    "module": "posting",
+    "name": "docs / deploy",
+    "at": ".github/workflows/docs.yml:9"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "caller": "internal/remote/client.go:60",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "info",
+   "handler": "internal/remote/server.go::Server.serveConn"
+  },
+  {
+   "caller": "cmd/posting/remote.go:231",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "info",
+   "handler": "internal/remote/server.go::Server.serveConn"
+  },
+  {
+   "caller": "cmd/posting/remote.go:259",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "requests",
+   "handler": "internal/ui/remote.go::App.handleRemote"
+  },
+  {
+   "caller": "cmd/posting/remote.go:259",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "show",
+   "handler": "internal/ui/remote.go::App.handleRemote"
+  },
+  {
+   "caller": "cmd/posting/remote.go:259",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "open",
+   "handler": "internal/ui/remote.go::App.handleRemote"
+  },
+  {
+   "caller": "cmd/posting/remote.go:259",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "send",
+   "handler": "internal/ui/remote.go::App.handleRemote"
+  },
+  {
+   "caller": "cmd/posting/remote.go:259",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "response",
+   "handler": "internal/ui/remote.go::App.handleRemote"
+  },
+  {
+   "caller": "cmd/posting/remote.go:259",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "env",
+   "handler": "internal/ui/remote.go::App.handleRemote"
+  },
+  {
+   "caller": "cmd/posting/remote.go:259",
+   "module": "github.com/darrenburns/posting/v3",
+   "method": "RPC",
+   "path": "save",
+   "handler": "internal/ui/remote.go::App.handleRemote"
+  },
+  {
+   "caller": "examples/grpc/collection/01-unary.posting.yaml:6",
+   "module": null,
+   "method": "RPC",
+   "path": "/demo.v1.Greeter/SayHello",
+   "handler": "examples/grpc/main.go::newServer"
+  },
+  {
+   "caller": "examples/grpc/collection/02-server-stream.posting.yaml:6",
+   "module": null,
+   "method": "RPC",
+   "path": "/demo.v1.Greeter/StreamGreetings",
+   "handler": "examples/grpc/main.go::newServer"
+  },
+  {
+   "caller": "examples/grpc/collection/03-client-stream.posting.yaml:6",
+   "module": null,
+   "method": "RPC",
+   "path": "/demo.v1.Greeter/CollectNames",
+   "handler": "examples/grpc/main.go::newServer"
+  },
+  {
+   "caller": "examples/grpc/collection/04-bidi-stream.posting.yaml:6",
+   "module": null,
+   "method": "RPC",
+   "path": "/demo.v1.Greeter/Chat",
+   "handler": "examples/grpc/main.go::newServer"
+  },
+  {
+   "caller": "demo/sample-api/health.posting.yaml:3",
+   "module": null,
+   "method": "GET",
+   "path": "/health",
+   "handler": "demo/server.py::Handler.do_GET"
+  },
+  {
+   "caller": "demo/sample-api/users/list-users.posting.yaml:6",
+   "module": null,
+   "method": "GET",
+   "path": "/users",
+   "handler": "demo/server.py::Handler.do_GET"
+  },
+  {
+   "caller": "demo/sample-api/users/get-user.posting.yaml:3",
+   "module": null,
+   "method": "GET",
+   "path": "/users/{id}",
+   "handler": "demo/server.py::Handler.do_GET"
+  },
+  {
+   "caller": "demo/sample-api/auth/me.posting.yaml:2",
+   "module": null,
+   "method": "GET",
+   "path": "/auth/me",
+   "handler": "demo/server.py::Handler.do_GET"
+  },
+  {
+   "caller": "demo/sample-api/orders/list-orders.posting.yaml:2",
+   "module": null,
+   "method": "GET",
+   "path": "/orders*",
+   "handler": "demo/server.py::Handler.do_GET"
+  },
+  {
+   "caller": "demo/sample-api/orders/get-order.posting.yaml:2",
+   "module": null,
+   "method": "GET",
+   "path": "/orders*",
+   "handler": "demo/server.py::Handler.do_GET"
+  },
+  {
+   "caller": "demo/sample-api/users/create-user.posting.yaml:4",
+   "module": null,
+   "method": "POST",
+   "path": "/users",
+   "handler": "demo/server.py::Handler.do_POST"
+  },
+  {
+   "caller": "demo/sample-api/graphql/get-user.posting.yaml:4",
+   "module": null,
+   "method": "POST",
+   "path": "/graphql",
+   "handler": "demo/server.py::Handler.do_POST"
+  },
+  {
+   "caller": "demo/sample-api/auth/login.posting.yaml:4",
+   "module": null,
+   "method": "POST",
+   "path": "/auth/login",
+   "handler": "demo/server.py::Handler.do_POST"
+  },
+  {
+   "caller": "demo/sample-api/orders/create-order.posting.yaml:3",
+   "module": null,
+   "method": "POST",
+   "path": "/orders",
+   "handler": "demo/server.py::Handler.do_POST"
+  },
+  {
+   "caller": "demo/sample-api/auth/logout.posting.yaml:3",
+   "module": null,
+   "method": "POST",
+   "path": "/*",
+   "handler": "demo/server.py::Handler.do_POST"
+  },
+  {
+   "caller": "demo/sample-api/users/update-user.posting.yaml:3",
+   "module": null,
+   "method": "PATCH",
+   "path": "/*",
+   "handler": "demo/server.py::Handler.do_PATCH"
+  },
+  {
+   "caller": "demo/sample-api/users/delete-user.posting.yaml:4",
+   "module": null,
+   "method": "DELETE",
+   "path": "/*",
+   "handler": "demo/server.py::Handler.do_DELETE"
+  }
+ ],
+ "external_calls": [
+  {
+   "caller": "internal/client/http.go:216",
+   "to": "Target APIs",
+   "what": "sends HTTP and GraphQL requests (and SSE) with net/http"
+  },
+  {
+   "caller": "internal/client/grpc.go:519",
+   "to": "Target APIs",
+   "what": "opens a gRPC connection for reflection, unary and streaming calls"
+  },
+  {
+   "caller": "internal/client/websocket.go:180",
+   "to": "Target APIs",
+   "what": "dials a WebSocket with gorilla/websocket"
+  },
+  {
+   "caller": "src/posting/app.py:478",
+   "to": "Target APIs",
+   "what": "Posting 2 sends the request with httpx.AsyncClient"
+  },
+  {
+   "caller": "internal/client/oauth.go:170",
+   "to": "OAuth 2 authorization server",
+   "what": "client credentials token request"
+  },
+  {
+   "caller": "internal/client/oauth.go:174",
+   "to": "OAuth 2 authorization server",
+   "what": "refresh token request"
+  },
+  {
+   "caller": "internal/client/oauth.go:356",
+   "to": "OAuth 2 authorization server",
+   "what": "authorization code exchange with the PKCE verifier"
+  },
+  {
+   "caller": "internal/client/oauth.go:344",
+   "to": "Browser",
+   "what": "opens the authorization URL in the user's browser"
+  },
+  {
+   "caller": "internal/client/oauth.go:44",
+   "to": "OS credential store",
+   "what": "reads a stored token (service posting.oauth2)"
+  },
+  {
+   "caller": "internal/client/oauth.go:45",
+   "to": "OS credential store",
+   "what": "stores a token"
+  },
+  {
+   "caller": "internal/client/oauth.go:46",
+   "to": "OS credential store",
+   "what": "forgets a token"
+  },
+  {
+   "caller": "internal/ui/external.go:40",
+   "to": "External editor and pager",
+   "what": "runs $EDITOR or $PAGER on a temporary file"
+  },
+  {
+   "caller": "src/posting/history.py:58",
+   "to": "sqlite",
+   "what": "opens the per-collection history database"
+  },
+  {
+   "caller": ".github/workflows/release.yml:28",
+   "to": "github",
+   "what": "GoReleaser publishes the release and commits the cask to darrenburns/homebrew-homebrew"
+  },
+  {
+   "caller": ".github/workflows/release.yml:49",
+   "to": "Homebrew",
+   "what": "installs the published posting@beta cask and checks its version"
+  },
+  {
+   "caller": ".github/workflows/coverage.yml:24",
+   "to": "github",
+   "what": "posts the coverage comment on the pull request"
+  },
+  {
+   "caller": ".github/workflows/docs.yml:28",
+   "to": "github.pages",
+   "what": "pushes the built MkDocs site to gh-pages"
+  }
+ ],
+ "stores": {
+  "collection/request_files": {
+   "node_type": "entità",
+   "kind": "*.posting.yaml files under the collection directory (default $XDG_DATA_HOME/posting/default)",
+   "declared_in": [
+    "internal/collection/dir.go:44",
+    "internal/paths/paths.go:37",
+    "src/posting/collection.py:500"
+   ],
+   "writes": [
+    "internal/collection/dir.go::Dir.write",
+    "internal/collection/dir.go::Dir.Delete",
+    "internal/importing/write.go::Write",
+    "src/posting/collection.py::RequestModel.save_to_disk",
+    "src/posting/collection.py::Collection.save_to_disk"
+   ],
+   "reads": [
+    "internal/collection/dir.go::Dir.Load",
+    "internal/collection/dir.go::Dir.Signature",
+    "src/posting/collection.py::Collection.from_directory"
+   ],
+   "through": {
+    "writes": [
+     "internal/ui/app.go::App.writeRequest",
+     "internal/ui/app.go::App.createRequest",
+     "internal/ui/app.go::App.deleteRequests",
+     "cmd/posting/import.go::importCommand",
+     "src/posting/app.py::MainScreen.action_save_request",
+     "src/posting/__main__.py::import_spec"
+    ],
+    "reads": [
+     "cmd/posting/main.go::appConfig",
+     "cmd/posting/run.go::loadRunRequests",
+     "internal/ui/watch.go::App.watchCollection",
+     "src/posting/__main__.py::make_posting"
+    ]
+   }
+  },
+  "collection/env_files": {
+   "node_type": "filesystem",
+   "kind": "dotenv files (posting.env, NAME.env, NAME.local.env) in the working, collection and config directories",
+   "declared_in": [
+    "internal/env/dotenv.go:253",
+    "src/posting/variables.py:36"
+   ],
+   "writes": [
+    "internal/importing/write.go::Write",
+    "src/posting/importing/postman.py::create_env_file"
+   ],
+   "reads": [
+    "internal/env/dotenv.go::Load",
+    "internal/env/dotenv.go::Discover",
+    "src/posting/variables.py::load_variables"
+   ],
+   "through": {
+    "writes": [
+     "cmd/posting/import.go::importCommand",
+     "src/posting/__main__.py::import_spec"
+    ],
+    "reads": [
+     "cmd/posting/main.go::appConfig",
+     "cmd/posting/run.go::runCommand",
+     "internal/ui/environments.go::App.environmentItems",
+     "src/posting/app.py::Posting.reload_variables"
+    ]
+   }
+  },
+  "collection/scripts": {
+   "node_type": "filesystem",
+   "kind": "Python setup, on_request and on_response scripts a Posting 2 request names, relative to the collection",
+   "declared_in": [
+    "src/posting/scripts.py:174"
+   ],
+   "writes": [],
+   "reads": [
+    "src/posting/scripts.py::_import_script_as_module"
+   ],
+   "through": {
+    "reads": [
+     "src/posting/app.py::MainScreen.send_request"
+    ]
+   }
+  },
+  "config/config.yaml": {
+   "node_type": "filesystem",
+   "kind": "YAML settings at $XDG_CONFIG_HOME/posting/config.yaml or $POSTING_CONFIG_FILE",
+   "declared_in": [
+    "internal/paths/paths.go:33",
+    "src/posting/config.py:235"
+   ],
+   "writes": [
+    "src/posting/__main__.py::create_config_file"
+   ],
+   "reads": [
+    "internal/config/config.go::load",
+    "src/posting/config.py::Settings"
+   ],
+   "through": {
+    "reads": [
+     "cmd/posting/main.go::appConfig",
+     "cmd/posting/run.go::runCommand",
+     "src/posting/__main__.py::make_posting"
+    ]
+   }
+  },
+  "data/themes": {
+   "node_type": "filesystem",
+   "kind": "user theme YAML files in $XDG_DATA_HOME/posting/themes",
+   "declared_in": [
+    "internal/paths/paths.go:40"
+   ],
+   "writes": [],
+   "reads": [
+    "internal/themes/themes.go::LoadDir",
+    "src/posting/themes.py::load_user_themes"
+   ]
+  },
+  "data/history/<sha256>.json": {
+   "node_type": "filesystem",
+   "kind": "Posting 3 response history, one JSON file per collection, guarded by a .lock file",
+   "declared_in": [
+    "internal/history/history.go:35",
+    "internal/paths/paths.go:43"
+   ],
+   "writes": [
+    "internal/history/history.go::Store.write"
+   ],
+   "reads": [
+    "internal/history/history.go::Store.read"
+   ],
+   "through": {
+    "writes": [
+     "internal/ui/history.go::App.appendHistory",
+     "internal/ui/history.go::App.queueHistory"
+    ],
+    "reads": [
+     "internal/ui/app.go::New"
+    ]
+   }
+  },
+  "data/history/<sha256>.sqlite3/responses": {
+   "node_type": "entità",
+   "kind": "Posting 2 response history, SQLite table responses in one file per collection",
+   "declared_in": [
+    "src/posting/history.py:51",
+    "src/posting/history.py:65"
+   ],
+   "writes": [
+    "src/posting/history.py::HistoryStore.record",
+    "src/posting/history.py::HistoryStore.delete",
+    "src/posting/history.py::HistoryStore.clear"
+   ],
+   "reads": [
+    "src/posting/history.py::HistoryStore.entries",
+    "src/posting/history.py::HistoryStore.load"
+   ]
+  },
+  "data/environments.json": {
+   "node_type": "filesystem",
+   "kind": "environment last chosen per collection",
+   "declared_in": [
+    "internal/paths/paths.go:46"
+   ],
+   "writes": [
+    "internal/env/memory.go::Memory.Remember"
+   ],
+   "reads": [
+    "internal/env/memory.go::Memory.Recall"
+   ],
+   "through": {
+    "writes": [
+     "internal/ui/environments.go::App.switchEnvironment"
+    ],
+    "reads": [
+     "cmd/posting/main.go::appConfig"
+    ]
+   }
+  },
+  "runtime/posting/<pid>.sock": {
+   "node_type": "filesystem",
+   "kind": "Unix sockets of running instances in $XDG_RUNTIME_DIR/posting or $TMPDIR/posting-<uid>",
+   "declared_in": [
+    "internal/paths/paths.go:51",
+    "internal/remote/server.go:45"
+   ],
+   "writes": [
+    "internal/remote/server.go::Listen",
+    "internal/remote/server.go::Server.Close"
+   ],
+   "reads": [
+    "internal/remote/client.go::Instances"
+   ],
+   "through": {
+    "writes": [
+     "cmd/posting/main.go::listenForRemote"
+    ],
+    "reads": [
+     "cmd/posting/remote.go::remoteCommand"
+    ]
+   }
+  },
+  "keyring/posting.oauth2": {
+   "node_type": "external",
+   "kind": "OAuth tokens in the OS credential store, keyed per OAuth configuration",
+   "declared_in": [
+    "internal/client/oauth.go:44"
+   ],
+   "writes": [
+    "internal/client/oauth.go::keyringTokens.Set",
+    "internal/client/oauth.go::keyringTokens.Delete"
+   ],
+   "reads": [
+    "internal/client/oauth.go::keyringTokens.Get"
+   ],
+   "through": {
+    "writes": [
+     "internal/client/oauth.go::OAuth.authorize",
+     "internal/client/oauth.go::OAuth.Forget"
+    ],
+    "reads": [
+     "internal/client/oauth.go::OAuth.authorize"
+    ]
+   }
+  },
+  "files/saved_responses": {
+   "node_type": "filesystem",
+   "kind": "response bodies saved by the user to a file of their choice",
+   "declared_in": [
+    "internal/ui/response_save.go:64"
+   ],
+   "writes": [
+    "internal/ui/response_save.go"
+   ],
+   "reads": []
+  }
+ },
+ "config": [
+  {
+   "key": "POSTING_CONFIG_FILE",
+   "declared_in": [
+    "internal/paths/paths.go:27",
+    "src/posting/config.py:235"
+   ],
+   "reads": [
+    "internal/paths/paths.go:27",
+    "src/posting/config.py:235"
+   ],
+   "note": "Path of the config file instead of $XDG_CONFIG_HOME/posting/config.yaml; both versions read it."
+  },
+  {
+   "key": "POSTING_*",
+   "declared_in": [
+    "internal/config/config.go:199",
+    "src/posting/config.py:125"
+   ],
+   "reads": [
+    "internal/config/config.go:199",
+    "src/posting/config.py:125"
+   ],
+   "note": "Any setting of config.yaml as a variable (POSTING_ prefix, nested keys); Go parses them as YAML, Posting 2 through pydantic-settings env_prefix."
+  },
+  {
+   "key": "XDG_CONFIG_HOME",
+   "declared_in": [
+    "internal/paths/paths.go:13"
+   ],
+   "reads": [
+    "internal/paths/paths.go:63"
+   ],
+   "note": "Root of the config directory; Posting 2 reads it through xdg-base-dirs."
+  },
+  {
+   "key": "XDG_DATA_HOME",
+   "declared_in": [
+    "internal/paths/paths.go:16"
+   ],
+   "reads": [
+    "internal/paths/paths.go:63"
+   ],
+   "note": "Root of the default collection, themes, history and environment memory."
+  },
+  {
+   "key": "XDG_RUNTIME_DIR",
+   "declared_in": [
+    "internal/paths/paths.go:52"
+   ],
+   "reads": [
+    "internal/paths/paths.go:52"
+   ],
+   "note": "Directory of the instance sockets; a per-user temporary directory otherwise."
+  },
+  {
+   "key": "POSTING_INSTANCE",
+   "declared_in": [
+    "cmd/posting/remote.go:225"
+   ],
+   "reads": [
+    "cmd/posting/remote.go:225"
+   ],
+   "note": "Instance (pid or socket path) posting remote talks to when --instance is absent."
+  },
+  {
+   "key": "EDITOR",
+   "declared_in": [
+    "internal/config/config.go:153",
+    "src/posting/config.py:205"
+   ],
+   "reads": [
+    "internal/config/config.go:153",
+    "src/posting/config.py:205"
+   ],
+   "note": "Default external editor."
+  },
+  {
+   "key": "PAGER",
+   "declared_in": [
+    "internal/config/config.go:152",
+    "src/posting/config.py:190"
+   ],
+   "reads": [
+    "internal/config/config.go:152",
+    "src/posting/config.py:190"
+   ],
+   "note": "Default external pager."
+  },
+  {
+   "key": "TERM_PROGRAM, TERM, GHOSTTY_RESOURCES_DIR",
+   "declared_in": [
+    "internal/config/config.go:305"
+   ],
+   "reads": [
+    "internal/config/config.go:305",
+    "internal/config/config.go:310",
+    "src/posting/app.py:1624"
+   ],
+   "note": "Terminal detection: Nerd Font glyphs on Ghostty, Apple Terminal workarounds in Posting 2."
+  },
+  {
+   "key": "host environment",
+   "declared_in": [
+    "internal/env/dotenv.go:450",
+    "src/posting/variables.py:66"
+   ],
+   "reads": [
+    "internal/env/dotenv.go:450",
+    "src/posting/variables.py:66"
+   ],
+   "note": "With use_host_environment every process variable is available to requests as ${NAME}."
+  },
+  {
+   "key": "HOMEPAGE_OUT",
+   "declared_in": [
+    "internal/ui/homepage_scenes_test.go:120"
+   ],
+   "reads": [
+    "internal/ui/homepage_scenes_test.go:120"
+   ],
+   "note": "Output folder of the docs screen captures; set by make docs-screens."
+  },
+  {
+   "key": "POSTING_UI_FOCUS_SVG",
+   "declared_in": [
+    "internal/ui/send_focus_test.go:82"
+   ],
+   "reads": [
+    "internal/ui/send_focus_test.go:82"
+   ],
+   "note": "Optional path where a UI test writes an SVG for inspection."
+  },
+  {
+   "key": "DEMO_HOME",
+   "declared_in": [
+    "demo/record.sh:10"
+   ],
+   "reads": [
+    "demo/readme.tape:17"
+   ],
+   "note": "Temporary home of the README recording, holding the built binary, config and data."
+  },
+  {
+   "key": "GOTOOLCHAIN",
+   "declared_in": [
+    ".agents/setup:47"
+   ],
+   "reads": [
+    ".agents/setup:47"
+   ],
+   "note": "Set to local by the agent setup so Go does not download another toolchain."
+  },
+  {
+   "key": "PYTEST_ADDOPTS",
+   "declared_in": [
+    ".github/workflows/test.yml:10"
+   ],
+   "reads": [
+    ".github/workflows/test.yml:10"
+   ],
+   "note": "Colour output of pytest in CI."
+  },
+  {
+   "key": "HOMEBREW_TAP_GITHUB_TOKEN",
+   "declared_in": [
+    ".github/workflows/release.yml:31",
+    ".goreleaser.yaml:41"
+   ],
+   "reads": [
+    ".goreleaser.yaml:41"
+   ],
+   "note": "Secret token GoReleaser uses to push the cask to the tap repository."
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "declared_in": [
+    ".github/workflows/release.yml:30",
+    ".github/workflows/test.yml:71",
+    ".github/workflows/coverage.yml:26"
+   ],
+   "reads": [
+    ".github/workflows/release.yml:30"
+   ],
+   "note": "Actions token for the release and the coverage comment."
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Posting is a terminal client with no HTTP server of its own; its routes are the RPC commands of the Unix-socket remote control, plus the two demo servers (examples/grpc and demo/server.py) which belong to no module",
+   "class": "no_http_routes"
+  },
+  {
+   "what": "Requests go to whatever hosts the user's request files and environments name; Target APIs and the OAuth 2 server are not fixed services",
+   "class": "user_defined_targets"
+  },
+  {
+   "what": "client.ByKind chooses the HTTP, gRPC or WebSocket sender at run time from the request kind",
+   "class": "dynamic_dispatch"
+  },
+  {
+   "what": "POSTING_* variables map to any nested setting, and use_host_environment exposes every process variable to requests; the full list of names is open",
+   "class": "dynamic_env_lookup"
+  },
+  {
+   "what": "UI actions are listed for the main keybindings only; the command palette items (overlays.go paletteItems) and per-widget Terma keybinds, around 100, are not enumerated",
+   "class": "not_enumerated"
+  },
+  {
+   "what": "Posting 2 user scripts (setup, on_request, on_response) are arbitrary Python files of the user's collection loaded with importlib",
+   "class": "dynamic_import"
+  },
+  {
+   "what": "the OAuth loopback redirect listens on the host and port of the request's redirect URI; its path is user-configured",
+   "class": "user_defined_targets"
+  }
+ ]
+}
