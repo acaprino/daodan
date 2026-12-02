@@ -1,0 +1,52 @@
+# The update shared by the apps of the suite: the same file in Imago, Mukade, Xiox, Muro, Daodan and Chrysalis. It takes the
+# current releases of Sigrid and Imago onto develop (.github/scripts/suite.mjs says how), and then runs the checks of develop
+# that .github/suite.json names: a push made by this workflow starts no workflow by itself.
+# It runs every day, and on demand (gh workflow run suite.yml). A release of Sigrid or Imago can also start it, with a
+# repository_dispatch of type suite-release. GitHub runs a schedule and a dispatch only from the file on main: it works once
+# a release has brought it there.
+name: Suite update
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [suite-release]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: suite-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: develop
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - name: Take the current releases
+        run: node .github/scripts/suite.mjs
+      - name: Commit to develop
+        id: commit
+        run: |
+          if git diff --quiet; then
+            echo "Sigrid and Imago are already the current releases."
+            exit 0
+          fi
+          git diff --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam 'chore(deps): take the current releases of Sigrid and Imago'
+          git push origin HEAD:develop
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Check develop
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in $(node -p "require('./.github/suite.json').verify.join(' ')"); do
+            gh workflow run "$workflow" --ref develop
+          done
