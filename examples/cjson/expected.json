@@ -89,6 +89,7 @@
  "workspace": null,
  "toolchains": [
   {"tool": "cmake", "version": "3.5", "declared_in": "CMakeLists.txt#cmake_minimum_required"},
+  {"tool": "cmake", "version": "3.5", "declared_in": "library_config/uninstall.cmake#cmake_minimum_required"},
   {"tool": "c", "version": "c89", "declared_in": "CMakeLists.txt#custom_compiler_flags"},
   {"tool": "c", "version": "c89", "declared_in": "Makefile#CC"},
   {"tool": "msvc", "version": "Visual Studio 14 2015", "declared_in": "appveyor.yml#environment.matrix.GENERATOR"},
