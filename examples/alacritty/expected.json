@@ -9,7 +9,6 @@
   {"path": "scripts/colors.sh", "language": "Shell"},
   {"path": ".github/workflows/upload_asset.sh", "language": "Shell"},
   {"path": "extra/completions/alacritty.bash", "language": "Shell"},
-  {"path": "extra/completions/_alacritty", "language": "Shell"},
   {"path": "extra/completions/alacritty.fish", "language": "fish"},
   {"path": "Makefile", "language": "Makefile"},
   {"path": "Cargo.toml", "language": "TOML"},
