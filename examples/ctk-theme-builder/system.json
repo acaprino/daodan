@@ -423,16 +423,16 @@
     "ctk_tb/view/ctk_theme_preview.py::_exec_client_command"
    ],
    "routes": [
-    "RPC /program/quit",
-    "RPC /program/refresh",
-    "RPC /program/set_appearance_mode",
-    "RPC /program/set_widget_scaling",
-    "RPC /program/render_preview_disabled",
-    "RPC /program/render_preview_enabled",
-    "RPC /program/render_top_frame",
-    "RPC /program/render_base_frame",
-    "RPC /colour/update_widget_colour",
-    "RPC /geometry/update_widget_geometry"
+    "RPC /quit",
+    "RPC /refresh",
+    "RPC /set_appearance_mode",
+    "RPC /set_widget_scaling",
+    "RPC /render_preview_disabled",
+    "RPC /render_preview_enabled",
+    "RPC /render_top_frame",
+    "RPC /render_base_frame",
+    "RPC /update_widget_colour",
+    "RPC /update_widget_geometry"
    ],
    "what": "TCP server on 127.0.0.1 at the listener_port preference (5051 by default) taking length-prefixed JSON commands (program, colour, geometry) and handing them to the Tk loop.",
    "proof": [
@@ -2048,7 +2048,7 @@
      "to": "Update check",
      "data": "running application version",
      "kind": "chiama",
-     "cite": "ctk_tb/view/control_panel.py:981",
+     "cite": "ctk_tb/view/control_panel.py:980",
      "has": "fetch_update_status(mod.app_version())"
     },
     {

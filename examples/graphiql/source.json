@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/graphql/graphiql",
+ "commit": "7a6311da0c617e7d2759b59036442c6ef26ced3d",
+ "licence": "MIT",
+ "why": "The GraphiQL pnpm and Turbo monorepo (the in-browser GraphQL IDE, its React SDK, toolkit and plugins, the GraphQL language service, LSP server and CLI, Monaco and CodeMirror modes, three VS Code extensions, a Netlify function and ten examples, four of them outside the workspace), proving a library suite whose only runnable parts are a demo page with its Express test server, Storybooks, examples and editor extensions, with workspace links by semver range, an import map as a manifest, and CI, release and scheduled workflows."
+}

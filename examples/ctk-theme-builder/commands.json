@@ -458,57 +458,6 @@
   {
    "kind": "starts",
    "unit": "ctk-theme-builder",
-   "interface": "Preview Panel",
-   "root": ".",
-   "argv": [
-    "sys.executable",
-    "-m",
-    "ctk_tb",
-    "-a",
-    "appearance_mode_",
-    "-t",
-    "str(self.wip_json)"
-   ],
-   "interactive": true,
-   "port": 5051,
-   "port_in": "assets/config/repo_updates.json:510",
-   "surface": "desktop",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "ctk_tb/view/control_panel.py:3035",
-   "has": "'ctk_tb',",
-   "what": "How the Control Panel starts the Preview Panel process on the working theme file.",
-   "note": "A Python list passed to subprocess.Popen (control_panel.py:3032-3043); the words are the list's expressions.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "ctk-theme-builder",
-   "interface": "QA Application",
-   "root": ".",
-   "argv": [
-    "sys.executable",
-    "-m",
-    "ctk_tb.utils.ctk_theme_builder_qa_app",
-    "-a",
-    "self.appearance_mode",
-    "-t",
-    "str(self.wip_json)"
-   ],
-   "interactive": true,
-   "port": null,
-   "surface": "desktop",
-   "source": "project",
-   "grade": "dichiarato",
-   "declared_in": "ctk_tb/view/control_panel.py:1126",
-   "has": "'ctk_tb.utils.ctk_theme_builder_qa_app',",
-   "what": "How the Control Panel starts the QA sample application on the working theme.",
-   "note": "A Python list passed to subprocess.Popen (control_panel.py:1123-1132).",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "starts",
-   "unit": "ctk-theme-builder",
    "interface": "QA Application",
    "root": ".",
    "argv": [
@@ -541,22 +490,37 @@
   {
    "kind": "starts",
    "unit": "ctk-theme-builder",
-   "interface": "Icon Browser",
+   "interface": "QA Application",
    "root": ".",
    "argv": [
-    "sys.executable",
-    "-m",
-    "ctk_tb.view.ctk_fa_browser"
+    "python",
+    "%APP_HOME%\\ctk_tb\\utils\\ctk_theme_builder_qa_app.py",
+    "%1",
+    "%2",
+    "%3",
+    "%4",
+    "%5",
+    "%6"
    ],
+   "env": {
+    "PYTHONPATH": "%PYTHONPATH%;%APP_HOME%"
+   },
    "interactive": true,
    "port": null,
    "surface": "desktop",
    "source": "project",
    "grade": "dichiarato",
-   "declared_in": "ctk_tb/view/control_panel.py:1006",
-   "has": "'ctk_tb.view.ctk_fa_browser',",
-   "what": "How the Control Panel starts the Icon Browser process.",
-   "note": "A Python list passed to subprocess.Popen (control_panel.py:1003-1008).",
+   "declared_in": "ctk_tb/utils/ctk_theme_builder_qa_app.bat:19",
+   "has": "python %APP_HOME%\\ctk_tb\\utils\\ctk_theme_builder_qa_app.py",
+   "needs": {
+    "env": [
+     {
+      "name": "PYTHONPATH",
+      "at": "ctk_tb/utils/ctk_theme_builder_qa_app.bat:16"
+     }
+    ]
+   },
+   "what": "Windows source-checkout launcher of the QA application after activating .venv; -t THEME_FILE is required.",
    "in_daodan": "not measured"
   },
   {
@@ -652,6 +616,43 @@
   {
    "kind": "starts",
    "unit": "ctk-theme-builder",
+   "interface": "Icon Browser",
+   "root": ".",
+   "argv": [
+    "poetry",
+    "run",
+    "python",
+    "-m",
+    "ctk_tb.view.ctk_fa_browser"
+   ],
+   "interactive": true,
+   "port": null,
+   "surface": "desktop",
+   "source": "proposal",
+   "grade": "proposto",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "poetry",
+      "install"
+     ],
+     "declared_in": "docs/release-artefact-guide.md:31"
+    }
+   ],
+   "rests_on": [
+    "ctk_tb/view/ctk_fa_browser.py:711",
+    "ctk_tb/view/control_panel.py:1006",
+    "docs/release-artefact-guide.md:31"
+   ],
+   "why": "No file writes a command for the Icon Browser; the module runs main() under __main__ and the Control Panel starts it as python -m ctk_tb.view.ctk_fa_browser.",
+   "what": "Starts the Icon Browser alone from the Poetry environment.",
+   "note": "From the running app the Control Panel starts it itself (Tools > Browse Icons, subprocess.Popen at ctk_tb/view/control_panel.py:1008).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "ctk-theme-builder",
    "interface": "Asset migration command",
    "root": ".",
    "argv": [
@@ -695,12 +696,13 @@
    ],
    "rests_on": [
     "pyproject.toml:64",
+    "pyproject.toml:88",
     "ctk_tb/view/control_panel.py:3043",
     "ctk_tb/view/control_panel.py:1132",
     "ctk_tb/view/control_panel.py:1008",
     "docs/release-artefact-guide.md:31"
    ],
-   "why": "The Control Panel starts the Preview Panel, QA app and Icon Browser itself, so the console script in the Poetry environment starts the whole system.",
+   "why": "The Control Panel starts the Preview Panel, QA app and Icon Browser itself, so the console script of [project.scripts] (installed by poetry-core 2, pyproject.toml:88) run in the Poetry environment starts the whole system.",
    "what": "Starts the whole theme builder from a source checkout.",
    "in_daodan": "not measured"
   },
@@ -838,7 +840,8 @@
    "read_in": [
     "ctk_theme_builder.sh:16",
     "ctk_theme_builder.bat:13",
-    "ctk_tb/utils/ctk_theme_builder_qa_app.sh:16"
+    "ctk_tb/utils/ctk_theme_builder_qa_app.sh:16",
+    "ctk_tb/utils/ctk_theme_builder_qa_app.bat:16"
    ],
    "required": false,
    "default_in": null,
@@ -857,6 +860,11 @@
      "where": "script",
      "at": "ctk_tb/utils/ctk_theme_builder_qa_app.sh:16",
      "how": "reference"
+    },
+    {
+     "where": "script",
+     "at": "ctk_tb/utils/ctk_theme_builder_qa_app.bat:16",
+     "how": "reference"
     }
    ],
    "what": "The launchers append the checkout root; the controller also inserts it into sys.path (ctk_tb/controller/ctk_theme_builder.py:18)."
@@ -869,11 +877,13 @@
    ],
    "used_for": [
     "starts",
-    "tests"
+    "tests",
+    "builds"
    ],
    "read_in": [
     "ctk_tb/view/export_import.py:132",
-    "ctk_tb/view/preferences.py:226"
+    "ctk_tb/view/preferences.py:226",
+    "utils/package.sh:27"
    ],
    "required": false,
    "default_in": null,

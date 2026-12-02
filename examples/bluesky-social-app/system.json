@@ -332,7 +332,7 @@
    "arrows": [
     {"from": "Push notifications", "to": "Apple Push Notification service", "data": "request of the iOS device token", "kind": "chiama", "cite": "src/lib/notifications/notifications.ts:124", "has": "getDevicePushTokenAsync"},
     {"from": "Push notifications", "to": "Firebase Cloud Messaging", "data": "request of the Android device token", "kind": "chiama", "cite": "src/lib/notifications/notifications.ts:124", "has": "getDevicePushTokenAsync"},
-    {"from": "Push notifications", "to": "Bluesky PDS", "data": "registerPush with token, platform and app id, proxied to the notification service", "kind": "chiama", "cite": "src/lib/notifications/notifications.ts:64", "has": "app.bsky.notification.registerPush"}
+    {"from": "Push notifications", "to": "Bluesky PDS", "data": "registerPush with token, platform and app id, proxied to the notification service", "kind": "chiama", "cite": "src/lib/notifications/notifications.ts:65", "has": "app.bsky.notification.registerPush"}
    ],
    "entries": [{"node": "Push notifications", "kind": "avvio di un processo", "what": "a signed-in session on a native device"}],
    "effects": [{"node": "Bluesky PDS", "kind": "cambio di stato", "what": "the device token registered for the account"},

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/heroui-inc/heroui",
+ "commit": "9adb9c89305ed814ff160a7368b7e8575a50f790",
+ "licence": "Apache-2.0",
+ "why": "HeroUI v3 is a React component library built on React Aria Components with a Tailwind CSS v4 style package, released from a pnpm and Turborepo monorepo that also holds its Next.js documentation site (with a public agent API, LLM text routes and newsletter forms), a Storybook and a shared test harness; the case proves a library workspace whose published packages export their source, beside a docs app wired to several hosted services."
+}

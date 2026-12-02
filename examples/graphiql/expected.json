@@ -1,0 +1,1615 @@
+{
+ "languages": [
+  {
+   "path": "packages/graphiql-react/src/index.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "scripts/clean.mts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "packages/graphiql/src/GraphiQL.tsx",
+   "language": "TSX"
+  },
+  {
+   "path": "packages/graphiql-e2e/test/e2e-server.js",
+   "language": "JavaScript"
+  },
+  {
+   "path": "examples/graphiql-vite/src/App.jsx",
+   "language": "JavaScript"
+  },
+  {
+   "path": "packages/graphiql-react/src/style/root.css",
+   "language": "CSS"
+  },
+  {
+   "path": "packages/graphiql-e2e/index.html",
+   "language": "HTML"
+  },
+  {
+   "path": "examples/graphiql-webpack/index.html.ejs",
+   "language": "EJS"
+  },
+  {
+   "path": "packages/graphql-language-service/benchmark/fixtures/kitchen-sink.graphql",
+   "language": "GraphQL"
+  },
+  {
+   "path": "scripts/prepublish.sh",
+   "language": "Shell"
+  },
+  {
+   "path": ".github/workflows/pr.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/grammars/graphql.json",
+   "language": "JSON"
+  },
+  {
+   "path": ".vscode/launch.json",
+   "language": "JSON with Comments"
+  },
+  {
+   "path": "packages/graphiql-react/src/icons/play.svg",
+   "language": "SVG"
+  },
+  {
+   "path": "netlify.toml",
+   "language": "TOML"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__fixtures__/test-sfc.vue",
+   "language": "Vue"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__fixtures__/test.svelte",
+   "language": "Svelte"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__fixtures__/test.astro",
+   "language": "Astro"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__fixtures__/test.php",
+   "language": "PHP"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__fixtures__/test.py",
+   "language": "Python"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__fixtures__/test.scala",
+   "language": "Scala"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__fixtures__/test.re",
+   "language": "Reason"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__fixtures__/test.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "docs/",
+   "why": "documentation"
+  },
+  {
+   "path": "working-group/",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/tests/__snapshots__/",
+   "why": "generated"
+  },
+  {
+   "path": "examples/graphiql-cdn/index.html",
+   "why": "generated"
+  },
+  {
+   "path": "examples/graphiql-nextjs/next-env.d.ts",
+   "why": "generated"
+  },
+  {
+   "path": "examples/monaco-graphql-nextjs/next-env.d.ts",
+   "why": "generated"
+  },
+  {
+   "path": "packages/graphiql-e2e/cypress/.a11y-baseline.json",
+   "why": "generated"
+  },
+  {
+   "path": ".changeset/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "DEVELOPMENT.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "RELEASING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "SECURITY.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/cm6-graphql-legacy-parcel/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/cm6-graphql-parcel/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-cdn/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-cdn/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-create-react-app/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-nextjs/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-parcel/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-vite-react-router/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-vite/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-webpack/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-webpack/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/monaco-graphql-nextjs/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/monaco-graphql-react-vite/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/monaco-graphql-webpack/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/monaco-graphql-webpack/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/cm6-graphql/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/cm6-graphql/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/cm6-graphql/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/codemirror-graphql/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/codemirror-graphql/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/codemirror-graphql/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-e2e/test/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-code-exporter/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-code-exporter/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-collections/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-collections/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-doc-explorer/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-doc-explorer/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-history/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-history/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-query-builder/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-plugin-query-builder/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-react/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-react/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-react/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-toolkit/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-toolkit/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-toolkit/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-toolkit/docs/create-fetcher.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql-toolkit/src/create-transport/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphiql/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service-cli/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service-cli/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service-cli/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service-server/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service-server/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service-server/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/graphql-language-service/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/monaco-graphql/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/monaco-graphql/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/monaco-graphql/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql-execution/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql-execution/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql-execution/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql/CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql/LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "packages/vscode-graphql/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "resources/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "examples/graphiql-nextjs/src/app/favicon.ico",
+   "why": "binary"
+  },
+  {
+   "path": "examples/monaco-graphql-nextjs/src/app/favicon.ico",
+   "why": "binary"
+  },
+  {
+   "path": "packages/codemirror-graphql/resources/example.gif",
+   "why": "binary"
+  },
+  {
+   "path": "packages/graphiql/resources/graphiql.png",
+   "why": "binary"
+  },
+  {
+   "path": "packages/vscode-graphql-execution/assets/graphql-fonts.woff",
+   "why": "binary"
+  },
+  {
+   "path": "packages/vscode-graphql-execution/assets/images/logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "packages/vscode-graphql-syntax/assets/images/logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "packages/vscode-graphql/assets/graphql-fonts.woff",
+   "why": "binary"
+  },
+  {
+   "path": "packages/vscode-graphql/assets/images/logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "resources/images/graphiql-logo.png",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": "graphiql-monorepo",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "scripts"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "tsconfig.json",
+     "scripts/tsconfig.json"
+    ]
+   }
+  },
+  {
+   "name": "cm6-graphql",
+   "kind": "npm-package",
+   "root": "packages/cm6-graphql",
+   "manifest": "packages/cm6-graphql/package.json",
+   "source_roots": [
+    "packages/cm6-graphql/src"
+   ],
+   "depends_on": [
+    "graphql-language-service"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/cm6-graphql/tsconfig.json",
+     "packages/cm6-graphql/tsconfig.esm.json"
+    ],
+    "entry_files": [
+     "packages/cm6-graphql/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "codemirror-graphql",
+   "kind": "npm-package",
+   "root": "packages/codemirror-graphql",
+   "manifest": "packages/codemirror-graphql/package.json",
+   "source_roots": [
+    "packages/codemirror-graphql/src"
+   ],
+   "depends_on": [
+    "graphql-language-service"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/codemirror-graphql/tsconfig.json",
+     "packages/codemirror-graphql/tsconfig.esm.json"
+    ]
+   }
+  },
+  {
+   "name": "graphiql-e2e",
+   "kind": "npm-package",
+   "root": "packages/graphiql-e2e",
+   "manifest": "packages/graphiql-e2e/package.json",
+   "source_roots": [
+    "packages/graphiql-e2e/src",
+    "packages/graphiql-e2e/cypress"
+   ],
+   "depends_on": [
+    "@graphiql/react",
+    "@graphiql/toolkit",
+    "graphiql"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql-e2e/tsconfig.json",
+     "packages/graphiql-e2e/cypress/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql-e2e/index.html",
+     "packages/graphiql-e2e/src/e2e.ts"
+    ]
+   }
+  },
+  {
+   "name": "@graphiql/plugin-code-exporter",
+   "kind": "npm-package",
+   "root": "packages/graphiql-plugin-code-exporter",
+   "manifest": "packages/graphiql-plugin-code-exporter/package.json",
+   "source_roots": [
+    "packages/graphiql-plugin-code-exporter/src"
+   ],
+   "depends_on": [
+    "@graphiql/react"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql-plugin-code-exporter/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql-plugin-code-exporter/src/index.tsx"
+    ]
+   }
+  },
+  {
+   "name": "@graphiql/plugin-collections",
+   "kind": "npm-package",
+   "root": "packages/graphiql-plugin-collections",
+   "manifest": "packages/graphiql-plugin-collections/package.json",
+   "source_roots": [
+    "packages/graphiql-plugin-collections/src"
+   ],
+   "depends_on": [
+    "@graphiql/react"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql-plugin-collections/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql-plugin-collections/src/index.tsx"
+    ]
+   }
+  },
+  {
+   "name": "@graphiql/plugin-doc-explorer",
+   "kind": "npm-package",
+   "root": "packages/graphiql-plugin-doc-explorer",
+   "manifest": "packages/graphiql-plugin-doc-explorer/package.json",
+   "source_roots": [
+    "packages/graphiql-plugin-doc-explorer/src"
+   ],
+   "depends_on": [
+    "@graphiql/react"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql-plugin-doc-explorer/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql-plugin-doc-explorer/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "@graphiql/plugin-history",
+   "kind": "npm-package",
+   "root": "packages/graphiql-plugin-history",
+   "manifest": "packages/graphiql-plugin-history/package.json",
+   "source_roots": [
+    "packages/graphiql-plugin-history/src"
+   ],
+   "depends_on": [
+    "@graphiql/react",
+    "@graphiql/toolkit"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql-plugin-history/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql-plugin-history/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "@graphiql/plugin-query-builder",
+   "kind": "npm-package",
+   "root": "packages/graphiql-plugin-query-builder",
+   "manifest": "packages/graphiql-plugin-query-builder/package.json",
+   "source_roots": [
+    "packages/graphiql-plugin-query-builder/src"
+   ],
+   "depends_on": [
+    "@graphiql/react"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql-plugin-query-builder/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql-plugin-query-builder/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "@graphiql/react",
+   "kind": "npm-package",
+   "root": "packages/graphiql-react",
+   "manifest": "packages/graphiql-react/package.json",
+   "source_roots": [
+    "packages/graphiql-react/src"
+   ],
+   "depends_on": [
+    "@graphiql/toolkit",
+    "graphql-language-service",
+    "monaco-graphql"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql-react/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql-react/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "@graphiql/toolkit",
+   "kind": "npm-package",
+   "root": "packages/graphiql-toolkit",
+   "manifest": "packages/graphiql-toolkit/package.json",
+   "source_roots": [
+    "packages/graphiql-toolkit/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql-toolkit/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql-toolkit/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "graphiql",
+   "kind": "npm-package",
+   "root": "packages/graphiql",
+   "manifest": "packages/graphiql/package.json",
+   "source_roots": [
+    "packages/graphiql/src"
+   ],
+   "depends_on": [
+    "@graphiql/plugin-collections",
+    "@graphiql/plugin-doc-explorer",
+    "@graphiql/plugin-history",
+    "@graphiql/plugin-query-builder",
+    "@graphiql/react",
+    "@graphiql/toolkit"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphiql/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/graphiql/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "graphql-language-service-cli",
+   "kind": "npm-package",
+   "root": "packages/graphql-language-service-cli",
+   "manifest": "packages/graphql-language-service-cli/package.json",
+   "source_roots": [
+    "packages/graphql-language-service-cli/src",
+    "packages/graphql-language-service-cli/bin"
+   ],
+   "depends_on": [
+    "graphql-language-service",
+    "graphql-language-service-server"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphql-language-service-cli/tsconfig.json",
+     "packages/graphql-language-service-cli/tsconfig.esm.json"
+    ],
+    "entry_files": [
+     "packages/graphql-language-service-cli/bin/graphql.js",
+     "packages/graphql-language-service-cli/src/cli.ts"
+    ]
+   }
+  },
+  {
+   "name": "graphql-language-service-server",
+   "kind": "npm-package",
+   "root": "packages/graphql-language-service-server",
+   "manifest": "packages/graphql-language-service-server/package.json",
+   "source_roots": [
+    "packages/graphql-language-service-server/src"
+   ],
+   "depends_on": [
+    "graphql-language-service"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/graphql-language-service-server/tsconfig.json",
+     "packages/graphql-language-service-server/tsconfig.esm.json"
+    ],
+    "entry_files": [
+     "packages/graphql-language-service-server/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "graphql-language-service",
+   "kind": "npm-package",
+   "root": "packages/graphql-language-service",
+   "manifest": "packages/graphql-language-service/package.json",
+   "source_roots": [
+    "packages/graphql-language-service/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "packages/graphql-language-service/tsconfig.json",
+     "packages/graphql-language-service/tsconfig.esm.json"
+    ],
+    "entry_files": [
+     "packages/graphql-language-service/src/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "monaco-graphql",
+   "kind": "npm-package",
+   "root": "packages/monaco-graphql",
+   "manifest": "packages/monaco-graphql/package.json",
+   "source_roots": [
+    "packages/monaco-graphql/src"
+   ],
+   "depends_on": [
+    "graphql-language-service"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/monaco-graphql/tsconfig.json",
+     "packages/monaco-graphql/tsconfig.esm.json"
+    ],
+    "entry_files": [
+     "packages/monaco-graphql/src/monaco.contribution.ts",
+     "packages/monaco-graphql/src/graphql.worker.ts"
+    ]
+   }
+  },
+  {
+   "name": "vscode-graphql-execution",
+   "kind": "npm-package",
+   "root": "packages/vscode-graphql-execution",
+   "manifest": "packages/vscode-graphql-execution/package.json",
+   "source_roots": [
+    "packages/vscode-graphql-execution/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "packages/vscode-graphql-execution/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/vscode-graphql-execution/src/extension.ts"
+    ]
+   }
+  },
+  {
+   "name": "vscode-graphql-syntax",
+   "kind": "npm-package",
+   "root": "packages/vscode-graphql-syntax",
+   "manifest": "packages/vscode-graphql-syntax/package.json",
+   "source_roots": [
+    "packages/vscode-graphql-syntax/grammars"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "vscode-graphql",
+   "kind": "npm-package",
+   "root": "packages/vscode-graphql",
+   "manifest": "packages/vscode-graphql/package.json",
+   "source_roots": [
+    "packages/vscode-graphql/src"
+   ],
+   "depends_on": [
+    "graphql-language-service-server"
+   ],
+   "config": {
+    "tsconfig": [
+     "packages/vscode-graphql/tsconfig.json"
+    ],
+    "entry_files": [
+     "packages/vscode-graphql/src/extension.ts",
+     "packages/vscode-graphql/src/serverIpc/index.ts",
+     "packages/vscode-graphql/src/serverStdio/index.ts"
+    ]
+   }
+  },
+  {
+   "name": "netlify-function",
+   "kind": "npm-package",
+   "root": "functions",
+   "manifest": "functions/package.json",
+   "source_roots": [
+    "functions"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "functions/graphql.ts"
+    ]
+   }
+  },
+  {
+   "name": "test-server",
+   "kind": "npm-package",
+   "root": "packages/graphiql-e2e/test",
+   "manifest": "packages/graphiql-e2e/test/package.json",
+   "source_roots": [
+    "packages/graphiql-e2e/test"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "packages/graphiql-e2e/test/e2e-server.js"
+    ]
+   }
+  },
+  {
+   "name": "example-cm6-graphql-legacy-parcel",
+   "kind": "npm-package",
+   "root": "examples/cm6-graphql-legacy-parcel",
+   "manifest": "examples/cm6-graphql-legacy-parcel/package.json",
+   "source_roots": [
+    "examples/cm6-graphql-legacy-parcel/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "examples/cm6-graphql-legacy-parcel/tsconfig.json"
+    ],
+    "entry_files": [
+     "examples/cm6-graphql-legacy-parcel/src/index.html"
+    ]
+   }
+  },
+  {
+   "name": "example-cm6-graphql-parcel",
+   "kind": "npm-package",
+   "root": "examples/cm6-graphql-parcel",
+   "manifest": "examples/cm6-graphql-parcel/package.json",
+   "source_roots": [
+    "examples/cm6-graphql-parcel/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "examples/cm6-graphql-parcel/tsconfig.json"
+    ],
+    "entry_files": [
+     "examples/cm6-graphql-parcel/src/index.html"
+    ]
+   }
+  },
+  {
+   "name": "example-graphiql-cdn",
+   "kind": "npm-package",
+   "root": "examples/graphiql-cdn",
+   "manifest": "examples/graphiql-cdn/package.json",
+   "source_roots": [
+    "examples/graphiql-cdn"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "examples/graphiql-cdn/index.html"
+    ]
+   }
+  },
+  {
+   "name": "example-graphiql-nextjs",
+   "kind": "npm-package",
+   "root": "examples/graphiql-nextjs",
+   "manifest": "examples/graphiql-nextjs/package.json",
+   "source_roots": [
+    "examples/graphiql-nextjs/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "examples/graphiql-nextjs/tsconfig.json"
+    ],
+    "entry_files": [
+     "examples/graphiql-nextjs/src/app/layout.tsx",
+     "examples/graphiql-nextjs/src/app/page.ts"
+    ]
+   }
+  },
+  {
+   "name": "example-graphiql-vite-react-router",
+   "kind": "npm-package",
+   "root": "examples/graphiql-vite-react-router",
+   "manifest": "examples/graphiql-vite-react-router/package.json",
+   "source_roots": [
+    "examples/graphiql-vite-react-router/app"
+   ],
+   "depends_on": [
+    "@graphiql/plugin-collections",
+    "@graphiql/plugin-history",
+    "@graphiql/plugin-query-builder",
+    "@graphiql/react",
+    "@graphiql/toolkit",
+    "graphiql"
+   ],
+   "config": {
+    "tsconfig": [
+     "examples/graphiql-vite-react-router/tsconfig.json"
+    ],
+    "entry_files": [
+     "examples/graphiql-vite-react-router/app/root.tsx",
+     "examples/graphiql-vite-react-router/app/routes.ts"
+    ]
+   }
+  },
+  {
+   "name": "example-graphiql-vite",
+   "kind": "npm-package",
+   "root": "examples/graphiql-vite",
+   "manifest": "examples/graphiql-vite/package.json",
+   "source_roots": [
+    "examples/graphiql-vite/src"
+   ],
+   "depends_on": [
+    "@graphiql/toolkit",
+    "graphiql"
+   ],
+   "config": {
+    "entry_files": [
+     "examples/graphiql-vite/index.html",
+     "examples/graphiql-vite/src/index.jsx"
+    ]
+   }
+  },
+  {
+   "name": "example-graphiql-webpack",
+   "kind": "npm-package",
+   "root": "examples/graphiql-webpack",
+   "manifest": "examples/graphiql-webpack/package.json",
+   "source_roots": [
+    "examples/graphiql-webpack/src"
+   ],
+   "depends_on": [
+    "@graphiql/plugin-code-exporter",
+    "@graphiql/react",
+    "@graphiql/toolkit",
+    "graphiql"
+   ],
+   "config": {
+    "entry_files": [
+     "examples/graphiql-webpack/src/index.jsx"
+    ]
+   }
+  },
+  {
+   "name": "example-monaco-graphql-nextjs",
+   "kind": "npm-package",
+   "root": "examples/monaco-graphql-nextjs",
+   "manifest": "examples/monaco-graphql-nextjs/package.json",
+   "source_roots": [
+    "examples/monaco-graphql-nextjs/src"
+   ],
+   "depends_on": [
+    "@graphiql/toolkit",
+    "monaco-graphql"
+   ],
+   "config": {
+    "tsconfig": [
+     "examples/monaco-graphql-nextjs/tsconfig.json"
+    ],
+    "paths": {
+     "@/*": [
+      "examples/monaco-graphql-nextjs/src/*"
+     ]
+    },
+    "entry_files": [
+     "examples/monaco-graphql-nextjs/src/app/layout.tsx",
+     "examples/monaco-graphql-nextjs/src/app/page.tsx"
+    ]
+   }
+  },
+  {
+   "name": "example-monaco-graphql-react-vite",
+   "kind": "npm-package",
+   "root": "examples/monaco-graphql-react-vite",
+   "manifest": "examples/monaco-graphql-react-vite/package.json",
+   "source_roots": [
+    "examples/monaco-graphql-react-vite/src"
+   ],
+   "depends_on": [
+    "@graphiql/toolkit",
+    "graphql-language-service",
+    "monaco-graphql"
+   ],
+   "config": {
+    "tsconfig": [
+     "examples/monaco-graphql-react-vite/tsconfig.json"
+    ],
+    "entry_files": [
+     "examples/monaco-graphql-react-vite/index.html",
+     "examples/monaco-graphql-react-vite/src/index.tsx"
+    ]
+   }
+  },
+  {
+   "name": "example-monaco-graphql-webpack",
+   "kind": "npm-package",
+   "root": "examples/monaco-graphql-webpack",
+   "manifest": "examples/monaco-graphql-webpack/package.json",
+   "source_roots": [
+    "examples/monaco-graphql-webpack/src"
+   ],
+   "depends_on": [
+    "graphql-language-service",
+    "monaco-graphql"
+   ],
+   "config": {
+    "tsconfig": [
+     "examples/monaco-graphql-webpack/tsconfig.json"
+    ],
+    "entry_files": [
+     "examples/monaco-graphql-webpack/src/index.ts"
+    ]
+   }
+  }
+ ],
+ "workspace": {
+  "tool": "pnpm",
+  "root": ".",
+  "members": [
+   "packages/cm6-graphql",
+   "packages/codemirror-graphql",
+   "packages/graphiql",
+   "packages/graphiql-e2e",
+   "packages/graphiql-plugin-code-exporter",
+   "packages/graphiql-plugin-collections",
+   "packages/graphiql-plugin-doc-explorer",
+   "packages/graphiql-plugin-history",
+   "packages/graphiql-plugin-query-builder",
+   "packages/graphiql-react",
+   "packages/graphiql-toolkit",
+   "packages/graphql-language-service",
+   "packages/graphql-language-service-cli",
+   "packages/graphql-language-service-server",
+   "packages/monaco-graphql",
+   "packages/vscode-graphql",
+   "packages/vscode-graphql-execution",
+   "packages/vscode-graphql-syntax",
+   "functions",
+   "packages/graphiql-e2e/test",
+   "examples/monaco-graphql-webpack",
+   "examples/monaco-graphql-nextjs",
+   "examples/monaco-graphql-react-vite",
+   "examples/graphiql-vite",
+   "examples/graphiql-vite-react-router",
+   "examples/graphiql-webpack"
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "node",
+   "version": "24.22.1",
+   "declared_in": ".node-version"
+  },
+  {
+   "tool": "pnpm",
+   "version": "10.34.5",
+   "declared_in": "package.json#packageManager"
+  },
+  {
+   "tool": "node",
+   "version": "^22.0.0 || >=24.0.0",
+   "declared_in": "examples/graphiql-nextjs/package.json#engines"
+  },
+  {
+   "tool": "node",
+   "version": "^22.0.0 || >=24.0.0",
+   "declared_in": "examples/monaco-graphql-nextjs/package.json#engines"
+  },
+  {
+   "tool": "node",
+   "version": "22.18.0",
+   "declared_in": ".github/workflows/pr.yml#jobs.package-consumers.strategy.matrix.node"
+  },
+  {
+   "tool": "node",
+   "version": "24.22.1",
+   "declared_in": ".github/workflows/pr.yml#jobs.package-consumers.strategy.matrix.node"
+  },
+  {
+   "tool": "vscode",
+   "version": "^1.63.0",
+   "declared_in": "packages/vscode-graphql/package.json#engines"
+  },
+  {
+   "tool": "vscode",
+   "version": "^1.63.0",
+   "declared_in": "packages/vscode-graphql-execution/package.json#engines"
+  },
+  {
+   "tool": "vscode",
+   "version": "^1.63.0",
+   "declared_in": "packages/vscode-graphql-syntax/package.json#engines"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "netlify-function",
+   "name": "graphql",
+   "declared": "^16.14.2",
+   "resolved": "16.14.2",
+   "scope": "runtime",
+   "declared_in": "functions/package.json"
+  },
+  {
+   "unit": "netlify-function",
+   "name": "graphql-helix",
+   "declared": "^1.13.0",
+   "resolved": "1.13.0",
+   "scope": "runtime",
+   "declared_in": "functions/package.json"
+  },
+  {
+   "unit": "test-server",
+   "name": "express",
+   "declared": "^5.2.1",
+   "resolved": "5.3.0",
+   "scope": "runtime",
+   "declared_in": "packages/graphiql-e2e/test/package.json"
+  },
+  {
+   "unit": "test-server",
+   "name": "graphql",
+   "declared": "^17.0.2",
+   "resolved": "17.0.2",
+   "scope": "runtime",
+   "declared_in": "packages/graphiql-e2e/test/package.json"
+  },
+  {
+   "unit": "test-server",
+   "name": "graphql-helix",
+   "declared": "^1.13.0",
+   "resolved": "1.13.0",
+   "scope": "runtime",
+   "declared_in": "packages/graphiql-e2e/test/package.json"
+  },
+  {
+   "unit": "test-server",
+   "name": "graphql-ws",
+   "declared": "^6.3.0",
+   "resolved": "6.4.1",
+   "scope": "runtime",
+   "declared_in": "packages/graphiql-e2e/test/package.json"
+  },
+  {
+   "unit": "test-server",
+   "name": "ws",
+   "declared": "8.22.0",
+   "resolved": "8.22.0",
+   "scope": "runtime",
+   "declared_in": "packages/graphiql-e2e/test/package.json"
+  },
+  {
+   "unit": "graphql-language-service-cli",
+   "name": "yargs",
+   "declared": "^16.2.2",
+   "resolved": "16.2.2",
+   "scope": "runtime",
+   "declared_in": "packages/graphql-language-service-cli/package.json"
+  },
+  {
+   "unit": "graphql-language-service-cli",
+   "name": "graphql",
+   "declared": "^16.11.0 || ^17.0.0",
+   "resolved": null,
+   "scope": "peer",
+   "declared_in": "packages/graphql-language-service-cli/package.json#peerDependencies"
+  },
+  {
+   "unit": "graphql-language-service-cli",
+   "name": "graphql",
+   "declared": "^17.0.2",
+   "resolved": "17.0.2",
+   "scope": "dev",
+   "declared_in": "packages/graphql-language-service-cli/package.json#devDependencies"
+  },
+  {
+   "unit": "graphql-language-service-cli",
+   "name": "@types/yargs",
+   "declared": "^16.0.11",
+   "resolved": "16.0.11",
+   "scope": "dev",
+   "declared_in": "packages/graphql-language-service-cli/package.json"
+  },
+  {
+   "unit": "graphql-language-service-cli",
+   "name": "@typescript/native",
+   "declared": "npm:typescript@^7.0.2",
+   "resolved": "7.0.2",
+   "scope": "dev",
+   "declared_in": "packages/graphql-language-service-cli/package.json"
+  },
+  {
+   "unit": "example-graphiql-cdn",
+   "name": "react",
+   "declared": "19.3.1",
+   "resolved": "19.3.1",
+   "scope": "runtime",
+   "declared_in": "examples/graphiql-cdn/index.html"
+  },
+  {
+   "unit": "example-graphiql-cdn",
+   "name": "react-dom",
+   "declared": "19.3.1",
+   "resolved": "19.3.1",
+   "scope": "runtime",
+   "declared_in": "examples/graphiql-cdn/index.html"
+  },
+  {
+   "unit": "example-graphiql-cdn",
+   "name": "graphiql",
+   "declared": "6.0.1",
+   "resolved": "6.0.1",
+   "scope": "runtime",
+   "declared_in": "examples/graphiql-cdn/index.html"
+  },
+  {
+   "unit": "example-graphiql-cdn",
+   "name": "@graphiql/react",
+   "declared": "1.0.2",
+   "resolved": "1.0.2",
+   "scope": "runtime",
+   "declared_in": "examples/graphiql-cdn/index.html"
+  },
+  {
+   "unit": "example-graphiql-cdn",
+   "name": "@graphiql/toolkit",
+   "declared": "1.0.1",
+   "resolved": "1.0.1",
+   "scope": "runtime",
+   "declared_in": "examples/graphiql-cdn/index.html"
+  },
+  {
+   "unit": "example-graphiql-cdn",
+   "name": "graphql",
+   "declared": "17.1.0",
+   "resolved": "17.1.0",
+   "scope": "runtime",
+   "declared_in": "examples/graphiql-cdn/index.html"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "React",
+   "unit": "@graphiql/react",
+   "evidence": "packages/graphiql-react/package.json"
+  },
+  {
+   "name": "Vite",
+   "unit": "@graphiql/react",
+   "evidence": "packages/graphiql-react/vite.config.mts"
+  },
+  {
+   "name": "Vitest",
+   "unit": "@graphiql/react",
+   "evidence": "packages/graphiql-react/vitest.config.mts"
+  },
+  {
+   "name": "Storybook",
+   "unit": "@graphiql/react",
+   "evidence": "packages/graphiql-react/.storybook/main.ts"
+  },
+  {
+   "name": "React",
+   "unit": "graphiql-e2e",
+   "evidence": "packages/graphiql-e2e/src/e2e.ts"
+  },
+  {
+   "name": "Vite",
+   "unit": "graphiql-e2e",
+   "evidence": "packages/graphiql-e2e/vite.config.mts"
+  },
+  {
+   "name": "Cypress",
+   "unit": "graphiql-e2e",
+   "evidence": "packages/graphiql-e2e/cypress.config.ts"
+  },
+  {
+   "name": "Express",
+   "unit": "test-server",
+   "evidence": "packages/graphiql-e2e/test/e2e-server.js"
+  },
+  {
+   "name": "Netlify Functions",
+   "unit": "netlify-function",
+   "evidence": "functions/graphql.ts"
+  },
+  {
+   "name": "Next.js",
+   "unit": "example-graphiql-nextjs",
+   "evidence": "examples/graphiql-nextjs/next.config.ts"
+  },
+  {
+   "name": "React",
+   "unit": "example-graphiql-nextjs",
+   "evidence": "examples/graphiql-nextjs/package.json"
+  },
+  {
+   "name": "React Router",
+   "unit": "example-graphiql-vite-react-router",
+   "evidence": "examples/graphiql-vite-react-router/react-router.config.ts"
+  },
+  {
+   "name": "Vite",
+   "unit": "example-graphiql-vite-react-router",
+   "evidence": "examples/graphiql-vite-react-router/vite.config.ts"
+  },
+  {
+   "name": "React",
+   "unit": "example-graphiql-vite-react-router",
+   "evidence": "examples/graphiql-vite-react-router/package.json"
+  },
+  {
+   "name": "webpack",
+   "unit": "example-graphiql-webpack",
+   "evidence": "examples/graphiql-webpack/webpack.config.js"
+  },
+  {
+   "name": "React",
+   "unit": "example-graphiql-webpack",
+   "evidence": "examples/graphiql-webpack/src/index.jsx"
+  }
+ ],
+ "services": [
+  {
+   "name": "Netlify",
+   "kind": "hosting",
+   "evidence": "netlify.toml"
+  },
+  {
+   "name": "esm.sh",
+   "kind": "cdn",
+   "evidence": "examples/graphiql-cdn/index.html"
+  },
+  {
+   "name": "npm registry",
+   "kind": "package registry",
+   "evidence": ".github/workflows/release.yml"
+  },
+  {
+   "name": "Visual Studio Marketplace",
+   "kind": "extension registry",
+   "evidence": "scripts/release-vscode.mts"
+  },
+  {
+   "name": "Open VSX Registry",
+   "kind": "extension registry",
+   "evidence": "scripts/release-vscode.mts"
+  },
+  {
+   "name": "GitHub Releases",
+   "kind": "release hosting",
+   "evidence": "scripts/release-vscode.mts"
+  },
+  {
+   "name": "pkg.pr.new",
+   "kind": "package previews",
+   "evidence": ".github/workflows/pr.yml"
+  },
+  {
+   "name": "GitHub GraphQL API",
+   "kind": "api",
+   "evidence": "examples/monaco-graphql-webpack/src/schema.ts"
+  },
+  {
+   "name": "SpaceX GraphQL API",
+   "kind": "api",
+   "evidence": "examples/monaco-graphql-webpack/src/schema.ts"
+  },
+  {
+   "name": "Countries GraphQL API",
+   "kind": "api",
+   "evidence": "examples/graphiql-webpack/src/index.jsx"
+  },
+  {
+   "name": "NASA Earthdata GraphQL API",
+   "kind": "api",
+   "evidence": "examples/graphiql-vite/src/App.jsx"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "the workspace is pnpm-workspace.yaml: the glob packages/* plus explicit folders (functions, packages/graphiql-e2e/test and six examples); examples/cm6-graphql-legacy-parcel, examples/cm6-graphql-parcel, examples/graphiql-cdn and examples/graphiql-nextjs have a package.json but are not members, have no lockfile entry, and take graphiql, cm6-graphql and codemirror-graphql from the registry, so they have no depends_on",
+  "workspace packages name each other with semver ranges (\"^1.0.1\", \"6.0.1\"), not workspace:*: linkWorkspacePackages: true in pnpm-workspace.yaml and the lockfile's link: entries make them internal links",
+  "the root package graphiql-monorepo puts its build tools (babel, turbo, vitest, typescript, oxlint) under dependencies, not devDependencies",
+  "typescript is an npm alias in most units: \"typescript\": \"npm:@typescript/typescript6@^6.0.2\" and \"@typescript/native\": \"npm:typescript@^7.0.2\"; the package name in the manifest is not the package installed",
+  "the root script dev:example-nextjs filters example-graphiql-nextjs, which is not a workspace member, so turbo finds no package",
+  "examples/graphiql-cdn has no dependencies in package.json: its packages are pinned in an import map of index.html (esm.sh URLs with integrity hashes), and index.html is regenerated by .github/scripts/update-cdn-versions.mjs every Monday",
+  "functions/graphql.ts imports types from @netlify/functions, which no manifest declares, and imports ../packages/graphiql-e2e/test/schema.js by relative path across units; netlify.toml names no functions directory",
+  "packages/graphiql/index.html, e2e/, webpack/, monaco/ and typedoc/ are build-demo and build-docs outputs (git-ignored) that netlify.toml publishes from packages/graphiql; cm6-graphql-parcel and graphiql-cdn also copy into packages/graphiql but no root script runs them",
+  "cm6-graphql's language.ts imports ./syntax.grammar: the Lezer parser is generated by the @lezer/generator plugin of build.mjs, and src/syntax.grammar.d.ts is hand-written, kept by a !syntax.grammar.d.ts exception in its .gitignore",
+  "graphiql-e2e's Vite config aliases graphiql to packages/graphiql/src/index.ts in --mode source and to packages/graphiql/dist in --mode built, and refuses any other mode",
+  "the tsconfig of every graphiql plugin, of graphiql and of graphiql-e2e extends packages/graphiql-react/tsconfig.json; the language packages extend resources/tsconfig.base.*.json",
+  "packages/graphql-language-service/src/utils/__tests__/__fixtures__/package.json is a test fixture, not a unit",
+  "vscode-graphql's env:source script reads .envrc, which is not in the repository",
+  "the GraphQL compatibility workflow still runs on ubuntu-20.04 and swaps graphql with scripts/set-resolution.mts before installing again without a frozen lockfile",
+  ".vscode/launch.json starts with // comments",
+  "the vscode engine ^1.63.0 of the three extensions is a requirement on VS Code, not on Node"
+ ],
+ "unknown": [
+  {
+   "facet": "dependencies",
+   "known": [
+    "netlify-function",
+    "test-server",
+    "graphql-language-service-cli",
+    "example-graphiql-cdn"
+   ]
+  },
+  {
+   "facet": "frameworks",
+   "known": [
+    "@graphiql/react",
+    "graphiql-e2e",
+    "test-server",
+    "netlify-function",
+    "example-graphiql-nextjs",
+    "example-graphiql-vite-react-router",
+    "example-graphiql-webpack"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "kind": "http-route",
+   "key": "GET|POST /graphql",
+   "provided_by": [
+    "test-server"
+   ],
+   "used_by": [
+    "graphiql-e2e"
+   ],
+   "evidence": [
+    "packages/graphiql-e2e/test/e2e-server.js",
+    "packages/graphiql-e2e/src/e2e.ts",
+    "packages/graphiql-e2e/vite.config.mts"
+   ]
+  },
+  {
+   "kind": "websocket",
+   "key": "/subscriptions",
+   "provided_by": [
+    "test-server"
+   ],
+   "used_by": [
+    "graphiql-e2e"
+   ],
+   "evidence": [
+    "packages/graphiql-e2e/test/e2e-server.js",
+    "packages/graphiql-e2e/src/e2e.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "/.netlify/functions/graphql",
+   "provided_by": [
+    "netlify-function"
+   ],
+   "used_by": [
+    "graphiql-e2e"
+   ],
+   "evidence": [
+    "functions/graphql.ts",
+    "packages/graphiql-e2e/src/e2e.ts"
+   ]
+  },
+  {
+   "kind": "source-import",
+   "key": "packages/graphiql-e2e/test/schema.js",
+   "provided_by": [
+    "test-server"
+   ],
+   "used_by": [
+    "netlify-function"
+   ],
+   "evidence": [
+    "functions/graphql.ts"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "Language Server Protocol over node IPC or stdio",
+   "provided_by": [
+    "graphql-language-service-server"
+   ],
+   "used_by": [
+    "vscode-graphql"
+   ],
+   "evidence": [
+    "packages/vscode-graphql/src/extension.ts",
+    "packages/vscode-graphql/src/serverIpc/index.ts",
+    "packages/graphql-language-service-server/src/startServer.ts"
+   ]
+  },
+  {
+   "kind": "build-output",
+   "key": "packages/graphiql demo folders",
+   "provided_by": [
+    "graphiql-e2e",
+    "example-graphiql-webpack",
+    "example-monaco-graphql-webpack"
+   ],
+   "used_by": [
+    "graphiql"
+   ],
+   "evidence": [
+    "packages/graphiql-e2e/scripts/build-demo.mjs",
+    "scripts/stage-demo.mts",
+    "netlify.toml"
+   ]
+  }
+ ],
+ "cases": [
+  "workspace-glob",
+  "name-mismatch",
+  "path-alias",
+  "inherited-settings",
+  "version-disagree",
+  "version-matrix",
+  "version-range",
+  "locked-versions",
+  "transitive-not-direct",
+  "internal-link",
+  "undeclared-imports",
+  "scope-from-groups",
+  "declared-in-source",
+  "generated-file",
+  "false-generated",
+  "documentation-tree",
+  "binary-file",
+  "templated-config",
+  "dot-folder-facts",
+  "build-generates-code",
+  "missing-file",
+  "saas-service",
+  "service-from-config",
+  "framework-from-files",
+  "framework-per-unit",
+  "test-only-framework",
+  "undeclared-connections"
+ ]
+}

@@ -446,80 +446,70 @@
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/program/quit",
-    "literal": "'quit'",
+    "path": "quit",
     "at": "ctk_tb/view/ctk_theme_preview.py:641",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/program/refresh",
-    "literal": "'refresh'",
+    "path": "refresh",
     "at": "ctk_tb/view/ctk_theme_preview.py:647",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/program/set_appearance_mode",
-    "literal": "'set_appearance_mode'",
+    "path": "set_appearance_mode",
     "at": "ctk_tb/view/ctk_theme_preview.py:660",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/program/set_widget_scaling",
-    "literal": "'set_widget_scaling'",
+    "path": "set_widget_scaling",
     "at": "ctk_tb/view/ctk_theme_preview.py:666",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/program/render_preview_disabled",
-    "literal": "'render_preview_disabled'",
+    "path": "render_preview_disabled",
     "at": "ctk_tb/view/ctk_theme_preview.py:680",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/program/render_preview_enabled",
-    "literal": "'render_preview_enabled'",
+    "path": "render_preview_enabled",
     "at": "ctk_tb/view/ctk_theme_preview.py:684",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/program/render_top_frame",
-    "literal": "'render_top_frame'",
+    "path": "render_top_frame",
     "at": "ctk_tb/view/ctk_theme_preview.py:688",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/program/render_base_frame",
-    "literal": "'render_base_frame'",
+    "path": "render_base_frame",
     "at": "ctk_tb/view/ctk_theme_preview.py:692",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/colour/update_widget_colour",
-    "literal": "'update_widget_colour'",
+    "path": "update_widget_colour",
     "at": "ctk_tb/view/ctk_theme_preview.py:701",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_colour_command"
    },
    {
     "module": "ctk-theme-builder",
     "method": "RPC",
-    "path": "/geometry/update_widget_geometry",
-    "literal": "'update_widget_geometry'",
+    "path": "update_widget_geometry",
     "at": "ctk_tb/view/ctk_theme_preview.py:718",
     "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_geometry_command"
    }
@@ -615,140 +605,154 @@
    "caller": "ctk_tb/view/control_panel.py:1140",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/quit",
+   "path": "quit",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:2962",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/refresh",
+   "path": "refresh",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1685",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/set_appearance_mode",
+   "path": "set_appearance_mode",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1683",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/set_appearance_mode",
+   "path": "set_appearance_mode",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1930",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_appearance_mode",
+   "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
+  },
+  {
+   "caller": "ctk_tb/view/control_panel.py:1966",
+   "module": "ctk-theme-builder",
+   "method": "RPC",
+   "path": "set_appearance_mode",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:2967",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/set_widget_scaling",
+   "path": "set_widget_scaling",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:3089",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/set_widget_scaling",
+   "path": "set_widget_scaling",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/preferences.py:811",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/set_widget_scaling",
+   "path": "set_widget_scaling",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1895",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/render_preview_disabled",
+   "path": "render_preview_disabled",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:2980",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/render_preview_disabled",
+   "path": "render_preview_disabled",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1897",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/render_preview_enabled",
+   "path": "render_preview_enabled",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:2984",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/render_preview_enabled",
+   "path": "render_preview_enabled",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1884",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/render_top_frame",
+   "path": "render_top_frame",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1888",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/render_base_frame",
+   "path": "render_base_frame",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:2990",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/program/render_base_frame",
+   "path": "render_base_frame",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel.exec_program_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:868",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/colour/update_widget_colour",
+   "path": "update_widget_colour",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_colour_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1930",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/colour/update_widget_colour",
+   "path": "update_widget_colour",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_colour_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1966",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/colour/update_widget_colour",
+   "path": "update_widget_colour",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_colour_command"
   },
   {
    "caller": "ctk_tb/view/geometry_dialog.py:493",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/geometry/update_widget_geometry",
+   "path": "update_widget_geometry",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_geometry_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1930",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/geometry/update_widget_geometry",
+   "path": "update_widget_geometry",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_geometry_command"
   },
   {
    "caller": "ctk_tb/view/control_panel.py:1966",
    "module": "ctk-theme-builder",
    "method": "RPC",
-   "path": "/geometry/update_widget_geometry",
+   "path": "update_widget_geometry",
    "handler": "ctk_tb/view/ctk_theme_preview.py::PreviewPanel._exec_geometry_command"
   }
  ],
@@ -1091,7 +1095,7 @@
  ],
  "gaps": [
   {
-   "what": "No HTTP server or web route: the only request channel is the Preview Panel's TCP command listener on 127.0.0.1, modelled as RPC routes /<command_type>/<command>",
+   "what": "No HTTP server or web route: the only request channel is the Preview Panel's TCP command listener on 127.0.0.1, modelled as RPC routes named by the command string each handler compares (command_type 'program', 'colour' or 'geometry' picks the handler in PreviewPanel._exec_client_command)",
    "class": "no_http_routes"
   },
   {

@@ -1,0 +1,1018 @@
+{
+ "case": "got",
+ "root": "got",
+ "scope": "sistema",
+ "commit": "c196ad006b5c5c21717bafb93a384e68d2f33998",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Got",
+   "type": "altro",
+   "members": ["."],
+   "what": "Human-friendly HTTP request library for Node.js, written in TypeScript and published as tsc output, with its node:test suite, documentation examples, a node:bench benchmark and a GitHub Actions CI workflow.",
+   "proof": [
+    {"at": "package.json:2", "has": "\"name\": \"got\""},
+    {"at": "package.json:4", "has": "Human-friendly and powerful HTTP request library for Node.js"}
+   ]
+  },
+
+  {
+   "name": "HTTP client library",
+   "type": "altro",
+   "inside": "Got",
+   "members": ["source"],
+   "what": "The TypeScript sources of the published package: the got function and its instances, the promise and stream interfaces, the request core, options, the HTTP/2 client, the DNS cache, pagination, errors, timeouts and diagnostics channels. npm ships only their compiled form, dist/source.",
+   "proof": [
+    {"at": "source/index.ts:11", "has": "const got = create(defaults);"},
+    {"at": "package.json:25", "has": "\"dist/source\""}
+   ]
+  },
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "Got",
+   "members": ["test"],
+   "what": "node:test suite of 124 top-level test files (test/*.ts, run through tsx), with helpers that start local HTTP, HTTPS, HTTP/2 and Unix socket servers, type tests checked by tsc and certificate and body fixtures.",
+   "proof": [
+    {"at": "package.json:18", "has": "node --test --test-timeout=60000 'test/*.ts'"},
+    {"at": "test/helpers/test.ts:14", "has": "test as nodeTest"}
+   ]
+  },
+  {
+   "name": "Benchmark",
+   "type": "altro",
+   "inside": "Got",
+   "members": ["benchmark"],
+   "what": "node:bench comparison of got (promise, stream, core) with request, node-fetch and node:https against a local HTTPS server on port 8081.",
+   "proof": [
+    {"at": "benchmark/index.ts:1", "has": "Start the HTTPS server with `node --import=tsx/esm benchmark/server.ts`"},
+    {"at": "benchmark/index.ts:7", "has": "import {bench as untypedBench} from 'node:bench';"}
+   ]
+  },
+  {
+   "name": "Documentation examples",
+   "type": "altro",
+   "inside": "Got",
+   "members": ["documentation/examples"],
+   "what": "Six JavaScript examples that accompany the documentation; five import the built package from ../../dist/source/index.js and one imports got by name. xo ignores them; three are run by the tests.",
+   "proof": [
+    {"at": "package.json:115", "has": "documentation/examples/*"},
+    {"at": "documentation/examples/pagination.js:2", "has": "import got from '../../dist/source/index.js';"}
+   ]
+  },
+  {
+   "name": "Package manifest",
+   "type": "altro",
+   "inside": "Got",
+   "members": ["package.json", ".npmrc", "tsconfig.json", "tsconfig.build.json"],
+   "what": "npm manifest with the exports to dist, the test, test:coverage, build, prepare and release scripts, the runtime and dev dependencies and the c8 and xo settings; .npmrc turns the lockfile off and the two tsconfig files drive type-checking and the build.",
+   "proof": [
+    {"at": "package.json:22", "has": "\"prepare\": \"npm run build\""},
+    {"at": ".npmrc:1", "has": "package-lock=false"},
+    {"at": "tsconfig.build.json:2", "has": "\"extends\": \"./tsconfig.json\""}
+   ]
+  },
+  {
+   "name": "CI workflow",
+   "type": "altro",
+   "inside": "Got",
+   "members": [".github/workflows/main.yml"],
+   "on": ["Github Actions"],
+   "what": "GitHub Actions workflow that installs the dependencies (which builds the package through prepare) and runs npm run test on Node.js 26, 24 and 22 for every push and pull request.",
+   "proof": [
+    {"at": ".github/workflows/main.yml:1", "has": "name: CI"},
+    {"at": ".github/workflows/main.yml:26", "has": "npm run test"}
+   ]
+  },
+
+  {
+   "name": "Got instance API",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/index.ts", "source/create.ts", "source/types.ts"],
+   "what": "The default got instance and create(): the got(url, options) function, the get/post/put/patch/head/delete shortcuts, got.stream, got.extend with handlers and mutable defaults, and the public exports.",
+   "proof": [
+    {"at": "source/create.ts:194", "has": "const got: Got = ((url"},
+    {"at": "source/create.ts:197", "has": "got.extend = "},
+    {"at": "source/create.ts:418", "has": "got.stream = "}
+   ]
+  },
+  {
+   "name": "Promise interface",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/as-promise", "source/core/standard-schema.ts"],
+   "what": "Wraps a request in a cancelable promise: buffers and parses the body, runs afterResponse hooks, restarts the request on retry, and offers the json/text/buffer shortcuts with optional Standard Schema validation.",
+   "proof": [
+    {"at": "source/as-promise/index.ts:68", "has": "export default function asPromise"},
+    {"at": "source/as-promise/index.ts:268", "has": "request.once('retry'"}
+   ]
+  },
+  {
+   "name": "Request stream core",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": [
+    "source/core/index.ts",
+    "source/core/calculate-retry-delay.ts",
+    "source/core/utils/decompress-response.ts",
+    "source/core/utils/get-body-size.ts",
+    "source/core/utils/get-connection-header-tokens.ts",
+    "source/core/utils/is-client-request.ts",
+    "source/core/utils/is-non-replayable-body.ts",
+    "source/core/utils/is-unix-socket-url.ts",
+    "source/core/utils/proxy-events.ts",
+    "source/core/utils/strip-url-auth.ts",
+    "source/core/utils/weakable-map.ts"
+   ],
+   "what": "The Request duplex stream: sends the native request, uploads the body, follows redirects, applies cookies, wraps cacheable-request for caching, decompresses the response, reports progress, decides retries and their delay, and runs the request hooks.",
+   "proof": [
+    {"at": "source/core/index.ts:341", "has": "export default class Request extends Duplex"},
+    {"at": "source/core/index.ts:2818", "has": "private async _makeRequest()"}
+   ]
+  },
+  {
+   "name": "Options normalization",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/core/options.ts"],
+   "what": "The Options class: validates and merges every option with the instance defaults, holds the default retry and pagination settings, builds the native request options and chooses the request function (http, https or the HTTP/2 client).",
+   "proof": [
+    {"at": "source/core/options.ts:1712", "has": "export default class Options"},
+    {"at": "source/core/options.ts:3739", "has": "getRequestFunction()"}
+   ]
+  },
+  {
+   "name": "Response parsing",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/core/response.ts"],
+   "what": "Response type helpers: decodes the raw body as text, JSON or buffer according to responseType and encoding, and tells which responses have no body.",
+   "proof": [
+    {"at": "source/core/response.ts:204", "has": "export const parseBody"}
+   ]
+  },
+  {
+   "name": "Pagination",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/create.ts::paginateEach", "source/core/parse-link-header.ts"],
+   "what": "got.paginate, .each and .all: an async iterator that requests page after page, transforms each into items, filters them and stops at countLimit or requestLimit; by default the next page comes from the Link header.",
+   "proof": [
+    {"at": "source/create.ts:240", "has": "const paginateEach = (async function *"},
+    {"at": "source/core/parse-link-header.ts:40", "has": "export default function parseLinkHeader"}
+   ]
+  },
+  {
+   "name": "HTTP/2 client",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/core/utils/http2-client.ts"],
+   "what": "The project's own HTTP/2 client on node:http2: negotiates h2 or http/1.1 with ALPN (with a protocol cache), keeps sessions in an Http2Agent and exposes an http.request-like interface.",
+   "proof": [
+    {"at": "source/core/utils/http2-client.ts:667", "has": "export class Http2Agent extends EventEmitter"},
+    {"at": "source/core/utils/http2-client.ts:1686", "has": "export const auto = async ("}
+   ]
+  },
+  {
+   "name": "DNS cache",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/core/utils/dns-cache.ts"],
+   "what": "The project's own DNS cache on node:dns: resolves A and AAAA records with their TTL, caches them in memory and falls back to dns.lookup; enabled with the dnsCache option.",
+   "proof": [
+    {"at": "source/core/utils/dns-cache.ts:217", "has": "export default class DnsCache"},
+    {"at": "source/core/utils/dns-cache.ts:600", "has": "this.#resolver.resolve4(hostname, ttl)"}
+   ]
+  },
+  {
+   "name": "Timeouts and timings",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/core/timed-out.ts", "source/core/utils/timer.ts"],
+   "what": "Per-phase timeouts (lookup, connect, secureConnect, socket, send, response, read, request) and the timings of each request phase.",
+   "proof": [
+    {"at": "source/core/timed-out.ts:83", "has": "export default function timedOut"},
+    {"at": "source/core/utils/timer.ts:50", "has": "const timer = (request: ClientRequestWithTimings)"}
+   ]
+  },
+  {
+   "name": "Errors",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/core/errors.ts"],
+   "what": "RequestError and its subclasses (HTTPError, MaxRedirectsError, CacheError, TimeoutError, ReadError, UploadError, ParseError and others) with the request, response and timings attached.",
+   "proof": [
+    {"at": "source/core/errors.ts:49", "has": "export class RequestError"},
+    {"at": "source/core/errors.ts:174", "has": "export class HTTPError"}
+   ]
+  },
+  {
+   "name": "Diagnostics channels",
+   "type": "funzionalità",
+   "inside": "HTTP client library",
+   "members": ["source/core/diagnostics-channel.ts"],
+   "what": "Seven node:diagnostics_channel channels (got:request:create, got:request:start, got:response:start, got:response:end, got:request:retry, got:request:error, got:response:redirect), published only when someone subscribes.",
+   "proof": [
+    {"at": "source/core/diagnostics-channel.ts:7", "has": "diagnosticsChannel.channel('got:request:create')"},
+    {"at": "source/core/diagnostics-channel.ts:113", "has": "channel.publish("}
+   ]
+  },
+
+  {
+   "name": "Test helpers and local servers",
+   "type": "funzionalità",
+   "inside": "Test suite",
+   "members": ["test/helpers"],
+   "what": "The macro layer over node:test, the withServer family that starts Express HTTP, HTTPS (pem certificates), HTTP/2 and Unix socket servers with a got instance bound to them and optional fake timers, and runExample, which runs a documentation example against source/.",
+   "proof": [
+    {"at": "test/helpers/with-server.ts:7", "has": "import got, {type Got, type ExtendOptions} from '../../source/index.js';"},
+    {"at": "test/helpers/create-http-test-server.ts:44", "has": "server.http.listen(0"},
+    {"at": "test/helpers/run-example.ts:11", "has": "export default async function runExample"}
+   ]
+  },
+  {
+   "name": "Type tests",
+   "type": "funzionalità",
+   "inside": "Test suite",
+   "members": ["test/types"],
+   "what": "expect-type assertions on the public types and hand-written module declarations for create-test-server, slow-stream and pem; outside the test/*.ts glob, so only tsc --noEmit checks them.",
+   "proof": [
+    {"at": "test/types/exports.ts:1", "has": "import {expectTypeOf} from 'expect-type';"},
+    {"at": "test/types/create-test-server/index.d.ts:1", "has": "declare module 'create-test-server'"}
+   ]
+  },
+  {
+   "name": "Test fixtures",
+   "type": "filesystem",
+   "inside": "Test suite",
+   "members": ["test/fixtures/ok", "test/fixtures/stream-content-length"],
+   "what": "Small body files the stream and upload tests read from disk; the folder also holds an expired test certificate and its key.",
+   "proof": [
+    {"at": "test/post.ts:575", "has": "path.resolve('test/fixtures/ok')"},
+    {"at": "test/headers.ts:309", "has": "test/fixtures/stream-content-length"}
+   ]
+  },
+  {
+   "name": "Documentation example tests",
+   "type": "funzionalità",
+   "inside": "Test suite",
+   "members": [
+    "test/example-pagination.ts",
+    "test/example-pagination-guards.ts",
+    "test/example-size-limits.ts",
+    "test/example-size-limits-guards.ts",
+    "test/plugin-guide.ts",
+    "test/pagination-guide.ts",
+    "test/pagination-stop-example.ts"
+   ],
+   "what": "Tests that run the pagination, advanced-creation and gh-got examples against local servers and check the code blocks of the pagination and plugin guides.",
+   "proof": [
+    {"at": "test/example-pagination.ts:15", "has": "runExample('pagination.js'"},
+    {"at": "test/plugin-guide.ts:23", "has": "runExample('gh-got.js'"}
+   ]
+  },
+  {
+   "name": "Package build test",
+   "type": "funzionalità",
+   "inside": "Test suite",
+   "members": ["test/package-build.ts"],
+   "what": "Tests that import the package by its own name, so they exercise the built dist/ through exports.",
+   "proof": [
+    {"at": "test/package-build.ts:5", "has": "import got, {AbortError} from 'got';"}
+   ]
+  },
+  {
+   "name": "Benchmark server test",
+   "type": "funzionalità",
+   "inside": "Test suite",
+   "members": ["test/benchmark-server.ts"],
+   "what": "Starts benchmark/server.ts and one sample of the got - promise benchmark as child processes, when ports 8080 and 8081 are free and Node.js supports --experimental-bench.",
+   "proof": [
+    {"at": "test/benchmark-server.ts:10", "has": "the supplied HTTPS server serves the default benchmark URL"},
+    {"at": "test/benchmark-server.ts:17", "has": "for (const port of [8080, 8081])"}
+   ]
+  },
+
+  {
+   "name": "Benchmark HTTPS server",
+   "type": "servizio o API",
+   "inside": "Benchmark",
+   "members": ["benchmark/server.ts"],
+   "what": "HTTPS server with a self-signed localhost certificate from create-cert that answers every request with ok on port 8081.",
+   "proof": [
+    {"at": "benchmark/server.ts:6", "has": "createCert({days: 365, commonName: 'localhost'})"},
+    {"at": "benchmark/server.ts:10", "has": ".listen(8081"}
+   ]
+  },
+  {
+   "name": "Benchmark suite",
+   "type": "funzionalità",
+   "inside": "Benchmark",
+   "members": ["benchmark/index.ts"],
+   "what": "node:bench cases that send 100 sequential requests per sample with got, request, node-fetch and node:https, plus the cost of normalizing got options.",
+   "proof": [
+    {"at": "benchmark/index.ts:110", "has": "benchmark('got - promise'"},
+    {"at": "benchmark/index.ts:179", "has": "bench('got - normalize options'"}
+   ]
+  },
+
+  {
+   "name": "Pagination example",
+   "type": "applicazione",
+   "inside": "Documentation examples",
+   "on": ["Terminal"],
+   "members": ["documentation/examples/pagination.js"],
+   "what": "Script that pages through the commits of sindresorhus/got on the GitHub REST API and prints the first line of up to 50 commits of the last week.",
+   "proof": [
+    {"at": "documentation/examples/pagination.js:6", "has": "got.paginate('https://api.github.com/repos/sindresorhus/got/commits'"},
+    {"at": "documentation/examples/pagination.js:50", "has": "console.log(item.commit.message.split('\\n')[0]);"}
+   ]
+  },
+  {
+   "name": "Instance composition example",
+   "type": "applicazione",
+   "inside": "Documentation examples",
+   "on": ["Terminal"],
+   "members": ["documentation/examples/advanced-creation.js"],
+   "what": "Script that merges six instances (logging, redirect control, size limits, no user agent, httpbin prefix, HMAC request signing) and uses them for a signed POST to httpbin and a size-limited download.",
+   "proof": [
+    {"at": "documentation/examples/advanced-creation.js:106", "has": "const merged = got.extend("},
+    {"at": "documentation/examples/advanced-creation.js:116", "has": "merged.post('anything'"}
+   ]
+  },
+  {
+   "name": "GitHub client plugin example",
+   "type": "funzionalità",
+   "inside": "Documentation examples",
+   "members": ["documentation/examples/gh-got.js"],
+   "what": "Module that exports a got instance for the GitHub API with a token from the context or GITHUB_TOKEN, nicer errors and rate limit fields; the plugin guide builds it.",
+   "proof": [
+    {"at": "documentation/examples/gh-got.js:16", "has": "prefixUrl: 'https://api.github.com'"},
+    {"at": "documentation/examples/gh-got.js:78", "has": "export default instance;"}
+   ]
+  },
+  {
+   "name": "h2c example",
+   "type": "applicazione",
+   "inside": "Documentation examples",
+   "on": ["Terminal"],
+   "members": ["documentation/examples/h2c.js"],
+   "what": "Script that starts a cleartext HTTP/2 server and requests it with an instance whose beforeRequest hook supplies an h2c session.",
+   "proof": [
+    {"at": "documentation/examples/h2c.js:36", "has": "options.h2session = getSession(options.url);"},
+    {"at": "documentation/examples/h2c.js:42", "has": "http2.createServer("}
+   ]
+  },
+  {
+   "name": "Uppercase headers example",
+   "type": "applicazione",
+   "inside": "Documentation examples",
+   "on": ["Terminal"],
+   "members": ["documentation/examples/uppercase-headers.js"],
+   "what": "Script that starts a local HTTP server and sends a request whose header names keep their case.",
+   "proof": [
+    {"at": "documentation/examples/uppercase-headers.js:58", "has": "await got(`http://localhost:${server.address().port}`"},
+    {"at": "documentation/examples/uppercase-headers.js:82", "has": ".listen(0, main);"}
+   ]
+  },
+  {
+   "name": "RunKit example",
+   "type": "applicazione",
+   "inside": "Documentation examples",
+   "on": ["Terminal"],
+   "members": ["documentation/examples/runkit-example.js"],
+   "what": "Snippet for the npm RunKit page that imports got by name and reads the position of the ISS from Open Notify.",
+   "proof": [
+    {"at": "documentation/examples/runkit-example.js:1", "has": "import got from 'got';"},
+    {"at": "documentation/examples/runkit-example.js:5", "has": "await got(issUrl).json()"}
+   ]
+  },
+
+  {
+   "name": "Build output",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": ["package.json:21", "tsconfig.json:4"],
+   "what": "The dist folder that tsc writes (dist/source with JavaScript and declarations); ignored by Git, exported to callers and imported by the examples and the package build test.",
+   "proof": [
+    {"at": "package.json:21", "has": "del-cli dist && tsc --project tsconfig.build.json"},
+    {"at": "package.json:11", "has": "\"default\": \"./dist/source/index.js\""}
+   ]
+  },
+  {
+   "name": "Calling program",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "Node.js program that imports got to make HTTP requests",
+   "mode": "in-process ESM import and calls of the got API, options, hooks and diagnostics channel subscriptions",
+   "evidence": ["readme.md:61", "readme.md:78"],
+   "what": "Any Node.js program that installs got from npm, imports it and receives its responses, streams, events and diagnostics messages.",
+   "proof": [
+    {"at": "readme.md:78", "has": "import got from 'got';"},
+    {"at": "readme.md:80", "has": "await got.post('https://httpbin.org/anything'"}
+   ]
+  },
+  {
+   "name": "Remote HTTP server",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "any HTTP/1.1, HTTPS or HTTP/2 server the calling program requests",
+   "mode": "HTTP requests over node:http, node:https, node:http2 or a Unix socket",
+   "evidence": ["source/core/options.ts:3925", "source/core/index.ts:3169"],
+   "what": "The server at the URL the calling program gives; it answers with status, headers and a body, redirects or errors.",
+   "proof": [
+    {"at": "source/core/options.ts:3925", "has": "url.protocol === 'https:'"},
+    {"at": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"}
+   ]
+  },
+  {
+   "name": "DNS resolver",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "hostname resolution for the DNS cache",
+   "mode": "node:dns Resolver resolve4/resolve6 queries with TTL and dns.lookup as fallback",
+   "evidence": ["source/core/utils/dns-cache.ts:241", "source/core/utils/dns-cache.ts:600"],
+   "what": "The system's DNS servers, queried through node:dns when the dnsCache option is on.",
+   "proof": [
+    {"at": "source/core/utils/dns-cache.ts:241", "has": "new dnsPromises.Resolver()"}
+   ]
+  },
+  {
+   "name": "Cache storage adapter",
+   "type": "database",
+   "position": "external",
+   "family": "provider",
+   "role": "storage of cached responses supplied by the calling program (a Map or a Keyv store adapter)",
+   "mode": "in-process get and set through cacheable-request and Keyv",
+   "evidence": ["source/core/options.ts:2670", "source/core/index.ts:2556"],
+   "what": "The cache option: an object with the Map interface or a Keyv store adapter in which cacheable-request keeps responses by RFC 7234 rules.",
+   "proof": [
+    {"at": "source/core/options.ts:2670", "has": "set cache(value: string | StorageAdapter | boolean | undefined)"},
+    {"at": "source/core/index.ts:2556", "has": "new CacheableRequest("}
+   ]
+  },
+  {
+   "name": "Cookie jar",
+   "type": "altro",
+   "position": "external",
+   "family": "provider",
+   "role": "cookie store supplied by the calling program, such as a tough-cookie CookieJar",
+   "mode": "in-process getCookieString and setCookie calls, promisified when callback-based",
+   "evidence": ["source/core/options.ts:2324", "source/core/index.ts:2882"],
+   "what": "The cookieJar option: an object with setCookie and getCookieString that keeps cookies between requests.",
+   "proof": [
+    {"at": "source/core/options.ts:2324", "has": "set cookieJar(value"},
+    {"at": "source/core/index.ts:1501", "has": "setCookie(rawCookie, url!.toString())"}
+   ]
+  },
+  {
+   "name": "Terminal",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["documentation/examples/pagination.js:48", "documentation/examples/h2c.js:49"],
+   "what": "The terminal on which the documentation examples print their output.",
+   "proof": [
+    {"at": "documentation/examples/pagination.js:48", "has": "console.log('Last 50 commits from now to week ago:');"}
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["package.json:18", "package.json:20", "benchmark/index.ts:1"],
+   "what": "The contributor or maintainer who runs the tests, the build, the benchmark, the examples and the release.",
+   "proof": [
+    {"at": "package.json:20", "has": "\"release\": \"np\""},
+    {"at": "benchmark/index.ts:1", "has": "and then run: node --import=tsx/esm --experimental-bench --bench benchmark/index.ts"}
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source repository, pull requests and sponsorship",
+   "mode": "Git hosting and repository events",
+   "evidence": ["package.json:6", "package.json:7", ".github/workflows/main.yml:21"],
+   "what": "Hosts sindresorhus/got, whose pushes and pull requests start the CI workflow.",
+   "proof": [
+    {"at": "package.json:6", "has": "\"repository\": \"sindresorhus/got\""},
+    {"at": ".github/workflows/main.yml:21", "has": "actions/checkout@v7"}
+   ]
+  },
+  {
+   "name": "GitHub REST API",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "piattaforma di integrazione",
+   "role": "source of the commits listed by the pagination example and target of the GitHub client plugin example",
+   "mode": "HTTPS JSON requests to api.github.com, with an optional token",
+   "evidence": ["documentation/examples/pagination.js:6", "documentation/examples/gh-got.js:16"],
+   "what": "api.github.com, called only by two documentation examples; the tests replace it with a local server.",
+   "proof": [
+    {"at": "documentation/examples/pagination.js:6", "has": "https://api.github.com/repos/sindresorhus/got/commits"},
+    {"at": "documentation/examples/gh-got.js:16", "has": "https://api.github.com"}
+   ]
+  },
+  {
+   "name": "httpbin",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "public echo endpoint of the instance composition example and of the readme",
+   "mode": "HTTPS POST to httpbin.org/anything",
+   "evidence": ["documentation/examples/advanced-creation.js:85", "readme.md:80"],
+   "what": "httpbin.org, which echoes the request back to the example.",
+   "proof": [
+    {"at": "documentation/examples/advanced-creation.js:85", "has": "prefixUrl: 'https://httpbin.org/'"}
+   ]
+  },
+  {
+   "name": "DigitalOcean Spaces",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "digitalocean",
+   "family": "piattaforma di integrazione",
+   "role": "host of the large file the instance composition example downloads to show the size limit",
+   "mode": "HTTPS GET of a Pop!_OS ISO, aborted after 1 MB",
+   "evidence": ["documentation/examples/advanced-creation.js:135"],
+   "what": "The pop-iso.sfo2.cdn.digitaloceanspaces.com CDN.",
+   "proof": [
+    {"at": "documentation/examples/advanced-creation.js:135", "has": "pop-iso.sfo2.cdn.digitaloceanspaces.com"}
+   ]
+  },
+  {
+   "name": "Open Notify",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "source of the ISS position shown by the RunKit example",
+   "mode": "HTTP GET of iss-now.json",
+   "evidence": ["documentation/examples/runkit-example.js:3"],
+   "what": "api.open-notify.org.",
+   "proof": [
+    {"at": "documentation/examples/runkit-example.js:3", "has": "http://api.open-notify.org/iss-now.json"}
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI runner for the test matrix",
+   "mode": "workflow YAML run on push and pull_request events",
+   "evidence": [".github/workflows/main.yml:2", ".github/workflows/main.yml:10"],
+   "what": "Runs the test job on ubuntu-latest for Node.js 26, 24 and 22.",
+   "proof": [
+    {"at": ".github/workflows/main.yml:19", "has": "ubuntu-latest"},
+    {"at": ".github/workflows/main.yml:22", "has": "actions/setup-node@v7"}
+   ]
+  },
+  {
+   "name": "npm",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "package registry of the dependencies and of the published package",
+   "mode": "npm install at build time; np publishes the package; callers install it",
+   "evidence": [".github/workflows/main.yml:25", "readme.md:61", "package.json:20"],
+   "what": "The npm registry from which CI installs the dependencies, to which np publishes got and from which callers install it.",
+   "proof": [
+    {"at": ".github/workflows/main.yml:25", "has": "npm install"},
+    {"at": "readme.md:61", "has": "npm install got"}
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "HTTP request with the promise API",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Got instance API", "Request stream core", "Options normalization", "Timeouts and timings", "Remote HTTP server", "Promise interface", "Response parsing"],
+   "arrows": [
+    {"from": "Calling program", "to": "Got instance API", "data": "URL and options", "kind": "chiama", "cite": "source/create.ts:194", "has": "const got: Got = ((url"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "URL, options and instance defaults", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Request stream core", "to": "Options normalization", "data": "URL, options and defaults to validate and merge", "kind": "chiama", "cite": "source/core/index.ts:445", "has": "new Options(url, options, defaults)"},
+    {"from": "Got instance API", "to": "Promise interface", "data": "the request to wrap in a promise", "kind": "chiama", "cite": "source/create.ts:148", "has": "asPromise(request)"},
+    {"from": "Request stream core", "to": "Options normalization", "data": "the request function for the protocol", "kind": "chiama", "cite": "source/core/index.ts:3120", "has": "options.getRequestFunction()"},
+    {"from": "Request stream core", "to": "Timeouts and timings", "data": "the client request and the delays of each phase", "kind": "chiama", "cite": "source/core/index.ts:1949", "has": "timedOut(request, requestTimeouts, url!)"},
+    {"from": "Request stream core", "to": "Remote HTTP server", "data": "HTTP request with headers and body", "kind": "chiama", "cite": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"},
+    {"from": "Remote HTTP server", "to": "Request stream core", "data": "status, headers and body of the response", "kind": "legge", "cite": "source/core/index.ts:1923", "has": "private async _onResponse(response: IncomingMessageWithTimings)"},
+    {"from": "Request stream core", "to": "Promise interface", "data": "response event with the decompressed response", "kind": "legge", "cite": "source/as-promise/index.ts:104", "has": "request.once('response'"},
+    {"from": "Promise interface", "to": "Response parsing", "data": "raw body with responseType and encoding", "kind": "chiama", "cite": "source/as-promise/index.ts:118", "has": "parseBody(response, options.responseType"},
+    {"from": "Promise interface", "to": "Calling program", "data": "response object or parsed body", "kind": "legge", "cite": "source/as-promise/index.ts:101", "has": "resolve(request.options.resolveBodyOnly"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "got(url, options) or a shortcut such as got.post(url, {json})"}
+   ],
+   "effects": [
+    {"node": "Calling program", "kind": "returned value", "what": "the response, or its body with .json(), .text() or .buffer(), or a RequestError"},
+    {"node": "Remote HTTP server", "kind": "state change", "what": "the request received"}
+   ]
+  },
+  {
+   "name": "HTTP request with the stream API",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Got instance API", "Request stream core", "Remote HTTP server"],
+   "arrows": [
+    {"from": "Calling program", "to": "Got instance API", "data": "URL and stream options", "kind": "chiama", "cite": "source/create.ts:418", "has": "got.stream = "},
+    {"from": "Got instance API", "to": "Request stream core", "data": "URL and options with isStream set", "kind": "chiama", "cite": "source/create.ts:419", "has": "makeRequest(url, options, defaults.options, true)"},
+    {"from": "Request stream core", "to": "Remote HTTP server", "data": "HTTP request with the piped upload body", "kind": "chiama", "cite": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"},
+    {"from": "Remote HTTP server", "to": "Request stream core", "data": "response headers and body chunks", "kind": "legge", "cite": "source/core/index.ts:1923", "has": "private async _onResponse(response: IncomingMessageWithTimings)"},
+    {"from": "Request stream core", "to": "Calling program", "data": "decompressed body chunks and progress events", "kind": "legge", "cite": "source/core/index.ts:845", "has": "this.push(data)"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "got.stream(url, options) or got.stream.post(url), piped from or to another stream"}
+   ],
+   "effects": [
+    {"node": "Calling program", "kind": "returned value", "what": "a duplex stream that emits response, data, downloadProgress and uploadProgress"}
+   ]
+  },
+  {
+   "name": "Redirect following",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Remote HTTP server", "Request stream core", "Options normalization", "Calling program"],
+   "arrows": [
+    {"from": "Remote HTTP server", "to": "Request stream core", "data": "3xx response with a Location header", "kind": "legge", "cite": "source/core/index.ts:1244", "has": "const isRedirect = Boolean(redirectLocation && redirectCodes.has(statusCode))"},
+    {"from": "Request stream core", "to": "Options normalization", "data": "options of the next hop, with method and credentials adjusted", "kind": "chiama", "cite": "source/core/index.ts:1552", "has": "new Options(undefined, undefined, this.options)"},
+    {"from": "Request stream core", "to": "Calling program", "data": "redirect event with the next options and the response", "kind": "legge", "cite": "source/core/index.ts:1753", "has": "this.emit('redirect', updatedOptions, typedResponse)"},
+    {"from": "Request stream core", "to": "Remote HTTP server", "data": "request to the new location", "kind": "chiama", "cite": "source/core/index.ts:1761", "has": "await this._makeRequest();"}
+   ],
+   "entries": [
+    {"node": "Remote HTTP server", "kind": "messaggio", "what": "a redirect status (301, 302, 303, 307, 308) with Location"}
+   ],
+   "effects": [
+    {"node": "Remote HTTP server", "kind": "state change", "what": "the request repeated at the new location, until maxRedirects"}
+   ]
+  },
+  {
+   "name": "Automatic retry",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Remote HTTP server", "Request stream core", "Errors", "Promise interface"],
+   "arrows": [
+    {"from": "Remote HTTP server", "to": "Request stream core", "data": "error status or network failure", "kind": "legge", "cite": "source/core/index.ts:1923", "has": "private async _onResponse(response: IncomingMessageWithTimings)"},
+    {"from": "Request stream core", "to": "Errors", "data": "the response of an unsuccessful status", "kind": "chiama", "cite": "source/core/index.ts:1781", "has": "new HTTPError(typedResponse)"},
+    {"from": "Request stream core", "to": "Promise interface", "data": "retry event with the attempt count and the error, after the computed delay", "kind": "legge", "cite": "source/as-promise/index.ts:268", "has": "request.once('retry'"},
+    {"from": "Promise interface", "to": "Request stream core", "data": "new request for the next attempt", "kind": "chiama", "cite": "source/as-promise/index.ts:75", "has": "new Request(undefined, undefined, defaultOptions, retrySource)"},
+    {"from": "Request stream core", "to": "Remote HTTP server", "data": "the same request again", "kind": "chiama", "cite": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"}
+   ],
+   "entries": [
+    {"node": "Remote HTTP server", "kind": "messaggio", "what": "a retriable status code or network error within retry.limit"}
+   ],
+   "effects": [
+    {"node": "Remote HTTP server", "kind": "state change", "what": "the request sent again after the delay of calculateRetryDelay or retry.calculateDelay"}
+   ]
+  },
+  {
+   "name": "Pagination of a listing",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Pagination", "Got instance API", "Request stream core", "Remote HTTP server", "Promise interface", "Options normalization"],
+   "arrows": [
+    {"from": "Calling program", "to": "Pagination", "data": "URL and pagination options", "kind": "chiama", "cite": "source/create.ts:410", "has": "got.paginate = paginateEach"},
+    {"from": "Pagination", "to": "Got instance API", "data": "request of the current page", "kind": "chiama", "cite": "source/create.ts:287", "has": "await got(undefined, undefined, normalizedOptions)"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "options of the page", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Request stream core", "to": "Remote HTTP server", "data": "request of the page", "kind": "chiama", "cite": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"},
+    {"from": "Remote HTTP server", "to": "Request stream core", "data": "page body and Link header", "kind": "legge", "cite": "source/core/index.ts:1923", "has": "private async _onResponse(response: IncomingMessageWithTimings)"},
+    {"from": "Request stream core", "to": "Promise interface", "data": "page response", "kind": "legge", "cite": "source/as-promise/index.ts:104", "has": "request.once('response'"},
+    {"from": "Promise interface", "to": "Pagination", "data": "page response to transform into items", "kind": "legge", "cite": "source/create.ts:290", "has": "await pagination.transform!(response)"},
+    {"from": "Pagination", "to": "Options normalization", "data": "response whose Link header gives the next page", "kind": "chiama", "cite": "source/create.ts:333", "has": "await pagination.paginate!({"},
+    {"from": "Options normalization", "to": "Pagination", "data": "raw Link header to parse", "kind": "chiama", "cite": "source/core/options.ts:1486", "has": "parseLinkHeader(rawLinkHeader)"},
+    {"from": "Pagination", "to": "Calling program", "data": "items of each page", "kind": "legge", "cite": "source/create.ts:308", "has": "yield item as T;"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "for await (const item of got.paginate(url, {pagination})) or got.paginate.all(url)"}
+   ],
+   "effects": [
+    {"node": "Calling program", "kind": "returned value", "what": "the items of every page until paginate returns false, countLimit or requestLimit"}
+   ]
+  },
+  {
+   "name": "Protocol negotiation over HTTP/2",
+   "area": "funzioni principali",
+   "types": ["tecnico", "hardware"],
+   "nodes": ["Calling program", "Got instance API", "Request stream core", "Options normalization", "HTTP/2 client", "Remote HTTP server"],
+   "arrows": [
+    {"from": "Calling program", "to": "Got instance API", "data": "HTTPS URL with the http2 option", "kind": "chiama", "cite": "source/create.ts:194", "has": "const got: Got = ((url"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "URL and options", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Request stream core", "to": "Options normalization", "data": "request for the request function of an https: URL", "kind": "chiama", "cite": "source/core/index.ts:3120", "has": "options.getRequestFunction()"},
+    {"from": "Options normalization", "to": "HTTP/2 client", "data": "choice of the HTTP/2 client when http2 is on or an h2session is given", "kind": "usa", "cite": "source/core/options.ts:3926", "has": "http2Client.auto"},
+    {"from": "Request stream core", "to": "HTTP/2 client", "data": "native request options with ALPN protocols h2 and http/1.1", "kind": "chiama", "cite": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"},
+    {"from": "HTTP/2 client", "to": "Remote HTTP server", "data": "TLS handshake with ALPN", "kind": "chiama", "cite": "source/core/utils/http2-client.ts:389", "has": "tls.connect(port, hostname, tlsOptions)"},
+    {"from": "HTTP/2 client", "to": "Remote HTTP server", "data": "HTTP/2 session and stream, or an HTTP/1.1 request when h2 is not agreed", "kind": "chiama", "cite": "source/core/utils/http2-client.ts:929", "has": "http2.connect(entry.origin"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "got(url, {http2: true}) for an https: URL"}
+   ],
+   "effects": [
+    {"node": "Remote HTTP server", "kind": "state change", "what": "request served over HTTP/2 when the server offers h2, otherwise over HTTP/1.1"}
+   ]
+  },
+  {
+   "name": "DNS lookup caching",
+   "area": "funzioni principali",
+   "types": ["tecnico"],
+   "nodes": ["Calling program", "Options normalization", "DNS cache", "DNS resolver"],
+   "arrows": [
+    {"from": "Calling program", "to": "Options normalization", "data": "dnsCache: true or a DnsCache instance", "kind": "chiama", "cite": "source/core/options.ts:2523", "has": "set dnsCache(value"},
+    {"from": "Options normalization", "to": "DNS cache", "data": "lookup function for the native request", "kind": "chiama", "cite": "source/core/options.ts:3717", "has": "getDnsCacheLookup(internals.dnsCache)"},
+    {"from": "DNS resolver", "to": "DNS cache", "data": "A and AAAA records with their TTL", "kind": "legge", "cite": "source/core/utils/dns-cache.ts:600", "has": "this.#resolver.resolve4(hostname, ttl)"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "a request with the dnsCache option"}
+   ],
+   "effects": [
+    {"node": "DNS cache", "kind": "state change", "what": "addresses cached until their TTL ends, served to later connections"}
+   ]
+  },
+  {
+   "name": "Response caching",
+   "area": "funzioni principali",
+   "types": ["tecnico", "dati"],
+   "nodes": ["Calling program", "Got instance API", "Request stream core", "Cache storage adapter", "Remote HTTP server"],
+   "arrows": [
+    {"from": "Calling program", "to": "Got instance API", "data": "request with the cache option", "kind": "chiama", "cite": "source/create.ts:194", "has": "const got: Got = ((url"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "URL and options", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Request stream core", "to": "Cache storage adapter", "data": "cacheable responses keyed by method and URL", "kind": "scrive", "cite": "source/core/index.ts:2556", "has": "new CacheableRequest("},
+    {"from": "Cache storage adapter", "to": "Request stream core", "data": "fresh cached response, emitted without a request", "kind": "legge", "cite": "source/core/index.ts:2746", "has": "emit('cacheableResponse', response)"},
+    {"from": "Request stream core", "to": "Remote HTTP server", "data": "request or revalidation when the entry is missing or stale", "kind": "chiama", "cite": "source/core/index.ts:2727", "has": "cacheableStore.get((options as any).cache)!("}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "got(url, {cache: new Map()}) or with a Keyv adapter"}
+   ],
+   "effects": [
+    {"node": "Calling program", "kind": "returned value", "what": "a response with isFromCache true or false"},
+    {"node": "Cache storage adapter", "kind": "state change", "what": "the response stored by its caching headers"}
+   ]
+  },
+  {
+   "name": "Cookie exchange",
+   "area": "funzioni principali",
+   "types": ["funzionale", "dati"],
+   "nodes": ["Calling program", "Got instance API", "Request stream core", "Cookie jar", "Remote HTTP server"],
+   "arrows": [
+    {"from": "Calling program", "to": "Got instance API", "data": "request with the cookieJar option", "kind": "chiama", "cite": "source/create.ts:194", "has": "const got: Got = ((url"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "URL and options", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Cookie jar", "to": "Request stream core", "data": "Cookie header for the URL", "kind": "legge", "cite": "source/core/index.ts:2882", "has": "cookieJar.getCookieString(options.url!.toString())"},
+    {"from": "Request stream core", "to": "Remote HTTP server", "data": "request with the Cookie header", "kind": "chiama", "cite": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"},
+    {"from": "Remote HTTP server", "to": "Request stream core", "data": "set-cookie headers", "kind": "legge", "cite": "source/core/index.ts:1923", "has": "private async _onResponse(response: IncomingMessageWithTimings)"},
+    {"from": "Request stream core", "to": "Cookie jar", "data": "each set-cookie value with the response URL", "kind": "scrive", "cite": "source/core/index.ts:1501", "has": "setCookie(rawCookie, url!.toString())"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "got(url, {cookieJar})"}
+   ],
+   "effects": [
+    {"node": "Cookie jar", "kind": "state change", "what": "cookies of the response stored for later requests, redirects included"}
+   ]
+  },
+  {
+   "name": "Diagnostics channel publication",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["Request stream core", "Diagnostics channels", "Calling program"],
+   "arrows": [
+    {"from": "Request stream core", "to": "Diagnostics channels", "data": "request id, URL, method and headers at creation", "kind": "chiama", "cite": "source/core/index.ts:463", "has": "publishRequestCreate(() => ({"},
+    {"from": "Request stream core", "to": "Diagnostics channels", "data": "response start, end, retry, redirect and error events with timings", "kind": "chiama", "cite": "source/core/index.ts:1350", "has": "publishResponseStart(() => ({"},
+    {"from": "Diagnostics channels", "to": "Calling program", "data": "message on the got:* channel it subscribed to", "kind": "chiama", "cite": "source/core/diagnostics-channel.ts:113", "has": "channel.publish("}
+   ],
+   "entries": [
+    {"node": "Request stream core", "kind": "comando", "what": "any request while a subscriber listens on a got:* channel"}
+   ],
+   "effects": [
+    {"node": "Calling program", "kind": "event emitted", "what": "its subscriber (logging, tracing, metrics) receives the message"}
+   ]
+  },
+  {
+   "name": "Recent commit listing example",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Developer", "Pagination example", "Pagination", "Got instance API", "Request stream core", "GitHub REST API", "Promise interface", "Terminal"],
+   "arrows": [
+    {"from": "Developer", "to": "Pagination example", "data": "start of the example script", "kind": "attiva", "cite": "documentation/examples/pagination.js:49", "has": "for await (const item of iterator)"},
+    {"from": "Pagination example", "to": "Pagination", "data": "commits URL with page-number paginate, Bourne transform, countLimit 50, backoff 1000 and requestLimit 10", "kind": "chiama", "cite": "documentation/examples/pagination.js:6", "has": "got.paginate("},
+    {"from": "Pagination", "to": "Got instance API", "data": "request of the current page", "kind": "chiama", "cite": "source/create.ts:287", "has": "await got(undefined, undefined, normalizedOptions)"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "options of the page", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Request stream core", "to": "GitHub REST API", "data": "GET /repos/sindresorhus/got/commits?page=n", "kind": "chiama", "cite": "documentation/examples/pagination.js:6", "has": "https://api.github.com/repos/sindresorhus/got/commits"},
+    {"from": "GitHub REST API", "to": "Request stream core", "data": "page of commits as JSON", "kind": "legge", "cite": "source/core/index.ts:1923", "has": "private async _onResponse(response: IncomingMessageWithTimings)"},
+    {"from": "Request stream core", "to": "Promise interface", "data": "page response", "kind": "legge", "cite": "source/as-promise/index.ts:104", "has": "request.once('response'"},
+    {"from": "Promise interface", "to": "Pagination", "data": "page response to transform", "kind": "legge", "cite": "source/create.ts:290", "has": "await pagination.transform!(response)"},
+    {"from": "Pagination", "to": "Pagination example", "data": "commits while shouldContinue holds", "kind": "legge", "cite": "source/create.ts:308", "has": "yield item as T;"},
+    {"from": "Pagination example", "to": "Terminal", "data": "first line of each commit message", "kind": "scrive", "cite": "documentation/examples/pagination.js:50", "has": "console.log(item.commit.message.split('\\n')[0]);"}
+   ],
+   "entries": [
+    {"node": "Developer", "kind": "avvio di un processo", "what": "the script documentation/examples/pagination.js is run after the build"}
+   ],
+   "effects": [
+    {"node": "Terminal", "kind": "state change", "what": "up to 50 commit titles of the last week"}
+   ]
+  },
+  {
+   "name": "Signed request example",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Developer", "Instance composition example", "Got instance API", "Request stream core", "httpbin", "Promise interface", "Terminal"],
+   "arrows": [
+    {"from": "Developer", "to": "Instance composition example", "data": "start of the example script", "kind": "attiva", "cite": "documentation/examples/advanced-creation.js:116", "has": "await merged.post('anything'"},
+    {"from": "Instance composition example", "to": "Got instance API", "data": "six instances merged into one", "kind": "chiama", "cite": "documentation/examples/advanced-creation.js:106", "has": "const merged = got.extend("},
+    {"from": "Instance composition example", "to": "Got instance API", "data": "POST anything with a body and a signing secret in the context", "kind": "chiama", "cite": "documentation/examples/advanced-creation.js:116", "has": "merged.post('anything'"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "merged options and handlers", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Request stream core", "to": "httpbin", "data": "POST https://httpbin.org/anything with the sign header and no user agent", "kind": "chiama", "cite": "documentation/examples/advanced-creation.js:85", "has": "prefixUrl: 'https://httpbin.org/'"},
+    {"from": "httpbin", "to": "Request stream core", "data": "echo of the request as JSON", "kind": "legge", "cite": "source/core/index.ts:1923", "has": "private async _onResponse(response: IncomingMessageWithTimings)"},
+    {"from": "Request stream core", "to": "Promise interface", "data": "echo response", "kind": "legge", "cite": "source/as-promise/index.ts:104", "has": "request.once('response'"},
+    {"from": "Promise interface", "to": "Instance composition example", "data": "parsed JSON echo", "kind": "legge", "cite": "documentation/examples/advanced-creation.js:121", "has": "}).json();"},
+    {"from": "Instance composition example", "to": "Terminal", "data": "headers httpbin received", "kind": "scrive", "cite": "documentation/examples/advanced-creation.js:123", "has": "console.log(headers);"}
+   ],
+   "entries": [
+    {"node": "Developer", "kind": "avvio di un processo", "what": "the script documentation/examples/advanced-creation.js is run after the build"}
+   ],
+   "effects": [
+    {"node": "Terminal", "kind": "state change", "what": "the echoed headers, with a sign header and without user-agent"}
+   ]
+  },
+  {
+   "name": "Download size limit example",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Developer", "Instance composition example", "Got instance API", "Request stream core", "DigitalOcean Spaces", "Terminal"],
+   "arrows": [
+    {"from": "Developer", "to": "Instance composition example", "data": "start of the example script", "kind": "attiva", "cite": "documentation/examples/advanced-creation.js:135", "has": "await merged("},
+    {"from": "Instance composition example", "to": "Got instance API", "data": "ISO URL with a 1 MB downloadLimit in the context", "kind": "chiama", "cite": "documentation/examples/advanced-creation.js:135", "has": "await merged("},
+    {"from": "Got instance API", "to": "Request stream core", "data": "merged options and handlers", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Request stream core", "to": "DigitalOcean Spaces", "data": "GET of the Pop!_OS ISO", "kind": "chiama", "cite": "documentation/examples/advanced-creation.js:135", "has": "pop-iso.sfo2.cdn.digitaloceanspaces.com"},
+    {"from": "DigitalOcean Spaces", "to": "Request stream core", "data": "ISO bytes", "kind": "legge", "cite": "source/core/index.ts:1923", "has": "private async _onResponse(response: IncomingMessageWithTimings)"},
+    {"from": "Request stream core", "to": "Instance composition example", "data": "downloadProgress events", "kind": "chiama", "cite": "documentation/examples/advanced-creation.js:56", "has": "promiseOrStream.on('downloadProgress'"},
+    {"from": "Instance composition example", "to": "Terminal", "data": "message of the download limit error", "kind": "scrive", "cite": "documentation/examples/advanced-creation.js:143", "has": "console.log(error.message);"}
+   ],
+   "entries": [
+    {"node": "Developer", "kind": "avvio di un processo", "what": "the script documentation/examples/advanced-creation.js is run after the build"}
+   ],
+   "effects": [
+    {"node": "Terminal", "kind": "state change", "what": "Exceeded the download limit of 1048576 bytes"}
+   ]
+  },
+  {
+   "name": "Cleartext HTTP/2 example",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Developer", "h2c example", "Got instance API", "Request stream core", "HTTP/2 client", "Terminal"],
+   "arrows": [
+    {"from": "Developer", "to": "h2c example", "data": "start of the example script", "kind": "attiva", "cite": "documentation/examples/h2c.js:46", "has": "server.listen(async () => {"},
+    {"from": "h2c example", "to": "Got instance API", "data": "request of the local h2c URL", "kind": "chiama", "cite": "documentation/examples/h2c.js:48", "has": "await instance(url)"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "URL and options", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "h2c example", "to": "Request stream core", "data": "h2session set by the beforeRequest hook", "kind": "scrive", "cite": "documentation/examples/h2c.js:36", "has": "options.h2session = getSession(options.url);"},
+    {"from": "Request stream core", "to": "HTTP/2 client", "data": "request on the given session", "kind": "chiama", "cite": "source/core/index.ts:3169", "has": "function_!(url, this._requestOptions)"},
+    {"from": "HTTP/2 client", "to": "h2c example", "data": "HTTP/2 stream to the example's server", "kind": "chiama", "cite": "source/core/utils/http2-client.ts:1698", "has": "return request(options, callback);"},
+    {"from": "h2c example", "to": "Terminal", "data": "response headers and body", "kind": "scrive", "cite": "documentation/examples/h2c.js:49", "has": "console.log(headers, body);"}
+   ],
+   "entries": [
+    {"node": "Developer", "kind": "avvio di un processo", "what": "the script documentation/examples/h2c.js is run after the build"}
+   ],
+   "effects": [
+    {"node": "Terminal", "kind": "state change", "what": "headers and body {} of the HTTP/2 response"}
+   ]
+  },
+  {
+   "name": "Test run in CI",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["GitHub", "Github Actions", "CI workflow", "npm", "Package manifest", "Build output", "Test suite", "Type tests", "Test helpers and local servers", "Got instance API", "Documentation example tests", "Package build test", "Benchmark server test"],
+   "arrows": [
+    {"from": "GitHub", "to": "Github Actions", "data": "push or pull request event", "kind": "attiva", "cite": ".github/workflows/main.yml:4", "has": "pull_request"},
+    {"from": "Github Actions", "to": "CI workflow", "data": "one test job per Node.js version (26, 24, 22)", "kind": "attiva", "cite": ".github/workflows/main.yml:14", "has": "node-version:"},
+    {"from": "GitHub", "to": "CI workflow", "data": "repository checkout", "kind": "legge", "cite": ".github/workflows/main.yml:21", "has": "actions/checkout@v7"},
+    {"from": "npm", "to": "CI workflow", "data": "runtime and dev dependencies, resolved without a lockfile", "kind": "legge", "cite": ".github/workflows/main.yml:25", "has": "npm install"},
+    {"from": "CI workflow", "to": "Package manifest", "data": "npm install, whose prepare script builds the package", "kind": "chiama", "cite": ".github/workflows/main.yml:25", "has": "npm install"},
+    {"from": "Package manifest", "to": "Build output", "data": "dist/source compiled by tsc", "kind": "scrive", "cite": "package.json:21", "has": "tsc --project tsconfig.build.json"},
+    {"from": "CI workflow", "to": "Package manifest", "data": "npm run test", "kind": "chiama", "cite": ".github/workflows/main.yml:26", "has": "npm run test"},
+    {"from": "Type tests", "to": "Package manifest", "data": "type assertions checked by tsc --noEmit", "kind": "legge", "cite": "package.json:18", "has": "tsc --noEmit"},
+    {"from": "Package manifest", "to": "Test suite", "data": "top-level test files run by node --test through tsx", "kind": "attiva", "cite": "package.json:18", "has": "NODE_OPTIONS='--import=tsx/esm' node --test"},
+    {"from": "Test suite", "to": "Test helpers and local servers", "data": "a local server and a got instance per test", "kind": "chiama", "cite": "test/helpers.ts:5", "has": "import withServer from './helpers/with-server.js';"},
+    {"from": "Test helpers and local servers", "to": "Got instance API", "data": "requests to the local servers", "kind": "chiama", "cite": "test/helpers/with-server.ts:7", "has": "from '../../source/index.js'"},
+    {"from": "Package manifest", "to": "Documentation example tests", "data": "example and guide tests in the test/*.ts glob", "kind": "attiva", "cite": "package.json:18", "has": "'test/*.ts'"},
+    {"from": "Package manifest", "to": "Package build test", "data": "package build test in the test/*.ts glob", "kind": "attiva", "cite": "package.json:18", "has": "'test/*.ts'"},
+    {"from": "Build output", "to": "Package build test", "data": "the built package, imported by its own name", "kind": "legge", "cite": "test/package-build.ts:5", "has": "from 'got';"},
+    {"from": "Package manifest", "to": "Benchmark server test", "data": "benchmark server test in the test/*.ts glob", "kind": "attiva", "cite": "package.json:18", "has": "'test/*.ts'"}
+   ],
+   "entries": [
+    {"node": "GitHub", "kind": "evento del repository", "what": "push or pull_request"}
+   ],
+   "effects": [
+    {"node": "Github Actions", "kind": "returned value", "what": "pass or fail of xo, tsc and the node:test suite on each Node.js version"}
+   ]
+  },
+  {
+   "name": "Documentation example verification",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Documentation example tests", "Test helpers and local servers", "Pagination example", "Instance composition example", "GitHub client plugin example"],
+   "arrows": [
+    {"from": "Documentation example tests", "to": "Test helpers and local servers", "data": "pagination.js with the GitHub URL replaced by a local server", "kind": "chiama", "cite": "test/example-pagination.ts:15", "has": "runExample('pagination.js'"},
+    {"from": "Documentation example tests", "to": "Test helpers and local servers", "data": "advanced-creation.js with httpbin replaced by a local server", "kind": "chiama", "cite": "test/example-size-limits.ts:35", "has": "runExample('advanced-creation.js'"},
+    {"from": "Documentation example tests", "to": "Test helpers and local servers", "data": "gh-got.js with api.github.com replaced by a local server", "kind": "chiama", "cite": "test/plugin-guide.ts:23", "has": "runExample('gh-got.js'"},
+    {"from": "Pagination example", "to": "Test helpers and local servers", "data": "example source text", "kind": "legge", "cite": "test/helpers/run-example.ts:12", "has": "documentation/examples/${filename}"},
+    {"from": "Instance composition example", "to": "Test helpers and local servers", "data": "example source text", "kind": "legge", "cite": "test/helpers/run-example.ts:12", "has": "documentation/examples/${filename}"},
+    {"from": "GitHub client plugin example", "to": "Test helpers and local servers", "data": "example source text", "kind": "legge", "cite": "test/helpers/run-example.ts:12", "has": "documentation/examples/${filename}"},
+    {"from": "Test helpers and local servers", "to": "Pagination example", "data": "script with the dist import rewritten to source/index.ts, run with node --import=tsx/esm --eval", "kind": "attiva", "cite": "test/helpers/run-example.ts:21", "has": "'--import=tsx/esm', '--input-type=module', '--eval', script"},
+    {"from": "Test helpers and local servers", "to": "Instance composition example", "data": "rewritten script run with SECRET set", "kind": "attiva", "cite": "test/helpers/run-example.ts:24", "has": "SECRET"},
+    {"from": "Test helpers and local servers", "to": "GitHub client plugin example", "data": "rewritten script run with tsx", "kind": "attiva", "cite": "test/helpers/run-example.ts:21", "has": "'--eval', script"},
+    {"from": "Test helpers and local servers", "to": "Documentation example tests", "data": "stdout of the example", "kind": "legge", "cite": "test/helpers/run-example.ts:27", "has": "return stdout;"}
+   ],
+   "entries": [
+    {"node": "Documentation example tests", "kind": "comando", "what": "npm test runs test/example-*.ts, test/plugin-guide.ts and the guide tests"}
+   ],
+   "effects": [
+    {"node": "Documentation example tests", "kind": "returned value", "what": "assertions on the output of each example"}
+   ]
+  },
+  {
+   "name": "Package build",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Developer", "Package manifest", "HTTP client library", "Build output"],
+   "arrows": [
+    {"from": "Developer", "to": "Package manifest", "data": "npm install or npm run build", "kind": "attiva", "cite": "package.json:22", "has": "\"prepare\": \"npm run build\""},
+    {"from": "HTTP client library", "to": "Package manifest", "data": "TypeScript sources of source/ compiled by tsc", "kind": "legge", "cite": "package.json:21", "has": "tsc --project tsconfig.build.json"},
+    {"from": "Package manifest", "to": "Build output", "data": "dist removed, then dist/source written with JavaScript and declarations", "kind": "scrive", "cite": "package.json:21", "has": "del-cli dist && tsc"}
+   ],
+   "entries": [
+    {"node": "Developer", "kind": "comando", "what": "npm install (prepare) or npm run build"}
+   ],
+   "effects": [
+    {"node": "Build output", "kind": "state change", "what": "dist/source/index.js and index.d.ts, the targets of exports"}
+   ]
+  },
+  {
+   "name": "Package release",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Developer", "Package manifest", "Build output", "npm"],
+   "arrows": [
+    {"from": "Developer", "to": "Package manifest", "data": "npm run release", "kind": "attiva", "cite": "package.json:20", "has": "\"release\": \"np\""},
+    {"from": "Build output", "to": "Package manifest", "data": "files packed: dist/source", "kind": "legge", "cite": "package.json:25", "has": "\"dist/source\""},
+    {"from": "Package manifest", "to": "npm", "data": "package tarball published by np", "kind": "trasferisce", "cite": "package.json:20", "has": "\"release\": \"np\""}
+   ],
+   "entries": [
+    {"node": "Developer", "kind": "comando", "what": "npm run release on the maintainer's machine"}
+   ],
+   "effects": [
+    {"node": "npm", "kind": "state change", "what": "a new got version on the registry"}
+   ]
+  },
+  {
+   "name": "Benchmark run",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Developer", "Benchmark HTTPS server", "Benchmark suite", "Got instance API", "Request stream core", "Benchmark server test"],
+   "arrows": [
+    {"from": "Developer", "to": "Benchmark HTTPS server", "data": "node --import=tsx/esm benchmark/server.ts", "kind": "attiva", "cite": "benchmark/index.ts:1", "has": "node --import=tsx/esm benchmark/server.ts"},
+    {"from": "Developer", "to": "Benchmark suite", "data": "node --import=tsx/esm --experimental-bench --bench benchmark/index.ts", "kind": "attiva", "cite": "benchmark/index.ts:1", "has": "--experimental-bench --bench benchmark/index.ts"},
+    {"from": "Benchmark server test", "to": "Benchmark HTTPS server", "data": "server started as a child process", "kind": "attiva", "cite": "test/benchmark-server.ts:54", "has": "'benchmark/server.ts'"},
+    {"from": "Benchmark server test", "to": "Benchmark suite", "data": "one sample of got - promise", "kind": "attiva", "cite": "test/benchmark-server.ts:72", "has": "--bench-name-pattern=^got - promise$"},
+    {"from": "Benchmark suite", "to": "Got instance API", "data": "100 sequential requests per sample", "kind": "chiama", "cite": "benchmark/index.ts:111", "has": "await got(url, gotOptions);"},
+    {"from": "Benchmark suite", "to": "Request stream core", "data": "requests through the Request class directly", "kind": "chiama", "cite": "benchmark/index.ts:119", "has": "new Request(url, gotOptions)"},
+    {"from": "Got instance API", "to": "Request stream core", "data": "URL and options", "kind": "chiama", "cite": "source/create.ts:106", "has": "new Request(requestInput, requestOptions, defaultOptions)"},
+    {"from": "Request stream core", "to": "Benchmark HTTPS server", "data": "HTTPS GET to 127.0.0.1:8081 with certificate checks off", "kind": "chiama", "cite": "benchmark/index.ts:28", "has": "new URL('https://127.0.0.1:8081')"},
+    {"from": "Benchmark HTTPS server", "to": "Request stream core", "data": "ok", "kind": "legge", "cite": "benchmark/server.ts:9", "has": "response.end('ok');"}
+   ],
+   "entries": [
+    {"node": "Developer", "kind": "comando", "what": "the two commands of the comment at the top of benchmark/index.ts"},
+    {"node": "Benchmark server test", "kind": "comando", "what": "npm test runs test/benchmark-server.ts"}
+   ],
+   "effects": [
+    {"node": "Benchmark suite", "kind": "returned value", "what": "operations per second of each case reported by node:bench"}
+   ]
+  }
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": false},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": false},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "package.json", "kind": "npm-package"}
+ ],
+ "gaps": [
+  {"what": "Documentation, media and repository metadata (readme.md, documentation/*.md, documentation/migration-guides/, maintainer.md, license, .github/ISSUE_TEMPLATE/, .github/PULL_REQUEST_TEMPLATE.md, .github/security.md, media/, .editorconfig, .gitattributes, .gitignore)", "why": "Documentation, images and editor or Git settings rather than code; owned only by the root Got node (.). Two guides (documentation/4-pagination.md, documentation/lets-make-a-plugin.md) are also read as input by tests."},
+  {"what": "The 124 top-level test files one by one (2,683 test() calls written in their source, many inside loops)", "why": "Only the files with a distinct role (example and guide tests, the package build test, the benchmark server test) are nodes; the other test files are members of Test suite only."},
+  {"what": "Test fixtures test/fixtures/expired-certificate.pem and expired-certificate-key.pem", "why": "Certificate and key files are never cited; they are expired test material, listed only as part of the folder."},
+  {"what": "Which retry status codes, methods and error codes are retried by default", "why": "The defaults live in source/core/options.ts and are not drawn on the arrows; the retry flow says only that a retriable status or error starts it."},
+  {"what": "What np does beyond publishing (version bump, git tag, push to GitHub)", "why": "np is an external tool; no file of the repository configures it, so only the publication to npm is drawn."},
+  {"what": "Uppercase headers example and RunKit example in a flow", "why": "Both are nodes; their flows (a request to a local server, a GET of the ISS position) repeat the promise request flow and no test runs them."}
+ ]
+}
