@@ -1049,3 +1049,49 @@ def test_ui_runtime_downloads_real_pinned_llama_server_on_modal(tmp_path: Path, 
     )
     assert done.returncode == 0, done.stderr
     assert "version:" in (done.stdout + done.stderr).lower()
+
+
+def test_ui_context_build_packet_bounds_large_monorepo_under_20k_prompt_budget(tmp_path: Path) -> None:
+    project = tmp_path / "big-mono"
+    files: dict[str, str] = {
+        "README.md": "# Monorepo\n\n## Run\n\n```sh\npnpm --filter web dev\n```\n",
+        "package.json": json.dumps({"name": "root", "private": True, "workspaces": ["apps/*", "packages/*"]}),
+        "compose.yml": "services:\n  web:\n    ports: ['3000:3000']\n",
+        "compose.dev.yml": "services:\n  dev:\n    command: pnpm dev\n",
+        "compose.prod.yml": "services:\n  prod:\n    command: node dist/index.js\n",
+        "compose.extra.yml": "services:\n  extra:\n    image: redis\n",
+        "apps/web/package.json": json.dumps({
+            "name": "web",
+            "scripts": {"dev": "next dev"},
+            "dependencies": {"next": "15.0.0", "react": "19.0.0"},
+        }),
+    }
+    for i in range(25):
+        files[f"packages/lib-{i:02d}/package.json"] = json.dumps({
+            "name": f"lib-{i:02d}",
+            "scripts": {"build": "tsc"},
+            "dependencies": {f"dep-{j}": "1.0.0" for j in range(15)},
+        })
+        files[f"packages/lib-{i:02d}/src/index.ts"] = f"export const id = {i};\n"
+    write(project, files)
+    _git_commit(project)
+
+    service = mcp_service.MapService(project)
+    service.create_run(".", "r1", engine=False)
+    manifest = resolve_run_snapshot(
+        project / ".daodan/map/runs/r1",
+        json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")),
+    )
+
+    packet = ui_context.build_packet(manifest)
+    prompt = ui.compact_prompt(packet)
+
+    assert len(prompt) <= ui.PROMPT_MAX_CHARS
+    assert "[truncated]" not in prompt
+    assert len(packet.paths) <= 50
+    for snippet in packet.files:
+        assert f"=== {snippet.path} ===" in prompt
+    included_paths = {s.path for s in packet.files}
+    assert "README.md" in included_paths
+    assert "apps/web/package.json" in included_paths
+    assert sum(1 for p in included_paths if p.startswith("compose.")) <= 2

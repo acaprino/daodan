@@ -315,13 +315,15 @@ def test_cli_check_and_detect_work_from_file_stdin_and_subprocess(tmp_path):
 
 
 def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
+    import hashlib
+
     builder = _load_dataset_builder()
     out_dir = REPO_ROOT / "datasets" / "ui"
     assert builder.validate_dataset(out_dir) == []
 
     report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
     assert report["schema"] == builder.DATASET_SCHEMA
-    assert report["projects"] >= 170
+    assert report["projects"] >= 190
     assert report["no_ui_projects"] >= 35
     assert set(report["surfaces"]) == set(ui.SURFACES)
     for rare in ("tui", "desktop", "webview", "ios", "android", "windows"):
@@ -332,6 +334,11 @@ def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
     assert report["valid_pct"] == 100.0
     assert report["commands_valid"] == report["commands_total"]
     assert sum(report["splits"].values()) == report["projects"]
+    assert report["prompt_truncated_train_val"] == 0
+    assert report["tech_outside_train_val"] == 0
+    assert report["prompt_ungrounded_train_val"] == 0
+    assert report["dup_keys_train_val"] == 0
+    assert report["test_sha256"] == hashlib.sha256((out_dir / "test.jsonl").read_bytes()).hexdigest()
 
     all_recs = [
         json.loads(ln)
@@ -444,9 +451,10 @@ def test_dataset_builder_helpers_trim_manifests_and_fix_surface_labels():
     assert builder._canonical_surface("desktop", "tauri") == "webview"
     assert builder._canonical_surface("desktop", "electron") == "webview"
     assert builder._canonical_surface("ios", "tauri") == "ios"
-    assert builder._canonical_tech("reactemail") == "react-email"
-    assert builder._canonical_tech("qt6") == "qt"
-    assert builder._canonical_tech("gtk4") == "gtk"
+    assert builder._canonical_tech("reactemail") == "reactemail"
+    assert builder._canonical_tech("qt6") == "qt6"
+    assert builder._canonical_tech("gtk4") == "gtk4"
+    assert builder._canonical_tech("compose-multiplatform") == "compose-multiplatform"
 
     sig_a = builder._dedup_signature(".", "desktop", "app", ui.StartCommand(argv=("flameshot",), cwd="."))
     sig_b = builder._dedup_signature(".", "desktop", "app", ui.StartCommand(argv=("flameshot", "gui"), cwd="."))
@@ -1031,3 +1039,133 @@ HTTPServer((host, port), Handler).serve_forever()
     with pytest.raises(RuntimeError, match="exited early with code 7.*bad-gguf-header"):
         server.start()
     assert not server.is_running()
+
+
+def test_compact_prompt_and_llama_schema_alignment():
+    big_content = "x" * 3_500
+    many_files = tuple(
+        ui.FileSnippet(path=f"pkg{i}/README.md", content=f"cmd_{i} " + ("y" * 2_300))
+        for i in range(12)
+    )
+    packet = ui.ContextPacket(
+        stack=ui.normalize_stack(["nextjs", "storybook"]),
+        modules=(
+            ui.ModuleNode(name="web", root="apps/web", tool="pnpm", manifest="apps/web/package.json",
+                          technologies=("nextjs",), libraries=("react",)),
+        ),
+        edges=(ui.ModuleEdge(source="web", target="ui", kind="workspace dependency"),),
+        paths=("apps/web/package.json",),
+        files=(ui.FileSnippet(path="README.md", content=big_content), *many_files),
+    )
+
+    rendered = ui.compact_prompt(packet)
+    assert len(rendered) <= ui.PROMPT_MAX_CHARS
+    assert rendered.endswith("[truncated]")
+    assert "STACK: nextjs | storybook" in rendered
+    assert "MODULES:\n- web @apps/web tool=pnpm manifest=apps/web/package.json tech=nextjs lib=react" in rendered
+    assert "EDGES:\n- web -> ui (workspace dependency)" in rendered
+    assert "PATHS: apps/web/package.json" in rendered
+    assert ("x" * 2_401) not in rendered
+
+    assert ui.prompt_command_grounded(["pnpm", "run", "dev"], "FILES:\n=== pkg ===\npnpm dev") is True
+    assert ui.prompt_command_grounded(["mvn", "spring-boot:run"], "FILES:\n=== pom.xml ===\nspring-boot") is False
+
+    model = ui.LlamaServerModel(endpoint="http://127.0.0.1:8080")
+    payload = model.build_payload(packet.stack, context=packet, ui_kinds=ui.UI_KINDS, surfaces=ui.SURFACES)
+    assert payload["messages"][1]["content"] == rendered
+    schema = payload["response_format"]["json_schema"]["schema"]
+    assert schema["required"] == ["targets", "gaps"]
+    target_schema = schema["properties"]["targets"]["items"]
+    assert target_schema["required"] == ["name", "technology", "kind", "surface", "root", "command"]
+    assert target_schema["properties"]["name"] == {"type": "string", "minLength": 1}
+    assert "remedy" not in schema["properties"]["gaps"]["items"]["properties"]
+
+
+def test_dataset_builder_closed_names_module_matching_tech_and_frozen_test():
+    builder = _load_dataset_builder()
+    assert builder.canonical_target_name("app", "webview", "electron") == "Webview app"
+    assert builder.canonical_target_name("docs", "web", "mkdocs") == "Documentation site"
+    assert builder.canonical_target_name("workbench", "web", "storybook") == "Storybook"
+    assert builder.canonical_target_name("workbench", "web", "rust") == "Workbench"
+
+    dotnet_mod = builder.ModuleRecord(
+        node=ui.ModuleNode(name="Clean.Architecture.Web", root="src/Clean.Architecture.Web",
+                           tool="dotnet", manifest="src/Clean.Architecture.Web/Web.csproj",
+                           technologies=("aspnetcore",), libraries=("Ardalis.Result", "Scalar")),
+        catalog_techs=frozenset({"aspnetcore"}),
+    )
+    hugo_mod = builder.ModuleRecord(
+        node=ui.ModuleNode(name="docs", root="docs", technologies=("hugo",)),
+        catalog_techs=frozenset({"hugo"}),
+    )
+    dotnet_cand = builder.CandidateStart(
+        interface="API reference", surface="web", unit="Clean.Architecture.Web", root=".",
+        argv=("dotnet", "run", "--project", "src/Clean.Architecture.Web"), port=5000,
+        declared_in="README.md:10", grade="dichiarato", whole_system=False, shell=False,
+    )
+    stack = list(ui.normalize_stack(["aspnetcore", "hugo"]))
+    matched = builder._match_module(dotnet_cand, [dotnet_mod, hugo_mod])
+    assert matched is dotnet_mod
+    assert builder._resolve_technology(dotnet_cand, "docs", matched, [dotnet_mod, hugo_mod], stack) == "aspnetcore"
+
+    # POSIX dash in a non-Python repo must not match Plotly Dash.
+    dash_mod = builder.ModuleRecord(
+        node=ui.ModuleNode(name="app", root=".", technologies=("dash", "phoenix")),
+        catalog_techs=frozenset({"dash", "phoenix"}),
+    )
+    assert builder._resolve_technology(
+        builder.CandidateStart("Web app", "web", "app", ".", ("mix", "phx.server"), None, None, "dichiarato", False, False),
+        "app", dash_mod, [dash_mod], list(ui.normalize_stack(["dash", "phoenix"])),
+    ) == "phoenix"
+
+    # Extract targets: closed names, ungrounded command downgraded to None + gap, duplicate shell/non-null collapsed.
+    packet = ui.ContextPacket(
+        stack=ui.normalize_stack(["electron"]),
+        modules=(ui.ModuleNode(name="caprine", root=".", tool="npm", manifest="package.json", technologies=("electron",)),),
+        paths=("package.json",),
+        files=(ui.FileSnippet(path="package.json", content='{"scripts":{"start":"electron ."}}'),),
+    )
+    commands_doc = {
+        "commands": [
+            {"kind": "starts", "interface": "Desktop shell", "surface": "webview", "unit": "caprine", "root": ".",
+             "argv": ["tsc", "&&", "electron", "."], "shell": True, "declared_in": "package.json:5", "grade": "dichiarato"},
+            {"kind": "starts", "interface": "Messenger webview", "surface": "webview", "unit": "caprine", "root": ".",
+             "argv": ["electron", "."], "declared_in": "package.json:5", "grade": "dichiarato"},
+            {"kind": "starts", "interface": "Admin docs", "surface": "web", "unit": "caprine", "root": "docs",
+             "argv": ["mkdocs", "serve"], "declared_in": "docs/mkdocs.yml:1", "grade": "dichiarato"},
+            {"kind": "starts", "interface": "Marketing website", "surface": "web", "unit": "caprine", "root": "website",
+             "argv": ["python3", "-m", "http.server", "8000"], "port": 8000, "grade": "proposto"},
+        ]
+    }
+    packet_with_flags = ui.ContextPacket(
+        stack=packet.stack,
+        modules=packet.modules,
+        paths=packet.paths,
+        files=(ui.FileSnippet(path="package.json", content='{"scripts":{"start":"electron ."},"note":"-m 8000"}'),),
+    )
+    targets, gaps = builder._extract_targets("caprine", commands_doc, [
+        builder.ModuleRecord(node=packet.modules[0], catalog_techs=frozenset({"electron"})),
+    ], list(packet.stack), packet_with_flags)
+    assert [(t.name, t.root, t.surface, t.kind, t.command is not None) for t in targets] == [
+        ("Webview app", ".", "webview", "app", True),
+        ("Documentation site", "docs", "web", "docs", False),
+        ("Web app", "website", "web", "app", False),
+    ]
+    assert len(gaps) == 2 and all(g.kind == "no_start_command" for g in gaps)
+    assert any("Documentation site (web) in docs" in g.detail for g in gaps)
+    assert any("Web app (web) in website" in g.detail for g in gaps)
+
+    # Frozen test split: excludes test org collisions and keeps existing train/val owners pinned.
+    frozen_test = [{"id": "nowinandroid", "repo": "https://github.com/android/nowinandroid", "meta": {"surfaces": ["android"]}}]
+    non_test = [
+        {"id": "android-architecture", "repo": "https://github.com/android/architecture-samples", "meta": {"surfaces": ["android"]}},
+        {"id": "pinned-val", "repo": "https://github.com/org-val/repo", "meta": {"surfaces": ["web"]}},
+        {"id": "new-repo", "repo": "https://github.com/org-new/repo", "meta": {"surfaces": ["web"]}},
+    ]
+    splits, skipped = builder.assign_train_val_with_frozen_test(
+        non_test, frozen_test, existing_train_val={"train": set(), "val": {"org-val"}},
+    )
+    assert skipped == ["android-architecture"]
+    assert [r["id"] for r in splits["test"]] == ["nowinandroid"]
+    assert any(r["id"] == "pinned-val" for r in splits["val"])
+    assert "android-architecture" not in {r["id"] for sp in ("train", "val", "test") for r in splits[sp]}

@@ -114,11 +114,11 @@ SURFACE_TECHS: dict[str, tuple[str, ...]] = {
         "nextjs", "nuxtjs", "sveltekit", "remixrun", "angular", "astro", "blazor", "gatsby",
         "reflex", "streamlit", "gradio", "nicegui", "dash", "flutter", "compose-multiplatform",
         "vue", "vuejs", "sveltejs", "svelte", "react", "expojs", "react-native", "solidjs",
-        "qwik", "vite", "htmx", "django", "rails", "laravel", "symfony", "phoenix",
-        "spring-boot", "spring", "quarkus", "flask", "fastapi", "dotnet", "aspnet", "csharp",
-        "express", "nestjs", "gin", "fiber", "ktor", "ejs", "deno", "clojure", "elixir",
-        "scala", "kotlin", "golang", "go", "rust", "php", "ruby", "python",
-        "javascript", "html",
+        "qwik", "vite", "htmx", "django", "rails", "laravel", "symfony", "phoenix-liveview",
+        "phoenix", "spring-boot", "spring", "quarkus", "flask", "fastapi", "aspnetcore",
+        "dotnet", "aspnet", "csharp", "express", "nestjs", "gin", "fiber", "ktor", "ejs",
+        "deno", "clojure", "elixir", "scala", "kotlin", "golang", "go", "rust", "php",
+        "ruby", "python", "javascript", "html",
     ),
 }
 _LANGUAGE_FALLBACKS = frozenset({
@@ -146,7 +146,9 @@ _MULTI_CMD_RUNNERS = frozenset({
     "mix", "php", "bundle", "ruby", "node", "docker", "docker-compose", "podman",
     "flutter", "expo", "java", "deno", "clj", "clojure", "sbt",
 })
-_PLACEHOLDER_RE = re.compile(r"<[a-z0-9 _.-]+>|\$\{|/absolute/path/to/|/path/to/|%[A-Z0-9_*]+%|\$[A-Z0-9_@*]+")
+_PLACEHOLDER_CI_RE = re.compile(r"<[a-z0-9 _.-]+>|\$\{|/absolute/path/to/|/path/to/", re.I)
+_SHELL_VAR_RE = re.compile(r"%[A-Z0-9_*]+%|\$[A-Z0-9_@*]+")
+_TEST_PLACEHOLDER_RE = re.compile(r"<[a-z0-9 _.-]+>|\$\{|/absolute/path/to/", re.I)
 _CONTAINER_PATH_PREFIXES = (
     "/app/", "/opt/", "/root/", "/home/", "/usr/", "/etc/", "/var/", "/data/", "/code/",
     "/entrypoint", "/docker-entrypoint", "@/",
@@ -394,8 +396,9 @@ def _classify_kind(iface: str | None, tech: str, argv: tuple[str, ...]) -> str:
     )):
         return "workbench"
     if any(tok in text for tok in (
-        "documentation", "docs site", "api docs", "api reference", "handbook", "blog site",
-        "docusaurus", "mkdocs", "mintlify", "hugo", "docsify", "vitepress", "scalar",
+        "documentation", "docs site", "docs website", "api docs", "api reference", "handbook",
+        "blog site", "docusaurus", "mkdocs", "mintlify", "hugo", "docsify", "vitepress",
+        "scalar", "swagger", "openapi",
     )):
         return "docs"
     return "app"
@@ -429,12 +432,16 @@ def _parse_decl_location(declared_in: str | None) -> tuple[str, int]:
     return declared_in.lower(), 0
 
 
-def _has_unrunnable_arg(argv: tuple[str, ...]) -> bool:
+def _has_unrunnable_arg(argv: tuple[str, ...], *, strict: bool = True) -> bool:
     for word in argv:
         low = word.lower()
-        if _PLACEHOLDER_RE.search(low):
+        if _PLACEHOLDER_CI_RE.search(low) if strict else _TEST_PLACEHOLDER_RE.search(low):
             return True
-        if low.startswith(_CONTAINER_PATH_PREFIXES):
+        if strict and _SHELL_VAR_RE.search(word):
+            return True
+        if strict and (low in _CONTAINER_ONLY_TOKENS or low.startswith(_CONTAINER_PATH_PREFIXES)):
+            return True
+        if not strict and low.startswith(("/app/", "/opt/", "/root/", "/home/", "/usr/", "/etc/", "/var/", "@/")):
             return True
     return False
 
@@ -468,7 +475,7 @@ def _grounded_port(port: int | None, surface: str, argv: tuple[str, ...], files_
 
 
 def _canonical_tech(tech: str) -> str:
-    return _TECH_ALIASES.get(tech.lower(), tech.lower())
+    return tech.strip().lower()
 
 
 def _canonical_surface(surface: str, tech: str) -> str:
@@ -557,18 +564,21 @@ def _command_rank(
     cand: CandidateStart,
     *,
     valid: bool = True,
+    prompt_grounded: bool = True,
     in_files: bool = True,
     decl_in_files: bool = True,
 ) -> tuple:
     decl_path, decl_line = _parse_decl_location(cand.declared_in)
     has_placeholder = _has_unrunnable_arg(cand.argv)
     is_docker_cli = bool(cand.argv) and cand.argv[0] in ("docker", "kubectl", "nix")
+    is_prod_wsgi = bool(cand.argv) and PurePosixPath(cand.argv[0]).name.lower() in _PROD_WSGI_RUNNERS
     is_preview = "preview" in cand.argv
     is_workspace_forward = ("workspace" in cand.argv or "--filter" in cand.argv or "-r" in cand.argv) and cand.root == "."
     if any(k in decl_path for k in (
         "package.json", "composer.json", "pyproject.toml", "cargo.toml", "pom.xml", "build.gradle",
         ".desktop", ".csproj", "makefile", "justfile", "taskfile", "tauri.conf", "pubspec.yaml",
         "procfile", "cmakelists.txt", "mix.exs", "gemfile", "go.mod",
+        "deno.json", "deno.jsonc", "deps.edn", "build.sbt", "package.swift",
     )):
         source_tier = 0
     elif any(k in decl_path for k in ("readme", "contributing", "development.md", "solo.yml")):
@@ -584,10 +594,12 @@ def _command_rank(
         0 if valid else 1,
         1 if has_placeholder else 0,
         1 if is_docker_cli else 0,
+        0 if prompt_grounded else 1,
         0 if in_files else 1,
         0 if decl_in_files else 1,
         0 if cand.grade == "dichiarato" else 1,
         1 if cand.whole_system else 0,
+        1 if is_prod_wsgi else 0,
         source_tier,
         1 if is_preview else 0,
         1 if is_workspace_forward else 0,
@@ -606,19 +618,63 @@ def _match_module(cand: CandidateStart, modules: list[ModuleRecord]) -> ModuleRe
         exact = [m for m in modules if m.node.name == cand.unit and m.node.root == cand.root]
         if exact:
             return exact[0]
-    by_root = [m for m in modules if m.node.root == cand.root]
-    if len(by_root) == 1:
-        return by_root[0]
-    if cand.unit:
         by_name = [m for m in modules if m.node.name == cand.unit]
         if len(by_name) == 1:
             return by_name[0]
+    if cand.root != ".":
+        by_root = [m for m in modules if m.node.root == cand.root]
+        if by_root:
+            return by_root[0]
+        cur = PurePosixPath(cand.root)
+        while cur.as_posix() != ".":
+            cur = cur.parent
+            parent_str = cur.as_posix() or "."
+            ancestors = [m for m in modules if m.node.root == parent_str]
+            if len(ancestors) == 1:
+                return ancestors[0]
+            if ancestors and cand.unit:
+                named = [m for m in ancestors if m.node.name == cand.unit]
+                if named:
+                    return named[0]
+    if cand.root == "." and cand.argv:
+        if "--project" in cand.argv:
+            idx = cand.argv.index("--project")
+            if idx + 1 < len(cand.argv):
+                proj_norm = cand.argv[idx + 1].replace("\\", "/").strip("/")
+                proj_dir = (
+                    PurePosixPath(proj_norm).parent.as_posix()
+                    if proj_norm.lower().endswith((".csproj", ".fsproj"))
+                    else proj_norm
+                ) or "."
+                for mod in modules:
+                    if mod.node.root == proj_dir:
+                        return mod
+        for arg in cand.argv[1:]:
+            if arg.startswith(":") and ":" in arg[1:]:
+                sub_mod = arg.rpartition(":")[0]
+                exact_sub = [m for m in modules if m.node.name == sub_mod]
+                if len(exact_sub) == 1:
+                    return exact_sub[0]
+                top_sub = ":" + arg.split(":")[1]
+                exact_top = [m for m in modules if m.node.name == top_sub]
+                if len(exact_top) == 1:
+                    return exact_top[0]
+    by_root = [m for m in modules if m.node.root == cand.root]
     return by_root[0] if by_root else None
 
 
-def _pick_surface_tech(surface: str, pool: set[str], *, allow_language: bool) -> str | None:
+def _pick_surface_tech(
+    surface: str,
+    pool: set[str],
+    *,
+    allow_language: bool,
+    context_pool: set[str] | None = None,
+) -> str | None:
+    ctx = pool if context_pool is None else context_pool
     for tech in SURFACE_TECHS.get(surface, ()):
         if not allow_language and tech in _LANGUAGE_FALLBACKS:
+            continue
+        if tech == "dash" and "python" not in ctx:
             continue
         if tech in pool:
             return _canonical_tech(tech)
@@ -637,40 +693,59 @@ def _resolve_technology(
         local_pool.update(t.lower() for t in matched.node.technologies)
         local_pool.update(matched.catalog_techs)
         local_pool.update(lib.lower() for lib in matched.node.libraries)
-        local_pool.update(lang.lower() for lang in matched.node.languages)
     repo_pool = {e.id.lower() for e in stack} | {
         t.lower()
         for m in modules
-        for t in (*m.node.technologies, *m.catalog_techs, *m.node.libraries, *m.node.languages)
+        for t in (*m.node.technologies, *m.catalog_techs, *m.node.libraries)
     }
     joined = " ".join(cand.argv).lower()
+    known_surface_techs = frozenset((*WORKBENCH_TECHS, *DOCS_TECHS, *SURFACE_TECHS.get(cand.surface, ())))
 
-    for idx, pool in enumerate((local_pool, repo_pool)):
+    if cand.argv:
+        head = PurePosixPath(cand.argv[0]).name.lstrip("./").lower().removesuffix(".exe")
+        if head in local_pool and head in known_surface_techs and head not in RUNNERS_NOT_TECH:
+            return _canonical_tech(head)
+
+    if local_pool:
         if kind == "workbench":
             for tech in WORKBENCH_TECHS:
-                if tech in pool or tech in joined:
+                if tech in local_pool or tech in joined:
                     return _canonical_tech(tech)
         if kind == "docs":
             for tech in DOCS_TECHS:
-                if tech in pool or tech in joined:
+                if tech in local_pool or tech in joined:
                     return _canonical_tech(tech)
-        if (hit := _pick_surface_tech(cand.surface, pool, allow_language=False)) is not None:
+        if (hit := _pick_surface_tech(cand.surface, local_pool, allow_language=False, context_pool=repo_pool)) is not None:
             return hit
-        if idx == 0 and cand.surface == "webview" and local_pool:
-            if (web_hit := _pick_surface_tech("web", local_pool, allow_language=False)) is not None:
+        if cand.surface == "webview":
+            if (web_hit := _pick_surface_tech("web", local_pool, allow_language=False, context_pool=repo_pool)) is not None:
                 return web_hit
-    for pool in (local_pool, repo_pool):
-        if (hit := _pick_surface_tech(cand.surface, pool, allow_language=True)) is not None:
+
+    if repo_pool:
+        if kind == "workbench":
+            for tech in WORKBENCH_TECHS:
+                if tech in repo_pool or (tech in joined and tech in repo_pool):
+                    return _canonical_tech(tech)
+        if kind == "docs":
+            for tech in DOCS_TECHS:
+                if (not local_pool or tech in joined) and tech in repo_pool:
+                    return _canonical_tech(tech)
+        if (hit := _pick_surface_tech(cand.surface, repo_pool, allow_language=False, context_pool=repo_pool)) is not None:
             return hit
-    for tech in (*WORKBENCH_TECHS, *DOCS_TECHS, *SURFACE_TECHS.get(cand.surface, ())):
-        if len(tech) >= 4 and tech in joined:
-            return _canonical_tech(tech)
-    if cand.argv:
-        raw_head = cand.argv[0]
-        head = PurePosixPath(raw_head).name.lstrip("./").lower()
-        is_script_path = ("/" in raw_head or "\\" in raw_head or head.endswith(_SCRIPT_EXTS))
-        if head and not is_script_path and head not in RUNNERS_NOT_TECH:
-            return _canonical_tech(head)
+        if cand.surface == "webview" and not local_pool:
+            if (web_hit := _pick_surface_tech("web", repo_pool, allow_language=False, context_pool=repo_pool)) is not None:
+                return web_hit
+
+    for pool in (local_pool, repo_pool):
+        if (hit := _pick_surface_tech(cand.surface, pool, allow_language=True, context_pool=repo_pool)) is not None:
+            return hit
+
+    for pool in (local_pool, repo_pool):
+        non_runners = sorted(tok for tok in pool if tok not in RUNNERS_NOT_TECH)
+        if non_runners:
+            return _canonical_tech(non_runners[0])
+        if pool:
+            return _canonical_tech(sorted(pool)[0])
     return cand.surface
 
 
@@ -722,22 +797,31 @@ def _extract_targets(
 
     files_corpus = _files_corpus(packet)
     packet_paths = {f.path.lower() for f in packet.files} if packet is not None else set()
-    targets: list[ui.UITarget] = []
-    gaps: list[ui.Gap] = []
-    seen_targets: set[tuple[str, str, str, object]] = set()
+    prompt_text = ui.compact_prompt(packet) if packet is not None else ""
+    prompt_low = prompt_text.lower()
+
+    def _cand_prompt_grounded(c: CandidateStart) -> bool:
+        if not prompt_text:
+            return True
+        if c.grade == "proposto" and "http.server" in c.argv and "http.server" not in prompt_low:
+            return False
+        return ui.prompt_command_grounded(c.argv, prompt_text)
+
+    def _cand_sort_key(c: CandidateStart) -> tuple:
+        return _command_rank(
+            c,
+            valid=_is_valid_candidate(c, packet),
+            prompt_grounded=_cand_prompt_grounded(c),
+            in_files=_cmd_in_files(c.argv, files_corpus),
+            decl_in_files=(not packet_paths) or (_parse_decl_location(c.declared_in)[0] in packet_paths),
+        )
+
+    by_full_key: dict[tuple[str, str, str, str], tuple[tuple[int, tuple], ui.UITarget]] = {}
     for (iface_name, raw_surface), cands in sorted(
         grouped.items(),
         key=lambda item: (0 if item[0][0].lower() in _PRIMARY_IFACE_NAMES else 1, item[0][0], item[0][1]),
     ):
-        best = min(
-            cands,
-            key=lambda c: _command_rank(
-                c,
-                valid=_is_valid_candidate(c, packet),
-                in_files=_cmd_in_files(c.argv, files_corpus),
-                decl_in_files=(not packet_paths) or (_parse_decl_location(c.declared_in)[0] in packet_paths),
-            ),
-        )
+        best = min(cands, key=_cand_sort_key)
         matched = _match_module(best, modules)
         kind = _classify_kind(best.interface, "", best.argv)
         tech = _resolve_technology(best, kind, matched, modules, stack)
@@ -747,27 +831,43 @@ def _extract_targets(
         if best.argv and not _has_unrunnable_arg(best.argv):
             port = _grounded_port(best.port, surface, best.argv, files_corpus) if packet is not None else best.port
             cmd: ui.StartCommand | None = ui.StartCommand(argv=best.argv, cwd=best.root, port=port)
-            if packet is not None and ui.validate_command(cmd, context=packet) is not None:
+            if packet is not None and (
+                ui.validate_command(cmd, context=packet) is not None
+                or not _cand_prompt_grounded(best)
+            ):
                 cmd = None
         else:
             cmd = None
-        dedup_key = _dedup_signature(target_root, surface, kind, cmd)
-        if dedup_key in seen_targets:
-            continue
-        seen_targets.add(dedup_key)
-        targets.append(ui.UITarget(
-            name=iface_name,
+        target = ui.UITarget(
+            name=canonical_target_name(kind, surface, tech),
             technology=tech,
             kind=kind,
             surface=surface,
             root=target_root,
             command=cmd,
-        ))
-        if cmd is None:
-            gaps.append(ui.Gap(
-                kind="no_start_command",
-                detail=f"{iface_name} ({surface}) in {target_root} has no CLI start command declared",
-            ))
+        )
+        rank_tuple = (0 if cmd is not None else 1, _cand_sort_key(best))
+        full_key = (target_root, surface, kind, tech)
+        prev = by_full_key.get(full_key)
+        if prev is None or rank_tuple < prev[0]:
+            by_full_key[full_key] = (rank_tuple, target)
+
+    resolved_targets = [pair[1] for pair in by_full_key.values()]
+    keys_with_cmd = {(t.root, t.surface, t.kind) for t in resolved_targets if t.command is not None}
+    targets = [
+        t for t in resolved_targets
+        if t.command is not None or (t.root, t.surface, t.kind) not in keys_with_cmd
+    ]
+    targets.sort(key=lambda t: (t.root, t.surface, t.kind, t.technology, t.name or ""))
+    gaps = [
+        ui.Gap(
+            kind="no_start_command",
+            detail=f"{t.name} ({t.surface}) in {t.root} has no CLI start command declared",
+        )
+        for t in targets
+        if t.command is None
+    ]
+    gaps.sort(key=lambda g: (g.kind, g.detail))
     return targets, gaps
 
 
@@ -776,64 +876,51 @@ def _select_and_fetch_files(
     commit: str,
     paths: list[str],
     modules: list[ModuleRecord],
+    edges: list[ui.ModuleEdge],
+    stack: list[ui.StackEntry],
     cache_dir: Path,
     *,
     allow_fetch: bool,
-) -> tuple[list[str], list[ui.FileSnippet]]:
-    manifests = {m.node.manifest for m in modules if m.node.manifest}
+) -> tuple[tuple[ui.ModuleNode, ...], tuple[ui.ModuleEdge, ...], list[str], list[ui.FileSnippet]]:
+    mod_nodes = ui_packet.bound_modules([m.node for m in modules])
+    bounded_edges = ui_packet.bound_edges(edges, mod_nodes)
+    ui_roots = ui_packet.ui_module_roots(mod_nodes)
+    manifests = {m.manifest for m in mod_nodes if m.manifest}
     all_candidates_set = set(paths) | set(ROOT_PROBES)
 
-    def _rank_key(rel: str, tier: int) -> tuple[int, int, int, int, str]:
-        parts = PurePosixPath(rel).parts[:-1]
-        depth = len(parts)
-        has_ui_dir = any(part.lower() in _UI_DIR_PARTS for part in parts)
-        return (tier, 0 if depth == 0 else 1, 0 if has_ui_dir else 1, depth, rel)
-
     candidates = [
-        _rank_key(rel, tier)
+        (ui_packet.file_rank_key(rel, tier, ui_roots), rel)
         for rel in all_candidates_set
-        if (tier := _path_tier(rel, manifests)) is not None
+        if (tier := ui_packet.path_tier(rel, manifests, ui_roots)) is not None
     ]
     candidates.sort()
     path_set = set(paths)
     non_tiered = sorted(
         (len(PurePosixPath(rel).parts) - 1, rel)
         for rel in path_set
-        if not _is_secret_path(rel) and _path_tier(rel, manifests) is None
+        if not _is_secret_path(rel) and ui_packet.path_tier(rel, manifests, ui_roots) is None
     )
-    kept_paths = [rel for *_, rel in candidates if rel in path_set][:MAX_PATHS_PER_CASE]
-    if len(kept_paths) < MAX_PATHS_PER_CASE:
-        kept_paths.extend(rel for _, rel in non_tiered[: MAX_PATHS_PER_CASE - len(kept_paths)])
+    kept_paths = sorted(ui_packet.select_budgeted_paths(
+        [rel for _, rel in candidates if rel in path_set],
+        [rel for _, rel in non_tiered],
+    ))
 
-    snippets: list[ui.FileSnippet] = []
-    budget = MAX_FILES_CHARS
-    for *_, rel in candidates:
-        if len(snippets) >= MAX_FILES_PER_CASE or budget <= 300:
-            break
-        text = _fetch_text(repo, commit, rel, cache_dir, allow_fetch=allow_fetch)
-        if not text or not text.strip():
-            continue
-        trimmed = _trim_file(rel, text).strip()
-        if not trimmed:
-            continue
-        if len(trimmed) > budget:
-            if PurePosixPath(rel.lower()).name in ("package.json", "composer.json"):
-                continue
-            trimmed = trimmed[:budget]
-        snippets.append(ui.FileSnippet(path=rel, content=trimmed))
-        if rel not in kept_paths and len(kept_paths) < MAX_PATHS_PER_CASE:
-            kept_paths.append(rel)
-        budget -= len(trimmed)
-    return sorted(set(kept_paths)), snippets
+    def _read_remote(rel: str) -> str | None:
+        return _fetch_text(repo, commit, rel, cache_dir, allow_fetch=allow_fetch)
+
+    snippets = ui_packet.select_budgeted_snippets(
+        [rel for _, rel in candidates],
+        _read_remote,
+        stack=stack,
+        modules=mod_nodes,
+        edges=bounded_edges,
+        paths=kept_paths,
+    )
+    return mod_nodes, bounded_edges, kept_paths, snippets
 
 
 def _check_grounding(packet: ui.ContextPacket, targets: list[ui.UITarget]) -> dict[str, int]:
-    corpus = "\n".join([
-        *(f.path + "\n" + f.content for f in packet.files),
-        *packet.paths,
-        *(m.name + " " + m.root + " " + (m.tool or "") + " " + (m.manifest or "") + " " + " ".join(m.technologies)
-          for m in packet.modules),
-    ]).lower()
+    prompt = ui.compact_prompt(packet)
     total = 0
     grounded = 0
     valid = 0
@@ -841,11 +928,7 @@ def _check_grounding(packet: ui.ContextPacket, targets: list[ui.UITarget]) -> di
         if t.command is None:
             continue
         total += 1
-        words = [w.lower() for w in t.command.argv if w not in ("sh", "-c", "run", "--")]
-        head = PurePosixPath(words[0]).name.lstrip("./") if words else ""
-        tokens = [tok for w in words for tok in re.findall(r"[a-z0-9_.:@-]{3,}", w)]
-        aliases = RUNNER_ALIASES.get(head, ())
-        if any(tok in corpus for tok in tokens[:4]) or any(alias in corpus for alias in aliases):
+        if ui.prompt_command_grounded(t.command.argv, prompt):
             grounded += 1
         if ui.validate_command(t.command, context=packet) is None:
             valid += 1
@@ -861,22 +944,29 @@ def build_case(case_dir: Path, cache_root: Path, *, allow_fetch: bool) -> dict |
     source = json.loads(source_file.read_text(encoding="utf-8"))
     commands_doc = json.loads(commands_file.read_text(encoding="utf-8"))
     modules, edges, stack, all_paths = _read_daodan_graph(daodan_files[0])
-    kept_paths, snippets = _select_and_fetch_files(
+    mod_nodes, bounded_edges, kept_paths, snippets = _select_and_fetch_files(
         str(source.get("repo") or ""),
         str(source.get("commit") or ""),
         all_paths,
         modules,
+        edges,
+        stack,
         cache_root / case_dir.name / str(source.get("commit") or "unknown")[:12],
         allow_fetch=allow_fetch,
     )
+    catalog_by_key = {(m.node.name, m.node.root): m.catalog_techs for m in modules}
+    bounded_records = [
+        ModuleRecord(node=node, catalog_techs=catalog_by_key.get((node.name, node.root), frozenset()))
+        for node in mod_nodes
+    ]
     packet = ui.ContextPacket(
         stack=tuple(stack),
-        modules=tuple(m.node for m in modules),
-        edges=tuple(edges),
+        modules=mod_nodes,
+        edges=bounded_edges,
         paths=tuple(kept_paths),
         files=tuple(snippets),
     )
-    targets, gaps = _extract_targets(case_dir.name, commands_doc, modules, stack, packet)
+    targets, gaps = _extract_targets(case_dir.name, commands_doc, bounded_records, stack, packet)
     expected = {
         "schema": ui.SCHEMA,
         "targets": [t.to_dict() for t in targets],
@@ -894,7 +984,7 @@ def build_case(case_dir: Path, cache_root: Path, *, allow_fetch: bool) -> dict |
         "output": expected,
         "meta": {
             "source": "examples",
-            "modules": len(modules),
+            "modules": len(mod_nodes),
             "files_included": len(snippets),
             "targets": len(targets),
             "surfaces": sorted({t.surface for t in targets}),
@@ -927,41 +1017,63 @@ def build_curated_case(spec: dict, cache_root: Path, *, allow_fetch: bool) -> di
     stack = list(ui.normalize_stack([
         ui.StackEntry(id=ident, signs=tuple(signs)) for ident, signs in sorted(signs_by_tech.items())
     ]))
-    kept_paths, snippets = _select_and_fetch_files(
+    mod_nodes, bounded_edges, kept_paths, snippets = _select_and_fetch_files(
         repo,
         commit,
         list(spec.get("paths", ())),
         mod_records,
+        edges,
+        stack,
         cache_root / cid / commit[:12],
         allow_fetch=allow_fetch,
     )
     packet = ui.ContextPacket(
         stack=tuple(stack),
-        modules=tuple(mr.node for mr in mod_records),
-        edges=tuple(edges),
+        modules=mod_nodes,
+        edges=bounded_edges,
         paths=tuple(kept_paths),
         files=tuple(snippets),
     )
     files_corpus = _files_corpus(packet)
-    targets = []
+    prompt_text = ui.compact_prompt(packet)
+    by_full_key: dict[tuple[str, str, str, str], ui.UITarget] = {}
     for t in spec.get("targets", ()):
         tech = _canonical_tech(str(t["technology"]))
+        kind = str(t["kind"])
         surface = _canonical_surface(str(t["surface"]), tech)
+        root = str(t.get("root", "."))
         raw_cmd = t.get("command")
         cmd = None
         if raw_cmd is not None:
             argv = tuple(raw_cmd["argv"])
             port = _grounded_port(raw_cmd.get("port"), surface, argv, files_corpus)
             cmd = ui.StartCommand(argv=argv, cwd=raw_cmd.get("cwd", "."), port=port)
-        targets.append(ui.UITarget(
-            name=t.get("name"),
+            if ui.validate_command(cmd, context=packet) is not None or not ui.prompt_command_grounded(cmd.argv, prompt_text):
+                cmd = None
+        target = ui.UITarget(
+            name=canonical_target_name(kind, surface, tech),
             technology=tech,
-            kind=t["kind"],
+            kind=kind,
             surface=surface,
-            root=t.get("root", "."),
+            root=root,
             command=cmd,
-        ))
-    gaps = [ui.Gap(kind=g["kind"], detail=g["detail"], remedy=g.get("remedy")) for g in spec.get("gaps", ())]
+        )
+        full_key = (root, surface, kind, tech)
+        if full_key not in by_full_key or (by_full_key[full_key].command is None and cmd is not None):
+            by_full_key[full_key] = target
+
+    targets = sorted(by_full_key.values(), key=lambda t: (t.root, t.surface, t.kind, t.technology, t.name or ""))
+    gaps = sorted(
+        [
+            ui.Gap(
+                kind="no_start_command",
+                detail=f"{t.name} ({t.surface}) in {t.root} has no CLI start command declared",
+            )
+            for t in targets
+            if t.command is None
+        ],
+        key=lambda g: (g.kind, g.detail),
+    )
     grounding = _check_grounding(packet, targets)
     packet_dict = packet.to_dict()
     chars = len(json.dumps(packet_dict, ensure_ascii=False))
@@ -978,7 +1090,7 @@ def build_curated_case(spec: dict, cache_root: Path, *, allow_fetch: bool) -> di
         },
         "meta": {
             "source": "curated",
-            "modules": len(mod_records),
+            "modules": len(mod_nodes),
             "files_included": len(snippets),
             "targets": len(targets),
             "surfaces": sorted({t.surface for t in targets}),
@@ -1050,12 +1162,163 @@ def assign_splits(records: list[dict]) -> dict[str, list[dict]]:
     return splits
 
 
+def _read_jsonl(path: Path) -> list[dict]:
+    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def assign_train_val_with_frozen_test(
+    non_test_records: list[dict],
+    frozen_test: list[dict],
+    existing_train_val: dict[str, set[str]] | None = None,
+) -> tuple[dict[str, list[dict]], list[str]]:
+    """Keep frozen test records untouched, drop test-org collisions, and split remaining into train/val."""
+    frozen_orgs = {owner for r in frozen_test if (owner := _repo_owner(r)) is not None}
+    skipped_collisions: list[str] = []
+    eligible: list[dict] = []
+    for rec in sorted(non_test_records, key=lambda r: r["id"]):
+        owner = _repo_owner(rec)
+        if owner is not None and owner in frozen_orgs:
+            skipped_collisions.append(str(rec["id"]))
+            continue
+        eligible.append(rec)
+
+    by_owner: dict[str, list[dict]] = {}
+    for rec in eligible:
+        owner_key = _repo_owner(rec) or f"id:{rec['id']}"
+        by_owner.setdefault(owner_key, []).append(rec)
+
+    existing_train = (existing_train_val or {}).get("train", set())
+    existing_val = (existing_train_val or {}).get("val", set())
+    splits: dict[str, list[dict]] = {"train": [], "val": [], "test": list(frozen_test)}
+    unassigned_by_stratum: dict[str, list[tuple[str, list[dict]]]] = {}
+
+    for owner_key, owner_recs in sorted(by_owner.items()):
+        in_train = owner_key in existing_train
+        in_val = owner_key in existing_val
+        if in_train and not in_val:
+            splits["train"].extend(owner_recs)
+            continue
+        if in_val and not in_train:
+            splits["val"].extend(owner_recs)
+            continue
+        strata = {_primary_stratum(r) for r in owner_recs}
+        stratum = next(s for s in _STRATUM_PRIORITY if s in strata)
+        unassigned_by_stratum.setdefault(stratum, []).append((owner_key, owner_recs))
+
+    for stratum in sorted(unassigned_by_stratum):
+        groups = sorted(unassigned_by_stratum[stratum], key=lambda item: hashlib.sha256(item[0].encode()).hexdigest())
+        n = len(groups)
+        if n <= 2:
+            for _, recs in groups:
+                splits["train"].extend(recs)
+        else:
+            n_val = max(1, round(n * 0.18))
+            n_train = max(1, n - n_val)
+            for _, recs in groups[:n_train]:
+                splits["train"].extend(recs)
+            for _, recs in groups[n_train:]:
+                splits["val"].extend(recs)
+
+    for split_name in ("train", "val"):
+        splits[split_name].sort(key=lambda r: r["id"])
+    return splits, sorted(skipped_collisions)
+
+
+def _allowed_tech_pool(packet: ui.ContextPacket) -> set[str]:
+    pool = {e.id.lower() for e in packet.stack}
+    for mod in packet.modules:
+        pool.update(t.lower() for t in mod.technologies)
+        pool.update(lib.lower() for lib in mod.libraries)
+    return pool
+
+
+def _lint_train_val_record(
+    rec: dict,
+    packet: ui.ContextPacket,
+    split_name: str,
+    lineno: int,
+) -> list[str]:
+    problems: list[str] = []
+    cid = rec.get("id")
+    prompt = ui.compact_prompt(packet)
+    if len(prompt) > ui.PROMPT_MAX_CHARS:
+        problems.append(f"{split_name}:{lineno} ({cid}): compact prompt exceeds {ui.PROMPT_MAX_CHARS} chars ({len(prompt)})")
+    if "[truncated]" in prompt:
+        problems.append(f"{split_name}:{lineno} ({cid}): compact prompt ends truncated")
+    for snippet in packet.files:
+        if not snippet.content.strip():
+            continue
+        if len(snippet.content) > ui.PROMPT_FILE_CHARS:
+            problems.append(f"{split_name}:{lineno} ({cid}): snippet {snippet.path} exceeds {ui.PROMPT_FILE_CHARS} chars")
+        if f"=== {snippet.path} ===" not in prompt:
+            problems.append(f"{split_name}:{lineno} ({cid}): file {snippet.path} dropped from 20k prompt")
+
+    allowed_techs = _allowed_tech_pool(packet)
+    raw_targets = rec["output"].get("targets", ())
+    raw_gaps = rec["output"].get("gaps", ())
+    seen_full_keys: Counter[tuple[str, str, str, str]] = Counter()
+    by_gate_key: dict[tuple[str, str, str], list[object]] = {}
+    null_cmds = 0
+
+    for tgt in raw_targets:
+        for forbidden in ("origin", "script", "remedy"):
+            if forbidden in tgt:
+                problems.append(f"{split_name}:{lineno} ({cid}): forbidden target key {forbidden!r}")
+        if tgt.get("name") not in CLOSED_TARGET_NAMES:
+            problems.append(f"{split_name}:{lineno} ({cid}): non-canonical target name {tgt.get('name')!r}")
+        tech = str(tgt.get("technology", "")).lower()
+        if tech not in allowed_techs:
+            problems.append(f"{split_name}:{lineno} ({cid}): technology {tech!r} outside STACK/MODULES")
+        cmd = tgt.get("command")
+        if cmd is None:
+            null_cmds += 1
+        elif not ui.prompt_command_grounded(cmd["argv"], prompt):
+            problems.append(f"{split_name}:{lineno} ({cid}): command {cmd['argv']!r} not grounded in 20k prompt")
+        full_key = (tgt["root"], tgt["surface"], tgt["kind"], tech)
+        seen_full_keys[full_key] += 1
+        by_gate_key.setdefault((tgt["root"], tgt["surface"], tgt["kind"]), []).append(cmd)
+
+    for full_key, count in seen_full_keys.items():
+        if count > 1:
+            problems.append(f"{split_name}:{lineno} ({cid}): duplicate target key {full_key}")
+    for gate_key, cmds in by_gate_key.items():
+        if len(cmds) > 1 and any(c is None for c in cmds):
+            problems.append(f"{split_name}:{lineno} ({cid}): duplicate gate key {gate_key} includes command=null")
+
+    target_sort_keys = [
+        (t["root"], t["surface"], t["kind"], t["technology"], t.get("name") or "")
+        for t in raw_targets
+    ]
+    if target_sort_keys != sorted(target_sort_keys):
+        problems.append(f"{split_name}:{lineno} ({cid}): targets not canonically sorted")
+
+    no_start_gaps = [g for g in raw_gaps if g.get("kind") == "no_start_command"]
+    if null_cmds != len(no_start_gaps) or len(raw_gaps) != len(no_start_gaps):
+        problems.append(f"{split_name}:{lineno} ({cid}): null commands ({null_cmds}) != no_start_command gaps ({len(no_start_gaps)})")
+    for gap in raw_gaps:
+        if "remedy" in gap:
+            problems.append(f"{split_name}:{lineno} ({cid}): forbidden gap key 'remedy'")
+    gap_sort_keys = [(g["kind"], g["detail"]) for g in raw_gaps]
+    if gap_sort_keys != sorted(gap_sort_keys):
+        problems.append(f"{split_name}:{lineno} ({cid}): gaps not canonically sorted")
+    return problems
+
+
 def validate_dataset(out_dir: Path) -> list[str]:
-    """Validate schema, anti-leakage, target invariants, and disjoint project splits."""
+    """Validate schema, encoding, anti-leakage, target invariants, train/val lint rules, and disjoint splits."""
     problems: list[str] = []
     all_path = out_dir / "all.jsonl"
     if not all_path.is_file():
         return [f"missing {all_path}"]
+    for fname in ("all.jsonl", "train.jsonl", "val.jsonl", "test.jsonl"):
+        fpath = out_dir / fname
+        if fpath.is_file():
+            raw = fpath.read_bytes()
+            if raw.startswith(b"\xef\xbb\xbf"):
+                problems.append(f"{fname}: UTF-8 BOM is not allowed")
+            if b"\r\n" in raw:
+                problems.append(f"{fname}: CRLF line endings are not allowed")
+
     seen_ids: dict[str, str] = {}
     seen_owners: dict[str, tuple[str, str]] = {}
     for split_name in ("train", "val", "test"):
@@ -1112,7 +1375,7 @@ def validate_dataset(out_dir: Path) -> list[str]:
                             problems.append(
                                 f"{split_name}:{lineno} ({cid}): invalid start command {list(start_cmd.argv)!r}: {reason}"
                             )
-                        if _has_unrunnable_arg(start_cmd.argv):
+                        if _has_unrunnable_arg(start_cmd.argv, strict=(split_name in ("train", "val"))):
                             problems.append(
                                 f"{split_name}:{lineno} ({cid}): placeholder/container arg in {list(start_cmd.argv)!r}"
                             )
@@ -1124,12 +1387,45 @@ def validate_dataset(out_dir: Path) -> list[str]:
                             )
                 except (KeyError, ValueError) as err:
                     problems.append(f"{split_name}:{lineno} ({cid}): invalid UITarget: {err}")
+            if split_name in ("train", "val") and packet is not None:
+                problems.extend(_lint_train_val_record(rec, packet, split_name, lineno))
     return problems
 
 
 def write_jsonl(path: Path, records: list[dict]) -> None:
     lines = [json.dumps(rec, ensure_ascii=False) for rec in records]
     path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8", newline="\n")
+
+
+def _compute_train_val_lint_stats(train_val: list[dict]) -> dict[str, int]:
+    truncated = 0
+    tech_outside = 0
+    ungrounded = 0
+    dup_keys = 0
+    for rec in train_val:
+        packet = ui.normalize_context(rec["input"])
+        prompt = ui.compact_prompt(packet)
+        if "[truncated]" in prompt or len(prompt) > ui.PROMPT_MAX_CHARS or any(
+            f.content.strip() and f"=== {f.path} ===" not in prompt for f in packet.files
+        ):
+            truncated += 1
+        allowed_techs = _allowed_tech_pool(packet)
+        seen: Counter[tuple[str, str, str, str]] = Counter()
+        for tgt in rec["output"].get("targets", ()):
+            tech = str(tgt["technology"]).lower()
+            if tech not in allowed_techs:
+                tech_outside += 1
+            cmd = tgt.get("command")
+            if cmd is not None and not ui.prompt_command_grounded(cmd["argv"], prompt):
+                ungrounded += 1
+            seen[(tgt["root"], tgt["surface"], tgt["kind"], tech)] += 1
+        dup_keys += sum(cnt - 1 for cnt in seen.values() if cnt > 1)
+    return {
+        "prompt_truncated_train_val": truncated,
+        "tech_outside_train_val": tech_outside,
+        "prompt_ungrounded_train_val": ungrounded,
+        "dup_keys_train_val": dup_keys,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1140,6 +1436,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-fetch", action="store_true", help="Use local cache only; do not fetch from GitHub.")
     parser.add_argument("--workers", type=int, default=8, help="Concurrent HTTPS fetch workers.")
     parser.add_argument("--check", action="store_true", help="Validate existing JSONL files without rebuilding.")
+    parser.add_argument("--rebuild-test", action="store_true", help="Rebuild all splits including test.jsonl (default keeps test.jsonl frozen).")
     args = parser.parse_args(argv)
 
     if args.check:
@@ -1151,9 +1448,29 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write("ok\n")
         return 0
 
-    case_dirs = sorted(p for p in args.examples.iterdir() if p.is_dir())
+    test_path = args.out / "test.jsonl"
+    freeze_test = (not args.rebuild_test) and test_path.is_file()
+    frozen_test_bytes = test_path.read_bytes() if freeze_test else b""
+    frozen_test_records = _read_jsonl(test_path) if freeze_test else []
+    frozen_test_ids = {str(r["id"]) for r in frozen_test_records}
+    existing_train_val: dict[str, set[str]] = {"train": set(), "val": set()}
+    if freeze_test:
+        for sp in ("train", "val"):
+            sp_path = args.out / f"{sp}.jsonl"
+            if sp_path.is_file():
+                for rec in _read_jsonl(sp_path):
+                    owner_key = _repo_owner(rec) or f"id:{rec['id']}"
+                    existing_train_val[sp].add(owner_key)
+
+    case_dirs = [
+        p for p in sorted(args.examples.iterdir())
+        if p.is_dir() and p.name not in frozen_test_ids
+    ]
     curated_cases = (
-        json.loads(args.curated.read_text(encoding="utf-8")).get("cases", [])
+        [
+            spec for spec in json.loads(args.curated.read_text(encoding="utf-8")).get("cases", [])
+            if str(spec.get("id")) not in frozen_test_ids
+        ]
         if args.curated and args.curated.is_file()
         else []
     )
@@ -1168,12 +1485,26 @@ def main(argv: list[str] | None = None) -> int:
                 cid = rec["id"]
                 if cid not in records_by_id or rec["meta"]["source"] == "examples":
                     records_by_id[cid] = rec
-    records = [records_by_id[k] for k in sorted(records_by_id)]
-    splits = assign_splits(records)
+
+    built_records = [records_by_id[k] for k in sorted(records_by_id)]
     args.out.mkdir(parents=True, exist_ok=True)
-    write_jsonl(args.out / "all.jsonl", records)
-    for split_name, split_records in splits.items():
-        write_jsonl(args.out / f"{split_name}.jsonl", split_records)
+    skipped_collisions: list[str] = []
+    if freeze_test:
+        splits, skipped_collisions = assign_train_val_with_frozen_test(
+            built_records, frozen_test_records, existing_train_val=existing_train_val
+        )
+        for split_name in ("train", "val"):
+            write_jsonl(args.out / f"{split_name}.jsonl", splits[split_name])
+        if test_path.read_bytes() != frozen_test_bytes:
+            raise RuntimeError("frozen test.jsonl was unexpectedly modified")
+        records = sorted([*splits["train"], *splits["val"], *splits["test"]], key=lambda r: r["id"])
+        write_jsonl(args.out / "all.jsonl", records)
+    else:
+        records = built_records
+        splits = assign_splits(records)
+        write_jsonl(args.out / "all.jsonl", records)
+        for split_name, split_records in splits.items():
+            write_jsonl(args.out / f"{split_name}.jsonl", split_records)
 
     surfaces = Counter(t["surface"] for r in records for t in r["output"]["targets"])
     kinds = Counter(t["kind"] for r in records for t in r["output"]["targets"])
@@ -1181,6 +1512,8 @@ def main(argv: list[str] | None = None) -> int:
     cmds_total = sum(r["meta"]["commands_total"] for r in records)
     cmds_grounded = sum(r["meta"]["commands_grounded"] for r in records)
     cmds_valid = sum(r["meta"]["commands_valid"] for r in records)
+    test_sha256 = hashlib.sha256(test_path.read_bytes()).hexdigest() if test_path.is_file() else ""
+    lint_stats = _compute_train_val_lint_stats([*splits["train"], *splits["val"]])
     report = {
         "schema": DATASET_SCHEMA,
         "projects": len(records),
@@ -1199,6 +1532,9 @@ def main(argv: list[str] | None = None) -> int:
         "est_tokens_p50": tokens[len(tokens) // 2] if tokens else 0,
         "est_tokens_p90": tokens[int(len(tokens) * 0.9)] if tokens else 0,
         "est_tokens_max": tokens[-1] if tokens else 0,
+        "test_sha256": test_sha256,
+        "skipped_test_org_collisions": skipped_collisions,
+        **lint_stats,
     }
     (args.out / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     problems = validate_dataset(args.out)
