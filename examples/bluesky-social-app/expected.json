@@ -19,7 +19,7 @@
   {"path": "Dockerfile.bskylink", "language": "Dockerfile"},
   {"path": "src/locale/locales/en/messages.po", "language": "Gettext Catalog"},
   {"path": "__e2e__/flows/login.yml", "language": "YAML"},
-  {"language": "Kotlin"}
+  {"path": "modules/bottom-sheet/android/src/main/java/expo/modules/bottomsheet/BottomSheetModule.kt", "language": "Kotlin"}
  ],
  "excluded": [
   {"path": "src/components/icons/", "why": "generated"},
