@@ -35,7 +35,10 @@
     "nettopologysuite",
     "geojson",
     "named-pipes",
-    "msix-tooling"
+    "msix-tooling",
+    "system-text-json",
+    "system-drawing",
+    "xaml-behaviors"
    ],
    "start": {
     "command": "dotnet run",
@@ -174,7 +177,11 @@
     "toast-notifications",
     "named-pipes",
     "com-interop",
-    "yamldotnet"
+    "yamldotnet",
+    "system-drawing",
+    "system-management",
+    "vsix-color-compiler",
+    "system-text-encoding-codepages"
    ],
    "start": {
     "command": "dotnet run",
@@ -209,7 +216,8 @@
     "csharp",
     "dotnet",
     "nlog",
-    "named-pipes"
+    "named-pipes",
+    "microsoft-win32-registry"
    ],
    "start": null,
    "test": null
@@ -245,7 +253,15 @@
     "fern",
     "winres",
     "static_vcruntime",
-    "cargo-about"
+    "cargo-about",
+    "whoami",
+    "walkdir",
+    "windows-permissions",
+    "platform-dirs",
+    "chrono",
+    "rand",
+    "lazy_static",
+    "log"
    ],
    "start": null,
    "test": {
@@ -281,7 +297,9 @@
     "windows-rs",
     "winres",
     "static_vcruntime",
-    "cargo-about"
+    "cargo-about",
+    "anyhow",
+    "hex"
    ],
    "start": {
     "command": "adm-downloader-rs /verysilent",

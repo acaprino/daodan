@@ -1093,6 +1093,8 @@
     "Configuration files",
     "Configuration monitor",
     "Switch scheduler",
+    "Pipe client",
+    "Command API",
     "Theme switching engine",
     "Windows PC"
    ],
@@ -1108,9 +1110,9 @@
     {
      "from": "System areas",
      "to": "Configuration files",
-     "data": "updated config.yaml",
+     "data": "updated config.yaml with the new Windows mode",
      "kind": "scrive",
-     "cite": "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:153",
+     "cite": "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:240",
      "has": "_builder.Save()"
     },
     {
@@ -1130,12 +1132,28 @@
      "has": "warden.Fire()"
     },
     {
-     "from": "Switch scheduler",
-     "to": "Theme switching engine",
-     "data": "switch request from the active governor",
+     "from": "System areas",
+     "to": "Pipe client",
+     "data": "--switch",
      "kind": "chiama",
-     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:61",
-     "has": "ThemeManager.RequestSwitch(result.SwitchEventArgs)"
+     "cite": "AutoDarkModeApp/ViewModels/SystemAreasViewModel.cs:247",
+     "has": "RequestThemeSwitchAsync"
+    },
+    {
+     "from": "Pipe client",
+     "to": "Command API",
+     "data": "command string on the request pipe",
+     "kind": "chiama",
+     "cite": "AutoDarkModeComms/PipeClient.cs:30",
+     "has": "NamedPipeClientStream"
+    },
+    {
+     "from": "Command API",
+     "to": "Theme switching engine",
+     "data": "switch request",
+     "kind": "chiama",
+     "cite": "AutoDarkModeSvc/Communication/MessageParser.cs:53",
+     "has": "ThemeManager.RequestSwitch"
     },
     {
      "from": "Theme switching engine",
@@ -1386,9 +1404,9 @@
     {
      "from": "Switch scheduler",
      "to": "Theme switching engine",
-     "data": "switch request from the active governor",
+     "data": "instant switch request from the ambient light governor",
      "kind": "chiama",
-     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:61",
+     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:50",
      "has": "ThemeManager.RequestSwitch(result.SwitchEventArgs)"
     },
     {
@@ -1580,7 +1598,6 @@
    ],
    "nodes": [
     "Switch scheduler",
-    "Theme switching engine",
     "Notifications",
     "Windows PC",
     "User",
@@ -1589,18 +1606,10 @@
    "arrows": [
     {
      "from": "Switch scheduler",
-     "to": "Theme switching engine",
-     "data": "switch request from the active governor",
-     "kind": "chiama",
-     "cite": "AutoDarkModeSvc/Modules/GovernorModule.cs:61",
-     "has": "ThemeManager.RequestSwitch(result.SwitchEventArgs)"
-    },
-    {
-     "from": "Theme switching engine",
      "to": "Notifications",
      "data": "upcoming switch",
      "kind": "chiama",
-     "cite": "AutoDarkModeSvc/Core/ThemeManager.cs:303",
+     "cite": "AutoDarkModeSvc/Governors/TimeSwitchGovernor.cs:38",
      "has": "ToastHandler.InvokeDelayAutoSwitchNotifyToast()"
     },
     {

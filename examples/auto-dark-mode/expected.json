@@ -398,6 +398,46 @@
    "tool": "windows-sdk",
    "version": "10.0.19041",
    "declared_in": ".vsconfig#Microsoft.VisualStudio.Component.Windows10SDK.19041"
+  },
+  {
+   "tool": "dotnet",
+   "version": "net9.0-windows10.0.22621.0",
+   "declared_in": "AutoDarkModeApp/AutoDarkModeApp.csproj#TargetFramework"
+  },
+  {
+   "tool": "dotnet",
+   "version": "net9.0-windows10.0.22621.0",
+   "declared_in": "AutoDarkModeComms/AutoDarkModeComms.csproj#TargetFramework"
+  },
+  {
+   "tool": "dotnet",
+   "version": "net9.0-windows10.0.22621.0",
+   "declared_in": "AutoDarkModeLib/AutoDarkModeLib.csproj#TargetFramework"
+  },
+  {
+   "tool": "dotnet",
+   "version": "net9.0-windows10.0.22621.0",
+   "declared_in": "AutoDarkModeShell/AutoDarkModeShell.csproj#TargetFramework"
+  },
+  {
+   "tool": "dotnet",
+   "version": "net9.0-windows10.0.22621.0",
+   "declared_in": "AutoDarkModeSvc/AutoDarkModeSvc.csproj#TargetFramework"
+  },
+  {
+   "tool": "dotnet",
+   "version": "net5.0-windows10.0.19041.0",
+   "declared_in": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj#TargetFramework"
+  },
+  {
+   "tool": "rust",
+   "version": "2021",
+   "declared_in": "adm-updater-rs/Cargo.toml#package.edition"
+  },
+  {
+   "tool": "rust",
+   "version": "2024",
+   "declared_in": "adm-downloader-rs/Cargo.toml#package.edition"
   }
  ],
  "dependencies": [
@@ -981,6 +1021,7 @@
   "saas-service",
   "framework-per-unit",
   "undeclared-connections",
-  "platform-sdk"
+  "platform-sdk",
+  "version-disagree"
  ]
 }

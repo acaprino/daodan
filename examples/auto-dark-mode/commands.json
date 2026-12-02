@@ -540,7 +540,6 @@
    "launcher": {
     "tool": "Visual Studio",
     "type": "Project",
-    "request": "launch",
     "profile": "AutoDarkModeApp",
     "workingDirectory": "..\\bin\\Debug\\adm-app\\"
    },
@@ -560,7 +559,6 @@
    "launcher": {
     "tool": "Visual Studio",
     "type": "Project",
-    "request": "launch",
     "profile": "AutoDarkModeSvc",
     "nativeDebugging": false
    },
@@ -580,7 +578,6 @@
    "launcher": {
     "tool": "Visual Studio",
     "type": "Project",
-    "request": "launch",
     "profile": "AutoDarkModeShell"
    },
    "surface": "tui",

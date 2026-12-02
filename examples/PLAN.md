@@ -237,11 +237,11 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 13 | `supersonic` | `dweymouth/supersonic` | `f28980f8d79d0c6b43d43b512c99d84a66632e47` | test | Done (`680 KB`, reviewed, verified) |
 | 14 | `tiny-rdm` | `tiny-craft/tiny-rdm` | `c46b9934ff52cb82bc31bdd3738e77832520f1ea` | test | Done (`948 KB`, reviewed, verified) |
 
-### Split `val` (2/18 Done)
+### Split `val` (3/18 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 15 | `alacritty` | `alacritty/alacritty` | `791efff6d74c66bee390c259e322626ca93aadb6` | val | Done (`496 KB`, reviewed, verified) |
-| 16 | `auto-dark-mode` | `AutoDarkMode/Windows-Auto-Night-Mode` | `a199a26bdb9c4a2ad0c957248ccd3761909cf5e9` | val | Pending |
+| 16 | `auto-dark-mode` | `AutoDarkMode/Windows-Auto-Night-Mode` | `a199a26bdb9c4a2ad0c957248ccd3761909cf5e9` | val | Done (`680 KB`, reviewed, verified) |
 | 17 | `blueprint` | `palantir/blueprint` | `1cb05f067987edbb730617f2400fa0f1b721a782` | val | Pending |
 | 18 | `bluesky-social-app` | `bluesky-social/social-app` | `b742690c4f83873a75f46b8f44c007ffae50ae61` | val | Pending |
 | 19 | `chalk` | `chalk/chalk` | `72110019e147683f60e13fa0ff5c14a0c27cd9fe` | val | Done (`308 KB`, reviewed, verified) |
