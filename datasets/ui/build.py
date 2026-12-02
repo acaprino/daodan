@@ -32,39 +32,50 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from daodan import ui  # noqa: E402
+from daodan.ui import packet as ui_packet  # noqa: E402
 
 DATASET_SCHEMA = "daodan/ui-dataset/v1"
 USER_AGENT = "daodan-ui-dataset-builder"
 MAX_FILE_BYTES = 512 * 1024
-MAX_FILES_CHARS = 24_000
-MAX_FILES_PER_CASE = 28
-MAX_PATHS_PER_CASE = 100
-MAX_README_CHARS = 3_200
-MAX_GENERIC_CHARS = 2_400
-MAX_COMPOSE_CHARS = 3_600
-MAX_PBXPROJ_CHARS = 600
+MAX_FILES_CHARS = ui_packet.PROMPT_MAX_CHARS
+MAX_FILES_PER_CASE = ui_packet.MAX_FILES_PER_CASE
+MAX_PATHS_PER_CASE = ui_packet.MAX_PATHS_PER_CASE
+MAX_README_CHARS = ui_packet.MAX_README_CHARS
+MAX_GENERIC_CHARS = ui_packet.MAX_GENERIC_CHARS
+MAX_COMPOSE_CHARS = ui_packet.MAX_COMPOSE_CHARS
+MAX_PBXPROJ_CHARS = ui_packet.MAX_PBXPROJ_CHARS
 
-MANIFEST_NAMES = frozenset({
-    "package.json", "pyproject.toml", "requirements.txt", "setup.cfg", "cargo.toml", "go.mod",
-    "pubspec.yaml", "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle",
-    "settings.gradle.kts", "composer.json", "gemfile", "mix.exs", "project.clj", "cmakelists.txt",
-})
-ORCHESTRATION_NAMES = frozenset({
-    "makefile", "justfile", "taskfile.yml", "taskfile.yaml", "procfile", "solo.yml",
-    "skaffold.yaml", "launchsettings.json",
-})
-UI_CONFIG_NAMES = frozenset({
-    "tauri.conf.json", "tauri.conf.json5", "tauri.toml", "wails.json", "angular.json", ".angular.json",
-    "mkdocs.yml", "mkdocs.yaml", "rxconfig.py", "mint.json", "docs.json", "app.json",
-    "hugo.toml", "hugo.yaml", "hugo.json",
-})
-UI_CONFIG_PREFIXES = (
-    "vite.config.", "next.config.", "nuxt.config.", "svelte.config.", "astro.config.",
-    "capacitor.config.", "docusaurus.config.", "app.config.", "playwright.config.",
-    "histoire.config.", "docker-compose", "compose.", "dockerfile",
-)
-DOC_NAMES = frozenset({"readme.md", "readme.rst", "contributing.md", "development.md"})
+MANIFEST_NAMES = ui_packet.MANIFEST_NAMES
+ORCHESTRATION_NAMES = ui_packet.ORCHESTRATION_NAMES
+UI_CONFIG_NAMES = ui_packet.UI_CONFIG_NAMES
+UI_CONFIG_PREFIXES = ui_packet.UI_CONFIG_PREFIXES
+DOC_NAMES = ui_packet.DOC_NAMES
 ROOT_PROBES = ("README.md", "README.rst", "Makefile", "compose.yml", "docker-compose.yml", "package.json")
+
+# Closed vocabulary for canonical target names (derived strictly from kind, surface, technology).
+WORKBENCH_NAMES: dict[str, str] = {
+    "storybook": "Storybook",
+    "ladle": "Ladle",
+    "histoire": "Histoire",
+    "graphiql": "GraphiQL",
+    "react-email": "React Email",
+    "reactemail": "React Email",
+}
+APP_SURFACE_NAMES: dict[str, str] = {
+    "web": "Web app",
+    "webview": "Webview app",
+    "desktop": "Desktop app",
+    "tui": "TUI app",
+    "android": "Android app",
+    "ios": "iOS app",
+    "windows": "Windows app",
+}
+CLOSED_TARGET_NAMES: frozenset[str] = frozenset({
+    "Documentation site",
+    "Workbench",
+    *WORKBENCH_NAMES.values(),
+    *APP_SURFACE_NAMES.values(),
+})
 
 # Technology preference order per (kind, surface) when resolving a module's primary UI technology.
 WORKBENCH_TECHS = ("storybook", "ladle", "histoire", "graphiql", "react-email", "reactemail")
@@ -85,61 +96,40 @@ SURFACE_TECHS: dict[str, tuple[str, ...]] = {
     "desktop": (
         "tauri", "electron", "wails", "flutter", "dotnet-maui", "avalonia",
         "compose-multiplatform", "compose", "pyside6", "pyqt6", "pyqt5", "pyqt",
-        "qt", "qt6", "qt5", "gtk", "gtk4", "slint", "iced", "egui", "fyne",
+        "qt6", "qt5", "qt", "gtk4", "gtk", "slint", "iced", "egui", "fyne",
         "javafx", "swing", "swiftui", "appkit", "tkinter", "customtkinter",
         "wxpython", "toga", "wpf", "winui", "winforms",
-        "kotlin", "swift", "java", "rust", "cpp", "c++", "csharp", "dotnet",
+        "kotlin", "swift", "java", "rust", "cplusplus", "cpp", "c++", "csharp", "dotnet",
     ),
     "windows": (
         "winui", "wpf", "winforms", "avalonia", "dotnet-maui", "tauri", "electron",
-        "flutter", "qt", "dotnet",
+        "flutter", "qt6", "qt5", "qt", "dotnet",
     ),
     "tui": (
         "ratatui", "tui-rs", "textual", "bubbletea", "tview", "gocui", "ink", "urwid",
-        "ftxui", "ncurses", "cursive", "cpp", "c++", "c", "rust", "go", "python",
+        "ftxui", "ncurses", "cursive", "ansi-tui", "cplusplus", "cpp", "c++", "c",
+        "rust", "golang", "go", "python",
     ),
     "web": (
         "nextjs", "nuxtjs", "sveltekit", "remixrun", "angular", "astro", "blazor", "gatsby",
-        "vue", "sveltejs", "react", "expojs", "react-native", "solidjs", "qwik", "vite",
-        "compose-multiplatform", "django", "rails", "laravel", "symfony", "phoenix",
-        "spring-boot", "spring", "quarkus", "flask", "fastapi", "streamlit", "gradio",
-        "nicegui", "reflex", "dash", "dotnet", "aspnet", "csharp", "express", "nestjs",
-        "gin", "fiber", "ktor", "ejs", "kotlin", "go", "rust", "php", "ruby", "python",
+        "reflex", "streamlit", "gradio", "nicegui", "dash", "flutter", "compose-multiplatform",
+        "vue", "vuejs", "sveltejs", "svelte", "react", "expojs", "react-native", "solidjs",
+        "qwik", "vite", "htmx", "django", "rails", "laravel", "symfony", "phoenix",
+        "spring-boot", "spring", "quarkus", "flask", "fastapi", "dotnet", "aspnet", "csharp",
+        "express", "nestjs", "gin", "fiber", "ktor", "ejs", "deno", "clojure", "elixir",
+        "scala", "kotlin", "golang", "go", "rust", "php", "ruby", "python",
         "javascript", "html",
     ),
 }
-_TECH_ALIASES: dict[str, str] = {
-    "reactemail": "react-email",
-    "qt6": "qt",
-    "qt5": "qt",
-    "gtk4": "gtk",
-    "pyqt6": "pyqt",
-    "pyqt5": "pyqt",
-    "c++": "cpp",
-    "compose-multiplatform": "compose",
-}
 _LANGUAGE_FALLBACKS = frozenset({
-    "kotlin", "swift", "java", "rust", "cpp", "c++", "c", "csharp", "go", "php", "ruby",
-    "python", "javascript", "html", "dotnet",
+    "kotlin", "swift", "java", "rust", "cplusplus", "cpp", "c++", "c", "csharp",
+    "golang", "go", "php", "ruby", "python", "javascript", "html", "dotnet",
+    "clojure", "elixir", "scala",
 })
 _WEBVIEW_SHELL_TECHS = frozenset({"tauri", "electron", "wails", "pywebview"})
-COMMAND_WORDS = (
-    "run", "dev", "start", "serve", "build", "up", "make", "gradlew", "mvn", "dotnet",
-    "cargo", "flutter", "expo", "tauri", "electron", "yarn", "pnpm", "npm", "bun", "uv",
-    "python", "mkdocs", "hugo", "storybook", "docker", "vite", "next", "nuxt", "ng ",
-)
-_RUN_DOC_WORDS = (
-    "gradlew", "flutter run", "cargo run", "npm run", "npm start", "pnpm ", "yarn ",
-    "uv run", "dotnet run", "go run", "manage.py", "storybook", "tauri dev", "wails dev",
-    "docker compose up", "docker-compose up", "make serve", "make dev", "make start",
-    "artisan serve", "rails s", "mix phx.server", "vite", "next dev", "nuxt dev",
-)
-_START_SCRIPT_HINTS = (
-    "dev", "start", "serve", "storybook", "ladle", "histoire", "preview", "docs",
-    "tauri", "electron", "wails", "android", "ios", "web", "mobile", "email",
-    "playground", "vite", "next", "nuxt", "astro", "expo", "cap", "frontend",
-    "backend", "client", "app", "studio", "ui",
-)
+COMMAND_WORDS = ui_packet.COMMAND_WORDS
+_RUN_DOC_WORDS = ui_packet.RUN_DOC_WORDS
+_START_SCRIPT_HINTS = ui_packet.START_SCRIPT_HINTS
 RUNNER_ALIASES: dict[str, tuple[str, ...]] = {
     "mvn": ("maven", "pom.xml", "spring-boot"),
     "gradlew": ("gradle", "build.gradle"),
@@ -154,23 +144,26 @@ _MULTI_CMD_RUNNERS = frozenset({
     "npm", "pnpm", "yarn", "bun", "npx", "pnpx", "cargo", "dotnet", "gradlew", "gradle",
     "mvn", "mvnw", "go", "python", "python3", "uv", "poetry", "make", "just", "task",
     "mix", "php", "bundle", "ruby", "node", "docker", "docker-compose", "podman",
-    "flutter", "expo", "java",
+    "flutter", "expo", "java", "deno", "clj", "clojure", "sbt",
 })
-_PLACEHOLDER_RE = re.compile(r"<[a-z0-9 _.-]+>|\$\{|/absolute/path/to/")
-_CONTAINER_PATH_PREFIXES = ("/app/", "/opt/", "/root/", "/home/", "/usr/", "/etc/", "/var/", "@/")
+_PLACEHOLDER_RE = re.compile(r"<[a-z0-9 _.-]+>|\$\{|/absolute/path/to/|/path/to/|%[A-Z0-9_*]+%|\$[A-Z0-9_@*]+")
+_CONTAINER_PATH_PREFIXES = (
+    "/app/", "/opt/", "/root/", "/home/", "/usr/", "/etc/", "/var/", "/data/", "/code/",
+    "/entrypoint", "/docker-entrypoint", "@/",
+)
+_CONTAINER_ONLY_TOKENS = frozenset({
+    "tini",
+    "org.springframework.boot.loader.launch.jarlauncher",
+    "/init",
+})
+_PROD_WSGI_RUNNERS = frozenset({"uwsgi", "gunicorn"})
 _SCRIPT_EXTS = (".sh", ".bat", ".cmd", ".ps1", ".py", ".js", ".mjs", ".cjs")
 _JS_RUNNERS = ("yarn", "pnpm", "bun", "npm")
 _PRIMARY_IFACE_NAMES = frozenset({
     "web app", "web application", "web ui", "web client", "frontend", "app", "desktop app", "mobile app",
 })
-_NOISE_DIR_PARTS = frozenset({
-    "test", "tests", "__tests__", "fixtures", "__fixtures__", "e2e", "benchmarks", "benchmark",
-    "plop", "templates", "terraform", "infra", "adapters", "sdk",
-})
-_UI_DIR_PARTS = frozenset({
-    "apps", "app", "web", "webui", "frontend", "client", "ui", "desktop", "mobile",
-    "docs", "site", "website", "studio", "playground", "dashboard",
-})
+_NOISE_DIR_PARTS = ui_packet.NOISE_DIR_PARTS
+_UI_DIR_PARTS = ui_packet.UI_DIR_PARTS
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,55 +186,17 @@ class ModuleRecord:
     catalog_techs: frozenset[str]
 
 
-def _is_secret_path(rel: str) -> bool:
-    name = PurePosixPath(rel.lower()).name
-    if name.startswith(".env") and "example" not in name and "sample" not in name:
-        return True
-    return any(tok in name for tok in (".pem", ".key", "id_rsa", "credentials.json"))
+def canonical_target_name(kind: str, surface: str, technology: str) -> str:
+    """Return the deterministic closed-vocabulary name for a target."""
+    if kind == "docs":
+        return "Documentation site"
+    if kind == "workbench":
+        return WORKBENCH_NAMES.get(technology.lower(), "Workbench")
+    return APP_SURFACE_NAMES[surface]
 
 
-def _path_tier(rel: str, manifests: set[str]) -> int | None:
-    """Return fetch priority tier 1..4 for a repo path, or None if not relevant for UI start detection."""
-    if _is_secret_path(rel):
-        return None
-    p = PurePosixPath(rel)
-    lower = rel.lower()
-    name = p.name.lower()
-    parts_l = tuple(part.lower() for part in p.parts[:-1])
-    depth = len(parts_l)
-    is_noise = any(part in _NOISE_DIR_PARTS for part in parts_l)
-    is_ui_cfg = (
-        name in UI_CONFIG_NAMES
-        or name.startswith(UI_CONFIG_PREFIXES)
-        or (name.startswith("tauri.") and name.endswith((".json", ".json5", ".toml")))
-        or ".storybook/main." in lower
-    )
-    is_manifest = (
-        rel in manifests
-        or name in MANIFEST_NAMES
-        or name == "launchsettings.json"
-        or name.endswith((".csproj", ".fsproj", ".sln", ".slnx"))
-    )
-    is_orch = name in ORCHESTRATION_NAMES or name.startswith(("procfile", "dockerfile", "compose.", "docker-compose"))
-
-    if name in DOC_NAMES and depth == 0:
-        return 1  # Root README/CONTRIBUTING/development.md always fits first
-    if not is_noise and depth <= 1 and (
-        name in ORCHESTRATION_NAMES or name.startswith(("procfile", "compose.", "docker-compose")) or is_ui_cfg
-    ):
-        return 1
-    if not is_noise and (
-        (is_manifest and depth == 0)
-        or rel in manifests
-        or name == "launchsettings.json"
-        or (is_ui_cfg and depth == 2)
-    ):
-        return 2
-    if not is_noise and (is_manifest or is_ui_cfg or is_orch):
-        return 3
-    if (name in DOC_NAMES and depth <= 2 and not is_noise) or is_manifest or is_ui_cfg:
-        return 4
-    return None
+_is_secret_path = ui_packet.is_secret_path
+_path_tier = ui_packet.path_tier
 
 
 def _github_raw_url(repo: str, commit: str, rel: str) -> str | None:
@@ -283,171 +238,13 @@ def _fetch_text(repo: str, commit: str, rel: str, cache_dir: Path, *, allow_fetc
     return text
 
 
-def _prune_scripts_to_fit(slim: dict[str, object], scripts: dict[str, object]) -> str:
-    """Keep start/UI scripts first, then remaining scripts, guaranteeing valid JSON <= MAX_GENERIC_CHARS."""
-    base = {k: v for k, v in slim.items() if k != "scripts"}
-    priority: list[tuple[str, object]] = []
-    other: list[tuple[str, object]] = []
-    for k, v in scripts.items():
-        hay = f"{k} {v}".lower()
-        (priority if any(h in hay for h in _START_SCRIPT_HINTS) else other).append((k, v))
-    kept: dict[str, object] = {}
-    for k, v in (*priority, *other):
-        trial = {**base, "scripts": {**kept, k: v}}
-        if len(json.dumps(trial, ensure_ascii=False, separators=(",", ":"))) <= MAX_GENERIC_CHARS:
-            kept[k] = v
-    result = {**base, "scripts": kept}
-    dumped = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
-    if len(dumped) <= MAX_GENERIC_CHARS:
-        return dumped
-    minimal = {"name": base.get("name"), "scripts": kept}
-    return json.dumps({k: v for k, v in minimal.items() if v is not None}, ensure_ascii=False, separators=(",", ":"))
-
-
-def _trim_json_manifest(text: str, keep_keys: tuple[str, ...], dep_keys: tuple[str, ...]) -> str:
-    try:
-        data = json.loads(text)
-    except ValueError:
-        return text[:MAX_GENERIC_CHARS]
-    if not isinstance(data, dict):
-        return text[:MAX_GENERIC_CHARS]
-    slim: dict[str, object] = {}
-    for key in keep_keys:
-        if key in data:
-            slim[key] = data[key]
-    for dep_key in dep_keys:
-        deps = data.get(dep_key)
-        if isinstance(deps, dict) and deps:
-            slim[dep_key] = sorted(deps.keys())[:30]
-    dumped = json.dumps(slim, ensure_ascii=False, indent=2)
-    if len(dumped) <= MAX_GENERIC_CHARS:
-        return dumped
-    for dep_key in reversed(dep_keys):
-        if dep_key in slim:
-            slim.pop(dep_key)
-            dumped = json.dumps(slim, ensure_ascii=False, indent=2)
-            if len(dumped) <= MAX_GENERIC_CHARS:
-                return dumped
-    compact = json.dumps(slim, ensure_ascii=False, separators=(",", ":"))
-    if len(compact) <= MAX_GENERIC_CHARS:
-        return compact
-    scripts = slim.get("scripts")
-    if isinstance(scripts, dict):
-        return _prune_scripts_to_fit(slim, scripts)
-    slim.pop("workspaces", None)
-    return json.dumps(slim, ensure_ascii=False, separators=(",", ":"))[:MAX_GENERIC_CHARS]
-
-
-def _trim_package_json(text: str) -> str:
-    return _trim_json_manifest(
-        text,
-        ("name", "private", "packageManager", "main", "bin", "workspaces", "scripts"),
-        ("dependencies", "devDependencies"),
-    )
-
-
-def _trim_composer_json(text: str) -> str:
-    return _trim_json_manifest(
-        text,
-        ("name", "type", "bin", "scripts"),
-        ("require", "require-dev"),
-    )
-
-
-def _trim_dockerfile(text: str) -> str:
-    kept = [
-        line for line in text.splitlines()
-        if line.strip().upper().startswith(("FROM ", "WORKDIR ", "EXPOSE ", "ENV ", "ENTRYPOINT", "CMD"))
-    ]
-    return "\n".join(kept)[:MAX_GENERIC_CHARS]
-
-
-def _trim_xml_manifest(text: str) -> str:
-    """Keep compact build/output/plugin/dependency signals from `.csproj` and `pom.xml`."""
-    interesting = (
-        "outputtype", "targetframework", "usemaui", "usewinui", "usewpf", "usewindowsforms",
-        "sdk=", "packagereference", "projectreference", "artifactid", "groupid", "plugin",
-        "mainclass", "spring-boot", "quarkus", "module>", "assemblyname",
-    )
-    kept = [line.strip() for line in text.splitlines() if any(tok in line.lower() for tok in interesting)]
-    return ("\n".join(kept) or text)[:1_400]
-
-
-def _trim_pbxproj(text: str) -> str:
-    """Extract only high-signal Xcode platform/product settings instead of raw UUID plist blocks."""
-    keys = (
-        "PRODUCT_NAME =", "PRODUCT_BUNDLE_IDENTIFIER =", "SDKROOT =", "SUPPORTED_PLATFORMS =",
-        "IPHONEOS_DEPLOYMENT_TARGET =", "MACOSX_DEPLOYMENT_TARGET =", "SWIFT_VERSION =", "INFOPLIST_FILE =",
-    )
-    seen: set[str] = set()
-    kept: list[str] = []
-    for line in text.splitlines():
-        s = line.strip()
-        if any(k in s for k in keys) and s not in seen:
-            seen.add(s)
-            kept.append(s)
-    return ("\n".join(kept) or text)[:MAX_PBXPROJ_CHARS]
-
-
-def _trim_doc(text: str) -> str:
-    """Keep headings and command-bearing lines/code blocks, prioritizing run/dev commands over install blocks."""
-    run_chunks: list[str] = []
-    other_chunks: list[str] = []
-    in_fence = False
-    fence_buf: list[str] = []
-    last_heading: str | None = None
-
-    def emit(chunk: str) -> None:
-        nonlocal last_heading
-        low = chunk.lower()
-        target = run_chunks if any(w in low for w in _RUN_DOC_WORDS) else other_chunks
-        if last_heading:
-            target.append(last_heading)
-            last_heading = None
-        target.append(chunk)
-
-    for line in text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("#"):
-            last_heading = line
-            continue
-        if stripped.startswith("```"):
-            if not in_fence:
-                in_fence = True
-                fence_buf = [line]
-            else:
-                fence_buf.append(line)
-                block = "\n".join(fence_buf)
-                if any(word in block.lower() for word in COMMAND_WORDS):
-                    emit(block)
-                in_fence = False
-                fence_buf = []
-            continue
-        if in_fence:
-            fence_buf.append(line)
-        elif "`" in line and any(word in line.lower() for word in COMMAND_WORDS):
-            emit(line)
-    result = "\n".join((*run_chunks, *other_chunks)).strip()
-    return (result or text)[:MAX_README_CHARS]
-
-
-def _trim_file(rel: str, text: str) -> str:
-    name = PurePosixPath(rel).name.lower()
-    if name == "package.json":
-        return _trim_package_json(text)
-    if name == "composer.json":
-        return _trim_composer_json(text)
-    if name.startswith("dockerfile"):
-        return _trim_dockerfile(text)
-    if name == "pom.xml" or name.endswith((".csproj", ".fsproj")):
-        return _trim_xml_manifest(text)
-    if name.endswith(".pbxproj"):
-        return _trim_pbxproj(text)
-    if name in DOC_NAMES:
-        return _trim_doc(text)
-    if name.startswith(("compose.", "docker-compose")):
-        return text[:MAX_COMPOSE_CHARS]
-    return text[:MAX_GENERIC_CHARS]
+_trim_package_json = ui_packet.trim_package_json
+_trim_composer_json = ui_packet.trim_composer_json
+_trim_dockerfile = ui_packet.trim_dockerfile
+_trim_xml_manifest = ui_packet.trim_xml_manifest
+_trim_pbxproj = ui_packet.trim_pbxproj
+_trim_doc = ui_packet.trim_doc
+_trim_file = ui_packet.trim_file
 
 
 def _read_daodan_graph(

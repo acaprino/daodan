@@ -18,6 +18,7 @@ import urllib.parse
 import urllib.request
 
 from .context import ContextPacket
+from .packet import compact_prompt
 
 ENV_URL = "DAODAN_UI_MODEL_URL"
 ENV_MODEL = "DAODAN_UI_MODEL_NAME"
@@ -30,12 +31,13 @@ MODEL_MALFORMED_GAP_KIND = "ui_model_malformed"
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 SYSTEM_PROMPT = (
-    "You classify user-facing UI targets and start commands for software repositories from a "
-    "daodan/ui-context/v1 packet. Return only valid JSON matching the schema. "
-    "Emit targets only for runnable user interfaces (kind: app, docs, or workbench; surface: "
-    "web, webview, desktop, tui, android, ios, or windows). Return an empty targets list for "
-    "pure libraries, CLIs, or headless backend APIs. Every command argv must be directly grounded "
-    "in the provided manifests, orchestration files, or README without shell chaining."
+    "You classify runnable user interfaces and CLI start commands for software repositories from "
+    "a compact Daodan project context. Return only valid JSON matching the schema. "
+    "Return empty targets and gaps arrays for pure libraries, CLIs, or headless backends. "
+    "For each runnable UI emit name, technology (from STACK or MODULES), kind (app, docs, or "
+    "workbench), surface (web, webview, desktop, tui, android, ios, or windows), root, and "
+    "command (argv and cwd copied from the context without shell chaining, or null with a "
+    "matching no_start_command gap when no CLI start command is declared)."
 )
 
 
@@ -63,9 +65,9 @@ def response_schema(ui_kinds: Sequence[str], surfaces: Sequence[str]) -> dict[st
     target_schema: dict[str, object] = {
         "type": "object",
         "additionalProperties": False,
-        "required": ["technology", "kind", "surface", "root", "command"],
+        "required": ["name", "technology", "kind", "surface", "root", "command"],
         "properties": {
-            "name": {"anyOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+            "name": {"type": "string", "minLength": 1},
             "technology": {"type": "string", "minLength": 1},
             "kind": {"type": "string", "enum": list(ui_kinds)},
             "surface": {"type": "string", "enum": list(surfaces)},
@@ -80,13 +82,12 @@ def response_schema(ui_kinds: Sequence[str], surfaces: Sequence[str]) -> dict[st
         "properties": {
             "kind": {"type": "string", "minLength": 1},
             "detail": {"type": "string", "minLength": 1},
-            "remedy": {"anyOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
         },
     }
     return {
         "type": "object",
         "additionalProperties": False,
-        "required": ["targets"],
+        "required": ["targets", "gaps"],
         "properties": {
             "targets": {"type": "array", "items": target_schema},
             "gaps": {"type": "array", "items": gap_schema},
@@ -172,16 +173,14 @@ class LlamaServerModel:
         surfaces: Sequence[str],
     ) -> dict[str, object]:
         """Construct the deterministic `/v1/chat/completions` JSON request body."""
-        user_body: dict[str, object] = (
-            context.to_dict() if context is not None else {"stack": [entry.to_dict() for entry in stack]}
-        )
+        active_packet = context if context is not None else ContextPacket(stack=tuple(stack))
         return {
             "model": self.model_name,
             "temperature": 0.0,
             "max_tokens": self.max_tokens,
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": json.dumps(user_body, ensure_ascii=False, separators=(",", ":"))},
+                {"role": "user", "content": compact_prompt(active_packet)},
             ],
             "response_format": {
                 "type": "json_schema",

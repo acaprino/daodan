@@ -17,6 +17,7 @@ import posixpath
 import tempfile
 
 from daodan import ui
+from daodan.ui import packet as ui_packet
 from daodan.core import confinement
 from daodan.core import modules
 from daodan.core import source_files
@@ -28,48 +29,23 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot
 FILE = "ui.json"
 SCHEMA = ui.SCHEMA
 PROPOSED_BY = "daodan.ui"
-PACKET_VERSION = 1
+PACKET_VERSION = 2
 
-MAX_FILES_CHARS = 24_000
-MAX_FILES_PER_CASE = 28
-MAX_PATHS_PER_CASE = 100
-MAX_README_CHARS = 2_400
-MAX_GENERIC_CHARS = 2_400
-MAX_COMPOSE_CHARS = 3_600
-MAX_XML_CHARS = 1_400
-MAX_MODULE_LIBRARIES = 12
+MAX_FILES_CHARS = ui_packet.PROMPT_MAX_CHARS
+MAX_FILES_PER_CASE = ui_packet.MAX_FILES_PER_CASE
+MAX_PATHS_PER_CASE = ui_packet.MAX_PATHS_PER_CASE
+MAX_README_CHARS = ui_packet.MAX_README_CHARS
+MAX_GENERIC_CHARS = ui_packet.MAX_GENERIC_CHARS
+MAX_COMPOSE_CHARS = ui_packet.MAX_COMPOSE_CHARS
+MAX_XML_CHARS = ui_packet.MAX_XML_CHARS
+MAX_MODULE_LIBRARIES = ui_packet.MAX_MODULE_LIBRARIES
 
-MANIFEST_NAMES = frozenset({
-    "package.json", "pyproject.toml", "requirements.txt", "setup.cfg", "cargo.toml", "go.mod",
-    "pubspec.yaml", "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle",
-    "settings.gradle.kts", "composer.json", "gemfile", "mix.exs", "project.clj", "cmakelists.txt",
-})
-ORCHESTRATION_NAMES = frozenset({
-    "makefile", "justfile", "taskfile.yml", "taskfile.yaml", "procfile", "solo.yml",
-    "skaffold.yaml", "launchsettings.json",
-})
-UI_CONFIG_NAMES = frozenset({
-    "tauri.conf.json", "tauri.conf.json5", "tauri.toml", "wails.json", "angular.json", ".angular.json",
-    "mkdocs.yml", "mkdocs.yaml", "rxconfig.py", "mint.json", "docs.json", "app.json",
-    "hugo.toml", "hugo.yaml", "hugo.json",
-})
-UI_CONFIG_PREFIXES = (
-    "vite.config.", "next.config.", "nuxt.config.", "svelte.config.", "astro.config.",
-    "capacitor.config.", "docusaurus.config.", "app.config.", "playwright.config.",
-    "docker-compose", "compose.", "dockerfile",
-)
-DOC_NAMES = frozenset({"readme.md", "contributing.md", "development.md"})
-COMMAND_WORDS = (
-    "run", "dev", "start", "serve", "build", "up", "make", "gradlew", "mvn", "dotnet",
-    "cargo", "flutter", "expo", "tauri", "electron", "yarn", "pnpm", "npm", "bun", "uv",
-    "python", "mkdocs", "hugo", "storybook", "docker", "vite", "next", "nuxt", "ng ",
-)
-_XML_MARKERS = (
-    "outputtype", "targetframework", "usemaui", "usewinui", "usewpf", "usewindowsforms",
-    "sdk=", "packagereference", "projectreference", "artifactid", "groupid", "plugin",
-    "mainclass", "spring-boot", "quarkus", "module>", "assemblyname",
-)
-_SECRET_TOKENS = (".pem", ".key", "id_rsa", "credentials.json")
+MANIFEST_NAMES = ui_packet.MANIFEST_NAMES
+ORCHESTRATION_NAMES = ui_packet.ORCHESTRATION_NAMES
+UI_CONFIG_NAMES = ui_packet.UI_CONFIG_NAMES
+UI_CONFIG_PREFIXES = ui_packet.UI_CONFIG_PREFIXES
+DOC_NAMES = ui_packet.DOC_NAMES
+COMMAND_WORDS = ui_packet.COMMAND_WORDS
 
 
 def path(manifest: Path) -> Path:
@@ -94,119 +70,21 @@ def recorded(manifest: Path) -> dict[str, object]:
 
 
 def _is_secret_path(rel: str) -> bool:
-    name = PurePosixPath(rel.lower()).name
-    if name.startswith(".env") and "example" not in name and "sample" not in name:
-        return True
-    if any(tok in name for tok in _SECRET_TOKENS):
-        return True
-    return bool(source_files.is_forbidden(PurePosixPath(rel).name))
+    return ui_packet.is_secret_path(rel) or bool(source_files.is_forbidden(PurePosixPath(rel).name))
 
 
-def _path_tier(rel: str, manifests: set[str]) -> int | None:
+def _path_tier(rel: str, manifests: set[str], ui_roots: set[str] | None = None) -> int | None:
     """Priority tier 1..4 for a snapshot path, or None if not relevant for UI detection."""
     if _is_secret_path(rel):
         return None
-    pure = PurePosixPath(rel)
-    lower = rel.lower()
-    name = pure.name.lower()
-    depth = len(pure.parts) - 1
-    if name in DOC_NAMES and depth == 0:
-        return 1
-    if name in ORCHESTRATION_NAMES and depth <= 1:
-        return 1
-    if name.startswith(("compose.", "docker-compose")) and depth <= 1:
-        return 1
-    if rel in manifests or name in MANIFEST_NAMES or name.endswith((".csproj", ".fsproj", ".sln", ".slnx")):
-        return 2
-    if name in UI_CONFIG_NAMES or name.startswith(UI_CONFIG_PREFIXES) or ".storybook/main." in lower:
-        return 3
-    if name in ORCHESTRATION_NAMES or name.startswith(("dockerfile", "compose.", "docker-compose")):
-        return 3
-    if name in DOC_NAMES and depth <= 2:
-        return 4
-    return None
+    return ui_packet.path_tier(rel, manifests, ui_roots)
 
 
-def _trim_package_json(text: str) -> str:
-    try:
-        data = json.loads(text)
-    except ValueError:
-        return text[:MAX_GENERIC_CHARS]
-    if not isinstance(data, dict):
-        return text[:MAX_GENERIC_CHARS]
-    slim: dict[str, object] = {}
-    for key in ("name", "private", "packageManager", "main", "bin", "workspaces", "scripts"):
-        if key in data:
-            slim[key] = data[key]
-    for dep_key in ("dependencies", "devDependencies"):
-        deps = data.get(dep_key)
-        if isinstance(deps, dict) and deps:
-            slim[dep_key] = sorted(deps.keys())[:30]
-    return json.dumps(slim, ensure_ascii=False, indent=2)[:MAX_GENERIC_CHARS]
-
-
-def _trim_dockerfile(text: str) -> str:
-    kept = [
-        line for line in text.splitlines()
-        if line.strip().upper().startswith(("FROM ", "WORKDIR ", "EXPOSE ", "ENV ", "ENTRYPOINT", "CMD"))
-    ]
-    return "\n".join(kept)[:MAX_GENERIC_CHARS]
-
-
-def _trim_xml_manifest(text: str) -> str:
-    kept = [line.strip() for line in text.splitlines() if any(tok in line.lower() for tok in _XML_MARKERS)]
-    return ("\n".join(kept) or text)[:MAX_XML_CHARS]
-
-
-def _trim_doc(text: str) -> str:
-    out: list[str] = []
-    in_fence = False
-    fence_buf: list[str] = []
-    last_heading: str | None = None
-    for line in text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("#"):
-            last_heading = line
-            continue
-        if stripped.startswith("```"):
-            if not in_fence:
-                in_fence = True
-                fence_buf = [line]
-            else:
-                fence_buf.append(line)
-                block = "\n".join(fence_buf)
-                if any(word in block.lower() for word in COMMAND_WORDS):
-                    if last_heading:
-                        out.append(last_heading)
-                        last_heading = None
-                    out.append(block)
-                in_fence = False
-                fence_buf = []
-            continue
-        if in_fence:
-            fence_buf.append(line)
-        elif "`" in line and any(word in line.lower() for word in COMMAND_WORDS):
-            if last_heading:
-                out.append(last_heading)
-                last_heading = None
-            out.append(line)
-    result = "\n".join(out).strip()
-    return (result or text)[:MAX_README_CHARS]
-
-
-def _trim_file(rel: str, text: str) -> str:
-    name = PurePosixPath(rel).name.lower()
-    if name == "package.json":
-        return _trim_package_json(text)
-    if name.startswith("dockerfile"):
-        return _trim_dockerfile(text)
-    if name == "pom.xml" or name.endswith((".csproj", ".fsproj")):
-        return _trim_xml_manifest(text)
-    if name in DOC_NAMES:
-        return _trim_doc(text)
-    if name.startswith(("compose.", "docker-compose")):
-        return text[:MAX_COMPOSE_CHARS]
-    return text[:MAX_GENERIC_CHARS]
+_trim_package_json = ui_packet.trim_package_json
+_trim_dockerfile = ui_packet.trim_dockerfile
+_trim_xml_manifest = ui_packet.trim_xml_manifest
+_trim_doc = ui_packet.trim_doc
+_trim_file = ui_packet.trim_file
 
 
 def _safe_rel(raw: str | None) -> str | None:
@@ -325,45 +203,40 @@ def _clean_stack(stack_record: Mapping[str, object] | None) -> tuple[ui.StackEnt
 def _select_paths_and_snippets(
     inv: _Inventory,
     manifests: set[str],
+    stack: tuple[ui.StackEntry, ...],
+    mod_nodes: tuple[ui.ModuleNode, ...],
+    mod_edges: tuple[ui.ModuleEdge, ...],
 ) -> tuple[tuple[str, ...], tuple[ui.FileSnippet, ...]]:
+    ui_roots = ui_packet.ui_module_roots(mod_nodes)
     safe_files = [rel for rel in inv.files if not _is_secret_path(rel)]
-    ranked: list[tuple[int, int, str]] = []
+    ranked: list[tuple[tuple[int, int, int, int, int, str], str]] = []
     non_tiered: list[tuple[int, str]] = []
     for rel in safe_files:
-        depth = len(PurePosixPath(rel).parts) - 1
-        tier = _path_tier(rel, manifests)
+        tier = _path_tier(rel, manifests, ui_roots)
         if tier is not None:
-            ranked.append((tier, depth, rel))
+            ranked.append((ui_packet.file_rank_key(rel, tier, ui_roots), rel))
         else:
-            non_tiered.append((depth, rel))
+            non_tiered.append((len(PurePosixPath(rel).parts) - 1, rel))
     ranked.sort()
     non_tiered.sort()
 
-    selected_paths = [rel for _, _, rel in ranked[:MAX_PATHS_PER_CASE]]
-    if len(selected_paths) < MAX_PATHS_PER_CASE:
-        selected_paths.extend(rel for _, rel in non_tiered[: MAX_PATHS_PER_CASE - len(selected_paths)])
-    paths = tuple(sorted(set(selected_paths)))
+    ranked_rels = [rel for _, rel in ranked]
+    paths = tuple(sorted(ui_packet.select_budgeted_paths(ranked_rels, [rel for _, rel in non_tiered])))
 
-    snippets: list[ui.FileSnippet] = []
-    total_chars = 0
-    for _tier, _depth, rel in ranked:
-        if len(snippets) >= MAX_FILES_PER_CASE or total_chars >= MAX_FILES_CHARS:
-            break
+    def _read_snapshot_text(rel: str) -> str | None:
         try:
-            text = inv.text(rel)
+            return inv.text(rel)
         except (StaleSource, OSError, ValueError):
-            continue
-        if "\x00" in text:
-            continue
-        trimmed = _trim_file(rel, text).strip()
-        if not trimmed:
-            continue
-        budget = min(ui.MAX_SNIPPET_CHARS, MAX_FILES_CHARS - total_chars)
-        if budget <= 0:
-            break
-        piece = trimmed[:budget]
-        snippets.append(ui.FileSnippet(path=rel, content=piece))
-        total_chars += len(piece)
+            return None
+
+    snippets = ui_packet.select_budgeted_snippets(
+        ranked_rels,
+        _read_snapshot_text,
+        stack=stack,
+        modules=mod_nodes,
+        edges=mod_edges,
+        paths=paths,
+    )
     return paths, tuple(snippets)
 
 
@@ -413,9 +286,11 @@ def build_packet(
     with open_snapshot(manifest) as store:
         inv = _Inventory(store)
         file_set = set(inv.files)
-        mod_nodes, mod_edges, manifests = _module_nodes_and_edges(graph_data, tech_data, file_set)
+        raw_nodes, raw_edges, manifests = _module_nodes_and_edges(graph_data, tech_data, file_set)
+        mod_nodes = ui_packet.bound_modules(raw_nodes)
+        mod_edges = ui_packet.bound_edges(raw_edges, mod_nodes)
         stack_entries = _clean_stack(stack_data)
-        paths, snippets = _select_paths_and_snippets(inv, manifests)
+        paths, snippets = _select_paths_and_snippets(inv, manifests, stack_entries, mod_nodes, mod_edges)
 
     return ui.ContextPacket(
         stack=stack_entries,

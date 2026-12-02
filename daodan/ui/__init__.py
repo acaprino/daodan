@@ -40,6 +40,12 @@ from .llama import (
     LlamaServerModel,
     response_schema,
 )
+from .packet import (
+    PROMPT_FILE_CHARS,
+    PROMPT_MAX_CHARS,
+    compact_prompt,
+    prompt_command_grounded,
+)
 from .server import (
     ENV_GGUF_PATH,
     ENV_GGUF_SHA256,
@@ -89,6 +95,8 @@ __all__ = [
     "Model",
     "ModuleEdge",
     "ModuleNode",
+    "PROMPT_FILE_CHARS",
+    "PROMPT_MAX_CHARS",
     "RESPONSE_SCHEMA",
     "RUNTIME_ERROR_GAP_KIND",
     "SCHEMA",
@@ -101,12 +109,14 @@ __all__ = [
     "UI_KINDS",
     "UITarget",
     "check",
+    "compact_prompt",
     "detect",
     "download_verified",
     "file_sha256",
     "main",
     "normalize_context",
     "normalize_stack",
+    "prompt_command_grounded",
     "unpack_archive_safe",
     "validate_command",
     "validate_sha256",
