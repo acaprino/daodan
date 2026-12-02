@@ -193,7 +193,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                provenance=module.get("provenance"), status=module.get("status"),
                concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),
                languages=module.get("languages"), toolchains=module.get("toolchains"),
-               location="external" if external else "internal", node_type="servizio o API" if external else None,
+               location="external" if external else "internal",
                evidence=[{"path": item.get("path"), "line": item.get("line")} for item in module.get("evidence", [])],
                gaps=list(module.get("gaps", [])))
         if external and not any(item.get("resolved") for item in module.get("evidence", [])):
@@ -322,6 +322,8 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             found["address"] = sanitize_address(found["address"])
         found["species"] = node_model.species_of(found)
         found.setdefault("concrete", node_model.concrete(found["species"]))
+    from daodan.core import profile_flows
+    declared_profiles = profile_flows.summary(manifest)
     return {
         "schema": SCHEMA,
         "meta": {"project_root": root, "run_id": run_dir.name, "target": target,
@@ -334,6 +336,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         "memberships": sorted(memberships, key=lambda item: (item["view"], item["group"], item["member"])),
         "gaps": gaps,
         "flows": envelope_flows,
+        **({"profiles": declared_profiles} if declared_profiles else {}),
         "technologies": [{"id": item["id"], "name": item["name"], "type": item["type"] or "altro",
                           "category": item["category"], **({"mark": item["id"]} if item["id"] in marked else {}),
                           "paths": sorted({sign["path"] for sign in item["signs"]
@@ -417,27 +420,51 @@ def _site(site: str) -> dict:
 
 
 def _link_relations(links: dict) -> list[dict]:
-    """The deduced links between two files, one relation per kind, files, key and certainty: a route call
+    """The deduced links between two files, one relation per kind, files, key, profile and certainty: a route call
     `calls` the file whose route it reaches (`uncertain` when several do), a reader `reads` the file that writes
-    the store key it reads. Evidence: the asking sites, then the offering ones. A single side is no relation."""
+    the store key it reads. Evidence: the asking sites, then the offering ones, plus any profile config site.
+    A single side is no relation."""
     found: dict[tuple, dict] = {}
 
-    def add(kind, link_type, key, status, asking, offering):
+    def add(kind, link_type, key, status, asking, offering, *, origin="dedotto", grades=None, observed=None,
+            profile=None, profile_site=None, condition=None):
         source, target = _site(asking)["path"], _site(offering[0])["path"]
         if source == target:
             return
-        ref = f"{kind}:file:{source}->file:{target} {link_type} {key}" + (" uncertain" if status == "uncertain" else "")
+        suffix = f" {status}" if status in ("uncertain", edge_view.OBSERVED, "declared") else ""
+        prof_suffix = f" @{profile}" if profile else ""
+        ref = f"{kind}:file:{source}->file:{target} {link_type} {key}{suffix}{prof_suffix}"
         item = found.setdefault(ref, {"ref": ref, "kind": kind, "source": f"file:{source}", "target": f"file:{target}",
-                                      "status": status, "origin": "dedotto", "link_type": link_type, "key": key,
-                                      "counts": {kind: 0}, "asking": [], "offering": []})
+                                      "status": status, "origin": origin, "link_type": link_type, "key": key,
+                                      "counts": {kind: 0}, "asking": [], "offering": [], "profile_sites": [],
+                                      **({"profile": profile} if profile else {}),
+                                      **({"condition": condition} if condition else {})})
+        if grades and "grades" not in item:
+            item["grades"] = list(grades)
+        if observed and "observed" not in item:
+            item["observed"] = observed
+        if profile_site and "profile_site" not in item:
+            item["profile_site"] = profile_site
+        if profile_site and profile_site not in item["profile_sites"]:
+            item["profile_sites"].append(profile_site)
         item["counts"][kind] += 1
         item["asking"] += [asking] if asking not in item["asking"] else []
         item["offering"] += [site for site in offering if site not in item["offering"]]
 
     for edge in links["edges"]:
         if edge.get("route") and edge.get("offered"):
-            status = "uncertain" if edge_view.uncertainty(edge) else "confirmed"
-            add("calls", "rest", " ".join(edge["route"]), status, edge["site"], [edge["offered"]])
+            if edge_view.uncertainty(edge):
+                status, origin = "uncertain", edge.get("origin") or "dedotto"
+            elif edge.get("confidence") == edge_view.OBSERVED or edge.get("origin") == "osservato":
+                status, origin = edge_view.OBSERVED, edge.get("origin") or "osservato"
+            elif edge.get("confidence") == "declared" or edge.get("origin") == "dichiarato":
+                status, origin = "declared", edge.get("origin") or "dichiarato"
+            else:
+                status, origin = "confirmed", edge.get("origin") or "dedotto"
+            add("calls", "rest", " ".join(edge["route"]), status, edge["site"], [edge["offered"]],
+                origin=origin, grades=edge.get("grades"), observed=edge.get("observed"),
+                profile=edge.get("profile"), profile_site=edge.get("profile_site"),
+                condition=edge.get("condition"))
     for gap in links["gaps"]:
         by_file = defaultdict(list)
         for site in gap.get("offered", []):
@@ -452,13 +479,19 @@ def _link_relations(links: dict) -> list[dict]:
         if edge["type"] == "legge":
             by_file = defaultdict(list)
             for write in writers.get(edge["from"], []):
+                if edge.get("profile") and write.get("profile") and edge["profile"] != write["profile"]:
+                    continue
+                prof = edge.get("profile") or write.get("profile")
                 status = "uncertain" if edge_view.uncertainty(edge) or edge_view.uncertainty(write) else "confirmed"
-                by_file[_site(write["site"])["path"], status].append(write["site"])
-            for (_, status), sites in by_file.items():
-                add("reads", "store", edge["from"][len("store:"):], status, edge["site"], sites)
+                by_file[_site(write["site"])["path"], status, prof].append(write["site"])
+            for (_, status, prof), sites in by_file.items():
+                add("reads", "store", edge["from"][len("store:"):], status, edge["site"], sites, profile=prof)
     out = []
-    for item in found.values():  # both sides in the 20 sites a relation keeps
-        sites = item.pop("asking")[:10] + item.pop("offering")[:10]
+    for item in found.values():  # both sides (and any profile config site) in the 20 sites a relation keeps
+        asking = item.pop("asking")[:10]
+        offering = item.pop("offering")[:10]
+        config_sites = item.pop("profile_sites")
+        sites = list(dict.fromkeys([*asking, *offering, *config_sites]))[:20]
         out.append({**item, "evidence": [_site(site) for site in sites]})
     return out
 
@@ -469,6 +502,7 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     link rules recorded beside its snapshot add."""
     from daodan.core import flow_paths
     from daodan.core import flows
+    from daodan.core import profile_flows
     rules_path = Path(manifest).with_name("flow-rules.json")
     links = flows.cached_links(Path(manifest), flows.load_rules(rules_path) if rules_path.is_file() else [])
     names = {module["name"]: by_id[module["id"]] for module in graph.get("modules", []) if module["id"] in by_id}
@@ -487,30 +521,65 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
             entity(found, "symbol", name.split(".")[-1], path=path, location="internal")
         return found
 
+    def step_row(edge: dict) -> dict:
+        return {"source": ref(edge["from"]), "target": ref(edge["to"]), "type": edge["type"],
+                "origin": edge["origin"], "site": edge["site"],
+                **{key: edge[key] for key in ("route", "confidence", "resolver", "conflict", "grades", "observed",
+                                              "profile", "profile_site", "condition")
+                   if key in edge}}
+
     for name in links["stores"]:
         ref(f"store:{name}")  # a store is a node of the map even when no flow reaches it
-    typed = {entry["symbol"]: "servizio o API" for entry in links["entries"] if entry["kind"] == "rotta"}
-    typed.update({edge["from"]: "schermata" for edge in links["edges"] if edge["type"] == "attiva"})
     out = []
     for entry in links["entries"]:
         # A known handler can write on other paths even when the binding of this control is unproved.
         if reason := edge_view.uncertainty(entry):
             flow = {"nodes": [entry["symbol"]], "edges": [], "complete": False,
                     "gaps": [{"site": entry["site"], "reason": reason}]}
+            variants: list[dict] = []
         else:
             flow = flows.trace(links, entry["symbol"], "from")
-        steps = [{"source": ref(edge["from"]), "target": ref(edge["to"]), "type": edge["type"],
-                  "origin": edge["origin"], "site": edge["site"],
-                  **{key: edge[key] for key in ("route", "confidence", "resolver", "conflict") if key in edge}}
-                 for edge in flow["edges"]]
+            flow_profiles = sorted({edge["profile"] for edge in flow["edges"] if edge.get("profile")})
+            variants = []
+            for prof in flow_profiles:
+                pflow = flows.trace(links, entry["symbol"], "from", profile=prof)
+                psteps = [step_row(edge) for edge in pflow["edges"]]
+                conditions = list(dict.fromkeys(
+                    edge["condition"] for edge in pflow["edges"] if edge.get("profile") == prof and edge.get("condition")
+                ))
+                variants.append({
+                    "name": prof,
+                    "profile": prof,
+                    "condition": "; ".join(conditions) if conditions else None,
+                    "complete": pflow["complete"],
+                    "nodes": sorted({ref(node) for node in pflow["nodes"]}),
+                    "steps": psteps,
+                    "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in pflow["gaps"]],
+                })
+        if variants:
+            # Keep only steps reachable along profile-compatible paths (`architettura.md:158`): never cross from one
+            # profile's branch onto another profile's outgoing edge.
+            steps = []
+            seen_keys: set[tuple] = set()
+            nodes_set: set[str] = {ref(entry["symbol"])}
+            for variant in variants:
+                nodes_set.update(variant["nodes"])
+                for st in variant["steps"]:
+                    skey = (st["source"], st["target"], st["type"], st["site"], st.get("profile"))
+                    if skey not in seen_keys:
+                        seen_keys.add(skey)
+                        steps.append(st)
+            flow_nodes = sorted(nodes_set)
+        else:
+            steps = [step_row(edge) for edge in flow["edges"]]
+            flow_nodes = sorted({ref(node) for node in flow["nodes"]})
+        divs = profile_flows.divergences(steps) if variants else []
         out.append({"ref": f"flow:{flow_paths.entry_id(entry)}", "entry": ref(entry["symbol"]), "entry_kind": entry["kind"],
                     **{k: entry[k] for k in ("site", "column", "label", "event", "shape") if k in entry},
-                    "complete": flow["complete"], "nodes": sorted({ref(node) for node in flow["nodes"]}), "steps": steps,
+                    "complete": flow["complete"], "nodes": flow_nodes, "steps": steps,
+                    **({"variants": variants} if variants else {}),
+                    **({"divergences": divs} if divs else {}),
                     "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in flow["gaps"]]})
-    for node, kind in typed.items():
-        target = ref(node)
-        if not entities[target].get("node_type"):
-            entities[target]["node_type"] = kind
     for gap in links["gaps"]:
         gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']} ({gap['site']})"})
     return out, _link_relations(links)
@@ -702,6 +771,9 @@ def validate_envelope(envelope: dict) -> None:
     for flow in envelope["flows"]:
         used += [(flow["ref"], end) for end in flow["nodes"]]
         used += [(flow["ref"], end) for step in flow["steps"] for end in (step["source"], step["target"])]
+        for variant in flow.get("variants") or ():
+            used += [(flow["ref"], end) for end in variant["nodes"]]
+            used += [(flow["ref"], end) for step in variant["steps"] for end in (step["source"], step["target"])]
     for owner, end in used:
         if end not in known:
             raise ValueError(f"{owner} names an unknown entity: {end}")
@@ -778,10 +850,41 @@ class _Server(ThreadingHTTPServer):
         self.close_request(request)
 
 
-def live_routes(service) -> dict:
+def live_routes(service, cache=None) -> dict:
     """The JSON routes of a live explorer over one MapService; a refused request raises ValueError."""
+    from daodan.core import app_view, view_cache
+    views = cache if cache is not None else view_cache.ViewCache()
+
+    def run_dir(query: dict) -> Path:
+        return service.root / "runs" / service.status(query["run"])["run_id"]
+
     def envelope(query: dict) -> dict:
-        return build_envelope(service.root / "runs" / service.status(query["run"])["run_id"])
+        return build_envelope(run_dir(query))
+
+    def view_route(query: dict) -> dict:
+        shown, groups, natures, mode, profile = view_cache.view_params(query)
+        return views.for_run(
+            run_dir(query), ("view", shown, groups, natures, mode, profile),
+            lambda env, symbols_of: app_view.view(
+                env, groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile))
+
+    def flow_route(query: dict) -> dict:
+        groups = view_cache.opened(query)
+        profile = app_view._check_profile(query.get("profile") or None)
+        ref = query.get("id")
+        if ref is None or ref == "":
+            return views.for_run(
+                run_dir(query), ("flows", profile),
+                lambda env, _symbols_of: app_view.flows_list(env, profile=profile))
+        return views.for_run(
+            run_dir(query), ("flow", ref, groups, profile),
+            lambda env, symbols_of: app_view.flow(env, ref, groups, symbols_of, profile=profile))
+
+    def symbols_route(query: dict) -> dict:
+        file = query.get("file")
+        return views.for_run(
+            run_dir(query), ("symbols", file),
+            lambda env, symbols_of: app_view.symbols(env, file, symbols_of))
 
     return {"/api/runs": lambda query: service.runs(),
             "/api/events": lambda query: service.events(
@@ -796,7 +899,42 @@ def live_routes(service) -> dict:
             ),
             "/api/requests": lambda query: service.ui_requests(),
             "/api/findings": lambda query: service.ui_findings(),
+            "/api/view": view_route,
+            "/api/flow": flow_route,
+            "/api/symbols": symbols_route,
             "/data/visual.json": envelope}
+
+
+def export_routes(export_dir: Path) -> dict:
+    """View and flow routes over one static `visual.json` export, for `visual.py serve`."""
+    from daodan.core import app_view, view_cache
+    envelope_path = Path(export_dir).resolve() / "visual.json"
+    loaded: list[dict] = []
+
+    def envelope() -> dict:
+        if not loaded:
+            loaded.append(json.loads(envelope_path.read_text(encoding="utf-8")))
+        return loaded[0]
+
+    def symbols_of(path: str) -> dict:
+        env = envelope()
+        return {"entities": [e for e in env.get("entities", []) if e.get("type") == "symbol" and e.get("path") == path],
+                "declarations": {}, "calls": [], "gaps": []}
+
+    def view_route(query: dict) -> dict:
+        shown, groups, natures, mode, profile = view_cache.view_params(query)
+        return app_view.view(
+            envelope(), groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile)
+
+    def flow_route(query: dict) -> dict:
+        groups = view_cache.opened(query)
+        profile = app_view._check_profile(query.get("profile") or None)
+        ref = query.get("id")
+        if ref is None or ref == "":
+            return app_view.flows_list(envelope(), profile=profile)
+        return app_view.flow(envelope(), ref, groups, symbols_of, profile=profile)
+
+    return {"/api/view": view_route, "/api/flow": flow_route}
 
 
 def live_stream(service):
@@ -1045,7 +1183,8 @@ def main(argv=None) -> int:
         return 0
     from daodan.core import service_registry
     marks = service_registry.Marks()
-    server = make_server(args.export_dir, args.assets, args.port, files=mark_files(marks))
+    server = make_server(args.export_dir, args.assets, args.port,
+                         routes=export_routes(args.export_dir), files=mark_files(marks))
     print(f"http://127.0.0.1:{server.server_address[1]}/", flush=True)
     try:
         server.serve_forever()

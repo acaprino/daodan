@@ -299,9 +299,16 @@ class FlowEnvelopeTests(unittest.TestCase):
         self.assertEqual(refs["store:db/payments"]["node_type"], "database")
         self.assertNotIn("node_type", refs["store:web state/cart"])
         external = refs["external:card-payment-provider"]
-        self.assertEqual((external["location"], external["node_type"]), ("external", "servizio o API"))
-        self.assertEqual(refs["symbol:server/payments.py::create_payment"]["node_type"], "servizio o API")
-        self.assertEqual(refs["symbol:web/checkout.ts::renderCheckout"]["node_type"], "schermata")
+        self.assertEqual((external["location"], external["species"]), ("external", "servizio o API"))
+        self.assertNotIn("node_type", external)
+        self.assertNotIn("node_type", refs["symbol:server/payments.py::create_payment"])
+        self.assertNotIn("node_type", refs["symbol:web/checkout.ts::renderCheckout"])
+        self.assertEqual(refs["symbol:server/payments.py::create_payment"]["species"], "simbolo")
+        self.assertEqual(refs["symbol:web/checkout.ts::renderCheckout"]["species"], "simbolo")
+        # node_type belongs only to registry entries and stores with a store rule.
+        for item in envelope["entities"]:
+            if "node_type" in item:
+                self.assertTrue(item.get("provenance") == "registry" or item["type"] == "store", item)
         pay = next(flow for flow in envelope["flows"] if flow["entry"] == "symbol:web/checkout.ts::onPayClick")
         self.assertIn("external:card-payment-provider", pay["nodes"])
         self.assertIn(["shop", "POST", "/payments"], [step.get("route") for step in pay["steps"]])
@@ -576,3 +583,58 @@ def test_without_flow_rules_the_envelope_has_flows_and_an_http_arc_between_two_m
     arcs = {(edge["source"], edge["target"]) for edge in app_view.graph(envelope)["edges"]
             if any(site.get("key") == "* POST /api/orders" for site in edge["evidence"])}
     assert (modules["orders-client"], modules["orders-server"]) in arcs
+
+
+def test_observed_route_link_reaches_visual_envelope_and_app_view_as_observed_arrow(tmp_path):
+    """An observed route link (`T3.B.20`) reaches `visual.build_envelope` (`relations` and `flows[*].steps`) with
+    status `observed`, grades and observed payload, and draws an `observed` module-to-module arrow in `app_view`."""
+    from daodan.core import app_view
+    from daodan.core import entry_points
+    from daodan.core import observed_entries
+    from daodan.core.entry_points import noir
+    from daodan.core.snapshot_store import STORAGE_VERSION
+    sys.path.insert(0, str(ROOT / "tests"))
+    from test_codebase_map_flows import read_project
+    from test_codebase_map_manifest_entries import noir_route
+    declared = {"schema": "daodan/declared-modules/v1", "modules": [
+        {"name": name, "kind": "component", "location": "internal", "responsibility": responsibility,
+         "members": [path], "evidence": [path]}
+        for name, responsibility, path in (("web-ui", "User page", "src/page.ts"),
+                                           ("orders-api", "Orders handler", "src/server.ts"))]}
+    manifest = read_project(tmp_path, {
+        "src/page.ts": "export function submitOrder() {\n  return 1;\n}\n",
+        "src/server.ts": "export function createOrder() {\n  return {};\n}\n",
+        "codebase-modules.json": json.dumps(declared),
+    })
+    entry_points.write(manifest, sources=(noir,), runner=lambda commands: [{
+        "root": "/work", "returncode": 0,
+        "stdout": json.dumps({"endpoints": [noir_route("/api/orders/:id", "POST", "src/server.ts", "createOrder", 1)]}),
+        "stderr": "",
+    }])
+    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev", "pages": [{
+        "url": "http://localhost:5173/checkout",
+        "controls": [{
+            "role": "button", "name": "Submit order", "url": None, "occurrence": 0, "state": "pressed",
+            "handler": {"name": "submitOrder", "url": "/assets/index.js", "source": "/src/page.ts", "line": 2},
+            "calls": [{"url": "/src/page.ts", "source": "src/page.ts", "line": 1, "name": "submitOrder", "count": 1}],
+            "requests": [{"method": "POST", "url": "http://localhost:5173/api/orders/9", "path": "/api/orders/9"}],
+        }],
+    }]}])
+    (tmp_path / "state.json").write_text(json.dumps({"snapshot": {
+        "format": "sqlite", "storage_version": STORAGE_VERSION, "path": "snapshot/manifest.sqlite"}}), encoding="utf-8")
+    envelope = visual.build_envelope(tmp_path)
+    visual.validate_envelope(envelope)
+    [relation] = [item for item in envelope["relations"]
+                  if item.get("key") == "* POST /api/orders/{}" and item["source"] == "file:src/page.ts"]
+    assert (relation["kind"], relation["target"], relation["status"], relation["origin"], relation["grades"]) == (
+        "calls", "file:src/server.ts", "observed", "osservato", ["observed"])
+    assert relation["observed"]["control"] == {"name": "Submit order", "role": "button", "page": "/checkout"}
+    assert relation["observed"]["request"]["path"] == "/api/orders/9"
+    [flow] = [item for item in envelope["flows"] if item["entry"] == "symbol:src/page.ts::submitOrder"]
+    [step] = [s for s in flow["steps"] if s.get("route") == ["*", "POST", "/api/orders/{}"]]
+    assert step["grades"] == ["observed"] and step["observed"]["control"]["name"] == "Submit order"
+    modules = {item["name"]: item["ref"] for item in envelope["entities"] if item["type"] == "component"}
+    [arc] = [edge for edge in app_view.graph(envelope)["edges"]
+             if edge["source"] == modules["web-ui"] and edge["target"] == modules["orders-api"]
+             and edge["status"] == "observed"]
+    assert any(site.get("key") == "* POST /api/orders/{}" for site in arc["evidence"])

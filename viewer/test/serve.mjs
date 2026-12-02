@@ -10,16 +10,20 @@ export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, sta
   actions: plan.actions.map(action => ({ ...action, state: 'done', hosts: undefined, cause: undefined, remedy: undefined })) };
 // What the fixture lacks for the details: evidence as the server writes it, and lists longer than what is in sight at first.
 const parts = Array.from({ length: 9 }, (_, n) => `web/part${n}.tsx`);
-envelope.technologies = [{ id: 'react', name: 'React', type: 'framework', category: 'framework', mark: 'react', paths: ['web/checkout.tsx', ...parts] }];
-// The logos the server has, and one it has not.
-for (const [ref, mark] of [['external:card payment provider', 'stripe'], ['external:api gateway', 'gone']]) envelope.entities.find(entity => entity.ref === ref).mark = mark;
+const REACT_PROJECT = {
+  mark: 'react', name: 'React', category: 'framework',
+  evidence: [{ path: 'web/checkout.tsx' }, ...parts.map(path => ({ path }))],
+};
 const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8" fill="#38a"/></svg>';
 export const marksAsked = [];
-Object.assign(envelope.entities.find(entity => entity.ref === 'component:web'), { technologies: ['react'], evidence: parts.map((path, n) => ({ path, line: n + 1 })) });
+export const viewRequests = [];
+export const graphRequests = [];
+export const visualJsonRequests = [];
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
+
 // What the fixture server does next, so that a test can make a route fail or wait.
 export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, egress: [] };
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -31,6 +35,244 @@ export const graph = { grouping: 'directories', nodes: groups, open: [], edges: 
   })).concat({source: 'Client', target: 'Server', counts: { calls: 1 }, status: 'observed', conflict: true, evidence: []}),
   gaps: [], files: 2, levels: ['codice'], meta: {}, unassigned: { count: 0 } };
 export const errors = [];  // what the pages threw
+
+// Server view fixture for `/api/view` and `/api/flow` matching `app_view.view` / `app_view.flow`.
+const MAP_TOP_NODES = [
+  {
+    id: 'component:web', name: 'web', kind: 'component', species: 'modulo', responsibility: 'Schermate del negozio',
+    files: ['web/checkout.tsx', 'web/api.ts', 'shared/money.ts'], location: 'internal', status: 'confirmed', provenance: 'declared',
+    group: null, projects: [REACT_PROJECT], evidence: parts.map((path, n) => ({ path, line: n + 1 })),
+  },
+  {
+    id: 'component:server', name: 'server', kind: 'component', species: 'modulo', responsibility: 'Servizio shop',
+    files: ['server/routes.ts', 'server/auth.ts', 'server/payments.ts', 'server/jobs.ts', 'shared/money.ts'], location: 'internal',
+    status: 'confirmed', provenance: 'declared', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+  {
+    id: 'store:db/orders', name: 'db/orders', kind: 'store', species: 'database', node_type: 'database',
+    files: [], location: 'internal', status: 'confirmed', group: null, evidence: [{ path: 'server/payments.ts', line: 20 }],
+  },
+  {
+    id: 'store:queue/receipts', name: 'queue/receipts', kind: 'store', species: 'coda', node_type: 'coda',
+    files: [], location: 'internal', status: 'confirmed', group: null, evidence: [{ path: 'server/payments.ts', line: 34 }],
+  },
+  {
+    id: 'external:card payment provider', name: 'card payment provider', kind: 'external', species: 'servizio o API',
+    node_type: 'servizio o API', mark: 'stripe', files: [], location: 'external', status: 'confirmed', group: null,
+    evidence: [{ path: 'server/payments.ts' }],
+  },
+  {
+    id: 'external:api gateway', name: 'API gateway', kind: 'external', species: 'gateway', node_type: 'gateway',
+    mark: 'gone', files: [], location: 'external', status: 'incomplete', group: null, evidence: [],
+  },
+  {
+    id: 'external:customer', name: 'Cliente', kind: 'external', species: 'attore', node_type: 'attore',
+    files: [], location: 'external', status: 'confirmed', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+  {
+    id: 'external:pos terminal', name: 'Terminale POS', kind: 'external', species: 'dispositivo', node_type: 'dispositivo',
+    files: [], location: 'external', status: 'confirmed', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+];
+
+const MAP_GAPS = [
+  { refs: ['file:shared/money.ts', 'component:web', 'component:server'], reason: 'shared_member' },
+  { refs: ['external:api gateway'], reason: 'esterno senza evidenza risolta' },
+];
+
+const SPECIES_NATURES = {
+  attore: ['persone'], applicazione: ['persone'], schermata: ['persone'],
+  'servizio o API': ['logico'], gateway: ['logico'], funzionalità: ['logico'], autenticazione: ['logico'], altro: ['logico'],
+  entità: ['dati'], store: ['dati'],
+  modulo: ['codice'], cartella: ['codice'], file: ['codice'], simbolo: ['codice'], tecnologia: ['codice'],
+  database: ['fisico'], coda: ['fisico'], filesystem: ['fisico'], dispositivo: ['fisico'], container: ['fisico'], rete: ['fisico'],
+};
+function nodeNatures(node) {
+  const base = SPECIES_NATURES[node.species] ?? (node.location === 'external' ? ['logico'] : ['codice']);
+  const set = new Set(base);
+  if (node.location === 'external' && (node.species === 'servizio o API' || node.species === 'gateway')) set.add('fisico');
+  return [...set];
+}
+function applyNatureFilter(nodes, open, edges, natures, mode) {
+  if (!natures || !natures.length) return { nodes, open, edges };
+  const asked = new Set(natures);
+  const own = new Map(nodes.map(n => [n.id, new Set(nodeNatures(n))]));
+  const heldCount = node => (node.kind === 'file' ? 0 : (node.files ?? []).length);
+  const lit = new Map(nodes.map(n => [n.id, asked.has('codice') ? heldCount(n) : 0]));
+  const absent = natures.filter(nature => !nodes.some(n => own.get(n.id).has(nature) || (nature === 'codice' && heldCount(n) > 0)));
+  const admitted = new Set(nodes.filter(n => [...own.get(n.id)].some(it => asked.has(it)) || lit.get(n.id) > 0).map(n => n.id));
+  const nextNodes = nodes
+    .filter(n => mode === 'highlight' || admitted.has(n.id))
+    .map(n => ({ ...n, ...(lit.get(n.id) > 0 ? { lit: lit.get(n.id) } : {}), ...(admitted.has(n.id) ? {} : { dim: true }) }));
+  if (mode === 'highlight') return { nodes: nextNodes, open, edges, natures, mode, absent };
+  const visible = new Set([...admitted, ...open.map(g => g.id)]);
+  const kept = edges.filter(e => visible.has(e.source) && visible.has(e.target));
+  const out = new Map();
+  for (const edge of edges) {
+    if (visible.has(edge.source) && visible.has(edge.target)) continue;
+    const list = out.get(edge.source) ?? [];
+    list.push(edge);
+    out.set(edge.source, list);
+  }
+  const seenVia = new Set();
+  for (const start of visible) {
+    const queue = (out.get(start) ?? []).filter(e => !visible.has(e.target)).map(e => ({ at: e.target, through: [e.target], steps: [e] }));
+    while (queue.length) {
+      const { at, through, steps } = queue.shift();
+      for (const next of out.get(at) ?? []) {
+        if (next.target === start || through.includes(next.target)) continue;
+        if (visible.has(next.target)) {
+          const id = `${start}->${next.target} via`;
+          if (seenVia.has(id)) continue;
+          seenVia.add(id);
+          const parts = [...steps, next];
+          const counts = {};
+          for (const part of parts) for (const [k, v] of Object.entries(part.counts)) counts[k] = (counts[k] ?? 0) + v;
+          kept.push({
+            id, source: start, target: next.target, counts, status: parts.some(p => p.status === 'incomplete') ? 'incomplete' : 'confirmed',
+            evidence: parts.flatMap(p => p.evidence ?? []), through, steps: parts,
+          });
+        } else {
+          queue.push({ at: next.target, through: [...through, next.target], steps: [...steps, next] });
+        }
+      }
+    }
+  }
+  return { nodes: nextNodes, open, edges: kept, natures, mode, absent };
+}
+
+const BLOCK = 300;
+const bigFiles = (prefix, count = 432) =>
+  Array.from({ length: count }, (_, n) => `${prefix}/file${String(n + 1).padStart(3, '0')}.ts`);
+
+function orphanBlock(open) {
+  const opened = new Set(open);
+  return open.find(id => id.startsWith('more:') && !opened.has(id.slice(5, id.lastIndexOf('#')))) ?? null;
+}
+
+function blockChildren(groupId, files, openSet) {
+  const all = files.map(path => ({
+    id: `file:${path}`, name: path.split('/').at(-1), kind: 'file', species: 'file',
+    files: [path], location: 'internal', status: 'confirmed', group: groupId, evidence: [],
+  }));
+  if (all.length <= BLOCK || openSet.has(`more:${groupId}#1`)) return all;
+  const left = all.slice(BLOCK);
+  return [
+    ...all.slice(0, BLOCK),
+    {
+      id: `more:${groupId}#1`, name: `altri ${left.length}`, kind: 'more', species: 'gruppo',
+      files: left.map(item => item.files[0]), location: 'internal', status: 'confirmed', group: groupId, evidence: [],
+    },
+  ];
+}
+
+function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
+  const opened = new Set(openIds);
+  const open = [];
+  let nodes = [...MAP_TOP_NODES];
+  const edges = [
+    { id: 'e:web->server', source: 'component:web', target: 'component:server', counts: { imports: 1 }, status: 'confirmed', evidence: [{ path: 'web/api.ts', line: 15 }] },
+    { id: 'e:web->gw', source: 'component:web', target: 'external:api gateway', counts: { uses: 1 }, status: 'incomplete', evidence: [{ path: 'web/api.ts', line: 8 }] },
+    { id: 'e:server->stripe', source: 'component:server', target: 'external:card payment provider', counts: { uses: 1 }, status: 'confirmed', evidence: [{ path: 'server/payments.ts', line: 22 }] },
+    { id: 'e:customer->web', source: 'external:customer', target: 'component:web', counts: { uses: 1 }, status: 'confirmed', evidence: [{ path: 'web/checkout.tsx', line: 12 }] },
+    { id: 'e:pos->server', source: 'external:pos terminal', target: 'component:server', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:server->orders', source: 'component:server', target: 'store:db/orders', counts: { reads: 1 }, status: 'observed', evidence: [] },
+    { id: 'e:server->receipts', source: 'component:server', target: 'store:queue/receipts', counts: { writes: 1 }, status: 'confirmed', evidence: [] },
+  ];
+  if (opened.has('component:web')) {
+    nodes = nodes.filter(n => n.id !== 'component:web');
+    open.push({ id: 'component:web', name: 'web', kind: 'component', species: 'modulo', parent: null, projects: [REACT_PROJECT] });
+    const webFiles = [
+      { id: 'file:web/checkout.tsx', name: 'checkout.tsx', kind: 'file', species: 'file', files: ['web/checkout.tsx'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+      { id: 'file:web/api.ts', name: 'api.ts', kind: 'file', species: 'file', files: ['web/api.ts'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+      { id: 'file:shared/money.ts', name: 'money.ts', kind: 'file', species: 'file', files: ['shared/money.ts'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+    ];
+    if (opened.has('file:web/checkout.tsx')) {
+      open.push({ id: 'file:web/checkout.tsx', name: 'checkout.tsx', kind: 'file', species: 'file', parent: 'component:web' });
+      nodes.push(
+        { id: 'symbol:web/checkout.tsx::pay', name: 'pay', kind: 'symbol', species: 'simbolo', files: ['web/checkout.tsx'], lines: [11, 15], location: 'internal', status: 'confirmed', group: 'file:web/checkout.tsx', evidence: [] },
+        ...webFiles.filter(f => f.id !== 'file:web/checkout.tsx'),
+      );
+    } else {
+      nodes.push(...webFiles);
+    }
+    edges.push(
+      { id: 'e:checkout->api', source: opened.has('file:web/checkout.tsx') ? 'symbol:web/checkout.tsx::pay' : 'file:web/checkout.tsx', target: 'file:web/api.ts', counts: { calls: 1 }, status: 'confirmed', evidence: [] },
+      { id: 'e:api->server', source: 'file:web/api.ts', target: 'component:server', counts: { calls: 1 }, status: 'confirmed', evidence: [] },
+    );
+  }
+  if (opened.has('component:server')) {
+    nodes = nodes.filter(n => n.id !== 'component:server');
+    open.push({ id: 'component:server', name: 'server', kind: 'component', species: 'modulo', parent: null });
+    if (mode.bigGroup) {
+      nodes.push(...blockChildren('component:server', bigFiles('server'), opened));
+    } else {
+      nodes.push(
+        { id: 'file:server/routes.ts', name: 'routes.ts', kind: 'file', species: 'file', files: ['server/routes.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/auth.ts', name: 'auth.ts', kind: 'file', species: 'file', files: ['server/auth.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/payments.ts', name: 'payments.ts', kind: 'file', species: 'file', files: ['server/payments.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/jobs.ts', name: 'jobs.ts', kind: 'file', species: 'file', files: ['server/jobs.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+      );
+    }
+  }
+  const filtered = applyNatureFilter(nodes, open, edges, natures, filterMode);
+  return {
+    levels: ['codice', 'fisico'],
+    grouping: 'modules',
+    ...filtered,
+    files: 7,
+    unassigned: { count: 0 },
+    gaps: MAP_GAPS,
+    meta: { project_root: 'shop', run_id: runParam || 'fixture', target: '.' },
+  };
+}
+
+function mapFlowsList() {
+  return {
+    flows: envelope.flows.map(flow => ({
+      ref: flow.ref,
+      name: flow.label || flow.entry.split('::').at(-1) || flow.entry,
+      entry: flow.entry,
+      entry_kind: flow.entry_kind,
+      complete: flow.complete,
+      steps: flow.steps.length,
+    })),
+  };
+}
+
+function mapFlowDetail(id, openIds) {
+  const found = envelope.flows.find(item => item.ref === id);
+  if (!found) return null;
+  const opened = new Set(openIds);
+  const seen = ref => {
+    if (ref.startsWith('symbol:web/checkout.tsx::')) {
+      return opened.has('file:web/checkout.tsx') ? ref : opened.has('component:web') ? 'file:web/checkout.tsx' : 'component:web';
+    }
+    if (ref.startsWith('symbol:web/')) {
+      return opened.has('component:web') ? `file:${ref.slice('symbol:'.length).split('::')[0]}` : 'component:web';
+    }
+    if (ref.startsWith('symbol:server/')) {
+      return opened.has('component:server') ? `file:${ref.slice('symbol:'.length).split('::')[0]}` : 'component:server';
+    }
+    return ref;
+  };
+  return {
+    flow: found.ref,
+    entry: seen(found.entry),
+    complete: found.complete,
+    steps: found.steps.map((step, index) => ({
+      n: index + 1,
+      parent: index === 0 ? null : index,
+      source: seen(step.source),
+      target: seen(step.target),
+      relation: step,
+      proof: step.site ? [{ path: step.site.split(':')[0], line: Number(step.site.split(':')[1]) || undefined }] : [],
+    })),
+    groups: [],
+    to_prove: [],
+    gaps: found.gaps ?? [],
+  };
+}
 
 export const respond = async route => {
   const url = new URL(route.request().url()), path = url.pathname;
@@ -97,8 +339,21 @@ export const respond = async route => {
   if (path === '/api/app/graph') {
     if (mode.graphStatus !== 200) return route.fulfill({ status: mode.graphStatus, json: { error: 'grafo non letto' } });
     const open = JSON.parse(url.searchParams.get('open') || '[]');
-    return route.fulfill({ json: open.length ? { ...graph, open: [{ ...groups[0], parent: null }],
-      nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] } : graph });
+    graphRequests.push({ open });
+    const bad = orphanBlock(open);
+    if (bad) return route.fulfill({ status: 400, json: { error: `the graph shows no group to open: ${JSON.stringify(bad)}` } });
+    const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
+    const filterMode = url.searchParams.get('mode') || 'highlight';
+    const openSet = new Set(open);
+    let base = graph;
+    if (mode.bigGroup && openSet.has('Server')) {
+      const files = bigFiles('Server');
+      base = { ...graph, open: [{ ...groups[1], files, parent: null }], nodes: [groups[0], ...blockChildren('Server', files, openSet)] };
+    } else if (openSet.has('Client')) {
+      base = { ...graph, open: [{ ...groups[0], parent: null }],
+        nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] };
+    }
+    return route.fulfill({ json: { ...base, ...applyNatureFilter(base.nodes, base.open, base.edges, natures, filterMode) } });
   }
   if (path === '/api/app/premap') {
     await new Promise(resolve => setTimeout(resolve, mode.premapDelay));
@@ -116,13 +371,30 @@ export const respond = async route => {
     { id: 'api', name: 'api', kind: 'npm', root: 'server', manifest: null, status: 'inferred', parent: 'web', dependencies: [] }],
     } });
   }
-  if (path === '/data/visual.json') {
+  if (path === '/api/view') {
+    const open = JSON.parse(url.searchParams.get('open') || '[]');
+    const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
+    const filterMode = url.searchParams.get('mode') || 'highlight';
+    viewRequests.push({ run: url.searchParams.get('run') ?? '', open, natures, mode: filterMode });
+    const bad = orphanBlock(open);
+    if (bad) return route.fulfill({ status: 400, json: { error: `the graph shows no group to open: ${JSON.stringify(bad)}` } });
     await new Promise(resolve => setTimeout(resolve, mode.exportDelay));
     if (mode.exportBusy > 0) {
       mode.exportBusy -= 1;
       return route.fulfill({ status: 503, json: { error: 'project lock is held by another helper' } });
     }
-    return route.fulfill(mode.exportBroken ? { body: 'not json', contentType: 'text/plain' } : { json: envelope });
+    return route.fulfill(mode.exportBroken ? { json: {} } : { json: mapView(open, url.searchParams.get('run') ?? '', natures, filterMode) });
+  }
+  if (path === '/api/flow') {
+    const id = url.searchParams.get('id');
+    if (!id) return route.fulfill({ json: mapFlowsList() });
+    const open = JSON.parse(url.searchParams.get('open') || '[]');
+    const detail = mapFlowDetail(id, open);
+    return route.fulfill(detail ? { json: detail } : { status: 400, json: { error: `unknown flow ${id}` } });
+  }
+  if (path === '/data/visual.json') {
+    visualJsonRequests.push(url.search);
+    return route.fulfill({ json: envelope });
   }
   if (path === '/api/mark') {
     marksAsked.push(url.search);
@@ -170,7 +442,7 @@ const fakeWindow = () => {
 };
 
 // Nothing fails or waits.
-export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true });
+export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false });
 
 // A page of its own, with the choices it starts from.
 export const opened = async (browser, { width, scheme = 'dark', own = false }) => {

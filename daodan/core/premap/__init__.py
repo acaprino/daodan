@@ -39,8 +39,8 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: 
 
 from daodan.core.premap import (angular_workspace, autotools, bazel, cargo, cmake, compose, dockerfile, dotnet,  # noqa: E402
                     gitmodules, go, gradle, jvm_files, make, maven, meson, module_graph, npm, npm_lock, npm_start,
-                    npm_tests, project_files, python_build, python_tests, renovate, requirements, sbt, suffix_table, tsc,
-                    uv)
+                    npm_tests, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
+                    suffix_table, tsc, uv)
 
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
@@ -48,8 +48,8 @@ RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run
 RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
-           gitmodules, autotools, renovate, compose, dockerfile, go, cargo, uv, tsc, angular_workspace, npm, cmake, meson,
-           bazel, make, gradle, maven, sbt, dotnet)
+           gitmodules, autotools, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, tsc,
+           angular_workspace, npm, cmake, meson, bazel, make, gradle, maven, sbt, dotnet)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
 # (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
 # names runs only for a tool the stack found (`_chosen`); the others run on every project.
@@ -71,6 +71,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "compose": (("declared_in",),),  # a CI step that starts Docker Compose: what `compose` reads
     "ci_steps": (("declared_in", "tests"),),  # a step a CI job runs before the tests of an entry: the dynamic step's
     "docker_builds": (("dockerfile", "context"),),  # a Dockerfile's stages as BuildKit reads them (`dockerfile`)
+    "profiles": (("profile", "tool", "declared_in"),),  # deployment/runtime profiles (`compose`, `profiles`)
     "packages": (("ecosystem", "name", "declared_in"),),  # declared package/image signs for the stack step
     "package_graphs": (("ecosystem", "path"),),  # one native resolution per workspace manifest
 }

@@ -817,9 +817,11 @@ def run_processes(
         exec_marks = marks(read_text(out_dir / "execute.log"))
         back = out_dir / Path(OUT).name
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
+        ready_siblings = sorted({row["name"] for row in non_app_started if row.get("outcome") == "ready" and row.get("name")})
+        run_ctx = {**run_plan, "_ready_siblings": ready_siblings}
         run_outcomes: dict[int, tuple[dict, list[dict]]] = {}
         bound_extra = (
-            (lambda one, num, found, out_p: extra_outcome(one, num, found, out_p, run_plan))
+            (lambda one, num, found, out_p: extra_outcome(one, num, found, out_p, run_ctx))
             if extra_outcome is not None else None
         )
         for idx, one in enumerate(runnable_apps):

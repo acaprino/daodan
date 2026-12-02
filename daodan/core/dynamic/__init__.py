@@ -69,6 +69,15 @@ the name `APP` (`egress.asking`), as an observer's under its own. A project that
 no container engine, an app that did not start and an exploration that failed are gaps (`no_start_command`,
 `explore_failed`, `build_failed`, `app_not_started`, ...), never silence.
 
+Non-HTTP runtime frontiers (database queries, caches, queues, server-side HTTP clients) are not instrumented via
+OpenTelemetry auto-instrumentation (`benchmarks/frontiers/README.md`, plan steps `T3.B.18`–`T3.B.19`): measured on
+Docker in Modal (`ap-urBkoEXkE43SBNwNqOYPqN`) on `js-vue-pnpm`, `py-fastapi-compose`, `node-pg-pnpm` and
+`py-fastapi-active`, official OTel auto-instrumentation produced 0 new frontiers on the primary pair, 0/50 spans with
+snapshot code locations (`code.filepath`/`code.lineno`) even on active DB/Redis/HTTP apps, omitted `db.sql.table` and
+redacted Redis keys, shadowed `python_record.py` via its `sitecustomize.py`, polluted `javascript_record.js` callees
+via monkey-patching, and weighed 70.9 MiB on Node. When an explored app runs beside configured or declared non-HTTP
+services, `app.observe` emits the explicit gap `frontiers_not_observed` instead of staying silent.
+
 See docs/specs/2026-11-12-passo-dinamico.md, sections 5 and 7.
 """
 from __future__ import annotations

@@ -1,0 +1,1382 @@
+{
+  "engine": "docker",
+  "seconds": 261.5,
+  "decision": "reject",
+  "primary_rule_checks": [
+    {
+      "name": "js-vue-pnpm",
+      "new_vs_static": 0,
+      "new_linked_to_snapshot": 0,
+      "passed": false
+    },
+    {
+      "name": "py-fastapi-compose",
+      "new_vs_static": 0,
+      "new_linked_to_snapshot": 0,
+      "passed": false
+    }
+  ],
+  "cases": [
+    {
+      "name": "js-vue-pnpm",
+      "tier": "primary",
+      "family": "node",
+      "static_seconds": 72.0,
+      "dynamic_seconds": 22.3,
+      "container_state": "done",
+      "services": [],
+      "otel_meta": {
+        "install_seconds": 3,
+        "disk_kb": 72624,
+        "packages": {
+          "sdk": "0.301.2",
+          "auto": "0.83.1"
+        }
+      },
+      "run_info": {
+        "base": "http://[::1]:5173/",
+        "responses": [
+          {
+            "path": "/",
+            "status": 200,
+            "bytes": 193,
+            "sample": "<!doctype html>\n<html lang=\"en\">\n<script type=\"module\" src=\"/@vite/client\"></script>\n\n  <body>\n    <div id=\"app\"></div>\n    <script type=\"module\" src=\"/src/main"
+          },
+          {
+            "path": "/src/main.ts",
+            "status": 200,
+            "bytes": 517,
+            "sample": "import { createApp } from \"/node_modules/.vite/deps/vue.js?v=1b5e7687\";\nimport App from \"/src/App.vue\";\ncreateApp(App).mount(\"#app\");\n\n//# sourceMappingURL=data"
+          }
+        ],
+        "exitCode": null,
+        "log": "\n> vue-counter@0.0.0 dev /work\n> vite\n\n\n  VITE v5.4.21  ready in 320 ms\n\n  \u279c  Local:   http://localhost:5173/\n  \u279c  Network: use --host to expose\n"
+      },
+      "static": {
+        "snapshot_files": [
+          "index.html",
+          "package.json",
+          "src/App.vue",
+          "src/components/Counter.vue",
+          "src/components/Legacy.vue",
+          "src/env.d.ts",
+          "src/main.ts",
+          "tsconfig.json",
+          "vite.config.ts"
+        ],
+        "routes": {
+          "called": 0,
+          "linked": 0,
+          "offered": 0
+        },
+        "offered_routes": [],
+        "called_routes": [],
+        "stores": {},
+        "external": [
+          "nodejs",
+          "typescript",
+          "vite",
+          "vue"
+        ],
+        "entries_count": 0,
+        "edges_count": 0,
+        "egress_rounds": []
+      },
+      "recorder": {
+        "files": [
+          "recorder-31-0.json"
+        ],
+        "sites_by_tag": {
+          "combined": 4
+        },
+        "total_sites": 4,
+        "frontier_package_calls": [
+          {
+            "site": "vite.config.ts.timestamp-1796110145966-3693b38c2ea8b.mjs:6",
+            "name": "defineConfig",
+            "callee_kind": "package",
+            "module": "vite",
+            "callee_name": "defineConfig"
+          },
+          {
+            "site": "vite.config.ts.timestamp-1796110145966-3693b38c2ea8b.mjs:7",
+            "name": "vue",
+            "callee_kind": "package",
+            "module": "@vitejs/plugin-vue",
+            "callee_name": "vuePlugin"
+          },
+          {
+            "site": "vite.config.ts.timestamp-1796110145966-3693b38c2ea8b.mjs:8",
+            "name": "fileURLToPath",
+            "callee_kind": "runtime",
+            "module": "node:internal/url",
+            "callee_name": "fileURLToPath"
+          },
+          {
+            "site": "vite.config.ts.timestamp-1796110145966-3693b38c2ea8b.mjs:8",
+            "name": "URL",
+            "callee_kind": "runtime",
+            "module": "node:internal/url",
+            "callee_name": "URL"
+          }
+        ]
+      },
+      "otel": {
+        "total_spans": 0,
+        "scopes": {},
+        "frontiers_count": 0,
+        "frontiers": [],
+        "new_vs_static_count": 0,
+        "new_linked_to_snapshot_count": 0,
+        "any_code_attr_in_all_spans": 0
+      },
+      "logs": {
+        "prepare_tail": "\nadded 1 package in 324ms\n9.12.2\n(node:47) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nProgress: resolved 1, reused 0, downloaded 0, added 0\nPackages: +47\n+++++++++++++++++++++++++++++++++++++++++++++++\nProgress: resolved 94, reused 0, downloaded 47, added 47, done\n\ndependencies:\n+ vue 3.5.46\n\ndevDependencies:\n+ @vitejs/plugin-vue 5.2.4 (6.0.11 is available)\n+ typescript 5.6.3 (7.0.2 is available)\n+ vite 5.4.21 (8.4.0 is available)\n+ vue-tsc 2.2.12 (3.3.14 is available)\n\nDone in 1.3s\n\nadded 39 packages in 1s\n\nadded 189 packages in 3s\n",
+        "execute_tail": ""
+      }
+    },
+    {
+      "name": "py-fastapi-compose",
+      "tier": "primary",
+      "family": "python",
+      "static_seconds": 42.2,
+      "dynamic_seconds": 19.5,
+      "container_state": "done",
+      "services": [
+        {
+          "name": "db",
+          "image": "postgres:16",
+          "outcome": "ready",
+          "cause": null
+        },
+        {
+          "name": "cache",
+          "image": "redis:7",
+          "outcome": "ready",
+          "cause": null
+        }
+      ],
+      "otel_meta": {
+        "install_seconds": 1,
+        "disk_kb": 5500,
+        "packages": [
+          "opentelemetry-api==1.45.2",
+          "opentelemetry-distro==0.66b2",
+          "opentelemetry-instrumentation-asgi==0.66b2",
+          "opentelemetry-instrumentation-asyncio==0.66b2",
+          "opentelemetry-instrumentation-click==0.66b2",
+          "opentelemetry-instrumentation-dbapi==0.66b2",
+          "opentelemetry-instrumentation-exceptions==0.66b2",
+          "opentelemetry-instrumentation-fastapi==0.66b2",
+          "opentelemetry-instrumentation-logging==0.66b2",
+          "opentelemetry-instrumentation-psycopg==0.66b2",
+          "opentelemetry-instrumentation-redis==0.66b2",
+          "opentelemetry-instrumentation-sqlalchemy==0.66b2",
+          "opentelemetry-instrumentation-sqlite3==0.66b2",
+          "opentelemetry-instrumentation-starlette==0.66b2",
+          "opentelemetry-instrumentation-threading==0.66b2",
+          "opentelemetry-instrumentation-tortoiseorm==0.66b2",
+          "opentelemetry-instrumentation-urllib==0.66b2",
+          "opentelemetry-instrumentation-wsgi==0.66b2",
+          "opentelemetry-instrumentation==0.66b2",
+          "opentelemetry-sdk==1.45.2",
+          "opentelemetry-semantic-conventions==0.66b2",
+          "opentelemetry-util-http==0.66b2"
+        ]
+      },
+      "run_info": {
+        "combined": {
+          "base": "http://127.0.0.1:8000",
+          "responses": [
+            {
+              "path": "/health",
+              "status": 200,
+              "bytes": 11,
+              "sample": "{\"ok\":true}"
+            }
+          ],
+          "exitCode": 0,
+          "log": "INFO:     Started server process [11]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     127.0.0.1:49064 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\nINFO:     Finished server process [11]\n"
+        },
+        "recorder_shadowed": true,
+        "solo": {
+          "base": "http://127.0.0.1:8000",
+          "responses": [
+            {
+              "path": "/health",
+              "status": 200,
+              "bytes": 11,
+              "sample": "{\"ok\":true}"
+            }
+          ],
+          "exitCode": 0,
+          "log": "INFO:     Started server process [21]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     127.0.0.1:49154 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\nINFO:     Finished server process [21]\n"
+        }
+      },
+      "static": {
+        "snapshot_files": [
+          "Dockerfile",
+          "app/__init__.py",
+          "app/main.py",
+          "docker-compose.yml",
+          "pyproject.toml"
+        ],
+        "routes": {
+          "called": 0,
+          "linked": 0,
+          "offered": 1
+        },
+        "offered_routes": [
+          [
+            "GET",
+            "/health"
+          ]
+        ],
+        "called_routes": [],
+        "stores": {},
+        "external": [
+          "docker",
+          "fastapi",
+          "postgresql",
+          "python",
+          "redis",
+          "setuptools",
+          "sqlalchemy"
+        ],
+        "entries_count": 1,
+        "edges_count": 1,
+        "egress_rounds": []
+      },
+      "recorder": {
+        "files": [
+          "recorder-solo-21.json"
+        ],
+        "sites_by_tag": {
+          "solo": 10
+        },
+        "total_sites": 10,
+        "frontier_package_calls": [
+          {
+            "site": "app/main.py:12",
+            "name": "",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI.get"
+          },
+          {
+            "site": "app/main.py:12",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI.get"
+          },
+          {
+            "site": "app/main.py:12",
+            "name": "",
+            "callee_kind": "package",
+            "module": "fastapi.routing",
+            "callee_name": "APIRouter.api_route.<locals>.decorator"
+          },
+          {
+            "site": "app/main.py:7",
+            "name": "FastAPI",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI"
+          },
+          {
+            "site": "app/main.py:8",
+            "name": "",
+            "callee_kind": "runtime",
+            "module": "os",
+            "callee_name": "_Environ.__getitem__"
+          },
+          {
+            "site": "app/main.py:8",
+            "name": "create_engine",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.create",
+            "callee_name": "create_engine"
+          },
+          {
+            "site": "app/main.py:9",
+            "name": "",
+            "callee_kind": "runtime",
+            "module": "os",
+            "callee_name": "_Environ.__getitem__"
+          },
+          {
+            "site": "app/main.py:9",
+            "name": "from_url",
+            "callee_kind": "package",
+            "module": "redis.client",
+            "callee_name": "Redis.from_url"
+          },
+          {
+            "site": "app/main.py:9",
+            "name": "",
+            "callee_kind": "package",
+            "module": "redis.client",
+            "callee_name": "Redis.from_url"
+          }
+        ]
+      },
+      "otel": {
+        "total_spans": 3,
+        "scopes": {
+          "opentelemetry.instrumentation.fastapi": 3
+        },
+        "frontiers_count": 1,
+        "frontiers": [
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/health",
+            "target": "/health",
+            "status": 200,
+            "scope": "opentelemetry.instrumentation.fastapi",
+            "name": "GET /health",
+            "code_attrs": {},
+            "snapshot_site": null
+          }
+        ],
+        "new_vs_static_count": 0,
+        "new_linked_to_snapshot_count": 0,
+        "any_code_attr_in_all_spans": 0
+      },
+      "logs": {
+        "prepare_tail": "ation-psycopg==0.66b2\nopentelemetry-instrumentation-redis==0.66b2\nopentelemetry-instrumentation-sqlalchemy==0.66b2\nopentelemetry-instrumentation-starlette==0.66b2\nopentelemetry-instrumentation-tortoiseorm==0.66b2\nUsing Python 3.12.3 environment at: /daodan/state/tools/venv\nResolved 24 packages in 85ms\nPrepared 18 packages in 15ms\nInstalled 18 packages in 7ms\n + asgiref==3.13.0\n + opentelemetry-instrumentation-asgi==0.66b2\n + opentelemetry-instrumentation-asyncio==0.66b2\n + opentelemetry-instrumentation-click==0.66b2\n + opentelemetry-instrumentation-dbapi==0.66b2\n + opentelemetry-instrumentation-exceptions==0.66b2\n + opentelemetry-instrumentation-fastapi==0.66b2\n + opentelemetry-instrumentation-logging==0.66b2\n + opentelemetry-instrumentation-psycopg==0.66b2\n + opentelemetry-instrumentation-redis==0.66b2\n + opentelemetry-instrumentation-sqlalchemy==0.66b2\n + opentelemetry-instrumentation-sqlite3==0.66b2\n + opentelemetry-instrumentation-starlette==0.66b2\n + opentelemetry-instrumentation-threading==0.66b2\n + opentelemetry-instrumentation-tortoiseorm==0.66b2\n + opentelemetry-instrumentation-urllib==0.66b2\n + opentelemetry-instrumentation-wsgi==0.66b2\n + opentelemetry-util-http==0.66b2\n",
+        "execute_tail": ""
+      }
+    },
+    {
+      "name": "node-pg-pnpm",
+      "tier": "diagnostic",
+      "family": "node",
+      "static_seconds": 40.3,
+      "dynamic_seconds": 25.1,
+      "container_state": "done",
+      "services": [
+        {
+          "name": "db",
+          "image": "postgres:16",
+          "outcome": "ready",
+          "cause": null
+        }
+      ],
+      "otel_meta": {
+        "install_seconds": 4,
+        "disk_kb": 72624,
+        "packages": {
+          "sdk": "0.301.2",
+          "auto": "0.83.1"
+        }
+      },
+      "run_info": {
+        "base": "http://127.0.0.1:3000/",
+        "responses": [
+          {
+            "path": "/health",
+            "status": 200,
+            "bytes": 11,
+            "sample": "{\"ok\":true}"
+          },
+          {
+            "path": "/orders",
+            "status": 200,
+            "bytes": 88,
+            "sample": "{\"rows\":[{\"id\":1,\"item\":\"book\"},{\"id\":2,\"item\":\"pen\"}],\"count\":\"2\",\"health\":{\"ok\":true}}"
+          },
+          {
+            "path": "/orders/1",
+            "status": 200,
+            "bytes": 32,
+            "sample": "{\"order\":{\"id\":1,\"item\":\"book\"}}"
+          }
+        ],
+        "exitCode": null,
+        "log": "\n> node-pg-pnpm@0.1.0 dev /work\n> node server.js\n\nReady on http://127.0.0.1:3000/\n"
+      },
+      "static": {
+        "snapshot_files": [
+          "package.json",
+          "server.js"
+        ],
+        "routes": {
+          "called": 0,
+          "linked": 0,
+          "offered": 3
+        },
+        "offered_routes": [
+          [
+            "GET",
+            "/health"
+          ],
+          [
+            "GET",
+            "/orders"
+          ],
+          [
+            "GET",
+            "/orders/:id"
+          ]
+        ],
+        "called_routes": [],
+        "stores": {},
+        "external": [
+          "express",
+          "nodejs",
+          "postgresql"
+        ],
+        "entries_count": 3,
+        "edges_count": 4,
+        "egress_rounds": []
+      },
+      "recorder": {
+        "files": [
+          "recorder-43-0.json"
+        ],
+        "sites_by_tag": {
+          "combined": 23
+        },
+        "total_sites": 23,
+        "frontier_package_calls": [
+          {
+            "site": "server.js:12",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "@opentelemetry/instrumentation-http",
+            "callee_name": "outgoingGetRequest"
+          },
+          {
+            "site": "server.js:14",
+            "name": "on",
+            "callee_kind": "package",
+            "module": "@opentelemetry/context-async-hooks",
+            "callee_name": null
+          },
+          {
+            "site": "server.js:15",
+            "name": "on",
+            "callee_kind": "package",
+            "module": "@opentelemetry/context-async-hooks",
+            "callee_name": null
+          },
+          {
+            "site": "server.js:16",
+            "name": "on",
+            "callee_kind": "package",
+            "module": "@opentelemetry/context-async-hooks",
+            "callee_name": null
+          },
+          {
+            "site": "server.js:20",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "express",
+            "callee_name": null
+          },
+          {
+            "site": "server.js:21",
+            "name": "json",
+            "callee_kind": "package",
+            "module": "express",
+            "callee_name": "json"
+          },
+          {
+            "site": "server.js:24",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "express",
+            "callee_name": null
+          },
+          {
+            "site": "server.js:25",
+            "name": "query",
+            "callee_kind": "package",
+            "module": "pg-pool",
+            "callee_name": "query"
+          },
+          {
+            "site": "server.js:27",
+            "name": "query",
+            "callee_kind": "package",
+            "module": "pg-pool",
+            "callee_name": "query"
+          },
+          {
+            "site": "server.js:29",
+            "name": "json",
+            "callee_kind": "package",
+            "module": "express",
+            "callee_name": "json"
+          },
+          {
+            "site": "server.js:32",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "express",
+            "callee_name": null
+          },
+          {
+            "site": "server.js:33",
+            "name": "query",
+            "callee_kind": "package",
+            "module": "pg-pool",
+            "callee_name": "query"
+          },
+          {
+            "site": "server.js:34",
+            "name": "json",
+            "callee_kind": "package",
+            "module": "express",
+            "callee_name": "json"
+          },
+          {
+            "site": "server.js:37",
+            "name": "listen",
+            "callee_kind": "package",
+            "module": "express",
+            "callee_name": "listen"
+          },
+          {
+            "site": "server.js:6",
+            "name": "express",
+            "callee_kind": "package",
+            "module": "express",
+            "callee_name": "createApplication"
+          },
+          {
+            "site": "server.js:7",
+            "name": "Pool",
+            "callee_kind": "package",
+            "module": "pg",
+            "callee_name": "BoundPool"
+          }
+        ]
+      },
+      "otel": {
+        "total_spans": 28,
+        "scopes": {
+          "@opentelemetry/instrumentation-dns": 2,
+          "@opentelemetry/instrumentation-express": 12,
+          "@opentelemetry/instrumentation-http": 5,
+          "@opentelemetry/instrumentation-net": 2,
+          "@opentelemetry/instrumentation-pg": 7
+        },
+        "frontiers_count": 12,
+        "frontiers": [
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/health",
+            "target": "/health",
+            "status": 200,
+            "scope": "@opentelemetry/instrumentation-http",
+            "name": "GET /health",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "",
+            "db_name": "orders",
+            "scope": "@opentelemetry/instrumentation-pg",
+            "name": "pg.connect",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "",
+            "db_name": "orders",
+            "scope": "@opentelemetry/instrumentation-pg",
+            "name": "pg-pool.connect",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "SELECT id, item FROM orders ORDER BY id",
+            "db_name": "orders",
+            "scope": "@opentelemetry/instrumentation-pg",
+            "name": "pg.query:SELECT orders",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "",
+            "db_name": "orders",
+            "scope": "@opentelemetry/instrumentation-pg",
+            "name": "pg-pool.connect",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "SELECT count(*) AS n FROM orders",
+            "db_name": "orders",
+            "scope": "@opentelemetry/instrumentation-pg",
+            "name": "pg.query:SELECT orders",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/health",
+            "target": "/health",
+            "status": 200,
+            "scope": "@opentelemetry/instrumentation-http",
+            "name": "GET /health",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "http_client",
+            "method": "GET",
+            "url": "http://127.0.0.1:3000/health",
+            "path": "/health",
+            "status": 200,
+            "scope": "@opentelemetry/instrumentation-http",
+            "name": "GET",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/orders",
+            "target": "/orders",
+            "status": 200,
+            "scope": "@opentelemetry/instrumentation-http",
+            "name": "GET /orders",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "",
+            "db_name": "orders",
+            "scope": "@opentelemetry/instrumentation-pg",
+            "name": "pg-pool.connect",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "SELECT id, item FROM orders WHERE id = $1",
+            "db_name": "orders",
+            "scope": "@opentelemetry/instrumentation-pg",
+            "name": "pg.query:SELECT orders",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/orders/:id",
+            "target": "/orders/1",
+            "status": 200,
+            "scope": "@opentelemetry/instrumentation-http",
+            "name": "GET /orders/:id",
+            "code_attrs": {},
+            "snapshot_site": null
+          }
+        ],
+        "new_vs_static_count": 8,
+        "new_linked_to_snapshot_count": 0,
+        "any_code_attr_in_all_spans": 0
+      },
+      "logs": {
+        "prepare_tail": "\nadded 1 package in 343ms\n9.12.2\n(node:47) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nProgress: resolved 1, reused 0, downloaded 0, added 0\nPackages: +82\n++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\nProgress: resolved 82, reused 0, downloaded 82, added 82, done\n\ndependencies:\n+ express 4.22.3 (5.3.0 is available)\n+ pg 8.23.1\n\nDone in 1s\n\nadded 39 packages in 1s\n\nadded 189 packages in 3s\n",
+        "execute_tail": ""
+      }
+    },
+    {
+      "name": "py-fastapi-active",
+      "tier": "diagnostic",
+      "family": "python",
+      "static_seconds": 25.4,
+      "dynamic_seconds": 14.7,
+      "container_state": "done",
+      "services": [
+        {
+          "name": "db",
+          "image": "postgres:16",
+          "outcome": "ready",
+          "cause": null
+        },
+        {
+          "name": "cache",
+          "image": "redis:7",
+          "outcome": "ready",
+          "cause": null
+        }
+      ],
+      "otel_meta": {
+        "install_seconds": 0,
+        "disk_kb": 5628,
+        "packages": [
+          "opentelemetry-api==1.45.2",
+          "opentelemetry-distro==0.66b2",
+          "opentelemetry-instrumentation-asgi==0.66b2",
+          "opentelemetry-instrumentation-asyncio==0.66b2",
+          "opentelemetry-instrumentation-click==0.66b2",
+          "opentelemetry-instrumentation-dbapi==0.66b2",
+          "opentelemetry-instrumentation-exceptions==0.66b2",
+          "opentelemetry-instrumentation-fastapi==0.66b2",
+          "opentelemetry-instrumentation-httpx==0.66b2",
+          "opentelemetry-instrumentation-logging==0.66b2",
+          "opentelemetry-instrumentation-psycopg==0.66b2",
+          "opentelemetry-instrumentation-redis==0.66b2",
+          "opentelemetry-instrumentation-sqlalchemy==0.66b2",
+          "opentelemetry-instrumentation-sqlite3==0.66b2",
+          "opentelemetry-instrumentation-starlette==0.66b2",
+          "opentelemetry-instrumentation-threading==0.66b2",
+          "opentelemetry-instrumentation-tortoiseorm==0.66b2",
+          "opentelemetry-instrumentation-urllib==0.66b2",
+          "opentelemetry-instrumentation-wsgi==0.66b2",
+          "opentelemetry-instrumentation==0.66b2",
+          "opentelemetry-sdk==1.45.2",
+          "opentelemetry-semantic-conventions==0.66b2",
+          "opentelemetry-util-http==0.66b2"
+        ]
+      },
+      "run_info": {
+        "combined": {
+          "base": "http://127.0.0.1:8000",
+          "responses": [
+            {
+              "path": "/health",
+              "status": 200,
+              "bytes": 11,
+              "sample": "{\"ok\":true}"
+            },
+            {
+              "path": "/orders",
+              "status": 200,
+              "bytes": 104,
+              "sample": "{\"rows\":[{\"id\":1,\"item\":\"book\"},{\"id\":2,\"item\":\"pen\"}],\"count\":2,\"cached\":\"orders\",\"health\":{\"ok\":true}}"
+            },
+            {
+              "path": "/orders/1",
+              "status": 200,
+              "bytes": 32,
+              "sample": "{\"order\":{\"id\":1,\"item\":\"book\"}}"
+            }
+          ],
+          "exitCode": 0,
+          "log": "INFO:     Started server process [12]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     127.0.0.1:45662 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:45680 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:45672 - \"GET /orders HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:45682 - \"GET /orders/1 HTTP/1.1\" 200 OK\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\nINFO:     Finished server process [12]\n"
+        },
+        "recorder_shadowed": true,
+        "solo": {
+          "base": "http://127.0.0.1:8000",
+          "responses": [
+            {
+              "path": "/health",
+              "status": 200,
+              "bytes": 11,
+              "sample": "{\"ok\":true}"
+            },
+            {
+              "path": "/orders",
+              "status": 200,
+              "bytes": 104,
+              "sample": "{\"rows\":[{\"id\":1,\"item\":\"book\"},{\"id\":2,\"item\":\"pen\"}],\"count\":2,\"cached\":\"orders\",\"health\":{\"ok\":true}}"
+            },
+            {
+              "path": "/orders/1",
+              "status": 200,
+              "bytes": 32,
+              "sample": "{\"order\":{\"id\":1,\"item\":\"book\"}}"
+            }
+          ],
+          "exitCode": 0,
+          "log": "INFO:     Started server process [23]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     127.0.0.1:53222 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:53244 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:53238 - \"GET /orders HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:53254 - \"GET /orders/1 HTTP/1.1\" 200 OK\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\nINFO:     Finished server process [23]\n"
+        }
+      },
+      "static": {
+        "snapshot_files": [
+          "app/__init__.py",
+          "app/main.py",
+          "pyproject.toml"
+        ],
+        "routes": {
+          "called": 0,
+          "linked": 0,
+          "offered": 3
+        },
+        "offered_routes": [
+          [
+            "GET",
+            "/health"
+          ],
+          [
+            "GET",
+            "/orders"
+          ],
+          [
+            "GET",
+            "/orders/{order_id}"
+          ]
+        ],
+        "called_routes": [],
+        "stores": {},
+        "external": [
+          "fastapi",
+          "httpx",
+          "postgresql",
+          "redis",
+          "setuptools",
+          "sqlalchemy"
+        ],
+        "entries_count": 3,
+        "edges_count": 2,
+        "egress_rounds": []
+      },
+      "recorder": {
+        "files": [
+          "recorder-solo-23.json"
+        ],
+        "sites_by_tag": {
+          "solo": 52
+        },
+        "total_sites": 52,
+        "frontier_package_calls": [
+          {
+            "site": "app/main.py:10",
+            "name": "",
+            "callee_kind": "runtime",
+            "module": "os",
+            "callee_name": "_Environ.__getitem__"
+          },
+          {
+            "site": "app/main.py:10",
+            "name": "from_url",
+            "callee_kind": "package",
+            "module": "redis.client",
+            "callee_name": "Redis.from_url"
+          },
+          {
+            "site": "app/main.py:10",
+            "name": "",
+            "callee_kind": "package",
+            "module": "redis.client",
+            "callee_name": "Redis.from_url"
+          },
+          {
+            "site": "app/main.py:13",
+            "name": "",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI.get"
+          },
+          {
+            "site": "app/main.py:13",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI.get"
+          },
+          {
+            "site": "app/main.py:13",
+            "name": "",
+            "callee_kind": "package",
+            "module": "fastapi.routing",
+            "callee_name": "APIRouter.api_route.<locals>.decorator"
+          },
+          {
+            "site": "app/main.py:18",
+            "name": "",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI.get"
+          },
+          {
+            "site": "app/main.py:18",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI.get"
+          },
+          {
+            "site": "app/main.py:18",
+            "name": "",
+            "callee_kind": "package",
+            "module": "fastapi.routing",
+            "callee_name": "APIRouter.api_route.<locals>.decorator"
+          },
+          {
+            "site": "app/main.py:20",
+            "name": "connect",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Engine.connect"
+          },
+          {
+            "site": "app/main.py:20",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Engine.connect"
+          },
+          {
+            "site": "app/main.py:21",
+            "name": "dict",
+            "callee_kind": "runtime",
+            "module": "builtins",
+            "callee_name": "dict"
+          },
+          {
+            "site": "app/main.py:21",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Connection.execute"
+          },
+          {
+            "site": "app/main.py:21",
+            "name": "execute",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Connection.execute"
+          },
+          {
+            "site": "app/main.py:21",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.result",
+            "callee_name": "Result.__iter__"
+          },
+          {
+            "site": "app/main.py:21",
+            "name": "_mapping",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.row",
+            "callee_name": "Row._mapping"
+          },
+          {
+            "site": "app/main.py:21",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.sql._elements_constructors",
+            "callee_name": "text"
+          },
+          {
+            "site": "app/main.py:21",
+            "name": "text",
+            "callee_kind": "package",
+            "module": "sqlalchemy.sql._elements_constructors",
+            "callee_name": "text"
+          },
+          {
+            "site": "app/main.py:23",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Connection.execute"
+          },
+          {
+            "site": "app/main.py:23",
+            "name": "execute",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Connection.execute"
+          },
+          {
+            "site": "app/main.py:23",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.result",
+            "callee_name": "Result.scalar"
+          },
+          {
+            "site": "app/main.py:23",
+            "name": "scalar",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.result",
+            "callee_name": "Result.scalar"
+          },
+          {
+            "site": "app/main.py:23",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.sql._elements_constructors",
+            "callee_name": "text"
+          },
+          {
+            "site": "app/main.py:23",
+            "name": "text",
+            "callee_kind": "package",
+            "module": "sqlalchemy.sql._elements_constructors",
+            "callee_name": "text"
+          },
+          {
+            "site": "app/main.py:24",
+            "name": "set",
+            "callee_kind": "package",
+            "module": "redis.utils",
+            "callee_name": "experimental_args.<locals>.decorator.<locals>.wrapper"
+          },
+          {
+            "site": "app/main.py:24",
+            "name": "",
+            "callee_kind": "package",
+            "module": "redis.utils",
+            "callee_name": "experimental_args.<locals>.decorator.<locals>.wrapper"
+          },
+          {
+            "site": "app/main.py:25",
+            "name": "",
+            "callee_kind": "package",
+            "module": "redis.commands.core",
+            "callee_name": "BasicKeyCommands.get"
+          },
+          {
+            "site": "app/main.py:25",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "redis.commands.core",
+            "callee_name": "BasicKeyCommands.get"
+          },
+          {
+            "site": "app/main.py:26",
+            "name": "",
+            "callee_kind": "package",
+            "module": "httpx._api",
+            "callee_name": "get"
+          },
+          {
+            "site": "app/main.py:26",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "httpx._api",
+            "callee_name": "get"
+          },
+          {
+            "site": "app/main.py:27",
+            "name": "decode",
+            "callee_kind": "runtime",
+            "module": "builtins",
+            "callee_name": "bytes.decode"
+          },
+          {
+            "site": "app/main.py:27",
+            "name": "json",
+            "callee_kind": "package",
+            "module": "httpx._models",
+            "callee_name": "Response.json"
+          },
+          {
+            "site": "app/main.py:27",
+            "name": "",
+            "callee_kind": "package",
+            "module": "httpx._models",
+            "callee_name": "Response.json"
+          },
+          {
+            "site": "app/main.py:30",
+            "name": "",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI.get"
+          },
+          {
+            "site": "app/main.py:30",
+            "name": "get",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI.get"
+          },
+          {
+            "site": "app/main.py:30",
+            "name": "",
+            "callee_kind": "package",
+            "module": "fastapi.routing",
+            "callee_name": "APIRouter.api_route.<locals>.decorator"
+          },
+          {
+            "site": "app/main.py:32",
+            "name": "connect",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Engine.connect"
+          },
+          {
+            "site": "app/main.py:32",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Engine.connect"
+          },
+          {
+            "site": "app/main.py:33",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Connection.execute"
+          },
+          {
+            "site": "app/main.py:33",
+            "name": "execute",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.base",
+            "callee_name": "Connection.execute"
+          },
+          {
+            "site": "app/main.py:33",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.result",
+            "callee_name": "Result.fetchone"
+          },
+          {
+            "site": "app/main.py:33",
+            "name": "fetchone",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.result",
+            "callee_name": "Result.fetchone"
+          },
+          {
+            "site": "app/main.py:33",
+            "name": "",
+            "callee_kind": "package",
+            "module": "sqlalchemy.sql._elements_constructors",
+            "callee_name": "text"
+          },
+          {
+            "site": "app/main.py:33",
+            "name": "text",
+            "callee_kind": "package",
+            "module": "sqlalchemy.sql._elements_constructors",
+            "callee_name": "text"
+          },
+          {
+            "site": "app/main.py:34",
+            "name": "dict",
+            "callee_kind": "runtime",
+            "module": "builtins",
+            "callee_name": "dict"
+          },
+          {
+            "site": "app/main.py:34",
+            "name": "_mapping",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.row",
+            "callee_name": "Row._mapping"
+          },
+          {
+            "site": "app/main.py:8",
+            "name": "FastAPI",
+            "callee_kind": "package",
+            "module": "fastapi.applications",
+            "callee_name": "FastAPI"
+          },
+          {
+            "site": "app/main.py:9",
+            "name": "",
+            "callee_kind": "runtime",
+            "module": "os",
+            "callee_name": "_Environ.__getitem__"
+          },
+          {
+            "site": "app/main.py:9",
+            "name": "create_engine",
+            "callee_kind": "package",
+            "module": "sqlalchemy.engine.create",
+            "callee_name": "create_engine"
+          }
+        ]
+      },
+      "otel": {
+        "total_spans": 22,
+        "scopes": {
+          "opentelemetry.instrumentation.fastapi": 12,
+          "opentelemetry.instrumentation.psycopg": 7,
+          "opentelemetry.instrumentation.redis": 2,
+          "opentelemetry.instrumentation.httpx": 1
+        },
+        "frontiers_count": 14,
+        "frontiers": [
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/health",
+            "target": "/health",
+            "status": 200,
+            "scope": "opentelemetry.instrumentation.fastapi",
+            "name": "GET /health",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "select pg_catalog.version()",
+            "db_name": "orders",
+            "scope": "opentelemetry.instrumentation.psycopg",
+            "name": "select",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "select current_schema()",
+            "db_name": "orders",
+            "scope": "opentelemetry.instrumentation.psycopg",
+            "name": "select",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "show transaction isolation level",
+            "db_name": "orders",
+            "scope": "opentelemetry.instrumentation.psycopg",
+            "name": "show",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "show standard_conforming_strings",
+            "db_name": "orders",
+            "scope": "opentelemetry.instrumentation.psycopg",
+            "name": "show",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "SELECT id, item FROM orders ORDER BY id",
+            "db_name": "orders",
+            "scope": "opentelemetry.instrumentation.psycopg",
+            "name": "SELECT",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "SELECT count(*) FROM orders",
+            "db_name": "orders",
+            "scope": "opentelemetry.instrumentation.psycopg",
+            "name": "SELECT",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "redis",
+            "table": null,
+            "statement": "SET ? ?",
+            "db_name": null,
+            "scope": "opentelemetry.instrumentation.redis",
+            "name": "SET",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "redis",
+            "table": null,
+            "statement": "GET ?",
+            "db_name": null,
+            "scope": "opentelemetry.instrumentation.redis",
+            "name": "GET",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/health",
+            "target": "/health",
+            "status": 200,
+            "scope": "opentelemetry.instrumentation.fastapi",
+            "name": "GET /health",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "http_client",
+            "method": "GET",
+            "url": "http://127.0.0.1:8000/health",
+            "path": "/health",
+            "status": 200,
+            "scope": "opentelemetry.instrumentation.httpx",
+            "name": "GET",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/orders",
+            "target": "/orders",
+            "status": 200,
+            "scope": "opentelemetry.instrumentation.fastapi",
+            "name": "GET /orders",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "db",
+            "db_system": "postgresql",
+            "table": null,
+            "statement": "SELECT id, item FROM orders WHERE id = %(id)s",
+            "db_name": "orders",
+            "scope": "opentelemetry.instrumentation.psycopg",
+            "name": "SELECT",
+            "code_attrs": {},
+            "snapshot_site": null
+          },
+          {
+            "frontier": "http_server",
+            "method": "GET",
+            "route": "/orders/{order_id}",
+            "target": "/orders/1",
+            "status": 200,
+            "scope": "opentelemetry.instrumentation.fastapi",
+            "name": "GET /orders/{order_id}",
+            "code_attrs": {},
+            "snapshot_site": null
+          }
+        ],
+        "new_vs_static_count": 10,
+        "new_linked_to_snapshot_count": 0,
+        "any_code_attr_in_all_spans": 0
+      },
+      "logs": {
+        "prepare_tail": "on-redis==0.66b2\nopentelemetry-instrumentation-sqlalchemy==0.66b2\nopentelemetry-instrumentation-starlette==0.66b2\nopentelemetry-instrumentation-tortoiseorm==0.66b2\nUsing Python 3.12.3 environment at: /daodan/state/tools/venv\nResolved 25 packages in 134ms\nPrepared 19 packages in 14ms\nInstalled 19 packages in 25ms\n + asgiref==3.13.0\n + opentelemetry-instrumentation-asgi==0.66b2\n + opentelemetry-instrumentation-asyncio==0.66b2\n + opentelemetry-instrumentation-click==0.66b2\n + opentelemetry-instrumentation-dbapi==0.66b2\n + opentelemetry-instrumentation-exceptions==0.66b2\n + opentelemetry-instrumentation-fastapi==0.66b2\n + opentelemetry-instrumentation-httpx==0.66b2\n + opentelemetry-instrumentation-logging==0.66b2\n + opentelemetry-instrumentation-psycopg==0.66b2\n + opentelemetry-instrumentation-redis==0.66b2\n + opentelemetry-instrumentation-sqlalchemy==0.66b2\n + opentelemetry-instrumentation-sqlite3==0.66b2\n + opentelemetry-instrumentation-starlette==0.66b2\n + opentelemetry-instrumentation-threading==0.66b2\n + opentelemetry-instrumentation-tortoiseorm==0.66b2\n + opentelemetry-instrumentation-urllib==0.66b2\n + opentelemetry-instrumentation-wsgi==0.66b2\n + opentelemetry-util-http==0.66b2\n",
+        "execute_tail": ""
+      }
+    }
+  ]
+}

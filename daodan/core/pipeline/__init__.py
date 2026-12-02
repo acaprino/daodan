@@ -349,12 +349,13 @@ class AssembleGraph:
         recorded = Path(context.manifest).with_name("flow-rules.json")
         try:
             rules = flows.load_rules(recorded) if recorded.is_file() else []
-            routes = flows.cached_links(Path(context.manifest), rules)["routes"]
+            routes = dict(flows.cached_links(Path(context.manifest), rules)["routes"])
         except Exception as error:  # noqa: BLE001 - the links are one report of the union, not its graph
             context.bus.emit("log", f"the static links could not be computed: {error!r}", step=AssembleGraph.NAME,
                              level="error", cause=f"{type(error).__name__}: {error}",
                              remedy="analyze again: the links are computed again from the snapshot")
             return None
+        routes.setdefault("observed", 0)
         if unjoined := max(0, routes["called"] - routes["linked"]):
             detail = (f"{unjoined} of {routes['called']} HTTP calls are linked to no route: none or several of the "
                       f"{routes['offered']} offered answer each")

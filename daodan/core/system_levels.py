@@ -26,18 +26,21 @@ from daodan.core import service_registry  # noqa: E402
 from daodan.core import system_map  # noqa: E402
 from daodan.core.node_model import NATURES  # noqa: E402
 
-RENAMED = {"funzioni": "logico", "infrastruttura": "fisico"}  # the old names, still taken until T2.D
+RENAMED = {"funzioni": "logico", "infrastruttura": "fisico"}  # old names, refused with their new names (`T2.D.2`)
 MAX_PATHS = 2000
 
 
 def natures_asked(levels) -> list[str]:
-    """The natures a request names, in the order of NATURES; an old name (`RENAMED`) is taken as its new one."""
+    """The natures a request names, in the order of NATURES; an old name (`RENAMED`) is refused, naming its new one."""
     if not isinstance(levels, list) or not levels or not all(isinstance(level, str) for level in levels):
         raise ValueError(f"levels are a list of one or more of {', '.join(NATURES)}")
-    unknown = [level for level in levels if RENAMED.get(level, level) not in NATURES]
+    for level in levels:
+        if level in RENAMED:
+            raise ValueError(f"{level!r} ora si chiama {RENAMED[level]!r}: levels are one or more of {', '.join(NATURES)}")
+    unknown = [level for level in levels if level not in NATURES]
     if unknown:
         raise ValueError(f"no level {unknown[0]!r}: levels are one or more of {', '.join(NATURES)}")
-    asked = {RENAMED.get(level, level) for level in levels}
+    asked = set(levels)
     return [nature for nature in NATURES if nature in asked]
 
 

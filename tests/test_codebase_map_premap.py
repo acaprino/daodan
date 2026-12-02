@@ -76,7 +76,8 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
-        "renovate": "not_run", "compose": "not_needed", "buildkit": "not_needed",
+        "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
+        "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed",
         "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "cmake": "not_needed",
@@ -1305,6 +1306,7 @@ def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_
 NOT_A_BUILD_TOOL = {
     "renovate": "the declared files of every manager, not one build tool's model",
     "compose": "the services Compose declares, not a build",
+    "profiles": "deployment and runtime profiles (Skaffold, Kustomize, Helm), not a build tool",
     "buildkit": "the stages of a Dockerfile, the images: the stack's services",
     "cmake": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "meson": "the registry has no entry for it until the fork's .6 (T1.B.4)",

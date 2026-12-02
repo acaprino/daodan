@@ -277,7 +277,7 @@ def test_a_snapshot_of_a_folder_below_the_root_asks_and_is_answered_under_the_ro
             ("proxy.corp.example", ["sub/go.mod"])]
         egress.respond("proxy.corp.example", key, "once")
         _result, seen = _run(manifest, index, fields={"needs_container": True})
-    assert [Path(folder).resolve() for folder in built] == [Path(below)]  # the stage still builds its own folder
+    assert [Path(folder).resolve() for folder in built] == [Path(key)]  # the stage builds from the store's root, matching sub/go.mod
     assert not _gaps(seen, "link_calls", "approval_required")
 
 

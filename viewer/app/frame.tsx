@@ -3,8 +3,8 @@ import { createContext, useContext } from 'react';
 import type { ReactNode, RefCallback, RefObject } from 'react';
 import { Column } from '@acaprino/sigrid/primitives';
 import { Panel } from '@acaprino/sigrid/layout';
-import type { IconName } from '@acaprino/sigrid/primitives';
 import type { PanelProps } from '@acaprino/sigrid/layout';
+import type { NodeIcon } from '../src/icons.ts';
 import { Failed } from '../src/states.tsx';
 import { useModelSlice } from './use-model.ts';
 
@@ -13,7 +13,7 @@ export type Detail = {
   id: string;                      // whose they are: a screen knows its own by it
   key?: string;                    // the thing they are of: those of another one are drawn anew
   title: string;                   // of the inspector: what they are
-  icon: IconName; image?: string; name: ReactNode;  // their heading, which is announced when it changes; `image`: a logo in the icon's place
+  icon: NodeIcon; image?: string; name: ReactNode;  // their heading, which is announced when it changes; `image`: a logo in the icon's place
   content: ReactNode; footer?: ReactNode;
   opener?: HTMLElement | null;     // what takes the focus back when they close with it inside: what has it as they open, unless it is said
 };

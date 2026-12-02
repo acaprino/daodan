@@ -91,7 +91,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import binder  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
-from daodan.core.link_types import ANY_SERVICE, REST, join  # noqa: E402
+from daodan.core.link_types import ANY_METHOD, ANY_SERVICE, REST, join  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
@@ -1332,8 +1332,19 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         spec_points, spec_gaps = _spec_routes(spec_rows, [*routes_offered, *declared_points])
         routes_offered += declared_points + spec_points
         gaps += declared_gaps + spec_gaps
+        observed_asked = _observed_route_calls(manifest, store, facts, entries, asking)
+        observed_offered = _observed_route_targets(entries, routes_offered)
         external = _external_nodes(manifest, module_graph)
         ties = _package_services(manifest)
+        from daodan.core import profile_flows
+        declared_profiles = profile_flows.load_profiles(manifest)
+        modules_of = _file_modules_from(manifest, module_graph) if declared_profiles else {}
+        caller_literals: dict[str, frozenset[str]] = {}
+        if declared_profiles and route_calls:
+            for call in route_calls:
+                caller_file = call["site"].rsplit(":", 1)[0]
+                if caller_file not in caller_literals:
+                    caller_literals[caller_file] = profile_flows.file_string_literals(facts, caller_file)
         symbols_by_file = defaultdict(set)
         for declaration in facts.declarations.values():
             if declaration["kind"] in ("function", "method", "class"):
@@ -1348,7 +1359,16 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         ends = (access["symbol"], store_node) if access["link"] == "scrive" else (store_node, access["symbol"])
         edges.append({"from": ends[0], "to": ends[1], "type": access["link"], "origin": "dedotto",
                       **{k: access[k] for k in ("site", "confidence", "resolver", "conflict") if k in access}})
+    route_edges: list[dict] = []
     for call, found in join(REST, route_calls, routes_offered):
+        if len(found) > 1 and declared_profiles:
+            caller_file = call["site"].rsplit(":", 1)[0]
+            prof_edges = profile_flows.resolve_route_by_profiles(
+                call, found, declared_profiles, modules_of, caller_literals.get(caller_file, frozenset())
+            )
+            if prof_edges:
+                route_edges.extend(prof_edges)
+                continue
         if len(found) != 1:
             gap = {"site": call["site"], "symbol": call["symbol"],
                    "reason": f"route {' '.join(part for part in call['key'] if part)}: "
@@ -1356,9 +1376,11 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             gaps.append({**gap, "key": list(call["key"]), "candidates": sorted(o["symbol"] for o in found),
                          "offered": sorted(o["site"] for o in found)} if found else gap)
             continue
-        edges.append({"from": call["symbol"], "to": found[0]["symbol"], "type": "chiama", "origin": "dedotto",
-                      "site": call["site"], "route": list(found[0]["key"]), "offered": found[0]["site"],
-                      **({"spec": True} if found[0].get("spec") else {})})
+        route_edges.append({"from": call["symbol"], "to": found[0]["symbol"], "type": "chiama", "origin": "dedotto",
+                            "site": call["site"], "route": list(found[0]["key"]), "offered": found[0]["site"],
+                            **({"spec": True} if found[0].get("spec") else {})})
+    edges += route_edges
+    edges += _join_observed_routes(observed_asked, observed_offered, route_edges, gaps)
     for action in actions:
         edges.append({"from": action["symbol"], "to": action["handler"], "type": "attiva", "origin": "dedotto",
                       "site": action["site"], "label": action["label"],
@@ -1374,6 +1396,22 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 edges.append({"from": symbol, "to": f"module:{module['name']}", "type": "usa", "origin": "dichiarato",
                               "site": file, "status": module["status"]})
     edges += uses
+    exclusive = profile_flows.exclusive_unit_profiles(declared_profiles) if declared_profiles else {}
+    if exclusive:
+        scoped_edges: list[dict] = []
+        for edge in edges:
+            scoped = profile_flows.edge_exclusive_profiles(edge, exclusive, modules_of)
+            if not scoped:
+                scoped_edges.append(edge)
+                continue
+            for prof, decl, unit_name in scoped:
+                scoped_edges.append({
+                    **edge,
+                    "profile": prof,
+                    **({"profile_site": decl} if decl else {}),
+                    "condition": f"unit {unit_name} active in {prof}",
+                })
+        edges = scoped_edges
     stores = defaultdict(lambda: {"writes": set(), "reads": set()})
     for access in accesses:
         stores[f"{access['store']}/{access['key']}"]["writes" if access["link"] == "scrive" else "reads"].add(access["symbol"])
@@ -1381,7 +1419,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
     for edge in edges:
         unique.setdefault((edge["from"], edge["to"], edge["type"], edge["site"], edge["origin"],
                            edge.get("confidence"), edge.get("resolver"), edge.get("column"),
-                           edge.get("handler_confidence"), bool(edge.get("conflict"))), edge)
+                           edge.get("handler_confidence"), bool(edge.get("conflict")),
+                           tuple(edge.get("route") or ()), edge.get("profile")), edge)
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
             "symbol_coverage": _symbol_coverage(symbols_by_file, entries, unique.values()),
             "stores": {name: {"writes": sorted(v["writes"]), "reads": sorted(v["reads"])} for name, v in sorted(stores.items())},
@@ -1392,10 +1431,12 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                               key=lambda e: (e["kind"], e["symbol"], e["site"], e.get("column", 0), e.get("method") or "",
                                              e.get("path") or "")),
             "source_gaps": source_gaps,
-            "edges": sorted(unique.values(), key=lambda e: (e["from"], e["to"], e["type"], e["site"])),
+            "edges": sorted(unique.values(), key=lambda e: (e["from"], e["to"], e["type"], e["site"], e.get("profile") or "")),
             "store_types": {rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")},
             "routes": {"offered": len({o["key"] for o in routes_offered}),
-                       "called": len(route_calls), "linked": sum(1 for e in unique.values() if e.get("route"))},
+                       "called": len(route_calls),
+                       "linked": sum(1 for e in unique.values() if e.get("route") and e.get("origin") != "osservato"),
+                       "observed": sum(1 for e in unique.values() if e.get("route") and e.get("observed"))},
             "external": [{"id": m["id"], "name": m["name"], "status": m["status"],
                           **({"in_tests": in_tests[m["id"]]} if m["id"] in in_tests else {})} for m in external],
             "gaps": sorted(gaps, key=lambda g: (g["site"], g["reason"]))}
@@ -1439,7 +1480,8 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
-                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR.parent / "data" / "http-clients.json"):
+                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py",
+                 SCRIPT_DIR.parent / "data" / "http-clients.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -1565,6 +1607,184 @@ def _observed_entries(manifest: Path, store, facts, gaps: list[dict]) -> list[di
     return list(found.values())
 
 
+_HTTP_METHODS = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})
+
+
+def _observed_route_targets(entries: list[dict], routes_offered: list[dict]) -> list[dict]:
+    """The offered routes an observed browser request can meet (`link_types.REST`): every route in `routes_offered`,
+    plus method-less declared server routes (`kind == 'rotta'`, `schema` present, not a page) keyed by their HTTP
+    method export name when standard (RFC 9110) or `ANY_METHOD` otherwise."""
+    targets = list(routes_offered)
+    seen = {(o["symbol"], o["key"][1], o["key"][2]) for o in routes_offered}
+    for item in entries:
+        if (item.get("kind") == "rotta" and item.get("symbol") and not item.get("page")
+                and not item.get("method") and isinstance(item.get("schema"), str)):
+            export_name = str(item.get("handler") or item["symbol"].rsplit("::", 1)[-1]).upper()
+            method = export_name if export_name in _HTTP_METHODS else ANY_METHOD
+            if (item["symbol"], method, item["schema"]) not in seen:
+                key = REST.key(ANY_SERVICE, method, item["schema"])
+                if key:
+                    seen.add((item["symbol"], method, item["schema"]))
+                    targets.append({"symbol": item["symbol"], "key": key, "site": item["site"]})
+    return targets
+
+
+def _observed_route_calls(manifest: Path, store, facts, entries: list[dict], asking: str) -> list[dict]:
+    """HTTP requests captured when the browser pressed a control (`observed-controls.json`, `T3.B.17`), keyed with
+    `REST.key` from the control's source node in the snapshot (isolated handler, else first project function run during
+    the press, else the declaring manifest file) and carrying control, request and server call tree (`T3.B.20`)."""
+    import posixpath
+    from urllib.parse import urlsplit, urlunsplit
+    from daodan.core import observed_entries
+    try:
+        apps = json.loads(Path(manifest).with_name(observed_entries.FILE).read_text(encoding="utf-8"))["apps"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    files = set(store.iter_paths())
+    screen_entries: list[tuple[bool, tuple, dict]] = []
+    for item in entries:
+        if isinstance(item.get("schema"), str) and item.get("symbol") and item.get("site"):
+            key = REST.key(ANY_SERVICE, "GET", item["schema"])
+            if key:
+                screen_entries.append((bool(item.get("page")), key, item))
+
+    def screen_entry(path: str) -> dict | None:
+        key = REST.key(asking, "GET", path) if path else None
+        if key is None:
+            return None
+        met = [((is_page, grade), item) for is_page, target_key, item in screen_entries
+               if (grade := REST.meet(key, target_key)) is not None]
+        return max(met, key=lambda pair: pair[0])[1] if met else None
+
+    def clean_url(raw: str) -> str:
+        parts = urlsplit(raw)
+        if parts.scheme and parts.netloc:
+            host = parts.hostname or ""
+            netloc = f"{host}:{parts.port}" if parts.port else host
+            return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+        return parts.path or raw
+
+    asked: list[dict] = []
+    for app_row in apps:
+        declared = str(app_row.get("declared_in") or "")
+        manifest_file = declared.partition("#")[0]
+        folder = posixpath.dirname(manifest_file)
+        manifest_fallback = (f"{manifest_file}::{MODULE}", manifest_file) if manifest_file in files else None
+        for screen in app_row.get("pages") or ():
+            screen_url = str(screen.get("url") or "")
+            screen_path = observed_entries._path(screen_url) if screen_url else ""
+            page_entry = screen_entry(screen_path)
+            fallbacks = [pair for pair in (
+                (page_entry["symbol"], page_entry["site"]) if page_entry else None,
+                manifest_fallback,
+            ) if pair]
+            for control in observed_entries._walk(screen.get("controls") or []):
+                if control.get("state") != "pressed":
+                    continue
+                sent = control.get("requests") or ()
+                if not sent:
+                    continue
+                src_symbol, src_site = None, None
+                caught = control.get("handler") or {}
+                if caught.get("line") and (place := observed_entries._project(
+                        caught.get("source") or caught.get("url"), files, folder)):
+                    at = {"file": place, "line": caught["line"], "name": caught.get("name"),
+                          **({"start": caught["start"]} if caught.get("start") else {})}
+                    if (fn := _handler_at(facts, at)) is not None:
+                        anonymous = fn["name"] == "(anonymous)"
+                        src_symbol = fn["id"] if anonymous else facts.node(fn["id"])
+                        src_site = f"{place}:{fn['line']}"
+                if src_symbol is None:
+                    for ran in control.get("calls") or ():
+                        if ran.get("line") and (place := observed_entries._project(ran.get("source"), files, folder)):
+                            holder = facts.enclosing(place, ran["line"])
+                            src_symbol = (facts.node(holder["id"]) if holder else None) or f"{place}::{MODULE}"
+                            src_site = f"{place}:{holder['line'] if holder else ran['line']}"
+                            break
+                if src_symbol is None and fallbacks:
+                    src_symbol, src_site = fallbacks[0]
+                if not src_symbol or not src_site:
+                    continue
+                joined = control.get("joined") or ()
+                tree = observed_entries.call_tree(joined, (control["handler_id"],) if control.get("handler_id") else ())
+                ctrl_meta = {"name": control.get("name") or "", "role": control.get("role") or "",
+                             "page": screen_path,
+                             **({"opened_by": control["opened_by"]} if control.get("opened_by") else {})}
+                for item in sent:
+                    method = item.get("method")
+                    target_url = item.get("path") or item.get("url")
+                    key = REST.key(asking, method, target_url)
+                    if key is None:
+                        continue
+                    asked.append({
+                        "symbol": src_symbol,
+                        "site": src_site,
+                        **({"fallbacks": fallbacks} if fallbacks else {}),
+                        "key": key,
+                        "control": ctrl_meta,
+                        "request": {
+                            "method": str(method or "").upper(),
+                            "url": clean_url(str(item.get("url") or target_url)),
+                            "path": str(item.get("path") or observed_entries._path(str(item.get("url") or target_url))),
+                        },
+                        **({"server_calls": tree} if tree else {}),
+                    })
+    return asked
+
+
+def _join_observed_routes(observed_asked: list[dict], observed_offered: list[dict],
+                          static_route_edges: list[dict], gaps: list[dict]) -> list[dict]:
+    """Join observed browser requests to declared routes with `REST` (`T3.B.20`): a link that is both statically proven
+    and observed stays one edge carrying both grades (`confirmed`, `observed`), while an observed link not statically
+    proven becomes a new edge with `origin: 'osservato'` and `confidence: 'observed'`."""
+    if not observed_asked or not observed_offered:
+        return []
+    by_static: dict[tuple, list[dict]] = defaultdict(list)
+    for edge in static_route_edges:
+        route = edge["route"]
+        by_static[(edge["from"], edge["to"], route[1], route[2])].append(edge)
+    added: dict[tuple, dict] = {}
+    for call, found in join(REST, observed_asked, observed_offered):
+        if len(found) > 1:
+            gaps.append({
+                "site": call["site"], "symbol": call["symbol"],
+                "reason": f"observed route {' '.join(part for part in call['key'] if part)}: several handlers",
+                "key": list(call["key"]), "candidates": sorted(o["symbol"] for o in found),
+                "offered": sorted(o["site"] for o in found),
+            })
+            continue
+        if len(found) != 1:
+            continue
+        target = found[0]
+        src_symbol, src_site = call["symbol"], call["site"]
+        if src_symbol == target["symbol"]:
+            for fb_symbol, fb_site in call.get("fallbacks") or ():
+                if fb_symbol != target["symbol"]:
+                    src_symbol, src_site = fb_symbol, fb_site
+                    break
+        method = call["key"][1] if target["key"][1] == ANY_METHOD else target["key"][1]
+        route_key = [target["key"][0], method, target["key"][2]]
+        obs_payload = {
+            "control": call["control"],
+            "request": call["request"],
+            **({"server_calls": call["server_calls"]} if call.get("server_calls") else {}),
+        }
+        match_key = (src_symbol, target["symbol"], route_key[1], route_key[2])
+        if existing := by_static.get(match_key):
+            for edge in existing:
+                edge["confidence"] = edge_view.OBSERVED
+                edge["grades"] = ["confirmed", edge_view.OBSERVED]
+                edge.setdefault("observed", obs_payload)
+            continue
+        added.setdefault(match_key, {
+            "from": src_symbol, "to": target["symbol"], "type": "chiama", "origin": "osservato",
+            "confidence": edge_view.OBSERVED, "grades": [edge_view.OBSERVED],
+            "site": src_site, "route": route_key, "offered": target["site"], "observed": obs_payload,
+            **({"spec": True} if target.get("spec") else {}),
+        })
+    return list(added.values())
+
+
 def _classify_entries(candidates, attributes, decisions, held, actions, found, gaps):
     """Apply classifications to snapshot evidence, including the original attribute glob rules."""
     from daodan.core import entries
@@ -1667,16 +1887,19 @@ def _service_uses(called: dict, ties: dict, external: list[dict], added: set[str
 # ---------------------------------------------------------------- flows
 
 def trace(links: dict, start: str, direction: str, boundary: list[str] | None = None,
-          max_edges: int = MAX_EDGES) -> dict:
+          max_edges: int = MAX_EDGES, profile: str | None = None) -> dict:
     """Follow links from a node, each once, until nothing is left, a boundary or the budget stops it.
 
     `from` follows what the node causes: calls, activations, writes and the readers of
     what was written. `to` follows where the node's data comes from: the stores it
     reads, their writers and what those call. `through` lists the entry points whose
-    `from` flow contains the node.
+    `from` flow contains the node. With `profile`, only edges active in that profile
+    (`profile` None or equal to `profile`) are followed.
     """
     outgoing, incoming = defaultdict(list), defaultdict(list)
     for edge in links["edges"]:
+        if profile is not None and edge.get("profile") not in (None, profile):
+            continue
         outgoing[edge["from"]].append(edge)
         incoming[edge["to"]].append(edge)
     if direction == "through":
@@ -1757,23 +1980,24 @@ def _trace_path(links, start, direction, boundary, max_edges, outgoing, incoming
 # ---------------------------------------------------------------- levels
 
 LEVELS = ("codice", "moduli", "dati", "persone")
-RENAMED = {"fisico": "codice", "logico": "moduli", "ux": "persone"}  # the old names, still taken until T2.D
+RENAMED = {"fisico": "codice", "logico": "moduli", "ux": "persone"}  # old names, refused with their new names (`T2.D.2`)
 
 
 def level_name(level: str) -> str:
-    """A flow's level as LEVELS names it; an old name (`RENAMED`) is taken as its new one."""
-    level = RENAMED.get(level, level)
+    """A flow's level as LEVELS names it; an old name (`RENAMED`) is refused, naming its new one."""
+    if level in RENAMED:
+        raise ValueError(f"{level!r} ora si chiama {RENAMED[level]!r}: level must be one of {', '.join(LEVELS)}")
     if level not in LEVELS:
         raise ValueError(f"level must be one of {', '.join(LEVELS)}")
     return level
 
 
-def file_modules(manifest: Path) -> dict[str, str]:
-    """The module each file belongs to: the smallest module of the module graph that holds it. The implicit
-    `source-tree` holds the code no module holds: a file only there belongs to no module."""
+def _file_modules_from(manifest: Path, module_graph=None) -> dict[str, str]:
+    """The module each file belongs to, reusing `module_graph` when already ensured."""
     from daodan.core import modules
     try:
-        graph = json.loads(Path(modules.ensure_graph(manifest)["graph"]).read_text(encoding="utf-8"))
+        ensured = module_graph if module_graph is not None else modules.ensure_graph(manifest)
+        graph = json.loads(Path(ensured["graph"]).read_text(encoding="utf-8"))
     except (OSError, ValueError, KeyError):
         return {}
     out: dict[str, tuple[int, str]] = {}
@@ -1783,6 +2007,12 @@ def file_modules(manifest: Path) -> dict[str, str]:
             if file not in out or len(files) < out[file][0]:
                 out[file] = (len(files), module["name"])
     return {file: name for file, (_size, name) in out.items()}
+
+
+def file_modules(manifest: Path) -> dict[str, str]:
+    """The module each file belongs to: the smallest module of the module graph that holds it. The implicit
+    `source-tree` holds the code no module holds: a file only there belongs to no module."""
+    return _file_modules_from(manifest)
 
 
 def at_level(flow: dict, level: str, modules_of: dict[str, str]) -> dict:
@@ -1814,7 +2044,7 @@ def at_level(flow: dict, level: str, modules_of: dict[str, str]) -> dict:
         if source == target:
             continue
         key = (source, target, edge["type"], edge.get("origin"), edge.get("confidence"),
-               edge.get("resolver"), bool(edge.get("conflict")))
+               edge.get("resolver"), bool(edge.get("conflict")), edge.get("profile"))
         kept = merged.setdefault(key, {**edge, "from": source, "to": target, "links": 0})
         kept["links"] += 1
     reached = {seen_as(node) for node in flow["nodes"]}
@@ -2025,7 +2255,7 @@ def main(argv=None) -> int:
     group.add_argument("--to", dest="start_to")
     group.add_argument("--through", dest="start_through")
     trace_parser.add_argument("--boundary", action="append", default=None)
-    trace_parser.add_argument("--level", choices=LEVELS + tuple(RENAMED), default="codice")
+    trace_parser.add_argument("--level", choices=LEVELS, default="codice")
     args = parser.parse_args(argv)
     manifest = args.manifest.resolve()
     from daodan.core.run_store import store_of

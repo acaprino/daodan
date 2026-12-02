@@ -89,7 +89,7 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
 def _stage(args: argparse.Namespace, manifest: Path) -> dict:
     """One stage's report: an analyzer's graph of its languages."""
     with open_snapshot(manifest) as store:
-        project_root = (Path(store["root"]) / store["target"]).resolve()
+        project_root = Path(store["root"]).resolve()
     if project_root.is_file():
         project_root = project_root.parent
     spec = next(spec for spec in engine_pass.ENGINES if spec.name == args.engine)

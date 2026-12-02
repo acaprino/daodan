@@ -39,7 +39,7 @@ from daodan.core.premap import suffix_table  # noqa: E402
 
 ROOT = SCRIPT_DIR.parents[1]
 DOC = ROOT / "docs/plugins/codebase-map-supporto.md"
-RESULTS = ROOT / "benchmarks/project-model/results"
+RESULTS = ROOT / "tests/fixtures/benchmarks/project-model/results"
 RUN = "2026-11-16-finale"  # the last pipeline run over the whole corpus; the later ones have a few cases each
 STACK = ("daodan_stack.json", "29 novembre 2026", "d547942e6eddfe6d")  # file, date, the code its records name
 REGISTER = ROOT / "docs/verification/2026-11-16-registro-difetti.md"

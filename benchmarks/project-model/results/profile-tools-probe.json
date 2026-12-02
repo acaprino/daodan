@@ -1,0 +1,1415 @@
+{
+  "tools": {
+    "docker-compose": {
+      "version": "5.6.1",
+      "sha256": "47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0",
+      "download_mb": 31.16,
+      "binary_mb": 31.16,
+      "download_seconds": 0.49
+    },
+    "kustomize": {
+      "version": "5.8.3",
+      "sha256": "cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61",
+      "download_mb": 4.83,
+      "binary_mb": 12.82,
+      "download_seconds": 0.23
+    },
+    "skaffold": {
+      "version": "2.25.0",
+      "sha256": "42b9e2e3246c19b78fcc53dd60cc7ded1da8704293886b909a2a02b9bef34d20",
+      "download_mb": 121.81,
+      "binary_mb": 121.81,
+      "download_seconds": 1.08
+    },
+    "helm": {
+      "version": "4.3.2",
+      "sha256": "d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983",
+      "download_mb": 19.43,
+      "binary_mb": 63.24,
+      "download_seconds": 0.61
+    }
+  },
+  "boa_configs": {
+    "kubernetes-manifests/config.yaml": {
+      "docs": 4,
+      "workloads": [],
+      "services": [],
+      "configmaps": {
+        "environment-config": {
+          "LOCAL_ROUTING_NUM": "883745000",
+          "PUB_KEY_PATH": "/tmp/.ssh/publickey"
+        },
+        "service-api-config": {
+          "TRANSACTIONS_API_ADDR": "ledgerwriter:8080",
+          "BALANCES_API_ADDR": "balancereader:8080",
+          "HISTORY_API_ADDR": "transactionhistory:8080",
+          "CONTACTS_API_ADDR": "contacts:8080",
+          "USERSERVICE_API_ADDR": "userservice:8080"
+        },
+        "demo-data-config": {
+          "USE_DEMO_DATA": "True",
+          "DEMO_LOGIN_USERNAME": "testuser",
+          "DEMO_LOGIN_PASSWORD": "bankofanthos"
+        }
+      }
+    },
+    "src/ledgermonolith/config.yaml": {
+      "docs": 4,
+      "workloads": [],
+      "services": [],
+      "configmaps": {
+        "environment-config": {
+          "LOCAL_ROUTING_NUM": "883745000",
+          "PUB_KEY_PATH": "/tmp/.ssh/publickey"
+        },
+        "service-api-config": {
+          "TRANSACTIONS_API_ADDR": "ledgermonolith-service.c.[PROJECT_ID].internal:8080",
+          "BALANCES_API_ADDR": "ledgermonolith-service.c.[PROJECT_ID].internal:8080",
+          "HISTORY_API_ADDR": "ledgermonolith-service.c.[PROJECT_ID].internal:8080",
+          "CONTACTS_API_ADDR": "contacts:8080",
+          "USERSERVICE_API_ADDR": "userservice:8080"
+        },
+        "demo-data-config": {
+          "USE_DEMO_DATA": "True",
+          "DEMO_LOGIN_USERNAME": "testuser",
+          "DEMO_LOGIN_PASSWORD": "bankofanthos"
+        }
+      }
+    }
+  },
+  "probes": [
+    {
+      "label": "boa:skaffold:diagnose:default",
+      "argv": [
+        "/tools/skaffold",
+        "diagnose",
+        "--yaml-only"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.65,
+      "stdout_bytes": 7846,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "docs": 13,
+        "artifacts": [
+          {
+            "image": "e2e-tests",
+            "context": "/work/.github/workflows/ui-tests"
+          },
+          {
+            "image": "contacts",
+            "context": "/work/src/accounts/contacts"
+          },
+          {
+            "image": "userservice",
+            "context": "/work/src/accounts/userservice"
+          },
+          {
+            "image": "balancereader",
+            "context": "/work"
+          },
+          {
+            "image": "ledgerwriter",
+            "context": "/work"
+          },
+          {
+            "image": "transactionhistory",
+            "context": "/work"
+          },
+          {
+            "image": "frontend",
+            "context": "/work/src/frontend"
+          }
+        ],
+        "manifests_count": 0
+      }
+    },
+    {
+      "label": "boa:skaffold:diagnose:development",
+      "argv": [
+        "/tools/skaffold",
+        "diagnose",
+        "--yaml-only",
+        "-p",
+        "development"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.21,
+      "stdout_bytes": 9757,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "docs": 13,
+        "artifacts": [
+          {
+            "image": "e2e-tests",
+            "context": "/work/.github/workflows/ui-tests"
+          },
+          {
+            "image": "accounts-db",
+            "context": "/work/src/accounts/accounts-db"
+          },
+          {
+            "image": "contacts",
+            "context": "/work/src/accounts/contacts"
+          },
+          {
+            "image": "userservice",
+            "context": "/work/src/accounts/userservice"
+          },
+          {
+            "image": "ledger-db",
+            "context": "/work/src/ledger/ledger-db"
+          },
+          {
+            "image": "balancereader",
+            "context": "/work"
+          },
+          {
+            "image": "ledgerwriter",
+            "context": "/work"
+          },
+          {
+            "image": "transactionhistory",
+            "context": "/work"
+          },
+          {
+            "image": "frontend",
+            "context": "/work/src/frontend"
+          },
+          {
+            "image": "loadgenerator",
+            "context": "/work/src/loadgenerator"
+          }
+        ],
+        "manifests_count": 9
+      }
+    },
+    {
+      "label": "boa:skaffold:diagnose:production",
+      "argv": [
+        "/tools/skaffold",
+        "diagnose",
+        "--yaml-only",
+        "-p",
+        "production"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.21,
+      "stdout_bytes": 8615,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "docs": 13,
+        "artifacts": [
+          {
+            "image": "e2e-tests",
+            "context": "/work/.github/workflows/ui-tests"
+          },
+          {
+            "image": "contacts",
+            "context": "/work/src/accounts/contacts"
+          },
+          {
+            "image": "userservice",
+            "context": "/work/src/accounts/userservice"
+          },
+          {
+            "image": "balancereader",
+            "context": "/work"
+          },
+          {
+            "image": "ledgerwriter",
+            "context": "/work"
+          },
+          {
+            "image": "transactionhistory",
+            "context": "/work"
+          },
+          {
+            "image": "frontend",
+            "context": "/work/src/frontend"
+          }
+        ],
+        "manifests_count": 8
+      }
+    },
+    {
+      "label": "boa:skaffold:render:default",
+      "argv": [
+        "sh",
+        "-c",
+        "/tools/skaffold render --verbosity=error --offline=true --digest-source=none --output=/tmp/r.yaml >/dev/null && cat /tmp/r.yaml"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.24,
+      "stdout_bytes": 1,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n\nTo help improve the quality of this product, we collect anonymized usage data for details on what is tracked and how we use this data visit <https://skaffold.dev/docs/resources/telemetry/>. This data is handled in accordance with our privacy policy <https://policies.google.com/privacy>\n\nYou may choose to opt out of this collection by running the following command:\n\tskaffold config set --global collect-metrics false\n",
+      "summary": {
+        "docs": 0,
+        "workloads": [],
+        "services": [],
+        "configmaps": {}
+      }
+    },
+    {
+      "label": "boa:skaffold:render:development",
+      "argv": [
+        "sh",
+        "-c",
+        "/tools/skaffold render --verbosity=error --offline=true --digest-source=none -p development --output=/tmp/r.yaml >/dev/null && cat /tmp/r.yaml"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.47,
+      "stdout_bytes": 75991,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n\nTo help improve the quality of this product, we collect anonymized usage data for details on what is tracked and how we use this data visit <https://skaffold.dev/docs/resources/telemetry/>. This data is handled in accordance with our privacy policy <https://policies.google.com/privacy>\n\nYou may choose to opt out of this collection by running the following command:\n\tskaffold config set --global collect-metrics false\n",
+      "summary": {
+        "docs": 59,
+        "workloads": [
+          {
+            "kind": "StatefulSet",
+            "name": "accounts-db",
+            "images": [
+              "accounts-db"
+            ],
+            "env_keys": [],
+            "env_from": [
+              "accounts-db-config",
+              "demo-data-config",
+              "environment-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "contacts",
+            "images": [
+              "contacts"
+            ],
+            "env_keys": [
+              "ENABLE_TRACING",
+              "LOG_LEVEL",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "accounts-db-config",
+              "environment-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "userservice",
+            "images": [
+              "userservice"
+            ],
+            "env_keys": [
+              "ENABLE_TRACING",
+              "LOG_LEVEL",
+              "PORT",
+              "PRIV_KEY_PATH",
+              "TOKEN_EXPIRY_SECONDS",
+              "VERSION"
+            ],
+            "env_from": [
+              "accounts-db-config",
+              "environment-config"
+            ]
+          },
+          {
+            "kind": "StatefulSet",
+            "name": "ledger-db",
+            "images": [
+              "ledger-db"
+            ],
+            "env_keys": [],
+            "env_from": [
+              "demo-data-config",
+              "environment-config",
+              "ledger-db-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "balancereader",
+            "images": [
+              "balancereader"
+            ],
+            "env_keys": [
+              "CACHE_SIZE",
+              "ENABLE_METRICS",
+              "ENABLE_TRACING",
+              "JVM_OPTS",
+              "LOG_LEVEL",
+              "NAMESPACE",
+              "POLL_MS",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "ledger-db-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "ledgerwriter",
+            "images": [
+              "ledgerwriter"
+            ],
+            "env_keys": [
+              "ENABLE_METRICS",
+              "ENABLE_TRACING",
+              "JVM_OPTS",
+              "LOG_LEVEL",
+              "NAMESPACE",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "ledger-db-config",
+              "service-api-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "transactionhistory",
+            "images": [
+              "transactionhistory"
+            ],
+            "env_keys": [
+              "CACHE_MINUTES",
+              "CACHE_SIZE",
+              "ENABLE_METRICS",
+              "ENABLE_TRACING",
+              "HISTORY_LIMIT",
+              "JVM_OPTS",
+              "LOG_LEVEL",
+              "NAMESPACE",
+              "POLL_MS",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "ledger-db-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "frontend",
+            "images": [
+              "frontend"
+            ],
+            "env_keys": [
+              "ALLOWED_OAUTH_REDIRECT_URI",
+              "DEFAULT_PASSWORD",
+              "DEFAULT_USERNAME",
+              "ENABLE_TRACING",
+              "LOG_LEVEL",
+              "PORT",
+              "REGISTERED_OAUTH_CLIENT_ID",
+              "SCHEME",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "service-api-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "loadgenerator",
+            "images": [
+              "loadgenerator"
+            ],
+            "env_keys": [
+              "FRONTEND_ADDR",
+              "LOG_LEVEL",
+              "USERS"
+            ],
+            "env_from": []
+          }
+        ],
+        "services": [
+          "accounts-db",
+          "balancereader",
+          "contacts",
+          "frontend",
+          "ledger-db",
+          "ledgerwriter",
+          "transactionhistory",
+          "userservice"
+        ],
+        "configmaps": {
+          "accounts-db-config": {
+            "ACCOUNTS_DB_URI": "postgresql://accounts-admin:accounts-pwd@accounts-db:5432/accounts-db",
+            "POSTGRES_DB": "accounts-db",
+            "POSTGRES_PASSWORD": "accounts-pwd",
+            "POSTGRES_USER": "accounts-admin"
+          },
+          "demo-data-config": {
+            "DEMO_LOGIN_PASSWORD": "bankofanthos",
+            "DEMO_LOGIN_USERNAME": "testuser",
+            "USE_DEMO_DATA": "True"
+          },
+          "environment-config": {
+            "LOCAL_ROUTING_NUM": "883745000",
+            "PUB_KEY_PATH": "/tmp/.ssh/publickey"
+          },
+          "service-api-config": {
+            "BALANCES_API_ADDR": "balancereader:8080",
+            "CONTACTS_API_ADDR": "contacts:8080",
+            "HISTORY_API_ADDR": "transactionhistory:8080",
+            "TRANSACTIONS_API_ADDR": "ledgerwriter:8080",
+            "USERSERVICE_API_ADDR": "userservice:8080"
+          },
+          "ledger-db-config": {
+            "POSTGRES_DB": "postgresdb",
+            "POSTGRES_PASSWORD": "password",
+            "POSTGRES_USER": "admin",
+            "SPRING_DATASOURCE_PASSWORD": "password",
+            "SPRING_DATASOURCE_URL": "jdbc:postgresql://ledger-db:5432/postgresdb",
+            "SPRING_DATASOURCE_USERNAME": "admin"
+          }
+        }
+      }
+    },
+    {
+      "label": "boa:skaffold:render:production",
+      "argv": [
+        "sh",
+        "-c",
+        "/tools/skaffold render --verbosity=error --offline=true --digest-source=none -p production --output=/tmp/r.yaml >/dev/null && cat /tmp/r.yaml"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.46,
+      "stdout_bytes": 26155,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n\nTo help improve the quality of this product, we collect anonymized usage data for details on what is tracked and how we use this data visit <https://skaffold.dev/docs/resources/telemetry/>. This data is handled in accordance with our privacy policy <https://policies.google.com/privacy>\n\nYou may choose to opt out of this collection by running the following command:\n\tskaffold config set --global collect-metrics false\n",
+      "summary": {
+        "docs": 18,
+        "workloads": [
+          {
+            "kind": "Deployment",
+            "name": "contacts",
+            "images": [
+              "contacts",
+              "gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.8.0-alpine@sha256:bd14f09aa889b490a361522293cc4aa539937b6d64bc740794843ac814e58f6f"
+            ],
+            "env_keys": [
+              "CSQL_PROXY_INSTANCE_CONNECTION_NAME",
+              "ENABLE_TRACING",
+              "LOG_LEVEL",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "accounts-db-config",
+              "environment-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "userservice",
+            "images": [
+              "userservice",
+              "gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.8.0-alpine@sha256:bd14f09aa889b490a361522293cc4aa539937b6d64bc740794843ac814e58f6f"
+            ],
+            "env_keys": [
+              "CSQL_PROXY_INSTANCE_CONNECTION_NAME",
+              "ENABLE_TRACING",
+              "LOG_LEVEL",
+              "PORT",
+              "PRIV_KEY_PATH",
+              "TOKEN_EXPIRY_SECONDS",
+              "VERSION"
+            ],
+            "env_from": [
+              "accounts-db-config",
+              "environment-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "balancereader",
+            "images": [
+              "balancereader",
+              "gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.8.0-alpine@sha256:bd14f09aa889b490a361522293cc4aa539937b6d64bc740794843ac814e58f6f"
+            ],
+            "env_keys": [
+              "CACHE_SIZE",
+              "CSQL_PROXY_INSTANCE_CONNECTION_NAME",
+              "ENABLE_METRICS",
+              "ENABLE_TRACING",
+              "JVM_OPTS",
+              "LOG_LEVEL",
+              "NAMESPACE",
+              "POLL_MS",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "ledger-db-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "ledgerwriter",
+            "images": [
+              "ledgerwriter",
+              "gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.8.0-alpine@sha256:bd14f09aa889b490a361522293cc4aa539937b6d64bc740794843ac814e58f6f"
+            ],
+            "env_keys": [
+              "CSQL_PROXY_INSTANCE_CONNECTION_NAME",
+              "ENABLE_METRICS",
+              "ENABLE_TRACING",
+              "JVM_OPTS",
+              "LOG_LEVEL",
+              "NAMESPACE",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "ledger-db-config",
+              "service-api-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "transactionhistory",
+            "images": [
+              "transactionhistory",
+              "gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.8.0-alpine@sha256:bd14f09aa889b490a361522293cc4aa539937b6d64bc740794843ac814e58f6f"
+            ],
+            "env_keys": [
+              "CACHE_MINUTES",
+              "CACHE_SIZE",
+              "CSQL_PROXY_INSTANCE_CONNECTION_NAME",
+              "ENABLE_METRICS",
+              "ENABLE_TRACING",
+              "HISTORY_LIMIT",
+              "JVM_OPTS",
+              "LOG_LEVEL",
+              "NAMESPACE",
+              "POLL_MS",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "ledger-db-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "frontend",
+            "images": [
+              "frontend"
+            ],
+            "env_keys": [
+              "ALLOWED_OAUTH_REDIRECT_URI",
+              "DEFAULT_PASSWORD",
+              "DEFAULT_USERNAME",
+              "ENABLE_TRACING",
+              "LOG_LEVEL",
+              "PORT",
+              "REGISTERED_OAUTH_CLIENT_ID",
+              "SCHEME",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "service-api-config"
+            ]
+          }
+        ],
+        "services": [
+          "balancereader",
+          "contacts",
+          "frontend",
+          "ledgerwriter",
+          "transactionhistory",
+          "userservice"
+        ],
+        "configmaps": {
+          "accounts-db-config": {
+            "ACCOUNTS_DB_URI": "postgresql://admin:admin@127.0.0.1:5432/accounts-db",
+            "POSTGRES_DB": "accounts-db",
+            "POSTGRES_PASSWORD": "admin",
+            "POSTGRES_USER": "admin"
+          },
+          "ledger-db-config": {
+            "POSTGRES_DB": "ledger-db",
+            "POSTGRES_PASSWORD": "admin",
+            "POSTGRES_USER": "admin",
+            "SPRING_DATASOURCE_PASSWORD": "admin",
+            "SPRING_DATASOURCE_URL": "jdbc:postgresql://127.0.0.1:5432/ledger-db",
+            "SPRING_DATASOURCE_USERNAME": "admin"
+          }
+        }
+      }
+    },
+    {
+      "label": "boa:kustomize:frontend:development",
+      "argv": [
+        "/tools/kustomize",
+        "build",
+        "src/frontend/k8s/overlays/development"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.17,
+      "stdout_bytes": 3401,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n",
+      "summary": {
+        "docs": 2,
+        "workloads": [
+          {
+            "kind": "Deployment",
+            "name": "frontend",
+            "images": [
+              "frontend"
+            ],
+            "env_keys": [
+              "ALLOWED_OAUTH_REDIRECT_URI",
+              "DEFAULT_PASSWORD",
+              "DEFAULT_USERNAME",
+              "ENABLE_TRACING",
+              "LOG_LEVEL",
+              "PORT",
+              "REGISTERED_OAUTH_CLIENT_ID",
+              "SCHEME",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "service-api-config"
+            ]
+          }
+        ],
+        "services": [
+          "frontend"
+        ],
+        "configmaps": {}
+      }
+    },
+    {
+      "label": "boa:kustomize:frontend:production",
+      "argv": [
+        "/tools/kustomize",
+        "build",
+        "src/frontend/k8s/overlays/production"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.19,
+      "stdout_bytes": 5053,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n# Warning: 'patchesStrategicMerge' is deprecated. Please use 'patches' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n",
+      "summary": {
+        "docs": 6,
+        "workloads": [
+          {
+            "kind": "Deployment",
+            "name": "frontend",
+            "images": [
+              "frontend"
+            ],
+            "env_keys": [
+              "ALLOWED_OAUTH_REDIRECT_URI",
+              "DEFAULT_PASSWORD",
+              "DEFAULT_USERNAME",
+              "ENABLE_TRACING",
+              "LOG_LEVEL",
+              "PORT",
+              "REGISTERED_OAUTH_CLIENT_ID",
+              "SCHEME",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "service-api-config"
+            ]
+          }
+        ],
+        "services": [
+          "frontend"
+        ],
+        "configmaps": {}
+      }
+    },
+    {
+      "label": "boa:kustomize:accounts-db:development",
+      "argv": [
+        "/tools/kustomize",
+        "build",
+        "src/accounts/accounts-db/k8s/overlays/development"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.15,
+      "stdout_bytes": 2054,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n",
+      "summary": {
+        "docs": 3,
+        "workloads": [
+          {
+            "kind": "StatefulSet",
+            "name": "accounts-db",
+            "images": [
+              "accounts-db"
+            ],
+            "env_keys": [],
+            "env_from": [
+              "accounts-db-config",
+              "demo-data-config",
+              "environment-config"
+            ]
+          }
+        ],
+        "services": [
+          "accounts-db"
+        ],
+        "configmaps": {
+          "accounts-db-config": {
+            "ACCOUNTS_DB_URI": "postgresql://accounts-admin:accounts-pwd@accounts-db:5432/accounts-db",
+            "POSTGRES_DB": "accounts-db",
+            "POSTGRES_PASSWORD": "accounts-pwd",
+            "POSTGRES_USER": "accounts-admin"
+          }
+        }
+      }
+    },
+    {
+      "label": "boa:kustomize:ledgerwriter:base",
+      "argv": [
+        "/tools/kustomize",
+        "build",
+        "src/ledger/ledgerwriter/k8s/base"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.16,
+      "stdout_bytes": 2941,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n# Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.\n",
+      "summary": {
+        "docs": 2,
+        "workloads": [
+          {
+            "kind": "Deployment",
+            "name": "ledgerwriter",
+            "images": [
+              "ledgerwriter"
+            ],
+            "env_keys": [
+              "ENABLE_METRICS",
+              "ENABLE_TRACING",
+              "JVM_OPTS",
+              "LOG_LEVEL",
+              "NAMESPACE",
+              "PORT",
+              "VERSION"
+            ],
+            "env_from": [
+              "environment-config",
+              "ledger-db-config",
+              "service-api-config"
+            ]
+          }
+        ],
+        "services": [
+          "ledgerwriter"
+        ],
+        "configmaps": {}
+      }
+    },
+    {
+      "label": "boa:kustomize:iac:production",
+      "argv": [
+        "/tools/kustomize",
+        "build",
+        "iac/acm-multienv-cicd-anthos-autopilot/overlays/production"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.14,
+      "stdout_bytes": 6801,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "docs": 7,
+        "workloads": [],
+        "services": [],
+        "configmaps": {
+          "cloud-sql-admin": {
+            "connectionName": "bank-of-anthos-ci:us-central1:bank-of-anthos-db-production"
+          },
+          "demo-data-config": {
+            "DEMO_LOGIN_PASSWORD": "bankofanthos",
+            "DEMO_LOGIN_USERNAME": "testuser",
+            "USE_DEMO_DATA": "True"
+          },
+          "environment-config": {
+            "LOCAL_ROUTING_NUM": "883745000",
+            "PUB_KEY_PATH": "/tmp/.ssh/publickey"
+          },
+          "service-api-config": {
+            "BALANCES_API_ADDR": "balancereader:8080",
+            "CONTACTS_API_ADDR": "contacts:8080",
+            "HISTORY_API_ADDR": "transactionhistory:8080",
+            "TRANSACTIONS_API_ADDR": "ledgerwriter:8080",
+            "USERSERVICE_API_ADDR": "userservice:8080"
+          }
+        }
+      }
+    },
+    {
+      "label": "voting-app:compose:base",
+      "argv": [
+        "/tools/docker-compose",
+        "-f",
+        "docker-compose.yml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.17,
+      "stdout_bytes": 3860,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "services_count": 5,
+        "services": {
+          "db": {
+            "image": "postgres:15-alpine",
+            "build": false,
+            "profiles": [],
+            "env_keys": [
+              "POSTGRES_PASSWORD",
+              "POSTGRES_USER"
+            ]
+          },
+          "redis": {
+            "image": "redis:alpine",
+            "build": false,
+            "profiles": [],
+            "env_keys": []
+          },
+          "result": {
+            "image": "",
+            "build": true,
+            "profiles": [],
+            "env_keys": []
+          },
+          "vote": {
+            "image": "",
+            "build": true,
+            "profiles": [],
+            "env_keys": []
+          },
+          "worker": {
+            "image": "",
+            "build": true,
+            "profiles": [],
+            "env_keys": []
+          }
+        }
+      }
+    },
+    {
+      "label": "voting-app:compose:seed",
+      "argv": [
+        "/tools/docker-compose",
+        "-f",
+        "docker-compose.yml",
+        "--profile",
+        "seed",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.18,
+      "stdout_bytes": 4279,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "services_count": 6,
+        "services": {
+          "db": {
+            "image": "postgres:15-alpine",
+            "build": false,
+            "profiles": [],
+            "env_keys": [
+              "POSTGRES_PASSWORD",
+              "POSTGRES_USER"
+            ]
+          },
+          "redis": {
+            "image": "redis:alpine",
+            "build": false,
+            "profiles": [],
+            "env_keys": []
+          },
+          "result": {
+            "image": "",
+            "build": true,
+            "profiles": [],
+            "env_keys": []
+          },
+          "seed": {
+            "image": "",
+            "build": true,
+            "profiles": [
+              "seed"
+            ],
+            "env_keys": []
+          },
+          "vote": {
+            "image": "",
+            "build": true,
+            "profiles": [],
+            "env_keys": []
+          },
+          "worker": {
+            "image": "",
+            "build": true,
+            "profiles": [],
+            "env_keys": []
+          }
+        }
+      }
+    },
+    {
+      "label": "umami:compose:base",
+      "argv": [
+        "/tools/docker-compose",
+        "-f",
+        "docker-compose.test.yml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.17,
+      "stdout_bytes": 1475,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "services_count": 1,
+        "services": {
+          "db": {
+            "image": "postgres:15-alpine",
+            "build": false,
+            "profiles": [],
+            "env_keys": [
+              "POSTGRES_DB",
+              "POSTGRES_PASSWORD",
+              "POSTGRES_USER"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "umami:compose:clickhouse",
+      "argv": [
+        "/tools/docker-compose",
+        "-f",
+        "docker-compose.test.yml",
+        "--profile",
+        "clickhouse",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.18,
+      "stdout_bytes": 4338,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "services_count": 3,
+        "services": {
+          "clickhouse": {
+            "image": "clickhouse/clickhouse-server:25.8",
+            "build": false,
+            "profiles": [
+              "clickhouse"
+            ],
+            "env_keys": [
+              "CLICKHOUSE_DB",
+              "CLICKHOUSE_PASSWORD",
+              "CLICKHOUSE_USER"
+            ]
+          },
+          "db": {
+            "image": "postgres:15-alpine",
+            "build": false,
+            "profiles": [],
+            "env_keys": [
+              "POSTGRES_DB",
+              "POSTGRES_PASSWORD",
+              "POSTGRES_USER"
+            ]
+          },
+          "umami-clickhouse": {
+            "image": "umami-test:local",
+            "build": true,
+            "profiles": [
+              "clickhouse"
+            ],
+            "env_keys": [
+              "APP_SECRET",
+              "CLICKHOUSE_URL",
+              "DATABASE_URL",
+              "DISABLE_BOT_CHECK",
+              "DISABLE_TELEMETRY",
+              "DISABLE_UPDATES",
+              "MCP_ENABLED",
+              "TWO_FACTOR_ENCRYPTION_KEY"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "umami:compose:postgres",
+      "argv": [
+        "/tools/docker-compose",
+        "-f",
+        "docker-compose.test.yml",
+        "--profile",
+        "postgres",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.16,
+      "stdout_bytes": 2770,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "services_count": 2,
+        "services": {
+          "db": {
+            "image": "postgres:15-alpine",
+            "build": false,
+            "profiles": [],
+            "env_keys": [
+              "POSTGRES_DB",
+              "POSTGRES_PASSWORD",
+              "POSTGRES_USER"
+            ]
+          },
+          "umami": {
+            "image": "umami-test:local",
+            "build": true,
+            "profiles": [
+              "postgres"
+            ],
+            "env_keys": [
+              "APP_SECRET",
+              "DATABASE_URL",
+              "DISABLE_BOT_CHECK",
+              "DISABLE_TELEMETRY",
+              "DISABLE_UPDATES",
+              "MCP_ENABLED",
+              "TWO_FACTOR_ENCRYPTION_KEY"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "hoppscotch:compose:base",
+      "argv": [
+        "/tools/docker-compose",
+        "-f",
+        "docker-compose.yml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.18,
+      "stdout_bytes": 38,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "services_count": 0,
+        "services": {}
+      }
+    },
+    {
+      "label": "hoppscotch:compose:default",
+      "argv": [
+        "/tools/docker-compose",
+        "-f",
+        "docker-compose.yml",
+        "--profile",
+        "default",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "returncode": 1,
+      "seconds": 0.19,
+      "stdout_bytes": 0,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\nenv file /work/.env not found: stat /work/.env: no such file or directory\n",
+      "summary": {}
+    },
+    {
+      "label": "hoppscotch:compose:default-no-db",
+      "argv": [
+        "/tools/docker-compose",
+        "-f",
+        "docker-compose.yml",
+        "--profile",
+        "default-no-db",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cwd": ".",
+      "returncode": 1,
+      "seconds": 0.17,
+      "stdout_bytes": 0,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\nenv file /work/.env not found: stat /work/.env: no such file or directory\n",
+      "summary": {}
+    },
+    {
+      "label": "kuvasz:helm:base",
+      "argv": [
+        "/tools/helm",
+        "template",
+        "daodan",
+        "helm/kuvasz-uptime"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.17,
+      "stdout_bytes": 9150,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "docs": 8,
+        "workloads": [
+          {
+            "kind": "Deployment",
+            "name": "daodan-kuvasz-uptime",
+            "images": [
+              "kuvaszmonitoring/kuvasz:latest"
+            ],
+            "env_keys": [
+              "ADMIN_PASSWORD",
+              "ADMIN_USER",
+              "DATABASE_HOST",
+              "DATABASE_NAME",
+              "DATABASE_PASSWORD",
+              "DATABASE_PORT",
+              "DATABASE_USER",
+              "ENABLE_AUTH",
+              "TZ"
+            ],
+            "env_from": []
+          },
+          {
+            "kind": "StatefulSet",
+            "name": "daodan-postgresql",
+            "images": [
+              "pgautoupgrade/pgautoupgrade:18-alpine"
+            ],
+            "env_keys": [
+              "POSTGRES_DB",
+              "POSTGRES_INITDB_ARGS",
+              "POSTGRES_PASSWORD",
+              "POSTGRES_USER",
+              "TZ"
+            ],
+            "env_from": []
+          }
+        ],
+        "services": [
+          "daodan-kuvasz-uptime",
+          "daodan-postgresql"
+        ],
+        "configmaps": {
+          "daodan-kuvasz-uptime-config": {
+            "kuvasz.yml": ""
+          }
+        }
+      }
+    },
+    {
+      "label": "quarkus:helm:umbrella:base",
+      "argv": [
+        "/tools/helm",
+        "template",
+        "daodan",
+        "deploy/helm/kubernetes"
+      ],
+      "cwd": ".",
+      "returncode": 1,
+      "seconds": 0.17,
+      "stdout_bytes": 0,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\nError: an error occurred while checking for chart dependencies. You may need to run 'helm dependency build' to fetch missing dependencies: found in Chart.yaml, but missing in charts/ directory: grpc-locations, rest-narration, rest-villains, rest-heroes, rest-fights, event-statistics, ui-super-heroes\n",
+      "summary": {}
+    },
+    {
+      "label": "quarkus:helm:rest-heroes:base",
+      "argv": [
+        "/tools/helm",
+        "template",
+        "daodan",
+        "rest-heroes/deploy/helm/kubernetes"
+      ],
+      "cwd": ".",
+      "returncode": 1,
+      "seconds": 0.17,
+      "stdout_bytes": 0,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\nError: rest-heroes/templates/service.yaml:44:28\n  executing \"rest-heroes/templates/service.yaml\" at <.Values.app.ports.http>:\n    nil pointer evaluating interface {}.ports\n\nUse --debug flag to render out invalid YAML\n",
+      "summary": {}
+    },
+    {
+      "label": "quarkus:helm:rest-heroes:native",
+      "argv": [
+        "/tools/helm",
+        "template",
+        "daodan",
+        "rest-heroes/deploy/helm/kubernetes",
+        "-f",
+        "rest-heroes/deploy/helm/kubernetes/values-native.yaml"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.19,
+      "stdout_bytes": 9005,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "docs": 8,
+        "workloads": [
+          {
+            "kind": "Deployment",
+            "name": "heroes-db",
+            "images": [
+              "postgres:18"
+            ],
+            "env_keys": [],
+            "env_from": [
+              "heroes-db-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "rest-heroes",
+            "images": [
+              "quay.io/quarkus-super-heroes/rest-heroes:native-latest"
+            ],
+            "env_keys": [
+              "KUBERNETES_NAMESPACE",
+              "QUARKUS_OTEL_K8S_RESOURCE_CONTAINER_NAME",
+              "QUARKUS_OTEL_K8S_RESOURCE_DEPLOYMENT_NAME",
+              "QUARKUS_OTEL_K8S_RESOURCE_NAMESPACE",
+              "QUARKUS_OTEL_K8S_RESOURCE_NODE_NAME",
+              "QUARKUS_OTEL_K8S_RESOURCE_POD_NAME",
+              "QUARKUS_OTEL_K8S_RESOURCE_POD_UID"
+            ],
+            "env_from": [
+              "rest-heroes-config",
+              "rest-heroes-config-creds"
+            ]
+          }
+        ],
+        "services": [
+          "heroes-db",
+          "rest-heroes"
+        ],
+        "configmaps": {
+          "rest-heroes-config": {
+            "quarkus.hibernate-orm.schema-management.strategy": "validate",
+            "quarkus.hibernate-orm.sql-load-script": "no-file",
+            "quarkus.datasource.reactive.url": "postgresql://heroes-db:5432/heroes_database",
+            "quarkus.otel.exporter.otlp.endpoint": "http://otel-lgtm:4318"
+          },
+          "heroes-db-init": {
+            "get-data.sh": "#!/bin/bash\n\ncurl https://raw.githubusercontent.com/quarkusio/quarkus-super-heroes/main/rest-heroes/deploy/db-init/initialize-tables.sql --output /docker-entrypoint-initdb.d/1-init-tables.sql"
+          }
+        }
+      }
+    },
+    {
+      "label": "quarkus:helm:rest-heroes:java25",
+      "argv": [
+        "/tools/helm",
+        "template",
+        "daodan",
+        "rest-heroes/deploy/helm/kubernetes",
+        "-f",
+        "rest-heroes/deploy/helm/kubernetes/values-java25.yaml"
+      ],
+      "cwd": ".",
+      "returncode": 0,
+      "seconds": 0.18,
+      "stdout_bytes": 9006,
+      "stderr": "WARNING: Your kernel does not support swap limit capabilities or the cgroup is not mounted. Memory limited without swap.\n",
+      "summary": {
+        "docs": 8,
+        "workloads": [
+          {
+            "kind": "Deployment",
+            "name": "heroes-db",
+            "images": [
+              "postgres:18"
+            ],
+            "env_keys": [],
+            "env_from": [
+              "heroes-db-config"
+            ]
+          },
+          {
+            "kind": "Deployment",
+            "name": "rest-heroes",
+            "images": [
+              "quay.io/quarkus-super-heroes/rest-heroes:java25-latest"
+            ],
+            "env_keys": [
+              "KUBERNETES_NAMESPACE",
+              "QUARKUS_OTEL_K8S_RESOURCE_CONTAINER_NAME",
+              "QUARKUS_OTEL_K8S_RESOURCE_DEPLOYMENT_NAME",
+              "QUARKUS_OTEL_K8S_RESOURCE_NAMESPACE",
+              "QUARKUS_OTEL_K8S_RESOURCE_NODE_NAME",
+              "QUARKUS_OTEL_K8S_RESOURCE_POD_NAME",
+              "QUARKUS_OTEL_K8S_RESOURCE_POD_UID"
+            ],
+            "env_from": [
+              "rest-heroes-config",
+              "rest-heroes-config-creds"
+            ]
+          }
+        ],
+        "services": [
+          "heroes-db",
+          "rest-heroes"
+        ],
+        "configmaps": {
+          "rest-heroes-config": {
+            "quarkus.hibernate-orm.schema-management.strategy": "validate",
+            "quarkus.hibernate-orm.sql-load-script": "no-file",
+            "quarkus.datasource.reactive.url": "postgresql://heroes-db:5432/heroes_database",
+            "quarkus.otel.exporter.otlp.endpoint": "http://otel-lgtm:4318"
+          },
+          "heroes-db-init": {
+            "get-data.sh": "#!/bin/bash\n\ncurl https://raw.githubusercontent.com/quarkusio/quarkus-super-heroes/main/rest-heroes/deploy/db-init/initialize-tables.sql --output /docker-entrypoint-initdb.d/1-init-tables.sql"
+          }
+        }
+      }
+    }
+  ]
+}

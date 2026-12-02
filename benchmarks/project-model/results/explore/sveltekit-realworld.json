@@ -1,0 +1,685 @@
+{
+  "case": "sveltekit-realworld",
+  "source": "examples/sveltekit-realworld",
+  "mode": "case",
+  "engine": "docker",
+  "source_commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
+  "source_repo": "https://github.com/sveltejs/realworld",
+  "pipeline": {
+    "recognize_stack": {
+      "technologies": 9,
+      "tools": [
+        "nodejs",
+        "pnpm",
+        "prettier",
+        "typescript",
+        "vite"
+      ],
+      "path": "/runs/case/snapshot/stack.json"
+    },
+    "find_modules": {
+      "modules": 1,
+      "graph": "/runs/case/snapshot/modules.json",
+      "action": "rebuilt",
+      "units": 1,
+      "gaps": 2,
+      "premap": "/runs/case/snapshot/premap.json",
+      "technologies": 9
+    },
+    "find_entry_points": {
+      "entry_points": "/runs/case/snapshot/entry-points.json",
+      "gaps": 4
+    },
+    "link_calls": {
+      "pass": true,
+      "manifest_digest": "f074222582738b7cb58a83df18f5ffc744aee23b0e46088de69882e1e1c64458",
+      "languages": {
+        "stylesheet": {
+          "state": "fresh",
+          "engine": "stylesheet@aa36c45498cf"
+        },
+        "javascript": {
+          "state": "fresh",
+          "engine": "scip-typescript@0.6.2"
+        },
+        "svelte": {
+          "state": "fresh",
+          "engine": "scip-typescript@0.6.2"
+        }
+      },
+      "engines": {
+        "stylesheet": {
+          "engine": "stylesheet@aa36c45498cf",
+          "available": true,
+          "languages": {
+            "stylesheet": {
+              "state": "fresh"
+            }
+          },
+          "indexer": {
+            "name": "codebase-map stylesheet.py + @eslint/css-tree + svelte + @eslint/css-tree + typescript + tailwindcss",
+            "peak_mb": 70,
+            "seconds": 7.8,
+            "version": "aa36c45498cf",
+            "versions": "d3b60340f552 + 4.1.3 + 5.57.3 + 4.1.3 + 6.0.3 + None"
+          },
+          "seconds": 9.5
+        },
+        "scip-typescript": {
+          "engine": "scip-typescript@0.6.2",
+          "available": true,
+          "languages": {
+            "javascript": {
+              "state": "fresh"
+            },
+            "svelte": {
+              "state": "fresh"
+            }
+          },
+          "indexer": {
+            "frameworks": [
+              {
+                "from": "scip-typescript",
+                "tool": "svelte2tsx",
+                "version": "0.7.64"
+              }
+            ],
+            "name": "scip-typescript",
+            "peak_mb": 612,
+            "seconds": 13.9,
+            "types": [
+              "@types/node@20.19.43"
+            ],
+            "version": "0.6.2"
+          },
+          "gaps": [
+            {
+              "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+              "kind": "file_withheld",
+              "path": ".npmrc"
+            },
+            {
+              "detail": "ERR_PNPM_BROKEN_LOCKFILE  The lockfile at \"/work/pnpm-lock.yaml\" is broken: duplicated mapping key (656:3)",
+              "kind": "restore_failed",
+              "manager": "pnpm",
+              "path": "."
+            }
+          ],
+          "seconds": 17.5
+        }
+      },
+      "started_at": "2026-12-01T08:26:21Z",
+      "pipeline_complete": true,
+      "available": true,
+      "finished_at": "2026-12-01T08:26:48Z"
+    },
+    "run_and_observe": {
+      "languages": {
+        "stylesheet": {
+          "state": "no-observer",
+          "reason": "no observer runs this language's tests"
+        },
+        "svelte": {
+          "state": "no-observer",
+          "reason": "no observer runs this language's tests"
+        },
+        "javascript": {
+          "state": "not-run",
+          "reason": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+        }
+      },
+      "app": {
+        "state": "ran",
+        "apps": 1,
+        "kept": 0
+      }
+    },
+    "assemble_graph": {
+      "languages": {
+        "javascript": {
+          "state": "fresh",
+          "engine": "scip-typescript@0.6.2",
+          "coverage": {
+            "sites": 271,
+            "answered": {
+              "external": 27,
+              "project-callable": 6,
+              "project-value": 72
+            },
+            "holes": {
+              "a member of a value of type any: only execution knows it": {
+                "count": 127,
+                "examples": [
+                  "src/hooks.server.js:3 get",
+                  "src/hooks.server.js:4 locals",
+                  "src/routes/+layout.server.js:4 user"
+                ]
+              },
+              "dangling-local": {
+                "count": 39,
+                "examples": [
+                  "src/lib/api.js:23 error",
+                  "src/routes/+page.server.js:14 page_size",
+                  "src/routes/+page.server.js:15 page_size"
+                ]
+              }
+            },
+            "uncertain": 0,
+            "externals": {
+              "npm typescript@6.0.3": 27,
+              "npm @types/node@20.19.43": 7
+            },
+            "files": {
+              "snapshot": 18,
+              "indexed": 18,
+              "missing": []
+            },
+            "state": "lower-bound"
+          }
+        },
+        "stylesheet": {
+          "state": "fresh",
+          "engine": "stylesheet@aa36c45498cf",
+          "coverage": {
+            "sites": 357,
+            "answered": {
+              "external": 2,
+              "namespace": 1,
+              "project-value": 337
+            },
+            "holes": {
+              "no-rule": {
+                "count": 13,
+                "examples": [
+                  "src/lib/ArticleList/ArticlePreview.svelte:44 .ion-heart",
+                  "src/routes/+page.svelte:55 .ion-pound",
+                  "src/routes/Nav.svelte:19 .ion-compose"
+                ]
+              },
+              "remote-sheet": {
+                "count": 4,
+                "examples": [
+                  "static/conduit-theme.css:1348 Lora",
+                  "static/conduit-theme.css:187 Lora",
+                  "static/conduit-theme.css:78 Source Sans Pro"
+                ]
+              }
+            },
+            "uncertain": 241,
+            "externals": {
+              "cdn code.ionicframework.com@unknown": 1,
+              "cdn fonts.googleapis.com@unknown": 1
+            },
+            "files": {
+              "snapshot": 44,
+              "indexed": 44,
+              "missing": []
+            },
+            "state": "lower-bound"
+          }
+        },
+        "svelte": {
+          "state": "fresh",
+          "engine": "scip-typescript@0.6.2",
+          "coverage": {
+            "sites": 231,
+            "answered": {
+              "external": 40,
+              "project-callable": 2,
+              "project-value": 70
+            },
+            "holes": {
+              "dangling-local": {
+                "count": 4,
+                "examples": [
+                  "src/routes/+layout.svelte:11 favicon",
+                  "src/routes/+page.svelte:24 logo",
+                  "src/routes/Nav.svelte:9 logo"
+                ]
+              },
+              "no-occurrence": {
+                "count": 115,
+                "examples": [
+                  "src/lib/ArticleList/ArticlePreview.svelte:9 username",
+                  "src/lib/ArticleList/ArticlePreview.svelte:10 image",
+                  "src/lib/ArticleList/ArticlePreview.svelte:10 username"
+                ]
+              }
+            },
+            "uncertain": 0,
+            "externals": {
+              "npm svelte@5.59.2": 30,
+              "npm typescript@6.0.3": 10,
+              "npm @types/node@20.19.43": 2
+            },
+            "files": {
+              "snapshot": 24,
+              "indexed": 24,
+              "missing": []
+            },
+            "state": "lower-bound"
+          }
+        }
+      },
+      "routes": {
+        "offered": 0,
+        "called": 0,
+        "linked": 0,
+        "observed": 0
+      }
+    }
+  },
+  "starts": [
+    {
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "package.json#scripts.dev",
+      "mode": "dev",
+      "needs_build": false,
+      "port": null,
+      "root": ".",
+      "runner": "pnpm",
+      "sources": [
+        "npm-start@daodan/premap/v6"
+      ]
+    }
+  ],
+  "builds": [
+    {
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "declared_in": "package.json#scripts.build",
+      "root": ".",
+      "runner": "pnpm",
+      "sources": [
+        "npm-start@daodan/premap/v6"
+      ]
+    }
+  ],
+  "toolchains": [
+    {
+      "declared_in": "package.json",
+      "sources": [
+        "renovate@44.239.1"
+      ],
+      "tool": "typescript",
+      "version": "^5.9.3"
+    },
+    {
+      "declared_in": "package.json",
+      "sources": [
+        "renovate@44.239.1"
+      ],
+      "tool": "pnpm",
+      "version": "10.20.0"
+    },
+    {
+      "declared_in": ".nvmrc",
+      "sources": [
+        "renovate@44.239.1"
+      ],
+      "tool": "node",
+      "version": "20"
+    }
+  ],
+  "entry_points": {
+    "by_reader": {
+      "noir": 17
+    },
+    "routes_declared": [
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/",
+        "schema": "/",
+        "site": "src/routes/+page.svelte:1",
+        "symbol": "src/routes/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/article/{slug}",
+        "schema": "/article/{}",
+        "site": "src/routes/article/[slug]/+page.server.js:20",
+        "symbol": "src/routes/article/[slug]/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/article/{slug}",
+        "schema": "/article/{}",
+        "site": "src/routes/article/[slug]/+page.svelte:1",
+        "symbol": "src/routes/article/[slug]/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/editor",
+        "schema": "/editor",
+        "site": "src/routes/editor/+page.server.js:10",
+        "symbol": "src/routes/editor/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/editor",
+        "schema": "/editor",
+        "site": "src/routes/editor/+page.svelte:1",
+        "symbol": "src/routes/editor/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/editor/{slug}",
+        "schema": "/editor/{}",
+        "site": "src/routes/editor/[slug]/+page.server.js:12",
+        "symbol": "src/routes/editor/[slug]/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/editor/{slug}",
+        "schema": "/editor/{}",
+        "site": "src/routes/editor/[slug]/+page.svelte:1",
+        "symbol": "src/routes/editor/[slug]/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/login",
+        "schema": "/login",
+        "site": "src/routes/login/+page.server.js:10",
+        "symbol": "src/routes/login/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/login",
+        "schema": "/login",
+        "site": "src/routes/login/+page.svelte:1",
+        "symbol": "src/routes/login/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/profile",
+        "schema": "/profile",
+        "site": "src/routes/profile/+page.svelte:1",
+        "symbol": "src/routes/profile/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/profile/@{user}",
+        "schema": "/profile/@{}",
+        "site": "src/routes/profile/@[user]/+page.server.js:12",
+        "symbol": "src/routes/profile/@[user]/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/profile/@{user}",
+        "schema": "/profile/@{}",
+        "site": "src/routes/profile/@[user]/+page.svelte:1",
+        "symbol": "src/routes/profile/@[user]/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/profile/@{user}/favorites",
+        "schema": "/profile/@{}/favorites",
+        "site": "src/routes/profile/@[user]/favorites/+page.svelte:1",
+        "symbol": "src/routes/profile/@[user]/favorites/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/register",
+        "schema": "/register",
+        "site": "src/routes/register/+page.server.js:11",
+        "symbol": "src/routes/register/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/register",
+        "schema": "/register",
+        "site": "src/routes/register/+page.svelte:1",
+        "symbol": "src/routes/register/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/settings",
+        "schema": "/settings",
+        "site": "src/routes/settings/+page.server.js:9",
+        "symbol": "src/routes/settings/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/settings",
+        "schema": "/settings",
+        "site": "src/routes/settings/+page.svelte:1",
+        "symbol": "src/routes/settings/+page.svelte::<module>"
+      }
+    ],
+    "gaps": [
+      {
+        "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": ".npmrc",
+        "source": "noir@1.5.0"
+      },
+      {
+        "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": ".npmrc",
+        "source": "sveltekit@daodan/premap/v3"
+      },
+      {
+        "detail": "ERR_PNPM_BROKEN_LOCKFILE  The lockfile at \"/work/pnpm-lock.yaml\" is broken: duplicated mapping key (656:3)",
+        "kind": "restore_failed",
+        "manager": "pnpm",
+        "path": ".",
+        "source": "sveltekit@daodan/premap/v3"
+      },
+      {
+        "detail": "svelte-kit sync exited with 1: npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/svelte-kit failed: cache mode is 'only-if-cached' but no cached response is available.\nnpm error A complete log of this run can be found in: /daodan/state/npm-cache/_logs/2026-12-01T08_26_20_428Z-debug-0.log",
+        "kind": "model_failed",
+        "path": ".",
+        "source": "sveltekit@daodan/premap/v3"
+      }
+    ]
+  },
+  "explore_totals": {},
+  "explore_gaps": {},
+  "pages": [],
+  "pressed_controls": [],
+  "links_routes": {
+    "called": 0,
+    "linked": 0,
+    "observed": 0,
+    "offered": 0
+  },
+  "observed_route_edges": [],
+  "envelope": {
+    "validated": true,
+    "entities": 352,
+    "relations": 337,
+    "flows": 0,
+    "observed_route_relations": [],
+    "observed_flow_steps": [],
+    "app_view_grouping": "directories",
+    "app_view_observed_edges": []
+  },
+  "egress_decisions": [
+    {
+      "host": "github.com",
+      "port": "443",
+      "tool": "npm",
+      "decision": "once"
+    },
+    {
+      "host": "codeload.github.com",
+      "port": "443",
+      "tool": "npm",
+      "decision": "once"
+    },
+    {
+      "host": "objects.githubusercontent.com",
+      "port": "443",
+      "tool": "npm",
+      "decision": "once"
+    },
+    {
+      "host": "release-assets.githubusercontent.com",
+      "port": "443",
+      "tool": "npm",
+      "decision": "once"
+    }
+  ],
+  "pipeline_gaps": [
+    {
+      "step": "find_modules",
+      "analyzer": null,
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "source": "renovate@44.239.1"
+    },
+    {
+      "step": "find_modules",
+      "analyzer": null,
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "source": "npm@10.8.2"
+    },
+    {
+      "step": "find_entry_points",
+      "analyzer": null,
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "source": "noir@1.5.0"
+    },
+    {
+      "step": "find_entry_points",
+      "analyzer": null,
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "source": "sveltekit@daodan/premap/v3"
+    },
+    {
+      "step": "find_entry_points",
+      "analyzer": null,
+      "detail": "ERR_PNPM_BROKEN_LOCKFILE  The lockfile at \"/work/pnpm-lock.yaml\" is broken: duplicated mapping key (656:3)",
+      "kind": "restore_failed",
+      "manager": "pnpm",
+      "path": ".",
+      "source": "sveltekit@daodan/premap/v3"
+    },
+    {
+      "step": "find_entry_points",
+      "analyzer": null,
+      "detail": "svelte-kit sync exited with 1: npm error code ENOTCACHED\nnpm error request to https://registry.npmjs.org/svelte-kit failed: cache mode is 'only-if-cached' but no cached response is available.\nnpm error A complete log of this run can be found in: /daodan/state/npm-cache/_logs/2026-12-01T08_26_20_428Z-debug-0.log",
+      "kind": "model_failed",
+      "path": ".",
+      "source": "sveltekit@daodan/premap/v3"
+    },
+    {
+      "step": "link_calls",
+      "analyzer": "scip-typescript",
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc"
+    },
+    {
+      "step": "link_calls",
+      "analyzer": "scip-typescript",
+      "detail": "ERR_PNPM_BROKEN_LOCKFILE  The lockfile at \"/work/pnpm-lock.yaml\" is broken: duplicated mapping key (656:3)",
+      "kind": "restore_failed",
+      "manager": "pnpm",
+      "path": "."
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": null,
+      "kind": "no-observer",
+      "language": "stylesheet",
+      "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": null,
+      "kind": "no-observer",
+      "language": "svelte",
+      "detail": "svelte: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "dynamic-record-javascript",
+      "kind": "no_test_command",
+      "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "app",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "app",
+      "kind": "restore_failed",
+      "manager": "pnpm",
+      "path": ".",
+      "detail": "ERR_PNPM_BROKEN_LOCKFILE  The lockfile at \"/work/pnpm-lock.yaml\" is broken: duplicated mapping key (656:3)"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "app",
+      "kind": "app_not_started",
+      "path": "package.json#scripts.dev",
+      "detail": "pnpm run dev in . exited with code 1 before its port answered: > realworld.svelte.dev@1.0.1-next.0 dev /work | > vite dev |  | sh: 1: vite: not found | ELIFECYCLE  Command failed. | WARN   Local package.json exists, but node_modules missing, did you mean to install?"
+    },
+    {
+      "step": "assemble_graph",
+      "analyzer": null,
+      "kind": "not-observed",
+      "detail": "no edge observed in a run: no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+      "step": "assemble_graph",
+      "analyzer": null,
+      "kind": "not-observed",
+      "detail": "no edge observed in a run: no observer runs this language's tests"
+    },
+    {
+      "step": "assemble_graph",
+      "analyzer": null,
+      "kind": "not-observed",
+      "detail": "no edge observed in a run: no observer runs this language's tests"
+    }
+  ],
+  "pipeline_errors": [],
+  "logs": {
+    "clone-node.log": "",
+    "execute.log": "DAODAN-APP 0 exit 0 0\n",
+    "node-restore.log": "mise by @jdx – installing 1 tool\nmise node@20.20.2 v20.20.2\nmise node@20.20.2 10.8.2\nmise ✓ node@20.20.2  1.4s  node-v20.20.2-linux-x64.tar.gz\nmise ████████████████ 1/1 · installed 1 tool in 1.4s\nmise WARN  node installed but not activated — it is not in any config file.\nTo install and activate, run:\n  mise use node\n\nadded 1 package in 311ms\nReshimming mise 20...\n/daodan/state/tools/mise/installs/node/20/bin/npm: line 111: mise: command not found\nDAODAN-RESTORE-FAILED pnpm .\n ERR_PNPM_BROKEN_LOCKFILE  The lockfile at \"/work/pnpm-lock.yaml\" is broken: duplicated mapping key (656:3)\nDAODAN-RESTORE-END\n",
+    "own.log": "",
+    "prepare.log": "1build5) ...\nSetting up at-spi2-common (2.52.0-1build1) ...\nSetting up libxcb-randr0:amd64 (1.15-1ubuntu2) ...\nSetting up fonts-liberation (1:2.1.5-3) ...\nSetting up libxkbfile1:amd64 (1:1.1.0-1build4) ...\nSetting up libdrm-common (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libxcomposite1:amd64 (1:0.4.5-1build3) ...\nSetting up libxfont2:amd64 (1:2.0.6-1+deb13u1build0.24.04.2) ...\nSetting up libxmuu1:amd64 (2:1.1.3-3build2) ...\nSetting up fonts-unifont (1:15.1.01-1build1) ...\nSetting up libxkbcommon0:amd64 (1.6.0-1build1) ...\nSetting up libatk1.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up x11-xkb-utils (7.7+8build2) ...\nSetting up libavahi-common3:amd64 (0.8-13ubuntu6.2) ...\nSetting up libnss3:amd64 (2:3.98-1ubuntu0.3) ...\nSetting up xfonts-utils (1:7.7+6build3) ...\nSetting up libatspi2.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up libdrm2:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up xauth (1:1.1.2-1build1) ...\nSetting up xfonts-cyrillic (1:1.0.5+nmu1) ...\nSetting up xserver-common (2:21.1.12-1ubuntu1.9) ...\nSetting up libavahi-client3:amd64 (0.8-13ubuntu6.2) ...\nSetting up xfonts-scalable (1:1.0.3-1.3) ...\nSetting up libdrm-amdgpu1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libatk-bridge2.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up libdrm-intel1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.14) ...\nSetting up mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libgbm1:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libglx0:amd64 (1.7.0-1build1) ...\nSetting up libgl1:amd64 (1.7.0-1build1) ...\nSetting up xvfb (2:21.1.12-1ubuntu1.9) ...\nProcessing triggers for fontconfig (2.15.0-1.1ubuntu2) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n\nadded 1 package in 230ms\nReshimming mise 20...\n/daodan/state/tools/mise/installs/node/20/bin/npm: line 111: mise: command not found\n10.20.0\n",
+    "app-0.log": "\n> realworld.svelte.dev@1.0.1-next.0 dev /work\n> vite dev\n\nsh: 1: vite: not found\n ELIFECYCLE  Command failed.\n WARN   Local package.json exists, but node_modules missing, did you mean to install?\n",
+    "driver-0.log": ""
+  },
+  "seconds": 119.7
+}

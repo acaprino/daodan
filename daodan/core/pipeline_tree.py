@@ -172,7 +172,9 @@ def tree(decl: dict) -> dict:
          ("bazel", "bazel.py", "comando", "container", "Bazel: bazel query, bazel mod graph", "Il modello della build.", ["native"]),
          ("make", "make.py", "comando", "container", "GNU Make: make -pn", "Il database delle regole.", ["native"]),
          ("autotools", "autotools.py", "lettore", "host", "configure.ac e Makefile.am", "La build Autotools, letta come file.", ["native"]),
-         ("compose", "compose.py", "comando", "container", "Docker Compose: docker compose config", "I servizi e gli avvii dei file Compose usati dalla CI o dal progetto.", ["docker"]),
+         ("compose", "compose.py", "comando", "container", "Docker Compose: docker compose config", "I servizi, i profili e gli avvii dei file Compose usati dalla CI o dal progetto.", ["docker"]),
+         ("profiles", "profiles.py", "comando", "container", "Skaffold, Kustomize e Helm (render/build/template)", "I profili di avvio e distribuzione e la loro configurazione dagli strumenti ufficiali.", ["docker"]),
+         ("profiles-files", "profiles.py", "lettore", "host", "Manifest Kubernetes ConfigMap multi-cartella (PyYAML)", "I profili da ConfigMap divergenti tra cartelle e le lacune per meccanismi non supportati.", ["docker"]),
          ("buildkit", "dockerfile.py", "comando", "container", "Il frontend di BuildKit (e Compose per i contesti di build)", "Gli stadi, i contesti Compose e gli avvii di ogni Dockerfile.", ["docker"])]
     for name, file, kind, where, tool, does, fam in B:
         row("s4", "p4", name, "premap/" + file, kind, where, tool, does, fam=fam, declared=name)
@@ -279,7 +281,10 @@ def tree(decl: dict) -> dict:
             "maven": "se c'è pom.xml", "sbt": "se c'è build.sbt", "go": "se c'è go.mod", "cargo": "se c'è Cargo.toml", "dotnet": "se c'è un progetto .NET",
             "project-files": "se c'è Package.swift, .csproj o Directory.Build.props", "cmake": "se c'è CMakeLists.txt", "meson": "se c'è meson.build",
             "bazel": "se è dichiarato un workspace Bazel", "make": "se c'è un makefile che GNU Make legge", "autotools": "se c'è configure.ac o Makefile.am",
-            "compose": "se un passo della CI avvia Docker Compose", "buildkit": "se c'è un Dockerfile o Compose con build", "gitmodules": "se c'è .gitmodules",
+            "compose": "se un passo della CI o un file Compose dichiara servizi o profili",
+            "profiles": "se ci sono skaffold.yaml, kustomization.yaml o Chart.yaml",
+            "profiles-files": "se ci sono manifest Kubernetes multi-cartella o altri file di profilo dichiarati",
+            "buildkit": "se c'è un Dockerfile o Compose con build", "gitmodules": "se c'è .gitmodules",
             "renovate": "sempre, se c'è il container", "next": "se un package.json dichiara next",
             "react-router": "se un package.json dichiara @react-router/dev o @remix-run/dev", "nuxt": "se un package.json dichiara nuxt",
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",

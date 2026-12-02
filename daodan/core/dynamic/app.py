@@ -87,6 +87,7 @@ EXPLORE = 900
 ACTIVE = ("web", "webview")
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
+FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`T3.B.18`–`T3.B.19`)
 REMEDY = (
     "where the project also starts the folder on web or webview, set that command for the folder in the app: it "
     "runs instead"
@@ -335,6 +336,11 @@ def plan(
     toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]
     ui_by_root = ui_targets_by_root(ui_record)
     held = surfaces(units, ui_record=ui_record)
+    unit_services: dict[str, list[str]] = {}
+    for unit in units:
+        if svcs := unit.get("services"):
+            u_root = unit_root(unit)
+            unit_services[u_root] = sorted({*unit_services.get(u_root, ()), *svcs})
 
     apps: list[dict] = []
     gaps: list[dict] = []
@@ -382,6 +388,7 @@ def plan(
             planned_entry = {
                 **entry, "surface": on, "family": kind, **({"build": build} if build else {}),
                 "seeds": _pages(pages, root),
+                **({"services": unit_services[norm_root]} if norm_root in unit_services else {}),
                 **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {}),
                 **ui_fields,
             }
@@ -587,7 +594,23 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     def extra_outcome(one: dict, number: int, found: dict, back: Path, run_plan: dict) -> tuple[dict, list[dict]]:
         if not _app_explore(run_plan, one):
             return {}, []
-        return _explore_extra_outcome(one, number, found, back)
+        extra_fields, extra_gaps = _explore_extra_outcome(one, number, found, back)
+        if "explored" in extra_fields:
+            unobserved = sorted({*(run_plan.get("_ready_siblings") or ()), *(one.get("services") or ())})
+            if unobserved:
+                extra_gaps = [*extra_gaps, {
+                    "kind": FRONTIERS_GAP,
+                    "path": one["declared_in"],
+                    "services": unobserved,
+                    "detail": (
+                        f"{_command(one)} in {one['root']} was explored beside non-HTTP frontiers "
+                        f"({', '.join(unobserved)}), which Daodan does not instrument at runtime "
+                        "(OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: "
+                        "0/50 spans carried a snapshot site and it conflicted with the call recorders): "
+                        "database, cache, queue and server-side client links rely on static links and the call recorder"
+                    ),
+                }]
+        return extra_fields, extra_gaps
 
     return runner.run_processes(
         project,

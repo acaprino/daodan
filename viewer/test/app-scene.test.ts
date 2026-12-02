@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { GraphEdge, GraphNode, OpenGroup } from '../app/graph.ts';
-import { iconOf, sceneOf as drawnOf } from '../app/scene.ts';
+import { graphOf, iconOf, sceneOf as drawnOf } from '../app/scene.ts';
+import type { Layout } from '../src/layoutClient.ts';
 
 const sceneOf = (graph: Parameters<typeof drawnOf>[0]) => drawnOf(graph, mark => mark && `/mark/${mark}`);
 const bare = { image: undefined, open: undefined, group: undefined };
@@ -17,6 +18,11 @@ test('a thing has its name, its facts, its logo and the icon of its kind, and no
     { ...bare, id: 'db', label: 'db', icon: 'data', image: '/mark/postgresql', external: true, detail: 'database' },
   ]);
   assert.deepEqual(['file', 'symbol', 'component', 'altro'].map(kind => iconOf(node('x', { kind }))), ['file', 'code', 'structure', 'layers']);
+  // Species drives the icon: an external module without catalog node_type uses its species, and funzionalità keeps the empty slot.
+  assert.equal(iconOf(node('ext', { location: 'external', species: 'servizio o API', files: [] })), 'service');
+  assert.equal(iconOf(node('tech', { kind: 'technology', species: 'tecnologia', files: [] })), 'package');
+  assert.equal(iconOf(node('feat', { kind: 'feature', species: 'funzionalità', files: [] })), '');
+  assert.equal(sceneOf({ nodes: [node('feat', { kind: 'feature', species: 'funzionalità', files: [] })], edges: [] }).nodes[0].icon, undefined);
 });
 
 test('a group open in place is a thing that holds what is in it, also an open group; what holds something opens', () => {
@@ -67,4 +73,56 @@ test('the name of a layout changes with its things and its lines alone', () => {
   assert.equal(key(two, [edge('confirmed')]), key([node('a', { files: [] }), node('b')], [edge('observed')]));
   assert.notEqual(key(two, []), key(two, [edge('confirmed')]));
   assert.notEqual(key(two, []), key([...two, node('c')], []));
+});
+
+test('graphOf builds the ELK graph with nested open groups and sceneOf applies ELK positions and routes', () => {
+  const open: OpenGroup[] = [{ id: 'web', name: 'web', kind: 'directory', parent: null }];
+  const slice = {
+    nodes: [node('api'), node('web/main.ts', { name: 'main.ts', kind: 'file', group: 'web' })],
+    edges: [edge('confirmed', { id: 'api->web/main.ts', source: 'api', target: 'web/main.ts' })],
+    open,
+  };
+  const asked = graphOf(slice);
+  assert.deepEqual(asked.nodes.map(n => [n.id, n.parent, n.width, n.height]), [
+    ['api', undefined, 256, 64], ['web', undefined, 256, 64], ['web/main.ts', 'web', 256, 64],
+  ]);
+  assert.deepEqual(asked.edges, [{ id: 'api->web/main.ts', source: 'api', target: 'web/main.ts' }]);
+  const layout: Layout = {
+    nodes: {
+      api: { x: 28, y: 28, width: 256, height: 64 },
+      web: { x: 364, y: 28, width: 288, height: 140 },
+      'web/main.ts': { x: 16, y: 60, width: 256, height: 64 },
+    },
+    edges: { 'api->web/main.ts': [{ x: 284, y: 60 }, { x: 380, y: 120 }] },
+  };
+  const drawn = drawnOf(slice, () => undefined, layout);
+  assert.deepEqual(drawn.nodes.find(n => n.id === 'web'), {
+    id: 'web', label: 'web', icon: 'folder', image: undefined, open: true, group: undefined, x: 364, y: 28, width: 288, height: 140,
+  });
+  assert.deepEqual(drawn.edges[0].points, [{ x: 284, y: 60 }, { x: 380, y: 120 }]);
+});
+
+test('nature filter dims non-matching nodes, labels lit closed groups and keeps via-edge labels visible', () => {
+  const drawn = sceneOf({
+    nodes: [node('a', { lit: 3 }), node('b', { dim: true })],
+    edges: [edge('confirmed', { id: 'a->b via', through: ['mid'] })],
+    natures: ['dati'],
+  });
+  assert.equal(drawn.nodes.find(n => n.id === 'a')?.detail, '3 di natura dati · 1 file · confermato');
+  assert.equal(drawn.nodes.find(n => n.id === 'a')?.dimmed, undefined);
+  assert.equal(drawn.nodes.find(n => n.id === 'b')?.dimmed, true);
+  assert.equal(drawn.edges[0].label, 'attraverso 1 · 1 chiamata');
+  assert.equal(drawn.edges[0].labelShown, 'always');
+});
+
+test('a more: block renders as a closed group with its «altri N» name and hiddenCount N inside its parent frame', () => {
+  const open: OpenGroup[] = [{ id: 'Server', name: 'Server', kind: 'directory', parent: null }];
+  const block = node('more:Server#1', {
+    name: 'altri 132', kind: 'more', species: 'gruppo', group: 'Server',
+    files: Array.from({ length: 132 }, (_, n) => `Server/f${n}.ts`),
+  });
+  const drawn = sceneOf({ nodes: [node('Client'), block], open, edges: [] });
+  const item = drawn.nodes.find(n => n.id === 'more:Server#1')!;
+  assert.deepEqual([item.label, item.open, item.group, item.hiddenCount, item.icon, item.detail], ['altri 132', false, 'Server', 132, 'layers', '132 file · confermato']);
+  assert.equal(drawn.nodes.find(n => n.id === 'Client')?.hiddenCount, undefined);
 });

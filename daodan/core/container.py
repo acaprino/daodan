@@ -81,6 +81,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 from daodan.core import confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core import egress_proxy  # noqa: E402
+from daodan.core import run_store  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 from daodan.core.resolve_edges import _platform, _process_alive, download, free_memory, shared_engine_dir  # noqa: E402
 from daodan.core.snapshot import is_forbidden  # noqa: E402
@@ -1911,6 +1912,11 @@ def lease(engine: Engine | str | None = None):
             found.stop()
 
 
+def _check_out_dir(project: Path, out_dir: Path) -> None:
+    if out_dir == project or (project in out_dir.parents and not run_store.within_own_store(project, out_dir)):
+        raise ValueError("the output folder must be outside the project")
+
+
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
              outputs: list[str] = (), env: dict[str, str] | None = None, timeout: float = 600,
              prepare_timeout: float = 1800, memory: int = 2 * 2**30, pids: int = 1024,
@@ -1959,8 +1965,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     the CI's steps then run in a phase of their own after it (`T3.A.6d`).
     """
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
-    if out_dir == project or project in out_dir.parents:
-        raise ValueError("the output folder must be outside the project")
+    _check_out_dir(project, out_dir)
     if prepare and any(kept(path) for path in outputs):
         raise ValueError(f"with a preparation, outputs lie outside {WORKDIR} and {STATE}: the engine copies no "
                          "file out of a volume")
@@ -2391,8 +2396,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     """Build one project image via BuildKit rootless (`BUILDKIT_IMAGE`, `BUILDKIT_FLAGS`) on Daodan's `--internal`
     network behind `PROXY_SCRIPT`, piping `buildctl --output type=docker` straight into `docker load` (`T3.B.25`)."""
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
-    if out_dir == project or project in out_dir.parents:
-        raise ValueError("the output folder must be outside the project")
+    _check_out_dir(project, out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / RECORD_NAME
     df_posix = posixpath.normpath(str(spec.get("dockerfile") or "Dockerfile").replace("\\", "/"))

@@ -131,7 +131,9 @@ class FlowFixtureTests(unittest.TestCase):
         modules_of = flows.file_modules(self.manifest)
         self.assertEqual(modules_of["server/payments.py"], "payment")
         logical = flows.at_level(flow, "moduli", modules_of)
-        self.assertEqual(flows.at_level(flow, "logico", modules_of), logical)  # the old name, taken until T2.D
+        for old, new in (("fisico", "codice"), ("logico", "moduli"), ("ux", "persone")):
+            with self.assertRaisesRegex(ValueError, f"'{old}' ora si chiama '{new}'"):
+                flows.at_level(flow, old, modules_of)
         self.assertIn("module:payment", logical["nodes"])
         self.assertNotIn("server/payments.py::charge_order", logical["nodes"])
         # A symbol whose file belongs to no module stays a symbol.
@@ -452,7 +454,7 @@ class HandlerRouteTests(unittest.TestCase):
         self.assertEqual(linked, {("web/client.ts::loadPlans", "api/controller.js::status"),
                                   ("web/client.ts::readBilling", "api/controller.js::status"),
                                   ("web/client.ts::addTask", "api/routes.js::POST /task")})
-        self.assertEqual(self.links["routes"], {"offered": 2, "called": 4, "linked": 3})  # GET /task/{}: no route
+        self.assertEqual(self.links["routes"], {"offered": 2, "called": 4, "linked": 3, "observed": 0})  # GET /task/{}: no route
 
     def test_an_inline_handler_is_named_by_its_route_and_holds_its_accesses(self):
         self.assertEqual(self.links["stores"]["db/tasks"], {"writes": ["api/routes.js::POST /task"], "reads": []})
@@ -680,7 +682,7 @@ class RestSchemaTests(unittest.TestCase):
     def test_a_call_joins_the_route_its_method_and_path_schema_meet(self):
         linked = {(e["from"], e["to"], tuple(e["route"])) for e in self.links["edges"] if e.get("route")}
         self.assertEqual(linked, {(l["caller"], l["handler"], tuple(l["route"])) for l in self.expected["links"]})
-        self.assertEqual(self.links["routes"], self.expected["routes"])
+        self.assertEqual(self.links["routes"], {**self.expected["routes"], "observed": 0})
 
     def test_a_schema_that_meets_several_routes_is_uncertain_and_no_link(self):
         uncertain = [(g["symbol"], g["candidates"]) for g in self.links["gaps"] if g.get("candidates")]

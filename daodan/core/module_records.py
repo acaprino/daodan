@@ -51,7 +51,7 @@ def validate_module(record: object) -> dict:
         raise ValueError(f"module {name}: members must be 1 to {MAX_MEMBERS} entity ids or paths")
     evidence = record.get("evidence", [])
     if not isinstance(evidence, list) or any(not isinstance(e, str) or not e.strip() or len(e) > 1000 for e in evidence):
-        raise ValueError(f"module {name}: evidence must be a list of path or path#heading references")
+        raise ValueError(f"module {name}: evidence must be a list of path, path:line or path#heading references")
     return {"name": name.strip(), "kind": kind, "location": location, "responsibility": responsibility.strip(),
             "members": list(dict.fromkeys(m.strip() for m in members)),
             "evidence": list(dict.fromkeys(e.strip() for e in evidence))}
@@ -130,9 +130,21 @@ def _member(inventory: _Inventory, store, text: str, symbols: bool = True) -> di
 
 def _evidence(inventory: _Inventory, text: str) -> dict:
     path, _, anchor = text.partition("#")
+    cited_line = None
+    if not anchor and ":" in path:
+        head, _, tail = path.rpartition(":")
+        if head and tail.isdigit():
+            path, cited_line = head, int(tail)
     path = _posix(path)
     if path not in inventory.headers:
         return {"path": path, "line": None, "resolved": False, "reason": inventory.absence(path)}
+    if cited_line is not None:
+        lines = inventory.headers[path].get("lines")
+        if lines is None:
+            lines = len(inventory.text(path).splitlines())
+        if not 1 <= cited_line <= lines:
+            return {"path": path, "line": None, "resolved": False, "reason": f"cite {text}: no such line in the snapshot"}
+        return {"path": path, "line": cited_line, "resolved": True}
     record = {"path": path, "line": None, "resolved": True}
     if anchor:
         for number, line in enumerate(inventory.text(path).split("\n"), 1):
@@ -153,7 +165,7 @@ def resolve_members(manifest: Path, texts: list[str]) -> list[dict]:
 
 
 def resolve_evidence(manifest: Path, texts: list[str]) -> list[dict]:
-    """`path` or `path#heading` references, each resolved or with the reason it is not."""
+    """`path`, `path:line` or `path#heading` references, each resolved or with the reason it is not."""
     with open_snapshot(manifest) as store:
         inventory = _Inventory(store)
         return [_evidence(inventory, text) for text in texts]

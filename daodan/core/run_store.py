@@ -188,6 +188,32 @@ def keep_local(root: Path) -> None:
         ignore.write_text("*\n", encoding="utf-8")
 
 
+def within_own_store(project: Path, out_dir: Path) -> bool:
+    """Whether `out_dir` lies below an untracked Daodan analysis store of `project` (`CANONICAL_STORE` or a custom
+    store carrying `STORE_MARKER`), outside every directory the snapshot perimeter walks."""
+    from daodan.formats import READ_DOT_DIRECTORIES
+    try:
+        _reject_links(project)
+        _reject_links(out_dir)
+        project_res, out_res = Path(project).resolve(), Path(out_dir).resolve()
+        rel = out_res.relative_to(project_res)
+    except (OSError, ValueError, RunControlError):
+        return False
+    if not rel.parts or rel.parts[0].casefold() in {d.casefold() for d in READ_DOT_DIRECTORIES}:
+        return False
+    for ancestor in out_res.parents:
+        if ancestor == project_res or project_res not in ancestor.parents:
+            break
+        try:
+            if store_project(ancestor).resolve() != project_res:
+                continue
+            own_store(ancestor)
+            return True
+        except RunControlError:
+            continue
+    return False
+
+
 def _run_context(run_dir: Path) -> tuple[Path, Path, dict]:
     _reject_links(run_dir)
     run_dir = run_dir.resolve()

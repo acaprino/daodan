@@ -38,7 +38,7 @@ BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources 
 from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import bazel, cmake, compose, dockerfile, gradle, maven, meson, renovate, sbt  # noqa: E402
+from daodan.core.premap import bazel, cmake, compose, dockerfile, gradle, maven, meson, profiles, renovate, sbt  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -145,6 +145,12 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                  "named": renovate.asked},
     "compose": {"files": [(*compose.DOWNLOAD, "docker-compose")],  # Compose's own binary: it reads, no engine runs
                 "setup": [f"cp {IN}/docker-compose {T}/bin/docker-compose && chmod 755 {T}/bin/docker-compose"]},
+    "profiles": {"files": [(*profiles.KUSTOMIZE, "kustomize.tar.gz"), (*profiles.SKAFFOLD, "skaffold"),
+                           (*profiles.HELM, "helm.tar.gz")],
+                 "setup": [f"tar -xzf {IN}/kustomize.tar.gz -C {T}/bin kustomize && chmod 755 {T}/bin/kustomize",
+                           f"cp {IN}/skaffold {T}/bin/skaffold && chmod 755 {T}/bin/skaffold",
+                           f"tar -xzf {IN}/helm.tar.gz -C {T} linux-amd64/helm"
+                           f" && cp {T}/linux-amd64/helm {T}/bin/helm && chmod 755 {T}/bin/helm"]},
     "cmake": {"files": [(*cmake.DOWNLOAD[0], "cmake.tar.gz"), NINJA],
               "setup": [f"tar -xzf {IN}/cmake.tar.gz -C {T} && mv {T}/cmake-4.4.5-linux-x86_64 {T}/cmake",
                         UNPACK["ninja"]]},

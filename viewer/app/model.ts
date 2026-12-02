@@ -3,6 +3,7 @@
 import type { Notify } from '@acaprino/imago';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
+import { blockGroupOf } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
   commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, PRESELECTED, removeBody, removedWords, runBody,
@@ -12,7 +13,7 @@ import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { isAsking } from './engine.ts';
-import { endName, graphKey, openWithout, rootOf, shownOpen } from './graph.ts';
+import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
@@ -195,10 +196,11 @@ export function createModel(host: Host) {
     if (!run || now.graphLoading) return;
     const mine = ++graphAsked, wanted = () => mine === graphAsked;
     let open = shownOpen(now.kept), key = graphKey(run, now.kept);
-    const ask = () => {  // a busy server is asked again for the groups that are open by then
+    const ask = () => {  // a busy server is asked again for the groups and natures active by then
       open = shownOpen(now.kept);
       key = graphKey(run, now.kept);
-      return get<Graph>('/api/app/graph' + (open.length ? `?${new URLSearchParams({ open: JSON.stringify(open) })}` : ''));
+      const query = graphQuery(now.kept).toString();
+      return get<Graph>('/api/app/graph' + (query ? `?${query}` : ''));
     };
     // The first grouping is never drawn from an opened graph; on the graph screen the last group to close stays drawn until the answer.
     const left = now.kept.screen !== 'graph' && !open.length && now.graph !== null && now.graph.open.length > 0;
@@ -400,10 +402,10 @@ export function createModel(host: Host) {
 
   // -- where the person looks, and the graph ---------------------------------------------------------------------------
 
-  // What the person chose on a screen: other groups open are another graph.
+  // What the person chose on a screen: other groups open or another nature filter are another server view.
   function choose(patch: Partial<Kept>) {
     keep(patch);
-    if (patch.graphOpen) loadViews();
+    if (patch.graphOpen || patch.natures || patch.natureMode) loadViews();
   }
   function navigate(screen: Place) {
     set({ kept: { ...now.kept, screen }, groupWanted: false, engineFromStep: false });
@@ -422,7 +424,10 @@ export function createModel(host: Host) {
   // A group chosen on the graph screen, which shows its details.
   const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphOpen }, groupWanted: true });
   function openGroup(id: string) {
-    chosen(id, [...new Set([...now.kept.graphOpen, id])]);
+    const nextOpen = [...new Set([...now.kept.graphOpen, id])];
+    // Expanding a `more:` block adds children inside the already-open parent group without changing root or opening an inspector.
+    if (blockGroupOf(id) !== null) keep({ graphOpen: nextOpen });
+    else chosen(id, nextOpen);
     loadGraph();
   }
   function closeGroup(id: string) {  // the group closed is chosen again
@@ -440,7 +445,7 @@ export function createModel(host: Host) {
     navigate('graph');
   }
   function clearGraphFilters() {
-    keep({ graphSearch: '', graphDepth: 'all', graphDirection: 'both', graphKind: 'all' });
+    choose({ graphSearch: '', graphDepth: 'all', graphDirection: 'both', graphKind: 'all', natures: [] });
     say('Filtri azzerati: tutti i gruppi del grafo sono visibili.');
   }
 

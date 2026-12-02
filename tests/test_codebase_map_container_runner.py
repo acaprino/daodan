@@ -326,7 +326,8 @@ def test_a_failed_setup_fails_the_source(tmp_path, no_download):
 
 def test_every_model_source_of_the_premap_has_a_setup():
     tools = {"go": premap.go, "cargo": premap.cargo, "uv": premap.uv, "tsc": premap.tsc, "npm": premap.npm,
-             "renovate": premap.renovate, "compose": premap.compose, "angular-workspace": premap.angular_workspace,
+             "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
+             "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,
              "bazel": premap.bazel, "make": premap.make, "gradle": premap.gradle, "maven": premap.maven,
              "sbt": premap.sbt, "dotnet": premap.dotnet, "noir": entry_points.noir, "next": entry_points.nextjs,
@@ -526,7 +527,7 @@ def test_the_route_probes_install_uv_in_their_setup_before_the_restore_as_before
     import importlib.util
     from daodan.core import preparation
     monkeypatch.setattr(container_runner, "TOOLS", dict(container_runner.TOOLS))  # the probes add their entry: not for the other tests
-    bench = ROOT / "benchmarks" / f"{framework}-routes"
+    bench = ROOT / "tests/fixtures/benchmarks" / f"{framework}-routes"
     spec = importlib.util.spec_from_file_location(f"{framework}_routes_plan", bench / "plan.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -711,3 +712,20 @@ def test_a_tool_whose_fixed_hosts_ask_does_not_start_and_says_approval_required(
     [gap] = [gap for gap in record["gaps"] if gap["kind"] == "approval_required"]
     assert "github.com" in gap["hosts"] and "did not start" in gap["detail"]
     assert "github.com" in [row["host"] for row in egress.pending(str(project.resolve()))]
+
+
+def test_premap_runner_accepts_manifest_inside_canonical_project_store(tmp_path, no_download, monkeypatch):
+    """`T3.C.2`: when the analysis archive lives inside `<project>/.daodan/map` (`MapService`), `premap-runs/` beside the
+    manifest is accepted by `container.run_commands` instead of raising `the output folder must be outside the project`."""
+    from daodan.core import mcp_service
+    project = tmp_path / "repo"
+    project.mkdir()
+    (project / "app.py").write_text("x = 1\n", encoding="utf-8")
+    service = mcp_service.MapService(project)
+    service.create_run(".", "r1", engine=False)
+    manifest = project / ".daodan/map/runs/r1/snapshot/manifest.sqlite"
+    monkeypatch.setattr(container, "find_engine", lambda: (_ for _ in ()).throw(container.Gap("no engine", "start one")))
+    monkeypatch.setattr(container, "free_memory", lambda: 64 * 2**30)
+    with pytest.raises(container.Gap, match="no engine"):
+        container_runner.runner(manifest)([command("noir")])
+    assert (manifest.parent / "premap-runs/noir/container-runs.jsonl").is_file()

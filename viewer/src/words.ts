@@ -42,6 +42,7 @@ export const WORDS: WordsOverride = {
     moreSteps: count => `+${count}`,
     onPath: (item, steps) => `${item}, ${steps.length === 1 ? `passo ${steps[0]}` : `passi ${steps.slice(0, -1).join(', ')} e ${steps[steps.length - 1]}`}`,
     line: (item, way, label) => `${label ? `${label}, ` : ''}${way === 'to' ? 'verso' : way === 'from' ? 'da' : 'con'} ${item}`,
+    lineName: (from, to, both, label) => `${from} ${both ? 'e' : 'verso'} ${to}${label ? `, ${label}` : ''}`,
   },
 };
 
@@ -81,7 +82,7 @@ export const MORE = {
 
 export const TYPE_LABEL: Record<string, string> = {
   component: 'componente', feature: 'funzionalità', external: 'esterno', build: 'unità di build', directory: 'cartella',
-  file: 'file', symbol: 'simbolo', store: 'dato', group: 'gruppo', virtual: 'fuori dalle unità di build',
+  file: 'file', symbol: 'simbolo', store: 'dato', group: 'gruppo', more: 'gruppo', virtual: 'fuori dalle unità di build',
 };
 export const STATUS_LABEL: Record<string, string> = { confirmed: 'confermato', inferred: 'inferito', incomplete: 'incompleto', proposed: 'proposto' };
 export const FRESHNESS_LABEL: Record<string, string> = {
