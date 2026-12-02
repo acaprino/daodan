@@ -1,0 +1,564 @@
+{
+ "case": "echo",
+ "root": "echo",
+ "scope": "sistema",
+ "commit": "59aacddc4a13904b8a80a76f1ec838c495b5feca",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Echo",
+   "type": "altro",
+   "members": ["."],
+   "what": "Go web framework library (module github.com/labstack/echo/v5): router, request context and binding, HTTP server start, a middleware subpackage, an echotest helper package, its tests and its CI automation.",
+   "proof": [
+    {"at": "go.mod:1", "has": "module github.com/labstack/echo/v5"},
+    {"at": "echo.go:5", "has": "Package echo implements high performance, minimalist Go web framework"}
+   ]
+  },
+
+  {
+   "name": "Core framework",
+   "type": "funzionalità",
+   "inside": "Echo",
+   "members": ["bind.go", "binder.go", "binder_generic.go", "context.go", "context_generic.go", "echo.go", "group.go",
+               "httperror.go", "ip.go", "json.go", "renderer.go", "response.go", "rfc9457.go", "route.go",
+               "route_path.go", "router.go", "router_concurrent.go", "scheme.go", "server.go", "version.go", "vhost.go"],
+   "what": "The root package echo: the Echo instance that dispatches requests, the router and groups, the request Context with binding, responses and errors, and the HTTP(S) server start.",
+   "proof": [
+    {"at": "echo.go:69", "has": "type Echo struct"},
+    {"at": "version.go:8", "has": "Version = \"5.4.7\""}
+   ]
+  },
+  {
+   "name": "HTTP server",
+   "type": "servizio o API",
+   "inside": "Core framework",
+   "members": ["server.go"],
+   "what": "StartConfig: opens the TCP (or TLS) listener, serves the Echo handler with net/http and shuts down gracefully when its context ends.",
+   "proof": [
+    {"at": "server.go:64", "has": "func (sc StartConfig) Start(ctx stdContext.Context, h http.Handler) error"},
+    {"at": "server.go:164", "has": "server.Serve(listener)"}
+   ]
+  },
+  {
+   "name": "Request dispatch",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": ["echo.go"],
+   "what": "The Echo instance: route registration methods, pre and global middleware chains, static file routes and ServeHTTP, which routes a pooled Context, runs the chain and hands errors to the HTTP error handler.",
+   "proof": [
+    {"at": "echo.go:864", "has": "func (e *Echo) serveHTTP(w http.ResponseWriter, r *http.Request)"},
+    {"at": "echo.go:432", "has": "e.chain = applyMiddleware(dispatch, e.middleware...)"}
+   ]
+  },
+  {
+   "name": "Router",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": ["router.go", "route.go", "route_path.go", "router_concurrent.go", "group.go", "vhost.go"],
+   "what": "Radix-tree DefaultRouter with path parameters and wildcards, route info and reverse lookup, a concurrency-safe wrapper, route groups with their own middleware, and virtual-host dispatch.",
+   "proof": [
+    {"at": "router.go:65", "has": "type DefaultRouter struct"},
+    {"at": "router.go:920", "has": "func (r *DefaultRouter) Route(c *Context) HandlerFunc"},
+    {"at": "group.go:14", "has": "type Group struct"}
+   ]
+  },
+  {
+   "name": "Request context and binding",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": ["context.go", "context_generic.go", "bind.go", "binder.go", "binder_generic.go", "json.go", "ip.go", "scheme.go"],
+   "what": "The per-request Context (parameters, query, form, cookies, values), binding of path, query, header and body data into structs or typed values, JSON serialization, and client IP and scheme extraction.",
+   "proof": [
+    {"at": "context.go:460", "has": "func (c *Context) Bind(i any) error"},
+    {"at": "bind.go:137", "has": "func (b *DefaultBinder) Bind(c *Context, target any) error"},
+    {"at": "ip.go:256", "has": "func ExtractIPFromXFFHeader("}
+   ]
+  },
+  {
+   "name": "Responses and errors",
+   "type": "funzionalità",
+   "inside": "Core framework",
+   "members": ["response.go", "renderer.go", "httperror.go", "rfc9457.go"],
+   "what": "The response writer wrapper, template rendering, HTTPError and the default and RFC 9457 problem-details error handlers.",
+   "proof": [
+    {"at": "response.go:19", "has": "type Response struct"},
+    {"at": "httperror.go:104", "has": "func NewHTTPError(code int, message string) *HTTPError"},
+    {"at": "rfc9457.go:68", "has": "func ProblemDetailsHTTPErrorHandler(exposeError bool) HTTPErrorHandler"}
+   ]
+  },
+
+  {
+   "name": "Middleware library",
+   "type": "funzionalità",
+   "inside": "Echo",
+   "members": ["middleware/basic_auth.go", "middleware/body_dump.go", "middleware/body_limit.go", "middleware/compress.go",
+               "middleware/context_timeout.go", "middleware/cors.go", "middleware/csrf.go", "middleware/decompress.go",
+               "middleware/extractor.go", "middleware/key_auth.go", "middleware/method_override.go",
+               "middleware/middleware.go", "middleware/proxy.go", "middleware/rate_limiter.go", "middleware/recover.go",
+               "middleware/redirect.go", "middleware/request_id.go", "middleware/request_logger.go",
+               "middleware/rewrite.go", "middleware/secure.go", "middleware/slash.go", "middleware/static.go",
+               "middleware/static_other.go", "middleware/util.go"],
+   "what": "The package github.com/labstack/echo/v5/middleware: optional middleware that a host application registers with Use, Pre or on a group or route.",
+   "proof": [
+    {"at": "middleware/middleware.go:135", "has": "func DefaultSkipper(c *echo.Context) bool"},
+    {"at": "middleware/recover.go:43", "has": "func Recover() echo.MiddlewareFunc"}
+   ]
+  },
+  {
+   "name": "Authentication middleware",
+   "type": "autenticazione",
+   "inside": "Middleware library",
+   "members": ["middleware/basic_auth.go", "middleware/key_auth.go", "middleware/extractor.go"],
+   "what": "HTTP Basic and key authentication: extract credentials from headers, query, form or cookies and ask a validator function given by the host application, answering 401 when it refuses.",
+   "proof": [
+    {"at": "middleware/basic_auth.go:87", "has": "func BasicAuth(fn BasicAuthValidator) echo.MiddlewareFunc"},
+    {"at": "middleware/key_auth.go:122", "has": "func KeyAuth(fn KeyAuthValidator) echo.MiddlewareFunc"}
+   ]
+  },
+  {
+   "name": "Request guards",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": ["middleware/cors.go", "middleware/csrf.go", "middleware/secure.go", "middleware/body_limit.go",
+               "middleware/context_timeout.go", "middleware/rate_limiter.go", "middleware/redirect.go"],
+   "what": "CORS, CSRF tokens, security headers, body size limit, request timeout, per-visitor rate limiting and HTTPS or www redirects.",
+   "proof": [
+    {"at": "middleware/cors.go:137", "has": "func CORS(allowOrigins ...string) echo.MiddlewareFunc"},
+    {"at": "middleware/csrf.go:117", "has": "func CSRF() echo.MiddlewareFunc"},
+    {"at": "middleware/rate_limiter.go:86", "has": "func RateLimiter(store RateLimiterStore) echo.MiddlewareFunc"}
+   ]
+  },
+  {
+   "name": "Visitor",
+   "type": "entità",
+   "inside": "Request guards",
+   "members": ["middleware/rate_limiter.go::Visitor", "middleware/rate_limiter.go::RateLimiterMemoryStore"],
+   "what": "A client identifier (the real IP by default) with its token-bucket limiter and last-seen time, kept in the in-memory visitors map of the rate limiter.",
+   "proof": [
+    {"at": "middleware/rate_limiter.go:182", "has": "type Visitor struct"},
+    {"at": "middleware/rate_limiter.go:277", "has": "store.visitors[identifier] = limiter"}
+   ]
+  },
+  {
+   "name": "Reverse proxy",
+   "type": "gateway",
+   "inside": "Middleware library",
+   "members": ["middleware/proxy.go"],
+   "what": "Proxy middleware: balances requests over upstream targets (random or round robin), sets X-Real-IP and X-Forwarded-Proto, retries and forwards HTTP and WebSocket traffic with httputil.ReverseProxy.",
+   "proof": [
+    {"at": "middleware/proxy.go:234", "has": "func Proxy(balancer ProxyBalancer) echo.MiddlewareFunc"},
+    {"at": "middleware/proxy.go:373", "has": "httputil.NewSingleHostReverseProxy(&targetURL)"}
+   ]
+  },
+  {
+   "name": "Static files middleware",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": ["middleware/static.go", "middleware/static_other.go"],
+   "what": "Static middleware: serves files from a root of a file system, with an index file, HTML5 fallback and optional directory listing.",
+   "proof": [
+    {"at": "middleware/static.go:176", "has": "func Static(root string) echo.MiddlewareFunc"},
+    {"at": "middleware/static.go:288", "has": "currentFS.Open(filePath)"}
+   ]
+  },
+  {
+   "name": "Logging and recovery middleware",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": ["middleware/request_logger.go", "middleware/recover.go", "middleware/request_id.go", "middleware/body_dump.go"],
+   "what": "Request logging through log/slog, panic recovery, request ID header and request and response body dump.",
+   "proof": [
+    {"at": "middleware/request_logger.go:395", "has": "func RequestLogger() echo.MiddlewareFunc"},
+    {"at": "middleware/request_id.go:30", "has": "func RequestID() echo.MiddlewareFunc"}
+   ]
+  },
+  {
+   "name": "Rewriting and encoding middleware",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": ["middleware/compress.go", "middleware/decompress.go", "middleware/rewrite.go", "middleware/slash.go",
+               "middleware/method_override.go", "middleware/middleware.go", "middleware/util.go"],
+   "what": "Gzip compression and decompression, URL rewrite rules, trailing slash handling, method override and the shared skipper and rewrite helpers.",
+   "proof": [
+    {"at": "middleware/compress.go:60", "has": "func Gzip() echo.MiddlewareFunc"},
+    {"at": "middleware/rewrite.go:40", "has": "func Rewrite(rules map[string]string) echo.MiddlewareFunc"}
+   ]
+  },
+
+  {
+   "name": "Test helpers",
+   "type": "funzionalità",
+   "inside": "Echo",
+   "members": ["echotest/context.go", "echotest/reader.go"],
+   "what": "The package github.com/labstack/echo/v5/echotest: builds an echo.Context and response recorder from a ContextConfig and loads test data files, for the tests of host applications.",
+   "proof": [
+    {"at": "echotest/context.go:75", "has": "func (conf ContextConfig) ToContext(t *testing.T) *echo.Context"},
+    {"at": "echotest/reader.go:26", "has": "func LoadBytes(t *testing.T, name string"}
+   ]
+  },
+
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "Echo",
+   "members": ["bind_cache_test.go", "bind_field_error_test.go", "bind_test.go", "binder_error_response_test.go",
+               "binder_external_test.go", "binder_generic_test.go", "binder_test.go", "context_generic_test.go",
+               "context_test.go", "dispatch_pool_test.go", "echo_test.go", "echotest/context_external_test.go",
+               "echotest/context_test.go", "echotest/reader_external_test.go", "echotest/reader_test.go",
+               "group_method_handling_test.go", "group_test.go", "httperror_external_test.go", "httperror_test.go",
+               "ip_test.go", "json_test.go", "middleware/basic_auth_test.go", "middleware/body_dump_security_test.go",
+               "middleware/body_dump_test.go", "middleware/body_limit_test.go", "middleware/compress_proxy_test.go",
+               "middleware/compress_test.go", "middleware/context_timeout_test.go", "middleware/cors_test.go",
+               "middleware/csrf_test.go", "middleware/decompress_test.go", "middleware/extractor_test.go",
+               "middleware/key_auth_test.go", "middleware/method_override_test.go", "middleware/middleware_test.go",
+               "middleware/proxy_identity_test.go", "middleware/proxy_scheme_test.go",
+               "middleware/proxy_security_test.go", "middleware/proxy_test.go", "middleware/randomstring_bench_test.go",
+               "middleware/randomstring_concurrent_test.go", "middleware/rate_limiter_context_test.go",
+               "middleware/rate_limiter_test.go", "middleware/recover_test.go", "middleware/redirect_test.go",
+               "middleware/request_id_test.go", "middleware/request_logger_test.go", "middleware/rewrite_test.go",
+               "middleware/secure_test.go", "middleware/slash_test.go", "middleware/static_percent_test.go",
+               "middleware/static_test.go", "middleware/util_test.go", "perf_bench_test.go", "query_fastpath_test.go",
+               "renderer_test.go", "response_test.go", "rfc9457_test.go", "route_syntax_test.go", "route_test.go",
+               "router_concurrent_test.go", "router_decode_once_test.go", "router_test.go", "scheme_test.go",
+               "server_test.go", "static_encoded_separator_test.go", "static_path_security_test.go", "vhost_test.go"],
+   "what": "Unit, example and benchmark tests of the three packages, run with go test (with the race detector in CI and in make race).",
+   "proof": [
+    {"at": "echo_test.go:59", "has": "e := New()"},
+    {"at": "perf_bench_test.go:37", "has": "func BenchmarkServeHTTP_Static(b *testing.B)"}
+   ]
+  },
+  {
+   "name": "Test fixtures",
+   "type": "filesystem",
+   "inside": "Test suite",
+   "members": ["_fixture", "middleware/testdata", "echotest/testdata"],
+   "what": "Static files, images, a test TLS certificate and key, and JSON test data that the tests read from disk.",
+   "proof": [
+    {"at": "middleware/static_test.go:624", "has": "os.DirFS(\"../_fixture/dist\")"},
+    {"at": "server_test.go:289", "has": "_fixture/certs/cert.pem"}
+   ]
+  },
+
+  {
+   "name": "Build and CI automation",
+   "type": "altro",
+   "inside": "Echo",
+   "members": [".github", "Makefile", ".golangci.yaml", "codecov.yml"],
+   "what": "The two GitHub Actions workflows, the Makefile of local checks, the golangci-lint settings and the Codecov settings.",
+   "proof": [
+    {"at": ".github/workflows/ci.yml:1", "has": "name: CI"},
+    {"at": "Makefile:4", "has": ".DEFAULT_GOAL := check"}
+   ]
+  },
+  {
+   "name": "CI workflow",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "evidence": [".github/workflows/ci.yml:47"],
+   "members": [".github/workflows/ci.yml"],
+   "what": "Workflow CI: the race-enabled test matrix with coverage upload, and on pull requests a benchmark comparison of the base and the new code with benchstat.",
+   "proof": [
+    {"at": ".github/workflows/ci.yml:82", "has": "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./..."},
+    {"at": ".github/workflows/ci.yml:142", "has": "benchstat previous/benchmark.txt new/benchmark.txt"}
+   ]
+  },
+  {
+   "name": "Checks workflow",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "evidence": [".github/workflows/checks.yml:35"],
+   "members": [".github/workflows/checks.yml"],
+   "what": "Workflow Checks: golint, staticcheck and govulncheck over all packages on the latest Go.",
+   "proof": [
+    {"at": ".github/workflows/checks.yml:78", "has": "staticcheck ./..."},
+    {"at": ".github/workflows/checks.yml:84", "has": "govulncheck ./..."}
+   ]
+  },
+  {
+   "name": "Makefile",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": ["Makefile"],
+   "what": "Local targets: check (lint, vet, race), init, test, benchmark and test_version, which runs make init check in a golang Docker image.",
+   "proof": [
+    {"at": "Makefile:5", "has": "check: lint vet race"},
+    {"at": "Makefile:32", "has": "docker run --rm -it -v $(shell pwd):/project golang:$(goversion)"}
+   ]
+  },
+
+  {
+   "name": "Host application",
+   "type": "applicazione",
+   "position": "unseen",
+   "where": "A Go program outside this repository that imports github.com/labstack/echo/v5, registers its handlers, middleware and validators and starts the server.",
+   "evidence": ["README.md:109", "echo.go:24"],
+   "what": "The program built on Echo: its handlers answer the requests the framework routes to them.",
+   "proof": [
+    {"at": "README.md:109", "has": "go get github.com/labstack/echo/v5"},
+    {"at": "echo.go:36", "has": "e.Start(\":8080\")"}
+   ]
+  },
+  {
+   "name": "API client",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["README.md:149"],
+   "what": "A person or program sending HTTP requests to a server built on Echo.",
+   "proof": [{"at": "README.md:149", "has": "curl http://localhost:8080/"}]
+  },
+  {
+   "name": "Contributor",
+   "type": "attore",
+   "position": "external",
+   "evidence": [".github/workflows/ci.yml:4", "Makefile:5"],
+   "what": "A maintainer or contributor of Echo who runs the local checks and pushes or opens pull requests on master.",
+   "proof": [{"at": ".github/workflows/ci.yml:4", "has": "push:"}]
+  },
+  {
+   "name": "Static files directory",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": ["echo.go:402", "echo.go:406"],
+   "what": "The file system Echo serves static files from: by default the working directory of the host process, or any fs.FS the host gives.",
+   "proof": [{"at": "echo.go:406", "has": "NewDefaultFS(dir)"}]
+  },
+  {
+   "name": "TLS certificate files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": ["server.go:74", "server.go:173"],
+   "what": "Certificate and key files that StartTLS reads, from the working directory unless CertFilesystem is set.",
+   "proof": [{"at": "server.go:74", "has": "os.DirFS(\".\")"}]
+  },
+  {
+   "name": "Upstream servers",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "backend targets behind the reverse proxy",
+   "mode": "HTTP and WebSocket forwarding from the proxy middleware",
+   "evidence": ["middleware/proxy.go:91", "middleware/proxy.go:373"],
+   "what": "The HTTP or WebSocket servers given as ProxyTarget URLs, to which the proxy middleware forwards requests.",
+   "proof": [{"at": "middleware/proxy.go:91", "has": "type ProxyTarget struct"}]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration runner",
+   "mode": "workflow files triggered on push, pull request and manual dispatch",
+   "evidence": [".github/workflows/ci.yml:47", ".github/workflows/checks.yml:35"],
+   "what": "Hosted CI that runs the CI and Checks workflows on master pushes and pull requests.",
+   "proof": [{"at": ".github/workflows/ci.yml:47", "has": "runs-on: ${{ matrix.os }}"}]
+  },
+  {
+   "name": "Codecov",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "codecov",
+   "family": "provider",
+   "role": "test coverage reporting",
+   "mode": "coverage upload by a CI action, thresholds in codecov.yml",
+   "evidence": [".github/workflows/ci.yml:95", "codecov.yml:1"],
+   "what": "Receives the coverage profile of the ubuntu job on the latest Go and checks the project and patch thresholds.",
+   "proof": [{"at": ".github/workflows/ci.yml:95", "has": "uses: *codecov_action"}]
+  }
+ ],
+
+ "flows": [
+  {
+   "name": "Route registration",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Host application", "Request dispatch", "Router"],
+   "arrows": [
+    {"from": "Host application", "to": "Request dispatch", "data": "method, path, handler and route middleware", "kind": "chiama", "cite": "echo.go:553", "has": "func (e *Echo) GET(path string, h HandlerFunc"},
+    {"from": "Request dispatch", "to": "Router", "data": "route to insert in the radix tree", "kind": "chiama", "cite": "echo.go:782", "has": "ri, err := e.router.Add(route)"}
+   ],
+   "entries": [{"node": "Host application", "kind": "avvio di un processo", "what": "the host program registers its routes before it starts the server"}],
+   "effects": [{"node": "Router", "kind": "cambio di stato", "what": "the route is stored in the tree and its RouteInfo returned"}]
+  },
+  {
+   "name": "HTTP request handling",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "HTTP server", "Request dispatch", "Router", "Host application", "Request context and binding", "Responses and errors"],
+   "arrows": [
+    {"from": "API client", "to": "HTTP server", "data": "HTTP request", "kind": "chiama", "cite": "server.go:164", "has": "server.Serve(listener)"},
+    {"from": "HTTP server", "to": "Request dispatch", "data": "request and response writer", "kind": "chiama", "cite": "server.go:109", "has": "Handler:  h,"},
+    {"from": "Request dispatch", "to": "Router", "data": "request path and method to match", "kind": "chiama", "cite": "echo.go:874", "has": "c.handler = e.router.Route(c)"},
+    {"from": "Request dispatch", "to": "Host application", "data": "Context of the matched route", "kind": "chiama", "cite": "echo.go:430", "has": "return c.handler(c)"},
+    {"from": "Host application", "to": "Request context and binding", "data": "struct to fill from path, query, headers and body", "kind": "chiama", "cite": "context.go:460", "has": "func (c *Context) Bind(i any) error"},
+    {"from": "Request dispatch", "to": "Responses and errors", "data": "error returned by the chain", "kind": "chiama", "cite": "echo.go:881", "has": "e.HTTPErrorHandler(c, err)"},
+    {"from": "Responses and errors", "to": "API client", "data": "status code and JSON error body", "kind": "trasferisce", "cite": "echo.go:518", "has": "cErr = c.JSON(code, result)"}
+   ],
+   "entries": [{"node": "HTTP server", "kind": "rotta", "what": "any request on a route the host application registered"}],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "the handler's response, or the status and message of the error"}]
+  },
+  {
+   "name": "Static file serving",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Request dispatch", "Static files middleware", "Static files directory"],
+   "arrows": [
+    {"from": "API client", "to": "Request dispatch", "data": "GET under a static prefix", "kind": "chiama", "cite": "echo.go:701", "has": "func StaticDirectoryHandler(fileSystem fs.FS"},
+    {"from": "Static files directory", "to": "Request dispatch", "data": "file metadata and content", "kind": "legge", "cite": "echo.go:727", "has": "fs.Stat(fileSystem, name)"},
+    {"from": "Request dispatch", "to": "API client", "data": "file content or a redirect to the directory with a slash", "kind": "trasferisce", "cite": "echo.go:737", "has": "return fsFile(c, name, fileSystem)"},
+    {"from": "API client", "to": "Static files middleware", "data": "request for a path under the middleware root", "kind": "chiama", "cite": "middleware/static.go:183", "has": "func StaticWithConfig(config StaticConfig)"},
+    {"from": "Static files directory", "to": "Static files middleware", "data": "file or index file", "kind": "legge", "cite": "middleware/static.go:288", "has": "currentFS.Open(filePath)"}
+   ],
+   "entries": [
+    {"node": "Request dispatch", "kind": "rotta", "what": "GET on a route registered with Static, StaticFS, File or FileFS"},
+    {"node": "Static files middleware", "kind": "rotta", "what": "any request through the Static middleware"}
+   ],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "the file, an index page, or 404"}]
+  },
+  {
+   "name": "Request authentication",
+   "area": "accesso e identità",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Authentication middleware", "Host application"],
+   "arrows": [
+    {"from": "API client", "to": "Authentication middleware", "data": "Authorization header with Basic credentials or a key", "kind": "chiama", "cite": "middleware/basic_auth.go:120", "has": "c.Request().Header[echo.HeaderAuthorization]"},
+    {"from": "Authentication middleware", "to": "Host application", "data": "user and password, or key and its source", "kind": "chiama", "cite": "middleware/basic_auth.go:138", "has": "config.Validator(c, string(before), string(after))"},
+    {"from": "Authentication middleware", "to": "Host application", "data": "key extracted from header, query, form or cookie", "kind": "chiama", "cite": "middleware/key_auth.go:174", "has": "config.Validator(c, key, source)"},
+    {"from": "Authentication middleware", "to": "API client", "data": "401 Unauthorized", "kind": "trasferisce", "cite": "middleware/basic_auth.go:153", "has": "return echo.ErrUnauthorized"}
+   ],
+   "entries": [{"node": "Authentication middleware", "kind": "rotta", "what": "a request on a route or group guarded by BasicAuth or KeyAuth"}],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "401 when the validator refuses; otherwise the request goes on to the handler"}]
+  },
+  {
+   "name": "Request rate limiting",
+   "area": "funzioni principali",
+   "types": ["funzionale", "tecnico"],
+   "nodes": ["API client", "Request guards", "Visitor"],
+   "arrows": [
+    {"from": "API client", "to": "Request guards", "data": "request identified by the real IP", "kind": "chiama", "cite": "middleware/rate_limiter.go:64", "has": "id := ctx.RealIP()"},
+    {"from": "Visitor", "to": "Request guards", "data": "limiter of the identifier", "kind": "legge", "cite": "middleware/rate_limiter.go:273", "has": "limiter, exists := store.visitors[identifier]"},
+    {"from": "Request guards", "to": "Visitor", "data": "new limiter and last-seen time", "kind": "scrive", "cite": "middleware/rate_limiter.go:277", "has": "store.visitors[identifier] = limiter"},
+    {"from": "Request guards", "to": "API client", "data": "429 Too Many Requests", "kind": "trasferisce", "cite": "middleware/rate_limiter.go:71", "has": "return ErrRateLimitExceeded.Wrap(err)"}
+   ],
+   "entries": [{"node": "Request guards", "kind": "rotta", "what": "a request through the RateLimiter middleware"}],
+   "effects": [
+    {"node": "Visitor", "kind": "cambio di stato", "what": "the visitor's token bucket is consumed and stale visitors are removed"},
+    {"node": "API client", "kind": "valore restituito", "what": "429 when the bucket is empty"}
+   ]
+  },
+  {
+   "name": "Request forwarding to upstream",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Reverse proxy", "Upstream servers"],
+   "arrows": [
+    {"from": "API client", "to": "Reverse proxy", "data": "HTTP or WebSocket request", "kind": "chiama", "cite": "middleware/proxy.go:243", "has": "func ProxyWithConfig(config ProxyConfig) echo.MiddlewareFunc"},
+    {"from": "Reverse proxy", "to": "Upstream servers", "data": "request with X-Real-IP and X-Forwarded-Proto set", "kind": "chiama", "cite": "middleware/proxy.go:338", "has": "proxyHTTP(c, tgt, config, clientIP, scheme).ServeHTTP(res, req)"},
+    {"from": "Upstream servers", "to": "API client", "data": "upstream response relayed by the reverse proxy", "kind": "trasferisce", "cite": "middleware/proxy.go:373", "has": "httputil.NewSingleHostReverseProxy(&targetURL)"}
+   ],
+   "entries": [{"node": "Reverse proxy", "kind": "rotta", "what": "a request through the Proxy middleware"}],
+   "effects": [{"node": "API client", "kind": "valore restituito", "what": "the upstream's response, or 502 when no target answers"}]
+  },
+  {
+   "name": "HTTP server start",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["Host application", "HTTP server", "TLS certificate files"],
+   "arrows": [
+    {"from": "Host application", "to": "HTTP server", "data": "address and the Echo handler", "kind": "attiva", "cite": "echo.go:910", "has": "return sc.Start(ctx, e)"},
+    {"from": "TLS certificate files", "to": "HTTP server", "data": "certificate and private key", "kind": "legge", "cite": "server.go:173", "has": "fs.ReadFile(certFilesystem, v)"}
+   ],
+   "entries": [{"node": "Host application", "kind": "avvio di un processo", "what": "e.Start, StartConfig.Start or StartConfig.StartTLS"}],
+   "effects": [{"node": "HTTP server", "kind": "cambio di stato", "what": "listener open and banner logged; on SIGINT or SIGTERM a graceful shutdown of up to 10 seconds"}]
+  },
+  {
+   "name": "Test run in CI",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Contributor", "Github Actions", "CI workflow", "Test suite", "Core framework", "Middleware library", "Test helpers", "Test fixtures", "Codecov"],
+   "arrows": [
+    {"from": "Contributor", "to": "Github Actions", "data": "push or pull request on master", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "push:"},
+    {"from": "Github Actions", "to": "CI workflow", "data": "matrix job for one OS and Go version", "kind": "attiva", "cite": ".github/workflows/ci.yml:47", "has": "runs-on: ${{ matrix.os }}"},
+    {"from": "CI workflow", "to": "Test suite", "data": "go test with race detector and coverage", "kind": "attiva", "cite": ".github/workflows/ci.yml:82", "has": "go test -race"},
+    {"from": "Test suite", "to": "Core framework", "data": "requests served by a new Echo instance", "kind": "chiama", "cite": "echo_test.go:59", "has": "e := New()"},
+    {"from": "Test suite", "to": "Middleware library", "data": "middleware under test", "kind": "chiama", "cite": "middleware/basic_auth_test.go:188", "has": "mw := BasicAuthWithConfig("},
+    {"from": "Test suite", "to": "Test helpers", "data": "context configuration with a JSON body", "kind": "chiama", "cite": "echotest/context_external_test.go:13", "has": "c := echotest.ContextConfig{"},
+    {"from": "Test fixtures", "to": "Test suite", "data": "static files to serve", "kind": "legge", "cite": "middleware/static_test.go:624", "has": "os.DirFS(\"../_fixture/dist\")"},
+    {"from": "CI workflow", "to": "Codecov", "data": "coverage profile", "kind": "trasferisce", "cite": ".github/workflows/ci.yml:95", "has": "uses: *codecov_action"}
+   ],
+   "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push or pull_request on master, or manual dispatch"}],
+   "effects": [
+    {"node": "CI workflow", "kind": "valore restituito", "what": "pass or fail of nine jobs (three OS by three Go versions)"},
+    {"node": "Codecov", "kind": "cambio di stato", "what": "coverage of the ubuntu job on Go 1.27"}
+   ]
+  },
+  {
+   "name": "Benchmark comparison of a pull request",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Contributor", "Github Actions", "CI workflow", "Test suite"],
+   "arrows": [
+    {"from": "Contributor", "to": "Github Actions", "data": "pull request on master", "kind": "attiva", "cite": ".github/workflows/ci.yml:7", "has": "pull_request:"},
+    {"from": "Github Actions", "to": "CI workflow", "data": "benchmark job after the tests", "kind": "attiva", "cite": ".github/workflows/ci.yml:103", "has": "if: github.event_name == 'pull_request'"},
+    {"from": "CI workflow", "to": "Test suite", "data": "benchmarks of the base and of the new checkout", "kind": "attiva", "cite": ".github/workflows/ci.yml:138", "has": "go test -run=\"-\" -bench=\".*\" -benchtime=100ms -count=8 ./..."}
+   ],
+   "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "pull_request on master"}],
+   "effects": [{"node": "CI workflow", "kind": "valore restituito", "what": "benchstat table of the differences, advisory only"}]
+  },
+  {
+   "name": "Static analysis in CI",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Contributor", "Github Actions", "Checks workflow", "Core framework", "Middleware library"],
+   "arrows": [
+    {"from": "Contributor", "to": "Github Actions", "data": "push or pull request on master", "kind": "attiva", "cite": ".github/workflows/checks.yml:4", "has": "push:"},
+    {"from": "Github Actions", "to": "Checks workflow", "data": "check job on the latest Go", "kind": "attiva", "cite": ".github/workflows/checks.yml:35", "has": "runs-on: ubuntu-latest"},
+    {"from": "Checks workflow", "to": "Core framework", "data": "golint and staticcheck over all packages", "kind": "usa", "cite": ".github/workflows/checks.yml:78", "has": "staticcheck ./..."},
+    {"from": "Checks workflow", "to": "Middleware library", "data": "known vulnerabilities of the code and its dependencies", "kind": "usa", "cite": ".github/workflows/checks.yml:84", "has": "govulncheck ./..."}
+   ],
+   "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push or pull_request on master, or manual dispatch"}],
+   "effects": [{"node": "Checks workflow", "kind": "valore restituito", "what": "pass or fail of lint, static analysis and vulnerability scan"}]
+  },
+  {
+   "name": "Local checks",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Contributor", "Makefile", "Test suite", "Core framework"],
+   "arrows": [
+    {"from": "Contributor", "to": "Makefile", "data": "make or make check", "kind": "attiva", "cite": "Makefile:5", "has": "check: lint vet race"},
+    {"from": "Makefile", "to": "Core framework", "data": "staticcheck, golint and go vet over the package list", "kind": "usa", "cite": "Makefile:12", "has": "@staticcheck ${PKG_LIST}"},
+    {"from": "Makefile", "to": "Test suite", "data": "go test with the race detector", "kind": "attiva", "cite": "Makefile:22", "has": "@go test -race ${PKG_LIST}"}
+   ],
+   "entries": [{"node": "Makefile", "kind": "comando", "what": "make check (the default goal), make test, make race or make test_version"}],
+   "effects": [{"node": "Makefile", "kind": "valore restituito", "what": "pass or fail of lint, vet and race tests"}]
+  }
+ ],
+
+ "areas": [
+  {"name": "accesso e identità", "present": true},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": false},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+
+ "packages": [
+  {"path": ".", "manifest": "go.mod", "kind": "go-module"}
+ ],
+
+ "gaps": [
+  {"what": "No runnable example, demo or command is in the repository; the host application, its routes and handlers are outside it.", "why": "The func main in echo.go:24 is inside the package doc comment and README.md:149 runs `go run .` on an example program the repository does not hold."},
+  {"what": "Documentation files (README.md, CHANGELOG.md, API_CHANGES_V5.md, ROADMAP.md, SECURITY.md, ADOPTERS.md, CLAUDE.md, LICENSE, llms.txt, llms-full.txt, middleware/DEVELOPMENT.md, .github/ISSUE_TEMPLATE.md, .github/SUPPORT.md), funding files (.github/FUNDING.yml, funding.json), logos (.github/assets) and editor and git settings (.editorconfig, .gitattributes, .gitignore) have no node of their own.", "why": "Documentation, metadata and repository settings, not code that runs."},
+  {"what": "The CSRF, CORS, secure-headers, body-limit, timeout, redirect, logging, recovery, body-dump, compression, rewrite, slash and method-override middleware have no flow of their own.", "why": "Each only changes headers or wraps the request on the way to the handler; their behaviour is part of HTTP request handling and none has an entry or store of its own besides the CSRF cookie, which the host's browser keeps."},
+  {"what": "Request logs and the startup banner go to standard output through log/slog; there is no log store node.", "why": "echo.go:403 builds a JSON slog handler on os.Stdout; where the output goes is the host process's choice."},
+  {"what": "The Go module proxy that `go install ...@latest` and module download reach in CI, and the golang Docker image of `make test_version`, are not nodes.", "why": "No file of the project names a registry host; they are tool defaults (Makefile:32 names only the image golang:$(goversion))."},
+  {"what": ".golangci.yaml and codecov.yml settings: no flow runs golangci-lint.", "why": "No workflow or Makefile target calls golangci-lint; codecov.yml is read by the Codecov service, not by the project."},
+  {"what": "Test certificate and key under _fixture/certs were not opened.", "why": ".pem files are treated as secrets; only the test code that names them (server_test.go:289) was read."}
+ ]
+}

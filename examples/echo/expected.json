@@ -1,0 +1,67 @@
+{
+ "languages": [
+  {"path": "echo.go", "language": "Go"},
+  {"path": "middleware/proxy.go", "language": "Go"},
+  {"path": "Makefile", "language": "Makefile"},
+  {"path": ".github/workflows/ci.yml", "language": "YAML"},
+  {"path": "_fixture/index.html", "language": "HTML"},
+  {"path": "echotest/testdata/test.json", "language": "JSON"}
+ ],
+ "excluded": [
+  {"path": "README.md", "why": "documentation"},
+  {"path": "CHANGELOG.md", "why": "documentation"},
+  {"path": "API_CHANGES_V5.md", "why": "documentation"},
+  {"path": "ROADMAP.md", "why": "documentation"},
+  {"path": "SECURITY.md", "why": "documentation"},
+  {"path": "ADOPTERS.md", "why": "documentation"},
+  {"path": "CLAUDE.md", "why": "documentation"},
+  {"path": "LICENSE", "why": "documentation"},
+  {"path": "llms.txt", "why": "documentation"},
+  {"path": "llms-full.txt", "why": "documentation"},
+  {"path": "middleware/DEVELOPMENT.md", "why": "documentation"},
+  {"path": ".github/ISSUE_TEMPLATE.md", "why": "documentation"},
+  {"path": ".github/SUPPORT.md", "why": "documentation"},
+  {"path": ".github/assets/", "why": "binary"},
+  {"path": "_fixture/favicon.ico", "why": "binary"},
+  {"path": "_fixture/images/walle.png", "why": "binary"}
+ ],
+ "units": [
+  {"name": "github.com/labstack/echo/v5", "kind": "go-module", "root": ".", "manifest": "go.mod",
+   "source_roots": ["."], "depends_on": [],
+   "config": {
+    "packages": ["github.com/labstack/echo/v5", "github.com/labstack/echo/v5/middleware",
+                 "github.com/labstack/echo/v5/echotest"]}}
+ ],
+ "workspace": null,
+ "toolchains": [
+  {"tool": "go", "version": "1.25.0", "declared_in": "go.mod"},
+  {"tool": "go", "version": "1.25", "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.go"},
+  {"tool": "go", "version": "1.26", "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.go"},
+  {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.go"},
+  {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/ci.yml#env.LATEST_GO_VERSION"},
+  {"tool": "go", "version": "1.27", "declared_in": ".github/workflows/checks.yml#env.LATEST_GO_VERSION"},
+  {"tool": "go", "version": "1.25", "declared_in": "Makefile#goversion"}
+ ],
+ "dependencies": [
+  {"unit": "github.com/labstack/echo/v5", "name": "github.com/stretchr/testify", "declared": "v1.11.1", "resolved": "v1.11.1", "scope": "runtime", "declared_in": "go.mod"},
+  {"unit": "github.com/labstack/echo/v5", "name": "golang.org/x/net", "declared": "v0.57.0", "resolved": "v0.57.0", "scope": "runtime", "declared_in": "go.mod"},
+  {"unit": "github.com/labstack/echo/v5", "name": "golang.org/x/time", "declared": "v0.15.0", "resolved": "v0.15.0", "scope": "runtime", "declared_in": "go.mod"}
+ ],
+ "frameworks": [
+  {"name": "Testify", "unit": "github.com/labstack/echo/v5", "evidence": "echo_test.go"}
+ ],
+ "services": [],
+ "needs": {"container": false, "reason": ""},
+ "traps": [
+  "the repository is the Echo framework itself: there is no main package and no runnable example; the func main in echo.go is inside the package doc comment and the README example (go run .) has no file in the repository",
+  "go.mod names the module github.com/labstack/echo/v5 while the Makefile's PKG is github.com/labstack/echo: go list github.com/labstack/echo/... still matches the v5 packages because the pattern's ... covers the v5 path element",
+  "github.com/stretchr/testify and golang.org/x/net are imported only by _test.go files (x/net/http2 and x/net/websocket); golang.org/x/time/rate is the only external import of non-test code (middleware/rate_limiter.go); go.mod does not mark any of them as test-only",
+  "four requirements of go.mod are // indirect (go-spew, go-difflib, x/text, yaml.v3) and go.sum also lists gopkg.in/check.v1: none is a direct dependency",
+  "echotest is a non-test package that imports testing: test helpers shipped as part of the library",
+  "_fixture/ and middleware/testdata/ are static files and test certificates read by tests; _fixture/certs/key.pem is a committed test private key",
+  "the CI test matrix runs Go 1.25, 1.26 and 1.27 on ubuntu, macos and windows, while go.mod asks for go 1.25.0 and the Makefile's test_version target defaults to the golang:1.25 Docker image",
+  "middleware/static_other.go is not an OS-specific file: _other is not a GOOS suffix and the module has no build constraints",
+  "Version = \"5.4.7\" is a constant in version.go, not a manifest field"
+ ],
+ "cases": ["version-matrix", "transitive-not-direct", "documentation-tree", "binary-file", "dot-folder-facts", "test-only-framework"]
+}

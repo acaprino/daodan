@@ -1,0 +1,2313 @@
+{
+ "case": "express",
+ "root": "express",
+ "scope": "sistema",
+ "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Express",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "The Express web framework for Node.js: the npm package in lib/, its runnable example servers, its test suite and its CI.",
+   "proof": [
+    {
+     "at": "package.json:2",
+     "has": "\"name\": \"express\""
+    },
+    {
+     "at": "index.js:11",
+     "has": "require('./lib/express')"
+    }
+   ]
+  },
+  {
+   "name": "Framework core",
+   "type": "funzionalità",
+   "inside": "Express",
+   "members": [
+    "index.js",
+    "lib"
+   ],
+   "what": "The published library: the application factory and prototype, the request and response extensions, view lookup and shared helpers.",
+   "proof": [
+    {
+     "at": "package.json:89",
+     "has": "\"lib/\""
+    },
+    {
+     "at": "lib/express.js:36",
+     "has": "function createApplication"
+    }
+   ]
+  },
+  {
+   "name": "Application",
+   "type": "funzionalità",
+   "inside": "Framework core",
+   "members": [
+    "lib/express.js",
+    "lib/application.js"
+   ],
+   "what": "createApplication and the app prototype: settings, middleware and route registration on the router package, request dispatch, render and listen.",
+   "proof": [
+    {
+     "at": "lib/application.js:152",
+     "has": "app.handle = function handle"
+    },
+    {
+     "at": "lib/application.js:598",
+     "has": "app.listen = function listen"
+    }
+   ]
+  },
+  {
+   "name": "Request extensions",
+   "type": "funzionalità",
+   "inside": "Framework core",
+   "members": [
+    "lib/request.js"
+   ],
+   "what": "The request prototype: header access, content negotiation, query parsing, ranges, proxy-aware ip, protocol, host and freshness.",
+   "proof": [
+    {
+     "at": "lib/request.js:127",
+     "has": "req.accepts = function"
+    },
+    {
+     "at": "lib/request.js:230",
+     "has": "defineGetter(req, 'query'"
+    }
+   ]
+  },
+  {
+   "name": "Response extensions",
+   "type": "funzionalità",
+   "inside": "Framework core",
+   "members": [
+    "lib/response.js"
+   ],
+   "what": "The response prototype: send, json, jsonp, sendFile, download, cookies, redirects, format and render.",
+   "proof": [
+    {
+     "at": "lib/response.js:126",
+     "has": "res.send = function send"
+    },
+    {
+     "at": "lib/response.js:897",
+     "has": "res.render = function render"
+    }
+   ]
+  },
+  {
+   "name": "View lookup and rendering",
+   "type": "funzionalità",
+   "inside": "Framework core",
+   "members": [
+    "lib/view.js"
+   ],
+   "what": "The View class: finds a template under the views roots, loads the engine named by its extension and renders it.",
+   "proof": [
+    {
+     "at": "lib/view.js:52",
+     "has": "function View(name, options)"
+    },
+    {
+     "at": "lib/view.js:81",
+     "has": "require(mod).__express"
+    }
+   ]
+  },
+  {
+   "name": "Shared utilities",
+   "type": "funzionalità",
+   "inside": "Framework core",
+   "members": [
+    "lib/utils.js"
+   ],
+   "what": "Helpers that compile the etag, query parser and trust proxy settings and normalise content types.",
+   "proof": [
+    {
+     "at": "lib/utils.js:249",
+     "has": "function createETagGenerator"
+    },
+    {
+     "at": "lib/utils.js:267",
+     "has": "function parseExtendedQueryString"
+    }
+   ]
+  },
+  {
+   "name": "Examples",
+   "type": "altro",
+   "inside": "Express",
+   "members": [
+    "examples"
+   ],
+   "what": "Twenty-five small Express servers, one per folder, each started with node and listening on port 3000.",
+   "proof": [
+    {
+     "at": "Readme.md:146",
+     "has": "node examples/content-negotiation"
+    }
+   ]
+  },
+  {
+   "name": "Auth example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/auth"
+   ],
+   "what": "Login form backed by express-session and pbkdf2-password hashes of a seeded in-memory user, guarding a restricted page.",
+   "routes": [
+    "GET /",
+    "GET /restricted",
+    "GET /logout",
+    "GET /login",
+    "POST /login"
+   ],
+   "proof": [
+    {
+     "at": "examples/auth/index.js:132",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Content negotiation example",
+   "type": "servizio o API",
+   "inside": "Examples",
+   "members": [
+    "examples/content-negotiation"
+   ],
+   "what": "Serves a user list as HTML, plain text or JSON with res.format by the Accept header.",
+   "routes": [
+    "GET /",
+    "GET /users"
+   ],
+   "proof": [
+    {
+     "at": "examples/content-negotiation/index.js:44",
+     "has": "listen(3000)"
+    }
+   ]
+  },
+  {
+   "name": "Cookie sessions example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/cookie-sessions"
+   ],
+   "what": "Counts page views in a signed cookie-session.",
+   "routes": [
+    "GET /"
+   ],
+   "proof": [
+    {
+     "at": "examples/cookie-sessions/index.js:23",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Cookies example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/cookies"
+   ],
+   "what": "Remember-me checkbox form that sets, reads and clears a signed cookie.",
+   "routes": [
+    "GET /",
+    "GET /forget",
+    "POST /"
+   ],
+   "proof": [
+    {
+     "at": "examples/cookies/index.js:51",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Downloads example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/downloads"
+   ],
+   "what": "Lists files and sends them as attachments with res.download from its files folder.",
+   "routes": [
+    "GET /",
+    "GET /files/*file"
+   ],
+   "proof": [
+    {
+     "at": "examples/downloads/index.js:38",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "EJS example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/ejs"
+   ],
+   "what": "Renders a user list with EJS registered for .html views, with static stylesheets.",
+   "routes": [
+    "GET /"
+   ],
+   "proof": [
+    {
+     "at": "examples/ejs/index.js:55",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Error pages example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/error-pages"
+   ],
+   "what": "Renders 404, 403 and 500 error pages through error-handling middleware and content negotiation.",
+   "routes": [
+    "GET /",
+    "GET /404",
+    "GET /403",
+    "GET /500"
+   ],
+   "proof": [
+    {
+     "at": "examples/error-pages/index.js:101",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Error example",
+   "type": "servizio o API",
+   "inside": "Examples",
+   "members": [
+    "examples/error"
+   ],
+   "what": "Shows a thrown error and next(err) reaching a custom error handler.",
+   "routes": [
+    "GET /",
+    "GET /next"
+   ],
+   "proof": [
+    {
+     "at": "examples/error/index.js:51",
+     "has": "listen(3000)"
+    }
+   ]
+  },
+  {
+   "name": "Hello world example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/hello-world"
+   ],
+   "what": "One route that answers Hello World.",
+   "routes": [
+    "GET /"
+   ],
+   "proof": [
+    {
+     "at": "examples/hello-world/index.js:13",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Markdown example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/markdown"
+   ],
+   "what": "Registers a markdown view engine built on marked and renders a .md view.",
+   "routes": [
+    "GET /",
+    "GET /fail"
+   ],
+   "proof": [
+    {
+     "at": "examples/markdown/index.js:42",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Multi router example",
+   "type": "servizio o API",
+   "inside": "Examples",
+   "members": [
+    "examples/multi-router"
+   ],
+   "what": "Mounts two versioned routers under /api/v1 and /api/v2.",
+   "routes": [
+    "GET /",
+    "GET /api/v1/",
+    "GET /api/v1/users",
+    "GET /api/v2/",
+    "GET /api/v2/users"
+   ],
+   "proof": [
+    {
+     "at": "examples/multi-router/index.js:16",
+     "has": "listen(3000)"
+    }
+   ]
+  },
+  {
+   "name": "MVC example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/mvc"
+   ],
+   "what": "Controllers loaded from folders by lib/boot.js into routes, with EJS and Handlebars views, sessions, flash messages and method override over an in-memory user and pet store.",
+   "routes": [
+    "GET /",
+    "GET /users",
+    "GET /user/:user_id",
+    "GET /user/:user_id/edit",
+    "PUT /user/:user_id",
+    "GET /pet/:pet_id",
+    "GET /pet/:pet_id/edit",
+    "PUT /pet/:pet_id",
+    "POST /user/:user_id/pet"
+   ],
+   "proof": [
+    {
+     "at": "examples/mvc/index.js:93",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Online example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/online"
+   ],
+   "what": "Tracks visitors by user agent in Redis with the online package and lists the last five.",
+   "routes": [
+    "GET /"
+   ],
+   "proof": [
+    {
+     "at": "examples/online/index.js:59",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Params example",
+   "type": "servizio o API",
+   "inside": "Examples",
+   "members": [
+    "examples/params"
+   ],
+   "what": "Shows app.param loading a user and a ranged route parameter.",
+   "routes": [
+    "GET /",
+    "GET /user/:user",
+    "GET /users/:from-:to"
+   ],
+   "proof": [
+    {
+     "at": "examples/params/index.js:72",
+     "has": "listen(3000)"
+    }
+   ]
+  },
+  {
+   "name": "Resource example",
+   "type": "servizio o API",
+   "inside": "Examples",
+   "members": [
+    "examples/resource"
+   ],
+   "what": "Ad-hoc app.resource helper that maps index, range, show and destroy of an in-memory user list.",
+   "routes": [
+    "GET /",
+    "GET /users",
+    "GET /users/:a..:b{.:format}",
+    "GET /users/:id",
+    "DELETE /users/:id"
+   ],
+   "proof": [
+    {
+     "at": "examples/resource/index.js:93",
+     "has": "listen(3000)"
+    }
+   ]
+  },
+  {
+   "name": "Route map example",
+   "type": "servizio o API",
+   "inside": "Examples",
+   "members": [
+    "examples/route-map"
+   ],
+   "what": "Ad-hoc app.map helper that turns a nested object into user and pet routes.",
+   "routes": [
+    "GET /users",
+    "DELETE /users",
+    "GET /users/:uid",
+    "GET /users/:uid/pets",
+    "DELETE /users/:uid/pets/:pid"
+   ],
+   "proof": [
+    {
+     "at": "examples/route-map/index.js:73",
+     "has": "listen(3000)"
+    }
+   ]
+  },
+  {
+   "name": "Route middleware example",
+   "type": "servizio o API",
+   "inside": "Examples",
+   "members": [
+    "examples/route-middleware"
+   ],
+   "what": "Chains route middleware that loads a user and restricts edits and deletes to the same user or an admin.",
+   "routes": [
+    "GET /",
+    "GET /user/:id",
+    "GET /user/:id/edit",
+    "DELETE /user/:id"
+   ],
+   "proof": [
+    {
+     "at": "examples/route-middleware/index.js:88",
+     "has": "listen(3000)"
+    }
+   ]
+  },
+  {
+   "name": "Route separation example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/route-separation"
+   ],
+   "what": "Site, user and post routes kept in separate modules, with EJS views and a user edit form.",
+   "routes": [
+    "GET /",
+    "GET /users",
+    "ALL /user/:id{/:op}",
+    "GET /user/:id",
+    "GET /user/:id/view",
+    "GET /user/:id/edit",
+    "PUT /user/:id/edit",
+    "GET /posts"
+   ],
+   "proof": [
+    {
+     "at": "examples/route-separation/index.js:53",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Search example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/search"
+   ],
+   "what": "Search page whose script asks the server for the names stored in a Redis set seeded at start.",
+   "routes": [
+    "GET /search/{:query}",
+    "GET /client.js"
+   ],
+   "proof": [
+    {
+     "at": "examples/search/index.js:80",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Session example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/session"
+   ],
+   "what": "Counts page views in express-session, in memory (index.js) or in Redis through connect-redis (redis.js).",
+   "routes": [
+    "GET /",
+    "GET /"
+   ],
+   "proof": [
+    {
+     "at": "examples/session/index.js:35",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Static files example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/static-files"
+   ],
+   "what": "Serves its public folder with express.static at /, under /static and from public/css.",
+   "routes": [
+    "GET /static/*"
+   ],
+   "proof": [
+    {
+     "at": "examples/static-files/index.js:38",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Vhost example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/vhost"
+   ],
+   "what": "Routes example.com to a main app and its subdomains to a redirecting app with the vhost middleware.",
+   "routes": [
+    "GET /",
+    "GET /:sub"
+   ],
+   "proof": [
+    {
+     "at": "examples/vhost/index.js:51",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "View constructor example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/view-constructor"
+   ],
+   "what": "Custom View class that fetches markdown views from raw.githubusercontent.com and renders them with marked.",
+   "routes": [
+    "GET /",
+    "GET /Readme.md"
+   ],
+   "proof": [
+    {
+     "at": "examples/view-constructor/index.js:46",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "View locals example",
+   "type": "applicazione",
+   "inside": "Examples",
+   "members": [
+    "examples/view-locals"
+   ],
+   "what": "Passes data to views through render locals, req properties and res.locals.",
+   "routes": [
+    "GET /",
+    "GET /middleware",
+    "GET /middleware-locals",
+    "ALL /api/*"
+   ],
+   "proof": [
+    {
+     "at": "examples/view-locals/index.js:153",
+     "has": "listen(3000)"
+    }
+   ],
+   "on": [
+    "Browser"
+   ]
+  },
+  {
+   "name": "Web service example",
+   "type": "servizio o API",
+   "inside": "Examples",
+   "members": [
+    "examples/web-service"
+   ],
+   "what": "JSON API guarded by an api-key query parameter, with JSON error and 404 handlers.",
+   "routes": [
+    "GET /api/users",
+    "GET /api/repos",
+    "GET /api/user/:name/repos"
+   ],
+   "proof": [
+    {
+     "at": "examples/web-service/index.js:115",
+     "has": "listen(3000)"
+    }
+   ]
+  },
+  {
+   "name": "Pet",
+   "type": "entità",
+   "inside": "MVC example",
+   "members": [
+    "examples/mvc/db.js::pets"
+   ],
+   "what": "A pet with a name, held in the MVC example's in-memory array.",
+   "proof": [
+    {
+     "at": "examples/mvc/db.js:5",
+     "has": "var pets = exports.pets = []"
+    }
+   ]
+  },
+  {
+   "name": "User",
+   "type": "entità",
+   "inside": "MVC example",
+   "members": [
+    "examples/mvc/db.js::users"
+   ],
+   "what": "A user with a name and the pets they own, held in the MVC example's in-memory array.",
+   "proof": [
+    {
+     "at": "examples/mvc/db.js:12",
+     "has": "var users = exports.users = []"
+    }
+   ]
+  },
+  {
+   "name": "Test suite",
+   "type": "funzionalità",
+   "inside": "Express",
+   "members": [
+    "test"
+   ],
+   "what": "Mocha tests of the library and of the examples, run with test/support/env.",
+   "proof": [
+    {
+     "at": "package.json:94",
+     "has": "mocha --require test/support/env"
+    }
+   ]
+  },
+  {
+   "name": "Unit tests",
+   "type": "funzionalità",
+   "inside": "Test suite",
+   "members": [
+    "test/support",
+    "test/fixtures",
+    "test/Route.js",
+    "test/Router.js",
+    "test/app.all.js",
+    "test/app.engine.js",
+    "test/app.head.js",
+    "test/app.js",
+    "test/app.listen.js",
+    "test/app.locals.js",
+    "test/app.options.js",
+    "test/app.param.js",
+    "test/app.render.js",
+    "test/app.request.js",
+    "test/app.response.js",
+    "test/app.route.js",
+    "test/app.router.js",
+    "test/app.routes.error.js",
+    "test/app.use.js",
+    "test/config.js",
+    "test/exports.js",
+    "test/express.json.js",
+    "test/express.raw.js",
+    "test/express.static.js",
+    "test/express.text.js",
+    "test/express.urlencoded.js",
+    "test/middleware.basic.js",
+    "test/regression.js",
+    "test/req.accepts.js",
+    "test/req.acceptsCharsets.js",
+    "test/req.acceptsEncodings.js",
+    "test/req.acceptsLanguages.js",
+    "test/req.baseUrl.js",
+    "test/req.fresh.js",
+    "test/req.get.js",
+    "test/req.host.js",
+    "test/req.hostname.js",
+    "test/req.ip.js",
+    "test/req.ips.js",
+    "test/req.is.js",
+    "test/req.path.js",
+    "test/req.protocol.js",
+    "test/req.query.js",
+    "test/req.range.js",
+    "test/req.route.js",
+    "test/req.secure.js",
+    "test/req.signedCookies.js",
+    "test/req.stale.js",
+    "test/req.subdomains.js",
+    "test/req.xhr.js",
+    "test/res.append.js",
+    "test/res.attachment.js",
+    "test/res.clearCookie.js",
+    "test/res.cookie.js",
+    "test/res.download.js",
+    "test/res.format.js",
+    "test/res.get.js",
+    "test/res.json.js",
+    "test/res.jsonp.js",
+    "test/res.links.js",
+    "test/res.locals.js",
+    "test/res.location.js",
+    "test/res.redirect.js",
+    "test/res.render.js",
+    "test/res.send.js",
+    "test/res.sendFile.js",
+    "test/res.sendStatus.js",
+    "test/res.set.js",
+    "test/res.status.js",
+    "test/res.type.js",
+    "test/res.vary.js",
+    "test/utils.js",
+    "test/view.js"
+   ],
+   "what": "One file per API of the app, request and response, each building an app with express() and calling it through SuperTest.",
+   "proof": [
+    {
+     "at": "test/app.js:9",
+     "has": "var app = express();"
+    }
+   ]
+  },
+  {
+   "name": "Acceptance tests",
+   "type": "funzionalità",
+   "inside": "Test suite",
+   "members": [
+    "test/acceptance"
+   ],
+   "what": "Tests that require eighteen example apps and send them requests through SuperTest.",
+   "proof": [
+    {
+     "at": "test/acceptance/auth.js:1",
+     "has": "require('../../examples/auth')"
+    }
+   ]
+  },
+  {
+   "name": "CI workflows",
+   "type": "funzionalità",
+   "inside": "Express",
+   "members": [
+    ".github"
+   ],
+   "what": "GitHub Actions workflows and the Dependabot configuration.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:1",
+     "has": "name: ci"
+    }
+   ]
+  },
+  {
+   "name": "Test and coverage workflows",
+   "type": "funzionalità",
+   "inside": "CI workflows",
+   "members": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/legacy.yml"
+   ],
+   "what": "Lint, the test matrix over Node.js versions on Ubuntu and Windows, and the merged coverage upload.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:80",
+     "has": "npm run test-ci"
+    },
+    {
+     "at": ".github/workflows/legacy.yml:33",
+     "has": "node-version: [16, 17]"
+    }
+   ]
+  },
+  {
+   "name": "npm release workflow",
+   "type": "funzionalità",
+   "inside": "CI workflows",
+   "members": [
+    ".github/workflows/npm-publish.yml"
+   ],
+   "what": "Publishes the package to npm when a GitHub release is published, with a dist-tag derived from the version.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:78",
+     "has": "npm stage publish"
+    }
+   ]
+  },
+  {
+   "name": "Security analysis workflows",
+   "type": "funzionalità",
+   "inside": "CI workflows",
+   "members": [
+    ".github/workflows/codeql.yml",
+    ".github/workflows/scorecard.yml"
+   ],
+   "what": "CodeQL analysis and the OpenSSF Scorecard, weekly and on pushes to master.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql.yml:21",
+     "has": "cron: \"0 0 * * 1\""
+    },
+    {
+     "at": ".github/workflows/scorecard.yml:40",
+     "has": "ossf/scorecard-action"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot configuration",
+   "type": "funzionalità",
+   "inside": "CI workflows",
+   "members": [
+    ".github/dependabot.yml"
+   ],
+   "what": "Monthly update pull requests for GitHub Actions and for npm dependencies, ignoring major versions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:12",
+     "has": "package-ecosystem: npm"
+    }
+   ]
+  },
+  {
+   "name": "Application developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "lib/express.js:36",
+    "Readme.md:65"
+   ],
+   "what": "A person who installs express and builds a server with it.",
+   "proof": [
+    {
+     "at": "Readme.md:65",
+     "has": "npm install express"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/npm-publish.yml:6"
+   ],
+   "what": "A maintainer who publishes a GitHub release, which starts the npm release.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:6",
+     "has": "types: [published]"
+    }
+   ]
+  },
+  {
+   "name": "API client",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "examples/resource/index.js:70"
+   ],
+   "what": "A program or curl calling the JSON examples.",
+   "proof": [
+    {
+     "at": "examples/resource/index.js:70",
+     "has": "curl http://localhost:3000/users"
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "examples/hello-world/index.js:13"
+   ],
+   "what": "The web browser that opens an example at localhost:3000.",
+   "proof": [
+    {
+     "at": "examples/hello-world/index.js:14",
+     "has": "Express started on port 3000"
+    }
+   ]
+  },
+  {
+   "name": "Redis",
+   "type": "database",
+   "position": "external",
+   "registry": "redis",
+   "evidence": [
+    "examples/search/index.js:18",
+    "examples/online/index.js:17",
+    "examples/session/redis.js:24"
+   ],
+   "family": "provider",
+   "role": "store of the search sets, online users and sessions of three examples",
+   "mode": "Redis client on its default local address",
+   "what": "A local Redis server the search, online and Redis session examples connect to.",
+   "proof": [
+    {
+     "at": "examples/search/index.js:18",
+     "has": "redis.createClient()"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "evidence": [
+    "examples/view-constructor/github-view.js:39"
+   ],
+   "family": "provider",
+   "role": "source of the markdown views of the view constructor example",
+   "mode": "HTTPS GET of raw files from raw.githubusercontent.com",
+   "what": "Serves the raw files of the expressjs/express repository.",
+   "proof": [
+    {
+     "at": "examples/view-constructor/github-view.js:39",
+     "has": "raw.githubusercontent.com"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "evidence": [
+    ".github/workflows/ci.yml:3",
+    ".github/workflows/npm-publish.yml:3"
+   ],
+   "family": "provider",
+   "role": "runs lint, tests, analysis and release",
+   "mode": "workflow files on repository events and schedules",
+   "what": "The CI service that runs the workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:28",
+     "has": "runs-on: ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "Coveralls",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "coveralls",
+   "evidence": [
+    ".github/workflows/ci.yml:115",
+    ".github/workflows/legacy.yml:99"
+   ],
+   "family": "provider",
+   "role": "coverage reporting",
+   "mode": "coverallsapp GitHub action uploading an lcov file",
+   "what": "Receives the merged coverage report.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:115",
+     "has": "coverallsapp/github-action"
+    }
+   ]
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.codeql",
+   "evidence": [
+    ".github/workflows/codeql.yml:48",
+    ".github/workflows/scorecard.yml:70"
+   ],
+   "family": "provider",
+   "role": "code scanning",
+   "mode": "codeql-action init, analyze and upload-sarif",
+   "what": "Analyses the JavaScript and workflow code and stores scanning results.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql.yml:48",
+     "has": "github/codeql-action/init"
+    }
+   ]
+  },
+  {
+   "name": "OpenSSF Scorecard",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/scorecard.yml:40"
+   ],
+   "family": "provider",
+   "role": "supply-chain security score",
+   "mode": "scorecard-action with published results",
+   "what": "Rates the repository's supply-chain practices.",
+   "proof": [
+    {
+     "at": ".github/workflows/scorecard.yml:40",
+     "has": "ossf/scorecard-action"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "evidence": [
+    ".github/dependabot.yml:1"
+   ],
+   "family": "provider",
+   "role": "dependency update pull requests",
+   "mode": "repository configuration file",
+   "what": "Opens update pull requests for actions and npm packages.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: github-actions"
+    }
+   ]
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "npm",
+   "evidence": [
+    ".github/workflows/npm-publish.yml:31",
+    ".github/workflows/npm-publish.yml:78"
+   ],
+   "family": "provider",
+   "role": "registry the package is installed from and published to",
+   "mode": "npm install, npm view and npm stage publish",
+   "what": "The public npm registry.",
+   "proof": [
+    {
+     "at": ".github/workflows/npm-publish.yml:31",
+     "has": "https://registry.npmjs.org"
+    }
+   ]
+  },
+  {
+   "name": "Download files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "examples/downloads/index.js:13"
+   ],
+   "what": "The files folder the downloads example sends from.",
+   "proof": [
+    {
+     "at": "examples/downloads/index.js:13",
+     "has": "path.join(__dirname, 'files')"
+    }
+   ]
+  },
+  {
+   "name": "Static assets",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "examples/static-files/index.js:22"
+   ],
+   "what": "The public folders that express.static serves.",
+   "proof": [
+    {
+     "at": "examples/static-files/index.js:22",
+     "has": "express.static(path.join(__dirname, 'public'))"
+    }
+   ]
+  },
+  {
+   "name": "View templates",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "lib/application.js:135",
+    "lib/view.js:201"
+   ],
+   "what": "The views folders whose template files are looked up and read at render time.",
+   "proof": [
+    {
+     "at": "lib/application.js:135",
+     "has": "resolve('views')"
+    },
+    {
+     "at": "lib/view.js:201",
+     "has": "fs.statSync(path)"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Request dispatch",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Application",
+    "Request extensions",
+    "Response extensions",
+    "Hello world example"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Application",
+     "data": "HTTP request",
+     "kind": "attiva",
+     "cite": "lib/application.js:152",
+     "has": "app.handle = function handle"
+    },
+    {
+     "from": "Application",
+     "to": "Request extensions",
+     "data": "request given the app's request prototype",
+     "kind": "usa",
+     "cite": "lib/application.js:169",
+     "has": "Object.setPrototypeOf(req, this.request)"
+    },
+    {
+     "from": "Application",
+     "to": "Response extensions",
+     "data": "response given the app's response prototype",
+     "kind": "usa",
+     "cite": "lib/application.js:170",
+     "has": "Object.setPrototypeOf(res, this.response)"
+    },
+    {
+     "from": "Application",
+     "to": "Hello world example",
+     "data": "request matched to the GET / handler",
+     "kind": "chiama",
+     "cite": "lib/application.js:177",
+     "has": "this.router.handle(req, res, done)"
+    },
+    {
+     "from": "Hello world example",
+     "to": "Response extensions",
+     "data": "response text",
+     "kind": "chiama",
+     "cite": "examples/hello-world/index.js:8",
+     "has": "res.send('Hello World')"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "HTTP response with length, type and ETag",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:218",
+     "has": "this.end(chunk, encoding)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET / on a running app"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "Hello World response, or a 404 from finalhandler"
+    }
+   ]
+  },
+  {
+   "name": "Application configuration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Application",
+    "Shared utilities"
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Application",
+     "data": "express() call",
+     "kind": "attiva",
+     "cite": "lib/express.js:36",
+     "has": "function createApplication"
+    },
+    {
+     "from": "Application",
+     "to": "Shared utilities",
+     "data": "etag, query parser and trust proxy settings",
+     "kind": "chiama",
+     "cite": "lib/application.js:368",
+     "has": "compileQueryParser(val)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "express() and app.set in the developer's program"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shared utilities",
+     "kind": "state change",
+     "what": "compiled setting functions kept in app.settings"
+    }
+   ]
+  },
+  {
+   "name": "Template rendering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "EJS example",
+    "Response extensions",
+    "Application",
+    "View lookup and rendering",
+    "View templates"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "EJS example",
+     "data": "GET /",
+     "kind": "attiva",
+     "cite": "examples/ejs/index.js:45",
+     "has": "app.get('/'"
+    },
+    {
+     "from": "EJS example",
+     "to": "Response extensions",
+     "data": "view name and users",
+     "kind": "chiama",
+     "cite": "examples/ejs/index.js:46",
+     "has": "res.render('users'"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Application",
+     "data": "view name, locals and callback",
+     "kind": "chiama",
+     "cite": "lib/response.js:920",
+     "has": "app.render(view, opts, done)"
+    },
+    {
+     "from": "Application",
+     "to": "View lookup and rendering",
+     "data": "view name, views root and engines",
+     "kind": "chiama",
+     "cite": "lib/application.js:552",
+     "has": "view = new View(name"
+    },
+    {
+     "from": "View templates",
+     "to": "View lookup and rendering",
+     "data": "template file found under the views root",
+     "kind": "legge",
+     "cite": "lib/view.js:201",
+     "has": "fs.statSync(path)"
+    },
+    {
+     "from": "View lookup and rendering",
+     "to": "Response extensions",
+     "data": "rendered HTML",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:916",
+     "has": "self.send(str)"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "HTML page",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:218",
+     "has": "this.end(chunk, encoding)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET / on the EJS example"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the users page"
+    }
+   ]
+  },
+  {
+   "name": "File download",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Downloads example",
+    "Response extensions",
+    "Download files"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Downloads example",
+     "data": "GET /files/<path>",
+     "kind": "attiva",
+     "cite": "examples/downloads/index.js:26",
+     "has": "app.get('/files/*file'"
+    },
+    {
+     "from": "Downloads example",
+     "to": "Response extensions",
+     "data": "file path and root folder",
+     "kind": "chiama",
+     "cite": "examples/downloads/index.js:27",
+     "has": "res.download("
+    },
+    {
+     "from": "Download files",
+     "to": "Response extensions",
+     "data": "file contents",
+     "kind": "legge",
+     "cite": "lib/response.js:405",
+     "has": "send(req, pathname, opts)"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "attachment with Content-Disposition",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:1011",
+     "has": "file.pipe(res)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "a download link of the downloads page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the file saved by the browser, or a 404 message"
+    }
+   ]
+  },
+  {
+   "name": "Static file serving",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Static files example",
+    "Static assets"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Static files example",
+     "data": "GET of a public path",
+     "kind": "attiva",
+     "cite": "examples/static-files/index.js:22",
+     "has": "app.use(express.static"
+    },
+    {
+     "from": "Static assets",
+     "to": "Static files example",
+     "data": "public file",
+     "kind": "legge",
+     "cite": "examples/static-files/index.js:30",
+     "has": "app.use('/static', express.static"
+    },
+    {
+     "from": "Static files example",
+     "to": "Browser",
+     "data": "file with its content type",
+     "kind": "trasferisce",
+     "cite": "examples/static-files/index.js:36",
+     "has": "express.static(path.join(__dirname, 'public', 'css'))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET /hello.txt, /js/app.js, /static/... or /style.css"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the static file"
+    }
+   ]
+  },
+  {
+   "name": "Login to the restricted area",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Auth example"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Auth example",
+     "data": "username and password form",
+     "kind": "attiva",
+     "cite": "examples/auth/views/login.ejs:7",
+     "has": "action=\"/login\""
+    },
+    {
+     "from": "Auth example",
+     "to": "Browser",
+     "data": "regenerated session cookie and redirect",
+     "kind": "trasferisce",
+     "cite": "examples/auth/index.js:111",
+     "has": "req.session.regenerate"
+    },
+    {
+     "from": "Browser",
+     "to": "Auth example",
+     "data": "GET /restricted with the session cookie",
+     "kind": "attiva",
+     "cite": "examples/auth/index.js:88",
+     "has": "app.get('/restricted', restrict"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "Login button of the login form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the restricted page, or a redirect to /login with an error"
+    }
+   ]
+  },
+  {
+   "name": "API key check",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Web service example"
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Web service example",
+     "data": "request under /api with an api-key query parameter",
+     "kind": "attiva",
+     "cite": "examples/web-service/index.js:30",
+     "has": "app.use('/api'"
+    },
+    {
+     "from": "Web service example",
+     "to": "API client",
+     "data": "JSON data, or a JSON 400 or 401 error",
+     "kind": "trasferisce",
+     "cite": "examples/web-service/index.js:102",
+     "has": "res.send({ error: err.message })"
+    }
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET /api/users, /api/repos or /api/user/:name/repos"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "the JSON list or an error"
+    }
+   ]
+  },
+  {
+   "name": "Name search by species",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Search example",
+    "Redis"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Search example",
+     "data": "typed query",
+     "kind": "attiva",
+     "cite": "examples/search/public/client.js:8",
+     "has": "xhr.open('GET', '/search/'"
+    },
+    {
+     "from": "Search example",
+     "to": "Redis",
+     "data": "set name",
+     "kind": "chiama",
+     "cite": "examples/search/index.js:54",
+     "has": "db.sMembers(query)"
+    },
+    {
+     "from": "Redis",
+     "to": "Search example",
+     "data": "members of the set",
+     "kind": "legge",
+     "cite": "examples/search/index.js:55",
+     "has": ".then((vals)"
+    },
+    {
+     "from": "Search example",
+     "to": "Browser",
+     "data": "JSON array of names",
+     "kind": "trasferisce",
+     "cite": "examples/search/index.js:55",
+     "has": "res.send(vals)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "typing in the search box"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the names shown under the box"
+    }
+   ]
+  },
+  {
+   "name": "Search index seeding",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Search example",
+    "Redis"
+   ],
+   "arrows": [
+    {
+     "from": "Search example",
+     "to": "Redis",
+     "data": "ferret and cat sets",
+     "kind": "scrive",
+     "cite": "examples/search/index.js:37",
+     "has": "db.sAdd('ferret', 'tobi')"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Search example",
+     "kind": "avvio di un processo",
+     "what": "start of examples/search"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redis",
+     "kind": "state change",
+     "what": "the two sets filled"
+    }
+   ]
+  },
+  {
+   "name": "Online user list",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Online example",
+    "Redis"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Online example",
+     "data": "page request with a user agent",
+     "kind": "attiva",
+     "cite": "examples/online/index.js:50",
+     "has": "app.get('/'"
+    },
+    {
+     "from": "Online example",
+     "to": "Redis",
+     "data": "visitor's user agent",
+     "kind": "scrive",
+     "cite": "examples/online/index.js:32",
+     "has": "online.add(req.headers['user-agent'])"
+    },
+    {
+     "from": "Redis",
+     "to": "Online example",
+     "data": "last five active visitors",
+     "kind": "legge",
+     "cite": "examples/online/index.js:51",
+     "has": "online.last(5"
+    },
+    {
+     "from": "Online example",
+     "to": "Browser",
+     "data": "count and list of visitors online",
+     "kind": "trasferisce",
+     "cite": "examples/online/index.js:53",
+     "has": "Users online:"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET /"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the list of users online"
+    }
+   ]
+  },
+  {
+   "name": "Page view count in a Redis session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Session example",
+    "Redis"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Session example",
+     "data": "page request with the session cookie",
+     "kind": "attiva",
+     "cite": "examples/session/redis.js:27",
+     "has": "app.get('/'"
+    },
+    {
+     "from": "Session example",
+     "to": "Redis",
+     "data": "session with its view count",
+     "kind": "scrive",
+     "cite": "examples/session/redis.js:24",
+     "has": "store: new RedisStore"
+    },
+    {
+     "from": "Session example",
+     "to": "Browser",
+     "data": "view count",
+     "kind": "trasferisce",
+     "cite": "examples/session/redis.js:35",
+     "has": "res.send(body"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET / on examples/session/redis.js"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redis",
+     "kind": "state change",
+     "what": "the session saved"
+    },
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the count shown"
+    }
+   ]
+  },
+  {
+   "name": "Markdown view from GitHub",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "View constructor example",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "View constructor example",
+     "data": "GET /Readme.md",
+     "kind": "attiva",
+     "cite": "examples/view-constructor/index.js:39",
+     "has": "app.get('/Readme.md'"
+    },
+    {
+     "from": "View constructor example",
+     "to": "GitHub",
+     "data": "path of the raw file on master",
+     "kind": "chiama",
+     "cite": "examples/view-constructor/github-view.js:45",
+     "has": "https.request(opts"
+    },
+    {
+     "from": "GitHub",
+     "to": "View constructor example",
+     "data": "raw markdown text",
+     "kind": "legge",
+     "cite": "examples/view-constructor/github-view.js:48",
+     "has": "buf += str"
+    },
+    {
+     "from": "View constructor example",
+     "to": "Browser",
+     "data": "HTML rendered by marked",
+     "kind": "trasferisce",
+     "cite": "examples/view-constructor/index.js:20",
+     "has": "fn(null, html)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET / or GET /Readme.md"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the Readme as HTML"
+    }
+   ]
+  },
+  {
+   "name": "Pet renaming",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "MVC example",
+    "Pet"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "MVC example",
+     "data": "new pet name",
+     "kind": "attiva",
+     "cite": "examples/mvc/controllers/pet/views/edit.ejs:12",
+     "has": "_method=put"
+    },
+    {
+     "from": "MVC example",
+     "to": "Pet",
+     "data": "pet name",
+     "kind": "scrive",
+     "cite": "examples/mvc/controllers/pet/index.js:28",
+     "has": "req.pet.name = body.pet.name"
+    },
+    {
+     "from": "MVC example",
+     "to": "Browser",
+     "data": "redirect to the pet page with a flash message",
+     "kind": "trasferisce",
+     "cite": "examples/mvc/controllers/pet/index.js:30",
+     "has": "res.redirect('/pet/'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "submit of the pet edit form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pet",
+     "kind": "state change",
+     "what": "the pet renamed in memory"
+    }
+   ]
+  },
+  {
+   "name": "Pet addition to a user",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "MVC example",
+    "Pet",
+    "User"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "MVC example",
+     "data": "pet name for a user",
+     "kind": "attiva",
+     "cite": "examples/mvc/controllers/user/views/edit.hbs:19",
+     "has": "/pet\" method=\"post\""
+    },
+    {
+     "from": "MVC example",
+     "to": "Pet",
+     "data": "new pet",
+     "kind": "scrive",
+     "cite": "examples/mvc/controllers/user-pet/index.js:18",
+     "has": "db.pets.push(pet)"
+    },
+    {
+     "from": "MVC example",
+     "to": "User",
+     "data": "pet added to the user's list",
+     "kind": "scrive",
+     "cite": "examples/mvc/controllers/user-pet/index.js:19",
+     "has": "user.pets.push(pet)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "submit of the add pet form on the user edit page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pet",
+     "kind": "state change",
+     "what": "the pet stored"
+    },
+    {
+     "node": "User",
+     "kind": "state change",
+     "what": "the user owns it"
+    }
+   ]
+  },
+  {
+   "name": "Test run in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Test and coverage workflows",
+    "Unit tests",
+    "Acceptance tests",
+    "Application",
+    "Examples",
+    "Coveralls"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Test and coverage workflows",
+     "data": "push, pull request or manual run",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Test and coverage workflows",
+     "to": "Unit tests",
+     "data": "npm run test-ci under nyc",
+     "kind": "chiama",
+     "cite": ".github/workflows/ci.yml:80",
+     "has": "npm run test-ci"
+    },
+    {
+     "from": "Test and coverage workflows",
+     "to": "Acceptance tests",
+     "data": "mocha over test/acceptance/",
+     "kind": "chiama",
+     "cite": "package.json:94",
+     "has": "test/acceptance/"
+    },
+    {
+     "from": "Unit tests",
+     "to": "Application",
+     "data": "requests to apps built with express()",
+     "kind": "chiama",
+     "cite": "test/app.js:9",
+     "has": "var app = express();"
+    },
+    {
+     "from": "Acceptance tests",
+     "to": "Examples",
+     "data": "requests to the required example apps",
+     "kind": "chiama",
+     "cite": "test/acceptance/auth.js:1",
+     "has": "require('../../examples/auth')"
+    },
+    {
+     "from": "Test and coverage workflows",
+     "to": "Coveralls",
+     "data": "merged lcov report",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:115",
+     "has": "coverallsapp/github-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push to master, develop, 4.x, 5.x or 5.0, or a pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Coveralls",
+     "kind": "state change",
+     "what": "coverage report updated"
+    }
+   ]
+  },
+  {
+   "name": "Package release to npm",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "npm release workflow",
+    "npm registry"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "npm release workflow",
+     "data": "published GitHub release",
+     "kind": "attiva",
+     "cite": ".github/workflows/npm-publish.yml:6",
+     "has": "types: [published]"
+    },
+    {
+     "from": "npm registry",
+     "to": "npm release workflow",
+     "data": "current latest version of express",
+     "kind": "legge",
+     "cite": ".github/workflows/npm-publish.yml:58",
+     "has": "execFileSync('npm', ['view', name, 'version']"
+    },
+    {
+     "from": "npm release workflow",
+     "to": "npm registry",
+     "data": "staged package with its dist-tag",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/npm-publish.yml:78",
+     "has": "npm stage publish"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "a GitHub release published"
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "kind": "state change",
+     "what": "the version staged for publication under latest, next or latest-<major>"
+    }
+   ]
+  },
+  {
+   "name": "Security analysis",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Security analysis workflows",
+    "GitHub CodeQL",
+    "OpenSSF Scorecard"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Security analysis workflows",
+     "data": "weekly schedule or push to master",
+     "kind": "attiva",
+     "cite": ".github/workflows/codeql.yml:21",
+     "has": "cron:"
+    },
+    {
+     "from": "Security analysis workflows",
+     "to": "GitHub CodeQL",
+     "data": "JavaScript and Actions sources",
+     "kind": "chiama",
+     "cite": ".github/workflows/codeql.yml:48",
+     "has": "github/codeql-action/init"
+    },
+    {
+     "from": "Security analysis workflows",
+     "to": "OpenSSF Scorecard",
+     "data": "repository checkout",
+     "kind": "chiama",
+     "cite": ".github/workflows/scorecard.yml:40",
+     "has": "ossf/scorecard-action"
+    },
+    {
+     "from": "Security analysis workflows",
+     "to": "GitHub CodeQL",
+     "data": "Scorecard SARIF results",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/scorecard.yml:70",
+     "has": "upload-sarif"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Monday cron of codeql.yml and scorecard.yml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub CodeQL",
+     "kind": "state change",
+     "what": "code scanning alerts updated"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependabot configuration",
+    "Dependabot"
+   ],
+   "arrows": [
+    {
+     "from": "Dependabot configuration",
+     "to": "Dependabot",
+     "data": "monthly schedule for actions and npm, majors ignored",
+     "kind": "usa",
+     "cite": ".github/dependabot.yml:12",
+     "has": "package-ecosystem: npm"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot configuration",
+     "kind": "orario",
+     "what": "monthly interval"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dependabot",
+     "kind": "state change",
+     "what": "update pull requests opened"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Readme.md, History.md, LICENSE, examples/README.md and the root dotfiles (.editorconfig, .eslintrc.yml, .eslintignore, .gitignore, .npmrc) have no node.",
+   "why": "Documentation, licence and tooling configuration."
+  },
+  {
+   "what": "The router, body-parser, serve-static, send, finalhandler and the other runtime dependencies that do the routing, body parsing and file sending have no node.",
+   "why": "They are dependencies, not parts of the system; the arrows stop at the lib/ line that calls them."
+  },
+  {
+   "what": "Flows of the other twenty examples (cookies, cookie sessions, content negotiation, error pages, params, route map and the rest) are not drawn one by one.",
+   "why": "Each repeats Request dispatch with its own handler; their routes are listed on their nodes."
+  },
+  {
+   "what": "The arrows from each acceptance test to its example are drawn once, to Examples.",
+   "why": "Eighteen files repeat the same require-and-request pattern (119 request(app) calls); the graph lists them."
+  },
+  {
+   "what": "The online and search examples cannot run after npm install alone.",
+   "why": "They require the packages redis and online, which package.json does not declare (examples/online/index.js:7 says to install them), and a local Redis server."
+  },
+  {
+   "what": "Whether examples/session/redis.js works with the declared connect-redis ^8.0.1 is not established.",
+   "why": "It calls require('connect-redis')(session), the factory of older majors; the installed package was not read."
+  },
+  {
+   "what": "The memory session store of express-session used by the auth, MVC and session examples has no node.",
+   "why": "It is the dependency's default in-process store; no file of the project names it."
+  }
+ ]
+}
