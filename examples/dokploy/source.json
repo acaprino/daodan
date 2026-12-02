@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/Dokploy/dokploy",
   "commit": "6e37e1a4d4fb99df7f5d87dc7158f7d4dc54b1b5",
-  "licence": "NOASSERTION",
-  "why": "Real-world repository Dokploy/dokploy (Turborepo + Next + Drizzle + Traefik/Docker)."
+  "licence": "Apache-2.0 AND Dokploy Source Available License (DSAL) 1.0 (for /proprietary); apps/monitoring is MIT",
+  "why": "Large multi-language pnpm monorepo (Next.js + custom HTTP/WS server + tRPC/OpenAPI + Drizzle ORM + Better Auth + Hono/Inngest/BullMQ cloud workers + Go Fiber/SQLite monitoring agent) with 5 Dockerfiles, shared root/app package name collision, nested non-workspace React Email package, and unit vs Docker-backed integration test suites."
 }

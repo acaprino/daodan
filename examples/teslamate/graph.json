@@ -1,0 +1,552 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "teslamate",
+  "modules": [
+    {
+      "name": "teslamate",
+      "root": "elixir",
+      "tool": "mix",
+      "manifest": "elixir/mix.exs",
+      "lockfile": "elixir/mix.lock",
+      "languages": ["elixir", "html+eex", "gettext"],
+      "toolchains": [
+        {"tool": "elixir", "version": "~> 1.19", "declared_in": "elixir/mix.exs:8"},
+        {"tool": "elixir", "version": "1.20.4", "declared_in": "Dockerfile:5"},
+        {"tool": "erlang", "version": "29", "declared_in": "Dockerfile:5"},
+        {"tool": "elixir", "version": "1.20.4", "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml:7"},
+        {"tool": "erlang", "version": "29", "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml:11"}
+      ],
+      "technologies": [
+        "elixir",
+        "erlang",
+        "otp",
+        "phoenix",
+        "phoenix-liveview",
+        "phoenix-pubsub",
+        "phoenix-ecto",
+        "phoenix-html",
+        "phoenix-bakery",
+        "plug-cowboy",
+        "ecto",
+        "postgrex",
+        "postgresql",
+        "cloak-ecto",
+        "tesla",
+        "finch",
+        "websockex",
+        "tortoise311",
+        "mqtt",
+        "gen-state-machine",
+        "fuse",
+        "gettext",
+        "localize",
+        "jason",
+        "nimble-csv",
+        "timex",
+        "tzdata",
+        "srtm",
+        "floki",
+        "exunit",
+        "excoveralls",
+        "credo",
+        "dialyxir"
+      ],
+      "start": {"command": "bin/teslamate start", "declared_in": "Dockerfile:96", "port": 4000},
+      "test": {"command": "mix test --warnings-as-errors", "declared_in": ".github/workflows/elixir_test.yml:52", "runner": "exunit", "source": "ci"}
+    },
+    {
+      "name": "assets",
+      "root": "elixir/assets",
+      "tool": "npm",
+      "manifest": "elixir/assets/package.json",
+      "lockfile": "elixir/assets/package-lock.json",
+      "languages": ["javascript", "scss"],
+      "toolchains": [
+        {"tool": "node", "version": "22", "declared_in": "Dockerfile:14"}
+      ],
+      "technologies": [
+        "nodejs",
+        "npm",
+        "esbuild",
+        "sass",
+        "bulma",
+        "leaflet",
+        "leaflet-geoman",
+        "leaflet-control-geocoder",
+        "mdi-font",
+        "phoenix-liveview"
+      ]
+    },
+    {
+      "name": "teslamate-rust",
+      "root": "rust",
+      "tool": "cargo",
+      "manifest": "rust/Cargo.toml",
+      "lockfile": "rust/Cargo.lock",
+      "languages": ["rust"],
+      "toolchains": [
+        {"tool": "rust", "version": "2024", "declared_in": "rust/Cargo.toml:5"}
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "tokio",
+        "clap",
+        "thiserror",
+        "tracing",
+        "opentelemetry",
+        "otlp-grpc",
+        "tonic",
+        "clippy"
+      ],
+      "test": {"command": "cargo test", "declared_in": "rust/Cargo.toml:1", "runner": "cargo test", "source": "convention"}
+    },
+    {
+      "name": "teslamate",
+      "root": "website",
+      "tool": "npm",
+      "manifest": "website/package.json",
+      "lockfile": "website/package-lock.json",
+      "languages": ["javascript", "css", "markdown", "mdx"],
+      "toolchains": [
+        {"tool": "node", "version": "20", "declared_in": ".node-version:1"}
+      ],
+      "technologies": [
+        "nodejs",
+        "npm",
+        "docusaurus",
+        "react",
+        "mdx"
+      ],
+      "start": {"command": "docusaurus start", "declared_in": "website/package.json:7", "port": null}
+    },
+    {
+      "name": null,
+      "root": "grafana",
+      "tool": "docker",
+      "manifest": "grafana/Dockerfile",
+      "lockfile": null,
+      "languages": ["dockerfile", "json", "yaml", "shell"],
+      "toolchains": [],
+      "technologies": [
+        "grafana",
+        "docker",
+        "postgresql",
+        "bash"
+      ],
+      "start": {"command": "docker compose up grafana", "declared_in": "website/docs/development.mdx:226", "port": 3000}
+    },
+    {
+      "name": null,
+      "root": ".",
+      "tool": "nix",
+      "manifest": "flake.nix",
+      "lockfile": "flake.lock",
+      "languages": ["nix", "dockerfile", "makefile", "shell", "yaml", "toml"],
+      "toolchains": [
+        {"tool": "elixir", "version": "1.20", "declared_in": "nix/flake-modules/package.nix:19"},
+        {"tool": "erlang", "version": "29", "declared_in": "nix/flake-modules/package.nix:18"}
+      ],
+      "technologies": [
+        "nix",
+        "nixos",
+        "devenv",
+        "docker",
+        "make",
+        "dash",
+        "treefmt",
+        "reuse",
+        "zizmor",
+        "github-actions",
+        "mosquitto",
+        "postgresql",
+        "grafana"
+      ]
+    }
+  ],
+  "module_edges": [
+    {"from": "teslamate", "from_root": "elixir", "to": "assets", "kind": "builds-assets", "declared_in": "elixir/mix.exs:96"},
+    {"from": "assets", "to": "teslamate", "to_root": "elixir", "kind": "local-file-dependency", "declared_in": "elixir/assets/package.json:16"},
+    {"from": "teslamate", "from_root": "elixir", "to": "grafana", "kind": "reads-dashboards-at-compile-time", "declared_in": "elixir/lib/teslamate_web/views/layout_view.ex:7"},
+    {"from": "grafana", "to": "teslamate", "to_root": "elixir", "kind": "links-to-routes", "declared_in": "grafana/dashboards/internal/drive-details.json:38"},
+    {"from": ".", "to": "teslamate", "to_root": "elixir", "kind": "packages-release", "declared_in": "nix/flake-modules/package.nix:87"},
+    {"from": ".", "to": "assets", "kind": "packages-assets", "declared_in": "nix/flake-modules/package.nix:70"},
+    {"from": ".", "to": "teslamate-rust", "kind": "packages-crate", "declared_in": "nix/flake-modules/teslamate-rust.nix:18"},
+    {"from": ".", "to": "grafana", "kind": "provisions-dashboards", "declared_in": "nix/module.nix:417"}
+  ],
+  "externals": [
+    {"registry": "postgresql", "type": "database", "declared_in": ["elixir/config/runtime.exs:117", "grafana/datasource.yml:5", "nix/module.nix:304"], "used_by": ["elixir/lib/teslamate/repo.ex::TeslaMate.Repo", "elixir/lib/teslamate/database_check.ex::check_postgres_version", "elixir/lib/teslamate/release.ex::wait_for_database_and_migrate", "grafana/datasource.yml"]},
+    {"registry": "grafana", "type": "servizio o API", "declared_in": ["grafana/Dockerfile:11", "nix/module.nix:379"], "used_by": ["grafana/dashboards.sh::main", "elixir/lib/teslamate_web/templates/layout/root.html.heex:102"]},
+    {"name": "MQTT broker", "type": "coda", "declared_in": ["elixir/config/runtime.exs:190", "elixir/lib/teslamate/mqtt.ex:17", "nix/flake-modules/devenv.nix:88"], "used_by": ["elixir/lib/teslamate/mqtt/publisher.ex::publish", "elixir/lib/teslamate/mqtt/handler.ex::connection"]},
+    {"name": "Home Assistant", "type": "servizio o API", "declared_in": ["elixir/config/runtime.exs:199", "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex:1"], "used_by": ["elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex::publish", "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex::clear"]},
+    {"name": "Tesla Auth", "type": "autenticazione", "url": "https://auth.tesla.com", "declared_in": ["elixir/lib/tesla_api/auth.ex:16", "elixir/lib/teslamate/http.ex:18"], "used_by": ["elixir/lib/tesla_api/auth/refresh.ex::refresh", "elixir/lib/teslamate/api.ex::handle_call"]},
+    {"name": "Tesla Owner API", "type": "servizio o API", "url": "https://owner-api.teslamotors.com", "declared_in": ["elixir/lib/tesla_api.ex:7", "elixir/lib/tesla_api/vehicle.ex:31", "elixir/lib/teslamate/http.ex:13"], "used_by": ["elixir/lib/tesla_api/vehicle.ex::list", "elixir/lib/tesla_api/vehicle.ex::get", "elixir/lib/tesla_api/vehicle.ex::get_with_state"]},
+    {"name": "Tesla Streaming API", "type": "servizio o API", "url": "wss://streaming.vn.teslamotors.com/streaming/", "declared_in": ["elixir/lib/tesla_api/stream.ex:44"], "used_by": ["elixir/lib/tesla_api/stream.ex::start_link", "elixir/lib/teslamate/api.ex::stream"]},
+    {"name": "OpenStreetMap Nominatim", "type": "servizio o API", "url": "https://nominatim.openstreetmap.org", "declared_in": ["elixir/lib/teslamate/locations/geocoder.ex:4", "elixir/lib/teslamate/http.ex:16"], "used_by": ["elixir/lib/teslamate/locations/geocoder.ex::reverse_lookup", "elixir/lib/teslamate/locations/geocoder.ex::details"]},
+    {"name": "OpenStreetMap Tile Server", "type": "servizio o API", "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "declared_in": ["elixir/lib/teslamate_web/components/map_components.ex:10"], "used_by": ["elixir/assets/js/hooks.js::createMap", "elixir/lib/teslamate_web/components/map_components.ex::tile_preconnect"]},
+    {"registry": "gcp.maps", "name": "Google Maps", "type": "servizio o API", "url": "http://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}", "declared_in": ["elixir/assets/js/hooks.js:214"], "used_by": ["elixir/assets/js/hooks.js::createMap", "elixir/lib/teslamate_web/live/car_live/summary.html.heex:126"]},
+    {"name": "SRTM elevation data", "type": "servizio o API", "declared_in": ["elixir/mix.exs:79", "elixir/lib/teslamate/terrain.ex:68"], "used_by": ["elixir/lib/teslamate/terrain.ex::do_get_elevation"]},
+    {"registry": "github", "type": "servizio o API", "url": "https://api.github.com", "declared_in": ["elixir/lib/teslamate/updater.ex:11", "elixir/lib/teslamate/http.ex:17", ".github/actions/build/action.yml:74"], "used_by": ["elixir/lib/teslamate/updater.ex::fetch_release"]},
+    {"registry": "otel-collector", "type": "servizio o API", "declared_in": ["rust/src/logging.rs:14", "rust/src/logging.rs:86"], "used_by": ["rust/src/logging.rs::tracer_provider", "rust/src/logging.rs::meter_provider", "rust/src/logging.rs::logger_provider"]},
+    {"registry": "github.actions", "type": "servizio o API", "declared_in": [".github/workflows/devops.yml:1"], "used_by": [".github/workflows/elixir_test.yml", ".github/workflows/nix_test.yml", ".github/workflows/rust_test.yml"]},
+    {"registry": "docker-hub", "type": "altro", "declared_in": ["Dockerfile:5", "grafana/Dockerfile:11"], "used_by": ["Dockerfile", "grafana/Dockerfile", ".github/actions/build/action.yml"]},
+    {"registry": "dependabot", "type": "servizio o API", "declared_in": [".github/dependabot.yml:1"], "used_by": [".github/dependabot.yml"]}
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index", "at": "elixir/lib/teslamate_web/router.ex:37", "auth": "redirect_unless_signed_in"},
+      {"module": "teslamate", "method": "GET", "path": "/drive/:id/gpx", "handler": "elixir/lib/teslamate_web/controllers/drive_controller.ex::gpx", "at": "elixir/lib/teslamate_web/router.ex:38"},
+      {"module": "teslamate", "method": "GET", "path": "/notice", "handler": "elixir/lib/teslamate_web/controllers/legal_controller.ex::notice", "at": "elixir/lib/teslamate_web/router.ex:39"},
+      {"module": "teslamate", "method": "GET", "path": "/license", "handler": "elixir/lib/teslamate_web/controllers/legal_controller.ex::license", "at": "elixir/lib/teslamate_web/router.ex:40"},
+      {"module": "teslamate", "method": "GET", "path": "/sign_in", "kind": "live", "handler": "elixir/lib/teslamate_web/live/signin_live/index.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:43"},
+      {"module": "teslamate", "method": "GET", "path": "/settings", "kind": "live", "handler": "elixir/lib/teslamate_web/live/settings_live/index.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:44"},
+      {"module": "teslamate", "method": "GET", "path": "/geo-fences", "kind": "live", "handler": "elixir/lib/teslamate_web/live/geofence_live/index.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:45"},
+      {"module": "teslamate", "method": "GET", "path": "/geo-fences/new", "kind": "live", "handler": "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:46"},
+      {"module": "teslamate", "method": "GET", "path": "/geo-fences/:id/edit", "kind": "live", "handler": "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:47"},
+      {"module": "teslamate", "method": "GET", "path": "/charge-cost/:id", "kind": "live", "handler": "elixir/lib/teslamate_web/live/charge_live/cost.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:48"},
+      {"module": "teslamate", "method": "GET", "path": "/import", "kind": "live", "handler": "elixir/lib/teslamate_web/live/import_live/index.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:49"},
+      {"module": "teslamate", "method": "PUT", "path": "/api/car/:id/logging/resume", "literal": "/car/:id/logging/resume", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::resume_logging", "at": "elixir/lib/teslamate_web/router.ex:56", "prefix_at": "elixir/lib/teslamate_web/router.ex:53"},
+      {"module": "teslamate", "method": "PUT", "path": "/api/car/:id/logging/suspend", "literal": "/car/:id/logging/suspend", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::suspend_logging", "at": "elixir/lib/teslamate_web/router.ex:57", "prefix_at": "elixir/lib/teslamate_web/router.ex:53"},
+      {"module": "teslamate", "method": "GET", "path": "/health_check", "kind": "plug", "handler": "elixir/lib/teslamate_web/health_check.ex::call", "at": "elixir/lib/teslamate_web/health_check.ex:6"},
+      {"module": "teslamate", "method": "GET", "path": "/live", "kind": "websocket", "handler": "elixir/lib/teslamate_web/endpoint.ex::TeslaMateWeb.Endpoint", "at": "elixir/lib/teslamate_web/endpoint.ex:13"},
+      {"module": "teslamate", "method": "GET", "path": "/assets/*", "literal": "Plug.Static", "kind": "static", "at": "elixir/lib/teslamate_web/endpoint.ex:16"}
+    ],
+    "page": [
+      {"module": "teslamate", "template": "elixir/lib/teslamate_web/live/car_live/index.html.heex", "title": "Home", "rendered_by": "elixir/lib/teslamate_web/live/car_live/index.ex::mount", "at": "elixir/lib/teslamate_web/controllers/car_controller.ex:17", "route": "/"},
+      {"module": "teslamate", "template": "elixir/lib/teslamate_web/live/car_live/summary.html.heex", "title": null, "kind": "nested live view per car", "rendered_by": "elixir/lib/teslamate_web/live/car_live/summary.ex::mount", "at": "elixir/lib/teslamate_web/live/car_live/summary.ex:16", "route": "/"},
+      {"module": "teslamate", "template": "elixir/lib/teslamate_web/live/signin_live/index.html.heex", "title": "Sign in", "rendered_by": "elixir/lib/teslamate_web/live/signin_live/index.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:43", "route": "/sign_in"},
+      {"module": "teslamate", "template": "elixir/lib/teslamate_web/live/settings_live/index.html.heex", "title": "Settings", "rendered_by": "elixir/lib/teslamate_web/live/settings_live/index.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:44", "route": "/settings"},
+      {"module": "teslamate", "template": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex", "title": "Geo-Fences", "rendered_by": "elixir/lib/teslamate_web/live/geofence_live/index.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:45", "route": "/geo-fences"},
+      {"module": "teslamate", "template": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex", "title": "Geo-Fences", "rendered_by": "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:46", "route": "/geo-fences/new", "also": "/geo-fences/:id/edit"},
+      {"module": "teslamate", "template": "elixir/lib/teslamate_web/live/charge_live/cost.html.heex", "title": "Charge Cost", "rendered_by": "elixir/lib/teslamate_web/live/charge_live/cost.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:48", "route": "/charge-cost/:id"},
+      {"module": "teslamate", "template": "elixir/lib/teslamate_web/live/import_live/index.html.heex", "title": "Import", "rendered_by": "elixir/lib/teslamate_web/live/import_live/index.ex::mount", "at": "elixir/lib/teslamate_web/router.ex:49", "route": "/import"},
+      {"module": "teslamate", "template": "website/src/pages/index.js", "title": "TeslaMate Docs", "rendered_by": "website/src/pages/index.js::Home", "at": "website/src/pages/index.js:6", "route": "/"},
+      {"module": "grafana", "template": "grafana/dashboards/internal/home.json", "title": "TeslaMate Home", "at": "grafana/Dockerfile:26", "route": "/"}
+    ],
+    "action": [
+      {"label": "Home logo", "in": "elixir/lib/teslamate_web/templates/layout/root.html.heex", "at": "elixir/lib/teslamate_web/templates/layout/root.html.heex:70", "does": "GET /"},
+      {"label": "Dashboards dropdown item", "in": "elixir/lib/teslamate_web/templates/layout/root.html.heex", "at": "elixir/lib/teslamate_web/templates/layout/root.html.heex:102", "does": "opens Grafana dashboard URL #{grafana_url}/d/#{uid}"},
+      {"label": "Geo-Fences", "in": "elixir/lib/teslamate_web/templates/layout/root.html.heex", "at": "elixir/lib/teslamate_web/templates/layout/root.html.heex:112", "does": "GET /geo-fences"},
+      {"label": "Settings", "in": "elixir/lib/teslamate_web/templates/layout/root.html.heex", "at": "elixir/lib/teslamate_web/templates/layout/root.html.heex:120", "does": "GET /settings"},
+      {"label": "NOTICE", "in": "elixir/lib/teslamate_web/templates/layout/root.html.heex", "at": "elixir/lib/teslamate_web/templates/layout/root.html.heex:196", "does": "GET /notice"},
+      {"label": "LICENSE", "in": "elixir/lib/teslamate_web/templates/layout/root.html.heex", "at": "elixir/lib/teslamate_web/templates/layout/root.html.heex:197", "does": "GET /license"},
+      {"label": "Reload vehicles (Home)", "in": "elixir/lib/teslamate_web/live/car_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/car_live/index.html.heex:38", "does": "LiveView event reload_vehicles -> Vehicles.discover/0", "handler": "elixir/lib/teslamate_web/live/car_live/index.ex::handle_event"},
+      {"label": "Try to sleep", "in": "elixir/lib/teslamate_web/live/car_live/summary.html.heex", "at": "elixir/lib/teslamate_web/live/car_live/summary.html.heex:512", "does": "LiveView event suspend_logging -> Vehicles.suspend_logging/1", "handler": "elixir/lib/teslamate_web/live/car_live/summary.ex::handle_event"},
+      {"label": "Cancel sleep attempt", "in": "elixir/lib/teslamate_web/live/car_live/summary.html.heex", "at": "elixir/lib/teslamate_web/live/car_live/summary.html.heex:521", "does": "LiveView event resume_logging -> Vehicles.resume_logging/1", "handler": "elixir/lib/teslamate_web/live/car_live/summary.ex::handle_event"},
+      {"label": "Sign in", "in": "elixir/lib/teslamate_web/live/signin_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/signin_live/index.html.heex:8", "does": "LiveView event sign_in -> Api.sign_in/1", "handler": "elixir/lib/teslamate_web/live/signin_live/index.ex::handle_event"},
+      {"label": "Save global settings", "in": "elixir/lib/teslamate_web/live/settings_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:268", "does": "LiveView event change -> Settings.update_global_settings/2", "handler": "elixir/lib/teslamate_web/live/settings_live/index.ex::handle_event"},
+      {"label": "Move car up/down", "in": "elixir/lib/teslamate_web/live/settings_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:198", "does": "LiveView event move_car -> Log.move_car/2", "handler": "elixir/lib/teslamate_web/live/settings_live/index.ex::handle_event"},
+      {"label": "Reload vehicles (Settings)", "in": "elixir/lib/teslamate_web/live/settings_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:254", "does": "LiveView event reload_vehicles -> Vehicles.discover/0", "handler": "elixir/lib/teslamate_web/live/settings_live/index.ex::handle_event"},
+      {"label": "Sign out", "in": "elixir/lib/teslamate_web/live/settings_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:501", "does": "LiveView event sign_out -> Api.sign_out/0", "handler": "elixir/lib/teslamate_web/live/settings_live/index.ex::handle_event"},
+      {"label": "Create geo-fence link", "in": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex:11", "does": "GET /geo-fences/new"},
+      {"label": "Edit geo-fence link", "in": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex:48", "does": "GET /geo-fences/:id/edit"},
+      {"label": "Save geo-fence", "in": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex", "at": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex:21", "does": "LiveView event save -> Locations.create_geofence/1 or update_geofence/2", "handler": "elixir/lib/teslamate_web/live/geofence_live/form.ex::handle_event"},
+      {"label": "Apply cost retroactively", "in": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex", "at": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex:195", "does": "LiveView event calc-costs -> Locations.calculate_charge_costs/1", "handler": "elixir/lib/teslamate_web/live/geofence_live/form.ex::handle_event"},
+      {"label": "Save charge cost", "in": "elixir/lib/teslamate_web/live/charge_live/cost.html.heex", "at": "elixir/lib/teslamate_web/live/charge_live/cost.html.heex:8", "does": "LiveView event save -> Log.update_charging_process/2", "handler": "elixir/lib/teslamate_web/live/charge_live/cost.ex::handle_event"},
+      {"label": "Start import", "in": "elixir/lib/teslamate_web/live/import_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/import_live/index.html.heex:126", "does": "LiveView event import -> Import.run/1", "handler": "elixir/lib/teslamate_web/live/import_live/index.ex::handle_event"},
+      {"label": "Discard interrupted import", "in": "elixir/lib/teslamate_web/live/import_live/index.html.heex", "at": "elixir/lib/teslamate_web/live/import_live/index.html.heex:167", "does": "LiveView event discard-interrupted-import -> Import.discard_interrupted_run/0", "handler": "elixir/lib/teslamate_web/live/import_live/index.ex::handle_event"}
+    ],
+    "main": [
+      {"module": "teslamate", "symbol": "elixir/lib/teslamate/application.ex::start", "at": "elixir/lib/teslamate/application.ex:6", "how": "OTP Application callback started by mix phx.server and bin/teslamate start"},
+      {"module": "teslamate", "symbol": "elixir/lib/teslamate/release.ex::wait_for_database_and_migrate", "at": "elixir/lib/teslamate/release.ex:18", "how": "Invoked by entrypoint.sh:13 via bin/teslamate eval before server start"},
+      {"module": "teslamate", "symbol": "elixir/lib/teslamate/release.ex::migrate", "at": "elixir/lib/teslamate/release.ex:10", "how": "Invoked by NixOS systemd ExecStartPre (nix/module.nix:232)"},
+      {"module": "assets", "symbol": "elixir/assets/scripts/build.js::build", "at": "elixir/assets/scripts/build.js:51", "how": "esbuild asset bundler called by npm run deploy, mix assets.deploy, and dev watcher"},
+      {"module": "teslamate-rust", "symbol": "rust/src/main.rs::main", "at": "rust/src/main.rs:15", "how": "Tokio async CLI entrypoint of teslamate-rust"},
+      {"module": "grafana", "symbol": "grafana/dashboards.sh::main", "at": "grafana/dashboards.sh:45", "how": "CLI script backing up or restoring Grafana dashboard JSON files"},
+      {"module": ".", "symbol": "entrypoint.sh", "at": "entrypoint.sh:1", "how": "Docker container entrypoint running ulimit, DB migrations, and exec \"$@\""}
+    ],
+    "scheduled": [
+      {"module": "teslamate", "what": "Tesla OAuth2 token refresh", "symbol": "elixir/lib/teslamate/api.ex::schedule_refresh", "at": "elixir/lib/teslamate/api.ex:252", "every": "derived from token expires_in (5 minutes retry on error)"},
+      {"module": "teslamate", "what": "Vehicle state polling", "symbol": "elixir/lib/teslamate/vehicles/vehicle.ex::schedule_fetch", "at": "elixir/lib/teslamate/vehicles/vehicle.ex:2505", "every": "state-dependent polling interval (default 2.5s driving, 5s charging, 15s default, 60s online)"},
+      {"module": "teslamate", "what": "Address backfill repair", "symbol": "elixir/lib/teslamate/repair.ex::init", "at": "elixir/lib/teslamate/repair.ex:29", "every": "1 hour (plus immediate startup run)"},
+      {"module": "teslamate", "what": "Terrain elevation backfill repair", "symbol": "elixir/lib/teslamate/terrain/repair.ex::handle_continue", "at": "elixir/lib/teslamate/terrain/repair.ex:66", "every": "6 hours"},
+      {"module": "teslamate", "what": "GitHub release update check", "symbol": "elixir/lib/teslamate/updater.ex::init", "at": "elixir/lib/teslamate/updater.ex:42", "every": "72 hours (first run after 5 minutes)"},
+      {"module": "teslamate", "what": "LiveView duration counter refresh", "symbol": "elixir/lib/teslamate_web/live/car_live/summary.ex::handle_info", "at": "elixir/lib/teslamate_web/live/car_live/summary.ex:56", "every": "1 second"}
+    ],
+    "event": [
+      {"module": "teslamate", "what": "Phoenix.PubSub vehicle list changes", "symbol": "elixir/lib/teslamate/vehicles.ex::subscribe", "at": "elixir/lib/teslamate/vehicles.ex:95"},
+      {"module": "teslamate", "what": "Phoenix.PubSub per-vehicle summary broadcasts", "symbol": "elixir/lib/teslamate/vehicles/vehicle.ex::subscribe_to_summary", "at": "elixir/lib/teslamate/vehicles/vehicle.ex:230"},
+      {"module": "teslamate", "what": "Phoenix.PubSub car settings updates", "symbol": "elixir/lib/teslamate/settings.ex::subscribe_to_changes", "at": "elixir/lib/teslamate/settings.ex:104"},
+      {"module": "teslamate", "what": "Phoenix.PubSub geo-fence changes", "symbol": "elixir/lib/teslamate/locations.ex::subscribe_to_geofences", "at": "elixir/lib/teslamate/locations.ex:243"},
+      {"module": "teslamate", "what": "Phoenix.PubSub import status updates", "symbol": "elixir/lib/teslamate/import.ex::subscribe", "at": "elixir/lib/teslamate/import.ex:102"},
+      {"module": "teslamate", "what": "Tortoise311 MQTT connection lifecycle", "symbol": "elixir/lib/teslamate/mqtt/handler.ex::connection", "at": "elixir/lib/teslamate/mqtt/handler.ex:7"},
+      {"module": "teslamate", "what": "WebSockex Tesla streaming frame handling", "symbol": "elixir/lib/tesla_api/stream.ex::handle_connect", "at": "elixir/lib/tesla_api/stream.ex:78"},
+      {"module": "assets", "what": "LiveView hooks (SimpleMap, Map, Modal, ThemeSelector, NumericInput, TriggerChange, HistoryBack, LocalTime)", "symbol": "elixir/assets/js/hooks.js::SimpleMap", "at": "elixir/assets/js/hooks.js:226"}
+    ],
+    "hook": [
+      {"module": "teslamate", "symbol": "elixir/lib/teslamate_web/health_check.ex::call", "at": "elixir/lib/teslamate_web/endpoint.ex:11", "runs": "before LiveSocket and router on every HTTP request"},
+      {"module": "teslamate", "symbol": "elixir/lib/teslamate_web/plugs/locale.ex::call", "at": "elixir/lib/teslamate_web/router.ex:22", "runs": "browser pipeline locale negotiation and Gettext setup"},
+      {"module": "teslamate", "symbol": "elixir/lib/teslamate_web/router.ex::fetch_settings", "at": "elixir/lib/teslamate_web/router.ex:27", "runs": "browser pipeline global settings load and session sync"},
+      {"module": "teslamate", "symbol": "elixir/lib/teslamate_web/live/init_assigns.ex::on_mount", "at": "elixir/lib/teslamate_web/live/init_assigns.ex:11", "runs": "LiveView on_mount hook restoring Gettext locale"},
+      {"module": "teslamate", "symbol": "elixir/lib/teslamate_web/controllers/fallback_controller.ex::call", "at": "elixir/lib/teslamate_web/controllers/car_controller.ex:14", "runs": "action_fallback for controller errors"}
+    ],
+    "test": [
+      {"module": "teslamate", "at": "elixir/test/test_helper.exs:29", "symbol": "elixir/test/teslamate/vehicles/vehicle_test.exs", "runner": "exunit"},
+      {"module": "teslamate", "at": "elixir/test/teslamate/grafana/dashboard_queries_test.exs:1", "symbol": "elixir/test/teslamate/grafana/dashboard_queries_test.exs", "runner": "exunit"},
+      {"module": "teslamate", "at": "elixir/test/teslamate_web/live/sign_in_test.exs:1", "symbol": "elixir/test/teslamate_web/live/sign_in_test.exs", "runner": "exunit"},
+      {"module": "teslamate", "at": "elixir/test/teslamate_web/controllers/car_controller_test.exs:1", "symbol": "elixir/test/teslamate_web/controllers/car_controller_test.exs", "runner": "exunit"},
+      {"module": "teslamate-rust", "at": "rust/src/main.rs:51", "symbol": "rust/src/main.rs::test_add", "runner": "cargo test"},
+      {"module": "teslamate-rust", "at": "rust/src/cli.rs:21", "symbol": "rust/src/cli.rs::command_is_valid", "runner": "cargo test"},
+      {"module": "teslamate-rust", "at": "rust/src/config.rs:36", "symbol": "rust/src/config.rs::declares_the_environment_variables_and_defaults", "runner": "cargo test"},
+      {"module": "teslamate-rust", "at": "rust/src/logging.rs:237", "symbol": "rust/src/logging.rs::names_the_service_after_the_crate_unless_configured", "runner": "cargo test"},
+      {"module": ".", "at": "nix/flake-modules/checks.nix:14", "symbol": "nix/flake-modules/checks.nix", "runner": "nixosTest"}
+    ]
+  },
+  "routes": [
+    {"caller": "elixir/lib/teslamate_web/templates/layout/root.html.heex:70", "module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index"},
+    {"caller": "elixir/lib/teslamate_web/templates/layout/root.html.heex:112", "module": "teslamate", "method": "GET", "path": "/geo-fences", "handler": "elixir/lib/teslamate_web/live/geofence_live/index.ex::mount"},
+    {"caller": "elixir/lib/teslamate_web/templates/layout/root.html.heex:120", "module": "teslamate", "method": "GET", "path": "/settings", "handler": "elixir/lib/teslamate_web/live/settings_live/index.ex::mount"},
+    {"caller": "elixir/lib/teslamate_web/templates/layout/root.html.heex:196", "module": "teslamate", "method": "GET", "path": "/notice", "handler": "elixir/lib/teslamate_web/controllers/legal_controller.ex::notice"},
+    {"caller": "elixir/lib/teslamate_web/templates/layout/root.html.heex:197", "module": "teslamate", "method": "GET", "path": "/license", "handler": "elixir/lib/teslamate_web/controllers/legal_controller.ex::license"},
+    {"caller": "elixir/lib/teslamate_web/templates/layout/root.html.heex:13", "module": "teslamate", "method": "GET", "path": "/assets/*"},
+    {"caller": "elixir/lib/teslamate_web/templates/layout/root.html.heex:62", "module": "teslamate", "method": "GET", "path": "/assets/*"},
+    {"caller": "elixir/assets/js/app.js:13", "module": "teslamate", "method": "GET", "path": "/live", "handler": "elixir/lib/teslamate_web/endpoint.ex::TeslaMateWeb.Endpoint", "kind": "websocket"},
+    {"caller": "elixir/lib/teslamate_web/controllers/car_controller.ex:54", "module": "teslamate", "method": "GET", "path": "/import", "handler": "elixir/lib/teslamate_web/live/import_live/index.ex::mount", "kind": "redirect"},
+    {"caller": "elixir/lib/teslamate_web/controllers/car_controller.ex:59", "module": "teslamate", "method": "GET", "path": "/sign_in", "handler": "elixir/lib/teslamate_web/live/signin_live/index.ex::mount", "kind": "redirect"},
+    {"caller": "elixir/lib/teslamate_web/live/car_live/index.html.heex:23", "module": "teslamate", "method": "GET", "path": "/settings", "handler": "elixir/lib/teslamate_web/live/settings_live/index.ex::mount"},
+    {"caller": "elixir/lib/teslamate_web/live/car_live/index.ex:43", "module": "teslamate", "method": "GET", "path": "/sign_in", "handler": "elixir/lib/teslamate_web/live/signin_live/index.ex::mount", "kind": "redirect"},
+    {"caller": "elixir/lib/teslamate_web/live/signin_live/index.ex:59", "module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index", "kind": "redirect"},
+    {"caller": "elixir/lib/teslamate_web/live/signin_live/index.ex:89", "module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index", "kind": "redirect"},
+    {"caller": "elixir/lib/teslamate_web/live/settings_live/index.ex:113", "module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index", "kind": "redirect"},
+    {"caller": "elixir/lib/teslamate_web/live/settings_live/index.ex:132", "module": "teslamate", "method": "GET", "path": "/sign_in", "handler": "elixir/lib/teslamate_web/live/signin_live/index.ex::mount", "kind": "redirect"},
+    {"caller": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex:3", "module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index"},
+    {"caller": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex:11", "module": "teslamate", "method": "GET", "path": "/geo-fences/new", "handler": "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount"},
+    {"caller": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex:48", "module": "teslamate", "method": "GET", "path": "/geo-fences/:id/edit", "handler": "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount"},
+    {"caller": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex:4", "module": "teslamate", "method": "GET", "path": "/geo-fences", "handler": "elixir/lib/teslamate_web/live/geofence_live/index.ex::mount"},
+    {"caller": "elixir/lib/teslamate_web/live/geofence_live/form.ex:166", "module": "teslamate", "method": "GET", "path": "/geo-fences", "handler": "elixir/lib/teslamate_web/live/geofence_live/index.ex::mount", "kind": "redirect"},
+    {"caller": "elixir/lib/teslamate_web/live/charge_live/cost.html.heex:3", "module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index"},
+    {"caller": "elixir/lib/teslamate_web/live/import_live/index.ex:42", "module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index", "kind": "redirect"},
+    {"caller": "grafana/dashboards/overview.json:36", "module": "teslamate", "method": "GET", "path": "/", "handler": "elixir/lib/teslamate_web/controllers/car_controller.ex::index", "kind": "Grafana header link"},
+    {"caller": "grafana/dashboards/charges.json:681", "module": "teslamate", "method": "GET", "path": "/charge-cost/:id", "handler": "elixir/lib/teslamate_web/live/charge_live/cost.ex::mount", "kind": "Grafana dashboard link"},
+    {"caller": "grafana/dashboards/internal/charge-details.json:443", "module": "teslamate", "method": "GET", "path": "/charge-cost/:id", "handler": "elixir/lib/teslamate_web/live/charge_live/cost.ex::mount", "kind": "Grafana dashboard link"},
+    {"caller": "grafana/dashboards/internal/drive-details.json:38", "module": "teslamate", "method": "GET", "path": "/drive/:id/gpx", "handler": "elixir/lib/teslamate_web/controllers/drive_controller.ex::gpx", "kind": "Grafana dashboard link"},
+    {"caller": "grafana/dashboards/locations.json:1025", "module": "teslamate", "method": "GET", "path": "/geo-fences/:id/edit", "handler": "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount", "kind": "Grafana dashboard link"},
+    {"caller": "grafana/dashboards/drives.json:734", "module": "teslamate", "method": "GET", "path": "/geo-fences/new", "handler": "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount", "kind": "Grafana dashboard link via SQL-computed start_path"}
+  ],
+  "external_calls": [
+    {"caller": "elixir/lib/tesla_api/auth/refresh.ex:29", "to": "Tesla Auth", "method": "POST", "path": "/oauth2/v3/token", "what": "OAuth2 refresh_token exchange", "used_by": ["elixir/lib/teslamate/api.ex:145", "elixir/lib/teslamate/api.ex:190"]},
+    {"caller": "elixir/lib/tesla_api/vehicle.ex:34", "to": "Tesla Owner API", "method": "GET", "path": "/api/1/products", "what": "lists vehicles belonging to the signed-in Tesla account", "used_by": ["elixir/lib/teslamate/api.ex:33", "elixir/lib/teslamate/vehicles.ex:86"]},
+    {"caller": "elixir/lib/tesla_api/vehicle.ex:47", "to": "Tesla Owner API", "method": "GET", "path": "/api/1/vehicles/:id", "what": "checks online/asleep/offline vehicle state without waking", "used_by": ["elixir/lib/teslamate/api.ex:40", "elixir/lib/teslamate/vehicles/vehicle.ex:1870"]},
+    {"caller": "elixir/lib/tesla_api/vehicle.ex:60", "to": "Tesla Owner API", "method": "GET", "path": "/api/1/vehicles/:id/vehicle_data", "what": "fetches full drive, charge, climate, and vehicle config state", "used_by": ["elixir/lib/teslamate/api.ex:47", "elixir/lib/teslamate/vehicles/vehicle.ex:1909"]},
+    {"caller": "elixir/lib/tesla_api/stream.ex:47", "to": "Tesla Streaming API", "method": "WSS", "path": "/streaming/", "what": "subscribes to real-time driving telemetry stream", "used_by": ["elixir/lib/teslamate/api.ex:54", "elixir/lib/teslamate/vehicles/vehicle.ex:2406"]},
+    {"caller": "elixir/lib/teslamate/locations/geocoder.ex:51", "to": "OpenStreetMap Nominatim", "method": "GET", "path": "/reverse", "what": "reverse-geocodes latitude and longitude into an address", "used_by": ["elixir/lib/teslamate/locations.ex:38", "elixir/lib/teslamate/repair.ex:122"]},
+    {"caller": "elixir/lib/teslamate/locations/geocoder.ex:68", "to": "OpenStreetMap Nominatim", "method": "GET", "path": "/lookup", "what": "fetches localized address details by OSM IDs on language change", "used_by": ["elixir/lib/teslamate/locations.ex:102", "elixir/lib/teslamate/settings.ex:63"]},
+    {"caller": "elixir/lib/teslamate/terrain.ex:160", "to": "SRTM elevation data", "what": "fetches SRTM elevation tiles on demand into SRTM_CACHE", "used_by": ["elixir/lib/teslamate/vehicles/vehicle.ex:1962", "elixir/lib/teslamate/terrain/repair.ex:119"]},
+    {"caller": "elixir/lib/teslamate/updater.ex:93", "to": "github", "method": "GET", "path": "/repos/teslamate-org/teslamate/releases/latest", "what": "checks latest stable TeslaMate release tag"},
+    {"caller": "elixir/lib/teslamate/mqtt/publisher.ex:94", "to": "MQTT broker", "what": "publishes retained teslamate/cars/:id/* telemetry and Home Assistant discovery payloads", "used_by": ["elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:420", "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex:163"]},
+    {"caller": "elixir/assets/js/hooks.js:210", "to": "OpenStreetMap Tile Server", "method": "GET", "path": "/{z}/{x}/{y}.png", "what": "loads OSM map tiles in the browser via Leaflet", "used_by": ["elixir/lib/teslamate_web/components/map_components.ex:10"]},
+    {"caller": "elixir/assets/js/hooks.js:214", "to": "gcp.maps", "method": "GET", "path": "/vt/lyrs=s,h", "what": "loads optional Google hybrid satellite map tiles on geo-fence editor"},
+    {"caller": "grafana/dashboards.sh:291", "to": "grafana", "what": "backs up or restores Grafana dashboard JSON documents via Grafana HTTP API"},
+    {"caller": "rust/src/logging.rs:86", "to": "otel-collector", "what": "exports OpenTelemetry spans, metrics, and logs over OTLP/gRPC when configured"}
+  ],
+  "stores": {
+    "postgres/cars": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/log/car.ex:10", "elixir/priv/repo/migrations/20190330150000_create_car.exs:5"],
+      "writes": ["elixir/lib/teslamate/log.ex::create_car", "elixir/lib/teslamate/log.ex::create_or_update_car", "elixir/lib/teslamate/log.ex::update_car", "elixir/lib/teslamate/log.ex::move_car", "elixir/lib/teslamate/log.ex::recalculate_efficiencies"],
+      "reads": ["elixir/lib/teslamate/log.ex::list_cars", "elixir/lib/teslamate/log.ex::list_car_ids_by_display_order", "elixir/lib/teslamate/log.ex::get_car!", "elixir/lib/teslamate/log.ex::get_car_by", "grafana/dashboards/overview.json:437"]
+    },
+    "postgres/drives": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/log/drive.ex:8", "elixir/priv/repo/migrations/20190330160000_create_trips.exs:5", "elixir/priv/repo/migrations/20190812191616_rename_trips_to_drives.exs:5"],
+      "writes": ["elixir/lib/teslamate/log.ex::start_drive", "elixir/lib/teslamate/log.ex::close_drive", "elixir/lib/teslamate/log.ex::update_drive", "elixir/lib/teslamate/log.ex::add_terrain_elevation", "elixir/lib/teslamate/locations.ex::apply_geofence", "elixir/lib/teslamate/repair.ex::handle_cast"],
+      "reads": ["elixir/lib/teslamate_web/controllers/drive_controller.ex::gpx", "elixir/lib/teslamate/repair.ex::handle_cast", "elixir/lib/teslamate/log.ex::get_terrain_elevation_drives", "grafana/dashboards/overview.json:911"]
+    },
+    "postgres/positions": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/log/position.ex:7", "elixir/priv/repo/migrations/20190330170000_create_positions.exs:5"],
+      "writes": ["elixir/lib/teslamate/log.ex::insert_position", "elixir/lib/teslamate/log.ex::add_terrain_elevation"],
+      "reads": ["elixir/lib/teslamate/log.ex::get_last_inserted_position", "elixir/lib/teslamate/log.ex::get_latest_position", "elixir/lib/teslamate/log.ex::get_positions_without_elevation", "elixir/lib/teslamate_web/controllers/drive_controller.ex::gpx", "grafana/dashboards/overview.json:135"]
+    },
+    "postgres/charging_processes": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/log/charging_process.ex:8", "elixir/priv/repo/migrations/20190330190000_create_charging_processes.exs:5"],
+      "writes": ["elixir/lib/teslamate/log.ex::start_charging_process", "elixir/lib/teslamate/log.ex::complete_charging_process", "elixir/lib/teslamate/log.ex::update_charging_process", "elixir/lib/teslamate/locations.ex::apply_geofence", "elixir/lib/teslamate/locations.ex::calculate_charge_costs", "elixir/lib/teslamate/repair.ex::handle_cast"],
+      "reads": ["elixir/lib/teslamate/log.ex::get_charging_process!", "elixir/lib/teslamate/locations.ex::count_charging_processes_without_costs", "elixir/lib/teslamate/repair.ex::handle_cast", "grafana/dashboards/overview.json:313"]
+    },
+    "postgres/charges": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/log/charge.ex:7", "elixir/priv/repo/migrations/20190330200000_create_charges.exs:5"],
+      "writes": ["elixir/lib/teslamate/log.ex::insert_charge"],
+      "reads": ["elixir/lib/teslamate/log.ex::complete_charging_process", "grafana/dashboards/overview.json:1481"]
+    },
+    "postgres/states": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/log/state.ex:7", "elixir/priv/repo/migrations/20190330180000_create_states.exs:8"],
+      "writes": ["elixir/lib/teslamate/log.ex::start_state", "elixir/lib/teslamate/log.ex::create_current_state", "elixir/lib/teslamate/log.ex::complete_current_state"],
+      "reads": ["elixir/lib/teslamate/log.ex::get_current_state", "elixir/lib/teslamate/log.ex::get_earliest_state", "grafana/dashboards/overview.json:1952"]
+    },
+    "postgres/updates": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/log/update.ex:7", "elixir/priv/repo/migrations/20190408203117_create_updates.exs:5"],
+      "writes": ["elixir/lib/teslamate/log.ex::start_update", "elixir/lib/teslamate/log.ex::finish_update"],
+      "reads": ["grafana/dashboards/overview.json:1137"]
+    },
+    "postgres/addresses": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/locations/address.ex:5", "elixir/priv/repo/migrations/20190415130006_create_addresses.exs:5"],
+      "writes": ["elixir/lib/teslamate/locations.ex::create_address", "elixir/lib/teslamate/locations.ex::update_address"],
+      "reads": ["elixir/lib/teslamate/locations.ex::find_address", "elixir/lib/teslamate/locations.ex::fetch_localized_addresses", "grafana/dashboards/locations.json"]
+    },
+    "postgres/geofences": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/locations/geo_fence.ex:6", "elixir/priv/repo/migrations/20190810151901_create_geofences.exs:5"],
+      "writes": ["elixir/lib/teslamate/locations.ex::create_geofence", "elixir/lib/teslamate/locations.ex::update_geofence", "elixir/lib/teslamate/locations.ex::delete_geofence"],
+      "reads": ["elixir/lib/teslamate/locations.ex::list_geofences", "elixir/lib/teslamate/locations.ex::get_geofence!", "elixir/lib/teslamate/locations.ex::find_geofence", "elixir/lib/teslamate_web/live/geofence_live/index.ex::mount", "elixir/lib/teslamate_web/live/geofence_live/form.ex::mount", "elixir/lib/teslamate/vehicles/vehicle.ex::handle_event", "grafana/dashboards/locations.json"]
+    },
+    "postgres/settings": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/settings/global_settings.ex:5", "elixir/priv/repo/migrations/20190731154452_create_settings.exs:7"],
+      "writes": ["elixir/lib/teslamate/settings.ex::update_global_settings"],
+      "reads": ["elixir/lib/teslamate/settings.ex::get_global_settings!", "elixir/lib/teslamate_web/router.ex::fetch_settings", "grafana/dashboards/overview.json"]
+    },
+    "postgres/car_settings": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/settings/car_settings.ex:7", "elixir/priv/repo/migrations/20191117171307_car_settings.exs:65"],
+      "writes": ["elixir/lib/teslamate/settings.ex::update_car_settings", "elixir/lib/teslamate/log.ex::create_or_update_car"],
+      "reads": ["elixir/lib/teslamate/settings.ex::get_car_settings", "elixir/lib/teslamate/settings.ex::get_car_settings!", "grafana/dashboards/overview.json:437"]
+    },
+    "postgres/tokens": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Cloak AES-GCM encrypted)",
+      "declared_in": ["elixir/lib/teslamate/auth/tokens.ex:10", "elixir/priv/repo/migrations/20190730101523_create_tokens.exs:5", "elixir/priv/repo/migrations/20220123131732_encrypt_api_tokens.exs:120"],
+      "writes": ["elixir/lib/teslamate/auth.ex::save", "elixir/lib/teslamate/auth.ex::delete_tokens"],
+      "reads": ["elixir/lib/teslamate/auth.ex::get_tokens", "elixir/lib/teslamate/auth.ex::can_decrypt_tokens?"]
+    },
+    "postgres/import_runs": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/import/run.ex:8", "elixir/priv/repo/migrations/20260716110000_add_import_checkpoints.exs:5"],
+      "writes": ["elixir/lib/teslamate/import/checkpoint.ex::start_run", "elixir/lib/teslamate/import/checkpoint.ex::abandon_run", "elixir/lib/teslamate/import/checkpoint.ex::complete_run", "elixir/lib/teslamate/import/checkpoint.ex::set_car", "elixir/lib/teslamate/import/checkpoint.ex::capture_date_limit"],
+      "reads": ["elixir/lib/teslamate/import/checkpoint.ex::get_active_run", "elixir/lib/teslamate/import/checkpoint.ex::get_last_completed_run"]
+    },
+    "postgres/import_file_checkpoints": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/import/file_checkpoint.ex:8", "elixir/priv/repo/migrations/20260716110000_add_import_checkpoints.exs:23"],
+      "writes": ["elixir/lib/teslamate/import/checkpoint.ex::complete_file"],
+      "reads": ["elixir/lib/teslamate/import/checkpoint.ex::completed_files"]
+    },
+    "postgres/import_rejections": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": ["elixir/lib/teslamate/import/rejection.ex:8", "elixir/priv/repo/migrations/20260716110000_add_import_checkpoints.exs:40"],
+      "writes": ["elixir/lib/teslamate/import/checkpoint.ex::record_rejection"],
+      "reads": ["elixir/lib/teslamate/import/checkpoint.ex::rejection_report"]
+    },
+    "postgres/terrain_elevation_queue": {
+      "node_type": "entità",
+      "kind": "PostgreSQL queue table",
+      "declared_in": ["elixir/priv/repo/migrations/20261102130000_create_terrain_elevation_queue.exs:12", "elixir/lib/teslamate/log.ex:231"],
+      "writes": ["elixir/lib/teslamate/log.ex::close_drive", "elixir/lib/teslamate/log.ex::add_terrain_elevation"],
+      "reads": ["elixir/lib/teslamate/log.ex::get_terrain_elevation_drives"]
+    },
+    "cookie/_teslamate_key": {
+      "node_type": "entità",
+      "kind": "Phoenix signed session cookie",
+      "declared_in": ["elixir/lib/teslamate_web/endpoint.ex:6"],
+      "writes": ["elixir/lib/teslamate_web/router.ex::fetch_settings", "elixir/lib/teslamate_web/plugs/locale.ex::call"],
+      "reads": ["elixir/lib/teslamate_web/router.ex::fetch_settings", "elixir/lib/teslamate_web/plugs/locale.ex::from_session", "elixir/lib/teslamate_web/live/init_assigns.ex::on_mount"]
+    },
+    "ets/TeslaMate.Api": {
+      "node_type": "entità",
+      "kind": "ETS in-memory token cache",
+      "declared_in": ["elixir/lib/teslamate/api.ex:107"],
+      "writes": ["elixir/lib/teslamate/api.ex::insert_auth", "elixir/lib/teslamate/api.ex::handle_call"],
+      "reads": ["elixir/lib/teslamate/api.ex::fetch_auth"]
+    },
+    "mqtt/teslamate_cars": {
+      "node_type": "coda",
+      "kind": "MQTT retained topics teslamate/[namespace/]cars/:id/*",
+      "declared_in": ["elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:54"],
+      "writes": ["elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex::publish", "elixir/lib/teslamate/mqtt/publisher.ex::publish"],
+      "reads": []
+    },
+    "mqtt/homeassistant_discovery": {
+      "node_type": "coda",
+      "kind": "MQTT Home Assistant discovery topics <prefix>/device|sensor|binary_sensor/...",
+      "declared_in": ["elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex:163"],
+      "writes": ["elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex::publish", "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex::clear"],
+      "reads": []
+    },
+    "files/srtm_cache": {
+      "node_type": "filesystem",
+      "kind": "disk cache for downloaded SRTM elevation tiles (SRTM_CACHE)",
+      "declared_in": ["elixir/config/runtime.exs:210", "Dockerfile:67"],
+      "writes": ["elixir/lib/teslamate/terrain.ex::do_get_elevation"],
+      "reads": ["elixir/lib/teslamate/terrain.ex::do_get_elevation"]
+    },
+    "files/import_dir": {
+      "node_type": "filesystem",
+      "kind": "directory of TeslaFi CSV files and optional fallback tm_encryption.key (IMPORT_DIR)",
+      "declared_in": ["elixir/config/runtime.exs:207", "elixir/lib/teslamate/vault.ex:131"],
+      "writes": [],
+      "reads": ["elixir/lib/teslamate/import.ex::init", "elixir/lib/teslamate/vault.ex::get_encryption_key_from"]
+    },
+    "files/tzdata": {
+      "node_type": "filesystem",
+      "kind": "Tzdata runtime timezone database directory (TZDATA_DIR)",
+      "declared_in": ["elixir/config/runtime.exs:214"],
+      "writes": [],
+      "reads": ["elixir/config/config.exs:70"]
+    }
+  },
+  "config": [
+    {"key": "ENCRYPTION_KEY", "declared_in": ["elixir/config/runtime.exs:212"], "reads": ["elixir/lib/teslamate/vault.ex:101"]},
+    {"key": "DATABASE_USER", "declared_in": ["elixir/config/runtime.exs:118", "grafana/datasource.yml:7"], "reads": ["elixir/lib/teslamate/repo.ex"]},
+    {"key": "DATABASE_PASS", "declared_in": ["elixir/config/runtime.exs:119", "grafana/datasource.yml:13"], "reads": ["elixir/lib/teslamate/repo.ex"]},
+    {"key": "DATABASE_NAME", "declared_in": ["elixir/config/runtime.exs:142", "grafana/datasource.yml:17"], "reads": ["elixir/lib/teslamate/repo.ex"]},
+    {"key": "DATABASE_HOST", "declared_in": ["elixir/config/runtime.exs:120", "grafana/datasource.yml:6"], "reads": ["elixir/lib/teslamate/repo.ex"]},
+    {"key": "DATABASE_PORT", "declared_in": ["elixir/config/runtime.exs:121", "grafana/Dockerfile:36"], "reads": ["elixir/lib/teslamate/repo.ex"]},
+    {"key": "DATABASE_SOCKET_DIR", "declared_in": ["elixir/config/runtime.exs:115"], "reads": ["elixir/lib/teslamate/repo.ex"]},
+    {"key": "DATABASE_SSL", "declared_in": ["elixir/config/runtime.exs:144"], "reads": ["elixir/lib/teslamate/repo.ex"]},
+    {"key": "PORT", "declared_in": ["elixir/config/runtime.exs:64"], "reads": ["elixir/lib/teslamate_web/endpoint.ex"]},
+    {"key": "HTTP_BINDING_ADDRESS", "declared_in": ["elixir/config/runtime.exs:67"], "reads": ["elixir/lib/teslamate_web/endpoint.ex"]},
+    {"key": "VIRTUAL_HOST", "declared_in": ["elixir/config/runtime.exs:181"], "reads": ["elixir/lib/teslamate_web/endpoint.ex"]},
+    {"key": "URL_PATH", "declared_in": ["elixir/config/runtime.exs:182"], "reads": ["elixir/lib/teslamate_web/endpoint.ex"]},
+    {"key": "SECRET_KEY_BASE", "declared_in": ["elixir/config/runtime.exs:185"], "reads": ["elixir/lib/teslamate_web/endpoint.ex"]},
+    {"key": "SIGNING_SALT", "declared_in": ["elixir/config/runtime.exs:186"], "reads": ["elixir/lib/teslamate_web/endpoint.ex"]},
+    {"key": "CHECK_ORIGIN", "declared_in": ["elixir/config/runtime.exs:187"], "reads": ["elixir/lib/teslamate_web/endpoint.ex"]},
+    {"key": "DISABLE_MQTT", "declared_in": ["elixir/config/runtime.exs:189"], "reads": ["elixir/lib/teslamate/application.ex:20"]},
+    {"key": "MQTT_HOST", "declared_in": ["elixir/config/runtime.exs:191"], "reads": ["elixir/lib/teslamate/mqtt.ex:50"]},
+    {"key": "MQTT_PORT", "declared_in": ["elixir/config/runtime.exs:192"], "reads": ["elixir/lib/teslamate/mqtt.ex:56"]},
+    {"key": "MQTT_USERNAME", "declared_in": ["elixir/config/runtime.exs:193"], "reads": ["elixir/lib/teslamate/mqtt.ex:60"]},
+    {"key": "MQTT_PASSWORD", "declared_in": ["elixir/config/runtime.exs:194"], "reads": ["elixir/lib/teslamate/mqtt.ex:61"]},
+    {"key": "MQTT_HOME_ASSISTANT_DISCOVERY", "declared_in": ["elixir/config/runtime.exs:199"], "reads": ["elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:80"]},
+    {"key": "IMPORT_DIR", "declared_in": ["elixir/config/runtime.exs:207"], "reads": ["elixir/lib/teslamate/application.ex:22", "elixir/lib/teslamate/vault.ex:131"]},
+    {"key": "SRTM_CACHE", "declared_in": ["elixir/config/runtime.exs:210", "Dockerfile:67"], "reads": ["elixir/lib/teslamate/terrain.ex:191"]},
+    {"key": "TZDATA_DIR", "declared_in": ["elixir/config/runtime.exs:214"], "reads": ["elixir/config/config.exs:70"]},
+    {"key": "TESLA_API_HOST", "declared_in": ["elixir/lib/tesla_api/vehicle.ex:31", "elixir/lib/teslamate/http.ex:13"], "reads": ["elixir/lib/tesla_api/vehicle.ex:31", "elixir/lib/tesla_api/vehicle.ex:44", "elixir/lib/tesla_api/vehicle.ex:57"]},
+    {"key": "TESLA_AUTH_HOST", "declared_in": ["elixir/lib/tesla_api/auth.ex:16", "elixir/lib/teslamate/http.ex:18"], "reads": ["elixir/lib/tesla_api/auth.ex:70", "elixir/lib/tesla_api/auth/refresh.ex:15", "elixir/lib/teslamate_web/live/signin_live/index.ex:20"]},
+    {"key": "TESLA_WSS_HOST", "declared_in": ["elixir/lib/tesla_api/stream.ex:44"], "reads": ["elixir/lib/tesla_api/stream.ex:41", "elixir/lib/tesla_api/stream.ex:44"]},
+    {"key": "NOMINATIM_API_HOST", "declared_in": ["elixir/lib/teslamate/locations/geocoder.ex:14"], "reads": ["elixir/lib/teslamate/locations/geocoder.ex:14"]},
+    {"key": "NOMINATIM_PROXY", "declared_in": ["elixir/lib/teslamate/http.ex:6"], "reads": ["elixir/lib/teslamate/http.ex:6"]},
+    {"key": "TESLAMATE_REVISION", "declared_in": ["Dockerfile:52", "elixir/lib/teslamate/version/revision.ex:23"], "reads": ["elixir/lib/teslamate/version/revision.ex:39"]},
+    {"key": "ADD_OPERAND_A", "declared_in": ["rust/src/config.rs:3"], "reads": ["rust/src/main.rs:16"]},
+    {"key": "ADD_OPERAND_B", "declared_in": ["rust/src/config.rs:6"], "reads": ["rust/src/main.rs:16"]},
+    {"key": "OTEL_EXPORTER_OTLP_ENDPOINT", "declared_in": ["rust/src/logging.rs:14"], "reads": ["rust/src/logging.rs:47"]}
+  ],
+  "gaps": [
+    {"what": "elixir/mix.exs (app: :teslamate) and website/package.json (name: \"teslamate\") share the exact package name \"teslamate\" under different roots (elixir vs website)", "class": "shared_module_name"},
+    {"what": "LiveView UI interactions (phx-submit, phx-click, phx-change) travel over the /live WebSocket channel rather than discrete HTTP POST/DELETE endpoints", "class": "websocket_rpc"},
+    {"what": "PUT /api/car/:id/logging/resume and PUT /api/car/:id/logging/suspend have no HTTP callers inside the repository; they are intended for external scripts and home automation", "class": "no_caller_in_repository"},
+    {"what": "GET /health_check is handled directly by TeslaMateWeb.HealthCheck plug before the router and has no in-repo HTTP caller outside tests", "class": "plug_route"},
+    {"what": "Only representative entries are enumerated for 24 Grafana dashboard JSON files (grafana/dashboards/), 72 ExUnit test files (elixir/test/), 109 Ecto migrations (elixir/priv/repo/migrations/), and 40 Gettext .po files (elixir/priv/gettext/)", "class": "unenumerated_regular_entries"},
+    {"what": "elixir/lib/teslamate_web/views/layout_view.ex:10 embeds dashboard titles and UIDs from ../grafana/dashboards/*.json at compile time, creating an implicit build dependency on grafana/", "class": "compile_time_data_dependency"},
+    {"what": "Grafana dashboards link back to TeslaMate routes via SQL-computed path columns (${base_url:raw}/geo-fences/${__data.fields.start_path}) that resolve dynamically to /geo-fences/new?lat=...&lng=... or /geo-fences/:id/edit", "class": "dynamic_url"},
+    {"what": "elixir/assets/package.json depends on file:../deps/phoenix, file:../deps/phoenix_html, and file:../deps/phoenix_live_view, which are populated only after mix deps.get", "class": "cross_ecosystem_local_dep"},
+    {"what": "SRTM elevation tile server URL is encapsulated inside the external srtm Hex dependency rather than written in repository code", "class": "address_in_library"},
+    {"what": "No docker-compose.yml is tracked in the repository; the multi-container stack (teslamate, database, grafana, mosquitto) is documented in website/docs/installation/docker.md:26-83", "class": "outside_repository"}
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "languages": [
+    {"path": "api/app.py", "language": "Python"},
+    {"path": "api/tilt_shirt.svg", "language": "SVG"},
+    {"path": "web/src/App.jsx", "language": "JavaScript"},
+    {"path": "web/vite.config.js", "language": "JavaScript"},
+    {"path": "web/index.html", "language": "HTML"},
+    {"path": "web/src/App.css", "language": "CSS"},
+    {"path": "web/package.json", "language": "JSON"},
+    {"path": "Tiltfile", "language": "Starlark"},
+    {"path": "deploy/api.dockerfile", "language": "Dockerfile"},
+    {"path": "deploy/web.dockerfile", "language": "Dockerfile"},
+    {"path": "deploy/api.yaml", "language": "YAML"},
+    {"path": "compose-dev.yaml", "language": "YAML"},
+    {"path": ".circleci/config.yml", "language": "YAML"}
+  ],
+  "excluded": [
+    {"path": "README.md", "why": "documentation"}
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "api",
+      "manifest": "api/requirements.txt",
+      "source_roots": ["api"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["api/app.py"],
+        "packages": ["api"]
+      }
+    },
+    {
+      "name": "web",
+      "kind": "npm-package",
+      "root": "web",
+      "manifest": "web/package.json",
+      "source_roots": ["web/src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["web/index.html", "web/src/main.jsx"]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "python", "version": "3.10", "declared_in": "deploy/api.dockerfile"},
+    {"tool": "node", "version": "16", "declared_in": "deploy/web.dockerfile"},
+    {"tool": "tilt", "version": ">=0.22.2", "declared_in": "Tiltfile"},
+    {"tool": "tilt", "version": "latest", "declared_in": ".circleci/config.yml"},
+    {"tool": "docker", "version": "20.10.6", "declared_in": ".circleci/config.yml"}
+  ],
+  "dependencies": [
+    {"unit": "api", "name": "flask", "declared": "~=2.1.1", "resolved": null, "scope": "runtime", "declared_in": "api/requirements.txt"},
+    {"unit": "api", "name": "python-avatars", "declared": "~=1.3.0", "resolved": null, "scope": "runtime", "declared_in": "api/requirements.txt"},
+    {"unit": "api", "name": "werkzeug", "declared": "~=2.3.7", "resolved": null, "scope": "runtime", "declared_in": "api/requirements.txt"},
+    {"unit": "web", "name": "fg-select-css", "declared": "^3.2.0", "resolved": "3.2.0", "scope": "runtime", "declared_in": "web/package.json"},
+    {"unit": "web", "name": "react", "declared": "^18.2.0", "resolved": "18.2.0", "scope": "runtime", "declared_in": "web/package.json"},
+    {"unit": "web", "name": "react-dom", "declared": "^18.2.0", "resolved": "18.2.0", "scope": "runtime", "declared_in": "web/package.json"},
+    {"unit": "web", "name": "@vitejs/plugin-react-refresh", "declared": "^1.3.1", "resolved": "1.3.6", "scope": "dev", "declared_in": "web/package.json"},
+    {"unit": "web", "name": "vite", "declared": "^4.2.1", "resolved": "4.2.1", "scope": "dev", "declared_in": "web/package.json"}
+  ],
+  "frameworks": [
+    {"name": "Flask", "unit": "api", "evidence": "api/app.py#L10"},
+    {"name": "React", "unit": "web", "evidence": "web/package.json#L12"},
+    {"name": "Vite", "unit": "web", "evidence": "web/vite.config.js#L4"}
+  ],
+  "services": [
+    {"name": "Kubernetes", "kind": "platform", "evidence": "deploy/api.yaml#L1"},
+    {"name": "kind", "kind": "platform", "evidence": "compose-dev.yaml#L17"},
+    {"name": "Tilt", "kind": "orchestrator", "evidence": "Tiltfile#L4"},
+    {"name": "CircleCI", "kind": "ci", "evidence": ".circleci/config.yml#L1"},
+    {"name": "Docker Hub", "kind": "registry", "evidence": "deploy/api.dockerfile#L1"}
+  ],
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "GET /api/avatar/spec",
+      "provided_by": ["api"],
+      "used_by": ["web"],
+      "evidence": ["api/app.py", "web/src/App.jsx", "web/vite.config.js", "deploy/api.yaml"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /api/avatar",
+      "provided_by": ["api"],
+      "used_by": ["web"],
+      "evidence": ["api/app.py", "web/src/App.jsx", "web/vite.config.js", "deploy/api.yaml"]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "api has only api/requirements.txt with no project name (name is null, referenced by root api), while its Dockerfile sits outside the unit at deploy/api.dockerfile and sets FLASK_APP=./api/app.py from /app",
+    "api/requirements.txt uses ~= compatible-release specifiers with no lockfile (resolved is null); python-avatars is imported as python_avatars and werkzeug is referenced only through logging.getLogger('werkzeug') rather than an import statement",
+    "web depends on vite ^4.2.1 (default port 5173, reflected in Tiltfile port_forwards 5735:5173) while deploy/web.yaml still declares a stale containerPort 3000 from Vite 2",
+    "web/vite.config.js hardcodes the /api proxy target to http://api (Kubernetes Service api on port 80 forwarding to targetPort 5000 in deploy/api.yaml) with no environment variable override",
+    "web uses legacy @vitejs/plugin-react-refresh and ReactDOM.render despite declaring react ^18.2.0 and vite ^4.2.1",
+    "Tiltfile is Starlark with no file extension, and deploy/api.dockerfile and deploy/web.dockerfile use lowercase .dockerfile suffixes instead of Dockerfile",
+    "compose-dev.yaml does not run api and web directly as Compose services: it boots a nested kind cluster with docker/tilt-ctlptl and runs tilt up inside docker/tilt using the host Docker socket and a shared kubeconfig volume",
+    "no LICENSE file or license notice exists anywhere in the repository at commit 2223f74d, and neither unit has unit or UI tests (.circleci/config.yml only validates deployment and readiness via tilt ci)"
+  ],
+  "cases": [
+    "independent-units",
+    "multi-ecosystem",
+    "unit-no-name",
+    "name-mismatch",
+    "version-range",
+    "version-in-image",
+    "no-lockfile",
+    "locked-versions",
+    "ambiguous-extension",
+    "documentation-tree",
+    "dot-folder-facts",
+    "service-in-infra",
+    "framework-from-files",
+    "framework-per-unit",
+    "undeclared-connections"
+  ]
+}

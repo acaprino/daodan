@@ -2,5 +2,5 @@
   "repo": "https://github.com/litestar-org/litestar-fullstack",
   "commit": "1e88da3c6709c2290831f8a4657b9cb012bd72c3",
   "licence": "MIT",
-  "why": "Real-world repository litestar-org/litestar-fullstack (Python Litestar + Vite/React + SAQ worker)."
+  "why": "Full-stack Litestar reference app with PostgreSQL-backed litestar-queues worker, litestar-security (sessions, MFA, passkeys, GitHub OAuth, API keys), litestar-mcp, AsyncAPI live events, Vite/React/TanStack Router SPA, and React Email templates."
 }

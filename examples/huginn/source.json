@@ -2,5 +2,5 @@
   "repo": "https://github.com/huginn/huginn",
   "commit": "c769b539642887c6d7b4ac13e474a402d0a925f5",
   "licence": "MIT",
-  "why": "Real-world repository huginn/huginn (Ruby Rails + Procfile workers/scheduler + MySQL/PG)."
+  "why": "one Ruby on Rails automation platform with a root npm asset and polyfill unit, multi-process Puma, Foreman, Rufus-Scheduler and Delayed::Job workers, MySQL and PostgreSQL adapters, Devise and OmniAuth OAuth services, SMTP mail, and 74 event-driven agents"
 }

@@ -1,0 +1,314 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "tilt-example-microservices",
+  "modules": [
+    {
+      "name": null,
+      "root": "api",
+      "tool": "pip",
+      "manifest": "api/requirements.txt",
+      "lockfile": null,
+      "languages": ["python", "svg"],
+      "toolchains": [
+        {"tool": "python", "version": "3.10-slim-bullseye", "declared_in": "deploy/api.dockerfile:1"}
+      ],
+      "technologies": ["python", "flask", "werkzeug", "python-avatars", "pip", "docker", "kubernetes", "tilt"],
+      "start": {"command": "flask run --host 0.0.0.0", "declared_in": "deploy/api.dockerfile:15", "port": 5000},
+      "test": null
+    },
+    {
+      "name": "web",
+      "root": "web",
+      "tool": "yarn",
+      "manifest": "web/package.json",
+      "lockfile": "web/yarn.lock",
+      "languages": ["javascript", "html", "css", "svg"],
+      "toolchains": [
+        {"tool": "node", "version": "16-bullseye-slim", "declared_in": "deploy/web.dockerfile:1"},
+        {"tool": "yarn", "version": "lockfile v1", "declared_in": "web/yarn.lock:2"}
+      ],
+      "technologies": ["javascript", "react", "react-dom", "vite", "vitejs-plugin-react-refresh", "fg-select-css", "yarn", "docker", "kubernetes", "tilt"],
+      "start": {"command": "yarn dev", "declared_in": "deploy/web.dockerfile:15", "port": 5173},
+      "build": {"command": "vite build", "declared_in": "web/package.json:7"},
+      "test": null
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "web",
+      "to": "api",
+      "kind": "http",
+      "via": "Vite dev proxy ^/api -> http://api (Kubernetes Service api port 80 -> targetPort 5000)",
+      "declared_in": ["web/vite.config.js:17", "web/src/App.jsx:32", "web/src/App.jsx:54", "deploy/api.yaml:30"]
+    }
+  ],
+  "externals": [
+    {
+      "name": "Kubernetes",
+      "registry": "kubernetes",
+      "type": "servizio o API",
+      "declared_in": ["deploy/api.yaml:1", "deploy/web.yaml:1", "Tiltfile:28", "Tiltfile:65"],
+      "used_by": ["deploy/api.yaml", "deploy/web.yaml", "Tiltfile"]
+    },
+    {
+      "name": "Tilt",
+      "registry": "tilt",
+      "type": "altro",
+      "declared_in": ["Tiltfile:4", "compose-dev.yaml:48", ".circleci/config.yml:11"],
+      "used_by": ["Tiltfile", "compose-dev.yaml", ".circleci/config.yml"]
+    },
+    {
+      "name": "kind",
+      "registry": "kind",
+      "type": "altro",
+      "declared_in": ["compose-dev.yaml:17", ".circleci/config.yml:11"],
+      "used_by": ["compose-dev.yaml", ".circleci/config.yml"]
+    },
+    {
+      "name": "Docker Compose",
+      "registry": "docker-compose",
+      "type": "altro",
+      "declared_in": ["compose-dev.yaml:1"],
+      "used_by": ["compose-dev.yaml"]
+    },
+    {
+      "name": "CircleCI",
+      "registry": "circleci",
+      "type": "servizio o API",
+      "declared_in": [".circleci/config.yml:1"],
+      "used_by": [".circleci/config.yml"]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "deploy/api.dockerfile:1",
+        "deploy/web.dockerfile:1",
+        "compose-dev.yaml:3",
+        "compose-dev.yaml:40",
+        ".circleci/config.yml:5"
+      ],
+      "used_by": ["deploy/api.dockerfile", "deploy/web.dockerfile", "compose-dev.yaml", ".circleci/config.yml"]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": ["deploy/api.dockerfile:8", "Tiltfile:19"],
+      "used_by": ["deploy/api.dockerfile", "Tiltfile"]
+    },
+    {
+      "name": "Yarn Registry",
+      "type": "servizio o API",
+      "url": "https://registry.yarnpkg.com",
+      "declared_in": ["deploy/web.dockerfile:10", "Tiltfile:56", "web/yarn.lock:7"],
+      "used_by": ["deploy/web.dockerfile", "Tiltfile"]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "api", "method": "GET", "path": "/api/avatar", "handler": "api/app.py::avatar", "at": "api/app.py:49"},
+      {"module": "api", "method": "GET", "path": "/api/avatar/spec", "handler": "api/app.py::avatar_spec", "at": "api/app.py:82"},
+      {"module": "api", "method": "GET", "path": "/ready", "handler": "api/app.py::ready", "at": "api/app.py:107"},
+      {"module": "web", "method": "GET", "path": "/", "literal": "Tilt Avatars", "kind": "SPA HTML entry served by Vite", "handler": "web/src/main.jsx::ReactDOM.render", "at": "web/index.html:7"},
+      {"module": "web", "method": "GET", "path": "/src/favicon.svg", "static": "web/src/favicon.svg", "at": "web/index.html:5"}
+    ],
+    "page": [
+      {
+        "module": "web",
+        "template": "web/index.html",
+        "title": "Tilt Avatars",
+        "route": "/",
+        "rendered_by": "web/src/App.jsx::App",
+        "at": "web/src/main.jsx:8",
+        "components": ["App", "Parts", "PartGroup", "PartPicker", "ColorPicker"]
+      }
+    ],
+    "action": [
+      {
+        "label": "Part dropdown selector",
+        "in": "web/src/Parts.jsx",
+        "at": "web/src/Parts.jsx:79",
+        "does": "updates partChoices state for a non-color avatar part and triggers GET /api/avatar",
+        "handler": "web/src/Parts.jsx::PartPicker"
+      },
+      {
+        "label": "Color swatch radio selector",
+        "in": "web/src/Parts.jsx",
+        "at": "web/src/Parts.jsx:92",
+        "does": "updates partChoices state for a color avatar part and triggers GET /api/avatar",
+        "handler": "web/src/Parts.jsx::ColorPicker"
+      }
+    ],
+    "main": [
+      {
+        "module": "api",
+        "symbol": "api/app.py::app",
+        "at": "api/app.py:10",
+        "how": "FLASK_APP=./api/app.py with flask run --host 0.0.0.0 (deploy/api.dockerfile:12, deploy/api.dockerfile:15)"
+      },
+      {
+        "module": "web",
+        "symbol": "web/src/main.jsx::App",
+        "at": "web/src/main.jsx:6",
+        "how": "ES module script loaded by web/index.html:11 and served by vite (web/package.json:6, deploy/web.dockerfile:15)"
+      }
+    ],
+    "hook": [
+      {
+        "module": "api",
+        "symbol": "api/app.py::initialize",
+        "at": "api/app.py:37",
+        "runs": "Flask before_first_request hook: installs docker_shirt.svg and tilt_shirt.svg into python_avatars.ClothingType"
+      },
+      {
+        "module": "web",
+        "symbol": "web/src/App.jsx::App",
+        "at": "web/src/App.jsx:30",
+        "runs": "React useEffect on mount: fetches GET /api/avatar/spec and randomizes initial partChoices"
+      },
+      {
+        "module": "web",
+        "symbol": "web/src/App.jsx::App",
+        "at": "web/src/App.jsx:49",
+        "runs": "React useEffect on [partChoices, loading]: rebuilds avatarURL for GET /api/avatar"
+      }
+    ],
+    "proxy": [
+      {
+        "module": "web",
+        "prefix": "^/api",
+        "target": "http://api",
+        "at": "web/vite.config.js:17",
+        "to_module": "api"
+      }
+    ],
+    "orchestrator": [
+      {
+        "module": null,
+        "what": "Tiltfile",
+        "at": "Tiltfile:11",
+        "how": "tilt up / tilt ci builds tilt-avatar-api and tilt-avatar-web, applies deploy/api.yaml and deploy/web.yaml, and forwards ports 5734 and 5735"
+      },
+      {
+        "module": null,
+        "what": "compose-dev.yaml",
+        "at": "compose-dev.yaml:1",
+        "how": "docker compose -f compose-dev.yaml up creates a kind cluster via ctlptl and runs tilt up"
+      },
+      {
+        "module": null,
+        "what": ".circleci/config.yml",
+        "at": ".circleci/config.yml:3",
+        "how": "CircleCI build job creates a kind cluster via ctlptl and runs tilt ci"
+      }
+    ],
+    "test": []
+  },
+  "routes": [
+    {
+      "caller": "web/src/App.jsx:32",
+      "module": "api",
+      "method": "GET",
+      "path": "/api/avatar/spec",
+      "handler": "api/app.py::avatar_spec",
+      "through": "web/vite.config.js:17"
+    },
+    {
+      "caller": "web/src/App.jsx:64",
+      "module": "api",
+      "method": "GET",
+      "path": "/api/avatar",
+      "handler": "api/app.py::avatar",
+      "built_at": "web/src/App.jsx:54",
+      "through": "web/vite.config.js:17"
+    },
+    {
+      "caller": "deploy/api.yaml:25",
+      "module": "api",
+      "method": "GET",
+      "path": "/ready",
+      "handler": "api/app.py::ready",
+      "kind": "Kubernetes readinessProbe"
+    },
+    {
+      "caller": "web/index.html:5",
+      "module": "web",
+      "method": "GET",
+      "path": "/src/favicon.svg",
+      "static": "web/src/favicon.svg"
+    }
+  ],
+  "external_calls": [
+    {"caller": "deploy/api.dockerfile:1", "to": "Docker Hub", "what": "pulls python:3.10-slim-bullseye base image at build"},
+    {"caller": "deploy/web.dockerfile:1", "to": "Docker Hub", "what": "pulls node:16-bullseye-slim base image at build"},
+    {"caller": "compose-dev.yaml:3", "to": "Docker Hub", "what": "pulls docker/tilt-ctlptl image for cluster, cluster-down, and ctlptl services"},
+    {"caller": "compose-dev.yaml:40", "to": "Docker Hub", "what": "pulls docker/tilt image for tilt-up and tilt services"},
+    {"caller": ".circleci/config.yml:5", "to": "Docker Hub", "what": "pulls tiltdev/tilt:latest image for CircleCI build job"},
+    {"caller": "deploy/api.dockerfile:8", "to": "PyPI", "what": "installs flask, python-avatars, and werkzeug during image build"},
+    {"caller": "Tiltfile:19", "to": "PyPI", "what": "reinstalls requirements.txt on live_update when api/requirements.txt changes"},
+    {"caller": "deploy/web.dockerfile:10", "to": "Yarn Registry", "what": "installs locked JavaScript packages during image build"},
+    {"caller": "Tiltfile:56", "to": "Yarn Registry", "what": "runs yarn install on live_update when web/package.json or web/yarn.lock changes"},
+    {"caller": "Tiltfile:28", "to": "Kubernetes", "what": "applies deploy/api.yaml and forwards host port 5734 to pod port 5000"},
+    {"caller": "Tiltfile:65", "to": "Kubernetes", "what": "applies deploy/web.yaml and forwards host port 5735 to pod port 5173"},
+    {"caller": "compose-dev.yaml:10", "to": "kind", "what": "creates kind-tilt-avatars cluster and tilt-avatars-registry via ctlptl"},
+    {"caller": ".circleci/config.yml:11", "to": "kind", "what": "creates ephemeral kind cluster with ctlptl-registry before tilt ci"}
+  ],
+  "stores": {
+    "files/api-shirt-svgs": {
+      "node_type": "filesystem",
+      "kind": "SVG shirt templates loaded from disk on the first Flask request",
+      "declared_in": ["api/docker_shirt.svg", "api/tilt_shirt.svg", "api/app.py:42", "api/app.py:46"],
+      "writes": [],
+      "reads": ["api/app.py::initialize"]
+    },
+    "volume/kubeconfig": {
+      "node_type": "filesystem",
+      "kind": "Docker Compose named volume sharing /root/.kube between cluster, tilt-up, cluster-down, and ctlptl",
+      "declared_in": ["compose-dev.yaml:27", "compose-dev.yaml:94"],
+      "writes": ["compose-dev.yaml:10"],
+      "reads": ["compose-dev.yaml:22", "compose-dev.yaml:33", "compose-dev.yaml:48"]
+    }
+  },
+  "config": [
+    {"key": "FLASK_APP", "declared_in": ["deploy/api.dockerfile:12"], "value": "./api/app.py", "reads": [], "note": "read by the flask CLI when starting the API container"},
+    {"key": "FLASK_ENV", "declared_in": ["deploy/api.dockerfile:13"], "value": "development", "reads": [], "note": "enables Flask 2.1 development reloader inside the API container"},
+    {"key": "PIP_DISABLE_PIP_VERSION_CHECK", "declared_in": ["deploy/api.dockerfile:3"], "value": "1", "reads": [], "note": "read by pip during image build"},
+    {"key": "YARN_CACHE_FOLDER", "declared_in": ["deploy/web.dockerfile:3"], "value": "/cache/yarn", "reads": [], "note": "read by yarn during image build with BuildKit cache mount"},
+    {"key": "VITE_CLIENT_PORT", "declared_in": ["deploy/web.yaml:21"], "value": "5735", "reads": ["web/vite.config.js:14"], "note": "overrides Vite HMR WebSocket client port to match Tilt host port forward 5735"},
+    {"key": "COMPOSE_PROJECT_NAME", "declared_in": ["compose-dev.yaml:8", "compose-dev.yaml:75"], "reads": ["compose-dev.yaml:8", "compose-dev.yaml:75"], "note": "Compose project prefix used for kind Docker network and tilt-up exec lookup"},
+    {"key": "KIND_EXPERIMENTAL_DOCKER_NETWORK", "declared_in": ["compose-dev.yaml:8"], "value": "${COMPOSE_PROJECT_NAME}_default", "reads": [], "note": "passed to kind inside the cluster Compose service"},
+    {"key": "TILT_DISABLE_ANALYTICS", "declared_in": ["compose-dev.yaml:43"], "value": "1", "reads": [], "note": "disables Tilt analytics in the tilt-up Compose container"},
+    {"key": "TILT_HOST", "declared_in": ["compose-dev.yaml:46"], "value": "0.0.0.0", "reads": [], "note": "binds Tilt UI/API to 0.0.0.0 inside the tilt-up Compose container for host port 10350"}
+  ],
+  "gaps": [
+    {
+      "what": "web/src/App.jsx calls relative /api/avatar/spec and /api/avatar paths that reach api only through the Vite dev proxy in web/vite.config.js:17-20 targeting http://api (Kubernetes Service api:80 -> 5000 in deploy/api.yaml:30-37)",
+      "class": "proxy_indirection"
+    },
+    {
+      "what": "GET /api/avatar is constructed dynamically with URLSearchParams at web/src/App.jsx:54 and loaded via <img src={avatarURL}> at web/src/App.jsx:64 rather than fetch()",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "deploy/web.yaml:24 declares containerPort 3000 while Vite 4 listens on 5173 by default and Tiltfile:71 forwards 5735:5173",
+      "class": "port_mismatch"
+    },
+    {
+      "what": "neither api nor web contains automated unit or UI tests; .circleci/config.yml:11 verifies build and Kubernetes readiness only via tilt ci",
+      "class": "no_tests"
+    },
+    {
+      "what": "hat_color and nose in part_mapping (api/app.py:22,25) are accepted as /api/avatar query parameters but omitted from part_groups; accessory (api/app.py:31) is inactive in the editor unless api/app.py:16 is uncommented; and docker_shirt.svg installed in initialize (api/app.py:42) is unused as default clothing unless api/app.py:68-69 are uncommented",
+      "class": "note"
+    },
+    {
+      "what": "api/app.py::initialize (@app.before_first_request) and React useEffect hooks (web/src/App.jsx:30,49) are invoked by their frameworks rather than direct calls",
+      "class": "framework_callback"
+    },
+    {
+      "what": "web uses ReactDOM.render (web/src/main.jsx:6) and @vitejs/plugin-react-refresh (web/vite.config.js:2) despite declaring react ^18.2.0 and vite ^4.2.1",
+      "class": "note"
+    }
+  ]
+}

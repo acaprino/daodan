@@ -1,0 +1,825 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "linkding",
+  "modules": [
+    {
+      "name": "linkding",
+      "root": ".",
+      "tool": "uv",
+      "manifest": "pyproject.toml",
+      "lockfile": "uv.lock",
+      "languages": ["python", "markup", "css", "javascript", "shell", "xml"],
+      "toolchains": [
+        {"tool": "python", "version": ">=3.13", "declared_in": "pyproject.toml"},
+        {"tool": "python", "version": "3.13", "declared_in": ".github/workflows/main.yaml"},
+        {"tool": "python", "version": "3.13.7-slim-trixie", "declared_in": "docker/default.Dockerfile"},
+        {"tool": "python", "version": "3.13.7-alpine3.22", "declared_in": "docker/alpine.Dockerfile"},
+        {"tool": "python", "version": "3.13", "declared_in": ".devcontainer/devcontainer.json"},
+        {"tool": "uv", "version": "0.8.13", "declared_in": "docker/default.Dockerfile"}
+      ],
+      "technologies": [
+        "python",
+        "django",
+        "djangorestframework",
+        "huey",
+        "mozilla-django-oidc",
+        "beautifulsoup4",
+        "bleach",
+        "bleach-allowlist",
+        "markdown",
+        "requests",
+        "waybackpy",
+        "uwsgi",
+        "supervisor",
+        "psycopg",
+        "sqlite",
+        "postgresql",
+        "pytest",
+        "pytest-django",
+        "pytest-xdist",
+        "playwright",
+        "coverage",
+        "cryptography",
+        "django-debug-toolbar",
+        "ruff",
+        "djlint",
+        "uv",
+        "docker",
+        "docker-compose",
+        "make",
+        "bash",
+        "single-file",
+        "chromium",
+        "readability"
+      ],
+      "start": {"command": "uv run manage.py runserver 127.0.0.1:8000", "declared_in": "Makefile:12", "port": 8000},
+      "test": {"command": "uv run pytest -n auto", "declared_in": "Makefile:18", "runner": "pytest"}
+    },
+    {
+      "name": "linkding-frontend",
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": "package-lock.json",
+      "languages": ["javascript", "css"],
+      "toolchains": [
+        {"tool": "node", "version": "20", "declared_in": ".github/workflows/main.yaml"},
+        {"tool": "node", "version": "22-alpine", "declared_in": "docker/default.Dockerfile"}
+      ],
+      "technologies": [
+        "javascript",
+        "css",
+        "esbuild",
+        "lit",
+        "@hotwired/turbo",
+        "@floating-ui/dom",
+        "prettier",
+        "npm"
+      ],
+      "build": {"command": "npm run build", "declared_in": "package.json:4"},
+      "start": null,
+      "test": null
+    },
+    {
+      "name": "linkding-docs",
+      "root": "docs",
+      "tool": "npm",
+      "manifest": "docs/package.json",
+      "lockfile": "docs/package-lock.json",
+      "languages": ["typescript", "javascript", "astro", "css", "mdx", "markdown"],
+      "toolchains": [],
+      "technologies": [
+        "astro",
+        "@astrojs/starlight",
+        "@astrojs/check",
+        "typescript",
+        "sharp",
+        "npm"
+      ],
+      "build": {"command": "npm run build", "declared_in": "docs/package.json:8"},
+      "start": {"command": "npm run dev", "declared_in": "docs/package.json:6", "port": 4321},
+      "test": null
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "linkding-frontend",
+      "to": "linkding",
+      "kind": "static-asset",
+      "at": "package.json:5",
+      "via": "esbuild bundles bookmarks/frontend/index.js (or dev.js) and bookmarks/styles/theme-{light,dark}.css into bookmarks/static/ served by Django templates and uWSGI",
+      "declared_in": ["package.json:5", "package.json:6", "package.json:7", "bookmarks/templates/shared/head.html:63", "docker/default.Dockerfile:59"]
+    },
+    {
+      "from": "linkding",
+      "to": "linkding-frontend",
+      "kind": "script",
+      "at": "Makefile:9",
+      "via": "Makefile targets init, prepare-e2e, format, and frontend and GitHub Actions CI invoke npm install/ci, npm run build, npm run dev, and npx prettier",
+      "declared_in": ["Makefile:9", "Makefile:26", "Makefile:32", "Makefile:40", ".github/workflows/main.yaml:27", ".github/workflows/main.yaml:59"]
+    }
+  ],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": ["bookmarks/settings/base.py:283", "bookmarks/settings/base.py:179"],
+      "used_by": ["bookmarks/settings/base.py:284", "bookmarks/settings/base.py:180", "bookmarks/signals.py::extend_sqlite", "bookmarks/management/commands/enable_wal.py::Command", "bookmarks/management/commands/backup.py::Command", "bookmarks/management/commands/full_backup.py::Command", "bookmarks/management/commands/migrate_tasks.py::Command"]
+    },
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": ["bookmarks/settings/base.py:271", "pyproject.toml:29", "pyproject.toml:43"],
+      "used_by": ["bookmarks/settings/base.py:273", "scripts/run-postgres.sh", "scripts/test-postgres.sh", "scripts/test-environments/postgres/compose.yml"]
+    },
+    {
+      "name": "Bookmarked websites",
+      "type": "servizio o API",
+      "declared_in": ["bookmarks/services/http_client.py:286", "bookmarks/services/singlefile.py:17"],
+      "used_by": ["bookmarks/services/website_loader.py::load_page", "bookmarks/services/website_loader.py::detect_content_type", "bookmarks/services/preview_image_loader.py::load_preview_image", "bookmarks/services/assets.py::_create_pdf_snapshot", "bookmarks/services/singlefile.py::create_snapshot"]
+    },
+    {
+      "registry": "internet-archive",
+      "type": "servizio o API",
+      "url": "https://web.archive.org",
+      "declared_in": ["pyproject.toml:19", "bookmarks/services/tasks.py:60", "bookmarks/services/wayback.py:20"],
+      "used_by": ["bookmarks/services/tasks.py::_create_snapshot", "bookmarks/services/wayback.py::generate_fallback_webarchive_url"]
+    },
+    {
+      "registry": "google",
+      "name": "Google Favicon service",
+      "type": "servizio o API",
+      "url": "https://t1.gstatic.com/faviconV2",
+      "declared_in": ["bookmarks/settings/base.py:300"],
+      "used_by": ["bookmarks/services/favicon_loader.py::load_favicon"]
+    },
+    {
+      "name": "OpenID Connect provider",
+      "type": "autenticazione",
+      "declared_in": ["pyproject.toml:15", "bookmarks/settings/base.py:215", "bookmarks/urls.py:154"],
+      "used_by": ["bookmarks/settings/base.py:218", "bookmarks/utils.py::generate_username", "bookmarks/templates/registration/login.html:31"]
+    },
+    {
+      "name": "Authentication proxy",
+      "type": "autenticazione",
+      "declared_in": ["bookmarks/settings/base.py:231", "bookmarks/middlewares.py:15"],
+      "used_by": ["bookmarks/middlewares.py::CustomRemoteUserMiddleware"]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com",
+      "declared_in": ["bookmarks/views/settings.py:144", "scripts/setup-ublock.sh:8", "scripts/generate-changelog.py:8"],
+      "used_by": ["bookmarks/views/settings.py::get_version_info", "scripts/setup-ublock.sh", "scripts/generate-changelog.py::load_releases_page"]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/main.yaml:12", ".github/workflows/build.yaml:7", ".github/workflows/build-test.yaml:7"],
+      "used_by": [".github/workflows/main.yaml", ".github/workflows/build.yaml", ".github/workflows/build-test.yaml"]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": ["docker/default.Dockerfile:2", "docker/alpine.Dockerfile:14", "docker-compose.yml:4", ".github/workflows/build.yaml:42"],
+      "used_by": ["docker/default.Dockerfile", "docker/alpine.Dockerfile", "docker-compose.yml", "install-linkding.sh", ".github/workflows/build.yaml", "scripts/build-docker.sh"]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "altro",
+      "url": "https://ghcr.io",
+      "declared_in": [".github/workflows/build.yaml:25", ".github/workflows/build-test.yaml:21"],
+      "used_by": [".github/workflows/build.yaml", ".github/workflows/build-test.yaml"]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [".github/dependabot.yml:2"],
+      "used_by": [".github/dependabot.yml"]
+    },
+    {
+      "registry": "authelia",
+      "type": "autenticazione",
+      "declared_in": ["scripts/test-environments/authelia-oidc/compose.yml:30"],
+      "used_by": ["scripts/test-environments/authelia-oidc/compose.yml", "scripts/test-environments/authelia-oidc/setup.sh"]
+    },
+    {
+      "registry": "traefik",
+      "type": "gateway",
+      "declared_in": ["scripts/test-environments/authelia-oidc/compose.yml:42"],
+      "used_by": ["scripts/test-environments/authelia-oidc/compose.yml"]
+    },
+    {
+      "registry": "nodesource",
+      "type": "servizio o API",
+      "url": "https://deb.nodesource.com",
+      "declared_in": ["docker/default.Dockerfile:101"],
+      "used_by": ["docker/default.Dockerfile"]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "linkding", "method": "GET", "path": "/", "literal": "r\"^$\"", "handler": "bookmarks/views/root.py::root", "at": "bookmarks/urls.py:23"},
+      {"module": "linkding", "method": "GET", "path": "/bookmarks", "literal": "\"bookmarks\"", "handler": "bookmarks/views/bookmarks.py::index", "at": "bookmarks/urls.py:25", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bookmarks", "literal": "\"bookmarks\"", "handler": "bookmarks/views/bookmarks.py::index", "at": "bookmarks/urls.py:25", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bookmarks/action", "literal": "\"bookmarks/action\"", "handler": "bookmarks/views/bookmarks.py::index_action", "at": "bookmarks/urls.py:27", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/bookmarks/archived", "literal": "\"bookmarks/archived\"", "handler": "bookmarks/views/bookmarks.py::archived", "at": "bookmarks/urls.py:29", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bookmarks/archived", "literal": "\"bookmarks/archived\"", "handler": "bookmarks/views/bookmarks.py::archived", "at": "bookmarks/urls.py:29", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bookmarks/archived/action", "literal": "\"bookmarks/archived/action\"", "handler": "bookmarks/views/bookmarks.py::archived_action", "at": "bookmarks/urls.py:31", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/bookmarks/shared", "literal": "\"bookmarks/shared\"", "handler": "bookmarks/views/bookmarks.py::shared", "at": "bookmarks/urls.py:35"},
+      {"module": "linkding", "method": "POST", "path": "/bookmarks/shared", "literal": "\"bookmarks/shared\"", "handler": "bookmarks/views/bookmarks.py::shared", "at": "bookmarks/urls.py:35"},
+      {"module": "linkding", "method": "POST", "path": "/bookmarks/shared/action", "literal": "\"bookmarks/shared/action\"", "handler": "bookmarks/views/bookmarks.py::shared_action", "at": "bookmarks/urls.py:37", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/bookmarks/new", "literal": "\"bookmarks/new\"", "handler": "bookmarks/views/bookmarks.py::new", "at": "bookmarks/urls.py:41", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bookmarks/new", "literal": "\"bookmarks/new\"", "handler": "bookmarks/views/bookmarks.py::new", "at": "bookmarks/urls.py:41", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/bookmarks/close", "literal": "\"bookmarks/close\"", "handler": "bookmarks/views/bookmarks.py::close", "at": "bookmarks/urls.py:42", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/bookmarks/<int:bookmark_id>/edit", "literal": "\"bookmarks/<int:bookmark_id>/edit\"", "handler": "bookmarks/views/bookmarks.py::edit", "at": "bookmarks/urls.py:44", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bookmarks/<int:bookmark_id>/edit", "literal": "\"bookmarks/<int:bookmark_id>/edit\"", "handler": "bookmarks/views/bookmarks.py::edit", "at": "bookmarks/urls.py:44", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/assets/<int:asset_id>", "literal": "\"assets/<int:asset_id>\"", "handler": "bookmarks/views/assets.py::view", "at": "bookmarks/urls.py:48"},
+      {"module": "linkding", "method": "GET", "path": "/assets/<int:asset_id>/read", "literal": "\"assets/<int:asset_id>/read\"", "handler": "bookmarks/views/assets.py::read", "at": "bookmarks/urls.py:53"},
+      {"module": "linkding", "method": "GET", "path": "/bundles", "literal": "\"bundles\"", "handler": "bookmarks/views/bundles.py::index", "at": "bookmarks/urls.py:58", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bundles/action", "literal": "\"bundles/action\"", "handler": "bookmarks/views/bundles.py::action", "at": "bookmarks/urls.py:59", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/bundles/new", "literal": "\"bundles/new\"", "handler": "bookmarks/views/bundles.py::new", "at": "bookmarks/urls.py:60", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bundles/new", "literal": "\"bundles/new\"", "handler": "bookmarks/views/bundles.py::new", "at": "bookmarks/urls.py:60", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/bundles/<int:bundle_id>/edit", "literal": "\"bundles/<int:bundle_id>/edit\"", "handler": "bookmarks/views/bundles.py::edit", "at": "bookmarks/urls.py:61", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bundles/<int:bundle_id>/edit", "literal": "\"bundles/<int:bundle_id>/edit\"", "handler": "bookmarks/views/bundles.py::edit", "at": "bookmarks/urls.py:61", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/bundles/preview", "literal": "\"bundles/preview\"", "handler": "bookmarks/views/bundles.py::preview", "at": "bookmarks/urls.py:62", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/bundles/preview", "literal": "\"bundles/preview\"", "handler": "bookmarks/views/bundles.py::preview", "at": "bookmarks/urls.py:62", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/tags", "literal": "\"tags\"", "handler": "bookmarks/views/tags.py::tags_index", "at": "bookmarks/urls.py:64", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/tags", "literal": "\"tags\"", "handler": "bookmarks/views/tags.py::tags_index", "at": "bookmarks/urls.py:64", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/tags/new", "literal": "\"tags/new\"", "handler": "bookmarks/views/tags.py::tag_new", "at": "bookmarks/urls.py:65", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/tags/new", "literal": "\"tags/new\"", "handler": "bookmarks/views/tags.py::tag_new", "at": "bookmarks/urls.py:65", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/tags/<int:tag_id>/edit", "literal": "\"tags/<int:tag_id>/edit\"", "handler": "bookmarks/views/tags.py::tag_edit", "at": "bookmarks/urls.py:66", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/tags/<int:tag_id>/edit", "literal": "\"tags/<int:tag_id>/edit\"", "handler": "bookmarks/views/tags.py::tag_edit", "at": "bookmarks/urls.py:66", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/tags/merge", "literal": "\"tags/merge\"", "handler": "bookmarks/views/tags.py::tag_merge", "at": "bookmarks/urls.py:67", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/tags/merge", "literal": "\"tags/merge\"", "handler": "bookmarks/views/tags.py::tag_merge", "at": "bookmarks/urls.py:67", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/settings", "literal": "\"settings\"", "handler": "bookmarks/views/settings.py::general", "at": "bookmarks/urls.py:69", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/settings/general", "literal": "\"settings/general\"", "handler": "bookmarks/views/settings.py::general", "at": "bookmarks/urls.py:70", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/settings/update", "literal": "\"settings/update\"", "handler": "bookmarks/views/settings.py::update", "at": "bookmarks/urls.py:71", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/settings/integrations", "literal": "\"settings/integrations\"", "handler": "bookmarks/views/settings.py::integrations", "at": "bookmarks/urls.py:73", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/settings/integrations/create-api-token", "literal": "\"settings/integrations/create-api-token\"", "handler": "bookmarks/views/settings.py::create_api_token", "at": "bookmarks/urls.py:78", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/settings/integrations/create-api-token", "literal": "\"settings/integrations/create-api-token\"", "handler": "bookmarks/views/settings.py::create_api_token", "at": "bookmarks/urls.py:78", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/settings/integrations/delete-api-token", "literal": "\"settings/integrations/delete-api-token\"", "handler": "bookmarks/views/settings.py::delete_api_token", "at": "bookmarks/urls.py:83", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/settings/import", "literal": "\"settings/import\"", "handler": "bookmarks/views/settings.py::bookmark_import", "at": "bookmarks/urls.py:87", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/settings/export", "literal": "\"settings/export\"", "handler": "bookmarks/views/settings.py::bookmark_export", "at": "bookmarks/urls.py:88", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/toasts/acknowledge", "literal": "\"toasts/acknowledge\"", "handler": "bookmarks/views/toasts.py::acknowledge", "at": "bookmarks/urls.py:90", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/api/", "literal": "\"api/\"", "at": "bookmarks/urls.py:92", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bookmarks/", "literal": "class BookmarkViewSet(", "handler": "bookmarks/api/routes.py::BookmarkViewSet", "at": "bookmarks/api/routes.py:34", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "POST", "path": "/api/bookmarks/", "literal": "class BookmarkViewSet(", "handler": "bookmarks/api/routes.py::BookmarkViewSet", "at": "bookmarks/api/routes.py:34", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bookmarks/<pk>/", "literal": "class BookmarkViewSet(", "handler": "bookmarks/api/routes.py::BookmarkViewSet", "at": "bookmarks/api/routes.py:34", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "PUT", "path": "/api/bookmarks/<pk>/", "literal": "class BookmarkViewSet(", "handler": "bookmarks/api/routes.py::BookmarkViewSet", "at": "bookmarks/api/routes.py:34", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "PATCH", "path": "/api/bookmarks/<pk>/", "literal": "class BookmarkViewSet(", "handler": "bookmarks/api/routes.py::BookmarkViewSet", "at": "bookmarks/api/routes.py:34", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "DELETE", "path": "/api/bookmarks/<pk>/", "literal": "class BookmarkViewSet(", "handler": "bookmarks/api/routes.py::BookmarkViewSet", "at": "bookmarks/api/routes.py:34", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bookmarks/archived/", "literal": "def archived(", "handler": "bookmarks/api/routes.py::BookmarkViewSet.archived", "at": "bookmarks/api/routes.py:85", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bookmarks/shared/", "literal": "def shared(", "handler": "bookmarks/api/routes.py::BookmarkViewSet.shared", "at": "bookmarks/api/routes.py:89", "prefix_at": "bookmarks/urls.py:93", "auth": "AllowAny"},
+      {"module": "linkding", "method": "POST", "path": "/api/bookmarks/<pk>/archive/", "literal": "def archive(", "handler": "bookmarks/api/routes.py::BookmarkViewSet.archive", "at": "bookmarks/api/routes.py:93", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "POST", "path": "/api/bookmarks/<pk>/unarchive/", "literal": "def unarchive(", "handler": "bookmarks/api/routes.py::BookmarkViewSet.unarchive", "at": "bookmarks/api/routes.py:99", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bookmarks/check/", "literal": "def check(", "handler": "bookmarks/api/routes.py::BookmarkViewSet.check", "at": "bookmarks/api/routes.py:105", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "POST", "path": "/api/bookmarks/singlefile/", "literal": "def singlefile(", "handler": "bookmarks/api/routes.py::BookmarkViewSet.singlefile", "at": "bookmarks/api/routes.py:137", "prefix_at": "bookmarks/urls.py:93", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bookmarks/<int:bookmark_id>/assets/", "literal": "class BookmarkAssetViewSet(", "handler": "bookmarks/api/routes.py::BookmarkAssetViewSet", "at": "bookmarks/api/routes.py:169", "prefix_at": "bookmarks/urls.py:95", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bookmarks/<int:bookmark_id>/assets/<pk>/", "literal": "class BookmarkAssetViewSet(", "handler": "bookmarks/api/routes.py::BookmarkAssetViewSet", "at": "bookmarks/api/routes.py:169", "prefix_at": "bookmarks/urls.py:95", "auth": "token or session"},
+      {"module": "linkding", "method": "DELETE", "path": "/api/bookmarks/<int:bookmark_id>/assets/<pk>/", "literal": "class BookmarkAssetViewSet(", "handler": "bookmarks/api/routes.py::BookmarkAssetViewSet", "at": "bookmarks/api/routes.py:169", "prefix_at": "bookmarks/urls.py:95", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bookmarks/<int:bookmark_id>/assets/<pk>/download/", "literal": "def download(", "handler": "bookmarks/api/routes.py::BookmarkAssetViewSet.download", "at": "bookmarks/api/routes.py:190", "prefix_at": "bookmarks/urls.py:95", "auth": "token or session"},
+      {"module": "linkding", "method": "POST", "path": "/api/bookmarks/<int:bookmark_id>/assets/upload/", "literal": "def upload(", "handler": "bookmarks/api/routes.py::BookmarkAssetViewSet.upload", "at": "bookmarks/api/routes.py:208", "prefix_at": "bookmarks/urls.py:95", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/tags/", "literal": "class TagViewSet(", "handler": "bookmarks/api/routes.py::TagViewSet", "at": "bookmarks/api/routes.py:240", "prefix_at": "bookmarks/urls.py:98", "auth": "token or session"},
+      {"module": "linkding", "method": "POST", "path": "/api/tags/", "literal": "class TagViewSet(", "handler": "bookmarks/api/routes.py::TagViewSet", "at": "bookmarks/api/routes.py:240", "prefix_at": "bookmarks/urls.py:98", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/tags/<pk>/", "literal": "class TagViewSet(", "handler": "bookmarks/api/routes.py::TagViewSet", "at": "bookmarks/api/routes.py:240", "prefix_at": "bookmarks/urls.py:98", "auth": "token or session"},
+      {"module": "linkding", "method": "DELETE", "path": "/api/tags/<pk>/", "literal": "class TagViewSet(", "handler": "bookmarks/api/routes.py::TagViewSet", "at": "bookmarks/api/routes.py:240", "prefix_at": "bookmarks/urls.py:98", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bundles/", "literal": "class BookmarkBundleViewSet(", "handler": "bookmarks/api/routes.py::BookmarkBundleViewSet", "at": "bookmarks/api/routes.py:264", "prefix_at": "bookmarks/urls.py:99", "auth": "token or session"},
+      {"module": "linkding", "method": "POST", "path": "/api/bundles/", "literal": "class BookmarkBundleViewSet(", "handler": "bookmarks/api/routes.py::BookmarkBundleViewSet", "at": "bookmarks/api/routes.py:264", "prefix_at": "bookmarks/urls.py:99", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/bundles/<pk>/", "literal": "class BookmarkBundleViewSet(", "handler": "bookmarks/api/routes.py::BookmarkBundleViewSet", "at": "bookmarks/api/routes.py:264", "prefix_at": "bookmarks/urls.py:99", "auth": "token or session"},
+      {"module": "linkding", "method": "PUT", "path": "/api/bundles/<pk>/", "literal": "class BookmarkBundleViewSet(", "handler": "bookmarks/api/routes.py::BookmarkBundleViewSet", "at": "bookmarks/api/routes.py:264", "prefix_at": "bookmarks/urls.py:99", "auth": "token or session"},
+      {"module": "linkding", "method": "PATCH", "path": "/api/bundles/<pk>/", "literal": "class BookmarkBundleViewSet(", "handler": "bookmarks/api/routes.py::BookmarkBundleViewSet", "at": "bookmarks/api/routes.py:264", "prefix_at": "bookmarks/urls.py:99", "auth": "token or session"},
+      {"module": "linkding", "method": "DELETE", "path": "/api/bundles/<pk>/", "literal": "class BookmarkBundleViewSet(", "handler": "bookmarks/api/routes.py::BookmarkBundleViewSet", "at": "bookmarks/api/routes.py:264", "prefix_at": "bookmarks/urls.py:99", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/api/user/profile/", "literal": "def profile(", "handler": "bookmarks/api/routes.py::UserViewSet.profile", "at": "bookmarks/api/routes.py:260", "prefix_at": "bookmarks/urls.py:100", "auth": "token or session"},
+      {"module": "linkding", "method": "GET", "path": "/feeds/<str:feed_key>/all", "literal": "\"feeds/<str:feed_key>/all\"", "handler": "bookmarks/feeds.py::AllBookmarksFeed", "at": "bookmarks/urls.py:102", "auth": "feed_key"},
+      {"module": "linkding", "method": "GET", "path": "/feeds/<str:feed_key>/unread", "literal": "\"feeds/<str:feed_key>/unread\"", "handler": "bookmarks/feeds.py::UnreadBookmarksFeed", "at": "bookmarks/urls.py:104", "auth": "feed_key"},
+      {"module": "linkding", "method": "GET", "path": "/feeds/<str:feed_key>/shared", "literal": "\"feeds/<str:feed_key>/shared\"", "handler": "bookmarks/feeds.py::SharedBookmarksFeed", "at": "bookmarks/urls.py:107", "auth": "feed_key"},
+      {"module": "linkding", "method": "GET", "path": "/feeds/shared", "literal": "\"feeds/shared\"", "handler": "bookmarks/feeds.py::PublicSharedBookmarksFeed", "at": "bookmarks/urls.py:109"},
+      {"module": "linkding", "method": "GET", "path": "/health", "literal": "\"health\"", "handler": "bookmarks/views/health.py::health", "at": "bookmarks/urls.py:111"},
+      {"module": "linkding", "method": "GET", "path": "/manifest.json", "literal": "\"manifest.json\"", "handler": "bookmarks/views/manifest.py::manifest", "at": "bookmarks/urls.py:113"},
+      {"module": "linkding", "method": "GET", "path": "/custom_css", "literal": "\"custom_css\"", "handler": "bookmarks/views/custom_css.py::custom_css", "at": "bookmarks/urls.py:115"},
+      {"module": "linkding", "method": "GET", "path": "/opensearch.xml", "literal": "\"opensearch.xml\"", "handler": "bookmarks/views/opensearch.py::opensearch", "at": "bookmarks/urls.py:117"},
+      {"module": "linkding", "method": "GET", "path": "/live_reload", "literal": "\"live_reload\"", "handler": "bookmarks/views/reload.py::live_reload", "at": "bookmarks/urls.py:124", "note": "registered only when settings.DEBUG is True"},
+      {"module": "linkding", "method": "GET", "path": "/login/", "literal": "\"login/\"", "handler": "bookmarks/views/auth.py::LinkdingLoginView", "at": "bookmarks/urls.py:132"},
+      {"module": "linkding", "method": "POST", "path": "/login/", "literal": "\"login/\"", "handler": "bookmarks/views/auth.py::LinkdingLoginView", "at": "bookmarks/urls.py:132"},
+      {"module": "linkding", "method": "POST", "path": "/logout/", "literal": "\"logout/\"", "at": "bookmarks/urls.py:136"},
+      {"module": "linkding", "method": "GET", "path": "/change-password/", "literal": "\"change-password/\"", "handler": "bookmarks/views/auth.py::LinkdingPasswordChangeView", "at": "bookmarks/urls.py:138", "auth": "login_required"},
+      {"module": "linkding", "method": "POST", "path": "/change-password/", "literal": "\"change-password/\"", "handler": "bookmarks/views/auth.py::LinkdingPasswordChangeView", "at": "bookmarks/urls.py:138", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/password-change-done/", "literal": "\"password-change-done/\"", "at": "bookmarks/urls.py:143", "auth": "login_required"},
+      {"module": "linkding", "method": "GET", "path": "/admin/", "literal": "\"admin/\"", "at": "bookmarks/urls.py:150", "auth": "staff"},
+      {"module": "linkding", "method": "GET", "path": "/admin/tasks/", "literal": "\"tasks/\"", "handler": "bookmarks/admin.py::background_task_view", "at": "bookmarks/admin.py:85", "prefix_at": "bookmarks/urls.py:150", "auth": "staff"},
+      {"module": "linkding", "method": "GET", "path": "/oidc/*", "literal": "\"oidc/\"", "at": "bookmarks/urls.py:154", "note": "registered only when settings.LD_ENABLE_OIDC is True; mounts mozilla_django_oidc.urls"},
+      {"module": "linkding", "method": "GET", "path": "/static/*", "literal": "static-map = /static=static", "at": "uwsgi.ini:5", "note": "served by uWSGI from static/, data/favicons/, and data/previews/ with CSP sandbox"},
+      {"module": "linkding", "method": "GET", "path": "/robots.txt", "literal": "static-map = /robots.txt=static/robots.txt", "at": "uwsgi.ini:8"}
+    ],
+    "page": [
+      {"module": "linkding", "template": "bookmarks/templates/bookmarks/bookmark_page.html", "rendered_by": "bookmarks/views/bookmarks.py::render_bookmarks_view", "at": "bookmarks/views/bookmarks.py:165", "route": "/bookmarks"},
+      {"module": "linkding", "template": "bookmarks/templates/bookmarks/details/modal.html", "kind": "turbo-frame", "rendered_by": "bookmarks/views/bookmarks.py::render_bookmarks_view", "at": "bookmarks/views/bookmarks.py:163", "route": "/bookmarks"},
+      {"module": "linkding", "template": "bookmarks/templates/bookmarks/new.html", "rendered_by": "bookmarks/views/bookmarks.py::new", "at": "bookmarks/views/bookmarks.py:234", "route": "/bookmarks/new"},
+      {"module": "linkding", "template": "bookmarks/templates/bookmarks/edit.html", "rendered_by": "bookmarks/views/bookmarks.py::edit", "at": "bookmarks/views/bookmarks.py:252", "route": "/bookmarks/<int:bookmark_id>/edit"},
+      {"module": "linkding", "template": "bookmarks/templates/bookmarks/close.html", "rendered_by": "bookmarks/views/bookmarks.py::close", "at": "bookmarks/views/bookmarks.py:427", "route": "/bookmarks/close"},
+      {"module": "linkding", "template": "bookmarks/templates/bookmarks/read.html", "rendered_by": "bookmarks/views/assets.py::read", "at": "bookmarks/views/assets.py:33", "route": "/assets/<int:asset_id>/read"},
+      {"module": "linkding", "template": "bookmarks/templates/bundles/index.html", "rendered_by": "bookmarks/views/bundles.py::index", "at": "bookmarks/views/bundles.py:19", "route": "/bundles"},
+      {"module": "linkding", "template": "bookmarks/templates/bundles/new.html", "rendered_by": "bookmarks/views/bundles.py::new", "at": "bookmarks/views/bundles.py:80", "route": "/bundles/new"},
+      {"module": "linkding", "template": "bookmarks/templates/bundles/edit.html", "rendered_by": "bookmarks/views/bundles.py::edit", "at": "bookmarks/views/bundles.py:87", "route": "/bundles/<int:bundle_id>/edit"},
+      {"module": "linkding", "template": "bookmarks/templates/bundles/preview.html", "kind": "turbo-frame", "rendered_by": "bookmarks/views/bundles.py::preview", "at": "bookmarks/views/bundles.py:94", "route": "/bundles/preview"},
+      {"module": "linkding", "template": "bookmarks/templates/tags/index.html", "rendered_by": "bookmarks/views/tags.py::tags_index", "at": "bookmarks/views/tags.py:61", "route": "/tags"},
+      {"module": "linkding", "template": "bookmarks/templates/tags/new.html", "kind": "turbo-frame", "rendered_by": "bookmarks/views/tags.py::tag_new", "at": "bookmarks/views/tags.py:85", "route": "/tags/new"},
+      {"module": "linkding", "template": "bookmarks/templates/tags/edit.html", "kind": "turbo-frame", "rendered_by": "bookmarks/views/tags.py::tag_edit", "at": "bookmarks/views/tags.py:109", "route": "/tags/<int:tag_id>/edit"},
+      {"module": "linkding", "template": "bookmarks/templates/tags/merge.html", "kind": "turbo-frame", "rendered_by": "bookmarks/views/tags.py::tag_merge", "at": "bookmarks/views/tags.py:168", "route": "/tags/merge"},
+      {"module": "linkding", "template": "bookmarks/templates/settings/general.html", "rendered_by": "bookmarks/views/settings.py::general", "at": "bookmarks/views/settings.py:51", "route": "/settings/general"},
+      {"module": "linkding", "template": "bookmarks/templates/settings/integrations.html", "rendered_by": "bookmarks/views/settings.py::integrations", "at": "bookmarks/views/settings.py:185", "route": "/settings/integrations"},
+      {"module": "linkding", "template": "bookmarks/templates/settings/create_api_token_modal.html", "kind": "turbo-frame", "rendered_by": "bookmarks/views/settings.py::create_api_token", "at": "bookmarks/views/settings.py:223", "route": "/settings/integrations/create-api-token"},
+      {"module": "linkding", "template": "bookmarks/templates/registration/login.html", "rendered_by": "bookmarks/views/auth.py::LinkdingLoginView", "at": "bookmarks/views/auth.py:7", "route": "/login/"},
+      {"module": "linkding", "template": "bookmarks/templates/registration/password_change_form.html", "rendered_by": "bookmarks/views/auth.py::LinkdingPasswordChangeView", "at": "bookmarks/views/auth.py:36", "route": "/change-password/"},
+      {"module": "linkding", "template": "bookmarks/templates/registration/password_change_done.html", "at": "bookmarks/urls.py:144", "route": "/password-change-done/"},
+      {"module": "linkding", "template": "bookmarks/templates/admin/background_tasks.html", "rendered_by": "bookmarks/admin.py::background_task_view", "at": "bookmarks/admin.py:74", "route": "/admin/tasks/"},
+      {"module": "linkding", "template": "bookmarks/templates/opensearch.xml", "kind": "xml", "rendered_by": "bookmarks/views/opensearch.py::opensearch", "at": "bookmarks/views/opensearch.py:9", "route": "/opensearch.xml"},
+      {"module": "linkding-docs", "template": "docs/src/content/docs/index.mdx", "at": "docs/astro.config.mjs:8", "route": "/", "note": "Starlight docs collection serves 15 Markdown/MDX pages under docs/src/content/docs/"}
+    ],
+    "main": [
+      {"module": "linkding", "symbol": "manage.py::main", "at": "manage.py:7", "what": "Django CLI entry point for runserver, migrate, run_huey, collectstatic, and custom management commands"},
+      {"module": "linkding", "symbol": "bookmarks/wsgi.py::application", "at": "bookmarks/wsgi.py:13", "what": "WSGI callable loaded by uwsgi.ini"},
+      {"module": "linkding", "symbol": "scripts/generate-changelog.py::generate_change_log", "at": "scripts/generate-changelog.py:38", "what": "Generates CHANGELOG.md from GitHub Releases API"},
+      {"module": "linkding-frontend", "at": "bookmarks/frontend/index.js:1", "what": "Production JS bundle entry registering Turbo, custom Lit web components, and keyboard shortcuts"},
+      {"module": "linkding-frontend", "at": "bookmarks/frontend/dev.js:2", "what": "Development JS bundle entry adding ld-dev-tool"},
+      {"module": "linkding-docs", "at": "docs/astro.config.mjs:6", "what": "Astro/Starlight documentation site entry configuration"}
+    ],
+    "cli": [
+      {"module": "linkding", "name": "backup", "symbol": "bookmarks/management/commands/backup.py::Command", "at": "bookmarks/management/commands/backup.py:7"},
+      {"module": "linkding", "name": "create_initial_superuser", "symbol": "bookmarks/management/commands/create_initial_superuser.py::Command", "at": "bookmarks/management/commands/create_initial_superuser.py:10"},
+      {"module": "linkding", "name": "enable_wal", "symbol": "bookmarks/management/commands/enable_wal.py::Command", "at": "bookmarks/management/commands/enable_wal.py:10"},
+      {"module": "linkding", "name": "ensure_superuser", "symbol": "bookmarks/management/commands/ensure_superuser.py::Command", "at": "bookmarks/management/commands/ensure_superuser.py:5"},
+      {"module": "linkding", "name": "full_backup", "symbol": "bookmarks/management/commands/full_backup.py::Command", "at": "bookmarks/management/commands/full_backup.py:9"},
+      {"module": "linkding", "name": "generate_secret_key", "symbol": "bookmarks/management/commands/generate_secret_key.py::Command", "at": "bookmarks/management/commands/generate_secret_key.py:10"},
+      {"module": "linkding", "name": "import_netscape", "symbol": "bookmarks/management/commands/import_netscape.py::Command", "at": "bookmarks/management/commands/import_netscape.py:7"},
+      {"module": "linkding", "name": "migrate_tasks", "symbol": "bookmarks/management/commands/migrate_tasks.py::Command", "at": "bookmarks/management/commands/migrate_tasks.py:9"}
+    ],
+    "task": [
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_create_web_archive_snapshot_task", "at": "bookmarks/services/tasks.py:70", "queue": "huey/tasks.sqlite3"},
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_load_favicon_task", "at": "bookmarks/services/tasks.py:127", "queue": "huey/tasks.sqlite3"},
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_schedule_bookmarks_without_favicons_task", "at": "bookmarks/services/tasks.py:151", "queue": "huey/tasks.sqlite3"},
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_schedule_refresh_favicons_task", "at": "bookmarks/services/tasks.py:167", "queue": "huey/tasks.sqlite3"},
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_load_preview_image_task", "at": "bookmarks/services/tasks.py:182", "queue": "huey/tasks.sqlite3"},
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_schedule_bookmarks_without_previews_task", "at": "bookmarks/services/tasks.py:206", "queue": "huey/tasks.sqlite3"},
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_refresh_metadata_task", "at": "bookmarks/services/tasks.py:227", "queue": "huey/tasks.sqlite3"},
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_process_html_snapshots_task", "at": "bookmarks/services/tasks.py:304", "queue": "huey/tasks.sqlite3"},
+      {"module": "linkding", "symbol": "bookmarks/services/tasks.py::_process_html_snapshots_on_startup", "at": "bookmarks/services/tasks.py:328", "queue": "huey/tasks.sqlite3", "kind": "huey.on_startup"}
+    ],
+    "event": [
+      {"module": "linkding", "what": "Django connection_created signal loads SQLite ICU extension", "symbol": "bookmarks/signals.py::extend_sqlite", "at": "bookmarks/signals.py:7"},
+      {"module": "linkding", "what": "Django post_delete on Bookmark removes preview image file", "symbol": "bookmarks/models.py::bookmark_deleted", "at": "bookmarks/models.py:117"},
+      {"module": "linkding", "what": "Django post_delete on BookmarkAsset removes asset file", "symbol": "bookmarks/models.py::bookmark_asset_deleted", "at": "bookmarks/models.py:173"},
+      {"module": "linkding", "what": "Django post_save on User creates UserProfile", "symbol": "bookmarks/models.py::create_user_profile", "at": "bookmarks/models.py:475"},
+      {"module": "linkding", "what": "Django post_save on User saves UserProfile", "symbol": "bookmarks/models.py::save_user_profile", "at": "bookmarks/models.py:481"},
+      {"module": "linkding", "what": "Django autoreload_started watches styles and bundle.js in DEBUG mode", "symbol": "bookmarks/views/reload.py::handle_auto_reload", "at": "bookmarks/views/reload.py:48"},
+      {"module": "linkding", "what": "Django file_changed pushes SSE reload events", "symbol": "bookmarks/views/reload.py::handle_file_changed", "at": "bookmarks/views/reload.py:54"},
+      {"module": "linkding-frontend", "what": "EventSource listener for dev live reload", "at": "bookmarks/static/live-reload.js:9"}
+    ],
+    "test": [
+      {"module": "linkding", "at": "bookmarks/tests/test_bookmarks_api.py", "runner": "pytest", "scope": "integration", "note": "representative of 80 unit/integration test files under bookmarks/tests/"},
+      {"module": "linkding", "at": "bookmarks/tests/test_bookmarks_tasks.py", "runner": "pytest", "scope": "unit"},
+      {"module": "linkding", "at": "bookmarks/tests/test_http_client.py", "runner": "pytest", "scope": "unit"},
+      {"module": "linkding", "at": "bookmarks/tests/test_oidc_support.py", "runner": "pytest", "scope": "integration"},
+      {"module": "linkding", "at": "bookmarks/tests/test_auth_proxy_support.py", "runner": "pytest", "scope": "integration"},
+      {"module": "linkding", "at": "bookmarks/tests_e2e/e2e_test_new_bookmark_form.py", "runner": "pytest+playwright", "scope": "ui", "note": "representative of 15 Playwright E2E test files under bookmarks/tests_e2e/"},
+      {"module": "linkding", "at": "bookmarks/tests_e2e/e2e_test_bookmark_page_bulk_edit.py", "runner": "pytest+playwright", "scope": "ui"},
+      {"module": "linkding", "at": "bookmarks/tests_e2e/e2e_test_bookmark_details_modal.py", "runner": "pytest+playwright", "scope": "ui"},
+      {"module": "linkding", "at": "bookmarks/tests_e2e/e2e_test_tag_management.py", "runner": "pytest+playwright", "scope": "ui"},
+      {"module": "linkding", "at": "bookmarks/tests_e2e/e2e_test_settings_integrations.py", "runner": "pytest+playwright", "scope": "ui"}
+    ]
+  },
+  "routes": [
+    {"caller": "bookmarks/templates/shared/layout.html:28", "module": "linkding", "method": "GET", "path": "/", "handler": "bookmarks/views/root.py::root"},
+    {"caller": "bookmarks/templates/shared/layout.html:12", "module": "linkding", "method": "POST", "path": "/toasts/acknowledge", "handler": "bookmarks/views/toasts.py::acknowledge"},
+    {"caller": "bookmarks/templates/shared/layout.html:38", "module": "linkding", "method": "GET", "path": "/login/", "handler": "bookmarks/views/auth.py::LinkdingLoginView"},
+    {"caller": "bookmarks/templates/shared/head.html:15", "module": "linkding", "method": "GET", "path": "/manifest.json", "handler": "bookmarks/views/manifest.py::manifest"},
+    {"caller": "bookmarks/templates/shared/head.html:19", "module": "linkding", "method": "GET", "path": "/opensearch.xml", "handler": "bookmarks/views/opensearch.py::opensearch"},
+    {"caller": "bookmarks/templates/shared/head.html:56", "module": "linkding", "method": "GET", "path": "/custom_css", "handler": "bookmarks/views/custom_css.py::custom_css"},
+    {"caller": "bookmarks/templates/shared/head.html:63", "module": "linkding", "method": "GET", "path": "/static/*"},
+    {"caller": "bookmarks/static/live-reload.js:9", "module": "linkding", "method": "GET", "path": "/live_reload", "handler": "bookmarks/views/reload.py::live_reload"},
+    {"caller": "bookmarks/templates/shared/nav_menu.html:5", "module": "linkding", "method": "GET", "path": "/bookmarks/new", "handler": "bookmarks/views/bookmarks.py::new"},
+    {"caller": "bookmarks/templates/shared/nav_menu.html:11", "module": "linkding", "method": "GET", "path": "/bookmarks", "handler": "bookmarks/views/bookmarks.py::index"},
+    {"caller": "bookmarks/templates/shared/nav_menu.html:14", "module": "linkding", "method": "GET", "path": "/bookmarks/archived", "handler": "bookmarks/views/bookmarks.py::archived"},
+    {"caller": "bookmarks/templates/shared/nav_menu.html:18", "module": "linkding", "method": "GET", "path": "/bookmarks/shared", "handler": "bookmarks/views/bookmarks.py::shared"},
+    {"caller": "bookmarks/templates/shared/nav_menu.html:35", "module": "linkding", "method": "GET", "path": "/settings/general", "handler": "bookmarks/views/settings.py::general"},
+    {"caller": "bookmarks/templates/shared/nav_menu.html:38", "module": "linkding", "method": "GET", "path": "/settings/integrations", "handler": "bookmarks/views/settings.py::integrations"},
+    {"caller": "bookmarks/templates/shared/nav_menu.html:42", "module": "linkding", "method": "GET", "path": "/admin/"},
+    {"caller": "bookmarks/templates/shared/nav_menu.html:48", "module": "linkding", "method": "POST", "path": "/logout/"},
+    {"caller": "bookmarks/templates/registration/login.html:12", "module": "linkding", "method": "POST", "path": "/login/", "handler": "bookmarks/views/auth.py::LinkdingLoginView"},
+    {"caller": "bookmarks/templates/registration/login.html:31", "module": "linkding", "method": "GET", "path": "/oidc/*"},
+    {"caller": "bookmarks/templates/registration/password_change_form.html:11", "module": "linkding", "method": "POST", "path": "/change-password/", "handler": "bookmarks/views/auth.py::LinkdingPasswordChangeView"},
+    {"caller": "bookmarks/templates/bookmarks/bookmark_page.html:25", "module": "linkding", "method": "POST", "path": "/bookmarks/action", "handler": "bookmarks/views/bookmarks.py::index_action"},
+    {"caller": "bookmarks/templates/bookmarks/bookmark_page.html:25", "module": "linkding", "method": "POST", "path": "/bookmarks/archived/action", "handler": "bookmarks/views/bookmarks.py::archived_action"},
+    {"caller": "bookmarks/templates/bookmarks/bookmark_page.html:25", "module": "linkding", "method": "POST", "path": "/bookmarks/shared/action", "handler": "bookmarks/views/bookmarks.py::shared_action"},
+    {"caller": "bookmarks/templates/bookmarks/search.html:25", "module": "linkding", "method": "POST", "path": "/bookmarks", "handler": "bookmarks/views/bookmarks.py::index"},
+    {"caller": "bookmarks/templates/bookmarks/search.html:25", "module": "linkding", "method": "POST", "path": "/bookmarks/archived", "handler": "bookmarks/views/bookmarks.py::archived"},
+    {"caller": "bookmarks/templates/bookmarks/search.html:25", "module": "linkding", "method": "POST", "path": "/bookmarks/shared", "handler": "bookmarks/views/bookmarks.py::shared"},
+    {"caller": "bookmarks/templates/bookmarks/bookmark_list.html:86", "module": "linkding", "method": "GET", "path": "/bookmarks/<int:bookmark_id>/edit", "handler": "bookmarks/views/bookmarks.py::edit"},
+    {"caller": "bookmarks/templates/bookmarks/new.html:12", "module": "linkding", "method": "POST", "path": "/bookmarks/new", "handler": "bookmarks/views/bookmarks.py::new"},
+    {"caller": "bookmarks/templates/bookmarks/edit.html:12", "module": "linkding", "method": "POST", "path": "/bookmarks/<int:bookmark_id>/edit", "handler": "bookmarks/views/bookmarks.py::edit"},
+    {"caller": "bookmarks/templates/bookmarks/form.html:136", "module": "linkding", "method": "GET", "path": "/api/bookmarks/check/", "handler": "bookmarks/api/routes.py::BookmarkViewSet.check"},
+    {"caller": "bookmarks/templates/bookmarks/form.html:194", "module": "linkding", "method": "GET", "path": "/api/bookmarks/check/", "handler": "bookmarks/api/routes.py::BookmarkViewSet.check"},
+    {"caller": "bookmarks/frontend/api.js:17", "module": "linkding-frontend", "method": "GET", "path": "/api/bookmarks/", "handler": "bookmarks/api/routes.py::BookmarkViewSet"},
+    {"caller": "bookmarks/frontend/api.js:17", "module": "linkding-frontend", "method": "GET", "path": "/api/bookmarks/archived/", "handler": "bookmarks/api/routes.py::BookmarkViewSet.archived"},
+    {"caller": "bookmarks/frontend/api.js:17", "module": "linkding-frontend", "method": "GET", "path": "/api/bookmarks/shared/", "handler": "bookmarks/api/routes.py::BookmarkViewSet.shared"},
+    {"caller": "bookmarks/frontend/api.js:25", "module": "linkding-frontend", "method": "GET", "path": "/api/tags/", "handler": "bookmarks/api/routes.py::TagViewSet"},
+    {"caller": "bookmarks/frontend/shortcuts.js:60", "module": "linkding-frontend", "method": "GET", "path": "/bookmarks/new", "handler": "bookmarks/views/bookmarks.py::new"},
+    {"caller": "bookmarks/frontend/components/dev-tool.js:216", "module": "linkding-frontend", "method": "POST", "path": "/settings/update", "handler": "bookmarks/views/settings.py::update"},
+    {"caller": "bookmarks/templates/bookmarks/details/assets.html:18", "module": "linkding", "method": "GET", "path": "/assets/<int:asset_id>", "handler": "bookmarks/views/assets.py::view"},
+    {"caller": "bookmarks/templates/bookmarks/details/form.html:23", "module": "linkding", "method": "GET", "path": "/assets/<int:asset_id>/read", "handler": "bookmarks/views/assets.py::read"},
+    {"caller": "bookmarks/templates/bookmarks/bundle_section.html:14", "module": "linkding", "method": "GET", "path": "/bundles", "handler": "bookmarks/views/bundles.py::index"},
+    {"caller": "bookmarks/templates/bookmarks/bundle_section.html:18", "module": "linkding", "method": "GET", "path": "/bundles/new", "handler": "bookmarks/views/bundles.py::new"},
+    {"caller": "bookmarks/templates/bundles/index.html:14", "module": "linkding", "method": "POST", "path": "/bundles/action", "handler": "bookmarks/views/bundles.py::action"},
+    {"caller": "bookmarks/templates/bundles/index.html:38", "module": "linkding", "method": "GET", "path": "/bundles/<int:bundle_id>/edit", "handler": "bookmarks/views/bundles.py::edit"},
+    {"caller": "bookmarks/templates/bundles/new.html:13", "module": "linkding", "method": "POST", "path": "/bundles/new", "handler": "bookmarks/views/bundles.py::new"},
+    {"caller": "bookmarks/templates/bundles/edit.html:13", "module": "linkding", "method": "POST", "path": "/bundles/<int:bundle_id>/edit", "handler": "bookmarks/views/bundles.py::edit"},
+    {"caller": "bookmarks/templates/bundles/form.html:57", "module": "linkding", "method": "GET", "path": "/bundles/preview", "handler": "bookmarks/views/bundles.py::preview"},
+    {"caller": "bookmarks/templates/bookmarks/tag_section.html:14", "module": "linkding", "method": "GET", "path": "/tags", "handler": "bookmarks/views/tags.py::tags_index"},
+    {"caller": "bookmarks/templates/tags/index.html:13", "module": "linkding", "method": "GET", "path": "/tags/new", "handler": "bookmarks/views/tags.py::tag_new"},
+    {"caller": "bookmarks/templates/tags/index.html:16", "module": "linkding", "method": "GET", "path": "/tags/merge", "handler": "bookmarks/views/tags.py::tag_merge"},
+    {"caller": "bookmarks/templates/tags/index.html:77", "module": "linkding", "method": "POST", "path": "/tags", "handler": "bookmarks/views/tags.py::tags_index"},
+    {"caller": "bookmarks/templates/tags/index.html:102", "module": "linkding", "method": "GET", "path": "/tags/<int:tag_id>/edit", "handler": "bookmarks/views/tags.py::tag_edit"},
+    {"caller": "bookmarks/templates/tags/new.html:3", "module": "linkding", "method": "POST", "path": "/tags/new", "handler": "bookmarks/views/tags.py::tag_new"},
+    {"caller": "bookmarks/templates/tags/edit.html:3", "module": "linkding", "method": "POST", "path": "/tags/<int:tag_id>/edit", "handler": "bookmarks/views/tags.py::tag_edit"},
+    {"caller": "bookmarks/templates/tags/merge.html:4", "module": "linkding", "method": "POST", "path": "/tags/merge", "handler": "bookmarks/views/tags.py::tag_merge"},
+    {"caller": "bookmarks/templates/settings/general.html:15", "module": "linkding", "method": "GET", "path": "/change-password/", "handler": "bookmarks/views/auth.py::LinkdingPasswordChangeView"},
+    {"caller": "bookmarks/templates/settings/general.html:17", "module": "linkding", "method": "POST", "path": "/settings/update", "handler": "bookmarks/views/settings.py::update"},
+    {"caller": "bookmarks/templates/settings/general.html:294", "module": "linkding", "method": "POST", "path": "/settings/import", "handler": "bookmarks/views/settings.py::bookmark_import"},
+    {"caller": "bookmarks/templates/settings/general.html:325", "module": "linkding", "method": "GET", "path": "/settings/export", "handler": "bookmarks/views/settings.py::bookmark_export"},
+    {"caller": "bookmarks/templates/settings/integrations.html:129", "module": "linkding", "method": "POST", "path": "/settings/integrations/delete-api-token", "handler": "bookmarks/views/settings.py::delete_api_token"},
+    {"caller": "bookmarks/templates/settings/integrations.html:161", "module": "linkding", "method": "GET", "path": "/settings/integrations/create-api-token", "handler": "bookmarks/views/settings.py::create_api_token"},
+    {"caller": "bookmarks/templates/settings/create_api_token_modal.html:3", "module": "linkding", "method": "POST", "path": "/settings/integrations/create-api-token", "handler": "bookmarks/views/settings.py::create_api_token"},
+    {"caller": "bookmarks/templates/settings/integrations.html:191", "module": "linkding", "method": "GET", "path": "/feeds/<str:feed_key>/all", "handler": "bookmarks/feeds.py::AllBookmarksFeed"},
+    {"caller": "bookmarks/templates/settings/integrations.html:194", "module": "linkding", "method": "GET", "path": "/feeds/<str:feed_key>/unread", "handler": "bookmarks/feeds.py::UnreadBookmarksFeed"},
+    {"caller": "bookmarks/templates/settings/integrations.html:197", "module": "linkding", "method": "GET", "path": "/feeds/<str:feed_key>/shared", "handler": "bookmarks/feeds.py::SharedBookmarksFeed"},
+    {"caller": "bookmarks/templates/settings/integrations.html:200", "module": "linkding", "method": "GET", "path": "/feeds/shared", "handler": "bookmarks/feeds.py::PublicSharedBookmarksFeed"},
+    {"caller": "bookmarks/views/bookmarks.py:227", "module": "linkding", "method": "GET", "path": "/bookmarks/close", "handler": "bookmarks/views/bookmarks.py::close", "kind": "redirect"},
+    {"caller": "bookmarks/views/root.py:15", "module": "linkding", "method": "GET", "path": "/bookmarks/shared", "handler": "bookmarks/views/bookmarks.py::shared", "kind": "redirect"},
+    {"caller": "bookmarks/views/root.py:18", "module": "linkding", "method": "GET", "path": "/bookmarks", "handler": "bookmarks/views/bookmarks.py::index", "kind": "redirect"},
+    {"caller": "bookmarks/admin.py:103", "module": "linkding", "method": "GET", "path": "/admin/tasks/", "handler": "bookmarks/admin.py::background_task_view"},
+    {"caller": "docker/default.Dockerfile:80", "module": "linkding", "method": "GET", "path": "/health", "handler": "bookmarks/views/health.py::health", "kind": "healthcheck"},
+    {"caller": "docker/alpine.Dockerfile:85", "module": "linkding", "method": "GET", "path": "/health", "handler": "bookmarks/views/health.py::health", "kind": "healthcheck"}
+  ],
+  "external_calls": [
+    {"caller": "bookmarks/services/website_loader.py:103", "to": "Bookmarked websites", "method": "GET", "what": "SSRF-guarded streaming GET of page head for title, meta description, and og:image"},
+    {"caller": "bookmarks/services/website_loader.py:156", "to": "Bookmarked websites", "method": "HEAD", "what": "SSRF-guarded HEAD request to detect PDF vs HTML content type"},
+    {"caller": "bookmarks/services/website_loader.py:169", "to": "Bookmarked websites", "method": "GET", "what": "SSRF-guarded fallback GET to detect content type when HEAD fails"},
+    {"caller": "bookmarks/services/preview_image_loader.py:38", "to": "Bookmarked websites", "method": "GET", "what": "SSRF-guarded streaming download of Open Graph preview image up to LD_PREVIEW_MAX_SIZE"},
+    {"caller": "bookmarks/services/assets.py:103", "to": "Bookmarked websites", "method": "GET", "what": "SSRF-guarded streaming download of PDF snapshot up to LD_SNAPSHOT_PDF_MAX_SIZE"},
+    {"caller": "bookmarks/services/singlefile.py:27", "to": "Bookmarked websites", "what": "spawns single-file CLI with Chromium and uBlock Origin Lite to archive HTML snapshot"},
+    {"caller": "bookmarks/services/tasks.py:60", "to": "internet-archive", "what": "Wayback Machine Save API request via waybackpy"},
+    {"caller": "bookmarks/services/favicon_loader.py:76", "to": "google", "method": "GET", "what": "downloads domain favicon from LD_FAVICON_PROVIDER (default Google t1.gstatic.com/faviconV2)"},
+    {"caller": "bookmarks/views/settings.py:146", "to": "github", "method": "GET", "path": "/repos/sissbruecker/linkding/releases/latest", "what": "hourly cached check of latest linkding release on General settings page"},
+    {"caller": "scripts/setup-ublock.sh:8", "to": "github", "method": "GET", "path": "/repos/uBlockOrigin/uBOL-home/releases", "what": "downloads latest uBlock Origin Lite Chromium release during plus Docker builds"},
+    {"caller": "scripts/generate-changelog.py:9", "to": "github", "method": "GET", "path": "/repos/sissbruecker/linkding/releases", "what": "fetches release history to build CHANGELOG.md"},
+    {"caller": "bookmarks/settings/base.py:218", "to": "OpenID Connect provider", "what": "OIDC authorization, token, userinfo, and JWKS endpoints via mozilla-django-oidc"},
+    {"caller": "docker/default.Dockerfile:2", "to": "docker-hub", "what": "pulls node:22-alpine and python:3.13.7-slim-trixie base images"},
+    {"caller": "docker/default.Dockerfile:101", "to": "nodesource", "method": "GET", "what": "installs Node 22 APT repository for single-file-cli in linkding-plus image"},
+    {"caller": ".github/workflows/build.yaml:36", "to": "docker-hub", "what": "pushes multi-arch sissbruecker/linkding release images"},
+    {"caller": ".github/workflows/build.yaml:44", "to": "GitHub Container Registry", "what": "pushes multi-arch ghcr.io/sissbruecker/linkding release images and build cache"}
+  ],
+  "stores": {
+    "database/bookmarks_bookmark": {
+      "node_type": "entità",
+      "kind": "Django SQL table (SQLite or PostgreSQL)",
+      "declared_in": ["bookmarks/models.py:53"],
+      "writes": [
+        "bookmarks/services/bookmarks.py::create_bookmark",
+        "bookmarks/services/bookmarks.py::update_bookmark",
+        "bookmarks/services/bookmarks.py::archive_bookmark",
+        "bookmarks/services/bookmarks.py::unarchive_bookmark",
+        "bookmarks/services/bookmarks.py::delete_bookmarks",
+        "bookmarks/services/bookmarks.py::tag_bookmarks",
+        "bookmarks/services/bookmarks.py::untag_bookmarks",
+        "bookmarks/services/bookmarks.py::mark_bookmarks_as_read",
+        "bookmarks/services/bookmarks.py::mark_bookmarks_as_unread",
+        "bookmarks/services/bookmarks.py::share_bookmarks",
+        "bookmarks/services/bookmarks.py::unshare_bookmarks",
+        "bookmarks/services/importer.py::import_netscape_html",
+        "bookmarks/services/tasks.py::_create_snapshot",
+        "bookmarks/services/tasks.py::_load_favicon_task",
+        "bookmarks/services/tasks.py::_load_preview_image_task",
+        "bookmarks/services/tasks.py::_refresh_metadata_task",
+        "bookmarks/services/assets.py::create_snapshot",
+        "bookmarks/views/bookmarks.py::update_state",
+        "bookmarks/admin.py::AdminBookmark"
+      ],
+      "reads": [
+        "bookmarks/queries.py::query_bookmarks",
+        "bookmarks/queries.py::query_archived_bookmarks",
+        "bookmarks/queries.py::query_shared_bookmarks",
+        "bookmarks/models.py::Bookmark.query_existing",
+        "bookmarks/views/access.py::bookmark_read",
+        "bookmarks/views/access.py::bookmark_write",
+        "bookmarks/views/settings.py::bookmark_export",
+        "bookmarks/api/routes.py::BookmarkViewSet",
+        "bookmarks/feeds.py::BaseBookmarksFeed"
+      ]
+    },
+    "database/bookmarks_bookmarkasset": {
+      "node_type": "entità",
+      "kind": "Django SQL table",
+      "declared_in": ["bookmarks/models.py:129"],
+      "writes": [
+        "bookmarks/services/assets.py::create_snapshot",
+        "bookmarks/services/assets.py::upload_snapshot",
+        "bookmarks/services/assets.py::upload_asset",
+        "bookmarks/services/assets.py::remove_asset",
+        "bookmarks/services/tasks.py::create_html_snapshot",
+        "bookmarks/services/tasks.py::create_html_snapshots"
+      ],
+      "reads": [
+        "bookmarks/views/access.py::asset_read",
+        "bookmarks/views/access.py::asset_write",
+        "bookmarks/services/tasks.py::_get_next_pending_asset",
+        "bookmarks/api/routes.py::BookmarkAssetViewSet",
+        "bookmarks/admin.py::AdminBookmarkAsset"
+      ]
+    },
+    "database/bookmarks_tag": {
+      "node_type": "entità",
+      "kind": "Django SQL table",
+      "declared_in": ["bookmarks/models.py:21"],
+      "writes": [
+        "bookmarks/services/tags.py::get_or_create_tags",
+        "bookmarks/services/tags.py::get_or_create_tag",
+        "bookmarks/services/importer.py::_create_missing_tags",
+        "bookmarks/forms.py::TagForm",
+        "bookmarks/views/tags.py::tags_index",
+        "bookmarks/views/tags.py::tag_merge",
+        "bookmarks/api/routes.py::TagViewSet",
+        "bookmarks/admin.py::AdminTag"
+      ],
+      "reads": [
+        "bookmarks/queries.py::query_bookmark_tags",
+        "bookmarks/queries.py::query_archived_bookmark_tags",
+        "bookmarks/queries.py::query_shared_bookmark_tags",
+        "bookmarks/queries.py::get_user_tags",
+        "bookmarks/views/tags.py::tags_index",
+        "bookmarks/api/routes.py::TagViewSet"
+      ]
+    },
+    "database/bookmarks_bookmarkbundle": {
+      "node_type": "entità",
+      "kind": "Django SQL table",
+      "declared_in": ["bookmarks/models.py:183"],
+      "writes": [
+        "bookmarks/services/bundles.py::create_bundle",
+        "bookmarks/services/bundles.py::move_bundle",
+        "bookmarks/services/bundles.py::delete_bundle",
+        "bookmarks/views/bundles.py::_handle_edit",
+        "bookmarks/api/routes.py::BookmarkBundleViewSet"
+      ],
+      "reads": [
+        "bookmarks/views/access.py::bundle_write",
+        "bookmarks/views/bundles.py::index",
+        "bookmarks/views/contexts.py::BundlesContext",
+        "bookmarks/models.py::BookmarkSearch.from_request",
+        "bookmarks/api/routes.py::BookmarkBundleViewSet"
+      ]
+    },
+    "database/auth_user": {
+      "node_type": "entità",
+      "kind": "Django auth_user SQL table",
+      "declared_in": ["bookmarks/settings/base.py:44"],
+      "writes": [
+        "bookmarks/management/commands/create_initial_superuser.py::Command",
+        "bookmarks/management/commands/ensure_superuser.py::Command",
+        "bookmarks/views/auth.py::LinkdingPasswordChangeView",
+        "bookmarks/admin.py::AdminCustomUser"
+      ],
+      "reads": [
+        "bookmarks/queries.py::query_shared_bookmark_users",
+        "bookmarks/views/auth.py::LinkdingLoginView",
+        "bookmarks/middlewares.py::LinkdingMiddleware",
+        "bookmarks/management/commands/import_netscape.py::Command"
+      ]
+    },
+    "database/bookmarks_userprofile": {
+      "node_type": "entità",
+      "kind": "Django SQL table",
+      "declared_in": ["bookmarks/models.py:348"],
+      "writes": [
+        "bookmarks/models.py::create_user_profile",
+        "bookmarks/models.py::save_user_profile",
+        "bookmarks/views/settings.py::update_profile",
+        "bookmarks/views/bookmarks.py::search_action",
+        "bookmarks/admin.py::AdminUserProfileInline"
+      ],
+      "reads": [
+        "bookmarks/middlewares.py::LinkdingMiddleware",
+        "bookmarks/views/custom_css.py::custom_css",
+        "bookmarks/views/settings.py::general",
+        "bookmarks/api/routes.py::UserViewSet.profile"
+      ]
+    },
+    "database/bookmarks_apitoken": {
+      "node_type": "entità",
+      "kind": "Django SQL table",
+      "declared_in": ["bookmarks/models.py:518"],
+      "writes": [
+        "bookmarks/views/settings.py::create_api_token",
+        "bookmarks/views/settings.py::delete_api_token",
+        "bookmarks/admin.py::AdminApiToken"
+      ],
+      "reads": [
+        "bookmarks/api/auth.py::LinkdingTokenAuthentication",
+        "bookmarks/views/settings.py::integrations",
+        "bookmarks/views/access.py::api_token_write"
+      ]
+    },
+    "database/bookmarks_feedtoken": {
+      "node_type": "entità",
+      "kind": "Django SQL table",
+      "declared_in": ["bookmarks/models.py:492"],
+      "writes": [
+        "bookmarks/views/settings.py::integrations",
+        "bookmarks/admin.py::AdminFeedToken"
+      ],
+      "reads": [
+        "bookmarks/feeds.py::BaseBookmarksFeed.get_object",
+        "bookmarks/views/settings.py::integrations"
+      ]
+    },
+    "database/bookmarks_globalsettings": {
+      "node_type": "entità",
+      "kind": "Django singleton SQL table",
+      "declared_in": ["bookmarks/models.py:541"],
+      "writes": ["bookmarks/views/settings.py::update_global_settings"],
+      "reads": [
+        "bookmarks/models.py::GlobalSettings.get",
+        "bookmarks/middlewares.py::LinkdingMiddleware",
+        "bookmarks/views/root.py::root",
+        "bookmarks/views/settings.py::general"
+      ]
+    },
+    "database/bookmarks_toast": {
+      "node_type": "entità",
+      "kind": "Django SQL table",
+      "declared_in": ["bookmarks/models.py:485"],
+      "writes": ["bookmarks/views/toasts.py::acknowledge", "bookmarks/admin.py::AdminToast"],
+      "reads": ["bookmarks/context_processors.py::toasts", "bookmarks/views/access.py::toast_write"]
+    },
+    "huey/tasks.sqlite3": {
+      "node_type": "coda",
+      "kind": "SQLite-backed Huey task queue at data/tasks.sqlite3",
+      "declared_in": ["bookmarks/settings/base.py:180"],
+      "writes": [
+        "bookmarks/services/tasks.py::create_web_archive_snapshot",
+        "bookmarks/services/tasks.py::load_favicon",
+        "bookmarks/services/tasks.py::schedule_bookmarks_without_favicons",
+        "bookmarks/services/tasks.py::schedule_refresh_favicons",
+        "bookmarks/services/tasks.py::load_preview_image",
+        "bookmarks/services/tasks.py::schedule_bookmarks_without_previews",
+        "bookmarks/services/tasks.py::refresh_metadata",
+        "bookmarks/services/tasks.py::_trigger_html_snapshot_processing",
+        "bookmarks/management/commands/migrate_tasks.py::Command"
+      ],
+      "reads": [
+        "supervisord-tasks.conf:9",
+        "supervisord-all.conf:21",
+        "Makefile:15",
+        "bookmarks/admin.py::TaskPaginator.enqueued_items"
+      ]
+    },
+    "files/data/assets": {
+      "node_type": "filesystem",
+      "kind": "directory of gzipped HTML/PDF snapshots and uploaded bookmark assets",
+      "declared_in": ["bookmarks/settings/base.py:323"],
+      "writes": [
+        "bookmarks/services/assets.py::_create_html_snapshot",
+        "bookmarks/services/assets.py::_create_pdf_snapshot",
+        "bookmarks/services/assets.py::upload_snapshot",
+        "bookmarks/services/assets.py::upload_asset",
+        "bookmarks/models.py::bookmark_asset_deleted"
+      ],
+      "reads": [
+        "bookmarks/services/assets.py::open_asset_file",
+        "bookmarks/services/assets.py::stream_asset_file",
+        "bookmarks/management/commands/full_backup.py::Command"
+      ]
+    },
+    "files/data/favicons": {
+      "node_type": "filesystem",
+      "kind": "directory of cached favicon images served under /static",
+      "declared_in": ["bookmarks/settings/base.py:302"],
+      "writes": ["bookmarks/services/favicon_loader.py::load_favicon"],
+      "reads": ["uwsgi.ini:6", "bookmarks/settings/dev.py:27", "bookmarks/management/commands/full_backup.py::Command"]
+    },
+    "files/data/previews": {
+      "node_type": "filesystem",
+      "kind": "directory of cached preview images served under /static",
+      "declared_in": ["bookmarks/settings/base.py:311"],
+      "writes": ["bookmarks/services/preview_image_loader.py::load_preview_image", "bookmarks/models.py::bookmark_deleted"],
+      "reads": ["uwsgi.ini:7", "bookmarks/settings/dev.py:28", "bookmarks/management/commands/full_backup.py::Command"]
+    },
+    "files/data/secretkey.txt": {
+      "node_type": "filesystem",
+      "kind": "generated production Django secret key file",
+      "declared_in": ["bookmarks/management/commands/generate_secret_key.py:14"],
+      "writes": ["bookmarks/management/commands/generate_secret_key.py::Command"],
+      "reads": ["bookmarks/settings/prod.py:19"]
+    },
+    "files/data/db.sqlite3": {
+      "node_type": "filesystem",
+      "kind": "default SQLite database file",
+      "declared_in": ["bookmarks/settings/base.py:284"],
+      "writes": ["bookmarks/management/commands/enable_wal.py::Command", "bookmarks/management/commands/migrate_tasks.py::Command"],
+      "reads": ["bookmarks/management/commands/backup.py::Command", "bookmarks/management/commands/full_backup.py::Command"]
+    },
+    "cookies/ld_sessionid": {
+      "node_type": "entità",
+      "kind": "Django session cookie",
+      "declared_in": ["bookmarks/settings/base.py:123"],
+      "writes": ["bookmarks/views/auth.py::LinkdingLoginView", "bookmarks/views/settings.py::create_api_token"],
+      "reads": ["bookmarks/views/settings.py::integrations", "bookmarks/middlewares.py::LinkdingMiddleware"]
+    },
+    "cookies/ld_csrftoken": {
+      "node_type": "entità",
+      "kind": "Django CSRF cookie",
+      "declared_in": ["bookmarks/settings/base.py:121"],
+      "writes": ["bookmarks/settings/base.py:60"],
+      "reads": ["bookmarks/settings/base.py:60"]
+    },
+    "localStorage/searchHistory": {
+      "node_type": "entità",
+      "kind": "browser localStorage JSON object of recent bookmark searches",
+      "declared_in": ["bookmarks/frontend/utils/search-history.js:1"],
+      "writes": ["bookmarks/frontend/utils/search-history.js::SearchHistory"],
+      "reads": ["bookmarks/frontend/utils/search-history.js::SearchHistory", "bookmarks/frontend/components/search-autocomplete.js::SearchAutocomplete"]
+    }
+  },
+  "config": [
+    {"key": "DJANGO_SETTINGS_MODULE", "declared_in": ["manage.py:8", "bookmarks/wsgi.py:11", "uwsgi.ini:3", "pytest.ini:2"], "reads": ["manage.py:8", "bookmarks/wsgi.py:11"]},
+    {"key": "LD_CONTEXT_PATH", "declared_in": ["bookmarks/settings/base.py:111", "uwsgi.ini:19"], "reads": ["bookmarks/urls.py:162", "bookmarks/admin.py:94", "bookmarks/middlewares.py:65", "bookmarks/views/manifest.py:12"]},
+    {"key": "LD_DB_ENGINE", "declared_in": ["bookmarks/settings/base.py:263"], "reads": ["bookmarks/settings/base.py:271"], "value": "sqlite"},
+    {"key": "LD_DB_HOST", "declared_in": ["bookmarks/settings/base.py:264"], "reads": ["bookmarks/settings/base.py:277"], "value": "localhost"},
+    {"key": "LD_DB_DATABASE", "declared_in": ["bookmarks/settings/base.py:265"], "reads": ["bookmarks/settings/base.py:274"], "value": "linkding"},
+    {"key": "LD_DB_USER", "declared_in": ["bookmarks/settings/base.py:266"], "reads": ["bookmarks/settings/base.py:275"], "value": "linkding"},
+    {"key": "LD_DB_PASSWORD", "declared_in": ["bookmarks/settings/base.py:267"], "reads": ["bookmarks/settings/base.py:276"]},
+    {"key": "LD_DB_PORT", "declared_in": ["bookmarks/settings/base.py:268"], "reads": ["bookmarks/settings/base.py:278"]},
+    {"key": "LD_DB_OPTIONS", "declared_in": ["bookmarks/settings/base.py:269"], "reads": ["bookmarks/settings/base.py:279", "bookmarks/settings/base.py:285"]},
+    {"key": "LD_SUPERUSER_NAME", "declared_in": ["bookmarks/management/commands/create_initial_superuser.py:15"], "reads": ["bookmarks/management/commands/create_initial_superuser.py:15"]},
+    {"key": "LD_SUPERUSER_PASSWORD", "declared_in": ["bookmarks/management/commands/create_initial_superuser.py:16"], "reads": ["bookmarks/management/commands/create_initial_superuser.py:16"]},
+    {"key": "LD_ENABLE_OIDC", "declared_in": ["bookmarks/settings/base.py:210"], "reads": ["bookmarks/urls.py:153", "bookmarks/views/auth.py:21"]},
+    {"key": "LD_ENABLE_AUTH_PROXY", "declared_in": ["bookmarks/settings/base.py:231"], "reads": ["bookmarks/settings/base.py:242"]},
+    {"key": "LD_AUTH_PROXY_USERNAME_HEADER", "declared_in": ["bookmarks/settings/base.py:237"], "reads": ["bookmarks/middlewares.py:16"]},
+    {"key": "LD_AUTH_PROXY_LOGOUT_URL", "declared_in": ["bookmarks/settings/base.py:240"], "reads": ["bookmarks/settings/base.py:249"]},
+    {"key": "LD_DISABLE_LOGIN_FORM", "declared_in": ["bookmarks/settings/base.py:202"], "reads": ["bookmarks/views/auth.py:22"]},
+    {"key": "LD_DISABLE_BACKGROUND_TASKS", "declared_in": ["bookmarks/settings/base.py:170", "bootstrap.sh:36"], "reads": ["bookmarks/services/tasks.py:44", "bookmarks/services/tasks.py:110", "bookmarks/services/tasks.py:117", "bookmarks/services/tasks.py:222", "bookmarks/services/tasks.py:247"]},
+    {"key": "LD_ENABLE_SNAPSHOTS", "declared_in": ["bookmarks/settings/base.py:325", "docker/default.Dockerfile:116"], "reads": ["bookmarks/services/tasks.py:247", "bookmarks/views/settings.py:34", "bookmarks/views/contexts.py:241", "bookmarks/views/contexts.py:590"]},
+    {"key": "LD_DISABLE_ASSET_UPLOAD", "declared_in": ["bookmarks/settings/base.py:331"], "reads": ["bookmarks/api/routes.py:138", "bookmarks/api/routes.py:209", "bookmarks/views/bookmarks.py:288", "bookmarks/views/contexts.py:591"]},
+    {"key": "LD_FAVICON_PROVIDER", "declared_in": ["bookmarks/settings/base.py:301"], "reads": ["bookmarks/services/favicon_loader.py:71"]},
+    {"key": "LD_ALLOWED_INTERNAL_HOSTS", "declared_in": ["bookmarks/settings/base.py:167"], "reads": ["bookmarks/services/http_client.py:176"]},
+    {"key": "LD_CORS_ALLOWED_ORIGINS", "declared_in": ["bookmarks/settings/base.py:258"], "reads": ["bookmarks/middlewares.py:67"]},
+    {"key": "LD_CSRF_TRUSTED_ORIGINS", "declared_in": ["bookmarks/settings/base.py:253"], "reads": ["bookmarks/settings/base.py:254"]},
+    {"key": "LD_SUPERVISOR_MANAGED", "declared_in": ["bootstrap.sh:32"], "reads": ["bootstrap.sh:32"]},
+    {"key": "LD_SERVER_HOST", "declared_in": ["bootstrap.sh:4", "supervisord-all.conf:9"], "reads": ["bootstrap.sh:39", "supervisord-all.conf:9"]},
+    {"key": "LD_SERVER_PORT", "declared_in": ["bootstrap.sh:5", "supervisord-all.conf:9", "docker/default.Dockerfile:80"], "reads": ["bootstrap.sh:39", "supervisord-all.conf:9"]},
+    {"key": "HOST_NAME", "declared_in": ["bookmarks/settings/prod.py:26"], "reads": ["bookmarks/settings/prod.py:27"]},
+    {"key": "TZ", "declared_in": ["bookmarks/settings/base.py:130"], "reads": ["bookmarks/settings/base.py:130"], "value": "UTC"}
+  ],
+  "gaps": [
+    {
+      "what": "Both pyproject.toml:2 and package.json:2 at repository root declare name 'linkding'; the root npm frontend asset bundler is named 'linkding-frontend' in graph.json and commands.json so (name, root) stays unique across modules",
+      "class": "note"
+    },
+    {
+      "what": "All application routes can be prefixed dynamically at runtime when LD_CONTEXT_PATH is non-empty (bookmarks/urls.py:162)",
+      "class": "prefix_elsewhere"
+    },
+    {
+      "what": "Django templates resolve URLs by named route via {% url 'linkding:...' %} and DRF registers CRUD/action endpoints dynamically through SimpleRouter and DefaultRouter (bookmarks/api/routes.py:289-304)",
+      "class": "reverse_routing"
+    },
+    {
+      "what": "Most REST API mutation endpoints (POST/PUT/PATCH/DELETE /api/bookmarks/, /archive/, /unarchive/, /singlefile/, /api/bookmarks/<id>/assets/*, /api/bundles/*, POST/DELETE /api/tags/, GET /api/user/profile/) have no caller in the repository because they serve external clients and browser extensions",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "Only representative test files are listed under entry_points.test: bookmarks/tests/ holds 80 unit/integration test files and bookmarks/tests_e2e/ holds 15 Playwright E2E test files",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "The 15 documentation pages under docs/src/content/docs/ are mapped by Starlight's content collection loader (docs/src/content.config.ts) rather than individual Astro route files",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "Django Admin under /admin/ and OIDC endpoints under /oidc/ (when LD_ENABLE_OIDC=True) are mounted from third-party packages (django.contrib.admin, mozilla_django_oidc.urls) rather than declared individually in project code",
+      "class": "address_in_library"
+    },
+    {
+      "what": "bookmarks/services/monolith.py and settings LD_MONOLITH_PATH/LD_MONOLITH_OPTIONS have no runtime callers (retained prototype tested in bookmarks/tests/test_monolith_service.py)",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "bookmarks/services/tasks.py retains four empty legacy Huey task stubs (_load_web_archive_snapshot_task, _schedule_bookmarks_without_snapshots_task, _schedule_html_snapshots_task, _create_html_snapshot_task) for queue backwards compatibility",
+      "class": "note"
+    },
+    {
+      "what": "bookmarks/management/commands/migrate_tasks.py dynamically imports legacy task functions via importlib.import_module from SQLite background_task rows",
+      "class": "dynamic_dispatch"
+    }
+  ]
+}

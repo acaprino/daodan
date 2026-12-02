@@ -2,5 +2,5 @@
   "repo": "https://github.com/karakeep-app/karakeep",
   "commit": "c95ec8a7264289e7fd021a286f4ffb109bf689fd",
   "licence": "AGPL-3.0",
-  "why": "Real-world repository karakeep-app/karakeep (Turborepo + Next + Workers + Meilisearch + Chrome)."
+  "why": "Self-hosted bookmark-everything monorepo (Turborepo + pnpm workspaces) combining a Next.js web app and Hono/tRPC REST API, background workers (Meilisearch, headless Chrome, OpenAI/Ollama, yt-dlp, monolith), Expo mobile app, Chrome/Firefox browser extension, CLI, MCP server, Astro landing site, and Docusaurus docs."
 }

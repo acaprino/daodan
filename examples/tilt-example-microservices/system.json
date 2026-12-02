@@ -1,0 +1,499 @@
+{
+  "case": "tilt-example-microservices",
+  "root": "tilt-example-microservices",
+  "scope": "sistema",
+  "commit": "2223f74df7c7c2a62fe0f0dcdfd24e1d93d47894",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Tilt Avatars",
+      "type": "altro",
+      "members": ["."],
+      "what": "Two-service sample web application for customizing SVG avatars, combining a Python/Flask rendering API, a React/Vite single-page frontend, and Tilt/Kubernetes/Docker Compose development orchestration.",
+      "proof": [
+        {"at": "README.md:1", "has": "Tilt Avatars"},
+        {"at": "Tiltfile:12", "has": "tilt-avatar-api"}
+      ]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "Tilt Avatars",
+      "on": ["Browser", "Kubernetes"],
+      "members": ["web"],
+      "what": "React and Vite single-page application that lets a user customize and preview an SVG avatar, with a Vite dev proxy forwarding /api requests to the backend service.",
+      "proof": [
+        {"at": "web/package.json:2", "has": "\"name\": \"web\""},
+        {"at": "web/index.html:7", "has": "<title>Tilt Avatars</title>"}
+      ]
+    },
+    {
+      "name": "Avatar API",
+      "type": "servizio o API",
+      "inside": "Tilt Avatars",
+      "on": ["Kubernetes"],
+      "members": ["api"],
+      "what": "Python Flask HTTP service that serves avatar part specifications, renders customized SVG avatars with python-avatars and custom shirt SVGs, and answers Kubernetes readiness probes.",
+      "proof": [
+        {"at": "api/app.py:10", "has": "flask.Flask(\"tilt-avatars-api\")"},
+        {"at": "deploy/api.yaml:4", "has": "name: api"}
+      ]
+    },
+    {
+      "name": "Container and cluster orchestration",
+      "type": "altro",
+      "inside": "Tilt Avatars",
+      "on": ["Tilt", "Kubernetes"],
+      "members": ["Tiltfile", "compose-dev.yaml", "deploy", ".dockerignore"],
+      "what": "Tiltfile build and live-update rules, service Dockerfiles, Kubernetes Deployments and Service manifests, and the Docker Compose wrapper for local kind development.",
+      "proof": [
+        {"at": "Tiltfile:4", "has": "version_settings(constraint='>=0.22.2')"},
+        {"at": "compose-dev.yaml:1", "has": "services:"}
+      ]
+    },
+    {
+      "name": "Continuous integration",
+      "type": "altro",
+      "inside": "Tilt Avatars",
+      "on": ["CircleCI"],
+      "members": [".circleci"],
+      "what": "CircleCI pipeline that provisions a temporary kind cluster with a local container registry via ctlptl and runs tilt ci to verify the full stack.",
+      "proof": [
+        {"at": ".circleci/config.yml:3", "has": "build:"},
+        {"at": ".circleci/config.yml:11", "has": "tilt ci"}
+      ]
+    },
+    {
+      "name": "Tilt Avatars editor",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /"],
+      "members": [
+        "web/index.html",
+        "web/src/main.jsx",
+        "web/src/App.jsx",
+        "web/src/Parts.jsx",
+        "web/src/App.css",
+        "web/src/index.css",
+        "web/src/favicon.svg"
+      ],
+      "what": "Single browser screen showing the sticky avatar SVG preview above grouped dropdown and color-swatch pickers that randomize on load and refresh the image on every selection.",
+      "proof": [
+        {"at": "web/src/App.jsx:64", "has": "alt=\"Your Tilt Avatar\""},
+        {"at": "web/src/Parts.jsx:35", "has": "className={\"avatar-editor\"}"}
+      ]
+    },
+    {
+      "name": "Vite dev proxy",
+      "type": "gateway",
+      "inside": "Web app",
+      "on": ["Kubernetes"],
+      "routes": ["* /api/*"],
+      "members": ["web/vite.config.js"],
+      "what": "Vite development server and reverse proxy listening on container port 5173 (forwarded from host port 5735) that forwards /api traffic to http://api and configures HMR via VITE_CLIENT_PORT.",
+      "proof": [
+        {"at": "web/vite.config.js:17", "has": "'^/api':"},
+        {"at": "web/vite.config.js:18", "has": "target: 'http://api'"}
+      ]
+    },
+    {
+      "name": "Avatar routes",
+      "type": "servizio o API",
+      "inside": "Avatar API",
+      "routes": ["GET /api/avatar", "GET /api/avatar/spec"],
+      "members": [
+        "api/app.py::avatar",
+        "api/app.py::avatar_spec",
+        "api/app.py::initialize"
+      ],
+      "what": "Flask endpoints that return the JSON catalog of avatar parts, groups, exclusions, and enum values and render customized circular SVG avatars from query parameters.",
+      "proof": [
+        {"at": "api/app.py:49", "has": "@app.route('/api/avatar')"},
+        {"at": "api/app.py:82", "has": "@app.route('/api/avatar/spec')"}
+      ]
+    },
+    {
+      "name": "Readiness probe route",
+      "type": "servizio o API",
+      "inside": "Avatar API",
+      "routes": ["GET /ready"],
+      "members": ["api/app.py::ready"],
+      "what": "HTTP 204 health endpoint polled by Kubernetes to mark the Avatar API pod ready for traffic.",
+      "proof": [
+        {"at": "api/app.py:107", "has": "@app.route('/ready')"},
+        {"at": "deploy/api.yaml:25", "has": "path: '/ready'"}
+      ]
+    },
+    {
+      "name": "Shirt SVG assets",
+      "type": "filesystem",
+      "inside": "Avatar API",
+      "members": ["api/tilt_shirt.svg", "api/docker_shirt.svg"],
+      "what": "Custom SVG shirt templates read from disk on the first HTTP request and installed into python_avatars.ClothingType for avatar rendering.",
+      "proof": [
+        {"at": "api/app.py:42", "has": "docker_shirt.svg"},
+        {"at": "api/app.py:46", "has": "tilt_shirt.svg"}
+      ]
+    },
+    {
+      "name": "Tiltfile orchestration",
+      "type": "altro",
+      "inside": "Container and cluster orchestration",
+      "on": ["Tilt"],
+      "members": ["Tiltfile"],
+      "what": "Starlark configuration declaring Docker builds, live_update file syncs and dependency reinstall triggers, Kubernetes manifests, and host port forwards (5734->5000 and 5735->5173).",
+      "proof": [
+        {"at": "Tiltfile:11", "has": "docker_build("},
+        {"at": "Tiltfile:71", "has": "port_forwards='5735:5173'"}
+      ]
+    },
+    {
+      "name": "Container images and Kubernetes manifests",
+      "type": "altro",
+      "inside": "Container and cluster orchestration",
+      "on": ["Kubernetes"],
+      "members": [
+        "deploy/api.dockerfile",
+        "deploy/web.dockerfile",
+        "deploy/api.yaml",
+        "deploy/web.yaml",
+        ".dockerignore"
+      ],
+      "what": "Dockerfiles for the Python Flask API and Node/Vite frontend together with the Kubernetes Deployments and api ClusterIP Service.",
+      "proof": [
+        {"at": "deploy/api.dockerfile:15", "has": "CMD [ \"flask\", \"run\", \"--host\", \"0.0.0.0\" ]"},
+        {"at": "deploy/web.dockerfile:15", "has": "CMD [\"yarn\", \"dev\"]"}
+      ]
+    },
+    {
+      "name": "Compose dev cluster wrapper",
+      "type": "altro",
+      "inside": "Container and cluster orchestration",
+      "on": ["Docker Compose", "kind"],
+      "members": ["compose-dev.yaml"],
+      "what": "Docker Compose setup that boots a kind Kubernetes cluster and registry via docker/tilt-ctlptl and launches tilt up in a docker/tilt container sharing the kubeconfig volume and host Docker socket.",
+      "proof": [
+        {"at": "compose-dev.yaml:2", "has": "cluster:"},
+        {"at": "compose-dev.yaml:39", "has": "tilt-up:"}
+      ]
+    },
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["web/src/App.jsx:64", "web/src/Parts.jsx:79"],
+      "what": "The person who opens the Tilt Avatars web app and customizes an avatar.",
+      "proof": [
+        {"at": "web/src/App.jsx:64", "has": "Your Tilt Avatar"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["README.md:25", "Tiltfile:85", "compose-dev.yaml:63"],
+      "what": "The person who launches the multi-service environment locally with Tilt or Docker Compose.",
+      "proof": [
+        {"at": "README.md:25", "has": "tilt up"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["web/index.html:6", "web/src/main.jsx:10"],
+      "what": "The web browser that renders the React SPA and loads the generated SVG avatar image.",
+      "proof": [
+        {"at": "web/index.html:6", "has": "width=device-width"}
+      ]
+    },
+    {
+      "name": "Kubernetes",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "kubernetes",
+      "family": "provider",
+      "role": "container orchestration cluster",
+      "mode": "Deployment and Service manifests applied via Tilt and HTTP readiness probes",
+      "evidence": ["deploy/api.yaml:1", "deploy/web.yaml:1", "Tiltfile:28", "Tiltfile:65"],
+      "what": "Local Kubernetes cluster running the api and web Deployments, resolving http://api via Service DNS, and probing GET /ready.",
+      "proof": [
+        {"at": "deploy/api.yaml:2", "has": "kind: Deployment"},
+        {"at": "deploy/api.yaml:28", "has": "kind: Service"}
+      ]
+    },
+    {
+      "name": "Tilt",
+      "type": "altro",
+      "position": "external",
+      "registry": "tilt",
+      "family": "provider",
+      "role": "local Kubernetes development orchestrator and CI runner",
+      "mode": "Starlark Tiltfile executed by tilt up and tilt ci",
+      "evidence": ["Tiltfile:4", "compose-dev.yaml:48", ".circleci/config.yml:11"],
+      "what": "Development orchestrator that builds images, deploys Kubernetes manifests, live-syncs edited files, and forwards pod ports.",
+      "proof": [
+        {"at": "Tiltfile:4", "has": "version_settings(constraint='>=0.22.2')"}
+      ]
+    },
+    {
+      "name": "kind",
+      "type": "altro",
+      "position": "external",
+      "registry": "kind",
+      "family": "provider",
+      "role": "local Kubernetes-in-Docker cluster",
+      "mode": "cluster and local registry created via ctlptl in Compose and CircleCI",
+      "evidence": ["compose-dev.yaml:17", ".circleci/config.yml:11"],
+      "what": "Containerized Kubernetes cluster provisioned by ctlptl in compose-dev.yaml and CircleCI.",
+      "proof": [
+        {"at": "compose-dev.yaml:17", "has": "product: kind"},
+        {"at": ".circleci/config.yml:11", "has": "ctlptl create cluster kind"}
+      ]
+    },
+    {
+      "name": "Docker Compose",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-compose",
+      "family": "provider",
+      "role": "containerized cluster and Tilt launcher",
+      "mode": "compose-dev.yaml service definitions sharing the host Docker socket",
+      "evidence": ["compose-dev.yaml:1", "compose-dev.yaml:63"],
+      "what": "Container runner that starts the ctlptl kind cluster and the tilt-up container together.",
+      "proof": [
+        {"at": "compose-dev.yaml:63", "has": "docker compose run"}
+      ]
+    },
+    {
+      "name": "CircleCI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "circleci",
+      "family": "provider",
+      "role": "continuous integration runner",
+      "mode": "workflow configuration read on repository events",
+      "evidence": [".circleci/config.yml:1", "README.md:3"],
+      "what": "Hosted CI service that runs the build job executing ctlptl and tilt ci.",
+      "proof": [
+        {"at": ".circleci/config.yml:5", "has": "image: tiltdev/tilt:latest"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container image registry",
+      "mode": "image pulls at build, Compose startup, and CI time",
+      "evidence": [
+        "deploy/api.dockerfile:1",
+        "deploy/web.dockerfile:1",
+        "compose-dev.yaml:3",
+        "compose-dev.yaml:40",
+        ".circleci/config.yml:5"
+      ],
+      "what": "Default container registry supplying python:3.10-slim-bullseye, node:16-bullseye-slim, docker/tilt-ctlptl, docker/tilt, and tiltdev/tilt:latest.",
+      "proof": [
+        {"at": "deploy/api.dockerfile:1", "has": "FROM python:3.10-slim-bullseye"},
+        {"at": "deploy/web.dockerfile:1", "has": "FROM node:16-bullseye-slim"}
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Python package registry",
+      "mode": "pip install during image build and Tilt live_update",
+      "evidence": ["deploy/api.dockerfile:8", "Tiltfile:19"],
+      "what": "Package index supplying flask, python-avatars, and werkzeug.",
+      "proof": [
+        {"at": "deploy/api.dockerfile:8", "has": "pip install -r requirements.txt"}
+      ]
+    },
+    {
+      "name": "Yarn Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "JavaScript package registry",
+      "mode": "yarn install during image build and Tilt live_update",
+      "evidence": ["deploy/web.dockerfile:10", "Tiltfile:56", "web/yarn.lock:7"],
+      "what": "registry.yarnpkg.com supplying the locked React, Vite, and fg-select-css packages.",
+      "proof": [
+        {"at": "web/yarn.lock:7", "has": "registry.yarnpkg.com"},
+        {"at": "deploy/web.dockerfile:10", "has": "yarn install"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Initial avatar load and randomization",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "Tilt Avatars editor", "Vite dev proxy", "Avatar routes", "Shirt SVG assets"],
+      "arrows": [
+        {"from": "User", "to": "Tilt Avatars editor", "data": "opening of the Tilt Avatars page", "kind": "attiva", "cite": "web/index.html:7", "has": "Tilt Avatars"},
+        {"from": "Tilt Avatars editor", "to": "Vite dev proxy", "data": "GET /api/avatar/spec request", "kind": "chiama", "cite": "web/src/App.jsx:32", "has": "fetch(\"/api/avatar/spec\")"},
+        {"from": "Vite dev proxy", "to": "Avatar routes", "data": "proxied GET /api/avatar/spec to http://api", "kind": "chiama", "cite": "web/vite.config.js:18", "has": "target: 'http://api'"},
+        {"from": "Shirt SVG assets", "to": "Avatar routes", "data": "custom Docker and Tilt shirt SVG templates on first request", "kind": "legge", "cite": "api/app.py:42", "has": "docker_shirt.svg"},
+        {"from": "Avatar routes", "to": "Tilt Avatars editor", "data": "JSON catalog of parts, groups, exclusions, and enum values", "kind": "trasferisce", "cite": "api/app.py:104", "has": "return flask.jsonify(resp)"},
+        {"from": "Tilt Avatars editor", "to": "Vite dev proxy", "data": "GET /api/avatar request with randomized part query parameters", "kind": "chiama", "cite": "web/src/App.jsx:54", "has": "'/api/avatar?' + new URLSearchParams(partChoices)"},
+        {"from": "Vite dev proxy", "to": "Avatar routes", "data": "proxied GET /api/avatar to http://api", "kind": "chiama", "cite": "web/vite.config.js:17", "has": "'^/api':"},
+        {"from": "Avatar routes", "to": "Tilt Avatars editor", "data": "rendered circular SVG avatar image", "kind": "trasferisce", "cite": "api/app.py:79", "has": "mimetype='image/svg+xml'"},
+        {"from": "Tilt Avatars editor", "to": "User", "data": "randomized avatar preview and grouped part pickers", "kind": "trasferisce", "cite": "web/src/App.jsx:64", "has": "alt=\"Your Tilt Avatar\""}
+      ],
+      "entries": [
+        {"node": "Tilt Avatars editor", "kind": "controllo dell'interfaccia", "what": "initial mount of the Tilt Avatars page"}
+      ],
+      "effects": [
+        {"node": "Tilt Avatars editor", "kind": "shown value", "what": "randomized SVG avatar and grouped customization controls"},
+        {"node": "Avatar routes", "kind": "state change", "what": "custom Docker and Tilt shirt parts installed into python_avatars.ClothingType on the first request"}
+      ]
+    },
+    {
+      "name": "Avatar part customization",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "Tilt Avatars editor", "Vite dev proxy", "Avatar routes"],
+      "arrows": [
+        {"from": "User", "to": "Tilt Avatars editor", "data": "selection of a dropdown part option or color swatch", "kind": "attiva", "cite": "web/src/Parts.jsx:79", "has": "onChange={onChange}"},
+        {"from": "Tilt Avatars editor", "to": "Vite dev proxy", "data": "GET /api/avatar request with updated query parameters", "kind": "chiama", "cite": "web/src/App.jsx:54", "has": "setAvatarURL('/api/avatar?'"},
+        {"from": "Vite dev proxy", "to": "Avatar routes", "data": "proxied GET /api/avatar to http://api", "kind": "chiama", "cite": "web/vite.config.js:18", "has": "target: 'http://api'"},
+        {"from": "Avatar routes", "to": "Tilt Avatars editor", "data": "re-rendered SVG avatar image", "kind": "trasferisce", "cite": "api/app.py:79", "has": "flask.Response(svg, mimetype='image/svg+xml')"},
+        {"from": "Tilt Avatars editor", "to": "User", "data": "updated avatar preview and filtered dependent controls", "kind": "trasferisce", "cite": "web/src/Parts.jsx:53", "has": "if (exclusion &&"}
+      ],
+      "entries": [
+        {"node": "Tilt Avatars editor", "kind": "controllo dell'interfaccia", "what": "part dropdown or color radio change"}
+      ],
+      "effects": [
+        {"node": "Tilt Avatars editor", "kind": "shown value", "what": "updated avatar SVG and conditionally hidden excluded color pickers"}
+      ]
+    },
+    {
+      "name": "API readiness check",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Kubernetes", "Readiness probe route"],
+      "arrows": [
+        {"from": "Kubernetes", "to": "Readiness probe route", "data": "HTTP readiness probe GET /ready on port 5000", "kind": "chiama", "cite": "deploy/api.yaml:25", "has": "path: '/ready'"},
+        {"from": "Readiness probe route", "to": "Kubernetes", "data": "empty HTTP 204 readiness confirmation", "kind": "trasferisce", "cite": "api/app.py:109", "has": "status=204"}
+      ],
+      "entries": [
+        {"node": "Readiness probe route", "kind": "rotta", "what": "GET /ready polled by Kubernetes readinessProbe"}
+      ],
+      "effects": [
+        {"node": "Readiness probe route", "kind": "returned value", "what": "HTTP 204 marking the api pod ready to receive Service traffic"}
+      ]
+    },
+    {
+      "name": "Local Tilt development startup and live update",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Tiltfile orchestration",
+        "Tilt",
+        "Container images and Kubernetes manifests",
+        "Docker Hub",
+        "PyPI",
+        "Yarn Registry",
+        "Kubernetes",
+        "Avatar API",
+        "Web app"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Tiltfile orchestration", "data": "tilt up invocation", "kind": "attiva", "cite": "README.md:25", "has": "tilt up"},
+        {"from": "Tiltfile orchestration", "to": "Tilt", "data": "Starlark docker_build, k8s_yaml, live_update, and port-forward rules", "kind": "usa", "cite": "Tiltfile:4", "has": "version_settings(constraint='>=0.22.2')"},
+        {"from": "Tilt", "to": "Container images and Kubernetes manifests", "data": "Docker image builds for tilt-avatar-api and tilt-avatar-web", "kind": "chiama", "cite": "Tiltfile:14", "has": "dockerfile='./deploy/api.dockerfile'"},
+        {"from": "Container images and Kubernetes manifests", "to": "Docker Hub", "data": "python:3.10-slim-bullseye and node:16-bullseye-slim base images", "kind": "usa", "cite": "deploy/api.dockerfile:1", "has": "FROM python:3.10-slim-bullseye"},
+        {"from": "Container images and Kubernetes manifests", "to": "PyPI", "data": "Python packages from api/requirements.txt", "kind": "usa", "cite": "deploy/api.dockerfile:8", "has": "pip install -r requirements.txt"},
+        {"from": "Container images and Kubernetes manifests", "to": "Yarn Registry", "data": "JavaScript packages from web/package.json and web/yarn.lock", "kind": "usa", "cite": "deploy/web.dockerfile:10", "has": "yarn install"},
+        {"from": "Tilt", "to": "Kubernetes", "data": "applied api and web manifests with port forwards 5734:5000 and 5735:5173", "kind": "chiama", "cite": "Tiltfile:28", "has": "k8s_yaml('deploy/api.yaml')"},
+        {"from": "Tilt", "to": "Avatar API", "data": "live-synced api/ files and triggered pip reinstall", "kind": "scrive", "cite": "Tiltfile:17", "has": "sync('./api/', '/app/api/')"},
+        {"from": "Tilt", "to": "Web app", "data": "live-synced web/ files and triggered yarn reinstall", "kind": "scrive", "cite": "Tiltfile:54", "has": "sync('./web/', '/app/')"}
+      ],
+      "entries": [
+        {"node": "Tiltfile orchestration", "kind": "comando", "what": "tilt up"}
+      ],
+      "effects": [
+        {"node": "Kubernetes", "kind": "state change", "what": "api and web Deployments running and forwarded to host ports 5734 and 5735"},
+        {"node": "Avatar API", "kind": "state change", "what": "live-synced backend source code in container"},
+        {"node": "Web app", "kind": "state change", "what": "live-synced frontend source code with Vite HMR"}
+      ]
+    },
+    {
+      "name": "Containerized cluster startup with Docker Compose",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Compose dev cluster wrapper", "Docker Compose", "Docker Hub", "kind", "Tiltfile orchestration"],
+      "arrows": [
+        {"from": "Developer", "to": "Compose dev cluster wrapper", "data": "Compose startup of cluster and tilt-up services", "kind": "attiva", "cite": "compose-dev.yaml:1", "has": "services:"},
+        {"from": "Compose dev cluster wrapper", "to": "Docker Compose", "data": "service definitions sharing kubeconfig volume and host Docker socket", "kind": "usa", "cite": "compose-dev.yaml:27", "has": "kubeconfig:/root/.kube"},
+        {"from": "Docker Compose", "to": "Docker Hub", "data": "docker/tilt-ctlptl and docker/tilt container images", "kind": "usa", "cite": "compose-dev.yaml:3", "has": "image: docker/tilt-ctlptl"},
+        {"from": "Docker Compose", "to": "kind", "data": "ctlptl provisioning of kind-tilt-avatars cluster and tilt-avatars-registry", "kind": "chiama", "cite": "compose-dev.yaml:18", "has": "name: kind-tilt-avatars"},
+        {"from": "Docker Compose", "to": "Tiltfile orchestration", "data": "tilt up exposing ports 10350, 5734, and 5735 after cluster healthcheck", "kind": "chiama", "cite": "compose-dev.yaml:48", "has": "tilt up"}
+      ],
+      "entries": [
+        {"node": "Compose dev cluster wrapper", "kind": "comando", "what": "docker compose -f compose-dev.yaml up"}
+      ],
+      "effects": [
+        {"node": "kind", "kind": "state change", "what": "local kind cluster and registry provisioned"},
+        {"node": "Tiltfile orchestration", "kind": "state change", "what": "Tilt running inside tilt-up container against the kind cluster"}
+      ]
+    },
+    {
+      "name": "CircleCI integration verification",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": ["CircleCI", "Continuous integration", "Docker Hub", "kind", "Tiltfile orchestration"],
+      "arrows": [
+        {"from": "CircleCI", "to": "Continuous integration", "data": "build job trigger", "kind": "attiva", "cite": ".circleci/config.yml:3", "has": "build:"},
+        {"from": "Continuous integration", "to": "Docker Hub", "data": "tiltdev/tilt:latest job container image", "kind": "usa", "cite": ".circleci/config.yml:5", "has": "image: tiltdev/tilt:latest"},
+        {"from": "Continuous integration", "to": "kind", "data": "ephemeral kind cluster with ctlptl-registry", "kind": "chiama", "cite": ".circleci/config.yml:11", "has": "ctlptl create cluster kind"},
+        {"from": "Continuous integration", "to": "Tiltfile orchestration", "data": "tilt ci full-stack build, deployment, and readiness check", "kind": "chiama", "cite": ".circleci/config.yml:11", "has": "tilt ci"}
+      ],
+      "entries": [
+        {"node": "Continuous integration", "kind": "evento del repository", "what": "CircleCI build job"}
+      ],
+      "effects": [
+        {"node": "Continuous integration", "kind": "returned value", "what": "pipeline pass or fail status from tilt ci"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": false},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": "api", "manifest": "api/requirements.txt", "kind": "python-project"},
+    {"path": "web", "manifest": "web/package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {
+      "what": "README.md, .gitignore, and web/.gitignore are documentation and Git ignore files rather than runtime parts",
+      "why": "they are covered under the root node Tilt Avatars and hold no executable code"
+    },
+    {
+      "what": "port mismatch between deploy/web.yaml (containerPort: 3000) and Tiltfile (port_forwards='5735:5173')",
+      "why": "web/package.json upgraded to Vite 4 (default port 5173) without updating the older containerPort 3000 declaration in deploy/web.yaml:24"
+    },
+    {
+      "what": "unexposed avatar options and commented tutorial switches in api/app.py",
+      "why": "hat_color and nose are in part_mapping (api/app.py:22,25) and accepted as /api/avatar query parameters but omitted from part_groups; accessory (api/app.py:31) is commented out in part_groups at api/app.py:16; and docker_shirt.svg is loaded on first request (api/app.py:42) but unused as default clothing unless api/app.py:68-69 are uncommented"
+    },
+    {
+      "what": "no automated unit or UI test suite exists in the repository",
+      "why": ".circleci/config.yml:11 runs tilt ci to verify container builds and Kubernetes readiness only"
+    }
+  ]
+}

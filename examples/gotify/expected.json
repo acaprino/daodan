@@ -1,0 +1,343 @@
+{
+  "languages": [
+    {"path": "app.go", "language": "Go"},
+    {"path": "ui/serve.go", "language": "Go"},
+    {"path": "ui/src/index.tsx", "language": "TypeScript"},
+    {"path": "ui/src/CurrentUser.ts", "language": "TypeScript"},
+    {"path": "ui/vitest.config.js", "language": "JavaScript"},
+    {"path": "ui/eslint.config.mjs", "language": "JavaScript"},
+    {"path": "ui/index.html", "language": "HTML"},
+    {"path": "api/oidc_elevate.html", "language": "HTML"},
+    {"path": "test/assets/image-header-with.html", "language": "HTML"},
+    {"path": "Makefile", "language": "Makefile"},
+    {"path": "docker/Dockerfile", "language": "Dockerfile"}
+  ],
+  "excluded": [
+    {"path": "README.md", "why": "documentation"},
+    {"path": "CONTRIBUTING.md", "why": "documentation"},
+    {"path": "CODE_OF_CONDUCT.md", "why": "documentation"},
+    {"path": "SECURITY.md", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "test/oidc/README.md", "why": "documentation"},
+    {"path": ".github/ISSUE_TEMPLATE/", "why": "documentation"},
+    {"path": "docs/spec.json", "why": "generated"},
+    {"path": "ui.png", "why": "binary"},
+    {"path": "test/assets/image.png", "why": "binary"},
+    {"path": "ui/public/static/", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "github.com/gotify/server/v3",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": ["."],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "app.go",
+          "plugin/example/clock/main.go",
+          "plugin/example/echo/echo.go",
+          "plugin/example/minimal/main.go",
+          "plugin/testing/broken/cantinstantiate/main.go",
+          "plugin/testing/broken/malformedconstructor/main.go",
+          "plugin/testing/broken/noinstance/main.go",
+          "plugin/testing/broken/nothing/main.go",
+          "plugin/testing/broken/unknowninfo/main.go"
+        ],
+        "packages": [
+          "github.com/gotify/server/v3",
+          "github.com/gotify/server/v3/api",
+          "github.com/gotify/server/v3/api/stream",
+          "github.com/gotify/server/v3/auth",
+          "github.com/gotify/server/v3/auth/password",
+          "github.com/gotify/server/v3/config",
+          "github.com/gotify/server/v3/config/migrate",
+          "github.com/gotify/server/v3/database",
+          "github.com/gotify/server/v3/decaymap",
+          "github.com/gotify/server/v3/docs",
+          "github.com/gotify/server/v3/error",
+          "github.com/gotify/server/v3/fracdex",
+          "github.com/gotify/server/v3/mode",
+          "github.com/gotify/server/v3/model",
+          "github.com/gotify/server/v3/plugin",
+          "github.com/gotify/server/v3/plugin/compat",
+          "github.com/gotify/server/v3/plugin/example/clock",
+          "github.com/gotify/server/v3/plugin/example/echo",
+          "github.com/gotify/server/v3/plugin/example/minimal",
+          "github.com/gotify/server/v3/plugin/testing/broken/cantinstantiate",
+          "github.com/gotify/server/v3/plugin/testing/broken/malformedconstructor",
+          "github.com/gotify/server/v3/plugin/testing/broken/noinstance",
+          "github.com/gotify/server/v3/plugin/testing/broken/nothing",
+          "github.com/gotify/server/v3/plugin/testing/broken/unknowninfo",
+          "github.com/gotify/server/v3/plugin/testing/mock",
+          "github.com/gotify/server/v3/router",
+          "github.com/gotify/server/v3/runner",
+          "github.com/gotify/server/v3/test",
+          "github.com/gotify/server/v3/test/testdb",
+          "github.com/gotify/server/v3/ui"
+        ],
+        "build_tags": ["darwin", "linux", "race", "unix"]
+      }
+    },
+    {
+      "name": "gotify-ui",
+      "kind": "npm-package",
+      "root": "ui",
+      "manifest": "ui/package.json",
+      "source_roots": ["ui/src"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "ui/tsconfig.json",
+          "ui/tsconfig.prod.json",
+          "ui/tsconfig.test.json"
+        ],
+        "entry_files": [
+          "ui/index.html",
+          "ui/src/index.tsx"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "go", "version": "1.26.10", "declared_in": "go.mod"},
+    {"tool": "go", "version": "1.27.4", "declared_in": "GO_VERSION"},
+    {"tool": "node", "version": "24", "declared_in": ".github/workflows/build.yml"},
+    {"tool": "node", "version": "24", "declared_in": "docker/Dockerfile"}
+  ],
+  "dependencies": [
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/fortytw2/leaktest", "declared": "v1.3.0", "resolved": "v1.3.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/gin-contrib/cors", "declared": "v1.7.11", "resolved": "v1.7.11", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/gin-contrib/gzip", "declared": "v1.2.10", "resolved": "v1.2.10", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/gin-gonic/gin", "declared": "v1.12.0", "resolved": "v1.12.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/go-playground/validator/v10", "declared": "v10.30.6", "resolved": "v10.30.6", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/gorilla/websocket", "declared": "v1.5.3", "resolved": "v1.5.3", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/gotify/location", "declared": "v0.0.0-20170722210143-03bc4ad20437", "resolved": "v0.0.0-20170722210143-03bc4ad20437", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/gotify/plugin-api", "declared": "v1.0.0", "resolved": "v1.0.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/h2non/filetype", "declared": "v1.1.3", "resolved": "v1.1.3", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/joho/godotenv", "declared": "v1.5.1", "resolved": "v1.5.1", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/mattn/go-isatty", "declared": "v0.0.24", "resolved": "v0.0.24", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/modelcontextprotocol/go-sdk", "declared": "v1.8.0", "resolved": "v1.8.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/robfig/cron", "declared": "v1.2.0", "resolved": "v1.2.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/rs/zerolog", "declared": "v1.35.1", "resolved": "v1.35.1", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/stretchr/testify", "declared": "v1.12.1", "resolved": "v1.12.1", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "github.com/zitadel/oidc/v3", "declared": "v3.52.0", "resolved": "v3.52.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "golang.org/x/crypto", "declared": "v0.59.0", "resolved": "v0.59.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "gopkg.in/yaml.v3", "declared": "v3.0.1", "resolved": "v3.0.1", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "gorm.io/driver/mysql", "declared": "v1.6.0", "resolved": "v1.6.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "gorm.io/driver/postgres", "declared": "v1.6.3", "resolved": "v1.6.3", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "gorm.io/driver/sqlite", "declared": "v1.6.0", "resolved": "v1.6.0", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "github.com/gotify/server/v3", "name": "gorm.io/gorm", "declared": "v1.31.2", "resolved": "v1.31.2", "scope": "runtime", "declared_in": "go.mod"},
+    {"unit": "gotify-ui", "name": "@dnd-kit/core", "declared": "^6.3.1", "resolved": "6.3.1", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@dnd-kit/sortable", "declared": "^10.0.0", "resolved": "10.0.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@dnd-kit/utilities", "declared": "^3.2.2", "resolved": "3.2.2", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@emotion/react", "declared": "^11.14.0", "resolved": "11.14.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@emotion/styled", "declared": "^11.14.1", "resolved": "11.14.1", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@fontsource/roboto", "declared": "^5.2.10", "resolved": "5.3.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@mui/icons-material", "declared": "^9.0.0", "resolved": "9.5.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@mui/material", "declared": "^9.0.0", "resolved": "9.5.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@uiw/codemirror-theme-material", "declared": "^4.24.2", "resolved": "4.25.12", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@uiw/react-codemirror", "declared": "^4.24.2", "resolved": "4.25.12", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@vitejs/plugin-react", "declared": "^6.0.0", "resolved": "6.3.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "axios", "declared": "^1.11.0", "resolved": "1.21.1", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "detect-browser", "declared": "^5.3.0", "resolved": "5.3.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "fractional-indexing", "declared": "^4.0.0", "resolved": "4.0.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "mobx", "declared": "^7.0.0", "resolved": "7.1.7", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "mobx-react-lite", "declared": "^5.0.0", "resolved": "5.1.3", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "notifyjs", "declared": "^3.0.0", "resolved": "3.0.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "notistack", "declared": "^3.0.2", "resolved": "3.0.2", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "react", "declared": "^19.1.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "react-dom", "declared": "^19.1.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "react-markdown", "declared": "^10.1.0", "resolved": "10.1.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "react-router", "declared": "^8.0.0", "resolved": "8.5.2", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "react-timeago", "declared": "^8.3.0", "resolved": "8.3.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "react-virtuoso", "declared": "^4.13.0", "resolved": "4.18.24", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "remark-gfm", "declared": "^4.0.1", "resolved": "4.0.1", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "remove-markdown", "declared": "^0.8.0", "resolved": "0.8.0", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "tss-react", "declared": "^4.9.19", "resolved": "4.9.21", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "vite", "declared": "^8.0.8", "resolved": "8.3.8", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "vitest", "declared": "^5.0.0", "resolved": "5.1.1", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "zod", "declared": "^4.6.7", "resolved": "4.6.7", "scope": "runtime", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@babel/core", "declared": "^7.29.0", "resolved": "7.29.13", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@babel/plugin-proposal-decorators", "declared": "^7.29.0", "resolved": "7.29.7", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@eslint/js", "declared": "^10.0.0", "resolved": "10.0.1", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@rolldown/plugin-babel", "declared": "^0.3.0", "resolved": "0.3.1", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@types/node", "declared": "^25.9.3", "resolved": "25.9.9", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@types/notifyjs", "declared": "^3.0.5", "resolved": "3.0.5", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@types/react", "declared": "^19.1.9", "resolved": "19.3.0", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@types/react-dom", "declared": "^19.1.7", "resolved": "19.3.0", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "@types/remove-markdown", "declared": "^0.3.4", "resolved": "0.3.4", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "eslint", "declared": "^10.0.0", "resolved": "10.15.0", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "get-port", "declared": "^7.1.0", "resolved": "7.2.0", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "prettier", "declared": "^3.6.2", "resolved": "3.10.1", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "puppeteer", "declared": "^25.0.0", "resolved": "25.18.1", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "rimraf", "declared": "^6.0.1", "resolved": "6.1.4", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "tree-kill", "declared": "^1.2.0", "resolved": "1.2.2", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "typescript", "declared": "^6.0.0", "resolved": "6.0.3", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "typescript-eslint", "declared": "^8.38.0", "resolved": "8.73.0", "scope": "dev", "declared_in": "ui/package.json"},
+    {"unit": "gotify-ui", "name": "wait-on", "declared": "^9.0.0", "resolved": "9.5.1", "scope": "dev", "declared_in": "ui/package.json"}
+  ],
+  "frameworks": [
+    {"name": "Gin", "unit": "github.com/gotify/server/v3", "evidence": "router/router.go#L29"},
+    {"name": "GORM", "unit": "github.com/gotify/server/v3", "evidence": "database/database.go#L52"},
+    {"name": "Gorilla WebSocket", "unit": "github.com/gotify/server/v3", "evidence": "api/stream/stream.go#L12"},
+    {"name": "Swagger UI", "unit": "github.com/gotify/server/v3", "evidence": "docs/ui.go#L12"},
+    {"name": "React", "unit": "gotify-ui", "evidence": "ui/package.json#L26"},
+    {"name": "Vite", "unit": "gotify-ui", "evidence": "ui/vite.config.ts#L1"},
+    {"name": "Vitest", "unit": "gotify-ui", "evidence": "ui/vitest.config.js#L1"},
+    {"name": "Puppeteer", "unit": "gotify-ui", "evidence": "ui/src/tests/setup.ts#L5"},
+    {"name": "Material UI", "unit": "gotify-ui", "evidence": "ui/package.json#L15"},
+    {"name": "MobX", "unit": "gotify-ui", "evidence": "ui/package.json#L22"},
+    {"name": "React Router", "unit": "gotify-ui", "evidence": "ui/src/layout/Layout.tsx#L13"}
+  ],
+  "services": [
+    {"name": "SQLite", "kind": "database", "evidence": "database/database.go#L58"},
+    {"name": "PostgreSQL", "kind": "database", "evidence": "database/database.go#L56"},
+    {"name": "MySQL", "kind": "database", "evidence": "database/database.go#L54"},
+    {"name": "Let's Encrypt", "kind": "certificates", "evidence": "runner/runner.go#L138"},
+    {"name": "OIDC Provider", "kind": "authentication", "evidence": "api/oidc.go#L63"},
+    {"name": "Dex", "kind": "authentication", "evidence": "test/oidc/dex/docker-compose.yml#L3"},
+    {"name": "Authelia", "kind": "authentication", "evidence": "test/oidc/authelia/docker-compose.yml#L4"},
+    {"name": "Cloudflare cdnjs", "kind": "cdn", "evidence": "docs/ui.go#L12"},
+    {"name": "Codecov", "kind": "coverage", "evidence": ".github/workflows/build.yml#L31"},
+    {"name": "Docker Hub", "kind": "registry", "evidence": "docker/Dockerfile#L13"},
+    {"name": "GitHub Container Registry", "kind": "registry", "evidence": "Makefile#L76"}
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "ui/ holds two ecosystems at once: the npm package gotify-ui (ui/package.json) and the Go package github.com/gotify/server/v3/ui (ui/serve.go), which belongs to the root Go module and embeds ui/build/* via //go:embed",
+    "compiling or testing the Go module fails until ui/build/* is produced by yarn build (make build-js), because ui/serve.go embeds ui/build/* at compile time even though ui/build/ is gitignored",
+    "Go toolchain versions disagree across files: go.mod specifies go 1.26.10 while GO_VERSION specifies 1.27.4, which both .github/workflows/build.yml and Makefile/docker/Dockerfile use",
+    "ui/package.json places build and test tools (vite, vitest, @vitejs/plugin-react) in dependencies instead of devDependencies, and ui/src/tests/dex.ts imports yaml directly even though yaml is only a transitive dependency in ui/yarn.lock",
+    "go.mod has 22 direct requirements in the first require block and 58 indirect requirements in the second block; github.com/robfig/cron is a direct requirement used only by plugin/example/clock/main.go",
+    "nine Go files declare package main and func main(), but only app.go is a server binary; the three files under plugin/example/* and five under plugin/testing/broken/* panic in main() and are compiled with -buildmode=plugin (Linux/macOS only)",
+    "plugin Go tests (plugin/manager_test.go, plugin/compat/wrap_test.go) invoke go build -buildmode=plugin at test time and use //go:build linux || darwin and race/!race tags; runner/umask*.go uses unix/!unix tags",
+    "docs/spec.json is a checked-in Swagger 2.0 specification generated by make update-swagger and embedded into docs/swagger.go via //go:embed spec.json",
+    "ui/src/tests/*.test.ts runs Vitest + Puppeteer end-to-end tests against a compiled gotify binary (built on the fly or passed via GOTIFY_EXE), and ui/src/tests/oidc.test.ts spawns a live Dex container via docker run; only ui/src/message/extras.test.ts is a standalone unit test",
+    "every GOTIFY_* environment variable in config/keys.go also supports a <VAR>_FILE suffix (config/parse.go) to read secrets from mounted files, and gotify-server.env is loaded by both the Go server (config/file.go) and Vite dev config (ui/vite.config.ts)",
+    "LICENSE is dual-scope (MIT for the software, CC-BY-4.0 for the Gotify logo), causing automated licence detectors to emit NOASSERTION"
+  ],
+  "connections": [
+    {
+      "kind": "embedded-asset",
+      "key": "ui/build/*",
+      "provided_by": ["gotify-ui"],
+      "used_by": ["github.com/gotify/server/v3"],
+      "evidence": ["ui/vite.config.ts", "ui/serve.go", "Makefile", "docker/Dockerfile"]
+    },
+    {
+      "kind": "http-proxy",
+      "key": "http://localhost:${GOTIFY_SERVER_PORT}/",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["ui/vite.config.ts", "ui/package.json", "runner/runner.go"]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /auth/local/login",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/CurrentUser.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /current/user",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/CurrentUser.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /message",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/message/MessagesStore.ts"]
+    },
+    {
+      "kind": "websocket",
+      "key": "GET /stream",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "api/stream/stream.go", "ui/src/message/WebSocketStore.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /application",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/application/AppStore.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /client",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/client/ClientStore.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /plugin",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/plugin/PluginStore.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /user",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/user/UserStore.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /auth/oidc/login",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/user/Login.tsx"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /auth/oidc/elevate",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["router/router.go", "ui/src/ElevateStore.ts"]
+    },
+    {
+      "kind": "process",
+      "key": "gotify serve",
+      "provided_by": ["github.com/gotify/server/v3"],
+      "used_by": ["gotify-ui"],
+      "evidence": ["app.go", "Makefile", "ui/src/tests/setup.ts"]
+    }
+  ],
+  "cases": [
+    "binary-file",
+    "build-generates-code",
+    "build-variants",
+    "documentation-tree",
+    "dot-folder-facts",
+    "file-in-several-units",
+    "framework-from-files",
+    "framework-per-unit",
+    "generated-file",
+    "independent-units",
+    "locked-versions",
+    "multi-ecosystem",
+    "one-unit-many-parts",
+    "saas-service",
+    "service-from-config",
+    "service-in-infra",
+    "test-only-framework",
+    "transitive-not-direct",
+    "undeclared-connections",
+    "undeclared-imports",
+    "version-disagree",
+    "version-in-image",
+    "version-range"
+  ]
+}

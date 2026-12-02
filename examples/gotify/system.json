@@ -1,0 +1,1105 @@
+{
+  "case": "gotify",
+  "root": "gotify",
+  "scope": "sistema",
+  "commit": "03dfc3d7cbb4c1f5a99f28ad560bf05a42445f3d",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Gotify",
+      "type": "altro",
+      "members": ["."],
+      "what": "Self-hosted push notification server pairing a Go/Gin REST, WebSocket, OIDC, MCP, and plugin backend with an embedded React Web UI.",
+      "proof": [{"at": "README.md:7", "has": "gotify/server"}, {"at": "app.go:87", "has": "Msg(\"Gotify\")"}]
+    },
+
+    {
+      "name": "Gotify server",
+      "type": "servizio o API",
+      "inside": "Gotify",
+      "members": ["app.go", "api", "auth", "config", "decaymap", "docs", "error", "fracdex", "mode", "plugin", "router", "runner", "ui/serve.go"],
+      "what": "Go HTTP/HTTPS/WebSocket server implementing the Gotify REST API, real-time message streaming, OIDC and local authentication, MCP tool endpoint, Go plugin runtime, and embedded Web UI hosting.",
+      "proof": [{"at": "go.mod:1", "has": "module github.com/gotify/server/v3"}, {"at": "router/router.go:28", "has": "func Create("}]
+    },
+    {
+      "name": "Web UI",
+      "type": "applicazione",
+      "inside": "Gotify",
+      "on": ["Browser"],
+      "members": ["ui/index.html", "ui/public", "ui/src", "ui/vite.config.ts", "ui/package.json"],
+      "what": "React 19, TypeScript, Material UI, and MobX single-page web application for reading messages, sending notifications, and managing applications, clients, plugins, settings, and users.",
+      "proof": [{"at": "ui/package.json:2", "has": "\"name\": \"gotify-ui\""}, {"at": "ui/src/layout/Layout.tsx:96", "has": "<HashRouter>"}]
+    },
+    {
+      "name": "Database",
+      "type": "database",
+      "inside": "Gotify",
+      "on": ["SQLite", "Postgres", "Mysql"],
+      "members": ["database", "model"],
+      "what": "GORM relational persistence layer supporting SQLite (default), PostgreSQL, and MySQL with startup auto-migration and initial admin user seeding.",
+      "proof": [{"at": "database/database.go:52", "has": "switch dialect {"}, {"at": "database/database.go:90", "has": "db.AutoMigrate("}]
+    },
+    {
+      "name": "Build and automation",
+      "type": "altro",
+      "inside": "Gotify",
+      "members": [".github", "docker", "Makefile", "GO_VERSION", "renovate.json", ".golangci.yml"],
+      "what": "Makefile cross-compilation targets, multi-stage Dockerfile, GitHub Actions build/test/release workflow, linter configuration, and Renovate dependency automation.",
+      "proof": [{"at": ".github/workflows/build.yml:1", "has": "name: build"}, {"at": "docker/Dockerfile:77", "has": "ENTRYPOINT [\"./gotify-app\"]"}]
+    },
+    {
+      "name": "Test harness",
+      "type": "altro",
+      "inside": "Gotify",
+      "members": ["test", "plugin/testing", "ui/src/tests", "ui/vitest.config.js", "app_test.go"],
+      "what": "Go test helpers, broken test plugins, Vitest + Puppeteer end-to-end UI suite, and local Docker Compose stacks for Dex and Authelia OIDC testing.",
+      "proof": [{"at": "ui/src/tests/setup.ts:41", "has": "export const newTest"}, {"at": "test/oidc/README.md:1", "has": "# OIDC Testing"}]
+    },
+
+    {
+      "name": "Server core and CLI",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["app.go", "config", "error", "mode", "router/router.go", "runner", "ui/serve.go"],
+      "routes": ["GET /", "GET /index.html", "GET /manifest.json", "GET /static/*any", "GET /version", "GET /gotifyinfo", "OPTIONS /*any"],
+      "what": "CLI entrypoint (serve, version, migrate-config), environment/file configuration loader, HTTP/HTTPS/ACME runner, Gin middleware pipeline, server info routes, and go:embed static UI serving.",
+      "proof": [{"at": "app.go:52", "has": "switch command {"}, {"at": "ui/serve.go:15", "has": "//go:embed build/*"}]
+    },
+    {
+      "name": "Authentication middleware",
+      "type": "autenticazione",
+      "inside": "Gotify server",
+      "members": ["auth"],
+      "what": "Gin authentication and CSRF/CORS middleware verifying Basic credentials, client/application tokens (query, X-Gotify-Key, Bearer, or session cookie), admin role, and session elevation.",
+      "proof": [{"at": "auth/authentication.go:51", "has": "func (a *Auth) RequireAdmin"}, {"at": "auth/authentication.go:292", "has": "func (a *Auth) readTokenFromRequest"}]
+    },
+    {
+      "name": "Session routes",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/session.go"],
+      "routes": ["POST /auth/local/login", "POST /auth/logout"],
+      "what": "Local username/password session sign-in and logout endpoints creating or revoking client rows and managing the HttpOnly session cookie.",
+      "proof": [{"at": "router/router.go:170", "has": "/auth/local/login"}, {"at": "router/router.go:252", "has": "/auth/logout"}]
+    },
+    {
+      "name": "OIDC routes",
+      "type": "autenticazione",
+      "inside": "Gotify server",
+      "members": ["api/oidc.go", "decaymap"],
+      "routes": ["GET /auth/oidc/login", "GET /auth/oidc/callback", "POST /auth/oidc/external/authorize", "POST /auth/oidc/external/token"],
+      "what": "OpenID Connect relying-party routes handling browser login redirects, authorization-code callbacks, native-app PKCE exchanges, group-to-role mapping, auto-registration, and account linking.",
+      "proof": [{"at": "router/router.go:133", "has": "g.Group(\"/auth/oidc\")"}, {"at": "api/oidc.go:63", "has": "rp.NewRelyingPartyOIDC("}]
+    },
+    {
+      "name": "OIDC elevation confirmation",
+      "type": "schermata",
+      "inside": "Gotify server",
+      "on": ["Browser"],
+      "members": ["api/oidc_elevate.html", "api/oidc.go::ElevateHandler", "api/oidc.go::ElevateConfirmHandler"],
+      "routes": ["GET /auth/oidc/elevate", "POST /auth/oidc/elevate"],
+      "what": "Server-rendered HTML confirmation page shown before redirecting to the OIDC provider when elevating a client session without a matching browser session cookie.",
+      "proof": [{"at": "api/oidc_elevate.html:13", "has": "Gotify Session Elevation"}, {"at": "router/router.go:138", "has": "oidcHandler.ElevateHandler"}]
+    },
+    {
+      "name": "Message routes",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/message.go"],
+      "routes": ["POST /message", "GET /message", "DELETE /message", "DELETE /message/:id", "GET /application/:id/message", "DELETE /application/:id/message"],
+      "what": "REST endpoints for publishing push messages, paginated retrieval of all or per-application messages, and deleting single, per-application, or all messages.",
+      "proof": [{"at": "router/router.go:211", "has": "messageHandler.CreateMessage"}, {"at": "router/router.go:243", "has": "clientAuth.Group(\"/message\")"}]
+    },
+    {
+      "name": "WebSocket stream",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/stream"],
+      "routes": ["GET /stream"],
+      "what": "Gorilla WebSocket endpoint maintaining authenticated per-user connections, broadcasting newly created messages in real time, sending periodic pings, and disconnecting revoked users or clients.",
+      "proof": [{"at": "router/router.go:250", "has": "streamHandler.Handle"}, {"at": "api/stream/stream.go:83", "has": "func (a *API) Notify("}]
+    },
+    {
+      "name": "MCP endpoint",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/mcp.go"],
+      "routes": ["GET /mcp", "POST /mcp", "DELETE /mcp"],
+      "what": "Stateless Streamable HTTP Model Context Protocol server exposing the send_message tool to AI agents authenticated with an application token.",
+      "proof": [{"at": "router/router.go:215", "has": "mcpHandler.Handle"}, {"at": "api/mcp.go:67", "has": "Name:        \"send_message\""}]
+    },
+    {
+      "name": "Application routes",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/application.go", "fracdex"],
+      "routes": ["GET /application", "POST /application", "PUT /application/:id", "DELETE /application/:id", "PUT /application/:id/security", "POST /application/:id/image", "DELETE /application/:id/image", "GET /image/*filepath"],
+      "what": "REST endpoints for creating, listing, updating, reordering (fractional indexing), deleting applications, regenerating application tokens, and uploading, deleting, or serving application icons.",
+      "proof": [{"at": "router/router.go:221", "has": "clientAuth.Group(\"/application\")"}, {"at": "router/router.go:144", "has": "g.StaticFS(\"/image\""}]
+    },
+    {
+      "name": "Client routes",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/client.go"],
+      "routes": ["GET /client", "POST /client", "PUT /client/:id", "DELETE /client/:id", "POST /client/:id/elevate"],
+      "what": "REST endpoints for listing, creating, updating, deleting, and elevating client tokens.",
+      "proof": [{"at": "router/router.go:236", "has": "clientAuth.Group(\"/client\")"}, {"at": "router/router.go:258", "has": "clientHandler.ElevateClient"}]
+    },
+    {
+      "name": "User routes",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/user.go"],
+      "routes": ["POST /user", "GET /user", "GET /user/:id", "POST /user/:id", "DELETE /user/:id", "GET /current/user", "POST /current/user/password"],
+      "what": "REST endpoints for current-user profile retrieval, password change, public self-registration (when enabled), and admin user management with user-change lifecycle callbacks.",
+      "proof": [{"at": "router/router.go:168", "has": "userHandler.CreateUser"}, {"at": "router/router.go:265", "has": "authAdmin := g.Group(\"/user\")"}]
+    },
+    {
+      "name": "Plugin runtime and routes",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/plugin.go", "plugin/manager.go", "plugin/compat", "plugin/messagehandler.go", "plugin/pluginenabled.go", "plugin/storagehandler.go", "plugin/example"],
+      "routes": ["GET /plugin", "GET /plugin/:id/config", "POST /plugin/:id/config", "GET /plugin/:id/display", "POST /plugin/:id/enable", "POST /plugin/:id/disable", "* /plugin/:id/custom/*"],
+      "what": "Go plugin loader and per-user lifecycle manager providing YAML config, plugin storage, message dispatch channel, custom webhook router groups, and REST control endpoints.",
+      "proof": [{"at": "router/router.go:115", "has": "plugin.NewManager("}, {"at": "router/router.go:158", "has": "pluginRoute := g.Group(\"/plugin/\""}]
+    },
+    {
+      "name": "Health and API spec",
+      "type": "servizio o API",
+      "inside": "Gotify server",
+      "members": ["api/health.go", "docs/swagger.go", "docs/spec.json", "docs/package.go"],
+      "routes": ["GET /health", "HEAD /health", "GET /swagger"],
+      "what": "Database health probe endpoint and embedded Swagger 2.0 JSON specification endpoint.",
+      "proof": [{"at": "router/router.go:142", "has": "healthHandler.Health"}, {"at": "router/router.go:143", "has": "docs.Serve"}]
+    },
+    {
+      "name": "Swagger UI",
+      "type": "schermata",
+      "inside": "Gotify server",
+      "on": ["Browser"],
+      "members": ["docs/ui.go"],
+      "routes": ["GET /docs"],
+      "what": "Interactive Swagger UI HTML page served at /docs that loads Swagger UI 5.29.1 from cdnjs.cloudflare.com and reads the server's /swagger JSON spec.",
+      "proof": [{"at": "router/router.go:146", "has": "g.GET(\"/docs\", docs.UI)"}, {"at": "docs/ui.go:11", "has": "<title>Swagger UI</title>"}]
+    },
+    {
+      "name": "Expired client cleanup",
+      "type": "lavoro a orario",
+      "inside": "Gotify server",
+      "members": ["router/router.go::Create"],
+      "what": "Background ticker running every 5 minutes to refresh last_used and expires_at for active WebSocket client tokens, delete expired clients, and close their WebSocket streams.",
+      "proof": [{"at": "router/router.go:78", "has": "time.NewTicker(5 * time.Minute)"}, {"at": "router/router.go:85", "has": "db.CleanupExpiredClients(now)"}]
+    },
+    {
+      "name": "Uploaded images folder",
+      "type": "filesystem",
+      "inside": "Gotify server",
+      "members": ["config/config.go", "api/application.go", "router/router.go"],
+      "what": "Local directory (default data/images, configured by GOTIFY_UPLOADEDIMAGESDIR) storing uploaded application icon images served at /image/*filepath.",
+      "proof": [{"at": "config/config.go:126", "has": "UploadedImagesDir: \"data/images\""}, {"at": "app.go:104", "has": "os.MkdirAll(conf.UploadedImagesDir"}]
+    },
+    {
+      "name": "Plugins folder",
+      "type": "filesystem",
+      "inside": "Gotify server",
+      "members": ["config/config.go", "plugin/manager.go"],
+      "what": "Local directory (default data/plugins, configured by GOTIFY_PLUGINSDIR) scanned on startup for Go shared-library plugins opened via plugin.Open.",
+      "proof": [{"at": "config/config.go:127", "has": "PluginsDir:        \"data/plugins\""}, {"at": "plugin/manager.go:233", "has": "plugin.Open(pluginPath)"}]
+    },
+    {
+      "name": "TLS certificates cache",
+      "type": "filesystem",
+      "inside": "Gotify server",
+      "members": ["config/config.go", "runner/runner.go"],
+      "what": "Local directory (default data/certs, configured by GOTIFY_SERVER_SSL_LETSENCRYPT_CACHE) caching ACME TLS certificates obtained from Let's Encrypt.",
+      "proof": [{"at": "config/config.go:109", "has": "Cache: \"data/certs\""}, {"at": "runner/runner.go:155", "has": "autocert.DirCache("}]
+    },
+    {
+      "name": "Server env file",
+      "type": "filesystem",
+      "inside": "Gotify server",
+      "members": ["gotify-server.env.example", "config/file.go"],
+      "what": "Optional environment configuration file (GOTIFY_CONFIG_FILE, gotify-server.env, $XDG_CONFIG_HOME/gotify/gotify-server.env, or /etc/gotify/server.env) loaded at server startup and Vite dev startup; only the template is tracked.",
+      "proof": [{"at": "config/file.go:38", "has": "godotenv.Load(file)"}, {"at": "ui/vite.config.ts:6", "has": "process.loadEnvFile('../gotify-server.env')"}]
+    },
+    {
+      "name": "Session cookie",
+      "type": "entità",
+      "inside": "Gotify server",
+      "on": ["Browser"],
+      "members": ["auth/cookie.go", "store:cookies/gotify-client-token"],
+      "what": "HttpOnly SameSite=Strict browser cookie named gotify-client-token carrying the client token for 7 days and refreshed on activity.",
+      "proof": [{"at": "auth/cookie.go:10", "has": "CookieName = \"gotify-client-token\""}, {"at": "auth/cookie.go:12", "has": "func SetCookie("}]
+    },
+
+    {
+      "name": "UI layout and state",
+      "type": "funzionalità",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/index.tsx", "ui/src/layout", "ui/src/stores.tsx", "ui/src/apiAuth.ts", "ui/src/config.ts", "ui/src/common", "ui/src/registerServiceWorker.ts", "ui/src/types.ts"],
+      "what": "SPA bootstrap, injected window.config reader, Axios response interceptor, MobX store container, responsive header/sidebar navigation, auth and elevation route guards, and service worker cleanup.",
+      "proof": [{"at": "ui/src/index.tsx:56", "has": "initAxios("}, {"at": "ui/src/layout/Layout.tsx:125", "has": "<Routes>"}]
+    },
+    {
+      "name": "Login",
+      "type": "schermata",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/user/Login.tsx", "ui/src/user/Register.tsx", "ui/src/CurrentUser.ts"],
+      "routes": ["#/login"],
+      "what": "Sign-in screen offering local username/password authentication, OIDC provider redirect (including optional auto-redirect), and the self-registration dialog when enabled.",
+      "proof": [{"at": "ui/src/user/Login.tsx:62", "has": "<DefaultPage title=\"Login\""}, {"at": "ui/src/layout/Layout.tsx:126", "has": "path=\"/login\""}]
+    },
+    {
+      "name": "Messages",
+      "type": "schermata",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/message", "ui/src/reactions.ts", "ui/src/snack"],
+      "routes": ["#/", "#/messages/:id"],
+      "what": "Virtualized message feed for all or per-application messages, live WebSocket reception, browser notifications and audio alerts, Markdown rendering, action buttons, push-message dialog, and undoable deletions.",
+      "proof": [{"at": "ui/src/layout/Layout.tsx:127", "has": "element={authed(<Messages />)}"}, {"at": "ui/src/message/WebSocketStore.ts:23", "has": "new WebSocket(wsUrl + 'stream')"}]
+    },
+    {
+      "name": "Applications",
+      "type": "schermata",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/application"],
+      "routes": ["#/applications"],
+      "what": "Application management screen supporting creation, editing, drag-and-drop fractional-index reordering, icon upload/deletion, token regeneration, and application deletion.",
+      "proof": [{"at": "ui/src/application/Applications.tsx:107", "has": "title=\"Applications\""}, {"at": "ui/src/layout/Layout.tsx:133", "has": "path=\"/applications\""}]
+    },
+    {
+      "name": "Clients",
+      "type": "schermata",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/client", "ui/src/ElevateStore.ts", "ui/src/common/ElevationForm.tsx"],
+      "routes": ["#/clients"],
+      "what": "Client token management screen supporting client creation, editing inactivity expiry, deletion, and session elevation via password or OIDC popup.",
+      "proof": [{"at": "ui/src/client/Clients.tsx:41", "has": "title=\"Clients\""}, {"at": "ui/src/layout/Layout.tsx:136", "has": "path=\"/clients\""}]
+    },
+    {
+      "name": "Users",
+      "type": "schermata",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/user/Users.tsx", "ui/src/user/AddEditUserDialog.tsx", "ui/src/user/UserStore.ts"],
+      "routes": ["#/users"],
+      "what": "Elevation-guarded administrator screen for listing, creating, updating, and deleting Gotify user accounts.",
+      "proof": [{"at": "ui/src/user/Users.tsx:54", "has": "title=\"Users\""}, {"at": "ui/src/layout/Layout.tsx:138", "has": "path=\"/users\""}]
+    },
+    {
+      "name": "Settings",
+      "type": "schermata",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/user/Settings.tsx"],
+      "routes": ["#/settings"],
+      "what": "User settings screen for selecting light/dark/system theme preference and changing the current user's password (behind elevation).",
+      "proof": [{"at": "ui/src/user/Settings.tsx:26", "has": "<DefaultPage title=\"Settings\""}, {"at": "ui/src/layout/Layout.tsx:142", "has": "path=\"/settings\""}]
+    },
+    {
+      "name": "Plugins",
+      "type": "schermata",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/plugin"],
+      "routes": ["#/plugins", "#/plugins/:id"],
+      "what": "Plugin list and lazy-loaded detail screens for toggling plugins, viewing plugin display Markdown and custom webhook paths, and editing YAML configuration in CodeMirror.",
+      "proof": [{"at": "ui/src/plugin/Plugins.tsx:24", "has": "<DefaultPage title=\"Plugins\""}, {"at": "ui/src/layout/Layout.tsx:152", "has": "path=\"/plugins/:id\""}]
+    },
+    {
+      "name": "Theme preference",
+      "type": "entità",
+      "inside": "Web UI",
+      "on": ["Browser"],
+      "members": ["ui/src/layout/Layout.tsx", "store:localStorage/gotify-theme"],
+      "what": "Selected UI color theme (system, light, or dark) persisted in browser localStorage under key gotify-theme.",
+      "proof": [{"at": "ui/src/layout/Layout.tsx:47", "has": "const localStorageThemeKey = 'gotify-theme'"}]
+    },
+
+    {
+      "name": "User",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["model/user.go", "database/user.go", "store:database/users"],
+      "what": "User account record storing username, bcrypt password hash, admin flag, optional OIDC subject identifier, and creation timestamp.",
+      "proof": [{"at": "model/user.go:6", "has": "type User struct"}, {"at": "database/database.go:90", "has": "new(model.User)"}]
+    },
+    {
+      "name": "Application",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["model/application.go", "database/application.go", "store:database/applications"],
+      "what": "Message-sending application record with application token, owner user, name, description, icon image path, default priority, fractional sort key, and internal plugin flag.",
+      "proof": [{"at": "model/application.go:10", "has": "type Application struct"}, {"at": "database/database.go:90", "has": "new(model.Application)"}]
+    },
+    {
+      "name": "Message",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["model/message.go", "database/message.go", "store:database/messages"],
+      "what": "Push notification record storing owning application ID, title, body text, priority, timestamp, and JSON extras (display mode, notification links, action buttons).",
+      "proof": [{"at": "model/message.go:8", "has": "type Message struct"}, {"at": "database/database.go:90", "has": "new(model.Message)"}]
+    },
+    {
+      "name": "Client",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["model/client.go", "database/client.go", "store:database/clients"],
+      "what": "Client token and browser session record storing client token, owner user, name, last-used timestamp, inactivity expiry, and elevation expiry.",
+      "proof": [{"at": "model/client.go:10", "has": "type Client struct"}, {"at": "database/database.go:90", "has": "new(model.Client)"}]
+    },
+    {
+      "name": "Plugin config",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["model/pluginconf.go", "database/plugin.go", "store:database/plugin_confs"],
+      "what": "Per-user plugin state storing module path, plugin token, enabled flag, YAML configuration bytes, opaque plugin storage bytes, and optional internal application ID.",
+      "proof": [{"at": "model/pluginconf.go:6", "has": "type PluginConf struct"}, {"at": "database/database.go:90", "has": "new(model.PluginConf)"}]
+    },
+    {
+      "name": "SQLite database file",
+      "type": "filesystem",
+      "inside": "Database",
+      "members": ["database/database.go", "config/config.go"],
+      "what": "Local SQLite database file (default data/gotify.db) created and accessed when GOTIFY_DATABASE_DIALECT is sqlite3.",
+      "proof": [{"at": "config/config.go:119", "has": "Connection: \"data/gotify.db\""}, {"at": "database/database.go:58", "has": "sqlite.Open(connection)"}]
+    },
+
+    {
+      "name": "CI and release workflow",
+      "type": "altro",
+      "inside": "Build and automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/build.yml", "Makefile", "docker/Dockerfile", "GO_VERSION"],
+      "what": "GitHub Actions pipeline installing UI dependencies, building ui/build, running golangci-lint, Go coverage tests, Puppeteer UI tests, Swagger check, Codecov upload, release binaries, and multi-arch Docker builds.",
+      "proof": [{"at": ".github/workflows/build.yml:8", "has": "gotify:"}, {"at": "Makefile:12", "has": "test: test-coverage test-js"}]
+    },
+    {
+      "name": "Dependency update config",
+      "type": "altro",
+      "inside": "Build and automation",
+      "members": ["renovate.json"],
+      "what": "Renovate configuration automating dependency updates across npm, Go modules, GitHub Actions, Dockerfiles, and GO_VERSION.",
+      "proof": [{"at": "renovate.json:14", "has": "\"enabledManagers\""}]
+    },
+    {
+      "name": "End-to-end UI tests",
+      "type": "altro",
+      "inside": "Test harness",
+      "on": ["Browser"],
+      "members": ["ui/src/tests", "ui/vitest.config.js"],
+      "what": "Vitest and Puppeteer integration tests launching compiled Gotify binaries (and a Dex Docker container for OIDC tests) against Chromium.",
+      "proof": [{"at": "ui/src/tests/setup.ts:72", "has": "puppeteer.launch("}, {"at": "ui/src/tests/dex.ts:74", "has": "spawn('docker'"}]
+    },
+    {
+      "name": "Local OIDC test stacks",
+      "type": "altro",
+      "inside": "Test harness",
+      "members": ["test/oidc"],
+      "what": "Docker Compose stacks and configs for testing Gotify OIDC flows manually against Dex and Authelia.",
+      "proof": [{"at": "test/oidc/dex/docker-compose.yml:3", "has": "ghcr.io/dexidp/dex:latest"}, {"at": "test/oidc/authelia/docker-compose.yml:4", "has": "docker.io/authelia/authelia:latest"}]
+    },
+
+    {
+      "name": "Account user",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["ui/src/user/Login.tsx:62", "ui/src/message/Messages.tsx:116"],
+      "what": "Person using the Gotify Web UI or a client app to sign in, read messages, and manage their applications, clients, plugins, and settings.",
+      "proof": [{"at": "ui/src/user/Login.tsx:62", "has": "title=\"Login\""}]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["ui/src/user/Users.tsx:54", "router/router.go:267"],
+      "what": "Privileged Gotify user who manages user accounts via the Users screen or admin API routes.",
+      "proof": [{"at": "router/router.go:267", "has": "authentication.RequireAdmin"}]
+    },
+    {
+      "name": "Message sender",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["router/router.go:211", "api/mcp.go:18"],
+      "what": "External script, service, or AI agent publishing notifications to Gotify with an application token via POST /message or the /mcp endpoint.",
+      "proof": [{"at": "api/mcp.go:18", "has": "Model Context Protocol endpoint"}]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["Makefile:12", "app.go:127"],
+      "what": "Developer or server operator running CLI commands, local servers, tests, and releases.",
+      "proof": [{"at": "app.go:127", "has": "Usage: gotify"}]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["ui/index.html:5", "ui/src/snack/browserNotification.ts:18", "ui/src/tests/setup.ts:72"],
+      "what": "Web browser hosting the Gotify Web UI, Swagger UI, and OIDC elevation pages, persisting cookies and localStorage, and showing native desktop notifications.",
+      "proof": [{"at": "ui/index.html:5", "has": "width=device-width"}, {"at": "ui/src/snack/browserNotification.ts:19", "has": "new Notify("}]
+    },
+    {
+      "name": "Native client",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["README.md:39", "README.md:40", "api/oidc.go:362"],
+      "what": "External Gotify client application (such as gotify/android or gotify/cli) authenticating via native OIDC PKCE or tokens and receiving WebSocket streams.",
+      "proof": [{"at": "api/oidc.go:362", "has": "Initiate the OIDC authorization flow for a native app."}]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "default embedded SQL database engine",
+      "mode": "GORM sqlite driver (go-sqlite3) accessing a local file or in-memory DB",
+      "evidence": ["database/database.go:58", "go.mod:24"],
+      "what": "Default embedded SQLite database engine selected when GOTIFY_DATABASE_DIALECT is sqlite3.",
+      "proof": [{"at": "database/database.go:58", "has": "sqlite.Open(connection)"}]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "optional relational database server",
+      "mode": "GORM postgres driver (pgx) over TCP",
+      "evidence": ["database/database.go:56", "go.mod:23"],
+      "what": "Optional PostgreSQL server selected when GOTIFY_DATABASE_DIALECT is postgres.",
+      "proof": [{"at": "database/database.go:56", "has": "postgres.Open(connection)"}]
+    },
+    {
+      "name": "Mysql",
+      "type": "database",
+      "position": "external",
+      "registry": "mysql",
+      "family": "provider",
+      "role": "optional relational database server",
+      "mode": "GORM mysql driver (go-sql-driver/mysql) over TCP",
+      "evidence": ["database/database.go:54", "go.mod:22"],
+      "what": "Optional MySQL or MariaDB server selected when GOTIFY_DATABASE_DIALECT is mysql.",
+      "proof": [{"at": "database/database.go:54", "has": "mysql.Open(connection)"}]
+    },
+    {
+      "name": "OpenID Connect provider",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "external identity provider for browser login, session elevation, and native PKCE auth",
+      "mode": "OIDC discovery, browser redirects, authorization code exchange, and userinfo requests",
+      "evidence": ["api/oidc.go:63", "api/oidc.go:324", "api/oidc.go:455"],
+      "what": "Configured OpenID Connect identity provider reached at GOTIFY_OIDC_ISSUER via zitadel/oidc.",
+      "proof": [{"at": "api/oidc.go:63", "has": "rp.NewRelyingPartyOIDC("}]
+    },
+    {
+      "name": "Let's Encrypt",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "lets-encrypt",
+      "family": "provider",
+      "role": "automatic ACME TLS certificate authority",
+      "mode": "ACME directory and challenge verification via golang.org/x/crypto/acme/autocert",
+      "evidence": ["runner/runner.go:138", "runner/runner.go:146"],
+      "what": "ACME certificate authority used when GOTIFY_SERVER_SSL_LETSENCRYPT_ENABLED is true.",
+      "proof": [{"at": "runner/runner.go:138", "has": "Name: \"Let's Encrypt\""}]
+    },
+    {
+      "name": "Cloudflare cdnjs",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "cloudflare",
+      "family": "provider",
+      "role": "CDN hosting Swagger UI CSS and JS bundles",
+      "mode": "static stylesheet and script tags loaded by the browser from cdnjs.cloudflare.com",
+      "evidence": ["docs/ui.go:12", "docs/ui.go:39", "docs/ui.go:40"],
+      "what": "Cloudflare cdnjs serving Swagger UI 5.29.1 assets to browsers opening /docs.",
+      "proof": [{"at": "docs/ui.go:12", "has": "cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.29.1"}]
+    },
+    {
+      "name": "Action webhook endpoint",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "user-defined HTTP target triggered from message action buttons",
+      "mode": "direct browser fetch calls configured in message extras under client::action",
+      "evidence": ["ui/src/message/MessageActions.tsx:31", "ui/src/message/extras.ts:28"],
+      "what": "Arbitrary HTTP/HTTPS endpoint invoked by the browser when a user clicks an action button on a message.",
+      "proof": [{"at": "ui/src/message/MessageActions.tsx:31", "has": "fetch(http.url, {"}]
+    },
+    {
+      "name": "Dex",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "dex",
+      "family": "provider",
+      "role": "OIDC identity provider used in automated Vitest OIDC tests and local OIDC compose stack",
+      "mode": "Docker container (ghcr.io/dexidp/dex) started by ui/src/tests/dex.ts or test/oidc/dex/docker-compose.yml",
+      "evidence": ["ui/src/tests/dex.ts:14", "test/oidc/dex/docker-compose.yml:3"],
+      "what": "Dex OIDC provider container used to exercise Gotify OIDC login and account-linking flows.",
+      "proof": [{"at": "ui/src/tests/dex.ts:14", "has": "ghcr.io/dexidp/dex:v2.45.1-alpine"}]
+    },
+    {
+      "name": "Authelia",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "authelia",
+      "family": "provider",
+      "role": "OIDC identity provider for manual local testing",
+      "mode": "Docker Compose container under test/oidc/authelia",
+      "evidence": ["test/oidc/authelia/docker-compose.yml:4", "test/oidc/README.md:20"],
+      "what": "Authelia OIDC provider stack configured for local TLS OIDC testing.",
+      "proof": [{"at": "test/oidc/authelia/docker-compose.yml:4", "has": "docker.io/authelia/authelia:latest"}]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI build, test, lint, and release runner",
+      "mode": "workflow triggered on push and pull_request events",
+      "evidence": [".github/workflows/build.yml:2", ".github/workflows/build.yml:9"],
+      "what": "GitHub Actions runner executing the build.yml workflow.",
+      "proof": [{"at": ".github/workflows/build.yml:9", "has": "runs-on: ubuntu-latest"}]
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "codecov",
+      "family": "provider",
+      "role": "Go test coverage reporting service",
+      "mode": "codecov-action upload step in GitHub Actions",
+      "evidence": [".github/workflows/build.yml:31"],
+      "what": "Codecov service receiving Go coverage reports from CI.",
+      "proof": [{"at": ".github/workflows/build.yml:31", "has": "codecov/codecov-action@v7"}]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container registry for base images and published gotify/server images",
+      "mode": "Docker build pulls and buildx multi-arch pushes in CI",
+      "evidence": ["docker/Dockerfile:13", "Makefile:6", "Makefile:72", ".github/workflows/build.yml:52"],
+      "what": "Docker Hub hosting node:24, debian, gotify/build base images and published gotify/server tags.",
+      "proof": [{"at": "Makefile:72", "has": "-t gotify/server:latest"}]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release asset host, GHCR container registry, and commit/release link target",
+      "mode": "release zip upload action, ghcr.io container push, and header hyperlinks",
+      "evidence": [".github/workflows/build.yml:59", ".github/workflows/build.yml:69", "ui/src/layout/Header.tsx:96"],
+      "what": "GitHub Releases, GitHub Container Registry (ghcr.io), and repository commit/tag pages.",
+      "proof": [{"at": ".github/workflows/build.yml:59", "has": "registry: ghcr.io"}, {"at": ".github/workflows/build.yml:69", "has": "svenstaro/upload-release-action@v2"}]
+    },
+    {
+      "name": "Renovate",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "renovate",
+      "family": "provider",
+      "role": "automated dependency update bot",
+      "mode": "reads renovate.json to propose grouped PRs across Go, npm, Docker, and GitHub Actions",
+      "evidence": ["renovate.json:2"],
+      "what": "Renovate bot managing dependency updates according to renovate.json.",
+      "proof": [{"at": "renovate.json:2", "has": "renovate-schema.json"}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Local sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Login", "Session routes", "User", "Client", "Session cookie", "Messages"],
+      "arrows": [
+        {"from": "Account user", "to": "Login", "data": "username and password", "kind": "attiva", "cite": "ui/src/user/Login.tsx:59", "has": "currentUser.login(username, password)"},
+        {"from": "Login", "to": "Session routes", "data": "POST /auth/local/login with Basic credentials and browser client name", "kind": "chiama", "cite": "ui/src/CurrentUser.ts:60", "has": "'auth/local/login'"},
+        {"from": "User", "to": "Session routes", "data": "stored user record and bcrypt password hash", "kind": "legge", "cite": "api/session.go:73", "has": "a.DB.GetUserByName(name)"},
+        {"from": "Session routes", "to": "Client", "data": "new elevated client token with 7-day inactivity expiry", "kind": "scrive", "cite": "api/session.go:97", "has": "a.DB.CreateClient(&client)"},
+        {"from": "Session routes", "to": "Session cookie", "data": "HttpOnly gotify-client-token cookie", "kind": "scrive", "cite": "api/session.go:101", "has": "auth.SetCookie(ctx.Writer"},
+        {"from": "Session routes", "to": "Login", "data": "current user profile and elevation expiry", "kind": "trasferisce", "cite": "api/session.go:103", "has": "model.CurrentUserExternal"},
+        {"from": "Login", "to": "Messages", "data": "redirect to home feed once authenticated", "kind": "attiva", "cite": "ui/src/layout/Layout.tsx:127", "has": "element={authed(<Messages />)}"}
+      ],
+      "entries": [{"node": "Login", "kind": "controllo dell'interfaccia", "what": "Login button on #/login"}],
+      "effects": [
+        {"node": "Client", "kind": "state change", "what": "browser session client row created in database"},
+        {"node": "Session cookie", "kind": "state change", "what": "gotify-client-token cookie set in browser"},
+        {"node": "Messages", "kind": "shown value", "what": "authenticated user enters All Messages view"}
+      ]
+    },
+    {
+      "name": "Session sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "UI layout and state", "Authentication middleware", "Session routes", "Session cookie", "Client", "WebSocket stream", "Login"],
+      "arrows": [
+        {"from": "Account user", "to": "UI layout and state", "data": "click on Logout menu item", "kind": "attiva", "cite": "ui/src/layout/Header.tsx:177", "has": "logout();"},
+        {"from": "UI layout and state", "to": "Authentication middleware", "data": "POST /auth/logout with session cookie", "kind": "chiama", "cite": "ui/src/CurrentUser.ts:127", "has": "'auth/logout'"},
+        {"from": "Session cookie", "to": "Authentication middleware", "data": "client token from cookie", "kind": "legge", "cite": "auth/authentication.go:306", "has": "ctx.Cookie(cookieName)"},
+        {"from": "Client", "to": "Authentication middleware", "data": "client record for token", "kind": "legge", "cite": "auth/authentication.go:254", "has": "a.DB.GetClientByToken(token)"},
+        {"from": "Authentication middleware", "to": "Session routes", "data": "authenticated client context", "kind": "chiama", "cite": "router/router.go:252", "has": "sessionHandler.Logout"},
+        {"from": "Session routes", "to": "Session cookie", "data": "expired empty cookie", "kind": "scrive", "cite": "api/session.go:137", "has": "auth.SetCookie(ctx.Writer, \"\", -1"},
+        {"from": "Session routes", "to": "WebSocket stream", "data": "disconnect notice for revoked client token", "kind": "chiama", "cite": "api/session.go:145", "has": "a.NotifyDeleted(client.UserID, client.Token)"},
+        {"from": "Session routes", "to": "Client", "data": "deletion of session client row", "kind": "scrive", "cite": "api/session.go:146", "has": "a.DB.DeleteClientByID(client.ID)"},
+        {"from": "UI layout and state", "to": "Login", "data": "navigation to #/login when loggedIn becomes false", "kind": "attiva", "cite": "ui/src/layout/Layout.tsx:192", "has": "to=\"/login\""}
+      ],
+      "entries": [{"node": "UI layout and state", "kind": "controllo dell'interfaccia", "what": "Logout item in user menu"}],
+      "effects": [
+        {"node": "Session cookie", "kind": "state change", "what": "session cookie cleared"},
+        {"node": "Client", "kind": "state change", "what": "session client deleted from database"},
+        {"node": "WebSocket stream", "kind": "state change", "what": "WebSocket connections for that client token closed"},
+        {"node": "Login", "kind": "shown value", "what": "user redirected to Login screen"}
+      ]
+    },
+    {
+      "name": "User self-registration",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Login", "User routes", "User", "Plugin runtime and routes", "Plugin config"],
+      "arrows": [
+        {"from": "Account user", "to": "Login", "data": "new username and password in Register dialog", "kind": "attiva", "cite": "ui/src/user/Login.tsx:128", "has": "fOnSubmit={currentUser.register}"},
+        {"from": "Login", "to": "User routes", "data": "POST /user with username and password", "kind": "chiama", "cite": "ui/src/CurrentUser.ts:27", "has": ".post(config.get('url') + 'user'"},
+        {"from": "User", "to": "User routes", "data": "duplicate username check", "kind": "legge", "cite": "api/user.go:219", "has": "a.DB.GetUserByName(internal.Name)"},
+        {"from": "User routes", "to": "User", "data": "new non-admin user record with hashed password", "kind": "scrive", "cite": "api/user.go:225", "has": "a.DB.CreateUser(internal)"},
+        {"from": "User routes", "to": "Plugin runtime and routes", "data": "user-added callback to initialize plugins", "kind": "chiama", "cite": "api/user.go:228", "has": "fireUserAdded(internal.ID)"},
+        {"from": "Plugin runtime and routes", "to": "Plugin config", "data": "default per-user plugin configurations", "kind": "scrive", "cite": "plugin/manager.go:424", "has": "m.db.CreatePluginConf(pluginConf)"}
+      ],
+      "entries": [{"node": "Login", "kind": "controllo dell'interfaccia", "what": "Register dialog submit button"}],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "new user created when GOTIFY_REGISTRATION is enabled"},
+        {"node": "Plugin config", "kind": "state change", "what": "plugin instances initialized for the new user"}
+      ]
+    },
+    {
+      "name": "OIDC browser sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Login", "OIDC routes", "OpenID Connect provider", "User", "Client", "Session cookie", "Plugin runtime and routes", "Plugin config"],
+      "arrows": [
+        {"from": "Account user", "to": "Login", "data": "click on OIDC login button", "kind": "attiva", "cite": "ui/src/user/Login.tsx:114", "has": "href={oidcLoginUrl}"},
+        {"from": "Login", "to": "OIDC routes", "data": "GET /auth/oidc/login with browser client name", "kind": "chiama", "cite": "ui/src/user/Login.tsx:32", "has": "'auth/oidc/login?name='"},
+        {"from": "OIDC routes", "to": "OpenID Connect provider", "data": "browser redirect with PKCE challenge and state", "kind": "chiama", "cite": "api/oidc.go:160", "has": "rp.AuthURLHandler("},
+        {"from": "OpenID Connect provider", "to": "OIDC routes", "data": "GET /auth/oidc/callback with authorization code and state", "kind": "chiama", "cite": "router/router.go:135", "has": "oidcHandler.CallbackHandler()"},
+        {"from": "OIDC routes", "to": "OpenID Connect provider", "data": "code exchange for tokens and userinfo fetch", "kind": "chiama", "cite": "api/oidc.go:324", "has": "rp.CodeExchangeHandler("},
+        {"from": "User", "to": "OIDC routes", "data": "lookup by OIDC subject ID or username claim", "kind": "legge", "cite": "api/oidc.go:513", "has": "a.DB.GetUserByOIDC(oidcID)"},
+        {"from": "OIDC routes", "to": "User", "data": "auto-registered, linked, or role-synced user", "kind": "scrive", "cite": "api/oidc.go:588", "has": "a.DB.CreateUser(user)"},
+        {"from": "OIDC routes", "to": "Plugin runtime and routes", "data": "user-added callback for auto-registered user", "kind": "chiama", "cite": "api/oidc.go:592", "has": "fireUserAdded(user.ID)"},
+        {"from": "Plugin runtime and routes", "to": "Plugin config", "data": "default plugin configurations for new OIDC user", "kind": "scrive", "cite": "plugin/manager.go:424", "has": "m.db.CreatePluginConf(pluginConf)"},
+        {"from": "OIDC routes", "to": "Client", "data": "new elevated browser session client", "kind": "scrive", "cite": "api/oidc.go:608", "has": "a.DB.CreateClient(client)"},
+        {"from": "OIDC routes", "to": "Session cookie", "data": "HttpOnly gotify-client-token cookie", "kind": "scrive", "cite": "api/oidc.go:317", "has": "auth.SetCookie(w, client.Token"}
+      ],
+      "entries": [
+        {"node": "Login", "kind": "controllo dell'interfaccia", "what": "OIDC sign-in link on #/login"},
+        {"node": "OIDC routes", "kind": "rotta", "what": "GET /auth/oidc/callback returned from the OIDC provider"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "user resolved, linked, created, or admin role synchronized"},
+        {"node": "Client", "kind": "state change", "what": "elevated browser client token stored"},
+        {"node": "Session cookie", "kind": "state change", "what": "session cookie set and browser redirected to UI root"}
+      ]
+    },
+    {
+      "name": "OIDC native client sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Native client", "OIDC routes", "OpenID Connect provider", "User", "Client"],
+      "arrows": [
+        {"from": "Native client", "to": "OIDC routes", "data": "POST /auth/oidc/external/authorize with PKCE challenge, redirect URI, and client name", "kind": "chiama", "cite": "router/router.go:136", "has": "oidcHandler.ExternalAuthorizeHandler"},
+        {"from": "OIDC routes", "to": "Native client", "data": "provider authorize URL and server state", "kind": "trasferisce", "cite": "api/oidc.go:407", "has": "model.OIDCExternalAuthorizeResponse"},
+        {"from": "Native client", "to": "OIDC routes", "data": "POST /auth/oidc/external/token with authorization code, state, and PKCE verifier", "kind": "chiama", "cite": "router/router.go:137", "has": "oidcHandler.ExternalTokenHandler"},
+        {"from": "OIDC routes", "to": "OpenID Connect provider", "data": "authorization code exchange and userinfo lookup", "kind": "chiama", "cite": "api/oidc.go:455", "has": "rp.CodeExchange["},
+        {"from": "User", "to": "OIDC routes", "data": "user lookup by OIDC subject or username", "kind": "legge", "cite": "api/oidc.go:513", "has": "a.DB.GetUserByOIDC(oidcID)"},
+        {"from": "OIDC routes", "to": "Client", "data": "new client token for native app", "kind": "scrive", "cite": "api/oidc.go:608", "has": "a.DB.CreateClient(client)"},
+        {"from": "OIDC routes", "to": "Native client", "data": "Gotify client token and user profile", "kind": "trasferisce", "cite": "api/oidc.go:475", "has": "model.OIDCExternalTokenResponse"}
+      ],
+      "entries": [
+        {"node": "OIDC routes", "kind": "rotta", "what": "POST /auth/oidc/external/authorize"},
+        {"node": "OIDC routes", "kind": "rotta", "what": "POST /auth/oidc/external/token"}
+      ],
+      "effects": [
+        {"node": "Client", "kind": "state change", "what": "native client token persisted"},
+        {"node": "Native client", "kind": "returned value", "what": "client token and user metadata returned as JSON"}
+      ]
+    },
+    {
+      "name": "Session elevation",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Clients", "Authentication middleware", "Client routes", "OIDC elevation confirmation", "OIDC routes", "OpenID Connect provider", "User", "Client"],
+      "arrows": [
+        {"from": "Account user", "to": "Clients", "data": "password or OIDC elevation request", "kind": "attiva", "cite": "ui/src/common/ElevationForm.tsx:25", "has": "elevateStore.localElevate("},
+        {"from": "Clients", "to": "Authentication middleware", "data": "POST /client/:id/elevate with Basic password credentials", "kind": "chiama", "cite": "ui/src/ElevateStore.ts:36", "has": "/elevate"},
+        {"from": "User", "to": "Authentication middleware", "data": "user password verification", "kind": "legge", "cite": "auth/authentication.go:193", "has": "a.DB.GetUserByName(name)"},
+        {"from": "Authentication middleware", "to": "Client routes", "data": "verified elevated user context", "kind": "chiama", "cite": "router/router.go:258", "has": "clientHandler.ElevateClient"},
+        {"from": "Client routes", "to": "Client", "data": "updated elevated_until timestamp", "kind": "scrive", "cite": "api/client.go:324", "has": "UpdateClientElevatedUntil("},
+        {"from": "Clients", "to": "OIDC elevation confirmation", "data": "popup opening GET /auth/oidc/elevate with client ID and duration", "kind": "chiama", "cite": "ui/src/ElevateStore.ts:58", "has": "window.open(url, 'gotify-oidc-elevate'"},
+        {"from": "OIDC elevation confirmation", "to": "OIDC routes", "data": "confirmed elevation start via GET or POST /auth/oidc/elevate", "kind": "chiama", "cite": "api/oidc.go:246", "has": "a.startElevation(ctx, &elevate)"},
+        {"from": "OIDC routes", "to": "OpenID Connect provider", "data": "OIDC re-authentication redirect", "kind": "chiama", "cite": "api/oidc.go:256", "has": "rp.AuthURLHandler("},
+        {"from": "OpenID Connect provider", "to": "OIDC routes", "data": "OIDC callback with code and elevation state", "kind": "chiama", "cite": "api/oidc.go:308", "has": "a.handleElevationCallback("},
+        {"from": "OIDC routes", "to": "Client", "data": "updated elevated_until timestamp after OIDC verification", "kind": "scrive", "cite": "api/oidc.go:338", "has": "UpdateClientElevatedUntil("}
+      ],
+      "entries": [
+        {"node": "Clients", "kind": "controllo dell'interfaccia", "what": "Elevate with Password or Elevate via OIDC controls"},
+        {"node": "OIDC elevation confirmation", "kind": "controllo dell'interfaccia", "what": "Continue to IDP button on confirmation page"}
+      ],
+      "effects": [
+        {"node": "Client", "kind": "state change", "what": "client elevated_until extended in database"}
+      ]
+    },
+    {
+      "name": "Password change",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Settings", "Authentication middleware", "User routes", "User"],
+      "arrows": [
+        {"from": "Account user", "to": "Settings", "data": "new password in Settings form", "kind": "attiva", "cite": "ui/src/user/Settings.tsx:65", "has": "currentUser.changePassword(pass)"},
+        {"from": "Settings", "to": "Authentication middleware", "data": "POST /current/user/password with elevated session", "kind": "chiama", "cite": "ui/src/CurrentUser.ts:133", "has": "'current/user/password'"},
+        {"from": "Authentication middleware", "to": "User routes", "data": "elevated client context", "kind": "chiama", "cite": "router/router.go:262", "has": "userHandler.ChangePassword"},
+        {"from": "User", "to": "User routes", "data": "current user record", "kind": "legge", "cite": "api/user.go:394", "has": "a.DB.GetUserByID(auth.GetUserID(ctx))"},
+        {"from": "User routes", "to": "User", "data": "re-hashed bcrypt password", "kind": "scrive", "cite": "api/user.go:404", "has": "a.DB.UpdateUser(user)"}
+      ],
+      "entries": [{"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Change password submit button on #/settings"}],
+      "effects": [{"node": "User", "kind": "state change", "what": "user password hash updated in database"}]
+    },
+    {
+      "name": "Notification push and real-time delivery",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Message sender", "Authentication middleware", "Application", "Message routes", "Message", "WebSocket stream", "Messages", "Browser", "Account user"],
+      "arrows": [
+        {"from": "Message sender", "to": "Authentication middleware", "data": "POST /message with application or client token and message payload", "kind": "chiama", "cite": "router/router.go:211", "has": "POST(\"/message\""},
+        {"from": "Application", "to": "Authentication middleware", "data": "application lookup and last_used check", "kind": "legge", "cite": "auth/authentication.go:270", "has": "a.DB.GetApplicationByToken(token)"},
+        {"from": "Authentication middleware", "to": "Message routes", "data": "authenticated application or user context", "kind": "chiama", "cite": "router/router.go:211", "has": "messageHandler.CreateMessage"},
+        {"from": "Message routes", "to": "Message", "data": "new notification record with title, body, priority, and extras", "kind": "scrive", "cite": "api/message.go:405", "has": "a.DB.CreateMessage(msgInternal)"},
+        {"from": "Message routes", "to": "WebSocket stream", "data": "published message event for owning user ID", "kind": "chiama", "cite": "api/message.go:408", "has": "a.Notifier.Notify(app.UserID"},
+        {"from": "WebSocket stream", "to": "Messages", "data": "JSON message frame over GET /stream WebSocket", "kind": "trasferisce", "cite": "api/stream/stream.go:89", "has": "case c.write <- msg:"},
+        {"from": "Messages", "to": "Browser", "data": "desktop notification and notification.ogg audio alert", "kind": "chiama", "cite": "ui/src/reactions.ts:24", "has": "Notifications.notifyNewMessage(message)"},
+        {"from": "Browser", "to": "Account user", "data": "displayed message card, desktop notification, and chime", "kind": "trasferisce", "cite": "ui/src/snack/browserNotification.ts:26", "has": "notify.show()"}
+      ],
+      "entries": [
+        {"node": "Message routes", "kind": "rotta", "what": "POST /message"},
+        {"node": "WebSocket stream", "kind": "rotta", "what": "GET /stream WebSocket subscription"}
+      ],
+      "effects": [
+        {"node": "Message", "kind": "state change", "what": "message saved in database"},
+        {"node": "Messages", "kind": "shown value", "what": "message prepended to live feed"},
+        {"node": "Browser", "kind": "shown value", "what": "browser notification and sound emitted for priority >= 4"}
+      ]
+    },
+    {
+      "name": "MCP tool notification push",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Message sender", "Authentication middleware", "Application", "MCP endpoint", "Message routes", "Message", "WebSocket stream"],
+      "arrows": [
+        {"from": "Message sender", "to": "Authentication middleware", "data": "POST /mcp JSON-RPC send_message tool call with application token", "kind": "chiama", "cite": "router/router.go:215", "has": "mcpHandler.Handle"},
+        {"from": "Application", "to": "Authentication middleware", "data": "application token verification", "kind": "legge", "cite": "auth/authentication.go:270", "has": "a.DB.GetApplicationByToken(token)"},
+        {"from": "Authentication middleware", "to": "MCP endpoint", "data": "authenticated application context", "kind": "chiama", "cite": "api/mcp.go:51", "has": "auth.GetApplication(ctx)"},
+        {"from": "MCP endpoint", "to": "Message routes", "data": "normalized CreateMessage with Markdown, click URL, and image extras", "kind": "chiama", "cite": "api/mcp.go:86", "has": "a.messages.createMessage(app, msg)"},
+        {"from": "Message routes", "to": "Message", "data": "stored push message", "kind": "scrive", "cite": "api/message.go:405", "has": "a.DB.CreateMessage(msgInternal)"},
+        {"from": "Message routes", "to": "WebSocket stream", "data": "real-time message broadcast", "kind": "chiama", "cite": "api/message.go:408", "has": "a.Notifier.Notify(app.UserID"}
+      ],
+      "entries": [{"node": "MCP endpoint", "kind": "rotta", "what": "POST /mcp send_message tool call"}],
+      "effects": [
+        {"node": "Message", "kind": "state change", "what": "message stored for the token's application"},
+        {"node": "WebSocket stream", "kind": "state change", "what": "connected clients notified"}
+      ]
+    },
+    {
+      "name": "Message browsing, sending, and deletion",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Messages", "Message routes", "Message", "WebSocket stream"],
+      "arrows": [
+        {"from": "Account user", "to": "Messages", "data": "open feed, push message, or delete single/all messages", "kind": "attiva", "cite": "ui/src/message/Messages.tsx:56", "has": "messagesStore.loadMore(appId)"},
+        {"from": "Messages", "to": "Message routes", "data": "GET /message or /application/:id/message, POST /message, DELETE /message/*", "kind": "chiama", "cite": "ui/src/message/MessagesStore.ts:188", "has": "'message?since='"},
+        {"from": "Message", "to": "Message routes", "data": "paginated messages since cursor", "kind": "legge", "cite": "api/message.go:92", "has": "GetMessagesByUserSince("},
+        {"from": "Message routes", "to": "Message", "data": "created or deleted messages", "kind": "scrive", "cite": "api/message.go:318", "has": "a.DB.DeleteMessageByID(id)"},
+        {"from": "Message routes", "to": "WebSocket stream", "data": "broadcast of messages pushed from UI", "kind": "chiama", "cite": "api/message.go:408", "has": "a.Notifier.Notify(app.UserID"},
+        {"from": "Message routes", "to": "Messages", "data": "paged message list", "kind": "trasferisce", "cite": "api/message.go:100", "has": "func buildWithPaging("}
+      ],
+      "entries": [
+        {"node": "Messages", "kind": "controllo dell'interfaccia", "what": "Messages feed load, Push Message dialog, and Delete controls"}
+      ],
+      "effects": [
+        {"node": "Message", "kind": "state change", "what": "messages created or deleted in database"},
+        {"node": "Messages", "kind": "shown value", "what": "updated virtualized message feed"}
+      ]
+    },
+    {
+      "name": "Message action webhook invocation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Messages", "Action webhook endpoint"],
+      "arrows": [
+        {"from": "Account user", "to": "Messages", "data": "click on message action button", "kind": "attiva", "cite": "ui/src/message/MessageActions.tsx:76", "has": "onClick={onClick}"},
+        {"from": "Messages", "to": "Action webhook endpoint", "data": "browser fetch request with configured HTTP method, headers, and body", "kind": "chiama", "cite": "ui/src/message/MessageActions.tsx:31", "has": "fetch(http.url, {"},
+        {"from": "Action webhook endpoint", "to": "Messages", "data": "HTTP status displayed as snackbar feedback", "kind": "trasferisce", "cite": "ui/src/message/MessageActions.tsx:52", "has": "if (response.ok)"}
+      ],
+      "entries": [{"node": "Messages", "kind": "controllo dell'interfaccia", "what": "Action button parsed from message extras client::action"}],
+      "effects": [
+        {"node": "Action webhook endpoint", "kind": "state change", "what": "external HTTP action executed"},
+        {"node": "Messages", "kind": "shown value", "what": "success or failure snackbar shown to user"}
+      ]
+    },
+    {
+      "name": "Application lifecycle and icon uploads",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Applications", "Application routes", "Application", "Uploaded images folder"],
+      "arrows": [
+        {"from": "Account user", "to": "Applications", "data": "create, edit, reorder, regenerate token, upload/delete image, or delete app", "kind": "attiva", "cite": "ui/src/application/Applications.tsx:175", "has": "fOnSubmit={appStore.create}"},
+        {"from": "Applications", "to": "Application routes", "data": "REST requests to /application, /application/:id, /security, and /image", "kind": "chiama", "cite": "ui/src/application/AppStore.ts:102", "has": "`${config.get('url')}application`"},
+        {"from": "Application", "to": "Application routes", "data": "user's application list and ownership check", "kind": "legge", "cite": "api/application.go:148", "has": "a.DB.GetApplicationsByUser(userID)"},
+        {"from": "Application routes", "to": "Application", "data": "created, updated, reordered, token-rotated, or deleted application row", "kind": "scrive", "cite": "api/application.go:112", "has": "a.DB.CreateApplication(&app)"},
+        {"from": "Application routes", "to": "Uploaded images folder", "data": "validated image file written or old icon deleted on disk", "kind": "scrive", "cite": "api/application.go:571", "has": "out, err := os.Create(dst)"},
+        {"from": "Uploaded images folder", "to": "Application routes", "data": "icon file served on GET /image/*filepath", "kind": "legge", "cite": "router/router.go:144", "has": "g.StaticFS(\"/image\""},
+        {"from": "Application routes", "to": "Applications", "data": "updated application list, token, and icon URLs", "kind": "trasferisce", "cite": "ui/src/application/Applications.tsx:274", "has": "src={config.get('url') + app.image}"}
+      ],
+      "entries": [{"node": "Applications", "kind": "controllo dell'interfaccia", "what": "Applications screen CRUD, drag-reorder, token rotation, and image controls"}],
+      "effects": [
+        {"node": "Application", "kind": "state change", "what": "application records updated in database"},
+        {"node": "Uploaded images folder", "kind": "state change", "what": "application icon files written or removed on disk"}
+      ]
+    },
+    {
+      "name": "Client token lifecycle",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Clients", "Client routes", "Client", "WebSocket stream"],
+      "arrows": [
+        {"from": "Account user", "to": "Clients", "data": "create, rename, configure inactivity expiry, elevate, or delete client", "kind": "attiva", "cite": "ui/src/client/Clients.tsx:95", "has": "fOnSubmit={clientStore.create}"},
+        {"from": "Clients", "to": "Client routes", "data": "REST requests to /client and /client/:id", "kind": "chiama", "cite": "ui/src/client/ClientStore.ts:41", "has": "`${config.get('url')}client`"},
+        {"from": "Client", "to": "Client routes", "data": "user's client list", "kind": "legge", "cite": "api/client.go:198", "has": "a.DB.GetClientsByUser(userID)"},
+        {"from": "Client routes", "to": "Client", "data": "created, updated, elevated, or deleted client token", "kind": "scrive", "cite": "api/client.go:164", "has": "a.DB.CreateClient(&client)"},
+        {"from": "Client routes", "to": "WebSocket stream", "data": "disconnect notice when a client token is deleted", "kind": "chiama", "cite": "api/client.go:260", "has": "a.NotifyDeleted(client.UserID, client.Token)"},
+        {"from": "Client routes", "to": "Clients", "data": "updated client list and newly created token", "kind": "trasferisce", "cite": "ui/src/client/ClientStore.ts:14", "has": "`${config.get('url')}client`"}
+      ],
+      "entries": [{"node": "Clients", "kind": "controllo dell'interfaccia", "what": "Clients screen create, edit, elevate, and delete controls"}],
+      "effects": [
+        {"node": "Client", "kind": "state change", "what": "client rows updated in database"},
+        {"node": "WebSocket stream", "kind": "state change", "what": "deleted client's WebSocket streams closed"}
+      ]
+    },
+    {
+      "name": "Plugin configuration and webhook dispatch",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Account user", "Plugins", "Plugin runtime and routes", "Plugin config", "Message", "WebSocket stream"],
+      "arrows": [
+        {"from": "Account user", "to": "Plugins", "data": "toggle plugin enabled state or save YAML configuration", "kind": "attiva", "cite": "ui/src/plugin/PluginDetailView.tsx:52", "has": "pluginStore.changeConfig(pluginID, newConfig)"},
+        {"from": "Plugins", "to": "Plugin runtime and routes", "data": "GET/POST /plugin/:id/config, /display, /enable, /disable", "kind": "chiama", "cite": "ui/src/plugin/PluginStore.ts:36", "has": "`${config.get('url')}plugin/${id}/config`"},
+        {"from": "Plugin config", "to": "Plugin runtime and routes", "data": "plugin state, YAML config, and opaque storage", "kind": "legge", "cite": "api/plugin.go:65", "has": "c.DB.GetPluginConfByUser(userID)"},
+        {"from": "Plugin runtime and routes", "to": "Plugin config", "data": "updated enabled state, YAML config, and plugin storage bytes", "kind": "scrive", "cite": "api/plugin.go:403", "has": "c.DB.UpdatePluginConf(conf)"},
+        {"from": "Plugin runtime and routes", "to": "Message", "data": "message emitted by a Messenger plugin on manager.messages channel", "kind": "scrive", "cite": "plugin/manager.go:80", "has": "db.CreateMessage(internalMsg)"},
+        {"from": "Plugin runtime and routes", "to": "WebSocket stream", "data": "real-time broadcast of plugin-generated message", "kind": "chiama", "cite": "plugin/manager.go:82", "has": "notifier.Notify(message.UserID"}
+      ],
+      "entries": [
+        {"node": "Plugins", "kind": "controllo dell'interfaccia", "what": "Plugin toggle switch and YAML config Save button"},
+        {"node": "Plugin runtime and routes", "kind": "rotta", "what": "Custom plugin webhook under /plugin/:id/custom/:token/*"}
+      ],
+      "effects": [
+        {"node": "Plugin config", "kind": "state change", "what": "plugin enabled status, config, or storage updated"},
+        {"node": "Message", "kind": "state change", "what": "plugin messages persisted"},
+        {"node": "WebSocket stream", "kind": "state change", "what": "plugin messages delivered to connected clients"}
+      ]
+    },
+    {
+      "name": "Theme preference persistence",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["Account user", "Settings", "UI layout and state", "Theme preference"],
+      "arrows": [
+        {"from": "Account user", "to": "Settings", "data": "selection of system, light, or dark theme", "kind": "attiva", "cite": "ui/src/user/Settings.tsx:39", "has": "setTheme(e.target.value)"},
+        {"from": "Settings", "to": "UI layout and state", "data": "new theme key passed to setTheme callback", "kind": "chiama", "cite": "ui/src/layout/Layout.tsx:146", "has": "setTheme={setTheme}"},
+        {"from": "UI layout and state", "to": "Theme preference", "data": "theme key written to localStorage", "kind": "scrive", "cite": "ui/src/layout/Layout.tsx:82", "has": "localStorage.setItem(localStorageThemeKey, next)"},
+        {"from": "Theme preference", "to": "UI layout and state", "data": "stored theme key restored on page load", "kind": "legge", "cite": "ui/src/layout/Layout.tsx:63", "has": "window.localStorage.getItem(localStorageThemeKey)"}
+      ],
+      "entries": [{"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Theme selector on #/settings"}],
+      "effects": [
+        {"node": "Theme preference", "kind": "state change", "what": "gotify-theme updated in browser localStorage"},
+        {"node": "UI layout and state", "kind": "shown value", "what": "MUI palette switches immediately"}
+      ]
+    },
+    {
+      "name": "Admin user administration",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Users", "Authentication middleware", "User routes", "User", "WebSocket stream", "Plugin runtime and routes", "Plugin config"],
+      "arrows": [
+        {"from": "Administrator", "to": "Users", "data": "create, edit, or delete user request", "kind": "attiva", "cite": "ui/src/user/Users.tsx:91", "has": "fOnSubmit={userStore.create}"},
+        {"from": "Users", "to": "Authentication middleware", "data": "GET/POST/DELETE /user and /user/:id with elevated admin session", "kind": "chiama", "cite": "ui/src/user/UserStore.ts:24", "has": "`${config.get('url')}user`"},
+        {"from": "Authentication middleware", "to": "User routes", "data": "verified elevated admin context", "kind": "chiama", "cite": "router/router.go:267", "has": "authentication.RequireAdmin"},
+        {"from": "User", "to": "User routes", "data": "user list and last-admin safeguard count", "kind": "legge", "cite": "api/user.go:335", "has": "a.DB.CountUser(&model.User{Admin: true})"},
+        {"from": "User routes", "to": "User", "data": "created, updated, or deleted user record", "kind": "scrive", "cite": "api/user.go:347", "has": "a.DB.DeleteUserByID(id)"},
+        {"from": "User routes", "to": "WebSocket stream", "data": "close all active streams of deleted user", "kind": "chiama", "cite": "router/router.go:125", "has": "OnUserDeleted(streamHandler.NotifyDeletedUser)"},
+        {"from": "User routes", "to": "Plugin runtime and routes", "data": "initialize plugins on user creation or disable/remove on deletion", "kind": "chiama", "cite": "router/router.go:126", "has": "OnUserDeleted(pluginManager.RemoveUser)"},
+        {"from": "Plugin runtime and routes", "to": "Plugin config", "data": "plugin instances initialized or torn down", "kind": "scrive", "cite": "plugin/manager.go:424", "has": "m.db.CreatePluginConf(pluginConf)"}
+      ],
+      "entries": [{"node": "Users", "kind": "controllo dell'interfaccia", "what": "Users screen create, edit, and delete dialogs"}],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "user records added, modified, or deleted"},
+        {"node": "WebSocket stream", "kind": "state change", "what": "deleted user's WebSockets disconnected"},
+        {"node": "Plugin config", "kind": "state change", "what": "per-user plugin configs initialized or disabled"}
+      ]
+    },
+    {
+      "name": "Swagger API documentation loading",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["Developer", "Swagger UI", "Cloudflare cdnjs", "Health and API spec"],
+      "arrows": [
+        {"from": "Developer", "to": "Swagger UI", "data": "GET /docs in browser", "kind": "attiva", "cite": "router/router.go:146", "has": "g.GET(\"/docs\", docs.UI)"},
+        {"from": "Swagger UI", "to": "Cloudflare cdnjs", "data": "Swagger UI 5.29.1 CSS and JS bundles", "kind": "usa", "cite": "docs/ui.go:39", "has": "cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.29.1/swagger-ui-bundle.js"},
+        {"from": "Swagger UI", "to": "Health and API spec", "data": "GET /swagger?base= for embedded Swagger 2.0 JSON", "kind": "chiama", "cite": "docs/ui.go:50", "has": "url: \"swagger?base=\""}
+      ],
+      "entries": [{"node": "Swagger UI", "kind": "rotta", "what": "GET /docs"}],
+      "effects": [{"node": "Swagger UI", "kind": "shown value", "what": "interactive REST API documentation rendered in browser"}]
+    },
+    {
+      "name": "Let's Encrypt TLS certificate provisioning",
+      "area": "integrazioni esterne",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Server core and CLI", "Let's Encrypt", "TLS certificates cache"],
+      "arrows": [
+        {"from": "Server core and CLI", "to": "Let's Encrypt", "data": "ACME directory lookup and certificate challenges", "kind": "chiama", "cite": "runner/runner.go:142", "has": "acmeClient := &acme.Client{"},
+        {"from": "Server core and CLI", "to": "TLS certificates cache", "data": "issued TLS certificates cached on disk", "kind": "scrive", "cite": "runner/runner.go:155", "has": "autocert.DirCache("},
+        {"from": "TLS certificates cache", "to": "Server core and CLI", "data": "cached certificates loaded for TLS listener", "kind": "legge", "cite": "runner/runner.go:158", "has": "certManager.TLSConfig()"}
+      ],
+      "entries": [{"node": "Server core and CLI", "kind": "avvio di un processo", "what": "gotify serve with GOTIFY_SERVER_SSL_ENABLED=true and GOTIFY_SERVER_SSL_LETSENCRYPT_ENABLED=true"}],
+      "effects": [
+        {"node": "TLS certificates cache", "kind": "state change", "what": "TLS certificates stored in data/certs"},
+        {"node": "Server core and CLI", "kind": "state change", "what": "HTTPS listener serves ACME-managed TLS"}
+      ]
+    },
+    {
+      "name": "Server startup and initialization",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Developer", "Server core and CLI", "Server env file", "Database", "SQLite database file", "User", "Plugins folder", "Plugin runtime and routes", "OIDC routes", "OpenID Connect provider", "Uploaded images folder"],
+      "arrows": [
+        {"from": "Developer", "to": "Server core and CLI", "data": "gotify serve command", "kind": "attiva", "cite": "app.go:53", "has": "case \"serve\", \"\":"} ,
+        {"from": "Server env file", "to": "Server core and CLI", "data": "GOTIFY_* environment settings", "kind": "legge", "cite": "config/file.go:38", "has": "godotenv.Load(file)"},
+        {"from": "Server core and CLI", "to": "Uploaded images folder", "data": "ensure image directory exists", "kind": "scrive", "cite": "app.go:104", "has": "os.MkdirAll(conf.UploadedImagesDir"},
+        {"from": "Server core and CLI", "to": "Plugins folder", "data": "ensure plugins directory exists", "kind": "scrive", "cite": "app.go:99", "has": "os.MkdirAll(conf.PluginsDir"},
+        {"from": "Server core and CLI", "to": "Database", "data": "open database connection and auto-migrate schema", "kind": "chiama", "cite": "app.go:109", "has": "database.New("},
+        {"from": "Database", "to": "SQLite database file", "data": "SQLite file creation and schema migration (default dialect)", "kind": "scrive", "cite": "database/database.go:58", "has": "sqlite.Open(connection)"},
+        {"from": "Database", "to": "User", "data": "seed initial admin user when table is empty and local auth is enabled", "kind": "scrive", "cite": "database/database.go:101", "has": "db.Create(&model.User{Name: defaultUser"},
+        {"from": "Server core and CLI", "to": "Plugin runtime and routes", "data": "initialize plugin manager", "kind": "chiama", "cite": "router/router.go:115", "has": "plugin.NewManager("},
+        {"from": "Plugins folder", "to": "Plugin runtime and routes", "data": "shared-library plugin files loaded via plugin.Open", "kind": "legge", "cite": "plugin/manager.go:233", "has": "plugin.Open(pluginPath)"},
+        {"from": "Server core and CLI", "to": "OIDC routes", "data": "initialize OIDC relying party when GOTIFY_OIDC_ENABLED is true", "kind": "chiama", "cite": "router/router.go:132", "has": "api.NewOIDC(conf, db, userChangeNotifier)"},
+        {"from": "OIDC routes", "to": "OpenID Connect provider", "data": "OIDC discovery document fetch", "kind": "chiama", "cite": "api/oidc.go:63", "has": "rp.NewRelyingPartyOIDC("}
+      ],
+      "entries": [{"node": "Server core and CLI", "kind": "avvio di un processo", "what": "gotify serve"}],
+      "effects": [
+        {"node": "Database", "kind": "state change", "what": "schema auto-migrated and initial admin seeded"},
+        {"node": "Plugin runtime and routes", "kind": "state change", "what": "plugins loaded and initialized for every user"},
+        {"node": "Server core and CLI", "kind": "state change", "what": "HTTP (and optional HTTPS) server listening"}
+      ]
+    },
+    {
+      "name": "Periodic expired client cleanup",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Expired client cleanup", "WebSocket stream", "Client"],
+      "arrows": [
+        {"from": "WebSocket stream", "to": "Expired client cleanup", "data": "tokens of currently connected WebSocket clients", "kind": "legge", "cite": "router/router.go:80", "has": "CollectConnectedClientTokens()"},
+        {"from": "Expired client cleanup", "to": "Client", "data": "refreshed last_used and expires_at for active tokens and deletion of expired clients", "kind": "scrive", "cite": "router/router.go:85", "has": "db.CleanupExpiredClients(now)"},
+        {"from": "Expired client cleanup", "to": "WebSocket stream", "data": "disconnect signal for each expired client", "kind": "chiama", "cite": "router/router.go:87", "has": "streamHandler.NotifyDeletedClient(c.UserID, c.Token)"}
+      ],
+      "entries": [{"node": "Expired client cleanup", "kind": "orario", "what": "5-minute time.NewTicker goroutine started in router.Create"}],
+      "effects": [
+        {"node": "Client", "kind": "state change", "what": "active tokens renewed and expired tokens deleted"},
+        {"node": "WebSocket stream", "kind": "state change", "what": "expired clients disconnected"}
+      ]
+    },
+    {
+      "name": "Health check probe",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Developer", "Health and API spec", "Database"],
+      "arrows": [
+        {"from": "Developer", "to": "Health and API spec", "data": "GET or HEAD /health (also run by Docker HEALTHCHECK)", "kind": "chiama", "cite": "docker/Dockerfile:72", "has": "http://localhost:$GOTIFY_SERVER_PORT/health"},
+        {"from": "Database", "to": "Health and API spec", "data": "SQL connection ping result", "kind": "legge", "cite": "api/health.go:35", "has": "a.DB.Ping()"},
+        {"from": "Health and API spec", "to": "Developer", "data": "JSON health and database status (200 green or 500 orange/red)", "kind": "trasferisce", "cite": "api/health.go:42", "has": "model.Health{"}
+      ],
+      "entries": [{"node": "Health and API spec", "kind": "rotta", "what": "GET /health and HEAD /health"}],
+      "effects": [{"node": "Health and API spec", "kind": "returned value", "what": "200 or 500 JSON health payload"}]
+    },
+    {
+      "name": "Legacy YAML config migration",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Developer", "Server core and CLI"],
+      "arrows": [
+        {"from": "Developer", "to": "Server core and CLI", "data": "gotify migrate-config <file.yml>", "kind": "attiva", "cite": "app.go:65", "has": "case \"migrate-config\":"},
+        {"from": "Server core and CLI", "to": "Developer", "data": "converted GOTIFY_* dotenv text printed to stdout", "kind": "trasferisce", "cite": "app.go:71", "has": "fmt.Fprintln(stdout, content)"}
+      ],
+      "entries": [{"node": "Server core and CLI", "kind": "comando", "what": "gotify migrate-config <file.yml>"}],
+      "effects": [{"node": "Server core and CLI", "kind": "returned value", "what": "migrated env file written to stdout"}]
+    },
+    {
+      "name": "CI test, build, and release pipeline",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Github Actions", "CI and release workflow", "Web UI", "Gotify server", "End-to-end UI tests", "Dex", "Codecov", "Docker Hub", "GitHub"],
+      "arrows": [
+        {"from": "Github Actions", "to": "CI and release workflow", "data": "push or pull_request trigger", "kind": "attiva", "cite": ".github/workflows/build.yml:2", "has": "on: [push, pull_request]"},
+        {"from": "CI and release workflow", "to": "Web UI", "data": "yarn install and make build-js producing ui/build for go:embed", "kind": "chiama", "cite": ".github/workflows/build.yml:21", "has": "make build-js"},
+        {"from": "CI and release workflow", "to": "Gotify server", "data": "golangci-lint, Go race/coverage tests, Swagger check, and cross-arch binaries", "kind": "chiama", "cite": ".github/workflows/build.yml:29", "has": "make test"},
+        {"from": "CI and release workflow", "to": "End-to-end UI tests", "data": "Vitest + Puppeteer run against compiled gotify binary", "kind": "chiama", "cite": "Makefile:28", "has": "GOTIFY_EXE=../removeme/gotify yarn test"},
+        {"from": "End-to-end UI tests", "to": "Dex", "data": "Docker container spawned for OIDC browser tests", "kind": "chiama", "cite": "ui/src/tests/dex.ts:74", "has": "spawn('docker'"},
+        {"from": "CI and release workflow", "to": "Codecov", "data": "Go coverage.txt upload", "kind": "scrive", "cite": ".github/workflows/build.yml:31", "has": "codecov/codecov-action@v7"},
+        {"from": "CI and release workflow", "to": "Docker Hub", "data": "multi-arch gotify/server container image push", "kind": "scrive", "cite": ".github/workflows/build.yml:64", "has": "make DOCKER_BUILD_PUSH=true build-docker"},
+        {"from": "CI and release workflow", "to": "GitHub", "data": "multi-arch ghcr.io image push and release zip archives", "kind": "scrive", "cite": ".github/workflows/build.yml:69", "has": "svenstaro/upload-release-action@v2"}
+      ],
+      "entries": [{"node": "CI and release workflow", "kind": "evento del repository", "what": "push or pull_request in .github/workflows/build.yml"}],
+      "effects": [
+        {"node": "Codecov", "kind": "state change", "what": "coverage report uploaded"},
+        {"node": "Docker Hub", "kind": "state change", "what": "multi-arch Docker images published on tags and master"},
+        {"node": "GitHub", "kind": "state change", "what": "GHCR images and release zip artifacts published"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "go.mod", "kind": "go-module"},
+    {"path": "ui", "manifest": "ui/package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {"what": "Non-code root files (README.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, CODEOWNERS, LICENSE, ui.png, .editorconfig, .gitignore, .dockerignore)", "why": "documentation, governance, screenshots, and editor/VCS metadata rather than runtime modules"},
+    {"what": "Custom plugin routes under /plugin/:id/custom/:token/*", "why": "exact sub-paths and behavior depend on third-party Go .so plugins loaded dynamically from GOTIFY_PLUGINSDIR at runtime (only example plugins under plugin/example/ exist in this repository)"},
+    {"what": "External native clients (gotify/android, gotify/cli)", "why": "maintained in separate repositories (README.md:39-40) outside this checkout; only the server-side REST, WebSocket, and /auth/oidc/external/* endpoints are present here"},
+    {"what": "Exact destination of Message action webhook requests", "why": "HTTP method, URL, headers, and body are supplied dynamically at runtime inside message extras under client::action (ui/src/message/MessageActions.tsx:31)"}
+  ]
+}

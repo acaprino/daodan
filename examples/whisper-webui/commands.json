@@ -406,7 +406,6 @@
   {
    "kind": "starts",
    "unit": "backend",
-   "interface": "REST API",
    "root": ".",
    "argv": ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"],
    "source": "project",
@@ -416,7 +415,6 @@
    "has": "ENTRYPOINT [\"uvicorn\", \"backend.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
    "port": 8000,
    "port_in": "backend/Dockerfile:36",
-   "surface": "web",
    "needs": {
     "commands": [{"name": "pip install -U -r backend/requirements-backend.txt", "at": "backend/Dockerfile:15"}],
     "env": [{"name": "DB_URL", "at": "backend/main.py:38"}],
@@ -428,7 +426,6 @@
   {
    "kind": "starts",
    "unit": "backend",
-   "interface": "REST API",
    "root": ".",
    "argv": ["docker", "compose", "-f", "backend/docker-compose.yaml", "up"],
    "source": "project",
@@ -439,7 +436,6 @@
    "has": "docker compose -f backend/docker-compose.yaml up",
    "port": 8000,
    "port_in": "backend/docker-compose.yaml:18",
-   "surface": "web",
    "needs": {"tools": [{"name": "docker", "at": "backend/docker-compose.yaml:1"}]},
    "what": "Runs the containerized FastAPI REST API backend publishing port 8000.",
    "in_daodan": "not measured"
@@ -447,7 +443,6 @@
   {
    "kind": "starts",
    "unit": "backend",
-   "interface": "Nginx proxy",
    "root": "backend/nginx",
    "argv": ["nginx", "-c", "/path/to/Whisper-WebUI/backend/nginx/nginx.conf"],
    "source": "project",
@@ -458,7 +453,6 @@
    "has": "nginx -c \"/path/to/Whisper-WebUI/backend/nginx/nginx.conf\"",
    "port": 80,
    "port_in": "backend/nginx/nginx.conf:9",
-   "surface": "web",
    "needs": {
     "files": [{"name": "backend/nginx/nginx.conf", "at": "backend/README.md:41"}],
     "tools": [{"name": "nginx", "at": "backend/README.md:41"}]

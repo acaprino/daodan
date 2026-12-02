@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/navidrome/navidrome",
+  "commit": "498fb5e14acff9122c723e3791c24ff2784e704a",
+  "licence": "GPL-3.0",
+  "why": "Real-world repository navidrome/navidrome (Go BE + React UI + Makefile + air)."
+}

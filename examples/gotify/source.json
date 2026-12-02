@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/gotify/server",
+  "commit": "03dfc3d7cbb4c1f5a99f28ad560bf05a42445f3d",
+  "licence": "MIT AND CC-BY-4.0",
+  "why": "Self-hosted push notification server (gotify/server v3) pairing a Go/Gin REST, WebSocket, OIDC, MCP, and Go-plugin backend (GORM over SQLite, PostgreSQL, or MySQL, with Let's Encrypt ACME TLS) with a React 19/TypeScript/Vite/MUI/MobX Web UI embedded via go:embed, Makefile cross-compilation, multi-stage Dockerfile, and Vitest/Puppeteer end-to-end tests."
+}

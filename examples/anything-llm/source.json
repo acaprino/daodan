@@ -2,5 +2,5 @@
   "repo": "https://github.com/Mintplex-Labs/anything-llm",
   "commit": "b01447009150507ae0cfd1304e3492fcaf2a92d8",
   "licence": "MIT",
-  "why": "Real-world repository Mintplex-Labs/anything-llm (Express BE + React/Vite FE + Python collector)."
+  "why": "Multi-service Node.js RAG and AI-agent platform combining an Express/Prisma API server, a React/Vite web UI, a separate Express/Puppeteer document-collector service, Helm and Terraform cloud-deployment definitions, and two Git submodules (embed widget and browser extension)."
 }

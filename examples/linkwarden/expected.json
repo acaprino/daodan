@@ -1,0 +1,2879 @@
+{
+  "languages": [
+    {
+      "path": "apps/web/pages/dashboard.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "apps/worker/worker.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "vitest.config.mts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "apps/web/next.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "apps/web/e2e/support/mail-sink.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "apps/extension/postcss.config.cjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "apps/web/styles/globals.css",
+      "language": "CSS"
+    },
+    {
+      "path": "apps/extension/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "packages/prisma/schema.prisma",
+      "language": "Prisma"
+    },
+    {
+      "path": "packages/prisma/migrations/20230719181459_init/migration.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/AppDelegate.swift",
+      "language": "Swift"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "docker-compose.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Info.plist",
+      "language": "XML Property List"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "apps/mobile/nativewind-env.d.ts",
+      "why": "generated"
+    },
+    {
+      "path": "apps/extension/version.xcconfig",
+      "why": "generated"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "apps/extension/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "apps/mobile/.maestro/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/CODE_OF_CONDUCT.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": "assets/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/assets/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/public/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Resources/Icon.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/mobile/assets/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/screenshots/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/android-chrome-192x192.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/android-chrome-512x512.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/apple-touch-icon.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/favicon-16x16.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/favicon-32x32.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/favicon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/icon-small-150x150.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/icon.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/linkwarden_dark.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/linkwarden_light.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/web/public/logo_maskable.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-128@1x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-128@2x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-16@1x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-16@2x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-256@1x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-256@2x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-32@1x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-32@2x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-512@1x.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/extension/safari/Linkwarden/Linkwarden/Assets.xcassets/AppIcon.appiconset/mac-icon-512@2x.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "linkwarden",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@linkwarden/web",
+      "kind": "npm-package",
+      "root": "apps/web",
+      "manifest": "apps/web/package.json",
+      "source_roots": [
+        "apps/web/pages",
+        "apps/web/components",
+        "apps/web/hooks",
+        "apps/web/layouts",
+        "apps/web/lib",
+        "apps/web/store",
+        "apps/web/styles",
+        "apps/web/types"
+      ],
+      "depends_on": [
+        "@linkwarden/filesystem",
+        "@linkwarden/lib",
+        "@linkwarden/prisma",
+        "@linkwarden/router",
+        "@linkwarden/types"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/web/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/web/*"
+          ]
+        },
+        "entry_files": [
+          "apps/web/pages/_app.tsx",
+          "apps/web/pages/_document.tsx",
+          "apps/web/pages/index.tsx",
+          "apps/web/pages/api/v1/auth/[...nextauth].ts"
+        ]
+      }
+    },
+    {
+      "name": "@linkwarden/worker",
+      "kind": "npm-package",
+      "root": "apps/worker",
+      "manifest": "apps/worker/package.json",
+      "source_roots": [
+        "apps/worker"
+      ],
+      "depends_on": [
+        "@linkwarden/filesystem",
+        "@linkwarden/lib",
+        "@linkwarden/prisma",
+        "@linkwarden/types"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/worker/tsconfig.json"
+        ],
+        "entry_files": [
+          "apps/worker/index.ts",
+          "apps/worker/worker.ts"
+        ]
+      }
+    },
+    {
+      "name": "@linkwarden/extension",
+      "kind": "npm-package",
+      "root": "apps/extension",
+      "manifest": "apps/extension/package.json",
+      "source_roots": [
+        "apps/extension/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "apps/extension/tsconfig.json",
+          "apps/extension/tsconfig.node.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/extension/src/*"
+          ]
+        },
+        "entry_files": [
+          "apps/extension/index.html",
+          "apps/extension/src/pages/Popup/main.tsx",
+          "apps/extension/src/pages/Options/Options.tsx",
+          "apps/extension/src/pages/Background/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@linkwarden/mobile",
+      "kind": "npm-package",
+      "root": "apps/mobile",
+      "manifest": "apps/mobile/package.json",
+      "source_roots": [
+        "apps/mobile/app",
+        "apps/mobile/components",
+        "apps/mobile/lib",
+        "apps/mobile/store",
+        "apps/mobile/styles",
+        "apps/mobile/types",
+        "apps/mobile/plugins"
+      ],
+      "depends_on": [
+        "@linkwarden/lib",
+        "@linkwarden/prisma",
+        "@linkwarden/router",
+        "@linkwarden/types"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/mobile/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/mobile/*"
+          ]
+        },
+        "entry_files": [
+          "apps/mobile/app/_layout.tsx",
+          "apps/mobile/app/index.tsx"
+        ]
+      }
+    },
+    {
+      "name": "@linkwarden/filesystem",
+      "kind": "npm-package",
+      "root": "packages/filesystem",
+      "manifest": "packages/filesystem/package.json",
+      "source_roots": [
+        "packages/filesystem"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/filesystem/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@linkwarden/lib",
+      "kind": "npm-package",
+      "root": "packages/lib",
+      "manifest": "packages/lib/package.json",
+      "source_roots": [
+        "packages/lib"
+      ],
+      "depends_on": [
+        "@linkwarden/filesystem",
+        "@linkwarden/prisma",
+        "@linkwarden/types"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@linkwarden/prisma",
+      "kind": "npm-package",
+      "root": "packages/prisma",
+      "manifest": "packages/prisma/package.json",
+      "source_roots": [
+        "packages/prisma"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/prisma/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@linkwarden/router",
+      "kind": "npm-package",
+      "root": "packages/router",
+      "manifest": "packages/router/package.json",
+      "source_roots": [
+        "packages/router"
+      ],
+      "depends_on": [
+        "@linkwarden/lib",
+        "@linkwarden/prisma",
+        "@linkwarden/types"
+      ],
+      "config": {}
+    },
+    {
+      "name": "@linkwarden/types",
+      "kind": "npm-package",
+      "root": "packages/types",
+      "manifest": "packages/types/package.json",
+      "source_roots": [
+        "packages/types"
+      ],
+      "depends_on": [
+        "@linkwarden/prisma"
+      ],
+      "config": {}
+    },
+    {
+      "name": "Linkwarden for Safari",
+      "kind": "xcode-target",
+      "root": "apps/extension/safari/Linkwarden",
+      "manifest": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj",
+      "source_roots": [
+        "apps/extension/safari/Linkwarden/Linkwarden"
+      ],
+      "depends_on": [
+        "Linkwarden Extension"
+      ],
+      "config": {
+        "entry_files": [
+          "apps/extension/safari/Linkwarden/Linkwarden/AppDelegate.swift"
+        ]
+      }
+    },
+    {
+      "name": "Linkwarden Extension",
+      "kind": "xcode-target",
+      "root": "apps/extension/safari/Linkwarden",
+      "manifest": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj",
+      "source_roots": [
+        "apps/extension/safari/Linkwarden/Linkwarden Extension"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "apps/extension/safari/Linkwarden/Linkwarden Extension/SafariWebExtensionHandler.swift"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "yarn",
+    "root": ".",
+    "members": [
+      "apps/extension",
+      "apps/mobile",
+      "apps/web",
+      "apps/worker",
+      "packages/filesystem",
+      "packages/lib",
+      "packages/prisma",
+      "packages/router",
+      "packages/types"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "yarn",
+      "version": "4.12.0",
+      "declared_in": "package.json#packageManager"
+    },
+    {
+      "tool": "rust",
+      "version": "1.96",
+      "declared_in": "Dockerfile"
+    },
+    {
+      "tool": "node",
+      "version": "22.23.4",
+      "declared_in": "Dockerfile"
+    },
+    {
+      "tool": "node",
+      "version": "20",
+      "declared_in": ".github/actions/setup/action.yml"
+    },
+    {
+      "tool": "node",
+      "version": "20",
+      "declared_in": ".github/workflows/extension-build.yml"
+    },
+    {
+      "tool": "node",
+      "version": "20",
+      "declared_in": ".github/workflows/mobile-release.yml"
+    },
+    {
+      "tool": "java",
+      "version": "17",
+      "declared_in": ".github/workflows/mobile-release.yml"
+    },
+    {
+      "tool": "node",
+      "version": "20",
+      "declared_in": ".devcontainer/devcontainer.json"
+    },
+    {
+      "tool": "eas-cli",
+      "version": ">= 16.20.1",
+      "declared_in": "apps/mobile/eas.json#cli.version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "linkwarden",
+      "name": "concurrently",
+      "declared": "^9.1.2",
+      "resolved": "9.1.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "linkwarden",
+      "name": "dotenv-cli",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "linkwarden",
+      "name": "patch-package",
+      "declared": "^8.0.1",
+      "resolved": "8.0.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "linkwarden",
+      "name": "vitest",
+      "declared": "^4.1.0",
+      "resolved": "4.1.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@apple/app-store-server-library",
+      "declared": "^3.1.0",
+      "resolved": "3.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@atlaskit/tree",
+      "declared": "^8.8.7",
+      "resolved": "8.8.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@auth/prisma-adapter",
+      "declared": "^2.11.3",
+      "resolved": "2.11.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@dnd-kit/core",
+      "declared": "^6.3.1",
+      "resolved": "6.3.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@dnd-kit/modifiers",
+      "declared": "^9.0.0",
+      "resolved": "9.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@dnd-kit/sortable",
+      "declared": "^10.0.0",
+      "resolved": "10.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@dnd-kit/utilities",
+      "declared": "^3.2.2",
+      "resolved": "3.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@headlessui/react",
+      "declared": "^1.7.15",
+      "resolved": "1.7.15",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@phosphor-icons/core",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@phosphor-icons/react",
+      "declared": "^2.1.7",
+      "resolved": "2.1.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@radix-ui/react-checkbox",
+      "declared": "^1.3.3",
+      "resolved": "1.3.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@radix-ui/react-dropdown-menu",
+      "declared": "^2.1.15",
+      "resolved": "2.1.15",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@radix-ui/react-separator",
+      "declared": "^1.1.7",
+      "resolved": "1.1.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@radix-ui/react-slot",
+      "declared": "^1.2.3",
+      "resolved": "1.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@radix-ui/react-tabs",
+      "declared": "^1.1.12",
+      "resolved": "1.1.12",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@radix-ui/react-tooltip",
+      "declared": "^1.2.7",
+      "resolved": "1.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@stripe/stripe-js",
+      "declared": "^7.8.0",
+      "resolved": "7.8.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@tanstack/react-query",
+      "declared": "^5.51.15",
+      "resolved": "5.51.15",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@tanstack/react-query-devtools",
+      "declared": "^5.51.15",
+      "resolved": "5.51.15",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@tanstack/react-virtual",
+      "declared": "3.14.13",
+      "resolved": "3.14.13",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "axios",
+      "declared": "^1.20.0",
+      "resolved": "1.20.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "bcrypt",
+      "declared": "^6.0.0",
+      "resolved": "6.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "bootstrap-icons",
+      "declared": "^1.11.2",
+      "resolved": "1.11.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "class-variance-authority",
+      "declared": "^0.7.1",
+      "resolved": "0.7.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "clsx",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "colorjs.io",
+      "declared": "^0.5.2",
+      "resolved": "0.5.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "csstype",
+      "declared": "^3.1.2",
+      "resolved": "3.1.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "dompurify",
+      "declared": "^3.4.17",
+      "resolved": "3.4.17",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "eslint-config-next",
+      "declared": "13.4.9",
+      "resolved": "13.4.9",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "formidable",
+      "declared": "^3.5.1",
+      "resolved": "3.5.4",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "fuse.js",
+      "declared": "^7.0.0",
+      "resolved": "7.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "google-auth-library",
+      "declared": "^10.9.0",
+      "resolved": "10.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "handlebars",
+      "declared": "^4.7.10",
+      "resolved": "4.7.10",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "himalaya",
+      "declared": "^1.1.0",
+      "resolved": "1.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "https-proxy-agent",
+      "declared": "^7.0.6",
+      "resolved": "7.0.6",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "i18next",
+      "declared": "^23.11.5",
+      "resolved": "23.11.5",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "jimp",
+      "declared": "^0.22.10",
+      "resolved": "0.22.10",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "jsdom",
+      "declared": "^22.1.0",
+      "resolved": "22.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "jszip",
+      "declared": "^3.10.1",
+      "resolved": "3.10.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "lucide-react",
+      "declared": "^0.511.0",
+      "resolved": "0.511.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "micro",
+      "declared": "^10.0.1",
+      "resolved": "10.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "next",
+      "declared": "15.5.29",
+      "resolved": "15.5.29",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "next-auth",
+      "declared": "^4.22.1",
+      "resolved": "4.24.15",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "next-i18next",
+      "declared": "^15.3.0",
+      "resolved": "15.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "node-fetch",
+      "declared": "^2.7.0",
+      "resolved": "2.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "nodemailer",
+      "declared": "^10.1.4",
+      "resolved": "10.1.4",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "papaparse",
+      "declared": "^5.5.3",
+      "resolved": "5.5.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "playwright",
+      "declared": "1.57.0",
+      "resolved": "1.57.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "posthog-js",
+      "declared": "1.438.13",
+      "resolved": "1.438.13",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "posthog-node",
+      "declared": "5.56.4",
+      "resolved": "5.56.4",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react",
+      "declared": "19.2.3",
+      "resolved": "19.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-colorful",
+      "declared": "^5.6.1",
+      "resolved": "5.6.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-dom",
+      "declared": "19.2.3",
+      "resolved": "19.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-hot-toast",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-i18next",
+      "declared": "^14.1.2",
+      "resolved": "14.1.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-image-file-resizer",
+      "declared": "^0.4.8",
+      "resolved": "0.4.8",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-intersection-observer",
+      "declared": "^9.13.0",
+      "resolved": "9.13.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-masonry-css",
+      "declared": "^1.0.16",
+      "resolved": "1.0.16",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-select",
+      "declared": "^5.7.4",
+      "resolved": "5.7.4",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-spinners",
+      "declared": "^0.14.1",
+      "resolved": "0.14.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "react-window",
+      "declared": "^1.8.10",
+      "resolved": "1.8.10",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "rss",
+      "declared": "^1.2.2",
+      "resolved": "1.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "rss-parser",
+      "declared": "^3.13.0",
+      "resolved": "3.13.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "sharp",
+      "declared": "^0.35.5",
+      "resolved": "0.35.5",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "socks-proxy-agent",
+      "declared": "^8.0.2",
+      "resolved": "8.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "stripe",
+      "declared": "^18.4.0",
+      "resolved": "18.4.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "tailwind-merge",
+      "declared": "^3.3.0",
+      "resolved": "3.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "tailwindcss-animate",
+      "declared": "^1.0.7",
+      "resolved": "1.0.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "vaul",
+      "declared": "^1.1.1",
+      "resolved": "1.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "zod",
+      "declared": "^4.6.6",
+      "resolved": "4.6.6",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "zustand",
+      "declared": "^4.3.8",
+      "resolved": "4.3.8",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@playwright/test",
+      "declared": "1.57.0",
+      "resolved": "1.57.0",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/bcrypt",
+      "declared": "^5.0.0",
+      "resolved": "5.0.0",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/crypto-js",
+      "declared": "^4.1.1",
+      "resolved": "4.1.1",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/formidable",
+      "declared": "^3.4.5",
+      "resolved": "3.4.5",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/jsdom",
+      "declared": "^21.1.3",
+      "resolved": "21.1.3",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/node",
+      "declared": "^20.10.4",
+      "resolved": "20.10.4",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/node-fetch",
+      "declared": "^2.6.10",
+      "resolved": "2.6.10",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/papaparse",
+      "declared": "^5.3.16",
+      "resolved": "5.3.16",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/react",
+      "declared": "^19.1.0",
+      "resolved": "19.2.14",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/react-dom",
+      "declared": "^19.1.0",
+      "resolved": "19.2.3",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/react-window",
+      "declared": "^1.8.8",
+      "resolved": "1.8.8",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/rss",
+      "declared": "^0.0.32",
+      "resolved": "0.0.32",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "@types/shelljs",
+      "declared": "^0.8.15",
+      "resolved": "0.8.15",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "autoprefixer",
+      "declared": "^10.4.14",
+      "resolved": "10.4.14",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "daisyui",
+      "declared": "^4.4.2",
+      "resolved": "4.4.2",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "eslint",
+      "declared": "8.57.1",
+      "resolved": "8.57.1",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "postcss",
+      "declared": "^8.4.26",
+      "resolved": "8.5.26",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "prettier",
+      "declared": "3.1.1",
+      "resolved": "3.1.1",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "tailwindcss",
+      "declared": "^3.4.17",
+      "resolved": "3.4.17",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/web",
+      "name": "typescript",
+      "declared": "^5.8.3",
+      "resolved": "5.8.3",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "@ai-sdk/anthropic",
+      "declared": "2.0.56",
+      "resolved": "2.0.56",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "@ai-sdk/azure",
+      "declared": "2.0.88",
+      "resolved": "2.0.88",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "@ai-sdk/openai-compatible",
+      "declared": "1.0.29",
+      "resolved": "1.0.29",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "@ai-sdk/perplexity",
+      "declared": "2.0.22",
+      "resolved": "2.0.22",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "@mozilla/readability",
+      "declared": "^0.6.0",
+      "resolved": "0.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "@openrouter/ai-sdk-provider",
+      "declared": "1.5.4",
+      "resolved": "1.5.4",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "ai",
+      "declared": "^5.0.113",
+      "resolved": "5.0.113",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "axios",
+      "declared": "^1.20.0",
+      "resolved": "1.20.0",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "dompurify",
+      "declared": "^3.4.17",
+      "resolved": "3.4.17",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "handlebars",
+      "declared": "^4.7.10",
+      "resolved": "4.7.10",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "https-proxy-agent",
+      "declared": "^7.0.6",
+      "resolved": "7.0.6",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "jsdom",
+      "declared": "^22.1.0",
+      "resolved": "22.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "meilisearch",
+      "declared": "^0.48.2",
+      "resolved": "0.48.2",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "node-fetch",
+      "declared": "^2.7.0",
+      "resolved": "2.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "ollama-ai-provider-v2",
+      "declared": "^1.5.5",
+      "resolved": "1.5.5",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "playwright",
+      "declared": "^1.55.0",
+      "resolved": "1.57.0",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "rss-parser",
+      "declared": "^3.13.0",
+      "resolved": "3.13.0",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "socks-proxy-agent",
+      "declared": "^8.0.2",
+      "resolved": "8.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "tsx",
+      "declared": "^4.19.3",
+      "resolved": "4.19.3",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "zod",
+      "declared": "^4.6.6",
+      "resolved": "4.6.6",
+      "scope": "runtime",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "@playwright/test",
+      "declared": "1.57.0",
+      "resolved": "1.57.0",
+      "scope": "dev",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "@types/node",
+      "declared": "^22.14.1",
+      "resolved": "22.14.1",
+      "scope": "dev",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "nodemon",
+      "declared": "^3.1.9",
+      "resolved": "3.1.9",
+      "scope": "dev",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/worker",
+      "name": "typescript",
+      "declared": "^5.8.3",
+      "resolved": "5.8.3",
+      "scope": "dev",
+      "declared_in": "apps/worker/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@hookform/resolvers",
+      "declared": "^5.9.1",
+      "resolved": "5.9.1",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-checkbox",
+      "declared": "^1.3.3",
+      "resolved": "1.3.3",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-dialog",
+      "declared": "^1.1.23",
+      "resolved": "1.1.23",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-dropdown-menu",
+      "declared": "^2.1.15",
+      "resolved": "2.1.15",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-icons",
+      "declared": "^1.3.2",
+      "resolved": "1.3.2",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-label",
+      "declared": "^2.1.15",
+      "resolved": "2.1.15",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-popover",
+      "declared": "^1.1.23",
+      "resolved": "1.1.23",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-separator",
+      "declared": "^1.1.7",
+      "resolved": "1.1.7",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-slot",
+      "declared": "^1.2.3",
+      "resolved": "1.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@radix-ui/react-toast",
+      "declared": "^1.2.23",
+      "resolved": "1.2.23",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@tanstack/react-query",
+      "declared": "^5.51.15",
+      "resolved": "5.51.15",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@types/chrome",
+      "declared": "^0.2.6",
+      "resolved": "0.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "axios",
+      "declared": "^1.20.0",
+      "resolved": "1.20.0",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "class-variance-authority",
+      "declared": "^0.7.1",
+      "resolved": "0.7.1",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "clsx",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "lucide-react",
+      "declared": "^0.511.0",
+      "resolved": "0.511.0",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "query-string",
+      "declared": "^9.5.0",
+      "resolved": "9.5.0",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "react",
+      "declared": "19.2.3",
+      "resolved": "19.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "react-dom",
+      "declared": "19.2.3",
+      "resolved": "19.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "react-hook-form",
+      "declared": "^7.85.0",
+      "resolved": "7.86.0",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "tailwind-merge",
+      "declared": "^3.3.0",
+      "resolved": "3.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "tailwindcss-animate",
+      "declared": "^1.0.7",
+      "resolved": "1.0.7",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "zod",
+      "declared": "^4.6.6",
+      "resolved": "4.6.6",
+      "scope": "runtime",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@playwright/test",
+      "declared": "1.57.0",
+      "resolved": "1.57.0",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@types/firefox-webext-browser",
+      "declared": "^143.0.0",
+      "resolved": "143.0.0",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@types/node",
+      "declared": "^22.14.1",
+      "resolved": "22.14.1",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@types/react",
+      "declared": "^19.1.0",
+      "resolved": "19.2.14",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@types/react-dom",
+      "declared": "^19.1.0",
+      "resolved": "19.2.3",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@types/webextension-polyfill",
+      "declared": "^0.12.5",
+      "resolved": "0.12.5",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@typescript-eslint/eslint-plugin",
+      "declared": "^7.18.0",
+      "resolved": "7.18.0",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@typescript-eslint/parser",
+      "declared": "^7.18.0",
+      "resolved": "7.18.0",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@vitejs/plugin-react",
+      "declared": "^5.2.0",
+      "resolved": "5.2.0",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "@webext-core/fake-browser",
+      "declared": "^2.0.1",
+      "resolved": "2.0.1",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "autoprefixer",
+      "declared": "^10.4.14",
+      "resolved": "10.4.14",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "concurrently",
+      "declared": "^9.1.2",
+      "resolved": "9.1.2",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "eslint",
+      "declared": "8.57.1",
+      "resolved": "8.57.1",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "eslint-plugin-react-hooks",
+      "declared": "^5.2.0",
+      "resolved": "5.2.0",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "eslint-plugin-react-refresh",
+      "declared": "^0.4.24",
+      "resolved": "0.4.26",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "postcss",
+      "declared": "^8.4.26",
+      "resolved": "8.5.26",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "tailwindcss",
+      "declared": "^3.4.17",
+      "resolved": "3.4.17",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "typescript",
+      "declared": "^5.8.3",
+      "resolved": "5.8.3",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "vite",
+      "declared": "^7.3.7",
+      "resolved": "7.3.7",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "web-ext",
+      "declared": "^10.8.0",
+      "resolved": "10.8.0",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/extension",
+      "name": "webextension-polyfill",
+      "declared": "^0.12.0",
+      "resolved": "0.12.0",
+      "scope": "dev",
+      "declared_in": "apps/extension/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@expo/vector-icons",
+      "declared": "^15.0.3",
+      "resolved": "15.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@linkwarden/react-native-render-html",
+      "declared": "^6.3.4",
+      "resolved": "6.3.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@react-native-async-storage/async-storage",
+      "declared": "2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@react-native-community/netinfo",
+      "declared": "12.0.1",
+      "resolved": "12.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@react-native-google-signin/google-signin",
+      "declared": "^15.0.0",
+      "resolved": "15.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@react-native-menu/menu",
+      "declared": "2.0.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@tanstack/react-query",
+      "declared": "^5.51.15",
+      "resolved": "5.51.15",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@tanstack/react-query-persist-client",
+      "declared": "^5.51.15",
+      "resolved": "5.76.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "class-variance-authority",
+      "declared": "^0.7.1",
+      "resolved": "0.7.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo",
+      "declared": "~57.0.31",
+      "resolved": "57.0.31",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-apple-authentication",
+      "declared": "~57.0.2",
+      "resolved": "57.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-application",
+      "declared": "~57.0.3",
+      "resolved": "57.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-blur",
+      "declared": "~57.0.3",
+      "resolved": "57.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-build-properties",
+      "declared": "~57.0.22",
+      "resolved": "57.0.22",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-clipboard",
+      "declared": "~57.0.2",
+      "resolved": "57.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-constants",
+      "declared": "~57.0.22",
+      "resolved": "57.0.22",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-dev-client",
+      "declared": "~57.0.20",
+      "resolved": "57.0.20",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-device",
+      "declared": "~57.0.2",
+      "resolved": "57.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-file-system",
+      "declared": "~57.0.7",
+      "resolved": "57.0.7",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-font",
+      "declared": "~57.0.4",
+      "resolved": "57.0.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-haptics",
+      "declared": "~57.0.3",
+      "resolved": "57.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-iap",
+      "declared": "~4.3.6",
+      "resolved": "4.3.6",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-image-picker",
+      "declared": "~57.0.20",
+      "resolved": "57.0.20",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-linking",
+      "declared": "~57.0.13",
+      "resolved": "57.0.13",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-localization",
+      "declared": "~57.0.2",
+      "resolved": "57.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-navigation-bar",
+      "declared": "~57.0.3",
+      "resolved": "57.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-router",
+      "declared": "~57.0.29",
+      "resolved": "57.0.29",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-secure-store",
+      "declared": "~57.0.4",
+      "resolved": "57.0.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-share-intent",
+      "declared": "^8.0.1",
+      "resolved": "8.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-splash-screen",
+      "declared": "~57.0.10",
+      "resolved": "57.0.10",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-sqlite",
+      "declared": "~57.0.4",
+      "resolved": "57.0.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-status-bar",
+      "declared": "~57.0.1",
+      "resolved": "57.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-symbols",
+      "declared": "~57.0.3",
+      "resolved": "57.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-system-ui",
+      "declared": "~57.0.4",
+      "resolved": "57.0.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-updates",
+      "declared": "~57.0.26",
+      "resolved": "57.0.26",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "expo-web-browser",
+      "declared": "~57.0.3",
+      "resolved": "57.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "html-entities",
+      "declared": "^2.6.0",
+      "resolved": "2.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "lucide-react-native",
+      "declared": "^0.536.0",
+      "resolved": "0.536.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "nativewind",
+      "declared": "^4.2.7",
+      "resolved": "4.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "posthog-react-native",
+      "declared": "4.81.7",
+      "resolved": "4.81.7",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react",
+      "declared": "19.2.3",
+      "resolved": "19.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-dom",
+      "declared": "19.2.3",
+      "resolved": "19.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native",
+      "declared": "0.86.3",
+      "resolved": "0.86.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-actions-sheet",
+      "declared": "^0.9.7",
+      "resolved": "0.9.7",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-blob-util",
+      "declared": "^0.23.2",
+      "resolved": "0.23.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-edge-to-edge",
+      "declared": "^1.8.1",
+      "resolved": "1.8.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-gesture-handler",
+      "declared": "~2.32.0",
+      "resolved": "2.32.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-ios-context-menu",
+      "declared": "^3.2.0",
+      "resolved": "3.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-ios-utilities",
+      "declared": "5.2.0",
+      "resolved": "5.2.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-keyboard-controller",
+      "declared": "1.21.9",
+      "resolved": "1.21.9",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-pdf",
+      "declared": "^7.0.3",
+      "resolved": "7.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-reanimated",
+      "declared": "4.5.1",
+      "resolved": "4.5.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-safe-area-context",
+      "declared": "^5.7.0",
+      "resolved": "5.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-screens",
+      "declared": "~4.26.0",
+      "resolved": "4.26.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-svg",
+      "declared": "15.15.4",
+      "resolved": "15.15.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-web",
+      "declared": "^0.21.0",
+      "resolved": "0.21.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-webview",
+      "declared": "13.16.1",
+      "resolved": "13.16.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-native-worklets",
+      "declared": "0.10.1",
+      "resolved": "0.10.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "tailwindcss",
+      "declared": "^3.4.17",
+      "resolved": "3.4.17",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "zeego",
+      "declared": "^3.0.6",
+      "resolved": "3.0.6",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "zustand",
+      "declared": "^5.0.2",
+      "resolved": "5.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@babel/core",
+      "declared": "^7.29.7",
+      "resolved": "7.29.7",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@react-native/jest-preset",
+      "declared": "0.86.3",
+      "resolved": "0.86.3",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@react-native/metro-config",
+      "declared": "0.86.3",
+      "resolved": "0.86.3",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@types/jest",
+      "declared": "^29.5.12",
+      "resolved": "29.5.14",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@types/react",
+      "declared": "^19.1.0",
+      "resolved": "19.2.14",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "@types/react-test-renderer",
+      "declared": "^19.1.0",
+      "resolved": "19.1.0",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "jest",
+      "declared": "^29.2.1",
+      "resolved": "29.7.0",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "jest-expo",
+      "declared": "~57.0.6",
+      "resolved": "57.0.6",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "react-test-renderer",
+      "declared": "^19.1.0",
+      "resolved": "19.2.4",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/mobile",
+      "name": "typescript",
+      "declared": "~5.9.2",
+      "resolved": "5.9.3",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@linkwarden/filesystem",
+      "name": "@aws-sdk/client-s3",
+      "declared": "^3.1158.0",
+      "resolved": "3.1158.0",
+      "scope": "runtime",
+      "declared_in": "packages/filesystem/package.json"
+    },
+    {
+      "unit": "@linkwarden/lib",
+      "name": "clsx",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "packages/lib/package.json"
+    },
+    {
+      "unit": "@linkwarden/lib",
+      "name": "jimp",
+      "declared": "^0.22.10",
+      "resolved": "0.22.10",
+      "scope": "runtime",
+      "declared_in": "packages/lib/package.json"
+    },
+    {
+      "unit": "@linkwarden/lib",
+      "name": "meilisearch",
+      "declared": "^0.48.2",
+      "resolved": "0.48.2",
+      "scope": "runtime",
+      "declared_in": "packages/lib/package.json"
+    },
+    {
+      "unit": "@linkwarden/lib",
+      "name": "nodemailer",
+      "declared": "^10.1.4",
+      "resolved": "10.1.4",
+      "scope": "runtime",
+      "declared_in": "packages/lib/package.json"
+    },
+    {
+      "unit": "@linkwarden/lib",
+      "name": "rss-parser",
+      "declared": "^3.13.0",
+      "resolved": "3.13.0",
+      "scope": "runtime",
+      "declared_in": "packages/lib/package.json"
+    },
+    {
+      "unit": "@linkwarden/lib",
+      "name": "tailwind-merge",
+      "declared": "^3.3.0",
+      "resolved": "3.3.0",
+      "scope": "runtime",
+      "declared_in": "packages/lib/package.json"
+    },
+    {
+      "unit": "@linkwarden/prisma",
+      "name": "@prisma/client",
+      "declared": "^6.10.1",
+      "resolved": "6.10.1",
+      "scope": "runtime",
+      "declared_in": "packages/prisma/package.json"
+    },
+    {
+      "unit": "@linkwarden/prisma",
+      "name": "prisma",
+      "declared": "^6.10.1",
+      "resolved": "6.10.1",
+      "scope": "runtime",
+      "declared_in": "packages/prisma/package.json"
+    },
+    {
+      "unit": "@linkwarden/prisma",
+      "name": "@types/node",
+      "declared": "^22.14.0",
+      "resolved": "22.14.1",
+      "scope": "dev",
+      "declared_in": "packages/prisma/package.json"
+    },
+    {
+      "unit": "@linkwarden/prisma",
+      "name": "tsx",
+      "declared": "^4.19.3",
+      "resolved": "4.19.3",
+      "scope": "dev",
+      "declared_in": "packages/prisma/package.json"
+    },
+    {
+      "unit": "@linkwarden/prisma",
+      "name": "typescript",
+      "declared": "^5.8.3",
+      "resolved": "5.8.3",
+      "scope": "dev",
+      "declared_in": "packages/prisma/package.json"
+    },
+    {
+      "unit": "@linkwarden/router",
+      "name": "next",
+      "declared": "15.5.29",
+      "resolved": "15.5.29",
+      "scope": "runtime",
+      "declared_in": "packages/router/package.json"
+    },
+    {
+      "unit": "@linkwarden/router",
+      "name": "next-i18next",
+      "declared": "^15.3.0",
+      "resolved": "15.3.0",
+      "scope": "runtime",
+      "declared_in": "packages/router/package.json"
+    },
+    {
+      "unit": "@linkwarden/router",
+      "name": "react-hot-toast",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "scope": "runtime",
+      "declared_in": "packages/router/package.json"
+    },
+    {
+      "unit": "@linkwarden/router",
+      "name": "@tanstack/react-query",
+      "declared": "^5.51.15",
+      "resolved": "5.51.15",
+      "scope": "peer",
+      "declared_in": "packages/router/package.json"
+    },
+    {
+      "unit": "@linkwarden/router",
+      "name": "@tanstack/react-query-devtools",
+      "declared": "^5.51.15",
+      "resolved": "5.51.15",
+      "scope": "peer",
+      "declared_in": "packages/router/package.json"
+    },
+    {
+      "unit": "@linkwarden/router",
+      "name": "next-auth",
+      "declared": "^4.22.1",
+      "resolved": "4.24.15",
+      "scope": "peer",
+      "declared_in": "packages/router/package.json"
+    },
+    {
+      "unit": "@linkwarden/router",
+      "name": "react",
+      "declared": "^19.1.0",
+      "resolved": "19.2.3",
+      "scope": "peer",
+      "declared_in": "packages/router/package.json"
+    },
+    {
+      "unit": "@linkwarden/types",
+      "name": "stripe",
+      "declared": "^18.4.0",
+      "resolved": "18.4.0",
+      "scope": "runtime",
+      "declared_in": "packages/types/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Next.js",
+      "unit": "@linkwarden/web",
+      "evidence": "apps/web/next.config.js"
+    },
+    {
+      "name": "React",
+      "unit": "@linkwarden/web",
+      "evidence": "apps/web/package.json#L74"
+    },
+    {
+      "name": "NextAuth.js",
+      "unit": "@linkwarden/web",
+      "evidence": "apps/web/pages/api/v1/auth/[...nextauth].ts#L17"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "@linkwarden/web",
+      "evidence": "apps/web/tailwind.config.js"
+    },
+    {
+      "name": "DaisyUI",
+      "unit": "@linkwarden/web",
+      "evidence": "apps/web/package.json#L111"
+    },
+    {
+      "name": "Playwright",
+      "unit": "@linkwarden/web",
+      "evidence": "apps/web/playwright.config.ts#L1"
+    },
+    {
+      "name": "Playwright",
+      "unit": "@linkwarden/worker",
+      "evidence": "apps/worker/lib/browser.ts#L7"
+    },
+    {
+      "name": "Vercel AI SDK",
+      "unit": "@linkwarden/worker",
+      "evidence": "apps/worker/lib/autoTagLink.ts#L8"
+    },
+    {
+      "name": "Vite",
+      "unit": "@linkwarden/extension",
+      "evidence": "apps/extension/vite.config.ts#L1"
+    },
+    {
+      "name": "React",
+      "unit": "@linkwarden/extension",
+      "evidence": "apps/extension/package.json#L36"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "@linkwarden/extension",
+      "evidence": "apps/extension/tailwind.config.js"
+    },
+    {
+      "name": "Playwright",
+      "unit": "@linkwarden/extension",
+      "evidence": "apps/extension/playwright.config.ts#L1"
+    },
+    {
+      "name": "Expo",
+      "unit": "@linkwarden/mobile",
+      "evidence": "apps/mobile/app.config.ts#L1"
+    },
+    {
+      "name": "React Native",
+      "unit": "@linkwarden/mobile",
+      "evidence": "apps/mobile/package.json#L74"
+    },
+    {
+      "name": "React",
+      "unit": "@linkwarden/mobile",
+      "evidence": "apps/mobile/package.json#L72"
+    },
+    {
+      "name": "NativeWind",
+      "unit": "@linkwarden/mobile",
+      "evidence": "apps/mobile/package.json#L70"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "@linkwarden/mobile",
+      "evidence": "apps/mobile/tailwind.config.js"
+    },
+    {
+      "name": "Jest",
+      "unit": "@linkwarden/mobile",
+      "evidence": "apps/mobile/package.json#L17"
+    },
+    {
+      "name": "Maestro",
+      "unit": "@linkwarden/mobile",
+      "evidence": "apps/mobile/.maestro/login-and-save-link.yaml"
+    },
+    {
+      "name": "Prisma",
+      "unit": "@linkwarden/prisma",
+      "evidence": "packages/prisma/schema.prisma#L1"
+    },
+    {
+      "name": "TanStack Query",
+      "unit": "@linkwarden/router",
+      "evidence": "packages/router/package.json#L15"
+    },
+    {
+      "name": "Vitest",
+      "unit": "linkwarden",
+      "evidence": "vitest.config.mts#L2"
+    }
+  ],
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "kind": "database",
+      "evidence": "docker-compose.yml#L3"
+    },
+    {
+      "name": "Meilisearch",
+      "kind": "search",
+      "evidence": "docker-compose.yml#L22"
+    },
+    {
+      "name": "AWS S3",
+      "kind": "storage",
+      "evidence": "packages/filesystem/s3Client.ts#L1"
+    },
+    {
+      "name": "SMTP",
+      "kind": "mail",
+      "evidence": "packages/lib/transporter.ts#L4"
+    },
+    {
+      "name": "Stripe",
+      "kind": "payments",
+      "evidence": "apps/web/pages/api/v1/webhooks/stripe.ts#L1"
+    },
+    {
+      "name": "App Store",
+      "kind": "payments",
+      "evidence": "apps/web/lib/api/billing/appStore.ts#L1"
+    },
+    {
+      "name": "Google Play",
+      "kind": "payments",
+      "evidence": "apps/web/lib/api/billing/googlePlay.ts#L5"
+    },
+    {
+      "name": "PostHog",
+      "kind": "analytics",
+      "evidence": "apps/web/lib/api/captureEvent.ts#L2"
+    },
+    {
+      "name": "Sign in with Apple",
+      "kind": "authentication",
+      "evidence": "apps/web/pages/api/v1/auth/mobile/apple.ts#L1"
+    },
+    {
+      "name": "Google OAuth",
+      "kind": "authentication",
+      "evidence": "apps/web/pages/api/v1/auth/mobile/google.ts#L1"
+    },
+    {
+      "name": "OpenAI",
+      "kind": "ai",
+      "evidence": "apps/worker/lib/autoTagLink.ts#L30"
+    },
+    {
+      "name": "Azure OpenAI",
+      "kind": "ai",
+      "evidence": "apps/worker/lib/autoTagLink.ts#L15"
+    },
+    {
+      "name": "Anthropic",
+      "kind": "ai",
+      "evidence": "apps/worker/lib/autoTagLink.ts#L16"
+    },
+    {
+      "name": "Ollama",
+      "kind": "ai",
+      "evidence": "apps/worker/lib/autoTagLink.ts#L18"
+    },
+    {
+      "name": "OpenRouter",
+      "kind": "ai",
+      "evidence": "apps/worker/lib/autoTagLink.ts#L17"
+    },
+    {
+      "name": "Perplexity",
+      "kind": "ai",
+      "evidence": "apps/worker/lib/autoTagLink.ts#L14"
+    },
+    {
+      "name": "Internet Archive",
+      "kind": "archival",
+      "evidence": "apps/worker/lib/preservationScheme/sendToWayback.ts#L14"
+    },
+    {
+      "name": "Crowdin",
+      "kind": "localization",
+      "evidence": "crowdin.yml#L1"
+    },
+    {
+      "name": "Expo EAS",
+      "kind": "ci",
+      "evidence": "apps/mobile/eas.json#L1"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "/api/v1/*",
+      "provided_by": [
+        "@linkwarden/web"
+      ],
+      "used_by": [
+        "@linkwarden/mobile",
+        "@linkwarden/extension",
+        "@linkwarden/router"
+      ],
+      "evidence": [
+        "packages/router/links.tsx",
+        "apps/mobile/store/auth.ts",
+        "apps/extension/src/@/lib/actions/links.ts"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "/api/v2/dashboard",
+      "provided_by": [
+        "@linkwarden/web"
+      ],
+      "used_by": [
+        "@linkwarden/router",
+        "@linkwarden/mobile"
+      ],
+      "evidence": [
+        "apps/web/pages/api/v2/dashboard/index.ts",
+        "packages/router/dashboardData.tsx"
+      ]
+    },
+    {
+      "kind": "table",
+      "key": "postgresql/Link",
+      "provided_by": [
+        "@linkwarden/prisma"
+      ],
+      "used_by": [
+        "@linkwarden/web",
+        "@linkwarden/worker"
+      ],
+      "evidence": [
+        "packages/prisma/schema.prisma",
+        "apps/worker/workers/linkProcessing.ts"
+      ]
+    },
+    {
+      "kind": "storage",
+      "key": "archives",
+      "provided_by": [
+        "@linkwarden/filesystem"
+      ],
+      "used_by": [
+        "@linkwarden/web",
+        "@linkwarden/worker"
+      ],
+      "evidence": [
+        "packages/filesystem/manageFiles.ts",
+        "apps/web/pages/api/v1/archives/[linkId].ts",
+        "apps/worker/lib/archiveHandler.ts"
+      ]
+    },
+    {
+      "kind": "search-index",
+      "key": "meilisearch/links",
+      "provided_by": [
+        "@linkwarden/lib"
+      ],
+      "used_by": [
+        "@linkwarden/worker",
+        "@linkwarden/web"
+      ],
+      "evidence": [
+        "packages/lib/meilisearchClient.ts",
+        "apps/worker/workers/linkIndexing.ts",
+        "apps/web/lib/api/controllers/search/searchLinks.ts"
+      ]
+    }
+  ],
+  "traps": [
+    "Root package.json is a private Yarn 4 workspace orchestrator (\"linkwarden\", packageManager yarn@4.12.0) with no Turborepo; root scripts wrap workspace commands in `dotenv --` so a single root `.env` feeds every workspace.",
+    "Node versions disagree between CI/devcontainer (Node 20 in .github/actions/setup/action.yml, extension-build.yml, mobile-release.yml, devcontainer.json) and Dockerfile (node:22.23.4-bookworm-slim); Dockerfile also compiles Rust monolith 2.11.7 using rust:1.96-bookworm.",
+    "packages/lib, packages/router and packages/types declare \"main\": \"index.ts\" in package.json even though no index.ts exists in those folders; consumers import subpaths directly and transpile raw TypeScript source.",
+    "apps/web/next.config.js uses a webpack NormalModuleReplacementPlugin in production builds to stub out colocated `pages/**/*.test.*` files so Next.js Pages Router does not serve unit tests as API routes.",
+    "Root vitest.config.mts runs unit and *.integration.test.ts tests across all workspaces and dynamically maps the `@/*` path alias to apps/mobile for mobile importers and apps/web everywhere else; apps/mobile also declares Jest (jest-expo) in its package.json while CI runs mobile unit tests with Vitest.",
+    "apps/extension contains both the Vite/React web extension workspace (`@linkwarden/extension`) and a nested macOS Safari Web Extension Xcode project (`apps/extension/safari/Linkwarden/Linkwarden.xcodeproj`) with two native targets (\"Linkwarden for Safari\" and \"Linkwarden Extension\").",
+    "packages/prisma/client/index.d.ts re-exports generated types from `../../../node_modules/.prisma/client/index.d` (created by `prisma generate`), while `apps/extension/version.xcconfig` is rewritten by vite.config.ts from `manifest.config.ts`.",
+    "Root postinstall runs `yarn workspace @linkwarden/web run postinstall && patch-package`, which triggers Playwright Chromium installation (`playwright install --with-deps chromium`) unless `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` is set, and applies patches under `patches/`.",
+    "All internal cross-workspace links use `\"*\"` rather than `\"workspace:*\"` in package.json; `react` and `react-dom` are pinned across the monorepo via root `resolutions` (`19.2.3`).",
+    "apps/web/lib/api/authProviders.ts registers 58 optional OAuth/OIDC providers via NextAuth, while Apple and Google also have dedicated mobile token-exchange endpoints and native store billing webhooks."
+  ],
+  "cases": [
+    "one-unit-many-parts",
+    "path-alias",
+    "version-disagree",
+    "version-in-image",
+    "locked-versions",
+    "transitive-not-direct",
+    "internal-link",
+    "ambiguous-extension",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "build-generates-code",
+    "service-in-infra",
+    "service-from-config",
+    "saas-service",
+    "framework-from-files",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/hibiken/asynqmon",
+  "commit": "d1b889456de3c98c22de24642b6f836a29da3140",
+  "licence": "MIT",
+  "why": "Go HTTP server and embeddable net/http library (gorilla/mux + go:embed) monitoring Asynq Redis task queues with an optional Prometheus metrics exporter and query proxy, paired with a React/TypeScript SPA in ui/ whose compiled build is checked in."
+}

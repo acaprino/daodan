@@ -1,0 +1,2051 @@
+{
+  "case": "huginn",
+  "root": "huginn",
+  "scope": "sistema",
+  "commit": "c769b539642887c6d7b4ac13e474a402d0a925f5",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Huginn",
+      "type": "altro",
+      "members": [
+        "app",
+        "bin",
+        "build",
+        "config",
+        "data",
+        "db",
+        "deployment",
+        "docker",
+        "lib",
+        "public",
+        "script",
+        "spec",
+        ".github",
+        ".profile.d",
+        ".s2i",
+        "Gemfile",
+        "Gemfile.lock",
+        "package.json",
+        "package-lock.json",
+        "Procfile",
+        "Rakefile",
+        "Capfile",
+        "config.ru",
+        "mise.toml",
+        "app.json",
+        "Aptfile",
+        ".env.example",
+        ".octocov.yml",
+        ".npmrc",
+        ".irbrc",
+        ".gitignore",
+        ".dockerignore",
+        "VERSION"
+      ],
+      "what": "Self-hosted Ruby on Rails automation platform whose Agents monitor external sources, emit and propagate events along directed graphs, and perform automated actions.",
+      "proof": [
+        {"at": "config/application.rb:23", "has": "module Huginn"},
+        {"at": "README.md:9", "has": "Huginn is a system for building agents"}
+      ]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "Huginn",
+      "members": [
+        "app/controllers",
+        "app/views",
+        "app/helpers",
+        "app/assets",
+        "app/presenters",
+        "app/validators",
+        "config/routes.rb",
+        "config/application.rb",
+        "config/boot.rb",
+        "config/environment.rb",
+        "config/environments",
+        "config/initializers",
+        "config/locales",
+        "config/icons.yml",
+        "config/puma.rb",
+        "config/spring.rb",
+        "config.ru",
+        "public"
+      ],
+      "on": ["Browser"],
+      "what": "The Rails 8 server-rendered web application and Puma HTTP server providing agent, event, scenario, credential, service, job, and admin screens plus webhook endpoints.",
+      "proof": [
+        {"at": "config/routes.rb:1", "has": "Rails.application.routes.draw"},
+        {"at": "config/puma.rb:30", "has": "ENV.fetch(\"PORT\", 3000)"}
+      ]
+    },
+    {
+      "name": "Agent runtime and workers",
+      "type": "servizio o API",
+      "inside": "Huginn",
+      "members": [
+        "app/models/agents",
+        "app/concerns",
+        "app/jobs",
+        "app/importers",
+        "app/mailers",
+        "data",
+        "lib",
+        "bin",
+        "script",
+        "config/delayed_job_master.rb",
+        "Procfile",
+        "Rakefile"
+      ],
+      "what": "The background execution layer comprising AgentRunner, HuginnScheduler, Delayed::Job workers, 74 Agent classes, scenario import/export, and SystemMailer.",
+      "proof": [
+        {"at": "Procfile:7", "has": "bundle exec rails runner bin/threaded.rb"},
+        {"at": "lib/agent_runner.rb:7", "has": "class AgentRunner"}
+      ]
+    },
+    {
+      "name": "URL polyfill bundle",
+      "type": "funzionalità",
+      "inside": "Huginn",
+      "members": [
+        "build",
+        "package.json",
+        "package-lock.json",
+        "lib/tasks/javascript_agent.rake",
+        ".npmrc"
+      ],
+      "what": "The Node/npm asset unit that provides Font Awesome, Leaflet, and vanilla-jsoneditor to Sprockets and compiles the WHATWG URL polyfill with esbuild for JavaScriptAgent.",
+      "proof": [
+        {"at": "package.json:11", "has": "esbuild --bundle"},
+        {"at": "lib/tasks/javascript_agent.rake:4", "has": "sh \"npm run build\""}
+      ]
+    },
+    {
+      "name": "Relational database",
+      "type": "database",
+      "inside": "Huginn",
+      "members": [
+        "app/models",
+        "db",
+        "config/database.yml"
+      ],
+      "on": ["Mysql", "Postgres"],
+      "what": "The ActiveRecord SQL database storing users, agents, events, links, control links, logs, scenarios, OAuth services, credentials, and the delayed_jobs queue.",
+      "proof": [
+        {"at": "config/database.yml:2", "has": "DATABASE_ADAPTER"},
+        {"at": "config/application.rb:76", "has": "config.active_job.queue_adapter = :delayed_job"}
+      ]
+    },
+    {
+      "name": "Deployment and containers",
+      "type": "altro",
+      "inside": "Huginn",
+      "members": [
+        "docker",
+        "deployment",
+        ".s2i",
+        ".profile.d",
+        "Capfile",
+        "config/deploy.rb",
+        "config/deploy",
+        "app.json",
+        "Aptfile",
+        "mise.toml",
+        ".dockerignore"
+      ],
+      "what": "Container builds, Docker Compose stacks, Supervisor/Foreman boot scripts, Smokescreen egress proxy integration, Heroku, OpenShift S2I, Nginx, and Capistrano deployment configurations.",
+      "proof": [
+        {"at": "docker/multi-process/Dockerfile:11", "has": "FROM rubylang/ruby:4.0.10-noble"},
+        {"at": "docker/single-process/Dockerfile:59", "has": "CMD [\"/scripts/init\"]"}
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "Huginn",
+      "members": [
+        "spec",
+        "lib/tasks/rspec.rake",
+        "bin/rspec"
+      ],
+      "what": "The RSpec unit, controller, model, job, migration, and Capybara/Selenium headless Chrome feature test suites.",
+      "proof": [
+        {"at": "spec/rails_helper.rb:21", "has": "require 'rspec/rails'"},
+        {"at": "spec/capybara_helper.rb:40", "has": "Capybara.javascript_driver"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Huginn",
+      "members": [
+        ".github",
+        ".octocov.yml"
+      ],
+      "what": "GitHub Actions workflows for CI tests, Docker image builds and tagging, daily container download stats, lockfile maintenance, and Renovate/Mergify automation.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:1", "has": "name: CI"},
+        {"at": ".github/workflows/docker-tag.yml:1", "has": "name:"}
+      ]
+    },
+
+    {
+      "name": "Home",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["app/controllers/home_controller.rb", "app/views/home"],
+      "on": ["Browser"],
+      "routes": ["GET /", "GET /about"],
+      "what": "The landing page for visitors and signed-in welcome dashboard with agent summary counts and upgrade warnings.",
+      "proof": [
+        {"at": "config/routes.rb:115", "has": "root :to => \"home#index\""},
+        {"at": "app/views/home/_signed_in_index.html.erb:6", "has": "Welcome to Huginn!"}
+      ]
+    },
+    {
+      "name": "Sign-in and account screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/users/registrations_controller.rb",
+        "app/views/devise",
+        "config/initializers/devise.rb"
+      ],
+      "on": ["Browser"],
+      "routes": [
+        "GET /users/sign_in",
+        "POST /users/sign_in",
+        "DELETE /users/sign_out",
+        "POST /users/sign_out",
+        "GET /users/sign_up",
+        "POST /users",
+        "GET /users/edit",
+        "PUT /users",
+        "PATCH /users",
+        "DELETE /users",
+        "GET /users/password/new",
+        "POST /users/password",
+        "GET /users/password/edit",
+        "PUT /users/password",
+        "PATCH /users/password",
+        "GET /users/confirmation/new",
+        "POST /users/confirmation",
+        "GET /users/confirmation",
+        "GET /users/unlock/new",
+        "POST /users/unlock",
+        "GET /users/unlock"
+      ],
+      "what": "Devise screens for signing in, registering with an optional invitation code, editing accounts, resetting passwords, confirming email, and unlocking accounts.",
+      "proof": [
+        {"at": "config/routes.rb:103", "has": "devise_for :users"},
+        {"at": "app/views/devise/sessions/new.html.erb:7", "has": "<h2>Log in</h2>"}
+      ]
+    },
+    {
+      "name": "Agents",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/agents_controller.rb",
+        "app/controllers/agents/dry_runs_controller.rb",
+        "app/controllers/logs_controller.rb",
+        "app/views/agents",
+        "app/views/logs",
+        "app/views/application/undefined_agents.html.erb",
+        "app/presenters/form_configurable_agent_presenter.rb",
+        "app/helpers/agent_helper.rb",
+        "app/helpers/logs_helper.rb",
+        "app/assets/javascripts/pages/agent-index-page.js",
+        "app/assets/javascripts/pages/agent-edit-page.js",
+        "app/assets/javascripts/pages/agent-show-page.js",
+        "app/assets/javascripts/components/form_configurable.js",
+        "app/assets/javascripts/components/json-editor.js"
+      ],
+      "on": ["Browser"],
+      "routes": [
+        "GET /agents",
+        "GET /agents/new",
+        "POST /agents",
+        "GET /agents/:id",
+        "GET /agents/:id/edit",
+        "PATCH /agents/:id",
+        "PUT /agents/:id",
+        "DELETE /agents/:id",
+        "POST /agents/:id/run",
+        "POST /agents/:id/handle_details_post",
+        "PUT /agents/:id/leave_scenario",
+        "POST /agents/:id/reemit_events",
+        "DELETE /agents/:id/remove_events",
+        "DELETE /agents/:id/memory",
+        "PUT /agents/toggle_visibility",
+        "POST /agents/propagate",
+        "GET /agents/type_details",
+        "GET /agents/event_descriptions",
+        "POST /agents/validate",
+        "POST /agents/complete",
+        "DELETE /agents/undefined",
+        "GET /agents/:agent_id/logs",
+        "DELETE /agents/:agent_id/logs/clear",
+        "GET /agents/:agent_id/dry_runs",
+        "POST /agents/:agent_id/dry_runs",
+        "GET /dry_runs",
+        "POST /dry_runs"
+      ],
+      "what": "Screens and AJAX endpoints for listing, creating, configuring, validating, dry-running, manually running, inspecting logs, and deleting Agents.",
+      "proof": [
+        {"at": "config/routes.rb:2", "has": "resources :agents"},
+        {"at": "app/views/agents/index.html.erb:1", "has": "content_for :title, \"Agents\""}
+      ]
+    },
+    {
+      "name": "Agent event flow diagram",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/diagrams_controller.rb",
+        "app/views/diagrams",
+        "app/helpers/dot_helper.rb",
+        "app/assets/javascripts/diagram.js"
+      ],
+      "on": ["Browser"],
+      "routes": ["GET /diagram", "GET /scenarios/:scenario_id/diagram"],
+      "what": "Visual directed graph of Agents, event links, and control links rendered via local Graphviz dot or Google Chart Tools.",
+      "proof": [
+        {"at": "config/routes.rb:39", "has": "resource :diagram"},
+        {"at": "app/views/diagrams/show.html.erb:25", "has": "render_agents_diagram"}
+      ]
+    },
+    {
+      "name": "Events",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/events_controller.rb",
+        "app/views/events",
+        "app/helpers/location_map_helper.rb",
+        "app/assets/javascripts/location_map.js"
+      ],
+      "on": ["Browser"],
+      "routes": [
+        "GET /events",
+        "GET /agents/:agent_id/events",
+        "GET /events/:id",
+        "DELETE /events/:id",
+        "POST /events/:id/reemit"
+      ],
+      "what": "Screens to browse, inspect, map locations for, re-emit, and delete Events emitted by Agents.",
+      "proof": [
+        {"at": "config/routes.rb:41", "has": "resources :events"},
+        {"at": "app/views/events/index.html.erb:1", "has": "Events"}
+      ]
+    },
+    {
+      "name": "Scenarios",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/scenarios_controller.rb",
+        "app/controllers/scenario_imports_controller.rb",
+        "app/views/scenarios",
+        "app/views/scenario_imports",
+        "app/helpers/scenario_helper.rb",
+        "app/assets/javascripts/pages/scenario-form-page.js",
+        "app/assets/javascripts/pages/scenario-show-page.js"
+      ],
+      "on": ["Browser"],
+      "routes": [
+        "GET /scenarios",
+        "GET /scenarios/new",
+        "POST /scenarios",
+        "GET /scenarios/:id",
+        "GET /scenarios/:id/edit",
+        "PATCH /scenarios/:id",
+        "PUT /scenarios/:id",
+        "DELETE /scenarios/:id",
+        "GET /scenarios/:id/share",
+        "GET /scenarios/:id/export",
+        "PUT /scenarios/:id/enable_or_disable_all_agents",
+        "GET /scenarios/scenario_imports/new",
+        "POST /scenarios/scenario_imports"
+      ],
+      "what": "Screens for grouping Agents into Scenarios, toggling all Scenario Agents, exporting/sharing Scenarios as JSON, and importing Scenarios from URLs or JSON files.",
+      "proof": [
+        {"at": "config/routes.rb:47", "has": "resources :scenarios"},
+        {"at": "app/views/scenarios/index.html.erb:1", "has": "content_for :title, \"Scenarios\""}
+      ]
+    },
+    {
+      "name": "Credentials",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/user_credentials_controller.rb",
+        "app/views/user_credentials",
+        "app/assets/javascripts/pages/user-credential-page.js"
+      ],
+      "on": ["Browser"],
+      "routes": [
+        "GET /user_credentials",
+        "GET /user_credentials/new",
+        "POST /user_credentials",
+        "GET /user_credentials/:id/edit",
+        "PATCH /user_credentials/:id",
+        "PUT /user_credentials/:id",
+        "DELETE /user_credentials/:id",
+        "POST /user_credentials/import"
+      ],
+      "what": "Screens for creating, editing, exporting, and importing reusable key-value credentials consumed by Agents.",
+      "proof": [
+        {"at": "config/routes.rb:61", "has": "resources :user_credentials"},
+        {"at": "app/views/user_credentials/index.html.erb:1", "has": "content_for :title, \"Credentials\""}
+      ]
+    },
+    {
+      "name": "Services",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/services_controller.rb",
+        "app/views/services"
+      ],
+      "on": ["Browser"],
+      "routes": [
+        "GET /services",
+        "DELETE /services/:id",
+        "POST /services/:id/toggle_availability"
+      ],
+      "what": "Screen for connecting, reauthorizing, toggling global availability, and removing OmniAuth OAuth services.",
+      "proof": [
+        {"at": "config/routes.rb:67", "has": "resources :services"},
+        {"at": "app/views/services/index.html.erb:1", "has": "content_for :title, \"Services\""}
+      ]
+    },
+    {
+      "name": "Background jobs",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/jobs_controller.rb",
+        "app/views/jobs",
+        "app/helpers/jobs_helper.rb"
+      ],
+      "on": ["Browser"],
+      "routes": [
+        "GET /jobs",
+        "PUT /jobs/:id/run",
+        "DELETE /jobs/:id",
+        "DELETE /jobs/destroy_failed",
+        "DELETE /jobs/destroy_all",
+        "POST /jobs/retry_queued"
+      ],
+      "what": "Administrator screen to inspect Delayed::Job queue entries, trigger immediate runs, retry failed jobs, and delete jobs.",
+      "proof": [
+        {"at": "config/routes.rb:73", "has": "resources :jobs"},
+        {"at": "app/controllers/jobs_controller.rb:2", "has": "before_action :authenticate_admin!"}
+      ]
+    },
+    {
+      "name": "Users administration",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/admin/users_controller.rb",
+        "app/views/admin/users",
+        "app/helpers/users_helper.rb"
+      ],
+      "on": ["Browser"],
+      "routes": [
+        "GET /admin/users",
+        "GET /admin/users/new",
+        "POST /admin/users",
+        "GET /admin/users/:id/edit",
+        "PATCH /admin/users/:id",
+        "PUT /admin/users/:id",
+        "DELETE /admin/users/:id",
+        "PUT /admin/users/:id/deactivate",
+        "PUT /admin/users/:id/activate",
+        "POST /admin/users/:id/switch_to_user",
+        "POST /admin/users/switch_back"
+      ],
+      "what": "Administrator screens to create, edit, activate, deactivate, delete, and impersonate user accounts.",
+      "proof": [
+        {"at": "config/routes.rb:85", "has": "resources :users, except: :show"},
+        {"at": "app/controllers/admin/users_controller.rb:2", "has": "before_action :authenticate_admin!"}
+      ]
+    },
+    {
+      "name": "Agent web requests endpoint",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": ["app/controllers/web_requests_controller.rb"],
+      "routes": [
+        "GET /users/:user_id/web_requests/:agent_id/:secret",
+        "POST /users/:user_id/web_requests/:agent_id/:secret",
+        "PUT /users/:user_id/web_requests/:agent_id/:secret",
+        "DELETE /users/:user_id/web_requests/:agent_id/:secret",
+        "POST /users/:user_id/webhooks/:agent_id/:secret",
+        "POST /users/:user_id/update_location/:secret"
+      ],
+      "what": "Unauthenticated secret-tokenized webhook and data output endpoint dispatching external HTTP requests directly to an Agent's receive_web_request handler with CSP sandboxing.",
+      "proof": [
+        {"at": "config/routes.rb:99", "has": "web_requests#handle_request"},
+        {"at": "app/controllers/web_requests_controller.rb:41", "has": "agent.trigger_web_request(request)"}
+      ]
+    },
+    {
+      "name": "Worker status endpoint",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/worker_status_controller.rb",
+        "app/assets/javascripts/components/worker-checker.js",
+        "config/initializers/silence_worker_status_logger.rb"
+      ],
+      "routes": ["GET /worker_status"],
+      "what": "JSON polling endpoint reporting pending, retrying, and failed Delayed::Job counts plus newly created event counts to the navigation bar every two seconds.",
+      "proof": [
+        {"at": "config/routes.rb:97", "has": "get \"/worker_status\" => \"worker_status#show\""},
+        {"at": "app/assets/javascripts/components/worker-checker.js:8", "has": "$.getJSON(\"/worker_status\""}
+      ]
+    },
+    {
+      "name": "OAuth callback endpoint",
+      "type": "autenticazione",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/omniauth_callbacks_controller.rb",
+        "lib/omniauth"
+      ],
+      "routes": [
+        "POST /auth/:provider",
+        "GET /auth/:provider/callback",
+        "POST /auth/:provider/callback"
+      ],
+      "what": "OmniAuth authorization and callback handler (mounted at /auth via config.omniauth_path_prefix) that stores or reauthorizes OAuth tokens for X, Tumblr, Dropbox, Evernote, Google, Threads, and Raindrop.io in the services table.",
+      "proof": [
+        {"at": "config/routes.rb:105", "has": "omniauth_callbacks: 'omniauth_callbacks'"},
+        {"at": "config/initializers/devise.rb:336", "has": "config.omniauth_path_prefix = \"/auth\""},
+        {"at": "app/controllers/omniauth_callbacks_controller.rb:6", "has": "initialize_or_update_via_omniauth"}
+      ]
+    },
+    {
+      "name": "Authentication guard",
+      "type": "autenticazione",
+      "inside": "Web app",
+      "members": [
+        "app/controllers/application_controller.rb",
+        "config/initializers/devise.rb"
+      ],
+      "what": "Devise session authentication and admin role checks enforced on every web controller except Home, public Scenario export, and secret-tokenized Agent web requests.",
+      "proof": [
+        {"at": "app/controllers/application_controller.rb:2", "has": "before_action :authenticate_user!"},
+        {"at": "app/controllers/application_controller.rb:25", "has": "def authenticate_admin!"}
+      ]
+    },
+    {
+      "name": "Session cookie",
+      "type": "entità",
+      "inside": "Web app",
+      "members": [
+        "config/initializers/session_store.rb",
+        "store:cookies/_huginn_session"
+      ],
+      "on": ["Browser"],
+      "what": "Signed/encrypted Rails cookie storing the Devise user session, CSRF token, flash messages, and optional admin impersonation state.",
+      "proof": [
+        {"at": "config/initializers/session_store.rb:3", "has": "session_store :cookie_store"},
+        {"at": "app/controllers/admin/users_controller.rb:88", "has": "session[:original_admin_user_id]"}
+      ]
+    },
+    {
+      "name": "Local secret file",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["config/application.rb"],
+      "what": "Auto-generated tmp/local_secret.txt persisted on disk in development and test when APP_SECRET_TOKEN and SECRET_KEY_BASE are not set.",
+      "proof": [
+        {"at": "config/application.rb:39", "has": "tmp/local_secret.txt"}
+      ]
+    },
+    {
+      "name": "Environment file",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": [".env.example", "lib/gemfile_helper.rb"],
+      "what": "Local .env, .env.<RAILS_ENV>, and .env.local configuration files loaded at boot by the vendored dotenv gem; only the .env.example template is tracked.",
+      "proof": [
+        {"at": "lib/gemfile_helper.rb:25", "has": "Dotenv.load("},
+        {"at": "Gemfile:12", "has": "GemfileHelper.load_dotenv"}
+      ]
+    },
+
+    {
+      "name": "Agent runner",
+      "type": "servizio o API",
+      "inside": "Agent runtime and workers",
+      "members": [
+        "lib/agent_runner.rb",
+        "bin/threaded.rb",
+        "bin/agent_runner.rb",
+        "bin/pre_runner_boot.rb",
+        "app/concerns/long_runnable.rb"
+      ],
+      "what": "Process supervisor running registered LongRunnable threads (HuginnScheduler, optional DelayedJobWorker, JabberAgent, and LocalFileAgent watchers) with health-check restarts.",
+      "proof": [
+        {"at": "bin/threaded.rb:5", "has": "agent_runner = AgentRunner.new"},
+        {"at": "lib/agent_runner.rb:68", "has": "def run_workers"}
+      ]
+    },
+    {
+      "name": "Huginn scheduler",
+      "type": "lavoro a orario",
+      "inside": "Agent runtime and workers",
+      "members": [
+        "lib/huginn_scheduler.rb",
+        "bin/schedule.rb"
+      ],
+      "what": "Rufus::Scheduler worker that periodically enqueues scheduled Agent checks, event propagation every minute, expired event cleanup, failed job pruning, and custom SchedulerAgent cron jobs.",
+      "proof": [
+        {"at": "lib/huginn_scheduler.rb:95", "has": "class HuginnScheduler"},
+        {"at": "lib/huginn_scheduler.rb:119", "has": "every '1m' do"}
+      ]
+    },
+    {
+      "name": "Delayed job worker",
+      "type": "coda",
+      "inside": "Agent runtime and workers",
+      "members": [
+        "lib/delayed_job_worker.rb",
+        "bin/delayed_job_master",
+        "script/delayed_job",
+        "config/delayed_job_master.rb",
+        "lib/delayed_job_watchdog",
+        "lib/delayed_job_watchdog.rb",
+        "config/initializers/delayed_job.rb",
+        "config/initializers/delayed_job_uniqueness_key.rb",
+        "app/jobs"
+      ],
+      "what": "ActiveJob/Delayed::Job consumer executing AgentCheckJob, AgentReceiveJob, AgentPropagateJob, AgentRunScheduleJob, AgentCleanupExpiredJob, and AgentReemitJob either in-thread or via delayed_job_master.",
+      "proof": [
+        {"at": "lib/delayed_job_worker.rb:6", "has": "@dj = Delayed::Worker.new"},
+        {"at": "bin/delayed_job_master:8", "has": "Delayed::Master.new(ARGV).run"}
+      ]
+    },
+    {
+      "name": "Built-in agents",
+      "type": "funzionalità",
+      "inside": "Agent runtime and workers",
+      "members": [
+        "app/models/agents",
+        "app/concerns",
+        "lib/dropbox_api_client.rb",
+        "lib/google_calendar.rb",
+        "lib/raindrop_api_client.rb",
+        "lib/threads_api_client.rb",
+        "lib/tumblr_api_client.rb",
+        "lib/weibo_api_client.rb",
+        "lib/outbound_proxy.rb",
+        "lib/network_timeout.rb",
+        "lib/faraday/response/size_limit.rb",
+        "lib/feedjira_extension.rb",
+        "lib/location.rb",
+        "lib/utils.rb",
+        "lib/utils/html_transformer.rb"
+      ],
+      "what": "The 74 built-in Agent subclasses and shared HTTP, OAuth, Liquid, JSONPath, file-handling, and proxy concerns that check sources, process received events, and call external APIs.",
+      "proof": [
+        {"at": "app/models/agents/website_agent.rb:402", "has": "def check"},
+        {"at": "app/models/agents/post_agent.rb:220", "has": "faraday.run_request"}
+      ]
+    },
+    {
+      "name": "Scenario importer and exporter",
+      "type": "funzionalità",
+      "inside": "Agent runtime and workers",
+      "members": [
+        "app/importers",
+        "lib/agents_exporter.rb",
+        "data/default_scenario.json"
+      ],
+      "what": "Imports Scenarios from uploaded JSON, pasted data, remote URLs, or the bundled default_scenario.json and exports Scenarios as portable JSON documents.",
+      "proof": [
+        {"at": "app/importers/scenario_import.rb:139", "has": "Faraday.new("},
+        {"at": "lib/agents_exporter.rb:1", "has": "class AgentsExporter"}
+      ]
+    },
+    {
+      "name": "System mailer",
+      "type": "servizio o API",
+      "inside": "Agent runtime and workers",
+      "members": [
+        "app/mailers/system_mailer.rb",
+        "app/views/system_mailer",
+        "config/initializers/action_mailer.rb"
+      ],
+      "what": "ActionMailer service sending outgoing emails for EmailAgent, EmailDigestAgent, and Devise account notifications via SMTP or LetterOpenerWeb in development.",
+      "proof": [
+        {"at": "app/mailers/system_mailer.rb:4", "has": "def send_message(options)"},
+        {"at": "config/initializers/action_mailer.rb:1", "has": "ActionMailer::Base.smtp_settings"}
+      ]
+    },
+    {
+      "name": "Local watched files",
+      "type": "filesystem",
+      "inside": "Agent runtime and workers",
+      "members": [
+        "app/models/agents/local_file_agent.rb",
+        "app/models/agents/read_file_agent.rb"
+      ],
+      "what": "Local disk files watched or written by LocalFileAgent (when ENABLE_INSECURE_AGENTS=true) and read by ReadFileAgent.",
+      "proof": [
+        {"at": "app/models/agents/local_file_agent.rb:162", "has": "Listen.to(path"},
+        {"at": "app/models/agents/read_file_agent.rb:1", "has": "module Agents"}
+      ]
+    },
+    {
+      "name": "Compiled URL polyfill",
+      "type": "filesystem",
+      "inside": "Agent runtime and workers",
+      "members": [
+        "app/models/agents/java_script_agent.rb",
+        "lib/tasks/javascript_agent.rake"
+      ],
+      "what": "The tmp/build/url-polyfill.js bundle written by esbuild and evaluated inside MiniRacer V8 contexts by JavaScriptAgent.",
+      "proof": [
+        {"at": "app/models/agents/java_script_agent.rb:17", "has": "tmp/build/url-polyfill.js"},
+        {"at": "package.json:11", "has": "--outfile=tmp/build/url-polyfill.js"}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": ["app/models/user.rb", "store:database/users"],
+      "on": ["Relational database"],
+      "what": "A Huginn user account with Devise credentials, admin flag, activation state, and ownership of Agents, Scenarios, Events, Services, and Credentials.",
+      "proof": [
+        {"at": "app/models/user.rb:2", "has": "class User < ActiveRecord::Base"},
+        {"at": "db/migrate/20120728210244_devise_create_users.rb:3", "has": "create_table(:users)"}
+      ]
+    },
+    {
+      "name": "Agent",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": ["app/models/agent.rb", "store:database/agents"],
+      "on": ["Relational database"],
+      "what": "A configured Single-Table-Inheritance Agent record with type, schedule, JSON options, persistent memory, and disabled/deactivated state.",
+      "proof": [
+        {"at": "app/models/agent.rb:6", "has": "class Agent < ActiveRecord::Base"},
+        {"at": "db/migrate/20121220053905_create_agents.rb:3", "has": "create_table :agents"}
+      ]
+    },
+    {
+      "name": "Event",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": ["app/models/event.rb", "store:database/events"],
+      "on": ["Relational database"],
+      "what": "A JSON payload emitted by an Agent, optionally geolocated and carrying an expiration timestamp, propagated to downstream Agents.",
+      "proof": [
+        {"at": "app/models/event.rb:6", "has": "class Event < ActiveRecord::Base"},
+        {"at": "db/migrate/20121216025930_create_events.rb:3", "has": "create_table :events"}
+      ]
+    },
+    {
+      "name": "Link",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": [
+        "app/models/link.rb",
+        "app/models/control_link.rb",
+        "store:database/links",
+        "store:database/control_links"
+      ],
+      "on": ["Relational database"],
+      "what": "Directed data-flow edges (links) and control edges (control_links) connecting source/controller Agents to receiver/target Agents.",
+      "proof": [
+        {"at": "app/models/link.rb:2", "has": "class Link < ActiveRecord::Base"},
+        {"at": "app/models/control_link.rb:2", "has": "class ControlLink < ActiveRecord::Base"}
+      ]
+    },
+    {
+      "name": "Agent log",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": ["app/models/agent_log.rb", "store:database/agent_logs"],
+      "on": ["Relational database"],
+      "what": "Per-agent info and error log records linked to inbound and outbound Events, pruned to AGENT_LOG_LENGTH.",
+      "proof": [
+        {"at": "app/models/agent_log.rb:4", "has": "class AgentLog < ActiveRecord::Base"},
+        {"at": "db/migrate/20130819160603_create_agent_logs.rb:3", "has": "create_table :agent_logs"}
+      ]
+    },
+    {
+      "name": "Scenario",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": [
+        "app/models/scenario.rb",
+        "app/models/scenario_membership.rb",
+        "store:database/scenarios",
+        "store:database/scenario_memberships"
+      ],
+      "on": ["Relational database"],
+      "what": "A named, optionally public collection of Agents and their membership records, supporting JSON export and re-import.",
+      "proof": [
+        {"at": "app/models/scenario.rb:1", "has": "class Scenario < ActiveRecord::Base"},
+        {"at": "db/migrate/20140509170420_create_scenarios.rb:3", "has": "create_table :scenarios"}
+      ]
+    },
+    {
+      "name": "Connected service",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": ["app/models/service.rb", "store:database/services"],
+      "on": ["Relational database"],
+      "what": "Stored OAuth credentials, refresh tokens, and provider metadata obtained via OmniAuth and shared with Oauthable Agents.",
+      "proof": [
+        {"at": "app/models/service.rb:1", "has": "class Service < ActiveRecord::Base"},
+        {"at": "db/migrate/20140515211100_create_services.rb:3", "has": "create_table :services"}
+      ]
+    },
+    {
+      "name": "User credential",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": ["app/models/user_credential.rb", "store:database/user_credentials"],
+      "on": ["Relational database"],
+      "what": "Named user-defined secret or configuration values interpolated into Agent options via Liquid credential tags.",
+      "proof": [
+        {"at": "app/models/user_credential.rb:1", "has": "class UserCredential < ActiveRecord::Base"},
+        {"at": "db/migrate/20140121075418_create_user_credentials.rb:3", "has": "create_table :user_credentials"}
+      ]
+    },
+    {
+      "name": "Delayed job",
+      "type": "entità",
+      "inside": "Relational database",
+      "members": [
+        "config/initializers/delayed_job.rb",
+        "db/migrate/20121223203701_create_delayed_jobs.rb",
+        "store:database/delayed_jobs"
+      ],
+      "on": ["Relational database"],
+      "what": "SQL-backed ActiveJob queue rows holding pending, running, retrying, and failed background jobs.",
+      "proof": [
+        {"at": "db/migrate/20121223203701_create_delayed_jobs.rb:3", "has": "create_table :delayed_jobs"},
+        {"at": "config/initializers/delayed_job.rb:16", "has": "class Delayed::Job"}
+      ]
+    },
+
+    {
+      "name": "CI workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/ci.yml", ".octocov.yml"],
+      "on": ["Github Actions"],
+      "what": "Runs the RSpec and Capybara test matrix against MySQL 8.4 and PostgreSQL, publishes octocov coverage, and builds multi-arch Docker images to GHCR.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:18", "has": "run-tests:"},
+        {"at": ".github/workflows/ci.yml:176", "has": "build-docker-images:"}
+      ]
+    },
+    {
+      "name": "Container downloads job",
+      "type": "lavoro a orario",
+      "inside": "Repository automation",
+      "members": [
+        ".github/workflows/container-downloads.yml",
+        "lib/container_downloads.rb",
+        "lib/tasks/stats.rake"
+      ],
+      "on": ["Github Actions"],
+      "what": "Daily scheduled workflow collecting container download counts from GHCR and Docker Hub and committing updated statistics to the container-stats branch.",
+      "proof": [
+        {"at": ".github/workflows/container-downloads.yml:5", "has": "cron: \"50 17 * * *\""},
+        {"at": "lib/container_downloads.rb:10", "has": "module ContainerDownloads"}
+      ]
+    },
+    {
+      "name": "Docker release workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/docker-tag.yml"],
+      "on": ["Github Actions"],
+      "what": "Runs external huginn_docker_specs against the release commit's Docker images and applies version and latest tags to the multi-arch GHCR and Docker Hub manifests.",
+      "proof": [
+        {"at": ".github/workflows/docker-tag.yml:148", "has": "$IMAGE:$SHA"}
+      ]
+    },
+    {
+      "name": "Lockfile maintenance job",
+      "type": "lavoro a orario",
+      "inside": "Repository automation",
+      "members": [
+        ".github/workflows/lockfile-maintenance.yml",
+        ".github/workflows/actions-lock.yml",
+        ".github/workflows/actions.lock",
+        ".github/workflows/renovate_bundle_install_ruby.yml",
+        ".github/renovate.json5",
+        ".github/mergify.yml"
+      ],
+      "on": ["Github Actions"],
+      "what": "Weekly scheduled lockfile maintenance and automated dependency-update verification workflows.",
+      "proof": [
+        {"at": ".github/workflows/lockfile-maintenance.yml:5", "has": "cron: \"0 0 * * 5\""},
+        {"at": ".github/workflows/actions-lock.yml:29", "has": "gh actions-lock --verify"}
+      ]
+    },
+
+    {
+      "name": "Visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["app/views/home/_signed_out_index.html.erb:6", "app/views/devise/sessions/new.html.erb:7"],
+      "what": "An unauthenticated person visiting the landing page, signing in, registering, or downloading a public Scenario export.",
+      "proof": [
+        {"at": "app/views/home/_signed_out_index.html.erb:6", "has": "Your agents are standing by"}
+      ]
+    },
+    {
+      "name": "Signed-in user",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["app/views/layouts/_navigation.html.erb:13", "app/views/agents/index.html.erb:7"],
+      "what": "An authenticated Huginn user creating and running Agents, inspecting Events, organizing Scenarios, and managing Credentials and OAuth Services.",
+      "proof": [
+        {"at": "app/views/layouts/_navigation.html.erb:13", "has": "if user_signed_in?"}
+      ]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["app/controllers/application_controller.rb:25", "app/controllers/admin/users_controller.rb:2", "app/controllers/jobs_controller.rb:2"],
+      "what": "A user with admin privileges who manages user accounts, impersonates users, and administers the Delayed::Job queue.",
+      "proof": [
+        {"at": "app/controllers/application_controller.rb:26", "has": "current_user.admin?"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["README.md:72", "Procfile:6"],
+      "what": "A developer or operator installing dependencies, migrating and seeding the database, running specs, or starting Huginn locally or in containers.",
+      "proof": [
+        {"at": "README.md:74", "has": "bundle exec foreman start"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["app/views/layouts/application.html.erb:5", "spec/capybara_helper.rb:36"],
+      "what": "The web browser rendering Huginn's HTML/JavaScript screens, polling worker status, and holding the session cookie.",
+      "proof": [
+        {"at": "app/views/layouts/application.html.erb:5", "has": "width=device-width"},
+        {"at": "spec/capybara_helper.rb:36", "has": "huginn_selenium_chrome_headless"}
+      ]
+    },
+
+    {
+      "name": "Mysql",
+      "type": "database",
+      "position": "external",
+      "registry": "mysql",
+      "family": "provider",
+      "role": "primary relational database",
+      "mode": "ActiveRecord mysql2 TCP or Unix socket connection",
+      "evidence": ["config/database.yml:2", "Gemfile:210", "docker/single-process/docker-compose.yml:9"],
+      "what": "Default relational database backend storing all Huginn tables and the delayed_jobs queue.",
+      "proof": [
+        {"at": "config/database.yml:2", "has": "\"mysql2\""},
+        {"at": "Gemfile:210", "has": "gem 'mysql2'"}
+      ]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "alternative relational database",
+      "mode": "ActiveRecord pg TCP connection",
+      "evidence": ["Gemfile:206", "docker/single-process/postgresql.yml:9", "app.json:28"],
+      "what": "Alternative PostgreSQL relational database backend, selected via DATABASE_ADAPTER=postgresql or on Heroku.",
+      "proof": [
+        {"at": "Gemfile:206", "has": "gem 'pg'"},
+        {"at": "docker/single-process/postgresql.yml:9", "has": "image: postgres:18"}
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "outgoing e-mail delivery",
+      "mode": "SMTP protocol via ActionMailer",
+      "evidence": ["config/initializers/action_mailer.rb:1", "app/mailers/system_mailer.rb:4"],
+      "what": "Configured SMTP server (default smtp.gmail.com:587) delivering Agent emails, digest emails, and Devise account emails.",
+      "proof": [
+        {"at": "config/initializers/action_mailer.rb:2", "has": "ENV['SMTP_SERVER']"}
+      ]
+    },
+    {
+      "name": "Nginx",
+      "type": "gateway",
+      "position": "external",
+      "registry": "nginx",
+      "family": "provider",
+      "role": "HTTP reverse proxy and static asset server",
+      "mode": "Unix domain socket proxy to Puma",
+      "evidence": ["deployment/nginx/huginn:12", "deployment/nginx/huginn-ssl:12"],
+      "what": "Optional production reverse proxy forwarding HTTP/HTTPS requests to Puma over tmp/sockets/puma.sock.",
+      "proof": [
+        {"at": "deployment/nginx/huginn:13", "has": "puma.sock"}
+      ]
+    },
+    {
+      "name": "Smokescreen egress proxy",
+      "type": "gateway",
+      "position": "external",
+      "family": "provider",
+      "role": "outbound HTTP egress filtering proxy",
+      "mode": "local HTTP proxy on 127.0.0.1:4750 via OUTBOUND_PROXY or AGENT_PROXY",
+      "evidence": ["docker/scripts/smokescreen:7", "lib/outbound_proxy.rb:21"],
+      "what": "Optional Stripe Smokescreen proxy bundled in Docker images to block outbound Agent requests to private and link-local networks.",
+      "proof": [
+        {"at": "docker/scripts/smokescreen:7", "has": "exec smokescreen --listen-ip 127.0.0.1 --listen-port 4750"},
+        {"at": "lib/outbound_proxy.rb:49", "has": "Faraday.default_connection_options.proxy = proxy"}
+      ]
+    },
+    {
+      "name": "Graphviz",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "local SVG graph rendering binary",
+      "mode": "subprocess pipe to dot -Tsvg",
+      "evidence": ["app/helpers/dot_helper.rb:30", "Aptfile:1"],
+      "what": "External Graphviz dot executable invoked by DotHelper to render Agent event-flow diagrams as SVG.",
+      "proof": [
+        {"at": "app/helpers/dot_helper.rb:30", "has": "IO.popen(%W[#{command} -Tsvg"}
+      ]
+    },
+    {
+      "name": "Google Chart Tools",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "fallback diagram image renderer",
+      "mode": "HTTP POST to chart.googleapis.com",
+      "evidence": ["app/helpers/dot_helper.rb:11"],
+      "what": "Fallback external chart rendering API used when Graphviz dot is not configured or unavailable.",
+      "proof": [
+        {"at": "app/helpers/dot_helper.rb:11", "has": "https://chart.googleapis.com/chart"}
+      ]
+    },
+    {
+      "name": "OpenStreetMap",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "map tile server for location events",
+      "mode": "tile images loaded in the browser by Leaflet",
+      "evidence": ["app/assets/javascripts/location_map.js:68"],
+      "what": "Default map tile provider loaded by Leaflet when rendering geolocated Events without a Google Maps key.",
+      "proof": [
+        {"at": "app/assets/javascripts/location_map.js:68", "has": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"}
+      ]
+    },
+    {
+      "name": "Google Maps",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.maps",
+      "family": "provider",
+      "role": "optional interactive map provider for location events",
+      "mode": "JavaScript SDK loaded by the browser when api_key is configured",
+      "evidence": ["app/helpers/location_map_helper.rb:7", "app/assets/javascripts/location_map.js:22"],
+      "what": "Optional Google Maps JavaScript API used instead of OpenStreetMap when a UserLocationAgent has an api_key.",
+      "proof": [
+        {"at": "app/helpers/location_map_helper.rb:7", "has": "https://maps.googleapis.com/maps/api/js"}
+      ]
+    },
+    {
+      "name": "Google reCAPTCHA",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google.recaptcha",
+      "family": "provider",
+      "role": "webhook bot verification",
+      "mode": "HTTP POST verification call",
+      "evidence": ["app/models/agents/webhook_agent.rb:101"],
+      "what": "Optional reCAPTCHA verification service called by WebhookAgent before accepting incoming webhook payloads.",
+      "proof": [
+        {"at": "app/models/agents/webhook_agent.rb:101", "has": "https://www.google.com/recaptcha/api/siteverify"}
+      ]
+    },
+    {
+      "name": "External webhook callers",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "senders of inbound webhooks and consumers of Agent data outputs",
+      "mode": "inbound HTTP requests to secret-tokenized URLs",
+      "evidence": ["config/routes.rb:99", "app/controllers/web_requests_controller.rb:34"],
+      "what": "Third-party services, clients, or feed readers calling Huginn's webhook, location, Twilio callback, DataOutputAgent, and LiquidOutputAgent endpoints.",
+      "proof": [
+        {"at": "config/routes.rb:99", "has": "/users/:user_id/web_requests/:agent_id/:secret"}
+      ]
+    },
+    {
+      "name": "External websites and HTTP APIs",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "user-configured web pages, feeds, webhooks, and Scenario URLs",
+      "mode": "outbound HTTP/HTTPS requests via Faraday",
+      "evidence": ["app/models/agents/website_agent.rb:421", "app/models/agents/post_agent.rb:220", "app/models/agents/rss_agent.rb:166", "app/importers/scenario_import.rb:139"],
+      "what": "Arbitrary HTTP/HTTPS targets scraped by WebsiteAgent, polled by RssAgent/HttpStatusAgent, posted to by PostAgent/JavaScriptAgent, or fetched by ScenarioImport.",
+      "proof": [
+        {"at": "app/models/agents/website_agent.rb:421", "has": "faraday.get(uri)"},
+        {"at": "app/models/agents/rss_agent.rb:166", "has": "faraday.get(url)"}
+      ]
+    },
+    {
+      "name": "Openai-compatible API",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "piattaforma di integrazione",
+      "role": "LLM, image, speech, and video generation API",
+      "mode": "REST API calls over Faraday",
+      "evidence": ["app/concerns/openai_concern.rb:8", "app/models/agents/openai_llm_agent.rb:109"],
+      "what": "OpenAI (default https://api.openai.com/v1) or compatible endpoint used by OpenAI LLM, Image, Speech, and Video Generation Agents.",
+      "proof": [
+        {"at": "app/concerns/openai_concern.rb:8", "has": "https://api.openai.com/v1/"}
+      ]
+    },
+    {
+      "name": "AWS S3",
+      "type": "database",
+      "position": "external",
+      "registry": "aws.s3",
+      "family": "piattaforma di integrazione",
+      "role": "cloud object storage watched and written by S3Agent",
+      "mode": "AWS SDK API calls",
+      "evidence": ["app/models/agents/s3_agent.rb:200", "Gemfile:70"],
+      "what": "Amazon S3 buckets monitored for changes or written to by S3Agent.",
+      "proof": [
+        {"at": "app/models/agents/s3_agent.rb:200", "has": "Aws::S3::Client.new"}
+      ]
+    },
+    {
+      "name": "Slack",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "slack",
+      "family": "piattaforma di integrazione",
+      "role": "team chat notifications",
+      "mode": "incoming webhook POST via slack-notifier",
+      "evidence": ["app/models/agents/slack_agent.rb:68", "Gemfile:73"],
+      "what": "Slack workspace incoming webhooks posted to by SlackAgent.",
+      "proof": [
+        {"at": "app/models/agents/slack_agent.rb:68", "has": "Slack::Notifier.new"}
+      ]
+    },
+    {
+      "name": "Telegram",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "telegram",
+      "family": "piattaforma di integrazione",
+      "role": "bot messaging notifications",
+      "mode": "Telegram Bot HTTPS API via HTTMultiParty",
+      "evidence": ["app/models/agents/telegram_agent.rb:178", "app/models/agents/telegram_agent.rb:147"],
+      "what": "Telegram Bot API receiving messages and media from TelegramAgent.",
+      "proof": [
+        {"at": "app/models/agents/telegram_agent.rb:178", "has": "https://api.telegram.org/bot"}
+      ]
+    },
+    {
+      "name": "Twilio",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "twilio",
+      "family": "piattaforma di integrazione",
+      "role": "SMS and voice call delivery and inbound SMS webhooks",
+      "mode": "Twilio REST SDK and inbound webhooks",
+      "evidence": ["app/models/agents/twilio_agent.rb:104", "app/models/agents/twilio_receive_text_agent.rb:63"],
+      "what": "Twilio API used by TwilioAgent to send SMS/calls and TwilioReceiveTextAgent to receive SMS webhooks.",
+      "proof": [
+        {"at": "app/models/agents/twilio_agent.rb:104", "has": "Twilio::REST::Client.new"}
+      ]
+    },
+    {
+      "name": "X (Twitter)",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "twitter",
+      "family": "piattaforma di integrazione",
+      "role": "social feed reading, publishing, and OAuth connection",
+      "mode": "OAuth 1.0a and REST API via twitter gem",
+      "evidence": ["config/initializers/devise.rb:247", "app/concerns/twitter_concern.rb:47"],
+      "what": "X/Twitter API connected via OmniAuth and queried or posted to by Twitter Agents.",
+      "proof": [
+        {"at": "config/initializers/devise.rb:247", "has": "config.omniauth :twitter"},
+        {"at": "app/concerns/twitter_concern.rb:47", "has": "Twitter::REST::Client.new"}
+      ]
+    },
+    {
+      "name": "Dropbox",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dropbox",
+      "family": "piattaforma di integrazione",
+      "role": "cloud file watching and share link resolution",
+      "mode": "OAuth 2.0 and Dropbox REST API",
+      "evidence": ["config/initializers/devise.rb:273", "lib/dropbox_api_client.rb:4"],
+      "what": "Dropbox API connected via OmniAuth and queried by DropboxWatchAgent and DropboxFileUrlAgent.",
+      "proof": [
+        {"at": "config/initializers/devise.rb:273", "has": "config.omniauth :dropbox"},
+        {"at": "lib/dropbox_api_client.rb:4", "has": "https://api.dropboxapi.com/2"}
+      ]
+    },
+    {
+      "name": "Evernote",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "evernote",
+      "family": "piattaforma di integrazione",
+      "role": "note search and creation",
+      "mode": "OAuth and Evernote Thrift/OAuth client",
+      "evidence": ["config/initializers/devise.rb:283", "app/concerns/evernote_concern.rb:15"],
+      "what": "Evernote API connected via OmniAuth and accessed by EvernoteAgent.",
+      "proof": [
+        {"at": "config/initializers/devise.rb:283", "has": "config.omniauth :evernote"},
+        {"at": "app/concerns/evernote_concern.rb:15", "has": "EvernoteOAuth::Client.new"}
+      ]
+    },
+    {
+      "name": "Google OAuth",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "google.oauth",
+      "family": "piattaforma di integrazione",
+      "role": "OAuth 2.0 authorization for Gmail IMAP access",
+      "mode": "OmniAuth OAuth 2.0 browser redirect and token refresh",
+      "evidence": ["config/initializers/devise.rb:290", "app/concerns/google_oauth2_concern.rb:1"],
+      "what": "Google OAuth 2.0 provider issuing offline tokens used by ImapFolderAgent for Gmail XOAUTH2.",
+      "proof": [
+        {"at": "config/initializers/devise.rb:290", "has": "config.omniauth :google_oauth2"}
+      ]
+    },
+    {
+      "name": "Google Calendar",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google.calendar",
+      "family": "piattaforma di integrazione",
+      "role": "calendar event publishing",
+      "mode": "Google Calendar v3 API with service account credentials",
+      "evidence": ["app/models/agents/google_calendar_publish_agent.rb:9", "lib/google_calendar.rb:1"],
+      "what": "Google Calendar v3 API receiving calendar events created by GoogleCalendarPublishAgent.",
+      "proof": [
+        {"at": "app/models/agents/google_calendar_publish_agent.rb:9", "has": "Google::Apis::CalendarV3"}
+      ]
+    },
+    {
+      "name": "Google Translate",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.translate",
+      "family": "piattaforma di integrazione",
+      "role": "event text translation",
+      "mode": "Google Cloud Translate v2 API",
+      "evidence": ["app/models/agents/google_translation_agent.rb:90"],
+      "what": "Google Cloud Translate v2 API called by GoogleTranslationAgent.",
+      "proof": [
+        {"at": "app/models/agents/google_translation_agent.rb:90", "has": "Google::Cloud::Translate::V2.new"}
+      ]
+    },
+    {
+      "name": "Tumblr",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "blog likes reading and post publishing",
+      "mode": "OAuth 1.0a and Tumblr REST API",
+      "evidence": ["config/initializers/devise.rb:253", "lib/tumblr_api_client.rb:1"],
+      "what": "Tumblr API connected via custom OmniAuth strategy and accessed by TumblrLikesAgent and TumblrPublishAgent.",
+      "proof": [
+        {"at": "config/initializers/devise.rb:253", "has": "config.omniauth :'tumblr'"}
+      ]
+    },
+    {
+      "name": "Threads",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "social posts reading and publishing",
+      "mode": "OAuth 2.0 and Threads Graph API",
+      "evidence": ["config/initializers/devise.rb:305", "lib/threads_api_client.rb:1"],
+      "what": "Meta Threads API connected via custom OmniAuth strategy and accessed by ThreadsUserAgent and ThreadsPublishAgent.",
+      "proof": [
+        {"at": "config/initializers/devise.rb:305", "has": "config.omniauth :threads"}
+      ]
+    },
+    {
+      "name": "Raindrop.io",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "bookmark reading and publishing",
+      "mode": "OAuth 2.0 and Raindrop REST API",
+      "evidence": ["config/initializers/devise.rb:311", "lib/raindrop_api_client.rb:1"],
+      "what": "Raindrop.io API connected via custom OmniAuth strategy and accessed by RaindropBookmarksAgent and RaindropPublishAgent.",
+      "proof": [
+        {"at": "config/initializers/devise.rb:311", "has": "config.omniauth :raindrop"}
+      ]
+    },
+    {
+      "name": "Jira",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "atlassian.jira",
+      "family": "piattaforma di integrazione",
+      "role": "issue polling via JQL",
+      "mode": "HTTP GET calls via HTTParty",
+      "evidence": ["app/models/agents/jira_agent.rb:125"],
+      "what": "Jira REST API queried by JiraAgent for matching issues.",
+      "proof": [
+        {"at": "app/models/agents/jira_agent.rb:125", "has": "HTTParty.get(url, options)"}
+      ]
+    },
+    {
+      "name": "Pushover",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "pushover",
+      "family": "piattaforma di integrazione",
+      "role": "mobile push notifications",
+      "mode": "HTTP POST via HTTParty",
+      "evidence": ["app/models/agents/pushover_agent.rb:8", "app/models/agents/pushover_agent.rb:132"],
+      "what": "Pushover Messages API receiving notifications from PushoverAgent.",
+      "proof": [
+        {"at": "app/models/agents/pushover_agent.rb:8", "has": "https://api.pushover.net/1/messages.json"}
+      ]
+    },
+    {
+      "name": "Pushbullet",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "pushbullet",
+      "family": "piattaforma di integrazione",
+      "role": "cross-device push notifications",
+      "mode": "REST API calls via HTTParty",
+      "evidence": ["app/models/agents/pushbullet_agent.rb:11", "app/models/agents/pushbullet_agent.rb:105"],
+      "what": "Pushbullet v2 API receiving push notifications from PushbulletAgent.",
+      "proof": [
+        {"at": "app/models/agents/pushbullet_agent.rb:11", "has": "https://api.pushbullet.com/v2/"}
+      ]
+    },
+    {
+      "name": "AfterShip",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "aftership",
+      "family": "piattaforma di integrazione",
+      "role": "shipment tracking status polling",
+      "mode": "REST API GET calls via HTTParty",
+      "evidence": ["app/models/agents/aftership_agent.rb:105", "app/models/agents/aftership_agent.rb:113"],
+      "what": "AfterShip v4 tracking API polled by AftershipAgent.",
+      "proof": [
+        {"at": "app/models/agents/aftership_agent.rb:113", "has": "https://api.aftership.com/v4/"}
+      ]
+    },
+    {
+      "name": "Pirate Weather",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "daily weather forecasts",
+      "mode": "HTTPS API via pirate_weather_forecast_ruby",
+      "evidence": ["app/models/agents/weather_agent.rb:136", "Gemfile:90"],
+      "what": "Pirate Weather forecast API queried by WeatherAgent (included in the default seeded Scenario).",
+      "proof": [
+        {"at": "app/models/agents/weather_agent.rb:136", "has": "ForecastIO.forecast("}
+      ]
+    },
+    {
+      "name": "IMAP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "inbound mailbox polling",
+      "mode": "IMAP protocol via Net::IMAP with password or Gmail XOAUTH2",
+      "evidence": ["app/models/agents/imap_folder_agent.rb:376", "app/models/agents/imap_folder_agent.rb:473"],
+      "what": "External IMAP server monitored for incoming messages by ImapFolderAgent.",
+      "proof": [
+        {"at": "app/models/agents/imap_folder_agent.rb:473", "has": "class Client < ::Net::IMAP"}
+      ]
+    },
+    {
+      "name": "MQTT broker",
+      "type": "coda",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "IoT pub/sub messaging",
+      "mode": "MQTT TCP/TLS protocol via mqtt gem",
+      "evidence": ["app/models/agents/mqtt_agent.rb:96", "Gemfile:64"],
+      "what": "External MQTT broker subscribed to and published to by MqttAgent.",
+      "proof": [
+        {"at": "app/models/agents/mqtt_agent.rb:96", "has": "MQTT::Client.new"}
+      ]
+    },
+    {
+      "name": "XMPP server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "chat room monitoring and messaging",
+      "mode": "persistent XMPP connection via xmpp4r",
+      "evidence": ["app/models/agents/jabber_agent.rb:75", "app/models/agents/jabber_agent.rb:87"],
+      "what": "External Jabber/XMPP server monitored as a LongRunnable worker and messaged by JabberAgent.",
+      "proof": [
+        {"at": "app/models/agents/jabber_agent.rb:87", "has": "Jabber::Client.new"}
+      ]
+    },
+    {
+      "name": "FTP server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "remote file listing and upload",
+      "mode": "FTP protocol via Net::FTP",
+      "evidence": ["app/models/agents/ftpsite_agent.rb:153", "app/models/agents/ftpsite_agent.rb:191"],
+      "what": "External FTP server listed and uploaded to by FtpsiteAgent.",
+      "proof": [
+        {"at": "app/models/agents/ftpsite_agent.rb:191", "has": "Net::FTP.new("}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI, container release, and scheduled automation runner",
+      "mode": "GitHub Actions workflow YAML files",
+      "evidence": [".github/workflows/ci.yml:20", ".github/workflows/container-downloads.yml:33"],
+      "what": "Runs the test matrix, Docker image builds, container download collection, and lockfile maintenance.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:20", "has": "runs-on: ${{ matrix.os }}"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source host, GHCR container registry, and download stats source",
+      "mode": "git, Docker Buildx push to ghcr.io, and HTTPS scraping",
+      "evidence": [".github/workflows/ci.yml:198", "lib/container_downloads.rb:12"],
+      "what": "Hosts the repository, GHCR container images (ghcr.io/huginn/huginn*), and GHCR package download pages.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:198", "has": "DOCKER_IMAGE: ghcr.io/"},
+        {"at": "lib/container_downloads.rb:12", "has": "https://github.com/huginn/huginn/pkgs/container/huginn"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "base container images and pull count stats source",
+      "mode": "Docker image pulls and Hub v2 API GET requests",
+      "evidence": ["docker/multi-process/Dockerfile:7", "docker/multi-process/Dockerfile:11", "lib/container_downloads.rb:15"],
+      "what": "Supplies golang, rubylang/ruby, mysql, and postgres base images and serves historical huginn pull counters.",
+      "proof": [
+        {"at": "docker/multi-process/Dockerfile:7", "has": "FROM golang:1.27-alpine"},
+        {"at": "lib/container_downloads.rb:15", "has": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn"}
+      ]
+    },
+    {
+      "name": "Heroku",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "heroku",
+      "family": "provider",
+      "role": "optional PaaS hosting target",
+      "mode": "app.json manifest, Procfile.heroku, and bin/setup_heroku CLI",
+      "evidence": ["app.json:2", "deployment/heroku/Procfile.heroku:4", "bin/setup_heroku:14"],
+      "what": "Optional PaaS deployment platform with Heroku-24 stack, buildpacks, and single-dyno Puma+worker launcher.",
+      "proof": [
+        {"at": "app.json:30", "has": "\"stack\": \"heroku-24\""}
+      ]
+    },
+    {
+      "name": "Renovate",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "renovate",
+      "family": "provider",
+      "role": "automated dependency and Ruby version updates",
+      "mode": "repository configuration file and automated pull requests",
+      "evidence": [".github/renovate.json5:1", ".github/workflows/renovate_bundle_install_ruby.yml:13"],
+      "what": "Bot proposing dependency, Docker base image, and mise Ruby version updates.",
+      "proof": [
+        {"at": ".github/workflows/renovate_bundle_install_ruby.yml:13", "has": "renovate[bot]"}
+      ]
+    },
+    {
+      "name": "Mergify",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "mergify",
+      "family": "provider",
+      "role": "automated pull request merging",
+      "mode": "repository rule file",
+      "evidence": [".github/mergify.yml:1"],
+      "what": "Bot automatically merging dependency pull requests once CI passes.",
+      "proof": [
+        {"at": ".github/mergify.yml:3", "has": "queue_rules:"}
+      ]
+    },
+    {
+      "name": "RubyGems",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Ruby package registry",
+      "mode": "Bundler package resolution at install/build time",
+      "evidence": ["Gemfile:1", "lib/tasks/vendor.rake:23"],
+      "what": "Package registry supplying Ruby gems declared in Gemfile and vendored dotenv updates.",
+      "proof": [
+        {"at": "Gemfile:1", "has": "https://rubygems.org"}
+      ]
+    },
+    {
+      "name": "npm",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "npm",
+      "family": "provider",
+      "role": "JavaScript package registry",
+      "mode": "npm ci package installation at build/CI time",
+      "evidence": ["package-lock.json:17", ".github/workflows/ci.yml:80"],
+      "what": "Package registry supplying Font Awesome, esbuild, Leaflet, vanilla-jsoneditor, and whatwg-url-without-unicode.",
+      "proof": [
+        {"at": "package-lock.json:17", "has": "https://registry.npmjs.org/"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "User sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Sign-in and account screens", "Authentication guard", "User", "Session cookie", "Home"],
+      "arrows": [
+        {"from": "Visitor", "to": "Sign-in and account screens", "data": "login identifier and password submission", "kind": "attiva", "cite": "app/views/devise/sessions/new.html.erb:38", "has": "submit \"Log in\""},
+        {"from": "Sign-in and account screens", "to": "Authentication guard", "data": "POST /users/sign_in credentials", "kind": "chiama", "cite": "config/routes.rb:103", "has": "devise_for :users"},
+        {"from": "User", "to": "Authentication guard", "data": "user account matched by username or email and password hash", "kind": "legge", "cite": "app/models/user.rb:43", "has": "find_first_by_auth_conditions"},
+        {"from": "Authentication guard", "to": "Session cookie", "data": "authenticated Warden session", "kind": "scrive", "cite": "config/initializers/session_store.rb:3", "has": "session_store :cookie_store"},
+        {"from": "Authentication guard", "to": "Home", "data": "redirect to signed-in home page", "kind": "chiama", "cite": "app/controllers/home_controller.rb:6", "has": "def index"}
+      ],
+      "entries": [
+        {"node": "Sign-in and account screens", "kind": "controllo dell'interfaccia", "what": "Log in form submission on GET/POST /users/sign_in"}
+      ],
+      "effects": [
+        {"node": "Session cookie", "kind": "state change", "what": "authenticated session stored in browser cookie"},
+        {"node": "Home", "kind": "shown value", "what": "signed-in dashboard rendered"}
+      ]
+    },
+    {
+      "name": "User registration and default scenario import",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Sign-in and account screens", "User", "Scenario importer and exporter", "Scenario", "Agent", "System mailer", "SMTP mail server"],
+      "arrows": [
+        {"from": "Visitor", "to": "Sign-in and account screens", "data": "registration form with username, email, password, and invitation code", "kind": "attiva", "cite": "app/views/devise/registrations/new.html.erb:52", "has": "submit \"Sign up\""},
+        {"from": "Sign-in and account screens", "to": "User", "data": "new user account validated against INVITATION_CODES", "kind": "scrive", "cite": "app/models/user.rb:8", "has": "INVITATION_CODES"},
+        {"from": "Sign-in and account screens", "to": "Scenario importer and exporter", "data": "after_action default scenario import for persisted user", "kind": "chiama", "cite": "app/controllers/users/registrations_controller.rb:8", "has": "DefaultScenarioImporter.import(@user)"},
+        {"from": "Scenario importer and exporter", "to": "Scenario", "data": "default scenario record created from data/default_scenario.json", "kind": "scrive", "cite": "app/importers/default_scenario_importer.rb:11", "has": "default_scenario.json"},
+        {"from": "Scenario importer and exporter", "to": "Agent", "data": "starter agents created for the new user", "kind": "scrive", "cite": "app/importers/default_scenario_importer.rb:19", "has": "scenario_import.import"},
+        {"from": "Sign-in and account screens", "to": "System mailer", "data": "optional confirmation email when REQUIRE_CONFIRMED_EMAIL is true", "kind": "chiama", "cite": "app/models/user.rb:6", "has": "REQUIRE_CONFIRMED_EMAIL"},
+        {"from": "System mailer", "to": "SMTP mail server", "data": "Devise confirmation email", "kind": "chiama", "cite": "config/initializers/action_mailer.rb:1", "has": "ActionMailer::Base.smtp_settings"}
+      ],
+      "entries": [
+        {"node": "Sign-in and account screens", "kind": "controllo dell'interfaccia", "what": "Sign up form submission on POST /users"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "new user persisted"},
+        {"node": "Scenario", "kind": "state change", "what": "default Scenario created when IMPORT_DEFAULT_SCENARIO_FOR_ALL_USERS is true"},
+        {"node": "Agent", "kind": "state change", "what": "starter Agents created"}
+      ]
+    },
+    {
+      "name": "OAuth service connection",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Services", "OAuth callback endpoint", "X (Twitter)", "Dropbox", "Evernote", "Google OAuth", "Tumblr", "Threads", "Raindrop.io", "Connected service"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Services", "data": "click to connect or reauthorize an OAuth service", "kind": "attiva", "cite": "app/views/services/index.html.erb:77", "has": "user_omniauth_authorize_path"},
+        {"from": "Services", "to": "OAuth callback endpoint", "data": "POST /auth/:provider authorization start", "kind": "chiama", "cite": "config/initializers/devise.rb:336", "has": "config.omniauth_path_prefix = \"/auth\""},
+        {"from": "OAuth callback endpoint", "to": "X (Twitter)", "data": "OAuth 1.0a authorization redirect", "kind": "chiama", "cite": "config/initializers/devise.rb:247", "has": "config.omniauth :twitter"},
+        {"from": "OAuth callback endpoint", "to": "Dropbox", "data": "OAuth 2.0 authorization redirect", "kind": "chiama", "cite": "config/initializers/devise.rb:273", "has": "config.omniauth :dropbox"},
+        {"from": "OAuth callback endpoint", "to": "Evernote", "data": "OAuth authorization redirect", "kind": "chiama", "cite": "config/initializers/devise.rb:283", "has": "config.omniauth :evernote"},
+        {"from": "OAuth callback endpoint", "to": "Google OAuth", "data": "OAuth 2.0 authorization redirect", "kind": "chiama", "cite": "config/initializers/devise.rb:290", "has": "config.omniauth :google_oauth2"},
+        {"from": "OAuth callback endpoint", "to": "Tumblr", "data": "OAuth 1.0a authorization redirect", "kind": "chiama", "cite": "config/initializers/devise.rb:253", "has": "config.omniauth :'tumblr'"},
+        {"from": "OAuth callback endpoint", "to": "Threads", "data": "OAuth 2.0 authorization redirect", "kind": "chiama", "cite": "config/initializers/devise.rb:305", "has": "config.omniauth :threads"},
+        {"from": "OAuth callback endpoint", "to": "Raindrop.io", "data": "OAuth 2.0 authorization redirect", "kind": "chiama", "cite": "config/initializers/devise.rb:311", "has": "config.omniauth :raindrop"},
+        {"from": "OAuth callback endpoint", "to": "Connected service", "data": "access token, secret, refresh token, and user identity", "kind": "scrive", "cite": "app/controllers/omniauth_callbacks_controller.rb:9", "has": "service.save"}
+      ],
+      "entries": [
+        {"node": "Services", "kind": "controllo dell'interfaccia", "what": "OAuth provider connect or Reauthorize button"},
+        {"node": "OAuth callback endpoint", "kind": "rotta", "what": "GET/POST /auth/:provider/callback"}
+      ],
+      "effects": [
+        {"node": "Connected service", "kind": "state change", "what": "OAuth tokens created or updated for the user"}
+      ]
+    },
+    {
+      "name": "Agent creation and configuration",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Agents", "Agent", "Link", "Scenario", "Built-in agents"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Agents", "data": "agent type selection, options JSON, schedule, sources, and receivers", "kind": "attiva", "cite": "app/views/agents/_form.html.erb:13", "has": "form_for(@agent"},
+        {"from": "Agents", "to": "Built-in agents", "data": "AJAX type details, option validation, autocomplete, and dry-run requests", "kind": "chiama", "cite": "app/assets/javascripts/pages/agent-edit-page.js:133", "has": "/agents/type_details"},
+        {"from": "Agents", "to": "Agent", "data": "new or updated Agent record", "kind": "scrive", "cite": "app/controllers/agents_controller.rb:186", "has": "if @agent.save"},
+        {"from": "Agents", "to": "Link", "data": "source, receiver, controller, and control_target links", "kind": "scrive", "cite": "app/controllers/application_controller.rb:75", "has": "source_ids: []"},
+        {"from": "Agents", "to": "Scenario", "data": "scenario membership associations", "kind": "scrive", "cite": "app/controllers/application_controller.rb:75", "has": "scenario_ids: []"}
+      ],
+      "entries": [
+        {"node": "Agents", "kind": "controllo dell'interfaccia", "what": "New Agent and Edit Agent forms (POST /agents, PATCH/PUT /agents/:id)"}
+      ],
+      "effects": [
+        {"node": "Agent", "kind": "state change", "what": "Agent saved with validated options"},
+        {"node": "Link", "kind": "state change", "what": "event and control links updated"}
+      ]
+    },
+    {
+      "name": "Agent dry run",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Agents", "Agent", "Event", "Built-in agents"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Agents", "data": "click Dry Run with optional sample event payload", "kind": "attiva", "cite": "app/views/agents/_action_menu.html.erb:12", "has": "agent_dry_runs_path(agent)"},
+        {"from": "Agent", "to": "Agents", "data": "existing agent definition when dry-running a saved agent", "kind": "legge", "cite": "app/controllers/agents/dry_runs_controller.rb:20", "has": "current_user.agents.find_by(id: params[:agent_id])"},
+        {"from": "Event", "to": "Agents", "data": "recent source events offered as sample inputs", "kind": "legge", "cite": "app/controllers/agents/dry_runs_controller.rb:5", "has": "def index"},
+        {"from": "Agents", "to": "Built-in agents", "data": "rolled-back dry_run! invocation capturing emitted events, memory, and logs", "kind": "chiama", "cite": "app/controllers/agents/dry_runs_controller.rb:41", "has": "agent.dry_run!(event)"}
+      ],
+      "entries": [
+        {"node": "Agents", "kind": "controllo dell'interfaccia", "what": "Dry Run modal submission (POST /agents/:agent_id/dry_runs or POST /dry_runs)"}
+      ],
+      "effects": [
+        {"node": "Agents", "kind": "shown value", "what": "simulated events, memory diff, and log output displayed without persisting"}
+      ]
+    },
+    {
+      "name": "Manual agent check and event re-emission",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Agents", "Events", "Event", "Delayed job"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Agents", "data": "click Run, Run event propagation, or Re-emit all events", "kind": "attiva", "cite": "app/views/agents/_action_menu.html.erb:6", "has": "run_agent_path(agent"},
+        {"from": "Agents", "to": "Delayed job", "data": "enqueued AgentCheckJob or AgentReemitJob", "kind": "scrive", "cite": "app/controllers/agents_controller.rb:69", "has": "Agent.async_check(@agent.id)"},
+        {"from": "Signed-in user", "to": "Events", "data": "click Re-emit on a single Event", "kind": "attiva", "cite": "app/views/events/index.html.erb:40", "has": "reemit_event_path(event)"},
+        {"from": "Events", "to": "Event", "data": "duplicate Event created from existing payload", "kind": "scrive", "cite": "app/controllers/events_controller.rb:31", "has": "@event.reemit!"}
+      ],
+      "entries": [
+        {"node": "Agents", "kind": "controllo dell'interfaccia", "what": "Run / Re-emit all events actions"},
+        {"node": "Events", "kind": "controllo dell'interfaccia", "what": "Re-emit single event action (POST /events/:id/reemit)"}
+      ],
+      "effects": [
+        {"node": "Delayed job", "kind": "state change", "what": "background check or bulk reemit job queued"},
+        {"node": "Event", "kind": "state change", "what": "new Event inserted for downstream propagation"}
+      ]
+    },
+    {
+      "name": "Scheduled agent execution and event propagation",
+      "area": "funzioni principali",
+      "types": ["operativo"],
+      "nodes": ["Huginn scheduler", "Delayed job", "Delayed job worker", "Agent", "Link", "Built-in agents", "Event", "Agent log"],
+      "arrows": [
+        {"from": "Huginn scheduler", "to": "Delayed job", "data": "scheduled AgentRunScheduleJob and 1-minute AgentPropagateJob entries", "kind": "scrive", "cite": "lib/huginn_scheduler.rb:166", "has": "AgentRunScheduleJob.perform_later(time)"},
+        {"from": "Delayed job", "to": "Delayed job worker", "data": "reserved queued jobs", "kind": "legge", "cite": "lib/delayed_job_worker.rb:6", "has": "Delayed::Worker.new"},
+        {"from": "Agent", "to": "Delayed job worker", "data": "active agents matching schedule or linked receivers", "kind": "legge", "cite": "app/jobs/agent_check_job.rb:4", "has": "Agent.with_execution_lock(agent_id)"},
+        {"from": "Link", "to": "Delayed job worker", "data": "source-to-receiver event edges for propagation", "kind": "legge", "cite": "app/models/agent.rb:455", "has": "JOIN links ON (links.receiver_id = agents.id)"},
+        {"from": "Delayed job worker", "to": "Built-in agents", "data": "agent.check or agent.receive(events) invocation under advisory lock", "kind": "chiama", "cite": "app/jobs/agent_receive_job.rb:8", "has": "agent.receive("},
+        {"from": "Built-in agents", "to": "Event", "data": "newly emitted Events with optional immediate propagation", "kind": "scrive", "cite": "app/models/agent.rb:159", "has": "def create_event"},
+        {"from": "Built-in agents", "to": "Agent", "data": "updated memory, last_check_at, and last_receive_at timestamps", "kind": "scrive", "cite": "app/jobs/agent_check_job.rb:9", "has": "agent.save!"},
+        {"from": "Built-in agents", "to": "Agent log", "data": "execution log and error messages", "kind": "scrive", "cite": "app/models/agent_log.rb:15", "has": "def self.log_for_agent"}
+      ],
+      "entries": [
+        {"node": "Huginn scheduler", "kind": "orario", "what": "Rufus::Scheduler repeating intervals (1m..7d), hourly crons, and 1-minute propagation tick"}
+      ],
+      "effects": [
+        {"node": "Event", "kind": "state change", "what": "new Events persisted and queued for downstream receiver Agents"},
+        {"node": "Agent", "kind": "state change", "what": "Agent memory and check/receive timestamps updated"},
+        {"node": "Agent log", "kind": "state change", "what": "Agent execution logs recorded"}
+      ]
+    },
+    {
+      "name": "Agent diagram rendering",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Agent event flow diagram", "Agent", "Link", "Graphviz", "Google Chart Tools"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Agent event flow diagram", "data": "request to view global or scenario agent graph", "kind": "attiva", "cite": "app/views/diagrams/show.html.erb:25", "has": "render_agents_diagram"},
+        {"from": "Agent", "to": "Agent event flow diagram", "data": "user or scenario agents", "kind": "legge", "cite": "app/controllers/diagrams_controller.rb:7", "has": "current_user.agents"},
+        {"from": "Link", "to": "Agent event flow diagram", "data": "receiver and control_target edges", "kind": "legge", "cite": "app/controllers/diagrams_controller.rb:11", "has": "includes(:receivers, :control_targets)"},
+        {"from": "Agent event flow diagram", "to": "Graphviz", "data": "DOT graph source piped to local dot binary", "kind": "chiama", "cite": "app/helpers/dot_helper.rb:30", "has": "IO.popen(%W[#{command} -Tsvg"},
+        {"from": "Agent event flow diagram", "to": "Google Chart Tools", "data": "fallback DOT graph POST when dot is unavailable", "kind": "chiama", "cite": "app/helpers/dot_helper.rb:11", "has": "https://chart.googleapis.com/chart"}
+      ],
+      "entries": [
+        {"node": "Agent event flow diagram", "kind": "rotta", "what": "GET /diagram or GET /scenarios/:scenario_id/diagram"}
+      ],
+      "effects": [
+        {"node": "Agent event flow diagram", "kind": "shown value", "what": "interactive SVG or fallback image of Agent event flow"}
+      ]
+    },
+    {
+      "name": "Location event map display",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Events", "Event", "OpenStreetMap", "Google Maps"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Events", "data": "open a geolocated Event detail page", "kind": "attiva", "cite": "app/views/events/show.html.erb:25", "has": "location_map_head_tags"},
+        {"from": "Event", "to": "Events", "data": "latitude, longitude, radius, course, and speed", "kind": "legge", "cite": "app/controllers/events_controller.rb:18", "has": "def show"},
+        {"from": "Events", "to": "OpenStreetMap", "data": "Leaflet map tile requests when no Google Maps key is set", "kind": "usa", "cite": "app/assets/javascripts/location_map.js:68", "has": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"},
+        {"from": "Events", "to": "Google Maps", "data": "Google Maps JS SDK loaded when UserLocationAgent has api_key", "kind": "usa", "cite": "app/helpers/location_map_helper.rb:7", "has": "https://maps.googleapis.com/maps/api/js"}
+      ],
+      "entries": [
+        {"node": "Events", "kind": "rotta", "what": "GET /events/:id for a geolocated Event"}
+      ],
+      "effects": [
+        {"node": "Events", "kind": "shown value", "what": "interactive location map rendered in the browser"}
+      ]
+    },
+    {
+      "name": "Scenario export and import",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Visitor", "Scenarios", "Scenario importer and exporter", "Scenario", "Agent", "Link", "External websites and HTTP APIs"],
+      "arrows": [
+        {"from": "Visitor", "to": "Scenarios", "data": "request to export a public Scenario JSON", "kind": "attiva", "cite": "app/controllers/scenarios_controller.rb:48", "has": "def export"},
+        {"from": "Signed-in user", "to": "Scenarios", "data": "submit Scenario JSON file, pasted data, or remote URL to import", "kind": "attiva", "cite": "app/views/scenario_imports/_step_one.html.erb:28", "has": "Start Import"},
+        {"from": "Scenario", "to": "Scenario importer and exporter", "data": "Scenario metadata and member Agents for export", "kind": "legge", "cite": "app/controllers/scenarios_controller.rb:52", "has": "AgentsExporter.new"},
+        {"from": "Scenarios", "to": "Scenario importer and exporter", "data": "import confirmation and merge choices", "kind": "chiama", "cite": "app/controllers/scenario_imports_controller.rb:10", "has": "@scenario_import.import"},
+        {"from": "Scenario importer and exporter", "to": "External websites and HTTP APIs", "data": "HTTP GET for a remote Scenario JSON URL", "kind": "chiama", "cite": "app/importers/scenario_import.rb:139", "has": "Faraday.new("},
+        {"from": "Scenario importer and exporter", "to": "Scenario", "data": "created or updated Scenario and memberships", "kind": "scrive", "cite": "app/importers/scenario_import.rb:59", "has": "def import"},
+        {"from": "Scenario importer and exporter", "to": "Agent", "data": "imported or merged Agents", "kind": "scrive", "cite": "app/importers/scenario_import.rb:59", "has": "def import"},
+        {"from": "Scenario importer and exporter", "to": "Link", "data": "reconstructed source and control links between imported Agents", "kind": "scrive", "cite": "app/importers/scenario_import.rb:59", "has": "def import"}
+      ],
+      "entries": [
+        {"node": "Scenarios", "kind": "rotta", "what": "GET /scenarios/:id/export"},
+        {"node": "Scenarios", "kind": "controllo dell'interfaccia", "what": "Import Scenario wizard (POST /scenarios/scenario_imports)"}
+      ],
+      "effects": [
+        {"node": "Scenarios", "kind": "returned value", "what": "downloadable Scenario JSON attachment"},
+        {"node": "Scenario", "kind": "state change", "what": "Scenario, Agents, and Links created or updated"}
+      ]
+    },
+    {
+      "name": "User credentials export and import",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Credentials", "User credential"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Credentials", "data": "create, edit, export JSON, or upload credentials JSON file", "kind": "attiva", "cite": "app/views/user_credentials/index.html.erb:50", "has": "import_user_credentials_path"},
+        {"from": "User credential", "to": "Credentials", "data": "user credentials listed or downloaded as JSON", "kind": "legge", "cite": "app/controllers/user_credentials_controller.rb:4", "has": "def index"},
+        {"from": "Credentials", "to": "User credential", "data": "persisted or bulk-imported credential records", "kind": "scrive", "cite": "app/controllers/user_credentials_controller.rb:26", "has": "new_credentials.map(&:save)"}
+      ],
+      "entries": [
+        {"node": "Credentials", "kind": "controllo dell'interfaccia", "what": "Credentials CRUD and JSON upload forms on /user_credentials"}
+      ],
+      "effects": [
+        {"node": "User credential", "kind": "state change", "what": "credentials created, updated, imported, or deleted"}
+      ]
+    },
+    {
+      "name": "Inbound agent web request and webhook",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["External webhook callers", "Agent web requests endpoint", "Agent", "Built-in agents", "Google reCAPTCHA", "Event"],
+      "arrows": [
+        {"from": "External webhook callers", "to": "Agent web requests endpoint", "data": "HTTP request with user_id, agent_id, and secret token", "kind": "chiama", "cite": "config/routes.rb:99", "has": "web_requests#handle_request"},
+        {"from": "Agent", "to": "Agent web requests endpoint", "data": "target Agent resolved for user_id and agent_id", "kind": "legge", "cite": "app/controllers/web_requests_controller.rb:38", "has": "user.agents.find_by_id"},
+        {"from": "Agent web requests endpoint", "to": "Built-in agents", "data": "trigger_web_request dispatched to WebhookAgent, DataOutputAgent, LiquidOutputAgent, Twilio, or UserLocationAgent", "kind": "chiama", "cite": "app/controllers/web_requests_controller.rb:41", "has": "agent.trigger_web_request(request)"},
+        {"from": "Built-in agents", "to": "Google reCAPTCHA", "data": "optional recaptcha response token verification", "kind": "chiama", "cite": "app/models/agents/webhook_agent.rb:101", "has": "recaptcha/api/siteverify"},
+        {"from": "Built-in agents", "to": "Event", "data": "event created from incoming webhook or location payload", "kind": "scrive", "cite": "app/models/agents/webhook_agent.rb:60", "has": "def receive_web_request"},
+        {"from": "Agent web requests endpoint", "to": "External webhook callers", "data": "sandboxed JSON, RSS/Atom, Liquid, or text HTTP response", "kind": "trasferisce", "cite": "app/controllers/web_requests_controller.rb:77", "has": "render plain: content"}
+      ],
+      "entries": [
+        {"node": "Agent web requests endpoint", "kind": "rotta", "what": "GET/POST/PUT/DELETE /users/:user_id/web_requests/:agent_id/:secret and legacy webhook/location routes"}
+      ],
+      "effects": [
+        {"node": "Event", "kind": "state change", "what": "inbound webhook or location Event persisted"},
+        {"node": "Agent web requests endpoint", "kind": "returned value", "what": "CSP-sandboxed HTTP response returned to caller"}
+      ]
+    },
+    {
+      "name": "Outbound HTTP scraping, feeds, and AI API calls",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["Built-in agents", "Smokescreen egress proxy", "External websites and HTTP APIs", "Openai-compatible API", "Pirate Weather", "Google Calendar", "Google Translate", "Jira", "AfterShip", "AWS S3", "Compiled URL polyfill", "User credential", "Connected service"],
+      "arrows": [
+        {"from": "User credential", "to": "Built-in agents", "data": "API keys and secrets interpolated via Liquid credential tags", "kind": "legge", "cite": "app/concerns/liquid_interpolatable.rb:423", "has": "context.registers[:agent].credential(@credential_name)"},
+        {"from": "Connected service", "to": "Built-in agents", "data": "OAuth access tokens for connected services", "kind": "legge", "cite": "app/concerns/oauthable.rb:1", "has": "module Oauthable"},
+        {"from": "Compiled URL polyfill", "to": "Built-in agents", "data": "WHATWG URL polyfill loaded into JavaScriptAgent V8 runtime", "kind": "legge", "cite": "app/models/agents/java_script_agent.rb:17", "has": "URL_POLYFILL_PATH"},
+        {"from": "Built-in agents", "to": "Smokescreen egress proxy", "data": "outbound HTTP(S) traffic routed through OUTBOUND_PROXY or AGENT_PROXY when enabled", "kind": "chiama", "cite": "lib/outbound_proxy.rb:49", "has": "Faraday.default_connection_options.proxy = proxy"},
+        {"from": "Built-in agents", "to": "External websites and HTTP APIs", "data": "HTTP scraping, RSS/Atom fetches, webhook POSTs, and JS fetch calls", "kind": "chiama", "cite": "app/models/agents/website_agent.rb:421", "has": "faraday.get(uri)"},
+        {"from": "Built-in agents", "to": "Openai-compatible API", "data": "chat completions, image, speech, and video API calls", "kind": "chiama", "cite": "app/models/agents/openai_llm_agent.rb:109", "has": "openai_request(:post, 'chat/completions'"},
+        {"from": "Built-in agents", "to": "Pirate Weather", "data": "daily forecast requests by latitude and longitude", "kind": "chiama", "cite": "app/models/agents/weather_agent.rb:136", "has": "ForecastIO.forecast("},
+        {"from": "Built-in agents", "to": "Google Calendar", "data": "calendar event creation via Google Calendar v3 API", "kind": "chiama", "cite": "app/models/agents/google_calendar_publish_agent.rb:123", "has": "calendar.publish_as("},
+        {"from": "Built-in agents", "to": "Google Translate", "data": "text translation API requests", "kind": "chiama", "cite": "app/models/agents/google_translation_agent.rb:90", "has": "Google::Cloud::Translate::V2.new"},
+        {"from": "Built-in agents", "to": "Jira", "data": "JQL issue search requests", "kind": "chiama", "cite": "app/models/agents/jira_agent.rb:125", "has": "HTTParty.get(url, options)"},
+        {"from": "Built-in agents", "to": "AfterShip", "data": "shipment tracking status requests", "kind": "chiama", "cite": "app/models/agents/aftership_agent.rb:105", "has": "HTTParty.get(event_url, request_options)"},
+        {"from": "Built-in agents", "to": "AWS S3", "data": "bucket listing, reading, and object uploads", "kind": "chiama", "cite": "app/models/agents/s3_agent.rb:200", "has": "Aws::S3::Client.new"}
+      ],
+      "entries": [
+        {"node": "Built-in agents", "kind": "messaggio", "what": "Agent check or receive execution targeting external HTTP/SaaS services"}
+      ],
+      "effects": [
+        {"node": "External websites and HTTP APIs", "kind": "state change", "what": "external resources fetched or updated by Agents"}
+      ]
+    },
+    {
+      "name": "Social, cloud file, and protocol integrations",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["Agent runner", "Built-in agents", "Connected service", "X (Twitter)", "Dropbox", "Evernote", "Tumblr", "Threads", "Raindrop.io", "IMAP mail server", "MQTT broker", "XMPP server", "FTP server", "Local watched files"],
+      "arrows": [
+        {"from": "Agent runner", "to": "Built-in agents", "data": "long-running JabberAgent and LocalFileAgent worker threads", "kind": "attiva", "cite": "lib/agent_runner.rb:120", "has": "Agents::JabberAgent"},
+        {"from": "Connected service", "to": "Built-in agents", "data": "OAuth credentials for X, Dropbox, Evernote, Google, Tumblr, Threads, and Raindrop", "kind": "legge", "cite": "app/models/service.rb:47", "has": "def refresh_token!"},
+        {"from": "Built-in agents", "to": "X (Twitter)", "data": "timeline/search polling and tweet publishing", "kind": "chiama", "cite": "app/concerns/twitter_concern.rb:47", "has": "Twitter::REST::Client.new"},
+        {"from": "Built-in agents", "to": "Dropbox", "data": "directory listing and share URL requests", "kind": "chiama", "cite": "app/models/agents/dropbox_watch_agent.rb:60", "has": "dropbox.ls("},
+        {"from": "Built-in agents", "to": "Evernote", "data": "note search and note creation", "kind": "chiama", "cite": "app/concerns/evernote_concern.rb:15", "has": "EvernoteOAuth::Client.new"},
+        {"from": "Built-in agents", "to": "Tumblr", "data": "likes polling and post publishing", "kind": "chiama", "cite": "app/concerns/tumblr_concern.rb:30", "has": "TumblrApiClient.new"},
+        {"from": "Built-in agents", "to": "Threads", "data": "user post reading and publishing", "kind": "chiama", "cite": "app/concerns/threads_concern.rb:73", "has": "ThreadsApiClient.new"},
+        {"from": "Built-in agents", "to": "Raindrop.io", "data": "bookmark polling and creation", "kind": "chiama", "cite": "app/concerns/raindrop_concern.rb:50", "has": "RaindropApiClient.new"},
+        {"from": "Built-in agents", "to": "IMAP mail server", "data": "IMAP folder polling and search", "kind": "chiama", "cite": "app/models/agents/imap_folder_agent.rb:376", "has": "imap.select("},
+        {"from": "Built-in agents", "to": "MQTT broker", "data": "MQTT topic subscribe and publish", "kind": "chiama", "cite": "app/models/agents/mqtt_agent.rb:96", "has": "MQTT::Client.new"},
+        {"from": "Built-in agents", "to": "XMPP server", "data": "XMPP chat receive and send", "kind": "chiama", "cite": "app/models/agents/jabber_agent.rb:75", "has": "Jabber::Message.new"},
+        {"from": "Built-in agents", "to": "FTP server", "data": "FTP directory listing and file upload", "kind": "chiama", "cite": "app/models/agents/ftpsite_agent.rb:153", "has": "ftp.storbinary("},
+        {"from": "Local watched files", "to": "Built-in agents", "data": "filesystem change events and file reads when enabled", "kind": "legge", "cite": "app/models/agents/local_file_agent.rb:162", "has": "Listen.to(path"}
+      ],
+      "entries": [
+        {"node": "Agent runner", "kind": "avvio di un processo", "what": "LongRunnable startup for JabberAgent and LocalFileAgent"},
+        {"node": "Built-in agents", "kind": "messaggio", "what": "Scheduled check or event receive on social, storage, and protocol Agents"}
+      ],
+      "effects": [
+        {"node": "Built-in agents", "kind": "state change", "what": "events emitted from external feeds/brokers or actions published to external platforms"}
+      ]
+    },
+    {
+      "name": "Outbound notifications and email delivery",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": ["Built-in agents", "System mailer", "SMTP mail server", "Slack", "Telegram", "Twilio", "Pushover", "Pushbullet"],
+      "arrows": [
+        {"from": "Built-in agents", "to": "System mailer", "data": "single or digest email message from EmailAgent or EmailDigestAgent", "kind": "chiama", "cite": "app/models/agents/email_agent.rb:51", "has": "SystemMailer.send_message("},
+        {"from": "System mailer", "to": "SMTP mail server", "data": "rendered HTML/text email via SMTP", "kind": "chiama", "cite": "app/mailers/system_mailer.rb:12", "has": "mail(mail_options)"},
+        {"from": "Built-in agents", "to": "Slack", "data": "formatted channel message via webhook", "kind": "chiama", "cite": "app/models/agents/slack_agent.rb:68", "has": "Slack::Notifier.new"},
+        {"from": "Built-in agents", "to": "Telegram", "data": "bot message or media POST", "kind": "chiama", "cite": "app/models/agents/telegram_agent.rb:147", "has": "HTTMultiParty.post telegram_bot_uri"},
+        {"from": "Built-in agents", "to": "Twilio", "data": "SMS message or voice call request", "kind": "chiama", "cite": "app/models/agents/twilio_agent.rb:104", "has": "Twilio::REST::Client.new"},
+        {"from": "Built-in agents", "to": "Pushover", "data": "push notification POST", "kind": "chiama", "cite": "app/models/agents/pushover_agent.rb:132", "has": "HTTParty.post(API_URL"},
+        {"from": "Built-in agents", "to": "Pushbullet", "data": "push notification POST", "kind": "chiama", "cite": "app/models/agents/pushbullet_agent.rb:91", "has": "request(:post, 'pushes'"}
+      ],
+      "entries": [
+        {"node": "Built-in agents", "kind": "messaggio", "what": "Notification Agent check or receive processing incoming Events"}
+      ],
+      "effects": [
+        {"node": "SMTP mail server", "kind": "state change", "what": "email delivered"},
+        {"node": "Slack", "kind": "state change", "what": "Slack notification posted"},
+        {"node": "Telegram", "kind": "state change", "what": "Telegram message sent"},
+        {"node": "Twilio", "kind": "state change", "what": "SMS or voice call initiated"},
+        {"node": "Pushover", "kind": "state change", "what": "Pushover alert delivered"},
+        {"node": "Pushbullet", "kind": "state change", "what": "Pushbullet push delivered"}
+      ]
+    },
+    {
+      "name": "User account administration and impersonation",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Authentication guard", "Users administration", "User", "Session cookie"],
+      "arrows": [
+        {"from": "Administrator", "to": "Authentication guard", "data": "request to /admin/users routes", "kind": "attiva", "cite": "app/controllers/admin/users_controller.rb:2", "has": "before_action :authenticate_admin!"},
+        {"from": "Authentication guard", "to": "Users administration", "data": "authorized admin request", "kind": "chiama", "cite": "app/controllers/application_controller.rb:25", "has": "def authenticate_admin!"},
+        {"from": "User", "to": "Users administration", "data": "paginated list of all users", "kind": "legge", "cite": "app/controllers/admin/users_controller.rb:9", "has": "User.reorder("},
+        {"from": "Users administration", "to": "User", "data": "user creation, edits, activation, deactivation, or deletion", "kind": "scrive", "cite": "app/controllers/admin/users_controller.rb:65", "has": "@user.deactivate!"},
+        {"from": "Users administration", "to": "Session cookie", "data": "original_admin_user_id saved on switch_to_user and restored on switch_back", "kind": "scrive", "cite": "app/controllers/admin/users_controller.rb:88", "has": "session[:original_admin_user_id] = old_user.id"}
+      ],
+      "entries": [
+        {"node": "Users administration", "kind": "controllo dell'interfaccia", "what": "Admin user table actions (create, edit, activate, deactivate, delete, Become User, Switch Back)"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "target user created, modified, activated/deactivated, or deleted"},
+        {"node": "Session cookie", "kind": "state change", "what": "active session switched to target user or back to admin"}
+      ]
+    },
+    {
+      "name": "Background job queue administration",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Authentication guard", "Background jobs", "Delayed job"],
+      "arrows": [
+        {"from": "Administrator", "to": "Authentication guard", "data": "request to /jobs routes", "kind": "attiva", "cite": "app/controllers/jobs_controller.rb:2", "has": "before_action :authenticate_admin!"},
+        {"from": "Authentication guard", "to": "Background jobs", "data": "authorized admin request", "kind": "chiama", "cite": "app/controllers/jobs_controller.rb:4", "has": "def index"},
+        {"from": "Delayed job", "to": "Background jobs", "data": "ordered list of queued and failed jobs", "kind": "legge", "cite": "app/controllers/jobs_controller.rb:5", "has": "Delayed::Job.order("},
+        {"from": "Background jobs", "to": "Delayed job", "data": "run-now update, retry_queued, delete, destroy_failed, or destroy_all", "kind": "scrive", "cite": "app/controllers/jobs_controller.rb:39", "has": "@job.update!(attributes)"}
+      ],
+      "entries": [
+        {"node": "Background jobs", "kind": "controllo dell'interfaccia", "what": "Jobs queue actions on /jobs (Run now, Retry Queued, Delete, Remove Failed, Remove All)"}
+      ],
+      "effects": [
+        {"node": "Delayed job", "kind": "state change", "what": "queued or failed job rows updated or deleted"}
+      ]
+    },
+    {
+      "name": "Expired event and failed job cleanup",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Huginn scheduler", "Delayed job", "Delayed job worker", "Event", "Agent"],
+      "arrows": [
+        {"from": "Huginn scheduler", "to": "Delayed job", "data": "periodic AgentCleanupExpiredJob enqueue and hourly pruning of failed jobs beyond FAILED_JOBS_TO_KEEP", "kind": "scrive", "cite": "lib/huginn_scheduler.rb:185", "has": "AgentCleanupExpiredJob.perform_later"},
+        {"from": "Delayed job", "to": "Delayed job worker", "data": "AgentCleanupExpiredJob execution", "kind": "legge", "cite": "app/jobs/agent_cleanup_expired_job.rb:4", "has": "def perform"},
+        {"from": "Delayed job worker", "to": "Event", "data": "deletion of expired events", "kind": "scrive", "cite": "app/models/event.rb:87", "has": "Event.to_expire.delete_all"},
+        {"from": "Delayed job worker", "to": "Agent", "data": "recalculation of events_count cache column", "kind": "scrive", "cite": "app/models/event.rb:88", "has": "events_count = (select count(*) from events"}
+      ],
+      "entries": [
+        {"node": "Huginn scheduler", "kind": "orario", "what": "EVENT_EXPIRATION_CHECK (default 6h) and 1h cleanup schedules"}
+      ],
+      "effects": [
+        {"node": "Event", "kind": "state change", "what": "expired Events removed"},
+        {"node": "Delayed job", "kind": "state change", "what": "old failed jobs pruned"},
+        {"node": "Agent", "kind": "state change", "what": "events_count synchronized"}
+      ]
+    },
+    {
+      "name": "Navigation bar worker status polling",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Signed-in user", "Worker status endpoint", "Delayed job", "Event", "Background jobs"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Worker status endpoint", "data": "periodic GET /worker_status every 2 seconds while signed in", "kind": "attiva", "cite": "app/assets/javascripts/components/worker-checker.js:8", "has": "$.getJSON(\"/worker_status\""},
+        {"from": "Delayed job", "to": "Worker status endpoint", "data": "pending, awaiting_retry, and recent_failures counts", "kind": "legge", "cite": "app/controllers/worker_status_controller.rb:23", "has": "Delayed::Job.pending"},
+        {"from": "Event", "to": "Worker status endpoint", "data": "new event count and id range since previous poll", "kind": "legge", "cite": "app/controllers/worker_status_controller.rb:11", "has": "MIN(id) AS min_id"},
+        {"from": "Worker status endpoint", "to": "Background jobs", "data": "AJAX reload of /jobs table when job counts change on /jobs", "kind": "chiama", "cite": "app/assets/javascripts/components/worker-checker.js:77", "has": "$.get(\"/jobs\""}
+      ],
+      "entries": [
+        {"node": "Worker status endpoint", "kind": "orario", "what": "2000ms browser polling timer in worker-checker.js"}
+      ],
+      "effects": [
+        {"node": "Worker status endpoint", "kind": "returned value", "what": "JSON job and event counters updating navigation badges"}
+      ]
+    },
+    {
+      "name": "Application boot, database seeding, and asset build",
+      "area": "esercizio",
+      "types": ["tecnico", "devops"],
+      "nodes": ["Developer", "Web app", "Agent runner", "Environment file", "Local secret file", "URL polyfill bundle", "Compiled URL polyfill", "Relational database", "Mysql", "Postgres", "Nginx", "Heroku", "RubyGems", "npm"],
+      "arrows": [
+        {"from": "Developer", "to": "Web app", "data": "bundle install, db:create/migrate/seed, and foreman start or Puma start", "kind": "attiva", "cite": "Procfile:6", "has": "bundle exec puma -C config/puma.rb"},
+        {"from": "Developer", "to": "Agent runner", "data": "worker process launch via bin/threaded.rb or bin/agent_runner.rb", "kind": "attiva", "cite": "Procfile:7", "has": "bundle exec rails runner bin/threaded.rb"},
+        {"from": "Web app", "to": "RubyGems", "data": "Bundler gem installation", "kind": "usa", "cite": "Gemfile:1", "has": "https://rubygems.org"},
+        {"from": "URL polyfill bundle", "to": "npm", "data": "npm ci package installation", "kind": "usa", "cite": ".github/workflows/ci.yml:80", "has": "npm ci"},
+        {"from": "URL polyfill bundle", "to": "Compiled URL polyfill", "data": "esbuild bundle written to tmp/build/url-polyfill.js", "kind": "scrive", "cite": "package.json:11", "has": "--outfile=tmp/build/url-polyfill.js"},
+        {"from": "Environment file", "to": "Web app", "data": "configuration variables loaded via vendored dotenv", "kind": "legge", "cite": "lib/gemfile_helper.rb:25", "has": "Dotenv.load("},
+        {"from": "Web app", "to": "Local secret file", "data": "fallback secret_key_base persisted in dev/test when unset", "kind": "scrive", "cite": "config/application.rb:44", "has": "local_secret_path.binwrite"},
+        {"from": "Web app", "to": "Relational database", "data": "ActiveRecord schema migrations and initial admin/scenario seeding", "kind": "scrive", "cite": "db/seeds/seeder.rb:18", "has": "user.save!"},
+        {"from": "Relational database", "to": "Mysql", "data": "SQL connection when DATABASE_ADAPTER is mysql2", "kind": "usa", "cite": "config/database.yml:2", "has": "\"mysql2\""},
+        {"from": "Relational database", "to": "Postgres", "data": "SQL connection when DATABASE_ADAPTER is postgresql", "kind": "usa", "cite": "Gemfile:206", "has": "gem 'pg'"},
+        {"from": "Nginx", "to": "Web app", "data": "reverse-proxied HTTP traffic over Unix socket in manual production deployments", "kind": "chiama", "cite": "deployment/nginx/huginn:54", "has": "proxy_pass http://huginn"},
+        {"from": "Heroku", "to": "Web app", "data": "single-dyno Puma plus threaded worker boot on Heroku", "kind": "attiva", "cite": "deployment/heroku/Procfile.heroku:4", "has": "deployment/heroku/puma.rb"}
+      ],
+      "entries": [
+        {"node": "Web app", "kind": "avvio di un processo", "what": "Foreman, Puma, Docker init, or Heroku boot"},
+        {"node": "URL polyfill bundle", "kind": "comando", "what": "npm run build or rake assets:precompile"}
+      ],
+      "effects": [
+        {"node": "Compiled URL polyfill", "kind": "state change", "what": "tmp/build/url-polyfill.js built"},
+        {"node": "Relational database", "kind": "state change", "what": "schema migrated and default admin seeded"}
+      ]
+    },
+    {
+      "name": "CI testing, Docker image builds, and repository automation",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "CI workflow", "Test suite", "Deployment and containers", "Docker release workflow", "Container downloads job", "Lockfile maintenance job", "Github Actions", "GitHub", "Docker Hub", "Renovate", "Mergify"],
+      "arrows": [
+        {"from": "Developer", "to": "CI workflow", "data": "push to master or pull request", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "push:"},
+        {"from": "CI workflow", "to": "Test suite", "data": "bundle exec rake RSpec and Capybara suite against MySQL and Postgres", "kind": "chiama", "cite": ".github/workflows/ci.yml:86", "has": "bundle exec rake"},
+        {"from": "CI workflow", "to": "Deployment and containers", "data": "multi-arch Docker Buildx builds for multi-process and single-process images", "kind": "chiama", "cite": ".github/workflows/ci.yml:224", "has": "docker/build-push-action"},
+        {"from": "Deployment and containers", "to": "Docker Hub", "data": "golang and rubylang/ruby base image pulls", "kind": "usa", "cite": "docker/multi-process/Dockerfile:11", "has": "FROM rubylang/ruby:4.0.10-noble"},
+        {"from": "CI workflow", "to": "GitHub", "data": "pushed image digests to ghcr.io and updated coverage badge", "kind": "scrive", "cite": ".github/workflows/ci.yml:198", "has": "DOCKER_IMAGE: ghcr.io/"},
+        {"from": "CI workflow", "to": "Docker Hub", "data": "pushed master and commit-SHA images to Docker Hub with OUTDATED_DOCKER_REGISTRY flag", "kind": "scrive", "cite": ".github/workflows/ci.yml:372", "has": "docker buildx build"},
+        {"from": "Developer", "to": "Docker release workflow", "data": "release tag push (v*) or manual workflow_dispatch", "kind": "attiva", "cite": ".github/workflows/docker-tag.yml:14", "has": "- \"v*\""},
+        {"from": "Docker release workflow", "to": "GitHub", "data": "tagged multi-arch container manifests in GHCR", "kind": "scrive", "cite": ".github/workflows/docker-tag.yml:148", "has": "$IMAGE:$SHA"},
+        {"from": "Docker release workflow", "to": "Docker Hub", "data": "tagged multi-arch container manifests in Docker Hub", "kind": "scrive", "cite": ".github/workflows/docker-tag.yml:93", "has": "- docker-hub"},
+        {"from": "Github Actions", "to": "Container downloads job", "data": "daily cron schedule", "kind": "attiva", "cite": ".github/workflows/container-downloads.yml:5", "has": "cron: \"50 17 * * *\""},
+        {"from": "Container downloads job", "to": "GitHub", "data": "GHCR download page scrapes and pushed container-stats branch commits", "kind": "chiama", "cite": "lib/container_downloads.rb:12", "has": "https://github.com/huginn/huginn/pkgs/container/huginn"},
+        {"from": "Container downloads job", "to": "Docker Hub", "data": "Docker Hub pull_count API queries", "kind": "chiama", "cite": "lib/container_downloads.rb:15", "has": "https://hub.docker.com/v2/namespaces/huginn/repositories/huginn"},
+        {"from": "Github Actions", "to": "Lockfile maintenance job", "data": "weekly Friday cron schedule", "kind": "attiva", "cite": ".github/workflows/lockfile-maintenance.yml:5", "has": "cron: \"0 0 * * 5\""},
+        {"from": "Renovate", "to": "Lockfile maintenance job", "data": "automated Ruby version and dependency PRs", "kind": "attiva", "cite": ".github/workflows/renovate_bundle_install_ruby.yml:13", "has": "renovate[bot]"},
+        {"from": "Mergify", "to": "GitHub", "data": "automated PR merges after CI gate passes", "kind": "chiama", "cite": ".github/mergify.yml:3", "has": "queue_rules:"}
+      ],
+      "entries": [
+        {"node": "CI workflow", "kind": "evento del repository", "what": "push to master, pull_request, or workflow_dispatch"},
+        {"node": "Docker release workflow", "kind": "evento del repository", "what": "push of v* release tag or workflow_dispatch"},
+        {"node": "Container downloads job", "kind": "orario", "what": "daily 17:50 UTC cron"},
+        {"node": "Lockfile maintenance job", "kind": "orario", "what": "weekly Friday 00:00 UTC cron"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "multi-arch GHCR images tagged, coverage badge and container-stats branch updated"},
+        {"node": "Docker Hub", "kind": "state change", "what": "multi-arch Docker Hub images pushed and tagged for releases"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "Gemfile", "kind": "bundler-project"},
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {
+      "what": "Top-level folders doc/, media/, tmp/, and vendor/ are not members of any runtime node",
+      "why": "doc/ holds project documentation and screenshots, media/ holds brand logos and icon sources, tmp/ holds only .gitkeep, and vendor/ holds vendored third-party frontend assets (Bootstrap 3, D3, Rickshaw, Typeahead) and the vendored dotenv-3.2.0 gem"
+    },
+    {
+      "what": "Additional lower-volume Agent integrations (HipChat, Weibo, Wit.ai, PhantomJsCloud, NextBus, StubHub, and 37signals/Basecamp OAuth) are folded under Built-in agents rather than separate external nodes",
+      "why": "Huginn ships 74 built-in Agents in app/models/agents/; the 25 primary external services and protocols are modeled as explicit nodes while remaining niche single-Agent APIs are documented in graph.json external_calls"
+    },
+    {
+      "what": "External Agent gems loaded dynamically via ENV['ADDITIONAL_GEMS'] cannot be mapped statically",
+      "why": "Gemfile:213 and config/initializers/requires.rb:3 load arbitrary user-specified Agent and locale gems at runtime from outside the repository"
+    },
+    {
+      "what": "Tracked files docker/mysql.env, docker/postgres.env, spec/env.test, and spec/data_fixtures/private.key were not opened for values",
+      "why": "Hard security rule forbids opening or citing non-template env values or private keys"
+    }
+  ]
+}

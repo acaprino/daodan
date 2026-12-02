@@ -1,0 +1,1075 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "linkwarden",
+  "modules": [
+    {
+      "name": "linkwarden",
+      "root": ".",
+      "tool": "yarn",
+      "manifest": "package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript", "javascript", "yaml", "dockerfile"],
+      "toolchains": [
+        {"tool": "yarn", "version": "4.12.0", "declared_in": "package.json:3"},
+        {"tool": "node", "version": "22.23.4", "declared_in": "Dockerfile:11"},
+        {"tool": "rust", "version": "1.96", "declared_in": "Dockerfile:4"},
+        {"tool": "node", "version": "20", "declared_in": ".github/actions/setup/action.yml:15"}
+      ],
+      "technologies": ["yarn", "vitest", "concurrently", "dotenv-cli", "patch-package", "docker", "docker-compose", "github-actions", "crowdin"],
+      "start": {"command": "concurrently \"dotenv -- yarn workspace @linkwarden/web dev\" \"dotenv -- yarn workspace @linkwarden/worker dev\"", "declared_in": "package.json:17", "port": 3000},
+      "build": {"command": "dotenv -- yarn workspace @linkwarden/web build", "declared_in": "package.json:12"},
+      "test": {"command": "vitest", "declared_in": "package.json:25"}
+    },
+    {
+      "name": "@linkwarden/web",
+      "root": "apps/web",
+      "tool": "yarn",
+      "manifest": "apps/web/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript", "tsx", "javascript", "css", "html"],
+      "toolchains": [
+        {"tool": "typescript", "version": "^5.8.3", "declared_in": "apps/web/package.json:116"}
+      ],
+      "technologies": ["nextjs", "react", "next-auth", "tailwindcss", "daisyui", "radix-ui", "headlessui", "tanstack-query", "zustand", "zod", "playwright", "vitest", "stripe", "posthog", "nodemailer", "next-i18next", "sharp", "jimp", "formidable", "bcrypt", "google-auth-library", "apple-app-store-server-library", "eslint", "prettier"],
+      "start": {"command": "next dev", "declared_in": "apps/web/package.json:10", "port": 3000},
+      "build": {"command": "next build", "declared_in": "apps/web/package.json:12"},
+      "lint": {"command": "next lint", "declared_in": "apps/web/package.json:13"},
+      "test": {"command": "playwright test e2e", "declared_in": "apps/web/package.json:14"}
+    },
+    {
+      "name": "@linkwarden/worker",
+      "root": "apps/worker",
+      "tool": "yarn",
+      "manifest": "apps/worker/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript", "html"],
+      "toolchains": [
+        {"tool": "typescript", "version": "^5.8.3", "declared_in": "apps/worker/package.json:41"}
+      ],
+      "technologies": ["tsx", "playwright", "vitest", "vercel-ai-sdk", "openai", "anthropic", "azure-openai", "ollama", "openrouter", "perplexity", "meilisearch", "mozilla-readability", "jsdom", "dompurify", "handlebars", "rss-parser", "axios", "zod", "monolith"],
+      "start": {"command": "tsx watch index.ts", "declared_in": "apps/worker/package.json:8", "port": null},
+      "build": null,
+      "test": null
+    },
+    {
+      "name": "@linkwarden/extension",
+      "root": "apps/extension",
+      "tool": "yarn",
+      "manifest": "apps/extension/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript", "tsx", "javascript", "css", "html"],
+      "toolchains": [
+        {"tool": "typescript", "version": "^5.8.3", "declared_in": "apps/extension/package.json:61"}
+      ],
+      "technologies": ["vite", "react", "tailwindcss", "radix-ui", "tanstack-query", "react-hook-form", "zod", "axios", "webextension-polyfill", "web-ext", "playwright", "vitest", "eslint"],
+      "start": {"command": "vite build --watch", "declared_in": "apps/extension/package.json:10", "port": null},
+      "build": {"command": "tsc && vite build", "declared_in": "apps/extension/package.json:11"},
+      "lint": {"command": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0", "declared_in": "apps/extension/package.json:13"},
+      "test": {"command": "yarn build && playwright test", "declared_in": "apps/extension/package.json:16"}
+    },
+    {
+      "name": "@linkwarden/mobile",
+      "root": "apps/mobile",
+      "tool": "yarn",
+      "manifest": "apps/mobile/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript", "tsx", "javascript", "css", "yaml"],
+      "toolchains": [
+        {"tool": "typescript", "version": "~5.9.2", "declared_in": "apps/mobile/package.json:104"},
+        {"tool": "eas-cli", "version": ">= 16.20.1", "declared_in": "apps/mobile/eas.json:3"},
+        {"tool": "java", "version": "17", "declared_in": ".github/workflows/mobile-release.yml:113"}
+      ],
+      "technologies": ["expo", "expo-router", "react-native", "react", "nativewind", "tailwindcss", "tanstack-query", "zustand", "expo-sqlite", "expo-secure-store", "expo-iap", "expo-share-intent", "expo-apple-authentication", "google-signin", "posthog", "jest", "vitest", "maestro"],
+      "start": {"command": "expo start", "declared_in": "apps/mobile/package.json:6", "port": 8081},
+      "build": {"command": "eas build -p android", "declared_in": "apps/mobile/package.json:10"},
+      "lint": {"command": "expo lint", "declared_in": "apps/mobile/package.json:15"},
+      "test": {"command": "jest --watchAll", "declared_in": "apps/mobile/package.json:13"}
+    },
+    {
+      "name": "@linkwarden/filesystem",
+      "root": "packages/filesystem",
+      "tool": "yarn",
+      "manifest": "packages/filesystem/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript"],
+      "toolchains": [],
+      "technologies": ["aws-sdk-s3", "nodejs-fs", "vitest"],
+      "start": null,
+      "build": null,
+      "test": null
+    },
+    {
+      "name": "@linkwarden/lib",
+      "root": "packages/lib",
+      "tool": "yarn",
+      "manifest": "packages/lib/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript"],
+      "toolchains": [],
+      "technologies": ["meilisearch", "nodemailer", "rss-parser", "jimp", "zod", "vitest"],
+      "start": null,
+      "build": null,
+      "test": null
+    },
+    {
+      "name": "@linkwarden/prisma",
+      "root": "packages/prisma",
+      "tool": "yarn",
+      "manifest": "packages/prisma/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript", "javascript", "prisma", "sql"],
+      "toolchains": [
+        {"tool": "typescript", "version": "^5.8.3", "declared_in": "packages/prisma/package.json:19"}
+      ],
+      "technologies": ["prisma", "postgresql"],
+      "start": {"command": "prisma studio", "declared_in": "packages/prisma/package.json:14", "port": null},
+      "build": {"command": "prisma generate", "declared_in": "packages/prisma/package.json:11"},
+      "test": null
+    },
+    {
+      "name": "@linkwarden/router",
+      "root": "packages/router",
+      "tool": "yarn",
+      "manifest": "packages/router/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript", "tsx"],
+      "toolchains": [],
+      "technologies": ["tanstack-query", "react", "next-auth", "next-i18next", "react-hot-toast", "vitest"],
+      "start": null,
+      "build": null,
+      "test": null
+    },
+    {
+      "name": "@linkwarden/types",
+      "root": "packages/types",
+      "tool": "yarn",
+      "manifest": "packages/types/package.json",
+      "lockfile": "yarn.lock",
+      "languages": ["typescript"],
+      "toolchains": [],
+      "technologies": ["prisma", "stripe"],
+      "start": null,
+      "build": null,
+      "test": null
+    },
+    {
+      "name": "Linkwarden for Safari",
+      "root": "apps/extension/safari/Linkwarden",
+      "tool": "xcodebuild",
+      "manifest": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj",
+      "lockfile": null,
+      "languages": ["swift", "html", "css", "javascript"],
+      "toolchains": [],
+      "technologies": ["xcode", "safari-web-extension", "appkit"],
+      "start": null,
+      "build": {"command": "xcodebuild archive -project apps/extension/safari/Linkwarden/Linkwarden.xcodeproj -scheme Linkwarden -configuration Release", "declared_in": ".github/workflows/extension-build.yml:260"},
+      "test": null
+    },
+    {
+      "name": "Linkwarden Extension",
+      "root": "apps/extension/safari/Linkwarden",
+      "tool": "xcodebuild",
+      "manifest": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj",
+      "lockfile": null,
+      "languages": ["swift"],
+      "toolchains": [],
+      "technologies": ["xcode", "safari-web-extension"],
+      "start": null,
+      "build": {"command": "xcodebuild archive -project apps/extension/safari/Linkwarden/Linkwarden.xcodeproj -scheme Linkwarden -configuration Release", "declared_in": ".github/workflows/extension-build.yml:260"},
+      "test": null
+    }
+  ],
+  "module_edges": [
+    {"from": "@linkwarden/web", "to": "@linkwarden/filesystem", "kind": "workspace_dependency", "declared_in": "apps/web/package.json:27"},
+    {"from": "@linkwarden/web", "to": "@linkwarden/lib", "kind": "workspace_dependency", "declared_in": "apps/web/package.json:28"},
+    {"from": "@linkwarden/web", "to": "@linkwarden/prisma", "kind": "workspace_dependency", "declared_in": "apps/web/package.json:29"},
+    {"from": "@linkwarden/web", "to": "@linkwarden/router", "kind": "workspace_dependency", "declared_in": "apps/web/package.json:30"},
+    {"from": "@linkwarden/web", "to": "@linkwarden/types", "kind": "workspace_dependency", "declared_in": "apps/web/package.json:31"},
+    {"from": "@linkwarden/worker", "to": "@linkwarden/filesystem", "kind": "workspace_dependency", "declared_in": "apps/worker/package.json:16"},
+    {"from": "@linkwarden/worker", "to": "@linkwarden/lib", "kind": "workspace_dependency", "declared_in": "apps/worker/package.json:17"},
+    {"from": "@linkwarden/worker", "to": "@linkwarden/prisma", "kind": "workspace_dependency", "declared_in": "apps/worker/package.json:18"},
+    {"from": "@linkwarden/worker", "to": "@linkwarden/types", "kind": "workspace_dependency", "declared_in": "apps/worker/package.json:19"},
+    {"from": "@linkwarden/mobile", "to": "@linkwarden/lib", "kind": "workspace_dependency", "declared_in": "apps/mobile/package.json:29"},
+    {"from": "@linkwarden/mobile", "to": "@linkwarden/prisma", "kind": "workspace_dependency", "declared_in": "apps/mobile/package.json:30"},
+    {"from": "@linkwarden/mobile", "to": "@linkwarden/router", "kind": "workspace_dependency", "declared_in": "apps/mobile/package.json:32"},
+    {"from": "@linkwarden/mobile", "to": "@linkwarden/types", "kind": "workspace_dependency", "declared_in": "apps/mobile/package.json:33"},
+    {"from": "@linkwarden/lib", "to": "@linkwarden/filesystem", "kind": "workspace_dependency", "declared_in": "packages/lib/package.json:7"},
+    {"from": "@linkwarden/lib", "to": "@linkwarden/prisma", "kind": "workspace_dependency", "declared_in": "packages/lib/package.json:8"},
+    {"from": "@linkwarden/lib", "to": "@linkwarden/types", "kind": "workspace_dependency", "declared_in": "packages/lib/package.json:9"},
+    {"from": "@linkwarden/router", "to": "@linkwarden/lib", "kind": "workspace_dependency", "declared_in": "packages/router/package.json:7"},
+    {"from": "@linkwarden/router", "to": "@linkwarden/prisma", "kind": "workspace_dependency", "declared_in": "packages/router/package.json:8"},
+    {"from": "@linkwarden/router", "to": "@linkwarden/types", "kind": "workspace_dependency", "declared_in": "packages/router/package.json:9"},
+    {"from": "@linkwarden/types", "to": "@linkwarden/prisma", "kind": "workspace_dependency", "declared_in": "packages/types/package.json:7"},
+    {"from": "Linkwarden for Safari", "to": "Linkwarden Extension", "kind": "xcode_target_dependency", "declared_in": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj"},
+    {"from": "@linkwarden/mobile", "to": "@linkwarden/web", "kind": "http_api", "declared_in": "apps/mobile/store/auth.ts:396"},
+    {"from": "@linkwarden/extension", "to": "@linkwarden/web", "kind": "http_api", "declared_in": "apps/extension/src/@/lib/actions/links.ts:13"}
+  ],
+  "externals": [
+    {
+      "name": "Postgres",
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": ["docker-compose.yml:3", "packages/prisma/schema.prisma:6"],
+      "used_by": ["packages/prisma/index.ts::prisma"]
+    },
+    {
+      "name": "Meilisearch",
+      "registry": "meilisearch",
+      "type": "database",
+      "declared_in": ["docker-compose.yml:22", "packages/lib/meilisearchClient.ts:6"],
+      "used_by": ["packages/lib/meilisearchClient.ts::meiliClient", "apps/worker/workers/linkIndexing.ts::startIndexing", "apps/web/lib/api/controllers/search/searchLinks.ts::searchLinks"]
+    },
+    {
+      "name": "AWS S3",
+      "registry": "aws.s3",
+      "type": "database",
+      "declared_in": ["packages/filesystem/package.json:7", "packages/filesystem/s3Client.ts:9"],
+      "used_by": ["packages/filesystem/s3Client.ts::s3Client", "packages/filesystem/createFile.ts::createFile", "packages/filesystem/readFile.ts::readFile"]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "declared_in": ["packages/lib/package.json:13", "packages/lib/transporter.ts:4"],
+      "used_by": ["packages/lib/transporter.ts", "apps/web/lib/api/sendPasswordResetRequest.ts", "apps/web/lib/api/sendInvitationRequest.ts", "apps/web/lib/api/sendChangeEmailVerificationRequest.ts", "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker"]
+    },
+    {
+      "name": "Stripe",
+      "registry": "stripe",
+      "type": "gateway",
+      "declared_in": ["apps/web/package.json:89", "apps/web/package.json:40", "apps/web/lib/api/paymentCheckout.ts:65"],
+      "used_by": ["apps/web/lib/api/paymentCheckout.ts::paymentCheckout", "apps/web/pages/api/v1/webhooks/stripe.ts::webhook", "apps/web/lib/api/billing/handleStripeSubscription.ts::handleSubscription"]
+    },
+    {
+      "name": "App Store",
+      "registry": "app-store",
+      "type": "servizio o API",
+      "declared_in": ["apps/web/package.json:19", "apps/web/lib/api/billing/appStore.ts:31"],
+      "used_by": ["apps/web/lib/api/billing/appStore.ts::getAppleSubscriptionState", "apps/web/pages/api/v1/webhooks/app-store.ts::appStoreWebhook", "apps/mobile/app/subscribe.tsx::SubscribeScreen"]
+    },
+    {
+      "name": "Google Play Billing",
+      "type": "gateway",
+      "declared_in": ["apps/web/package.json:55", "apps/web/lib/api/billing/googlePlay.ts:5"],
+      "used_by": ["apps/web/lib/api/billing/googlePlay.ts::getGoogleSubscriptionState", "apps/web/lib/api/billing/googlePlay.ts::acknowledgeGoogleSubscription", "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook"]
+    },
+    {
+      "name": "PostHog",
+      "registry": "posthog",
+      "type": "servizio o API",
+      "declared_in": ["apps/web/package.json:72", "apps/web/package.json:73", "apps/mobile/package.json:71"],
+      "used_by": ["apps/web/lib/api/captureEvent.ts::captureEvent", "apps/web/lib/client/analytics.ts", "apps/mobile/lib/analytics.ts::startAnalytics"]
+    },
+    {
+      "name": "Sign in with Apple",
+      "registry": "apple.signin",
+      "type": "autenticazione",
+      "declared_in": ["apps/web/lib/api/apple.ts:6", "apps/mobile/package.json:42"],
+      "used_by": ["apps/web/lib/api/apple.ts::verifyAppleIdentityToken", "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth", "apps/mobile/store/auth.ts"]
+    },
+    {
+      "name": "Google OAuth",
+      "registry": "google.oauth",
+      "type": "autenticazione",
+      "declared_in": ["apps/web/lib/api/google.ts:4", "apps/mobile/package.json:36"],
+      "used_by": ["apps/web/lib/api/google.ts::verifyGoogleIdentityToken", "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth", "apps/mobile/store/auth.ts"]
+    },
+    {
+      "name": "OAuth and OIDC identity providers",
+      "type": "autenticazione",
+      "declared_in": ["apps/web/lib/api/authProviders.ts:140", "apps/web/pages/api/v1/auth/[...nextauth].ts:149"],
+      "used_by": ["apps/web/pages/api/v1/auth/[...nextauth].ts::auth", "apps/web/lib/api/authProviders.ts::authProviders"]
+    },
+    {
+      "name": "Openai",
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": ["apps/worker/package.json:14", "apps/worker/lib/autoTagLink.ts:30"],
+      "used_by": ["apps/worker/lib/autoTagLink.ts::autoTagLink"]
+    },
+    {
+      "name": "Azure Openai",
+      "registry": "azure.openai",
+      "type": "servizio o API",
+      "declared_in": ["apps/worker/package.json:13", "apps/worker/lib/autoTagLink.ts:44"],
+      "used_by": ["apps/worker/lib/autoTagLink.ts::autoTagLink"]
+    },
+    {
+      "name": "Anthropic",
+      "registry": "anthropic",
+      "type": "servizio o API",
+      "declared_in": ["apps/worker/package.json:12", "apps/worker/lib/autoTagLink.ts:46"],
+      "used_by": ["apps/worker/lib/autoTagLink.ts::autoTagLink"]
+    },
+    {
+      "name": "Ollama",
+      "registry": "ollama",
+      "type": "servizio o API",
+      "declared_in": ["apps/worker/package.json:30", "apps/worker/lib/autoTagLink.ts:48"],
+      "used_by": ["apps/worker/lib/autoTagLink.ts::autoTagLink"]
+    },
+    {
+      "name": "OpenRouter",
+      "registry": "openrouter",
+      "type": "gateway",
+      "declared_in": ["apps/worker/package.json:21", "apps/worker/lib/autoTagLink.ts:58"],
+      "used_by": ["apps/worker/lib/autoTagLink.ts::autoTagLink"]
+    },
+    {
+      "name": "Perplexity",
+      "registry": "perplexity",
+      "type": "servizio o API",
+      "declared_in": ["apps/worker/package.json:15", "apps/worker/lib/autoTagLink.ts:65"],
+      "used_by": ["apps/worker/lib/autoTagLink.ts::autoTagLink"]
+    },
+    {
+      "name": "Internet Archive",
+      "registry": "internet-archive",
+      "type": "servizio o API",
+      "declared_in": ["apps/worker/lib/preservationScheme/sendToWayback.ts:14"],
+      "used_by": ["apps/worker/lib/preservationScheme/sendToWayback.ts::sendToWayback"]
+    },
+    {
+      "name": "Google Favicon service",
+      "type": "servizio o API",
+      "declared_in": ["apps/web/pages/api/v1/getFavicon/index.ts:64"],
+      "used_by": ["apps/web/pages/api/v1/getFavicon/index.ts::handler"]
+    },
+    {
+      "name": "DuckDuckGo Icons",
+      "registry": "duckduckgo-icons",
+      "type": "servizio o API",
+      "declared_in": ["apps/web/pages/api/v1/getFavicon/index.ts:67"],
+      "used_by": ["apps/web/pages/api/v1/getFavicon/index.ts::handler"]
+    },
+    {
+      "name": "Target websites and RSS feeds",
+      "type": "servizio o API",
+      "declared_in": ["apps/worker/lib/archiveHandler.ts:38", "packages/lib/safeFetch.ts:108"],
+      "used_by": ["apps/worker/lib/archiveHandler.ts::archiveHandler", "apps/worker/workers/rssPolling.ts::startRSSPolling", "packages/lib/safeFetch.ts::safeFetch"]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/ci.yml:1"],
+      "used_by": []
+    },
+    {
+      "name": "Expo.dev",
+      "registry": "expodev",
+      "type": "servizio o API",
+      "declared_in": ["apps/mobile/eas.json:1", ".github/workflows/mobile-release.yml:69"],
+      "used_by": []
+    },
+    {
+      "name": "Crowdin",
+      "registry": "crowdin",
+      "type": "servizio o API",
+      "declared_in": ["crowdin.yml:1"],
+      "used_by": []
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": ["Dockerfile:4", "Dockerfile:11", "docker-compose.yml:3"],
+      "used_by": []
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "declared_in": ["docker-compose.yml:13", ".github/workflows/release-container.yml:55"],
+      "used_by": []
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [".github/dependabot.yml:1"],
+      "used_by": []
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "@linkwarden/web", "method": "GET", "path": "/", "kind": "page", "handler": "apps/web/pages/index.tsx::Index", "at": "apps/web/pages/index.tsx:4", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/dashboard", "kind": "page", "handler": "apps/web/pages/dashboard.tsx::Page", "at": "apps/web/pages/dashboard.tsx:213", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/login", "kind": "page", "handler": "apps/web/pages/login.tsx::Login", "at": "apps/web/pages/login.tsx:24", "literal": "Login"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/register", "kind": "page", "handler": "apps/web/pages/register.tsx::Register", "at": "apps/web/pages/register.tsx:29", "literal": "Register"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/forgot", "kind": "page", "handler": "apps/web/pages/forgot.tsx::Forgot", "at": "apps/web/pages/forgot.tsx:14", "literal": "Forgot"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/auth/reset-password", "kind": "page", "handler": "apps/web/pages/auth/reset-password.tsx::ResetPassword", "at": "apps/web/pages/auth/reset-password.tsx:16", "literal": "ResetPassword"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/auth/verify-email", "kind": "page", "handler": "apps/web/pages/auth/verify-email.tsx::VerifyEmail", "at": "apps/web/pages/auth/verify-email.tsx:40", "literal": "VerifyEmail"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/member-onboarding", "kind": "page", "handler": "apps/web/pages/member-onboarding.tsx::MemberOnboarding", "at": "apps/web/pages/member-onboarding.tsx:18", "literal": "MemberOnboarding"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/links", "kind": "page", "handler": "apps/web/pages/links/index.tsx::Page", "at": "apps/web/pages/links/index.tsx:73", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/links/[id]", "kind": "page", "handler": "apps/web/pages/links/[id].tsx::Index", "at": "apps/web/pages/links/[id].tsx:51", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/links/pinned", "kind": "page", "handler": "apps/web/pages/links/pinned.tsx::Page", "at": "apps/web/pages/links/pinned.tsx:80", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/collections", "kind": "page", "handler": "apps/web/pages/collections/index.tsx::Page", "at": "apps/web/pages/collections/index.tsx:150", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/collections/[id]", "kind": "page", "handler": "apps/web/pages/collections/[id].tsx::Page", "at": "apps/web/pages/collections/[id].tsx:514", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/tags", "kind": "page", "handler": "apps/web/pages/tags/index.tsx::Page", "at": "apps/web/pages/tags/index.tsx:324", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/tags/[id]", "kind": "page", "handler": "apps/web/pages/tags/[id].tsx::Page", "at": "apps/web/pages/tags/[id].tsx:242", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/search", "kind": "page", "handler": "apps/web/pages/search.tsx::Page", "at": "apps/web/pages/search.tsx:73", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/preserved/[id]", "kind": "page", "handler": "apps/web/pages/preserved/[id].tsx::Index", "at": "apps/web/pages/preserved/[id].tsx:4", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/public/collections/[id]", "kind": "page", "handler": "apps/web/pages/public/collections/[id]/index.tsx::PublicCollections", "at": "apps/web/pages/public/collections/[id]/index.tsx:35", "literal": "PublicCollections"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/public/collections/[id]/rss", "kind": "page", "handler": "apps/web/pages/public/collections/[id]/rss.tsx::RSSFeed", "at": "apps/web/pages/public/collections/[id]/rss.tsx:77", "literal": "RSSFeed"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/public/links/[id]", "kind": "page", "handler": "apps/web/pages/public/links/[id].tsx::Index", "at": "apps/web/pages/public/links/[id].tsx:50", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/public/preserved/[id]", "kind": "page", "handler": "apps/web/pages/public/preserved/[id].tsx::Index", "at": "apps/web/pages/public/preserved/[id].tsx:4", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/subscribe", "kind": "page", "handler": "apps/web/pages/subscribe.tsx::Subscribe", "at": "apps/web/pages/subscribe.tsx:21", "literal": "Subscribe"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings", "kind": "page", "handler": "apps/web/pages/settings/index.tsx::Settings", "at": "apps/web/pages/settings/index.tsx:4", "literal": "Settings"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings/account", "kind": "page", "handler": "apps/web/pages/settings/account.tsx::Page", "at": "apps/web/pages/settings/account.tsx:374", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings/password", "kind": "page", "handler": "apps/web/pages/settings/password.tsx::Page", "at": "apps/web/pages/settings/password.tsx:128", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings/preference", "kind": "page", "handler": "apps/web/pages/settings/preference.tsx::Page", "at": "apps/web/pages/settings/preference.tsx:757", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings/access-tokens", "kind": "page", "handler": "apps/web/pages/settings/access-tokens.tsx::Page", "at": "apps/web/pages/settings/access-tokens.tsx:139", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings/billing", "kind": "page", "handler": "apps/web/pages/settings/billing.tsx::Page", "at": "apps/web/pages/settings/billing.tsx:338", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings/rss-subscriptions", "kind": "page", "handler": "apps/web/pages/settings/rss-subscriptions.tsx::Page", "at": "apps/web/pages/settings/rss-subscriptions.tsx:111", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings/background-jobs", "kind": "page", "handler": "apps/web/pages/settings/background-jobs.tsx::BackgroundJobsRedirect", "at": "apps/web/pages/settings/background-jobs.tsx:12", "literal": "BackgroundJobsRedirect"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/settings/worker", "kind": "page", "handler": "apps/web/pages/settings/worker.tsx::WorkerRedirect", "at": "apps/web/pages/settings/worker.tsx:12", "literal": "WorkerRedirect"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/admin", "kind": "page", "handler": "apps/web/pages/admin/index.tsx::AdminRedirect", "at": "apps/web/pages/admin/index.tsx:12", "literal": "AdminRedirect"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/admin/user-administration", "kind": "page", "handler": "apps/web/pages/admin/user-administration.tsx::Page", "at": "apps/web/pages/admin/user-administration.tsx:136", "literal": "Page"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/admin/background-jobs", "kind": "page", "handler": "apps/web/pages/admin/background-jobs.tsx::Page", "at": "apps/web/pages/admin/background-jobs.tsx:203", "literal": "Page"},
+
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/archives", "kind": "api", "handler": "apps/web/pages/api/v1/archives/index.ts::Index", "at": "apps/web/pages/api/v1/archives/index.ts:262", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/archives/[linkId]", "kind": "api", "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index", "at": "apps/web/pages/api/v1/archives/[linkId].ts:312", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/archives/[linkId]", "kind": "api", "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index", "at": "apps/web/pages/api/v1/archives/[linkId].ts:312", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "ALL", "path": "/api/v1/auth/[...nextauth]", "kind": "api", "handler": "apps/web/pages/api/v1/auth/[...nextauth].ts::auth", "at": "apps/web/pages/api/v1/auth/[...nextauth].ts:155", "literal": "auth"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/forgot-password", "kind": "api", "handler": "apps/web/pages/api/v1/auth/forgot-password.ts::forgotPassword", "at": "apps/web/pages/api/v1/auth/forgot-password.ts:6", "literal": "forgotPassword"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/mobile/apple", "kind": "api", "handler": "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth", "at": "apps/web/pages/api/v1/auth/mobile/apple.ts:10", "literal": "appleMobileAuth"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/mobile/google", "kind": "api", "handler": "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth", "at": "apps/web/pages/api/v1/auth/mobile/google.ts:9", "literal": "googleMobileAuth"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/request-verification-email", "kind": "api", "handler": "apps/web/pages/api/v1/auth/request-verification-email.ts::requestVerificationEmail", "at": "apps/web/pages/api/v1/auth/request-verification-email.ts:8", "literal": "requestVerificationEmail"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/reset-password", "kind": "api", "handler": "apps/web/pages/api/v1/auth/reset-password.ts::resetPassword", "at": "apps/web/pages/api/v1/auth/reset-password.ts:7", "literal": "resetPassword"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/verify-email", "kind": "api", "handler": "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail", "at": "apps/web/pages/api/v1/auth/verify-email.ts:6", "literal": "verifyEmail"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/avatar/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/avatar/[id].ts::Index", "at": "apps/web/pages/api/v1/avatar/[id].ts:6", "literal": "Index"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/billing/verify-store-purchase", "kind": "api", "handler": "apps/web/pages/api/v1/billing/verify-store-purchase.ts::verifyStorePurchase", "at": "apps/web/pages/api/v1/billing/verify-store-purchase.ts:14", "literal": "verifyStorePurchase"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/collections", "kind": "api", "handler": "apps/web/pages/api/v1/collections/index.ts::collections", "at": "apps/web/pages/api/v1/collections/index.ts:8", "literal": "collections"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/collections", "kind": "api", "handler": "apps/web/pages/api/v1/collections/index.ts::collections", "at": "apps/web/pages/api/v1/collections/index.ts:8", "literal": "collections"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/collections/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/collections/[id].ts::collections", "at": "apps/web/pages/api/v1/collections/[id].ts:7", "literal": "collections"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/collections/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/collections/[id].ts::collections", "at": "apps/web/pages/api/v1/collections/[id].ts:7", "literal": "collections"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/collections/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/collections/[id].ts::collections", "at": "apps/web/pages/api/v1/collections/[id].ts:7", "literal": "collections"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/config", "kind": "api", "handler": "apps/web/pages/api/v1/config/index.ts::handler", "at": "apps/web/pages/api/v1/config/index.ts:4", "literal": "handler"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/dashboard", "kind": "api", "handler": "apps/web/pages/api/v1/dashboard/index.ts::dashboard", "at": "apps/web/pages/api/v1/dashboard/index.ts:6", "literal": "dashboard"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v2/dashboard", "kind": "api", "handler": "apps/web/pages/api/v2/dashboard/index.ts::dashboard", "at": "apps/web/pages/api/v2/dashboard/index.ts:7", "literal": "dashboard"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v2/dashboard", "kind": "api", "handler": "apps/web/pages/api/v2/dashboard/index.ts::dashboard", "at": "apps/web/pages/api/v2/dashboard/index.ts:7", "literal": "dashboard"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/getFavicon", "kind": "api", "handler": "apps/web/pages/api/v1/getFavicon/index.ts::handler", "at": "apps/web/pages/api/v1/getFavicon/index.ts:33", "literal": "handler"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/highlights", "kind": "api", "handler": "apps/web/pages/api/v1/highlights/index.ts::highlights", "at": "apps/web/pages/api/v1/highlights/index.ts:6", "literal": "highlights"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/highlights/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/highlights/[id].ts::highlights", "at": "apps/web/pages/api/v1/highlights/[id].ts:5", "literal": "highlights"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/links", "kind": "api", "handler": "apps/web/pages/api/v1/links/index.ts::links", "at": "apps/web/pages/api/v1/links/index.ts:11", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/links", "kind": "api", "handler": "apps/web/pages/api/v1/links/index.ts::links", "at": "apps/web/pages/api/v1/links/index.ts:11", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/links", "kind": "api", "handler": "apps/web/pages/api/v1/links/index.ts::links", "at": "apps/web/pages/api/v1/links/index.ts:11", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/links", "kind": "api", "handler": "apps/web/pages/api/v1/links/index.ts::links", "at": "apps/web/pages/api/v1/links/index.ts:11", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/links/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links", "at": "apps/web/pages/api/v1/links/[id]/index.ts:7", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/links/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links", "at": "apps/web/pages/api/v1/links/[id]/index.ts:7", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/links/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links", "at": "apps/web/pages/api/v1/links/[id]/index.ts:7", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/links/[id]/archive", "kind": "api", "handler": "apps/web/pages/api/v1/links/[id]/archive/index.ts::links", "at": "apps/web/pages/api/v1/links/[id]/archive/index.ts:9", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/links/[id]/highlights", "kind": "api", "handler": "apps/web/pages/api/v1/links/[id]/highlights/index.ts::highlights", "at": "apps/web/pages/api/v1/links/[id]/highlights/index.ts:5", "literal": "highlights"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/links/[id]/order", "kind": "api", "handler": "apps/web/pages/api/v1/links/[id]/order/index.ts::order", "at": "apps/web/pages/api/v1/links/[id]/order/index.ts:5", "literal": "order"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/links/archive", "kind": "api", "handler": "apps/web/pages/api/v1/links/archive/index.ts::links", "at": "apps/web/pages/api/v1/links/archive/index.ts:7", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/logins", "kind": "api", "handler": "apps/web/pages/api/v1/logins/index.ts::handler", "at": "apps/web/pages/api/v1/logins/index.ts:18", "literal": "handler"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/migration", "kind": "api", "handler": "apps/web/pages/api/v1/migration/index.ts::users", "at": "apps/web/pages/api/v1/migration/index.ts:49", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/migration", "kind": "api", "handler": "apps/web/pages/api/v1/migration/index.ts::users", "at": "apps/web/pages/api/v1/migration/index.ts:49", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/payment", "kind": "api", "handler": "apps/web/pages/api/v1/payment/index.ts::users", "at": "apps/web/pages/api/v1/payment/index.ts:8", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/preserved/token", "kind": "api", "handler": "apps/web/pages/api/v1/preserved/token.ts::handler", "at": "apps/web/pages/api/v1/preserved/token.ts:13", "literal": "handler"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/preserved/view", "kind": "api", "handler": "apps/web/pages/api/v1/preserved/view.ts::handler", "at": "apps/web/pages/api/v1/preserved/view.ts:97", "literal": "handler"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/public/collections/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/public/collections/[id].ts::collection", "at": "apps/web/pages/api/v1/public/collections/[id].ts:4", "literal": "collection"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/public/collections/links", "kind": "api", "handler": "apps/web/pages/api/v1/public/collections/links/index.ts::collections", "at": "apps/web/pages/api/v1/public/collections/links/index.ts:5", "literal": "collections"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/public/collections/tags", "kind": "api", "handler": "apps/web/pages/api/v1/public/collections/tags/index.ts::collections", "at": "apps/web/pages/api/v1/public/collections/tags/index.ts:6", "literal": "collections"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/public/links/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/public/links/[id].ts::link", "at": "apps/web/pages/api/v1/public/links/[id].ts:4", "literal": "link"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/public/users/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/public/users/[id].ts::users", "at": "apps/web/pages/api/v1/public/users/[id].ts:5", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/rss", "kind": "api", "handler": "apps/web/pages/api/v1/rss/index.ts::handler", "at": "apps/web/pages/api/v1/rss/index.ts:11", "literal": "handler"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/rss", "kind": "api", "handler": "apps/web/pages/api/v1/rss/index.ts::handler", "at": "apps/web/pages/api/v1/rss/index.ts:11", "literal": "handler"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/rss/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/rss/[id].ts::handler", "at": "apps/web/pages/api/v1/rss/[id].ts:5", "literal": "handler"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/search", "kind": "api", "handler": "apps/web/pages/api/v1/search/index.ts::search", "at": "apps/web/pages/api/v1/search/index.ts:6", "literal": "search"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/session", "kind": "api", "handler": "apps/web/pages/api/v1/session/index.ts::session", "at": "apps/web/pages/api/v1/session/index.ts:8", "literal": "session"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/session", "kind": "api", "handler": "apps/web/pages/api/v1/session/index.ts::session", "at": "apps/web/pages/api/v1/session/index.ts:8", "literal": "session"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/tags", "kind": "api", "handler": "apps/web/pages/api/v1/tags/index.ts::tags", "at": "apps/web/pages/api/v1/tags/index.ts:9", "literal": "tags"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/tags", "kind": "api", "handler": "apps/web/pages/api/v1/tags/index.ts::tags", "at": "apps/web/pages/api/v1/tags/index.ts:9", "literal": "tags"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/tags", "kind": "api", "handler": "apps/web/pages/api/v1/tags/index.ts::tags", "at": "apps/web/pages/api/v1/tags/index.ts:9", "literal": "tags"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/tags/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/tags/[id].ts::tags", "at": "apps/web/pages/api/v1/tags/[id].ts:7", "literal": "tags"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/tags/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/tags/[id].ts::tags", "at": "apps/web/pages/api/v1/tags/[id].ts:7", "literal": "tags"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/tags/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/tags/[id].ts::tags", "at": "apps/web/pages/api/v1/tags/[id].ts:7", "literal": "tags"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/tags/merge", "kind": "api", "handler": "apps/web/pages/api/v1/tags/merge.ts::merge", "at": "apps/web/pages/api/v1/tags/merge.ts:5", "literal": "merge"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/tokens", "kind": "api", "handler": "apps/web/pages/api/v1/tokens/index.ts::tokens", "at": "apps/web/pages/api/v1/tokens/index.ts:6", "literal": "tokens"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/tokens", "kind": "api", "handler": "apps/web/pages/api/v1/tokens/index.ts::tokens", "at": "apps/web/pages/api/v1/tokens/index.ts:6", "literal": "tokens"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/tokens/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/tokens/[id].ts::token", "at": "apps/web/pages/api/v1/tokens/[id].ts:5", "literal": "token"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/users", "kind": "api", "handler": "apps/web/pages/api/v1/users/index.ts::users", "at": "apps/web/pages/api/v1/users/index.ts:6", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/users", "kind": "api", "handler": "apps/web/pages/api/v1/users/index.ts::users", "at": "apps/web/pages/api/v1/users/index.ts:6", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/users/me", "kind": "api", "handler": "apps/web/pages/api/v1/users/me.ts::me", "at": "apps/web/pages/api/v1/users/me.ts:45", "literal": "me"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/users/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/users/[id]/index.ts::users", "at": "apps/web/pages/api/v1/users/[id]/index.ts:14", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/users/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/users/[id]/index.ts::users", "at": "apps/web/pages/api/v1/users/[id]/index.ts:14", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/users/[id]", "kind": "api", "handler": "apps/web/pages/api/v1/users/[id]/index.ts::users", "at": "apps/web/pages/api/v1/users/[id]/index.ts:14", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "PUT", "path": "/api/v1/users/[id]/preference", "kind": "api", "handler": "apps/web/pages/api/v1/users/[id]/preference.tsx::users", "at": "apps/web/pages/api/v1/users/[id]/preference.tsx:5", "literal": "users"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/webhook", "kind": "api", "handler": "apps/web/pages/api/v1/webhook/index.ts::webhook", "at": "apps/web/pages/api/v1/webhook/index.ts:9", "literal": "export default"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/webhooks/stripe", "kind": "api", "handler": "apps/web/pages/api/v1/webhooks/stripe.ts::webhook", "at": "apps/web/pages/api/v1/webhooks/stripe.ts:47", "literal": "webhook"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/webhooks/app-store", "kind": "api", "handler": "apps/web/pages/api/v1/webhooks/app-store.ts::appStoreWebhook", "at": "apps/web/pages/api/v1/webhooks/app-store.ts:35", "literal": "appStoreWebhook"},
+      {"module": "@linkwarden/web", "method": "POST", "path": "/api/v1/webhooks/google-play", "kind": "api", "handler": "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook", "at": "apps/web/pages/api/v1/webhooks/google-play.ts:38", "literal": "googlePlayWebhook"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/api/v1/worker", "kind": "api", "handler": "apps/web/pages/api/v1/worker/index.ts::worker", "at": "apps/web/pages/api/v1/worker/index.ts:5", "literal": "worker"},
+      {"module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/worker/preservation", "kind": "api", "handler": "apps/web/pages/api/v1/worker/preservation.tsx::links", "at": "apps/web/pages/api/v1/worker/preservation.tsx:9", "literal": "links"},
+      {"module": "@linkwarden/web", "method": "GET", "path": "/*", "kind": "static files", "handler": null, "static": "apps/web/public", "at": "apps/web/public"}
+    ],
+    "page": [
+      {"module": "@linkwarden/web", "template": "apps/web/pages/dashboard.tsx", "route": "/dashboard", "rendered_by": "apps/web/pages/dashboard.tsx::Page"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/login.tsx", "route": "/login", "rendered_by": "apps/web/pages/login.tsx::Login"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/register.tsx", "route": "/register", "rendered_by": "apps/web/pages/register.tsx::Register"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/links/index.tsx", "route": "/links", "rendered_by": "apps/web/pages/links/index.tsx::Page"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/collections/index.tsx", "route": "/collections", "rendered_by": "apps/web/pages/collections/index.tsx::Page"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/tags/index.tsx", "route": "/tags", "rendered_by": "apps/web/pages/tags/index.tsx::Page"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/search.tsx", "route": "/search", "rendered_by": "apps/web/pages/search.tsx::Page"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/preserved/[id].tsx", "route": "/preserved/[id]", "rendered_by": "apps/web/pages/preserved/[id].tsx::Index"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/admin/user-administration.tsx", "route": "/admin/user-administration", "rendered_by": "apps/web/pages/admin/user-administration.tsx::Page"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/admin/background-jobs.tsx", "route": "/admin/background-jobs", "rendered_by": "apps/web/pages/admin/background-jobs.tsx::Page"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/index.tsx", "route": "/", "rendered_by": "apps/mobile/app/index.tsx::HomeScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/incoming.tsx", "route": "/incoming", "rendered_by": "apps/mobile/app/incoming.tsx::IncomingScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/subscribe.tsx", "route": "/subscribe", "rendered_by": "apps/mobile/app/subscribe.tsx::SubscribeScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/verify-email.tsx", "route": "/verify-email", "rendered_by": "apps/mobile/app/verify-email.tsx::VerifyEmail"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/links/[id].tsx", "route": "/links/[id]", "rendered_by": "apps/mobile/app/links/[id].tsx::LinkScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/dashboard/index.tsx", "route": "/(tabs)/dashboard", "rendered_by": "apps/mobile/app/(tabs)/dashboard/index.tsx::DashboardScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/dashboard/[section].tsx", "route": "/(tabs)/dashboard/[section]", "rendered_by": "apps/mobile/app/(tabs)/dashboard/[section].tsx::LinksScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/links/index.tsx", "route": "/(tabs)/links", "rendered_by": "apps/mobile/app/(tabs)/links/index.tsx::LinksScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/collections/index.tsx", "route": "/(tabs)/collections", "rendered_by": "apps/mobile/app/(tabs)/collections/index.tsx::CollectionsScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/collections/[id].tsx", "route": "/(tabs)/collections/[id]", "rendered_by": "apps/mobile/app/(tabs)/collections/[id].tsx::LinksScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/tags/index.tsx", "route": "/(tabs)/tags", "rendered_by": "apps/mobile/app/(tabs)/tags/index.tsx::TagsScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/tags/[id].tsx", "route": "/(tabs)/tags/[id]", "rendered_by": "apps/mobile/app/(tabs)/tags/[id].tsx::LinksScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/settings/index.tsx", "route": "/(tabs)/settings", "rendered_by": "apps/mobile/app/(tabs)/settings/index.tsx::SettingsScreen"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/settings/preferredCollection.tsx", "route": "/(tabs)/settings/preferredCollection", "rendered_by": "apps/mobile/app/(tabs)/settings/preferredCollection.tsx::PreferredCollectionScreen"},
+      {"module": "@linkwarden/extension", "template": "apps/extension/index.html", "route": "popup", "rendered_by": "apps/extension/src/pages/Popup/App.tsx::App"},
+      {"module": "@linkwarden/extension", "template": "apps/extension/src/pages/Options/options.html", "route": "options", "rendered_by": "apps/extension/src/pages/Options/App.tsx::App"}
+    ],
+    "layout": [
+      {"module": "@linkwarden/web", "template": "apps/web/pages/_app.tsx", "symbol": "apps/web/pages/_app.tsx::appWithTranslation", "at": "apps/web/pages/_app.tsx:120"},
+      {"module": "@linkwarden/web", "template": "apps/web/pages/_document.tsx", "symbol": "apps/web/pages/_document.tsx::Document", "at": "apps/web/pages/_document.tsx:3"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/_layout.tsx", "symbol": "apps/mobile/app/_layout.tsx::RootLayout", "at": "apps/mobile/app/_layout.tsx:36"},
+      {"module": "@linkwarden/mobile", "template": "apps/mobile/app/(tabs)/_layout.tsx", "symbol": "apps/mobile/app/(tabs)/_layout.tsx::TabLayout", "at": "apps/mobile/app/(tabs)/_layout.tsx:18"}
+    ],
+    "main": [
+      {"module": "@linkwarden/worker", "symbol": "apps/worker/index.ts::launch", "at": "apps/worker/index.ts:3", "what": "Supervisor spawning and restarting worker.ts"},
+      {"module": "@linkwarden/worker", "symbol": "apps/worker/worker.ts::init", "at": "apps/worker/worker.ts:11", "what": "Worker bootstrap launching migrations and background loops"},
+      {"module": "@linkwarden/extension", "symbol": "apps/extension/src/pages/Background/index.ts", "at": "apps/extension/src/pages/Background/index.ts:35", "what": "MV3 extension background service worker"},
+      {"module": "Linkwarden for Safari", "symbol": "apps/extension/safari/Linkwarden/Linkwarden/AppDelegate.swift::AppDelegate", "at": "apps/extension/safari/Linkwarden/Linkwarden/AppDelegate.swift:11", "what": "macOS Safari container app delegate"},
+      {"module": "Linkwarden Extension", "symbol": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj::SafariWebExtensionHandler", "at": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj:69", "what": "Safari Web Extension native request handler (SafariWebExtensionHandler.swift inside 'Linkwarden Extension/' folder containing a space)"},
+      {"module": "@linkwarden/prisma", "symbol": "packages/prisma/seed.js::main", "at": "packages/prisma/seed.js:9", "what": "Database seed script creating sample users, collections, and links"}
+    ],
+    "scheduled": [
+      {"module": "@linkwarden/worker", "symbol": "apps/worker/workers/migrationWorker.ts::migrationWorker", "at": "apps/worker/workers/migrationWorker.ts:4", "schedule": "once on worker startup"},
+      {"module": "@linkwarden/worker", "symbol": "apps/worker/workers/linkProcessing.ts::linkProcessing", "at": "apps/worker/workers/linkProcessing.ts:25", "schedule": "every ARCHIVE_SCRIPT_INTERVAL seconds (default 10s)"},
+      {"module": "@linkwarden/worker", "symbol": "apps/worker/workers/autoTagPreservedLinks.ts::autoTagPreservedLinks", "at": "apps/worker/workers/autoTagPreservedLinks.ts:19", "schedule": "every ARCHIVE_SCRIPT_INTERVAL seconds (default 10s) when AI provider configured"},
+      {"module": "@linkwarden/worker", "symbol": "apps/worker/workers/linkIndexing.ts::startIndexing", "at": "apps/worker/workers/linkIndexing.ts:98", "schedule": "every ARCHIVE_SCRIPT_INTERVAL seconds (default 10s) when MEILI_MASTER_KEY configured"},
+      {"module": "@linkwarden/worker", "symbol": "apps/worker/workers/rssPolling.ts::startRSSPolling", "at": "apps/worker/workers/rssPolling.ts:16", "schedule": "every NEXT_PUBLIC_RSS_POLLING_INTERVAL_MINUTES minutes (default 60m)"},
+      {"module": "@linkwarden/worker", "symbol": "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker", "at": "apps/worker/workers/trialEndEmailWorker.ts:21", "schedule": "disabled (commented out at apps/worker/worker.ts:19)"}
+    ],
+    "event": [
+      {"module": "@linkwarden/extension", "event": "browser.contextMenus.onClicked", "at": "apps/extension/src/pages/Background/index.ts:197"},
+      {"module": "@linkwarden/extension", "event": "browser.omnibox.onInputChanged", "at": "apps/extension/src/pages/Background/index.ts:326"},
+      {"module": "@linkwarden/mobile", "event": "useShareIntent", "at": "apps/mobile/app/_layout.tsx:38"}
+    ],
+    "test": [
+      {"module": "linkwarden", "runner": "vitest", "at": "vitest.config.mts:7", "what": "Unit and *.integration.test.ts tests across all workspaces"},
+      {"module": "@linkwarden/web", "runner": "playwright", "at": "apps/web/playwright.config.ts:9", "what": "Web browser E2E suite (public, dashboard, email/OIDC)"},
+      {"module": "@linkwarden/extension", "runner": "playwright", "at": "apps/extension/playwright.config.ts:10", "what": "Chromium extension E2E suite (popup and options)"},
+      {"module": "@linkwarden/mobile", "runner": "jest", "at": "apps/mobile/package.json:13", "what": "Declared jest-expo script (CI runs mobile unit tests via root Vitest)"},
+      {"module": "@linkwarden/mobile", "runner": "maestro", "at": "apps/mobile/package.json:14", "what": "iOS and Android Maestro UI flows under apps/mobile/.maestro"}
+    ]
+  },
+  "routes": [
+    {"caller": "apps/web/pages/_app.tsx:54", "module": "@linkwarden/web", "method": "ALL", "path": "/api/v1/auth/[...nextauth]", "handler": "apps/web/pages/api/v1/auth/[...nextauth].ts::auth", "how": "NextAuth SessionProvider basePath and signIn/signOut"},
+    {"caller": "apps/web/pages/login.tsx:48", "module": "@linkwarden/web", "method": "ALL", "path": "/api/v1/auth/[...nextauth]", "handler": "apps/web/pages/api/v1/auth/[...nextauth].ts::auth", "how": "NextAuth credentials sign-in"},
+    {"caller": "apps/web/pages/login.tsx:82", "module": "@linkwarden/web", "method": "ALL", "path": "/api/v1/auth/[...nextauth]", "handler": "apps/web/pages/api/v1/auth/[...nextauth].ts::auth", "how": "NextAuth OAuth/OIDC SSO sign-in"},
+    {"caller": "apps/extension/src/@/lib/auth/auth.ts:19", "module": "@linkwarden/extension", "method": "ALL", "path": "/api/v1/auth/[...nextauth]", "handler": "apps/web/pages/api/v1/auth/[...nextauth].ts::auth", "how": "CSRF token fetch (/api/v1/auth/csrf)"},
+    {"caller": "apps/extension/src/@/lib/auth/auth.ts:72", "module": "@linkwarden/extension", "method": "ALL", "path": "/api/v1/auth/[...nextauth]", "handler": "apps/web/pages/api/v1/auth/[...nextauth].ts::auth", "how": "Session fetch (/api/v1/auth/session)"},
+    {"caller": "apps/web/pages/forgot.tsx:25", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/forgot-password", "handler": "apps/web/pages/api/v1/auth/forgot-password.ts::forgotPassword", "how": "fetch"},
+    {"caller": "apps/web/pages/auth/reset-password.tsx:41", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/reset-password", "handler": "apps/web/pages/api/v1/auth/reset-password.ts::resetPassword", "how": "fetch"},
+    {"caller": "apps/web/pages/auth/verify-email.tsx:21", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/verify-email", "handler": "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail", "how": "fetch"},
+    {"caller": "apps/web/components/VerifyEmailCodeForm.tsx:43", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/auth/request-verification-email", "handler": "apps/web/pages/api/v1/auth/request-verification-email.ts::requestVerificationEmail", "how": "fetch"},
+    {"caller": "apps/mobile/store/auth.ts:166", "module": "@linkwarden/mobile", "method": "POST", "path": "/api/v1/auth/request-verification-email", "handler": "apps/web/pages/api/v1/auth/request-verification-email.ts::requestVerificationEmail", "how": "fetch"},
+    {"caller": "apps/mobile/store/auth.ts:490", "module": "@linkwarden/mobile", "method": "POST", "path": "/api/v1/auth/mobile/apple", "handler": "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth", "how": "fetch"},
+    {"caller": "apps/mobile/store/auth.ts:562", "module": "@linkwarden/mobile", "method": "POST", "path": "/api/v1/auth/mobile/google", "handler": "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth", "how": "fetch"},
+    {"caller": "apps/mobile/store/auth.ts:396", "module": "@linkwarden/mobile", "method": "POST", "path": "/api/v1/session", "handler": "apps/web/pages/api/v1/session/index.ts::session", "how": "fetch"},
+    {"caller": "apps/mobile/store/auth.ts:606", "module": "@linkwarden/mobile", "method": "DELETE", "path": "/api/v1/session", "handler": "apps/web/pages/api/v1/session/index.ts::session", "how": "fetch"},
+    {"caller": "apps/extension/src/@/lib/auth/auth.ts:48", "module": "@linkwarden/extension", "method": "POST", "path": "/api/v1/session", "handler": "apps/web/pages/api/v1/session/index.ts::session", "how": "axios.post"},
+    {"caller": "apps/extension/src/@/lib/auth/auth.ts:64", "module": "@linkwarden/extension", "method": "DELETE", "path": "/api/v1/session", "handler": "apps/web/pages/api/v1/session/index.ts::session", "how": "axios.delete"},
+    {"caller": "apps/mobile/store/auth.ts:124", "module": "@linkwarden/mobile", "method": "GET", "path": "/api/v1/logins", "handler": "apps/web/pages/api/v1/logins/index.ts::handler", "how": "fetch"},
+    {"caller": "packages/router/config.tsx:70", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/config", "handler": "apps/web/pages/api/v1/config/index.ts::handler", "how": "fetch"},
+    {"caller": "apps/mobile/store/auth.ts:112", "module": "@linkwarden/mobile", "method": "GET", "path": "/api/v1/config", "handler": "apps/web/pages/api/v1/config/index.ts::handler", "how": "fetch"},
+    {"caller": "apps/extension/src/@/lib/actions/tags.ts:120", "module": "@linkwarden/extension", "method": "GET", "path": "/api/v1/config", "handler": "apps/web/pages/api/v1/config/index.ts::handler", "how": "axios.get"},
+    {"caller": "packages/router/collections.tsx:90", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/collections", "handler": "apps/web/pages/api/v1/collections/index.ts::collections", "how": "fetch"},
+    {"caller": "packages/router/collections.tsx:114", "module": "@linkwarden/router", "method": "POST", "path": "/api/v1/collections", "handler": "apps/web/pages/api/v1/collections/index.ts::collections", "how": "fetch"},
+    {"caller": "apps/extension/src/@/lib/actions/collections.ts:42", "module": "@linkwarden/extension", "method": "GET", "path": "/api/v1/collections", "handler": "apps/web/pages/api/v1/collections/index.ts::collections", "how": "axios.get"},
+    {"caller": "packages/router/collections.tsx:146", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/collections/[id]", "handler": "apps/web/pages/api/v1/collections/[id].ts::collections", "how": "fetch"},
+    {"caller": "packages/router/collections.tsx:196", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/collections/[id]", "handler": "apps/web/pages/api/v1/collections/[id].ts::collections", "how": "fetch"},
+    {"caller": "packages/router/dashboardData.tsx:25", "module": "@linkwarden/router", "method": "GET", "path": "/api/v2/dashboard", "handler": "apps/web/pages/api/v2/dashboard/index.ts::dashboard", "how": "fetch"},
+    {"caller": "packages/router/dashboardData.tsx:67", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v2/dashboard", "handler": "apps/web/pages/api/v2/dashboard/index.ts::dashboard", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:474", "module": "@linkwarden/router", "method": "POST", "path": "/api/v1/links", "handler": "apps/web/pages/api/v1/links/index.ts::links", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:1035", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/links", "handler": "apps/web/pages/api/v1/links/index.ts::links", "how": "fetch (bulk update)"},
+    {"caller": "packages/router/links.tsx:1225", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/links", "handler": "apps/web/pages/api/v1/links/index.ts::links", "how": "fetch (bulk delete)"},
+    {"caller": "apps/extension/src/@/lib/actions/links.ts:13", "module": "@linkwarden/extension", "method": "POST", "path": "/api/v1/links", "handler": "apps/web/pages/api/v1/links/index.ts::links", "how": "axios.post"},
+    {"caller": "apps/extension/src/@/lib/actions/links.ts:57", "module": "@linkwarden/extension", "method": "POST", "path": "/api/v1/links", "handler": "apps/web/pages/api/v1/links/index.ts::links", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:909", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/links/[id]", "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:634", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/links/[id]", "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:791", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/links/[id]", "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links", "how": "fetch"},
+    {"caller": "apps/extension/src/@/lib/actions/links.ts:75", "module": "@linkwarden/extension", "method": "PUT", "path": "/api/v1/links/[id]", "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links", "how": "fetch"},
+    {"caller": "apps/extension/src/@/lib/actions/links.ts:92", "module": "@linkwarden/extension", "method": "DELETE", "path": "/api/v1/links/[id]", "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:981", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/links/[id]/order", "handler": "apps/web/pages/api/v1/links/[id]/order/index.ts::order", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:1261", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/links/[id]/archive", "handler": "apps/web/pages/api/v1/links/[id]/archive/index.ts::links", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:1292", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/links/archive", "handler": "apps/web/pages/api/v1/links/archive/index.ts::links", "how": "fetch"},
+    {"caller": "packages/router/highlights.tsx:30", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/links/[id]/highlights", "handler": "apps/web/pages/api/v1/links/[id]/highlights/index.ts::highlights", "how": "fetch"},
+    {"caller": "packages/router/highlights.tsx:54", "module": "@linkwarden/router", "method": "POST", "path": "/api/v1/highlights", "handler": "apps/web/pages/api/v1/highlights/index.ts::highlights", "how": "fetch"},
+    {"caller": "packages/router/highlights.tsx:97", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/highlights/[id]", "handler": "apps/web/pages/api/v1/highlights/[id].ts::highlights", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:85", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/search", "handler": "apps/web/pages/api/v1/search/index.ts::search", "how": "fetch"},
+    {"caller": "apps/extension/src/@/lib/actions/links.ts:125", "module": "@linkwarden/extension", "method": "GET", "path": "/api/v1/search", "handler": "apps/web/pages/api/v1/search/index.ts::search", "how": "axios.get"},
+    {"caller": "packages/router/tags.tsx:192", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/tags", "handler": "apps/web/pages/api/v1/tags/index.ts::tags", "how": "fetch"},
+    {"caller": "packages/router/tags.tsx:328", "module": "@linkwarden/router", "method": "POST", "path": "/api/v1/tags", "handler": "apps/web/pages/api/v1/tags/index.ts::tags", "how": "fetch"},
+    {"caller": "packages/router/tags.tsx:392", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/tags", "handler": "apps/web/pages/api/v1/tags/index.ts::tags", "how": "fetch"},
+    {"caller": "apps/extension/src/@/lib/actions/tags.ts:192", "module": "@linkwarden/extension", "method": "GET", "path": "/api/v1/tags", "handler": "apps/web/pages/api/v1/tags/index.ts::tags", "how": "axios.get"},
+    {"caller": "packages/router/tags.tsx:260", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/tags/[id]", "handler": "apps/web/pages/api/v1/tags/[id].ts::tags", "how": "fetch"},
+    {"caller": "packages/router/tags.tsx:297", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/tags/[id]", "handler": "apps/web/pages/api/v1/tags/[id].ts::tags", "how": "fetch"},
+    {"caller": "packages/router/tags.tsx:359", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/tags/[id]", "handler": "apps/web/pages/api/v1/tags/[id].ts::tags", "how": "fetch"},
+    {"caller": "packages/router/tags.tsx:419", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/tags/merge", "handler": "apps/web/pages/api/v1/tags/merge.ts::merge", "how": "fetch"},
+    {"caller": "packages/router/rss.tsx:17", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/rss", "handler": "apps/web/pages/api/v1/rss/index.ts::handler", "how": "fetch"},
+    {"caller": "packages/router/rss.tsx:32", "module": "@linkwarden/router", "method": "POST", "path": "/api/v1/rss", "handler": "apps/web/pages/api/v1/rss/index.ts::handler", "how": "fetch"},
+    {"caller": "packages/router/rss.tsx:56", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/rss/[id]", "handler": "apps/web/pages/api/v1/rss/[id].ts::handler", "how": "fetch"},
+    {"caller": "packages/router/tokens.tsx:11", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/tokens", "handler": "apps/web/pages/api/v1/tokens/index.ts::tokens", "how": "fetch"},
+    {"caller": "packages/router/tokens.tsx:27", "module": "@linkwarden/router", "method": "POST", "path": "/api/v1/tokens", "handler": "apps/web/pages/api/v1/tokens/index.ts::tokens", "how": "fetch"},
+    {"caller": "packages/router/tokens.tsx:54", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/tokens/[id]", "handler": "apps/web/pages/api/v1/tokens/[id].ts::token", "how": "fetch"},
+    {"caller": "packages/router/users.tsx:12", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/users", "handler": "apps/web/pages/api/v1/users/index.ts::users", "how": "fetch"},
+    {"caller": "packages/router/users.tsx:32", "module": "@linkwarden/router", "method": "POST", "path": "/api/v1/users", "handler": "apps/web/pages/api/v1/users/index.ts::users", "how": "fetch"},
+    {"caller": "apps/web/pages/register.tsx:71", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/users", "handler": "apps/web/pages/api/v1/users/index.ts::users", "how": "fetch"},
+    {"caller": "apps/mobile/store/auth.ts:308", "module": "@linkwarden/mobile", "method": "POST", "path": "/api/v1/users", "handler": "apps/web/pages/api/v1/users/index.ts::users", "how": "fetch"},
+    {"caller": "packages/router/user.tsx:21", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/users/me", "handler": "apps/web/pages/api/v1/users/me.ts::me", "how": "fetch"},
+    {"caller": "apps/mobile/store/auth.ts:143", "module": "@linkwarden/mobile", "method": "GET", "path": "/api/v1/users/me", "handler": "apps/web/pages/api/v1/users/me.ts::me", "how": "fetch"},
+    {"caller": "packages/router/user.tsx:22", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/users/[id]", "handler": "apps/web/pages/api/v1/users/[id]/index.ts::users", "how": "fetch"},
+    {"caller": "packages/router/user.tsx:64", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/users/[id]", "handler": "apps/web/pages/api/v1/users/[id]/index.ts::users", "how": "fetch"},
+    {"caller": "packages/router/users.tsx:65", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/users/[id]", "handler": "apps/web/pages/api/v1/users/[id]/index.ts::users", "how": "fetch"},
+    {"caller": "apps/web/components/ModalContent/DeleteOwnAccountModal.tsx:36", "module": "@linkwarden/web", "method": "DELETE", "path": "/api/v1/users/[id]", "handler": "apps/web/pages/api/v1/users/[id]/index.ts::users", "how": "fetch"},
+    {"caller": "apps/mobile/components/ActionSheets/DeleteAccountSheet.tsx:66", "module": "@linkwarden/mobile", "method": "DELETE", "path": "/api/v1/users/[id]", "handler": "apps/web/pages/api/v1/users/[id]/index.ts::users", "how": "fetch"},
+    {"caller": "packages/router/user.tsx:104", "module": "@linkwarden/router", "method": "PUT", "path": "/api/v1/users/[id]/preference", "handler": "apps/web/pages/api/v1/users/[id]/preference.tsx::users", "how": "fetch"},
+    {"caller": "packages/router/worker.tsx:12", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/worker", "handler": "apps/web/pages/api/v1/worker/index.ts::worker", "how": "fetch"},
+    {"caller": "packages/router/worker.tsx:28", "module": "@linkwarden/router", "method": "DELETE", "path": "/api/v1/worker/preservation", "handler": "apps/web/pages/api/v1/worker/preservation.tsx::links", "how": "fetch"},
+    {"caller": "apps/web/pages/settings/account.tsx:319", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/migration", "handler": "apps/web/pages/api/v1/migration/index.ts::users", "how": "download link"},
+    {"caller": "apps/web/lib/client/importBookmarks.ts:58", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/migration", "handler": "apps/web/pages/api/v1/migration/index.ts::users", "how": "fetch"},
+    {"caller": "apps/web/pages/subscribe.tsx:63", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/payment", "handler": "apps/web/pages/api/v1/payment/index.ts::users", "how": "fetch"},
+    {"caller": "apps/mobile/lib/iap.ts:184", "module": "@linkwarden/mobile", "method": "POST", "path": "/api/v1/billing/verify-store-purchase", "handler": "apps/web/pages/api/v1/billing/verify-store-purchase.ts::verifyStorePurchase", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:1098", "module": "@linkwarden/router", "method": "POST", "path": "/api/v1/archives/[linkId]", "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index", "how": "fetch (multipart upload)"},
+    {"caller": "apps/extension/src/@/lib/actions/links.ts:27", "module": "@linkwarden/extension", "method": "POST", "path": "/api/v1/archives/[linkId]", "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index", "how": "axios.post (screenshot upload)"},
+    {"caller": "apps/web/components/Preservation/ReadableView.tsx:72", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/archives/[linkId]", "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index", "how": "fetch"},
+    {"caller": "apps/mobile/lib/cache.ts:317", "module": "@linkwarden/mobile", "method": "GET", "path": "/api/v1/archives/[linkId]", "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index", "how": "FileSystem.downloadAsync"},
+    {"caller": "apps/web/components/Preservation/PreservationContent.tsx:125", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/preserved/token", "handler": "apps/web/pages/api/v1/preserved/token.ts::handler", "how": "fetch"},
+    {"caller": "apps/mobile/lib/cache.ts:307", "module": "@linkwarden/mobile", "method": "GET", "path": "/api/v1/preserved/token", "handler": "apps/web/pages/api/v1/preserved/token.ts::handler", "how": "fetch"},
+    {"caller": "apps/web/lib/api/preserved/createPreservedFormatUrl.ts:81", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/preserved/view", "handler": "apps/web/pages/api/v1/preserved/view.ts::handler", "how": "signed user-content URL"},
+    {"caller": "apps/web/components/LinkViews/LinkComponents/LinkIcon.tsx:32", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/getFavicon", "handler": "apps/web/pages/api/v1/getFavicon/index.ts::handler", "how": "img src"},
+    {"caller": "apps/web/components/ProfilePhoto.tsx:23", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/avatar/[id]", "handler": "apps/web/pages/api/v1/avatar/[id].ts::Index", "how": "img src"},
+    {"caller": "apps/web/lib/client/getPublicCollectionData.ts:2", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/public/collections/[id]", "handler": "apps/web/pages/api/v1/public/collections/[id].ts::collection", "how": "fetch"},
+    {"caller": "packages/router/publicLinks.tsx:49", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/public/collections/links", "handler": "apps/web/pages/api/v1/public/collections/links/index.ts::collections", "how": "fetch"},
+    {"caller": "packages/router/publicTags.tsx:15", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/public/collections/tags", "handler": "apps/web/pages/api/v1/public/collections/tags/index.ts::collections", "how": "fetch"},
+    {"caller": "packages/router/links.tsx:908", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/public/links/[id]", "handler": "apps/web/pages/api/v1/public/links/[id].ts::link", "how": "fetch"},
+    {"caller": "packages/router/user.tsx:178", "module": "@linkwarden/router", "method": "GET", "path": "/api/v1/public/users/[id]", "handler": "apps/web/pages/api/v1/public/users/[id].ts::users", "how": "fetch"},
+    {"caller": "apps/web/lib/client/getPublicUserData.ts:4", "module": "@linkwarden/web", "method": "GET", "path": "/api/v1/public/users/[id]", "handler": "apps/web/pages/api/v1/public/users/[id].ts::users", "how": "fetch"},
+    {"caller": "apps/web/pages/api/v1/webhooks/stripe.ts:85", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/webhooks/stripe", "handler": "apps/web/pages/api/v1/webhooks/stripe.ts::webhook", "from": "Stripe", "how": "incoming signed Stripe webhook"},
+    {"caller": "apps/web/pages/api/v1/webhooks/app-store.ts:35", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/webhooks/app-store", "handler": "apps/web/pages/api/v1/webhooks/app-store.ts::appStoreWebhook", "from": "App Store", "how": "incoming App Store Server Notifications V2"},
+    {"caller": "apps/web/pages/api/v1/webhooks/google-play.ts:38", "module": "@linkwarden/web", "method": "POST", "path": "/api/v1/webhooks/google-play", "handler": "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook", "from": "Google Play Billing", "how": "incoming Cloud Pub/Sub push notification"}
+  ],
+  "external_calls": [
+    {"caller": "packages/filesystem/createFile.ts:43", "to": "aws.s3", "what": "PutObjectCommand uploading preserved archive or avatar"},
+    {"caller": "packages/filesystem/readFile.ts:38", "to": "aws.s3", "what": "HeadObjectCommand checking archive existence"},
+    {"caller": "packages/filesystem/readFile.ts:50", "to": "aws.s3", "what": "GetObjectCommand reading preserved archive or avatar"},
+    {"caller": "apps/worker/workers/linkIndexing.ts:198", "to": "meilisearch", "what": "index('links').addDocuments batching link full-text documents"},
+    {"caller": "apps/web/lib/api/controllers/search/searchLinks.ts:84", "to": "meilisearch", "what": "index('links').search querying full-text index"},
+    {"caller": "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts:30", "to": "meilisearch", "what": "index('links').deleteDocument removing deleted link"},
+    {"caller": "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts:103", "to": "meilisearch", "what": "index('links').deleteDocuments removing deleted collection links"},
+    {"caller": "apps/web/lib/api/controllers/users/userId/deleteUserById.ts:139", "to": "meilisearch", "what": "index('links').deleteDocuments removing deleted user links"},
+    {"caller": "apps/web/lib/api/sendPasswordResetRequest.ts:32", "to": "SMTP mail server", "what": "transporter.sendMail sending password reset email"},
+    {"caller": "apps/web/lib/api/sendVerificationRequest.ts:24", "to": "SMTP mail server", "what": "transporter.sendMail sending 6-digit email verification code"},
+    {"caller": "apps/web/lib/api/sendInvitationRequest.ts:31", "to": "SMTP mail server", "what": "transporter.sendMail sending subscription team invitation"},
+    {"caller": "apps/web/lib/api/sendChangeEmailVerificationRequest.ts:53", "to": "SMTP mail server", "what": "transporter.sendMail sending email-change verification"},
+    {"caller": "apps/web/lib/api/controllers/users/userId/deleteUserById.ts:167", "to": "SMTP mail server", "what": "transporter.sendMail sending account deletion notification"},
+    {"caller": "apps/worker/workers/trialEndEmailWorker.ts:86", "to": "SMTP mail server", "what": "transporter.sendMail sending trial-ended email"},
+    {"caller": "apps/web/lib/api/paymentCheckout.ts:43", "to": "stripe", "what": "stripe.customers.list looking up customer by email"},
+    {"caller": "apps/web/lib/api/paymentCheckout.ts:65", "to": "stripe", "what": "stripe.checkout.sessions.create starting subscription checkout"},
+    {"caller": "apps/web/lib/api/billing/handleStripeSubscription.ts:50", "to": "stripe", "what": "stripe.subscriptions.retrieve fetching subscription details"},
+    {"caller": "apps/web/lib/api/billing/appStore.ts:65", "to": "app-store", "what": "AppStoreServerAPIClient.getAllSubscriptionStatuses verifying iOS entitlement"},
+    {"caller": "apps/web/lib/api/billing/googlePlay.ts:142", "to": "Google Play Billing", "what": "Android Publisher v3 cancel subscription request"},
+    {"caller": "apps/web/lib/api/billing/googlePlay.ts:165", "to": "Google Play Billing", "what": "Android Publisher v3 acknowledge subscription request"},
+    {"caller": "apps/web/lib/api/captureEvent.ts:41", "to": "posthog", "what": "posthog.capture recording server-side usage event"},
+    {"caller": "apps/mobile/lib/analytics.ts:8", "to": "posthog", "what": "new PostHog mobile analytics client"},
+    {"caller": "apps/web/lib/api/apple.ts:7", "to": "apple.signin", "what": "createRemoteJWKSet verifying Apple identity token"},
+    {"caller": "apps/mobile/store/auth.ts:463", "to": "apple.signin", "what": "AppleAuthentication.signInAsync native iOS login"},
+    {"caller": "apps/web/lib/api/google.ts:4", "to": "google.oauth", "what": "createRemoteJWKSet verifying Google identity token"},
+    {"caller": "apps/mobile/store/auth.ts:535", "to": "google.oauth", "what": "GoogleSignin.signIn native mobile Google login"},
+    {"caller": "apps/worker/lib/autoTagLink.ts:35", "to": "openai", "what": "createOpenAICompatible + generateText auto-tagging"},
+    {"caller": "apps/worker/lib/autoTagLink.ts:44", "to": "azure.openai", "what": "azure + generateText auto-tagging"},
+    {"caller": "apps/worker/lib/autoTagLink.ts:46", "to": "anthropic", "what": "anthropic + generateText auto-tagging"},
+    {"caller": "apps/worker/lib/autoTagLink.ts:48", "to": "ollama", "what": "createOllama + generateText auto-tagging"},
+    {"caller": "apps/worker/lib/autoTagLink.ts:58", "to": "openrouter", "what": "createOpenRouter + generateText auto-tagging"},
+    {"caller": "apps/worker/lib/autoTagLink.ts:65", "to": "perplexity", "what": "perplexity + generateText auto-tagging"},
+    {"caller": "apps/worker/lib/preservationScheme/sendToWayback.ts:14", "to": "internet-archive", "what": "GET https://web.archive.org/save/<url> snapshot request"},
+    {"caller": "apps/web/pages/api/v1/getFavicon/index.ts:64", "to": "Google Favicon service", "what": "GET https://t2.gstatic.com/faviconV2 primary favicon lookup"},
+    {"caller": "apps/web/pages/api/v1/getFavicon/index.ts:67", "to": "DuckDuckGo Icons", "what": "GET https://icons.duckduckgo.com/ip3/<host>.ico fallback favicon lookup"},
+    {"caller": "packages/lib/safeFetch.ts:108", "to": "Target websites and RSS feeds", "what": "SSRF-checked outbound HTTP fetch for feeds and headers"}
+  ],
+  "stores": {
+    "postgres/User": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:28"],
+      "holds": "User profile, credentials, preferences, theme, AI/archive defaults, sessionVersion, and analytics consent",
+      "writes": [
+        "apps/web/lib/api/controllers/users/postUser.ts::postUser",
+        "apps/web/lib/api/controllers/users/userId/updateUserById.ts::updateUserById",
+        "apps/web/lib/api/controllers/users/userId/updateUserPreference.ts::updateUserPreference",
+        "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById",
+        "apps/web/pages/api/v1/auth/reset-password.ts::resetPassword",
+        "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail",
+        "apps/web/lib/api/emailVerificationCode.ts::verifyEmailWithCode"
+      ],
+      "reads": [
+        "apps/web/lib/api/verifyUser.ts::verifyUser",
+        "apps/web/lib/api/verifyByCredentials.ts::verifyByCredentials",
+        "apps/web/lib/api/controllers/users/getUsers.ts::getUsers",
+        "apps/web/lib/api/controllers/users/userId/getUserById.ts::getUserById",
+        "apps/web/lib/api/controllers/public/users/getPublicUser.ts::getPublicUser",
+        "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker"
+      ]
+    },
+    "postgres/Account": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:10"],
+      "holds": "OAuth and OIDC linked external provider accounts per user",
+      "writes": [
+        "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
+        "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth",
+        "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth",
+        "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail"
+      ],
+      "reads": [
+        "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth",
+        "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth",
+        "apps/web/lib/api/controllers/users/userId/getUserById.ts::getUserById"
+      ]
+    },
+    "postgres/AccessToken": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:254"],
+      "holds": "Personal API tokens and mobile/extension bearer sessions with revocation status",
+      "writes": [
+        "apps/web/lib/api/controllers/session/createSession.ts::createSession",
+        "apps/web/lib/api/controllers/session/deleteSession.ts::deleteSession",
+        "apps/web/lib/api/controllers/tokens/postToken.ts::postToken",
+        "apps/web/lib/api/controllers/tokens/tokenId/deleteTokenById.ts::deleteToken"
+      ],
+      "reads": [
+        "apps/web/lib/api/controllers/tokens/getTokens.ts::getToken",
+        "apps/web/lib/api/isTokenRevoked.ts"
+      ]
+    },
+    "postgres/EmailVerificationCode": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:113"],
+      "holds": "Hashed 6-digit email verification codes, expiration, and attempt counts",
+      "writes": [
+        "apps/web/lib/api/emailVerificationCode.ts::sendEmailVerificationCode",
+        "apps/web/lib/api/emailVerificationCode.ts::verifyEmailWithCode",
+        "apps/web/pages/api/v1/auth/reset-password.ts::resetPassword"
+      ],
+      "reads": [
+        "apps/web/lib/api/emailVerificationCode.ts::sendEmailVerificationCode",
+        "apps/web/lib/api/emailVerificationCode.ts::verifyEmailWithCode"
+      ]
+    },
+    "postgres/VerificationToken": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:103"],
+      "holds": "NextAuth invite and email-change verification tokens",
+      "writes": [
+        "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail"
+      ],
+      "reads": [
+        "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
+        "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail"
+      ]
+    },
+    "postgres/PasswordResetToken": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:122"],
+      "holds": "Single-use password reset tokens and expiration timestamps",
+      "writes": [
+        "apps/web/lib/api/sendPasswordResetRequest.ts::sendPasswordResetRequest",
+        "apps/web/pages/api/v1/auth/reset-password.ts::resetPassword"
+      ],
+      "reads": [
+        "apps/web/pages/api/v1/auth/forgot-password.ts::forgotPassword",
+        "apps/web/pages/api/v1/auth/reset-password.ts::resetPassword"
+      ]
+    },
+    "postgres/Collection": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:130"],
+      "holds": "Hierarchical bookmark collections, public sharing flags, colors, and icons",
+      "writes": [
+        "apps/web/lib/api/controllers/collections/postCollection.ts::postCollection",
+        "apps/web/lib/api/controllers/collections/collectionId/updateCollectionById.ts::updateCollection",
+        "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection",
+        "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts::importFromHTMLFile"
+      ],
+      "reads": [
+        "apps/web/lib/api/controllers/collections/getCollections.ts::getCollection",
+        "apps/web/lib/api/controllers/collections/collectionId/getCollectionById.ts::getCollectionById",
+        "apps/web/pages/api/v1/public/collections/[id].ts::collection"
+      ]
+    },
+    "postgres/UsersAndCollections": {
+      "node_type": "entità",
+      "kind": "PostgreSQL join table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:155"],
+      "holds": "Shared collection membership and canCreate/canUpdate/canDelete permissions",
+      "writes": [
+        "apps/web/lib/api/controllers/collections/collectionId/updateCollectionById.ts::updateCollection",
+        "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection"
+      ],
+      "reads": [
+        "apps/web/lib/api/controllers/tags/getTags.ts::getTags",
+        "apps/web/lib/api/getAccessibleCollectionIds.ts"
+      ]
+    },
+    "postgres/Link": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:170"],
+      "holds": "Saved URLs, uploaded files, archive paths, extracted textContent, AI tagging and indexing flags",
+      "writes": [
+        "apps/web/lib/api/controllers/links/postLink.ts::postLink",
+        "apps/web/lib/api/controllers/links/linkId/updateLinkById.ts::updateLinkById",
+        "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts::deleteLink",
+        "apps/web/lib/api/controllers/links/bulk/updateLinks.ts::updateLinks",
+        "apps/web/lib/api/controllers/links/bulk/deleteLinksById.ts::deleteLinksById",
+        "apps/web/lib/api/controllers/links/linkId/updateLinkOrder.ts::updateLinkOrder",
+        "apps/web/pages/api/v1/archives/index.ts::Index",
+        "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+        "apps/web/pages/api/v1/worker/preservation.tsx::links",
+        "apps/worker/lib/archiveHandler.ts::archiveHandler",
+        "apps/worker/lib/preservationScheme/handleMonolith.ts::handleMonolith",
+        "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts",
+        "apps/worker/lib/preservationScheme/handleReadability.ts::handleReadability",
+        "apps/worker/lib/preservationScheme/handleArchivePreview.ts",
+        "apps/worker/workers/autoTagPreservedLinks.ts::autoTagPreservedLinks",
+        "apps/worker/workers/linkIndexing.ts::startIndexing",
+        "packages/lib/rssHandler.ts::rssHandler"
+      ],
+      "reads": [
+        "apps/web/lib/api/controllers/links/getLinks.ts::getLink",
+        "apps/web/lib/api/controllers/links/linkId/getLinkById.ts::getLinkById",
+        "apps/web/lib/api/controllers/search/searchLinks.ts::searchLinks",
+        "apps/web/lib/api/controllers/dashboard/getDashboardData.ts::getDashboardData",
+        "apps/web/lib/api/controllers/dashboard/getDashboardDataV2.ts::getDashboardData",
+        "apps/web/lib/api/controllers/public/links/linkId/getLinkById.ts::getLinkById",
+        "apps/web/lib/api/controllers/worker/getWorkerStats.ts::getWorkerStats",
+        "apps/worker/lib/getLinkBatchFairly.ts",
+        "apps/worker/lib/getLinkBatch.ts"
+      ]
+    },
+    "postgres/Tag": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:206"],
+      "holds": "User tags, AI-generated tags, and per-tag archival preferences",
+      "writes": [
+        "apps/web/lib/api/controllers/tags/createOrUpdateTags.ts::createOrUpdateTags",
+        "apps/web/lib/api/controllers/tags/tagId/updateTagById.ts::updateTagById",
+        "apps/web/lib/api/controllers/tags/tagId/deleteTagById.ts::deleteTagById",
+        "apps/web/lib/api/controllers/tags/bulkTagDelete.ts::bulkTagDelete",
+        "apps/web/lib/api/controllers/tags/mergeTags.ts::mergeTags",
+        "apps/worker/lib/autoTagLink.ts::autoTagLink"
+      ],
+      "reads": [
+        "apps/web/lib/api/controllers/tags/getTags.ts::getTags",
+        "apps/web/lib/api/controllers/tags/tagId/getTagById.ts::getTagById",
+        "apps/worker/lib/autoTagLink.ts::autoTagLink"
+      ]
+    },
+    "postgres/Highlight": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:280"],
+      "holds": "Reader-view text highlights, offsets, colors, and annotations",
+      "writes": [
+        "apps/web/lib/api/controllers/highlights/postOrUpdateHighlight.ts::postOrUpdateHighlight",
+        "apps/web/lib/api/controllers/highlights/deleteHighlightById.ts::deleteHighlightById"
+      ],
+      "reads": [
+        "apps/web/lib/api/controllers/links/linkId/highlight/getLinkHighlights.ts::getLinkHighlights"
+      ]
+    },
+    "postgres/Subscription": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:226"],
+      "holds": "Stripe, Apple App Store, and Google Play subscription entitlements and team seat counts",
+      "writes": [
+        "apps/web/lib/api/billing/handleStripeSubscription.ts::handleSubscription",
+        "apps/web/lib/api/billing/syncStoreSubscription.ts::writeAppleSubscription",
+        "apps/web/lib/api/billing/syncStoreSubscription.ts::writeGoogleSubscription"
+      ],
+      "reads": [
+        "apps/web/lib/api/verifyUser.ts::verifyUser",
+        "apps/web/lib/api/controllers/users/getUsers.ts::getUsers",
+        "apps/worker/workers/rssPolling.ts::startRSSPolling"
+      ]
+    },
+    "postgres/RssSubscription": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:268"],
+      "holds": "Subscribed RSS feed URLs and lastBuildDate cursors",
+      "writes": [
+        "apps/web/pages/api/v1/rss/index.ts::handler",
+        "apps/web/pages/api/v1/rss/[id].ts::handler"
+      ],
+      "reads": [
+        "apps/web/pages/api/v1/rss/index.ts::handler",
+        "apps/worker/workers/rssPolling.ts::startRSSPolling"
+      ]
+    },
+    "postgres/DashboardSection": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:295"],
+      "holds": "User-ordered dashboard sections (stats, recent, pinned, collections)",
+      "writes": [
+        "apps/web/lib/api/controllers/dashboard/updateDashboardLayout.ts::updateDashboardLayout"
+      ],
+      "reads": [
+        "apps/web/lib/api/controllers/dashboard/getDashboardDataV2.ts::getDashboardData"
+      ]
+    },
+    "postgres/AppMigration": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table (Prisma model)",
+      "declared_in": ["packages/prisma/schema.prisma:316"],
+      "holds": "Application-level worker data migration execution state",
+      "writes": [
+        "apps/worker/workers/migrationWorker.ts::migrationWorker"
+      ],
+      "reads": [
+        "apps/worker/workers/migrationWorker.ts::migrationWorker"
+      ]
+    },
+    "meilisearch/links": {
+      "node_type": "database",
+      "kind": "Meilisearch full-text index",
+      "declared_in": ["apps/worker/workers/linkIndexing.ts:55", "packages/lib/meilisearchClient.ts:6"],
+      "holds": "Searchable link names, URLs, descriptions, tags, and preserved textContent",
+      "writes": [
+        "apps/worker/workers/linkIndexing.ts::startIndexing",
+        "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts::deleteLink",
+        "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection",
+        "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById"
+      ],
+      "reads": [
+        "apps/web/lib/api/controllers/search/searchLinks.ts::searchLinks"
+      ]
+    },
+    "filesystem/archives": {
+      "node_type": "filesystem",
+      "kind": "Local filesystem (STORAGE_FOLDER/archives) or S3 bucket",
+      "declared_in": ["packages/filesystem/createFile.ts:50", "packages/filesystem/manageFiles.ts:4"],
+      "holds": "Preserved PDFs, JPEG/PNG screenshots, previews, readability JSON, and monolith HTML",
+      "writes": [
+        "apps/worker/lib/preservationScheme/handleMonolith.ts::handleMonolith",
+        "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts",
+        "apps/worker/lib/preservationScheme/handleReadability.ts::handleReadability",
+        "apps/worker/lib/preservationScheme/handleArchivePreview.ts",
+        "apps/web/pages/api/v1/archives/index.ts::Index",
+        "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+        "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts::deleteLink",
+        "apps/web/lib/api/controllers/links/linkId/updateLinkById.ts::updateLinkById",
+        "apps/web/pages/api/v1/worker/preservation.tsx::links"
+      ],
+      "reads": [
+        "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+        "apps/web/pages/api/v1/preserved/view.ts::handler"
+      ]
+    },
+    "filesystem/avatars": {
+      "node_type": "filesystem",
+      "kind": "Local filesystem (STORAGE_FOLDER/uploads/avatar) or S3 bucket",
+      "declared_in": ["apps/web/lib/api/controllers/users/userId/updateUserById.ts:82", "apps/web/pages/api/v1/avatar/[id].ts:32"],
+      "holds": "Uploaded user profile avatar images",
+      "writes": [
+        "apps/web/lib/api/controllers/users/userId/updateUserById.ts::updateUserById"
+      ],
+      "reads": [
+        "apps/web/pages/api/v1/avatar/[id].ts::Index"
+      ]
+    },
+    "mobile-sqlite/react-query.db": {
+      "node_type": "database",
+      "kind": "Expo SQLite local cache database",
+      "declared_in": ["apps/mobile/lib/queryPersister.ts:9"],
+      "holds": "Persisted TanStack Query JSON cache for offline mobile browsing",
+      "writes": ["apps/mobile/lib/queryPersister.ts"],
+      "reads": ["apps/mobile/lib/queryPersister.ts"]
+    },
+    "mobile-fs/cache": {
+      "node_type": "filesystem",
+      "kind": "Expo FileSystem local archive cache",
+      "declared_in": ["apps/mobile/lib/cache.ts:21"],
+      "holds": "Downloaded preserved PDF, screenshot, readability JSON, and webpage files on mobile device",
+      "writes": ["apps/mobile/lib/cache.ts::loadCacheOrFetch", "apps/mobile/lib/offlineSync.ts"],
+      "reads": ["apps/mobile/lib/cache.ts::loadCacheOrFetch"]
+    },
+    "expo-secure-store/TOKEN": {
+      "node_type": "entità",
+      "kind": "iOS Keychain / Android Keystore entry",
+      "declared_in": ["apps/mobile/store/auth.ts:205"],
+      "holds": "Mobile bearer session token and INSTANCE URL",
+      "writes": ["apps/mobile/store/auth.ts"],
+      "reads": ["apps/mobile/store/auth.ts"]
+    },
+    "browser-storage/linkwarden_config": {
+      "node_type": "entità",
+      "kind": "Browser WebExtension storage",
+      "declared_in": ["apps/extension/src/@/lib/config.ts:11", "apps/extension/src/@/lib/cache.ts:13"],
+      "holds": "Extension baseUrl, apiKey, defaultCollection, and bookmark metadata cache",
+      "writes": ["apps/extension/src/@/lib/config.ts::saveConfig", "apps/extension/src/@/lib/cache.ts::saveBookmarksMetadata"],
+      "reads": ["apps/extension/src/@/lib/config.ts::getConfig", "apps/extension/src/@/lib/cache.ts::getBookmarksMetadata"]
+    }
+  },
+  "config": [
+    {"key": "DATABASE_URL", "declared_in": [".env.sample:8", "docker-compose.yml:11"], "reads": ["packages/prisma/schema.prisma:7", "apps/web/lib/api/controllers/links/getLinks.ts:14"]},
+    {"key": "NEXTAUTH_URL", "declared_in": [".env.sample:3"], "reads": ["apps/web/pages/api/v1/auth/[...nextauth].ts:55", "apps/web/lib/api/setSessionCookie.ts:8"]},
+    {"key": "NEXTAUTH_SECRET", "declared_in": [".env.sample:4"], "reads": ["apps/web/lib/api/controllers/session/createSession.ts:38", "apps/web/lib/api/controllers/tokens/postToken.ts:72"]},
+    {"key": "STORAGE_FOLDER", "declared_in": [".env.sample:15"], "reads": ["packages/filesystem/createFile.ts:50", "packages/filesystem/readFile.ts:81"], "default": "data"},
+    {"key": "SPACES_ENDPOINT", "declared_in": [".env.sample:92"], "reads": ["packages/filesystem/s3Client.ts:5"]},
+    {"key": "SPACES_BUCKET_NAME", "declared_in": [".env.sample:93"], "reads": ["packages/filesystem/createFile.ts:36"]},
+    {"key": "MEILI_HOST", "declared_in": [".env.sample:86"], "reads": ["packages/lib/meilisearchClient.ts:7"], "default": "http://meilisearch:7700"},
+    {"key": "MEILI_MASTER_KEY", "declared_in": [".env.sample:87"], "reads": ["packages/lib/meilisearchClient.ts:3"]},
+    {"key": "EMAIL_SERVER", "declared_in": [".env.sample:100"], "reads": ["packages/lib/transporter.ts:5", "apps/web/pages/api/v1/auth/[...nextauth].ts:44"]},
+    {"key": "EMAIL_FROM", "declared_in": [".env.sample:99"], "reads": ["apps/web/pages/api/v1/auth/[...nextauth].ts:44", "apps/web/lib/api/controllers/users/postUser.ts:10"]},
+    {"key": "STRIPE_SECRET_KEY", "declared_in": [], "reads": ["apps/web/pages/api/v1/payment/index.ts:9", "apps/web/lib/api/billing/stripeSDK.ts:4"]},
+    {"key": "STRIPE_WEBHOOK_SECRET", "declared_in": [], "reads": ["apps/web/pages/api/v1/webhooks/stripe.ts:58"]},
+    {"key": "APP_STORE_ISSUER_ID", "declared_in": [], "reads": ["apps/web/lib/api/billing/appStore.ts:17"]},
+    {"key": "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON", "declared_in": [], "reads": ["apps/web/lib/api/billing/googlePlay.ts:8"]},
+    {"key": "POSTHOG_KEY", "declared_in": [], "reads": ["apps/web/lib/api/captureEvent.ts:11", "apps/web/pages/api/v1/config/index.ts:56"]},
+    {"key": "POSTHOG_HOST", "declared_in": [], "reads": ["apps/web/lib/api/captureEvent.ts:12", "apps/web/pages/api/v1/config/index.ts:57"]},
+    {"key": "ARCHIVE_SCRIPT_INTERVAL", "declared_in": [], "reads": ["apps/worker/worker.ts:9"], "default": "10"},
+    {"key": "BROWSER_LIFECYCLE", "declared_in": [".env.sample:23"], "reads": ["apps/worker/workers/linkProcessing.ts:13"], "default": "on-demand"},
+    {"key": "PLAYWRIGHT_WS_URL", "declared_in": [".env.sample:38"], "reads": ["apps/worker/lib/browser.ts:56"]},
+    {"key": "ALLOW_PRIVATE_NETWORK_ACCESS", "declared_in": [".env.sample:47"], "reads": ["packages/lib/ssrf.ts:354", "apps/worker/lib/preservationScheme/handleMonolith.ts:47"]},
+    {"key": "OPENAI_API_KEY", "declared_in": [".env.sample:56"], "reads": ["apps/worker/lib/autoTagLink.ts:27", "apps/web/pages/api/v1/config/index.ts:11"]},
+    {"key": "NEXT_PUBLIC_OLLAMA_ENDPOINT_URL", "declared_in": [".env.sample:52"], "reads": ["apps/worker/lib/autoTagLink.ts:47", "apps/web/pages/api/v1/config/index.ts:10"]},
+    {"key": "NEXT_PUBLIC_ADMIN", "declared_in": [".env.sample:28"], "reads": ["apps/web/pages/api/v1/worker/index.ts:12", "apps/web/pages/api/v1/config/index.ts:21"], "default": "1"},
+    {"key": "NEXT_PUBLIC_DEMO", "declared_in": [".env.sample:25"], "reads": ["apps/web/lib/api/isDemoMode.ts:2", "apps/web/pages/api/v1/config/index.ts:38"]},
+    {"key": "NEXT_PUBLIC_EMAIL_PROVIDER", "declared_in": [".env.sample:98"], "reads": ["apps/web/lib/api/verifyUser.ts:51", "apps/web/pages/api/v1/config/index.ts:24"]},
+    {"key": "EXT_TARGET", "declared_in": ["apps/extension/package.json:9"], "reads": ["apps/extension/manifest.config.ts:130"], "default": "default"}
+  ],
+  "gaps": [
+    {"what": "Next.js Pages Router (apps/web/pages/) and Expo Router (apps/mobile/app/) derive URL paths from filesystem paths rather than explicit router registrations", "class": "file_based_routing"},
+    {"what": "Colocated unit test files under apps/web/pages/api/**/*.test.ts are excluded from production routes by a webpack NormalModuleReplacementPlugin in apps/web/next.config.js:33", "class": "build_time_filter"},
+    {"what": "apps/web/lib/api/authProviders.ts dynamically constructs up to 58 optional OAuth/OIDC NextAuth providers from environment flags; individual provider external calls are not enumerated one by one", "class": "dynamic_registration"},
+    {"what": "Web (109 components) and mobile (41 components) UI callers invoke REST endpoints indirectly through shared TanStack Query hooks in packages/router; graph.routes joins the hooks and direct fetch/axios call sites rather than every React component calling a hook", "class": "large_fanout"},
+    {"what": "apps/mobile/app/verify-email.tsx:45 posts to /api/v1/auth/verify-email-token, which has no matching API route file in apps/web/pages/api/v1/auth/ (only verify-email.ts exists)", "class": "unmatched_caller"},
+    {"what": "apps/worker/workers/trialEndEmailWorker.ts is implemented and imported in apps/worker/worker.ts:6, but its startup call is commented out on apps/worker/worker.ts:19", "class": "unused"},
+    {"what": "Webhook destination URLs for Stripe, Apple App Store Server Notifications, and Google Play Cloud Pub/Sub are configured in external provider dashboards outside this repository", "class": "outside_repository"},
+    {"what": "Sibling repositories linkwarden/docs and linkwarden/website are referenced in AGENTS.md and README.md but live outside this checkout", "class": "outside_repository"}
+  ]
+}

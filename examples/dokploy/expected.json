@@ -1,0 +1,3190 @@
+{
+  "languages": [
+    {
+      "path": "apps/dokploy/server/server.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "apps/dokploy/pages/index.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": "apps/dokploy/next.config.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "apps/dokploy/postcss.config.cjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "apps/monitoring/main.go",
+      "language": "Go"
+    },
+    {
+      "path": "apps/dokploy/drizzle/0000_reflective_puck.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "apps/dokploy/styles/globals.css",
+      "language": "CSS"
+    },
+    {
+      "path": "apps/dokploy/docker/build.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "Dockerfile.cloud",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "Dockerfile.monitoring",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "Dockerfile.schedule",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "Dockerfile.server",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "apps/dokploy/public/logo.svg",
+      "language": "SVG"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "packages/server/src/utils/digitalocean-api.ts",
+      "why": "generated"
+    },
+    {
+      "path": "openapi.json",
+      "why": "generated"
+    },
+    {
+      "path": "api-1.json",
+      "why": "vendored"
+    },
+    {
+      "path": "packages/server/src/db/schema/schema.dbml",
+      "why": "generated"
+    },
+    {
+      "path": "packages/server/auth-schema2.ts",
+      "why": "generated"
+    },
+    {
+      "path": "apps/dokploy/drizzle/",
+      "why": "generated"
+    },
+    {
+      "path": ".github/sponsors/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/public/avatars/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/public/customers/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/public/og.png",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "packages/server/src/emails/emails/static/",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/__test__/drop/zips/folder-with-file.zip",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/__test__/drop/zips/folder-with-sibling-file.zip",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/__test__/drop/zips/nested.zip",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/__test__/drop/zips/payload/symlink-entry.zip",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/__test__/drop/zips/single-file.zip",
+      "why": "binary"
+    },
+    {
+      "path": "apps/dokploy/__test__/drop/zips/two-folders.zip",
+      "why": "binary"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "GUIDES.md",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "TERMS_AND_CONDITIONS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE.MD",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE_PROPRIETARY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "apps/api/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "apps/schedules/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "apps/monitoring/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "apps/monitoring/LICENSE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "packages/server/src/emails/readme.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".claude/skills/",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "dokploy",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "scripts"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "dokploy",
+      "kind": "npm-package",
+      "root": "apps/dokploy",
+      "manifest": "apps/dokploy/package.json",
+      "source_roots": [
+        "apps/dokploy/pages",
+        "apps/dokploy/components",
+        "apps/dokploy/server",
+        "apps/dokploy/lib",
+        "apps/dokploy/utils",
+        "apps/dokploy/hooks",
+        "apps/dokploy/scripts",
+        "apps/dokploy/__test__",
+        "apps/dokploy/templates",
+        "apps/dokploy/types",
+        "apps/dokploy/styles"
+      ],
+      "depends_on": [
+        "@dokploy/server"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/dokploy/tsconfig.json",
+          "apps/dokploy/tsconfig.server.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/dokploy/*"
+          ],
+          "@dokploy/server/*": [
+            "packages/server/src/*"
+          ]
+        },
+        "entry_files": [
+          "apps/dokploy/server/server.ts",
+          "apps/dokploy/setup.ts",
+          "apps/dokploy/migration.ts",
+          "apps/dokploy/wait-for-postgres.ts"
+        ]
+      }
+    },
+    {
+      "name": "@dokploy/api",
+      "kind": "npm-package",
+      "root": "apps/api",
+      "manifest": "apps/api/package.json",
+      "source_roots": [
+        "apps/api/src"
+      ],
+      "depends_on": [
+        "@dokploy/server"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/api/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/api/*"
+          ],
+          "@dokploy/server/*": [
+            "packages/server/src/*"
+          ]
+        },
+        "entry_files": [
+          "apps/api/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@dokploy/schedules",
+      "kind": "npm-package",
+      "root": "apps/schedules",
+      "manifest": "apps/schedules/package.json",
+      "source_roots": [
+        "apps/schedules/src"
+      ],
+      "depends_on": [
+        "@dokploy/server"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/schedules/tsconfig.json",
+          "apps/schedules/tsconfig.build.json"
+        ],
+        "paths": {
+          "@dokploy/server/*": [
+            "packages/server/src/*"
+          ]
+        },
+        "entry_files": [
+          "apps/schedules/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@dokploy/server",
+      "kind": "npm-package",
+      "root": "packages/server",
+      "manifest": "packages/server/package.json",
+      "source_roots": [
+        "packages/server/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "packages/server/tsconfig.json",
+          "packages/server/tsconfig.server.json",
+          "packages/server/tsconfig.server.no-decl.json"
+        ],
+        "paths": {
+          "@dokploy/server/*": [
+            "packages/server/src/*"
+          ]
+        },
+        "entry_files": [
+          "packages/server/src/index.ts",
+          "packages/server/src/db/index.ts",
+          "packages/server/src/constants/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "emails",
+      "kind": "npm-package",
+      "root": "packages/server/src/emails",
+      "manifest": "packages/server/src/emails/package.json",
+      "source_roots": [
+        "packages/server/src/emails/emails"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "github.com/mauriciogm/dokploy/apps/monitoring",
+      "kind": "go-module",
+      "root": "apps/monitoring",
+      "manifest": "apps/monitoring/go.mod",
+      "source_roots": [
+        "apps/monitoring"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "apps/monitoring/main.go"
+        ],
+        "packages": [
+          "github.com/mauriciogm/dokploy/apps/monitoring",
+          "github.com/mauriciogm/dokploy/apps/monitoring/config",
+          "github.com/mauriciogm/dokploy/apps/monitoring/containers",
+          "github.com/mauriciogm/dokploy/apps/monitoring/database",
+          "github.com/mauriciogm/dokploy/apps/monitoring/middleware",
+          "github.com/mauriciogm/dokploy/apps/monitoring/monitoring"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "pnpm",
+    "root": ".",
+    "members": [
+      "apps/api",
+      "apps/dokploy",
+      "apps/schedules",
+      "packages/server"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": ".nvmrc"
+    },
+    {
+      "tool": "node",
+      "version": "^24.22.1",
+      "declared_in": "package.json#engines"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "package.json#packageManager"
+    },
+    {
+      "tool": "pnpm",
+      "version": ">=9.12.0",
+      "declared_in": "package.json#engines"
+    },
+    {
+      "tool": "node",
+      "version": "^24.22.1",
+      "declared_in": "apps/dokploy/package.json#engines"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "apps/dokploy/package.json#packageManager"
+    },
+    {
+      "tool": "pnpm",
+      "version": ">=10.22.0",
+      "declared_in": "apps/dokploy/package.json#engines"
+    },
+    {
+      "tool": "node",
+      "version": "^24.22.1",
+      "declared_in": "apps/api/package.json#engines"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "apps/api/package.json#packageManager"
+    },
+    {
+      "tool": "pnpm",
+      "version": ">=10.22.0",
+      "declared_in": "apps/api/package.json#engines"
+    },
+    {
+      "tool": "node",
+      "version": "^24.22.1",
+      "declared_in": "apps/schedules/package.json#engines"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "apps/schedules/package.json#packageManager"
+    },
+    {
+      "tool": "pnpm",
+      "version": ">=10.22.0",
+      "declared_in": "apps/schedules/package.json#engines"
+    },
+    {
+      "tool": "node",
+      "version": "^24.22.1",
+      "declared_in": "packages/server/package.json#engines"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "packages/server/package.json#packageManager"
+    },
+    {
+      "tool": "pnpm",
+      "version": ">=10.22.0",
+      "declared_in": "packages/server/package.json#engines"
+    },
+    {
+      "tool": "go",
+      "version": "1.24",
+      "declared_in": "apps/monitoring/go.mod"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": "Dockerfile"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "Dockerfile"
+    },
+    {
+      "tool": "go",
+      "version": "1.24",
+      "declared_in": "Dockerfile.monitoring"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": ".github/workflows/pull-request.yml"
+    },
+    {
+      "tool": "go",
+      "version": "1.20",
+      "declared_in": ".devcontainer/devcontainer.json"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": "Dockerfile.cloud"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "Dockerfile.cloud"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": "Dockerfile.schedule"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "Dockerfile.schedule"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": "Dockerfile.server"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "Dockerfile.server"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": ".devcontainer/Dockerfile"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": ".devcontainer/Dockerfile"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": ".github/workflows/dokploy.yml"
+    },
+    {
+      "tool": "node",
+      "version": "24.22.1",
+      "declared_in": ".github/workflows/sync-openapi-docs.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": ".",
+      "name": "@biomejs/biome",
+      "declared": "2.5.7",
+      "resolved": "2.5.7",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/node",
+      "declared": "^24.4.0",
+      "resolved": "24.10.13",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "dotenv",
+      "declared": "16.4.5",
+      "resolved": "16.4.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "esbuild",
+      "declared": "0.25.0",
+      "resolved": "0.25.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "lint-staged",
+      "declared": "^15.5.2",
+      "resolved": "15.5.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "tsx",
+      "declared": "4.22.4",
+      "resolved": "4.22.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@ai-sdk/anthropic",
+      "declared": "^3.0.44",
+      "resolved": "3.0.46",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@ai-sdk/azure",
+      "declared": "^3.0.30",
+      "resolved": "3.0.32",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@ai-sdk/cohere",
+      "declared": "^3.0.21",
+      "resolved": "3.0.21",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@ai-sdk/deepinfra",
+      "declared": "^2.0.34",
+      "resolved": "2.0.34",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@ai-sdk/mistral",
+      "declared": "^3.0.20",
+      "resolved": "3.0.20",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@ai-sdk/openai",
+      "declared": "^3.0.29",
+      "resolved": "3.0.31",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@ai-sdk/openai-compatible",
+      "declared": "^2.0.30",
+      "resolved": "2.0.30",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@aws-sdk/client-cloudwatch",
+      "declared": "^3.1108.0",
+      "resolved": "3.1127.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@aws-sdk/client-cloudwatch-logs",
+      "declared": "^3.1108.0",
+      "resolved": "3.1127.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@aws-sdk/client-route-53",
+      "declared": "^3.1108.0",
+      "resolved": "3.1108.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@aws-sdk/client-secrets-manager",
+      "declared": "^3.1108.0",
+      "resolved": "3.1108.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@aws-sdk/client-ssm",
+      "declared": "3.1108.0",
+      "resolved": "3.1108.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@better-auth/api-key",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@better-auth/passkey",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@better-auth/scim",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@better-auth/sso",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@codemirror/autocomplete",
+      "declared": "^6.18.6",
+      "resolved": "6.20.3",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@codemirror/lang-css",
+      "declared": "^6.3.1",
+      "resolved": "6.3.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@codemirror/lang-json",
+      "declared": "^6.0.1",
+      "resolved": "6.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@codemirror/lang-yaml",
+      "declared": "^6.1.2",
+      "resolved": "6.1.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@codemirror/language",
+      "declared": "^6.11.0",
+      "resolved": "6.12.4",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@codemirror/legacy-modes",
+      "declared": "6.4.0",
+      "resolved": "6.4.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@codemirror/search",
+      "declared": "^6.6.0",
+      "resolved": "6.7.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@codemirror/view",
+      "declared": "^6.39.15",
+      "resolved": "6.43.6",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@dokploy/trpc-openapi",
+      "declared": "0.0.18",
+      "resolved": "0.0.18",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@faker-js/faker",
+      "declared": "^10.5.0",
+      "resolved": "10.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@hookform/resolvers",
+      "declared": "^5.2.2",
+      "resolved": "5.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@octokit/auth-app",
+      "declared": "^6.1.3",
+      "resolved": "6.1.4",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@octokit/webhooks",
+      "declared": "^13.9.0",
+      "resolved": "13.9.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@react-email/components",
+      "declared": "^1.0.12",
+      "resolved": "1.0.12",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@stepperize/react",
+      "declared": "4.0.1",
+      "resolved": "4.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@stripe/stripe-js",
+      "declared": "4.8.0",
+      "resolved": "4.8.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@tailwindcss/typography",
+      "declared": "0.5.16",
+      "resolved": "0.5.16",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@tanstack/react-query",
+      "declared": "^5.90.21",
+      "resolved": "5.90.21",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@tanstack/react-table",
+      "declared": "^8.21.3",
+      "resolved": "8.21.3",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@tanstack/react-virtual",
+      "declared": "3.14.18",
+      "resolved": "3.14.18",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@trpc/client",
+      "declared": "^11.10.0",
+      "resolved": "11.10.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@trpc/next",
+      "declared": "^11.10.0",
+      "resolved": "11.10.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@trpc/react-query",
+      "declared": "^11.10.0",
+      "resolved": "11.10.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@trpc/server",
+      "declared": "^11.10.0",
+      "resolved": "11.10.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@uiw/codemirror-theme-github",
+      "declared": "^4.23.12",
+      "resolved": "4.25.4",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@uiw/react-codemirror",
+      "declared": "^4.23.12",
+      "resolved": "4.25.4",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@xterm/addon-attach",
+      "declared": "0.10.0",
+      "resolved": "0.10.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@xterm/addon-clipboard",
+      "declared": "0.1.0",
+      "resolved": "0.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@xterm/xterm",
+      "declared": "^5.5.0",
+      "resolved": "5.5.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "adm-zip",
+      "declared": "^0.6.1",
+      "resolved": "0.6.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "ai",
+      "declared": "^6.0.86",
+      "resolved": "6.0.97",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "ai-sdk-ollama",
+      "declared": "^3.7.0",
+      "resolved": "3.7.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "bcrypt",
+      "declared": "6.0.0",
+      "resolved": "6.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "better-auth",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "bl",
+      "declared": "6.0.11",
+      "resolved": "6.0.11",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "boxen",
+      "declared": "^7.1.1",
+      "resolved": "7.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "class-variance-authority",
+      "declared": "^0.7.1",
+      "resolved": "0.7.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "clsx",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "cmdk",
+      "declared": "^0.2.1",
+      "resolved": "0.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "copy-to-clipboard",
+      "declared": "^3.3.3",
+      "resolved": "3.3.3",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "country-flag-icons",
+      "declared": "1.5.19",
+      "resolved": "1.5.19",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "date-fns",
+      "declared": "3.6.0",
+      "resolved": "3.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "dockerode",
+      "declared": "4.0.2",
+      "resolved": "4.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "dompurify",
+      "declared": "^3.4.17",
+      "resolved": "3.4.17",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "dotenv",
+      "declared": "16.4.5",
+      "resolved": "16.4.5",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "drizzle-orm",
+      "declared": "0.45.2",
+      "resolved": "0.45.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "drizzle-zod",
+      "declared": "0.8.3",
+      "resolved": "0.8.3",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "fancy-ansi",
+      "declared": "^0.1.3",
+      "resolved": "0.1.3",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "input-otp",
+      "declared": "^1.4.2",
+      "resolved": "1.4.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "js-cookie",
+      "declared": "^3.0.7",
+      "resolved": "3.0.8",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "lodash",
+      "declared": "4.18.1",
+      "resolved": "4.18.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "lucide-react",
+      "declared": "^0.469.0",
+      "resolved": "0.469.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "mailchecker",
+      "declared": "6.0.21",
+      "resolved": "6.0.21",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "micromatch",
+      "declared": "4.0.8",
+      "resolved": "4.0.8",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "nanoid",
+      "declared": "3.3.18",
+      "resolved": "3.3.18",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "next",
+      "declared": "16.4.6",
+      "resolved": "16.4.6",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "next-themes",
+      "declared": "^0.2.1",
+      "resolved": "0.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "nextjs-toploader",
+      "declared": "^3.9.17",
+      "resolved": "3.9.17",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "node-os-utils",
+      "declared": "2.0.1",
+      "resolved": "2.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "node-pty",
+      "declared": "1.1.0",
+      "resolved": "1.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "node-schedule",
+      "declared": "2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "nodemailer",
+      "declared": "10.1.4",
+      "resolved": "10.1.4",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "octokit",
+      "declared": "3.1.2",
+      "resolved": "3.1.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "openapi-fetch",
+      "declared": "0.17.0",
+      "resolved": "0.17.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "pino",
+      "declared": "9.4.0",
+      "resolved": "9.4.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "pino-pretty",
+      "declared": "11.2.2",
+      "resolved": "11.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "postgres",
+      "declared": "3.4.4",
+      "resolved": "3.4.4",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "posthog-js",
+      "declared": "1.438.10",
+      "resolved": "1.438.10",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "public-ip",
+      "declared": "6.0.2",
+      "resolved": "6.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "qrcode",
+      "declared": "^1.5.4",
+      "resolved": "1.5.4",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "radix-ui",
+      "declared": "^1.6.0",
+      "resolved": "1.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "react",
+      "declared": "19.2.7",
+      "resolved": "19.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "react-confetti-explosion",
+      "declared": "3.0.3",
+      "resolved": "3.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "react-day-picker",
+      "declared": "10.0.1",
+      "resolved": "10.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "react-dom",
+      "declared": "19.2.7",
+      "resolved": "19.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "react-hook-form",
+      "declared": "^7.71.2",
+      "resolved": "7.71.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "react-markdown",
+      "declared": "^9.1.0",
+      "resolved": "9.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "recharts",
+      "declared": "^3.8.0",
+      "resolved": "3.8.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "resend",
+      "declared": "^6.0.2",
+      "resolved": "6.9.2",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "semver",
+      "declared": "7.7.3",
+      "resolved": "7.7.3",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "shadcn",
+      "declared": "^4.23.0",
+      "resolved": "4.23.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "shell-quote",
+      "declared": "^1.11.0",
+      "resolved": "1.12.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "slugify",
+      "declared": "^1.6.6",
+      "resolved": "1.6.6",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "sonner",
+      "declared": "^1.7.4",
+      "resolved": "1.7.4",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "ssh2",
+      "declared": "~1.16.0",
+      "resolved": "1.16.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "stripe",
+      "declared": "17.2.0",
+      "resolved": "17.2.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "superjson",
+      "declared": "^2.2.2",
+      "resolved": "2.2.6",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "swagger-ui-react",
+      "declared": "^5.32.6",
+      "resolved": "5.32.6",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "tailwind-merge",
+      "declared": "^2.6.1",
+      "resolved": "2.6.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "tailwindcss-animate",
+      "declared": "^1.0.7",
+      "resolved": "1.0.7",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "tar-stream",
+      "declared": "3.2.1",
+      "resolved": "3.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "toml",
+      "declared": "5.0.1",
+      "resolved": "5.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "tw-animate-css",
+      "declared": "^1.4.0",
+      "resolved": "1.4.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "undici",
+      "declared": "^6.29.1",
+      "resolved": "6.29.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "use-resize-observer",
+      "declared": "9.1.0",
+      "resolved": "9.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "ws",
+      "declared": "8.21.0",
+      "resolved": "8.21.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "xterm-addon-fit",
+      "declared": "^0.8.0",
+      "resolved": "0.8.0",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "yaml",
+      "declared": "2.8.3",
+      "resolved": "2.8.3",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "zod",
+      "declared": "^4.6.6",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "zod-form-data",
+      "declared": "^3.0.1",
+      "resolved": "3.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@tailwindcss/postcss",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/bcrypt",
+      "declared": "6.0.0",
+      "resolved": "6.0.0",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/dompurify",
+      "declared": "^3.2.0",
+      "resolved": "3.2.0",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/js-cookie",
+      "declared": "^3.0.6",
+      "resolved": "3.0.6",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/lodash",
+      "declared": "4.17.4",
+      "resolved": "4.17.4",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/micromatch",
+      "declared": "4.0.9",
+      "resolved": "4.0.9",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/node",
+      "declared": "^24.4.0",
+      "resolved": "24.10.13",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/node-schedule",
+      "declared": "2.1.6",
+      "resolved": "2.1.6",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/qrcode",
+      "declared": "^1.5.5",
+      "resolved": "1.5.6",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/react",
+      "declared": "^19.2.0",
+      "resolved": "18.3.5",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/react-dom",
+      "declared": "^19.2.0",
+      "resolved": "18.3.0",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/semver",
+      "declared": "7.7.1",
+      "resolved": "7.7.1",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/ssh2",
+      "declared": "1.15.1",
+      "resolved": "1.15.1",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/swagger-ui-react",
+      "declared": "^4.19.0",
+      "resolved": "4.19.0",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/tar-stream",
+      "declared": "3.1.4",
+      "resolved": "3.1.4",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "@types/ws",
+      "declared": "8.5.10",
+      "resolved": "8.5.10",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "drizzle-kit",
+      "declared": "^0.31.4",
+      "resolved": "0.31.9",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "esbuild",
+      "declared": "0.25.0",
+      "resolved": "0.25.0",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "lint-staged",
+      "declared": "^15.5.2",
+      "resolved": "15.5.2",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "memfs",
+      "declared": "^4.17.2",
+      "resolved": "4.56.10",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "simple-icons",
+      "declared": "^16.14.0",
+      "resolved": "16.14.0",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "tailwindcss",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "tsx",
+      "declared": "^4.22.4",
+      "resolved": "4.22.4",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "vite-tsconfig-paths",
+      "declared": "4.3.2",
+      "resolved": "4.3.2",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "apps/dokploy",
+      "name": "vitest",
+      "declared": "^4.1.0",
+      "resolved": "4.1.11",
+      "scope": "dev",
+      "declared_in": "apps/dokploy/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "@hono/node-server",
+      "declared": "^2.1.6",
+      "resolved": "2.1.8",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "@hono/zod-validator",
+      "declared": "0.7.6",
+      "resolved": "0.7.6",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "dotenv",
+      "declared": "^16.4.5",
+      "resolved": "16.4.5",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "hono",
+      "declared": "^4.13.16",
+      "resolved": "4.13.18",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "inngest",
+      "declared": "3.54.0",
+      "resolved": "3.54.0",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "pino",
+      "declared": "9.4.0",
+      "resolved": "9.4.0",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "pino-pretty",
+      "declared": "11.2.2",
+      "resolved": "11.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "react",
+      "declared": "19.2.7",
+      "resolved": "19.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "react-dom",
+      "declared": "19.2.7",
+      "resolved": "19.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "redis",
+      "declared": "4.7.0",
+      "resolved": "4.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "zod",
+      "declared": "^4.6.6",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "@types/node",
+      "declared": "^24.4.0",
+      "resolved": "24.10.13",
+      "scope": "dev",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "@types/react",
+      "declared": "^19.2.0",
+      "resolved": "18.3.5",
+      "scope": "dev",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "@types/react-dom",
+      "declared": "^19.2.0",
+      "resolved": "18.3.0",
+      "scope": "dev",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "rimraf",
+      "declared": "6.1.3",
+      "resolved": "6.1.3",
+      "scope": "dev",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "tsx",
+      "declared": "^4.22.4",
+      "resolved": "4.22.4",
+      "scope": "dev",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/api",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/api/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "@hono/node-server",
+      "declared": "^2.1.6",
+      "resolved": "2.1.8",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "@hono/zod-validator",
+      "declared": "0.7.6",
+      "resolved": "0.7.6",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "bullmq",
+      "declared": "5.67.3",
+      "resolved": "5.67.3",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "dotenv",
+      "declared": "^16.4.5",
+      "resolved": "16.4.5",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "drizzle-orm",
+      "declared": "0.45.2",
+      "resolved": "0.45.2",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "hono",
+      "declared": "^4.13.16",
+      "resolved": "4.13.18",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "ioredis",
+      "declared": "5.4.1",
+      "resolved": "5.4.1",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "pino",
+      "declared": "9.4.0",
+      "resolved": "9.4.0",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "pino-pretty",
+      "declared": "11.2.2",
+      "resolved": "11.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "react",
+      "declared": "19.2.7",
+      "resolved": "19.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "react-dom",
+      "declared": "19.2.7",
+      "resolved": "19.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "zod",
+      "declared": "^4.6.6",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "@types/node",
+      "declared": "^24.4.0",
+      "resolved": "24.10.13",
+      "scope": "dev",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "@types/react",
+      "declared": "^19.2.0",
+      "resolved": "18.3.5",
+      "scope": "dev",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "@types/react-dom",
+      "declared": "^19.2.0",
+      "resolved": "18.3.0",
+      "scope": "dev",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "rimraf",
+      "declared": "6.1.3",
+      "resolved": "6.1.3",
+      "scope": "dev",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "tsx",
+      "declared": "^4.22.4",
+      "resolved": "4.22.4",
+      "scope": "dev",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/schedules",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/schedules/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@ai-sdk/anthropic",
+      "declared": "^3.0.44",
+      "resolved": "3.0.46",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@ai-sdk/azure",
+      "declared": "^3.0.30",
+      "resolved": "3.0.32",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@ai-sdk/cohere",
+      "declared": "^3.0.21",
+      "resolved": "3.0.21",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@ai-sdk/deepinfra",
+      "declared": "^2.0.34",
+      "resolved": "2.0.34",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@ai-sdk/mistral",
+      "declared": "^3.0.20",
+      "resolved": "3.0.20",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@ai-sdk/openai",
+      "declared": "^3.0.29",
+      "resolved": "3.0.31",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@ai-sdk/openai-compatible",
+      "declared": "^2.0.30",
+      "resolved": "2.0.30",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@aws-sdk/client-cloudwatch",
+      "declared": "^3.1108.0",
+      "resolved": "3.1127.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@aws-sdk/client-cloudwatch-logs",
+      "declared": "^3.1108.0",
+      "resolved": "3.1127.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@aws-sdk/client-route-53",
+      "declared": "^3.1108.0",
+      "resolved": "3.1108.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@aws-sdk/client-secrets-manager",
+      "declared": "^3.1108.0",
+      "resolved": "3.1108.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@aws-sdk/client-ssm",
+      "declared": "3.1108.0",
+      "resolved": "3.1108.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@better-auth/api-key",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@better-auth/passkey",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@better-auth/scim",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@better-auth/sso",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@better-auth/utils",
+      "declared": "0.4.2",
+      "resolved": "0.4.2",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@faker-js/faker",
+      "declared": "^10.5.0",
+      "resolved": "10.6.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@octokit/auth-app",
+      "declared": "^6.1.3",
+      "resolved": "6.1.4",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@octokit/rest",
+      "declared": "^20.1.2",
+      "resolved": "20.1.2",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@oslojs/crypto",
+      "declared": "1.0.1",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@oslojs/encoding",
+      "declared": "1.1.0",
+      "resolved": "1.1.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@react-email/components",
+      "declared": "^1.0.12",
+      "resolved": "1.0.12",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@trpc/server",
+      "declared": "11.10.0",
+      "resolved": "11.10.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "adm-zip",
+      "declared": "^0.6.1",
+      "resolved": "0.6.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "ai",
+      "declared": "^6.0.86",
+      "resolved": "6.0.97",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "ai-sdk-ollama",
+      "declared": "^3.7.0",
+      "resolved": "3.7.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "bcrypt",
+      "declared": "6.0.0",
+      "resolved": "6.0.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "better-auth",
+      "declared": "1.6.23",
+      "resolved": "1.6.23",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "bl",
+      "declared": "6.0.11",
+      "resolved": "6.0.11",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "boxen",
+      "declared": "^7.1.1",
+      "resolved": "7.1.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "date-fns",
+      "declared": "3.6.0",
+      "resolved": "3.6.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "dockerode",
+      "declared": "4.0.2",
+      "resolved": "4.0.2",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "dotenv",
+      "declared": "16.4.5",
+      "resolved": "16.4.5",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "drizzle-dbml-generator",
+      "declared": "0.10.0",
+      "resolved": "0.10.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "drizzle-orm",
+      "declared": "0.45.2",
+      "resolved": "0.45.2",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "drizzle-zod",
+      "declared": "0.5.1",
+      "resolved": "0.5.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "lodash",
+      "declared": "4.18.1",
+      "resolved": "4.18.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "mailchecker",
+      "declared": "6.0.21",
+      "resolved": "6.0.21",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "micromatch",
+      "declared": "4.0.8",
+      "resolved": "4.0.8",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "nanoid",
+      "declared": "3.3.18",
+      "resolved": "3.3.18",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "node-os-utils",
+      "declared": "2.0.1",
+      "resolved": "2.0.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "node-pty",
+      "declared": "1.1.0",
+      "resolved": "1.1.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "node-schedule",
+      "declared": "2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "nodemailer",
+      "declared": "10.1.4",
+      "resolved": "10.1.4",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "octokit",
+      "declared": "3.1.2",
+      "resolved": "3.1.2",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "openapi-fetch",
+      "declared": "0.17.0",
+      "resolved": "0.17.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "pino",
+      "declared": "9.4.0",
+      "resolved": "9.4.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "pino-pretty",
+      "declared": "11.2.2",
+      "resolved": "11.2.2",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "postgres",
+      "declared": "3.4.4",
+      "resolved": "3.4.4",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "public-ip",
+      "declared": "6.0.2",
+      "resolved": "6.0.2",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "qrcode",
+      "declared": "^1.5.4",
+      "resolved": "1.5.4",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "react",
+      "declared": "19.2.7",
+      "resolved": "19.2.7",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "react-dom",
+      "declared": "19.2.7",
+      "resolved": "19.2.7",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "resend",
+      "declared": "^6.0.2",
+      "resolved": "6.9.2",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "semver",
+      "declared": "7.7.3",
+      "resolved": "7.7.3",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "shell-quote",
+      "declared": "^1.11.0",
+      "resolved": "1.12.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "slugify",
+      "declared": "^1.6.6",
+      "resolved": "1.6.6",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "ssh2",
+      "declared": "~1.16.0",
+      "resolved": "1.16.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "tar-stream",
+      "declared": "3.2.1",
+      "resolved": "3.2.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "toml",
+      "declared": "5.0.1",
+      "resolved": "5.0.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "undici",
+      "declared": "^6.29.1",
+      "resolved": "6.29.1",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "ws",
+      "declared": "8.21.0",
+      "resolved": "8.21.0",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "yaml",
+      "declared": "2.8.3",
+      "resolved": "2.8.3",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "zod",
+      "declared": "^4.6.6",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/bcrypt",
+      "declared": "6.0.0",
+      "resolved": "6.0.0",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/dockerode",
+      "declared": "3.3.23",
+      "resolved": "3.3.23",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/lodash",
+      "declared": "4.17.4",
+      "resolved": "4.17.4",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/micromatch",
+      "declared": "4.0.9",
+      "resolved": "4.0.9",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/node",
+      "declared": "^24.4.0",
+      "resolved": "24.10.13",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/node-schedule",
+      "declared": "2.1.6",
+      "resolved": "2.1.6",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/qrcode",
+      "declared": "^1.5.5",
+      "resolved": "1.5.6",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/react",
+      "declared": "^19.2.0",
+      "resolved": "18.3.5",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/react-dom",
+      "declared": "^19.2.0",
+      "resolved": "18.3.0",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/semver",
+      "declared": "7.7.1",
+      "resolved": "7.7.1",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/ssh2",
+      "declared": "1.15.1",
+      "resolved": "1.15.1",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/tar-stream",
+      "declared": "3.1.4",
+      "resolved": "3.1.4",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "@types/ws",
+      "declared": "8.5.10",
+      "resolved": "8.5.10",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "drizzle-kit",
+      "declared": "^0.31.4",
+      "resolved": "0.31.9",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "esbuild",
+      "declared": "0.25.0",
+      "resolved": "0.25.0",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "esbuild-plugin-alias",
+      "declared": "0.2.1",
+      "resolved": "0.2.1",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "postcss",
+      "declared": "^8.5.23",
+      "resolved": "8.5.23",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "rimraf",
+      "declared": "6.1.3",
+      "resolved": "6.1.3",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "tailwindcss",
+      "declared": "^3.4.17",
+      "resolved": "3.4.19",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "tsc-alias",
+      "declared": "1.8.10",
+      "resolved": "1.8.10",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "tsx",
+      "declared": "^4.22.4",
+      "resolved": "4.22.4",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "@dokploy/server",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/server/package.json"
+    },
+    {
+      "unit": "emails",
+      "name": "@react-email/components",
+      "declared": "^1.0.12",
+      "resolved": "1.0.12",
+      "scope": "runtime",
+      "declared_in": "packages/server/src/emails/package.json"
+    },
+    {
+      "unit": "emails",
+      "name": "react",
+      "declared": "^19.2.7",
+      "resolved": "19.2.8",
+      "scope": "runtime",
+      "declared_in": "packages/server/src/emails/package.json"
+    },
+    {
+      "unit": "emails",
+      "name": "react-dom",
+      "declared": "^19.2.7",
+      "resolved": "19.2.8",
+      "scope": "runtime",
+      "declared_in": "packages/server/src/emails/package.json"
+    },
+    {
+      "unit": "emails",
+      "name": "react-email",
+      "declared": "^6.6.5",
+      "resolved": "6.9.3",
+      "scope": "runtime",
+      "declared_in": "packages/server/src/emails/package.json"
+    },
+    {
+      "unit": "emails",
+      "name": "@types/react",
+      "declared": "^19.2.0",
+      "resolved": "19.2.18",
+      "scope": "dev",
+      "declared_in": "packages/server/src/emails/package.json"
+    },
+    {
+      "unit": "emails",
+      "name": "@types/react-dom",
+      "declared": "^19.2.0",
+      "resolved": "19.2.7",
+      "scope": "dev",
+      "declared_in": "packages/server/src/emails/package.json"
+    },
+    {
+      "unit": "github.com/mauriciogm/dokploy/apps/monitoring",
+      "name": "github.com/gofiber/fiber/v2",
+      "declared": "v2.52.14",
+      "resolved": "v2.52.14",
+      "scope": "runtime",
+      "declared_in": "apps/monitoring/go.mod"
+    },
+    {
+      "unit": "github.com/mauriciogm/dokploy/apps/monitoring",
+      "name": "github.com/joho/godotenv",
+      "declared": "v1.5.1",
+      "resolved": "v1.5.1",
+      "scope": "runtime",
+      "declared_in": "apps/monitoring/go.mod"
+    },
+    {
+      "unit": "github.com/mauriciogm/dokploy/apps/monitoring",
+      "name": "github.com/mattn/go-sqlite3",
+      "declared": "v1.14.24",
+      "resolved": "v1.14.24",
+      "scope": "runtime",
+      "declared_in": "apps/monitoring/go.mod"
+    },
+    {
+      "unit": "github.com/mauriciogm/dokploy/apps/monitoring",
+      "name": "github.com/robfig/cron/v3",
+      "declared": "v3.0.1",
+      "resolved": "v3.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/monitoring/go.mod"
+    },
+    {
+      "unit": "github.com/mauriciogm/dokploy/apps/monitoring",
+      "name": "github.com/shirou/gopsutil/v3",
+      "declared": "v3.24.5",
+      "resolved": "v3.24.5",
+      "scope": "runtime",
+      "declared_in": "apps/monitoring/go.mod"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Next.js",
+      "unit": "apps/dokploy",
+      "evidence": "apps/dokploy/next.config.mjs"
+    },
+    {
+      "name": "React",
+      "unit": "apps/dokploy",
+      "evidence": "apps/dokploy/package.json#L134"
+    },
+    {
+      "name": "tRPC",
+      "unit": "apps/dokploy",
+      "evidence": "apps/dokploy/server/api/trpc.ts#L31"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "apps/dokploy",
+      "evidence": "apps/dokploy/package.json#L186"
+    },
+    {
+      "name": "Vitest",
+      "unit": "apps/dokploy",
+      "evidence": "apps/dokploy/__test__/vitest.config.ts#L3"
+    },
+    {
+      "name": "Drizzle ORM",
+      "unit": "apps/dokploy",
+      "evidence": "apps/dokploy/server/db/drizzle.config.ts#L2"
+    },
+    {
+      "name": "Better Auth",
+      "unit": "apps/dokploy",
+      "evidence": "apps/dokploy/pages/api/auth/[...all].ts#L3"
+    },
+    {
+      "name": "Hono",
+      "unit": "@dokploy/api",
+      "evidence": "apps/api/src/index.ts#L3"
+    },
+    {
+      "name": "Inngest",
+      "unit": "@dokploy/api",
+      "evidence": "apps/api/src/index.ts#L6"
+    },
+    {
+      "name": "Hono",
+      "unit": "@dokploy/schedules",
+      "evidence": "apps/schedules/src/index.ts#L3"
+    },
+    {
+      "name": "BullMQ",
+      "unit": "@dokploy/schedules",
+      "evidence": "apps/schedules/src/queue.ts#L1"
+    },
+    {
+      "name": "Drizzle ORM",
+      "unit": "@dokploy/server",
+      "evidence": "packages/server/src/db/index.ts#L2"
+    },
+    {
+      "name": "Better Auth",
+      "unit": "@dokploy/server",
+      "evidence": "packages/server/src/lib/auth.ts#L7"
+    },
+    {
+      "name": "React Email",
+      "unit": "emails",
+      "evidence": "packages/server/src/emails/package.json#L13"
+    },
+    {
+      "name": "Fiber",
+      "unit": "github.com/mauriciogm/dokploy/apps/monitoring",
+      "evidence": "apps/monitoring/main.go#L9"
+    }
+  ],
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "kind": "database",
+      "evidence": "packages/server/src/setup/postgres-setup.ts#L5"
+    },
+    {
+      "name": "Redis",
+      "kind": "queue",
+      "evidence": "apps/schedules/src/queue.ts#L5"
+    },
+    {
+      "name": "SQLite",
+      "kind": "database",
+      "evidence": "apps/monitoring/database/db.go#L14"
+    },
+    {
+      "name": "Docker",
+      "kind": "container-runtime",
+      "evidence": "packages/server/src/constants/index.ts#L88"
+    },
+    {
+      "name": "Traefik",
+      "kind": "reverse-proxy",
+      "evidence": "packages/server/src/setup/traefik-setup.ts#L30"
+    },
+    {
+      "name": "Inngest",
+      "kind": "workflow-queue",
+      "evidence": "apps/api/src/index.ts#L20"
+    },
+    {
+      "name": "Stripe",
+      "kind": "payments",
+      "evidence": "apps/dokploy/pages/api/stripe/webhook.ts#L12"
+    },
+    {
+      "name": "DigitalOcean",
+      "kind": "cloud-infrastructure",
+      "evidence": "packages/server/src/utils/digitalocean.ts#L64"
+    },
+    {
+      "name": "GitHub",
+      "kind": "git-provider",
+      "evidence": "packages/server/src/utils/providers/github.ts#L14"
+    },
+    {
+      "name": "GitLab",
+      "kind": "git-provider",
+      "evidence": "apps/dokploy/pages/api/providers/gitlab/authorize.ts#L45"
+    },
+    {
+      "name": "Bitbucket",
+      "kind": "git-provider",
+      "evidence": "packages/server/src/utils/providers/bitbucket.ts#L142"
+    },
+    {
+      "name": "Gitea",
+      "kind": "git-provider",
+      "evidence": "apps/dokploy/pages/api/providers/gitea/callback.ts#L13"
+    },
+    {
+      "name": "SMTP",
+      "kind": "email",
+      "evidence": "packages/server/src/verification/send-verification-email.tsx#L22"
+    },
+    {
+      "name": "Resend",
+      "kind": "email",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L62"
+    },
+    {
+      "name": "PostHog",
+      "kind": "analytics",
+      "evidence": "packages/server/src/utils/tracking/posthog.ts#L7"
+    },
+    {
+      "name": "HubSpot",
+      "kind": "crm",
+      "evidence": "packages/server/src/utils/tracking/hubspot.ts#L102"
+    },
+    {
+      "name": "AWS S3",
+      "kind": "object-storage",
+      "evidence": "packages/server/src/utils/backups/postgres.ts#L44"
+    },
+    {
+      "name": "Cloudflare",
+      "kind": "dns",
+      "evidence": "packages/server/src/utils/dns/cloudflare.ts#L17"
+    },
+    {
+      "name": "AWS Route 53",
+      "kind": "dns",
+      "evidence": "packages/server/src/utils/dns/route53.ts#L1"
+    },
+    {
+      "name": "AWS Secrets Manager",
+      "kind": "secrets",
+      "evidence": "packages/server/src/utils/vault/aws.ts#L1"
+    },
+    {
+      "name": "HashiCorp Vault",
+      "kind": "secrets",
+      "evidence": "packages/server/src/utils/vault/hashicorp.ts#L1"
+    },
+    {
+      "name": "Azure Key Vault",
+      "kind": "secrets",
+      "evidence": "packages/server/src/utils/vault/azure.ts#L16"
+    },
+    {
+      "name": "OpenAI",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L31"
+    },
+    {
+      "name": "Anthropic",
+      "kind": "ai",
+      "evidence": "packages/server/src/utils/ai/select-ai-provider.ts#L56"
+    },
+    {
+      "name": "Datadog",
+      "kind": "observability",
+      "evidence": "packages/server/src/services/logs-and-metrics/providers/datadog.ts#L30"
+    },
+    {
+      "name": "Slack",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L167"
+    },
+    {
+      "name": "Discord",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L82"
+    },
+    {
+      "name": "Telegram",
+      "kind": "notifications",
+      "evidence": "packages/server/src/utils/notifications/utils.ts#L129"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "container-registry",
+      "evidence": "packages/server/src/services/settings.ts#L55"
+    },
+    {
+      "name": "Vector",
+      "kind": "telemetry-agent",
+      "evidence": "packages/server/src/setup/vector-setup.ts#L34"
+    }
+  ],
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "POST /deploy",
+      "provided_by": [
+        "@dokploy/api"
+      ],
+      "used_by": [
+        "apps/dokploy"
+      ],
+      "evidence": [
+        "apps/api/src/index.ts#L121",
+        "apps/dokploy/server/utils/deploy.ts#L11"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /cancel-deployment",
+      "provided_by": [
+        "@dokploy/api"
+      ],
+      "used_by": [
+        "apps/dokploy"
+      ],
+      "evidence": [
+        "apps/api/src/index.ts#L155",
+        "apps/dokploy/server/utils/deploy.ts#L33"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /jobs",
+      "provided_by": [
+        "@dokploy/api"
+      ],
+      "used_by": [
+        "apps/dokploy"
+      ],
+      "evidence": [
+        "apps/api/src/index.ts#L202",
+        "apps/dokploy/server/utils/deploy.ts#L70"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /create-backup",
+      "provided_by": [
+        "@dokploy/schedules"
+      ],
+      "used_by": [
+        "apps/dokploy"
+      ],
+      "evidence": [
+        "apps/schedules/src/index.ts#L53",
+        "apps/dokploy/server/utils/backup.ts#L47"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /update-backup",
+      "provided_by": [
+        "@dokploy/schedules"
+      ],
+      "used_by": [
+        "apps/dokploy"
+      ],
+      "evidence": [
+        "apps/schedules/src/index.ts#L60",
+        "apps/dokploy/server/utils/backup.ts#L51"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /remove-job",
+      "provided_by": [
+        "@dokploy/schedules"
+      ],
+      "used_by": [
+        "apps/dokploy"
+      ],
+      "evidence": [
+        "apps/schedules/src/index.ts#L99",
+        "apps/dokploy/server/utils/backup.ts#L49"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /metrics",
+      "provided_by": [
+        "github.com/mauriciogm/dokploy/apps/monitoring"
+      ],
+      "used_by": [
+        "apps/dokploy"
+      ],
+      "evidence": [
+        "apps/monitoring/main.go#L65",
+        "apps/dokploy/server/api/routers/server.ts#L750"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /metrics/containers",
+      "provided_by": [
+        "github.com/mauriciogm/dokploy/apps/monitoring"
+      ],
+      "used_by": [
+        "apps/dokploy"
+      ],
+      "evidence": [
+        "apps/monitoring/main.go#L107",
+        "apps/dokploy/server/api/routers/user.ts#L744"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "POST /api/trpc/notification.receiveNotification",
+      "provided_by": [
+        "apps/dokploy"
+      ],
+      "used_by": [
+        "github.com/mauriciogm/dokploy/apps/monitoring"
+      ],
+      "evidence": [
+        "apps/dokploy/server/api/routers/notification.ts#L521",
+        "apps/monitoring/monitoring/monitor.go#L191"
+      ]
+    },
+    {
+      "kind": "table",
+      "key": "postgresql/dokploy",
+      "provided_by": [
+        "@dokploy/server"
+      ],
+      "used_by": [
+        "apps/dokploy",
+        "@dokploy/api",
+        "@dokploy/schedules"
+      ],
+      "evidence": [
+        "packages/server/src/db/index.ts#L20",
+        "apps/schedules/src/utils.ts#L21",
+        "apps/dokploy/server/api/trpc.ts#L12"
+      ]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Root package.json and apps/dokploy/package.json share the exact same package name \"dokploy\" (shared-name collision); root is a private workspace root not listed as a member of pnpm-workspace.yaml.",
+    "Root package.json declares \"workspaces\": [\"apps/*\", \"packages/*\"] which globs apps/monitoring (a Go module with go.mod, not an npm package), while pnpm-workspace.yaml explicitly lists only apps/api, apps/dokploy, apps/schedules, and packages/server.",
+    "packages/server/src/emails contains a nested standalone package.json (\"emails\") with its own pnpm-lock.yaml that is NOT a member of pnpm-workspace.yaml.",
+    "packages/server/package.json exports TypeScript source paths (./src/index.ts) during dev and rewrites itself in place via switchToDist.js / switchToSrc.js for production builds.",
+    "Root package.json script \"server:script\" runs \"pnpm --filter=server run switch:dev\" even though packages/server/package.json is named \"@dokploy/server\" (not \"server\").",
+    "Four Dockerfiles use non-standard extensions (Dockerfile.cloud, Dockerfile.monitoring, Dockerfile.schedule, Dockerfile.server) rather than *.Dockerfile.",
+    "apps/dokploy/package.json declares scripts db:seed (./server/db/seed.ts) and manual-migration:run (migrate.ts) pointing to files that do not exist in the repository.",
+    "All unit tests for @dokploy/server live under apps/dokploy/__test__ (which aliases @dokploy/server directly to packages/server/src in vitest.config.ts), while *.real.test.ts integration tests require VITEST_REAL=true, Docker Swarm, Nixpacks, and Railpack."
+  ]
+}

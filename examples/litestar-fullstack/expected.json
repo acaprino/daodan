@@ -1,0 +1,313 @@
+{
+  "languages": [
+    {"path": "src/py/app/server/asgi.py", "language": "Python"},
+    {"path": "manage.py", "language": "Python"},
+    {"path": "tools/deploy/k8s/deploy.py", "language": "Python"},
+    {"path": "src/js/web/src/main.tsx", "language": "TypeScript"},
+    {"path": "src/js/templates/build-emails.ts", "language": "TypeScript"},
+    {"path": "src/js/web/vite.config.ts", "language": "TypeScript"},
+    {"path": "src/js/web/index.html", "language": "HTML"},
+    {"path": "src/js/web/src/styles.css", "language": "CSS"},
+    {"path": "tools/deploy/railway/deploy.sh", "language": "Shell"},
+    {"path": "Makefile", "language": "Makefile"},
+    {"path": "tools/deploy/docker/Dockerfile", "language": "Dockerfile"},
+    {"path": "tools/deploy/docker/Dockerfile.distroless", "language": "Dockerfile"},
+    {"path": "tools/deploy/docker/Dockerfile.worker", "language": "Dockerfile"},
+    {"path": "tools/deploy/docker/docker-compose.yml", "language": "YAML"},
+    {"path": ".github/workflows/ci.yaml", "language": "YAML"},
+    {"path": "tools/deploy/k8s/templates/api-deployment.yaml.j2", "language": "Jinja"},
+    {"path": "src/py/app/db/migrations/script.py.mako", "language": "Mako"},
+    {"path": "pyproject.toml", "language": "TOML"},
+    {"path": "src/js/web/package.json", "language": "JSON"},
+    {"path": "src/py/app/db/migrations/alembic.ini", "language": "INI"},
+    {"path": "docs/index.rst", "language": "reStructuredText"},
+    {"path": "README.md", "language": "Markdown"}
+  ],
+  "excluded": [
+    {"path": "docs/", "why": "documentation"},
+    {"path": "README.md", "why": "documentation"},
+    {"path": "CONTRIBUTING.rst", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "src/js/web/README.md", "why": "documentation"},
+    {"path": "src/js/web/public/favicon.ico", "why": "binary"},
+    {"path": "src/js/web/public/favicon.png", "why": "binary"},
+    {"path": "src/js/web/public/logo192.png", "why": "binary"},
+    {"path": "src/js/web/public/logo512.png", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "app",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": ["src/py/app", "src/py/tests", "tools"],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/py/app/__main__.py",
+          "src/py/app/server/asgi.py",
+          "manage.py"
+        ],
+        "packages": ["app"]
+      }
+    },
+    {
+      "name": "litestar-fullstack-spa",
+      "kind": "npm-package",
+      "root": "src/js/web",
+      "manifest": "src/js/web/package.json",
+      "source_roots": ["src/js/web/src", "src/js/web/tests"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "src/js/web/tsconfig.json",
+          "src/js/web/tsconfig.node.json"
+        ],
+        "paths": {
+          "@/*": ["src/js/web/src/*"]
+        },
+        "entry_files": [
+          "src/js/web/index.html",
+          "src/js/web/src/main.tsx"
+        ]
+      }
+    },
+    {
+      "name": "@litestar-spa/email-templates",
+      "kind": "npm-package",
+      "root": "src/js/templates",
+      "manifest": "src/js/templates/package.json",
+      "source_roots": ["src/js/templates/src"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "src/js/templates/tsconfig.json"
+        ],
+        "entry_files": [
+          "src/js/templates/build-emails.ts"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "python", "version": ">=3.11", "declared_in": "pyproject.toml#project.requires-python"},
+    {"tool": "python", "version": "py311", "declared_in": "pyproject.toml#tool.ruff.target-version"},
+    {"tool": "python", "version": "3.11", "declared_in": "pyproject.toml#tool.mypy.python_version"},
+    {"tool": "python", "version": "3.11", "declared_in": "pyproject.toml#tool.pyright.pythonVersion"},
+    {"tool": "python", "version": "3.13", "declared_in": "Makefile"},
+    {"tool": "python", "version": "3.13", "declared_in": ".github/workflows/ci.yaml"},
+    {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/ci.yaml#jobs.test.strategy.matrix.python-version"},
+    {"tool": "python", "version": "3.13", "declared_in": ".github/workflows/ci.yaml#jobs.test.strategy.matrix.python-version"},
+    {"tool": "python", "version": "3.14", "declared_in": ".github/workflows/ci.yaml#jobs.test.strategy.matrix.python-version"},
+    {"tool": "python", "version": "3.15", "declared_in": ".github/workflows/ci.yaml#jobs.test.strategy.matrix.python-version"},
+    {"tool": "python", "version": "3.13", "declared_in": ".github/workflows/docs.yaml"},
+    {"tool": "python", "version": "3.13", "declared_in": "tools/deploy/docker/Dockerfile"},
+    {"tool": "python", "version": "3.13", "declared_in": "tools/deploy/docker/Dockerfile.dev"},
+    {"tool": "python", "version": "3.13", "declared_in": "tools/deploy/docker/Dockerfile.distroless"},
+    {"tool": "python", "version": "3.13", "declared_in": "tools/deploy/docker/Dockerfile.worker"},
+    {"tool": "uv", "version": "0.13.8", "declared_in": ".github/workflows/ci.yaml"},
+    {"tool": "uv", "version": "0.13.8", "declared_in": ".github/workflows/docs.yaml"},
+    {"tool": "uv", "version": "0.13.8", "declared_in": "tools/deploy/docker/Dockerfile"},
+    {"tool": "uv", "version": "0.13.8", "declared_in": "tools/deploy/docker/Dockerfile.dev"},
+    {"tool": "uv", "version": "0.13.8", "declared_in": "tools/deploy/docker/Dockerfile.distroless"},
+    {"tool": "uv", "version": "0.13.8", "declared_in": "tools/deploy/docker/Dockerfile.worker"},
+    {"tool": "node", "version": "24", "declared_in": ".github/workflows/ci.yaml"},
+    {"tool": "bun", "version": "1.4.5", "declared_in": ".github/workflows/ci.yaml"},
+    {"tool": "bun", "version": "1.4.5", "declared_in": "tools/deploy/docker/Dockerfile"},
+    {"tool": "bun", "version": "1.4.5", "declared_in": "tools/deploy/docker/Dockerfile.dev"},
+    {"tool": "bun", "version": "1.4.5", "declared_in": "tools/deploy/docker/Dockerfile.distroless"},
+    {"tool": "bun", "version": "1.4.5", "declared_in": "tools/deploy/docker/Dockerfile.worker"}
+  ],
+  "dependencies": [
+    {"unit": "app", "name": "litestar", "declared": ">=2.25.0", "resolved": "2.25.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "advanced-alchemy", "declared": ">=1.13.0b4", "resolved": "1.13.0b4", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "asyncpg", "declared": null, "resolved": "0.32.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "python-dotenv", "declared": null, "resolved": "1.2.4", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "litestar-granian", "declared": ">=0.17.0", "resolved": "0.17.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "litestar-email", "declared": ">=0.4.0", "resolved": "0.4.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "litestar-security", "declared": ">=0.9.3", "resolved": "0.9.3", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "litestar-queues", "declared": ">=0.15.1", "resolved": "0.15.1", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "litestar-autowire", "declared": ">=0.2.0", "resolved": "0.2.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "litestar-mcp", "declared": ">=0.20.2", "resolved": "0.20.2", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "litestar-asyncapi", "declared": ">=0.3.0", "resolved": "0.3.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "litestar-vite", "declared": ">=0.34.0", "resolved": "0.34.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "app", "name": "uv_build", "declared": ">=0.13.9,<0.14.0", "resolved": null, "scope": "build", "declared_in": "pyproject.toml#build-system.requires"},
+    {"unit": "app", "name": "sphinx", "declared": null, "resolved": "9.2.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "app", "name": "sphinx-autobuild", "declared": null, "resolved": "2025.8.25", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "app", "name": "sphinx-copybutton", "declared": null, "resolved": "0.5.2", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "app", "name": "sphinx-toolbox", "declared": null, "resolved": "4.3.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "app", "name": "sphinx-design", "declared": null, "resolved": "0.8.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "app", "name": "sphinx-click", "declared": null, "resolved": "6.2.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "app", "name": "sphinxcontrib-mermaid", "declared": ">=0.9.2", "resolved": "2.1.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "app", "name": "shibuya", "declared": null, "resolved": "2026.7.12", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.docs"},
+    {"unit": "app", "name": "pre-commit", "declared": ">=3.4.0", "resolved": "4.7.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "mypy", "declared": ">=1.5.1", "resolved": "2.4.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "ruff", "declared": ">=0.0.287", "resolved": "0.17.6", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "slotscheck", "declared": null, "resolved": "0.21.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "types-click", "declared": null, "resolved": "7.1.8", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "types-pyyaml", "declared": null, "resolved": "6.0.12.20261113", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "pyright", "declared": null, "resolved": "1.1.414", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "codespell", "declared": ">=2.4.1", "resolved": "2.4.3", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "zizmor", "declared": ">=1.32.0", "resolved": "1.32.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.linting"},
+    {"unit": "app", "name": "bump-my-version", "declared": null, "resolved": "1.8.1", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "pytest", "declared": null, "resolved": "9.2.0", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "pytest-xdist", "declared": null, "resolved": "3.8.0", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "pytest-mock", "declared": null, "resolved": "3.17.0", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "pytest-cov", "declared": null, "resolved": "7.1.0", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "coverage", "declared": null, "resolved": "7.17.3", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "pytest-sugar", "declared": null, "resolved": "1.1.1", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "pytest-databases", "declared": ">=0.20.0b3", "resolved": "0.20.0b3", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "polyfactory", "declared": null, "resolved": "3.5.0", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "aiosqlite", "declared": null, "resolved": "0.22.1", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "anyio", "declared": null, "resolved": "4.16.0", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "app", "name": "pytest-anyio", "declared": null, "resolved": "0.0.0", "scope": "test", "declared_in": "pyproject.toml#dependency-groups.test"},
+    {"unit": "litestar-fullstack-spa", "name": "@hookform/resolvers", "declared": "^7.0.8", "resolved": "7.0.8", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-avatar", "declared": "^1.3.1", "resolved": "1.3.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-collapsible", "declared": "^1.2.1", "resolved": "1.2.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-dialog", "declared": "^1.3.1", "resolved": "1.3.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-dropdown-menu", "declared": "^2.2.1", "resolved": "2.2.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-label", "declared": "^2.1.17", "resolved": "2.1.17", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-select", "declared": "^2.4.1", "resolved": "2.4.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-separator", "declared": "^1.2.0", "resolved": "1.2.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-slot", "declared": "^1.5.0", "resolved": "1.5.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-tabs", "declared": "^1.2.1", "resolved": "1.2.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@radix-ui/react-tooltip", "declared": "^1.4.1", "resolved": "1.4.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@simplewebauthn/browser", "declared": "^14.0.0", "resolved": "14.0.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@tailwindcss/vite", "declared": "^4.3.5", "resolved": "4.3.5", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@tanstack/react-query", "declared": "^5.108.4", "resolved": "5.108.4", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@tanstack/react-query-devtools", "declared": "^5.108.4", "resolved": "5.108.4", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@tanstack/react-router", "declared": "^1.170.46", "resolved": "1.170.46", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@tanstack/react-router-devtools", "declared": "^1.167.4", "resolved": "1.167.4", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@tanstack/react-table", "declared": "^9.3.1", "resolved": "9.3.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "class-variance-authority", "declared": "^0.7.1", "resolved": "0.7.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "clsx", "declared": "^2.1.1", "resolved": "2.1.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "framer-motion", "declared": "^14.14.0", "resolved": "14.14.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "litestar-vite-plugin", "declared": "^0.34.0", "resolved": "0.34.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "lucide-react", "declared": "^1.77.0", "resolved": "1.77.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "qrcode.react", "declared": "^4.2.0", "resolved": "4.2.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "react", "declared": "^19.3.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "react-dom", "declared": "^19.3.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "react-hook-form", "declared": "^7.92.0", "resolved": "7.92.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "sonner", "declared": "^2.0.8", "resolved": "2.0.8", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "tailwind-merge", "declared": "^3.7.1", "resolved": "3.7.1", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "tailwindcss", "declared": "^4.3.5", "resolved": "4.3.5", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "zod", "declared": "^4.6.7", "resolved": "4.6.7", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "zustand", "declared": "^5.1.0", "resolved": "5.1.0", "scope": "runtime", "declared_in": "src/js/web/package.json#dependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@biomejs/biome", "declared": "^2.6.9", "resolved": "2.6.9", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@hey-api/openapi-ts", "declared": "^0.99.0", "resolved": "0.99.0", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@tanstack/router-plugin", "declared": "^1.169.0", "resolved": "1.169.0", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@testing-library/dom", "declared": "^10.4.2", "resolved": "10.4.2", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@testing-library/jest-dom", "declared": "^8.0.0", "resolved": "8.0.0", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@testing-library/react", "declared": "^16.3.3", "resolved": "16.3.3", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@testing-library/user-event", "declared": "^14.6.13", "resolved": "14.6.13", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@types/node", "declared": "^26.6.6", "resolved": "26.6.6", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@types/react", "declared": "^19.3.0", "resolved": "19.3.0", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@types/react-dom", "declared": "^19.3.0", "resolved": "19.3.0", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@typescript/native", "declared": "npm:typescript@^7.0.2", "resolved": "7.0.2", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "@vitejs/plugin-react", "declared": "^6.3.0", "resolved": "6.3.0", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "jsdom", "declared": "^31.0.1", "resolved": "31.0.1", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "tw-animate-css", "declared": "^1.4.0", "resolved": "1.4.0", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "typescript", "declared": "npm:@typescript/typescript6@^6.0.2", "resolved": "6.0.2", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "vite", "declared": "^8.3.8", "resolved": "8.3.8", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "litestar-fullstack-spa", "name": "vitest", "declared": "^5.1.1", "resolved": "5.1.1", "scope": "dev", "declared_in": "src/js/web/package.json#devDependencies"},
+    {"unit": "@litestar-spa/email-templates", "name": "@react-email/components", "declared": "^1.0.12", "resolved": "1.0.12", "scope": "runtime", "declared_in": "src/js/templates/package.json#dependencies"},
+    {"unit": "@litestar-spa/email-templates", "name": "@react-email/render", "declared": "^2.3.1", "resolved": "2.3.1", "scope": "runtime", "declared_in": "src/js/templates/package.json#dependencies"},
+    {"unit": "@litestar-spa/email-templates", "name": "react", "declared": "^19.3.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "src/js/templates/package.json#dependencies"},
+    {"unit": "@litestar-spa/email-templates", "name": "react-dom", "declared": "^19.3.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "src/js/templates/package.json#dependencies"},
+    {"unit": "@litestar-spa/email-templates", "name": "@types/bun", "declared": "^1.4.5", "resolved": "1.4.5", "scope": "dev", "declared_in": "src/js/templates/package.json#devDependencies"},
+    {"unit": "@litestar-spa/email-templates", "name": "@types/node", "declared": "^26.6.6", "resolved": "26.6.6", "scope": "dev", "declared_in": "src/js/templates/package.json#devDependencies"},
+    {"unit": "@litestar-spa/email-templates", "name": "@types/react", "declared": "^19.3.0", "resolved": "19.3.0", "scope": "dev", "declared_in": "src/js/templates/package.json#devDependencies"},
+    {"unit": "@litestar-spa/email-templates", "name": "typescript", "declared": "^7.0.2", "resolved": "7.0.2", "scope": "dev", "declared_in": "src/js/templates/package.json#devDependencies"}
+  ],
+  "frameworks": [
+    {"name": "Litestar", "unit": "app", "evidence": "pyproject.toml#L20"},
+    {"name": "SQLAlchemy", "unit": "app", "evidence": "src/py/app/db/migrations/env.py#L7"},
+    {"name": "Alembic", "unit": "app", "evidence": "src/py/app/db/migrations/env.py#L5"},
+    {"name": "Granian", "unit": "app", "evidence": "pyproject.toml#L24"},
+    {"name": "pytest", "unit": "app", "evidence": "pyproject.toml#L76"},
+    {"name": "Sphinx", "unit": "app", "evidence": "pyproject.toml#L54"},
+    {"name": "React", "unit": "litestar-fullstack-spa", "evidence": "src/js/web/package.json#L42"},
+    {"name": "Vite", "unit": "litestar-fullstack-spa", "evidence": "src/js/web/vite.config.ts#L6"},
+    {"name": "TanStack Router", "unit": "litestar-fullstack-spa", "evidence": "src/js/web/vite.config.ts#L3"},
+    {"name": "TanStack Query", "unit": "litestar-fullstack-spa", "evidence": "src/js/web/src/main.tsx#L1"},
+    {"name": "Tailwind CSS", "unit": "litestar-fullstack-spa", "evidence": "src/js/web/vite.config.ts#L2"},
+    {"name": "Vitest", "unit": "litestar-fullstack-spa", "evidence": "src/js/web/vitest.config.ts#L4"},
+    {"name": "React", "unit": "@litestar-spa/email-templates", "evidence": "src/js/templates/package.json#L13"},
+    {"name": "React Email", "unit": "@litestar-spa/email-templates", "evidence": "src/js/templates/package.json#L11"}
+  ],
+  "services": [
+    {"name": "PostgreSQL", "kind": "database", "evidence": "tools/deploy/docker/docker-compose.yml#L3"},
+    {"name": "Mailpit", "kind": "email", "evidence": "tools/deploy/docker/docker-compose.yml#L28"},
+    {"name": "RustFS", "kind": "storage", "evidence": "tools/deploy/docker/docker-compose.infra.yml#L48"},
+    {"name": "Amazon S3", "kind": "storage", "evidence": "src/py/app/lib/storage.py#L15"},
+    {"name": "GitHub OAuth", "kind": "auth", "evidence": "src/py/app/domain/accounts/security/_config.py#L405"},
+    {"name": "Resend", "kind": "email", "evidence": "src/py/app/lib/settings.py#L531"},
+    {"name": "SMTP", "kind": "email", "evidence": "src/py/app/lib/settings.py#L521"},
+    {"name": "Google Fonts", "kind": "cdn", "evidence": "src/js/web/index.html#L9"},
+    {"name": "Nginx", "kind": "proxy", "evidence": "tools/deploy/k8s/templates/web-deployment.yaml.j2#L26"},
+    {"name": "Railway", "kind": "hosting", "evidence": "tools/deploy/railway/deploy.sh#L42"},
+    {"name": "Kubernetes", "kind": "orchestrator", "evidence": "tools/deploy/k8s/deploy.py#L42"}
+  ],
+  "needs": {"container": false, "reason": ""},
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "/api/*",
+      "provided_by": ["app"],
+      "used_by": ["litestar-fullstack-spa"],
+      "evidence": [
+        "src/js/web/openapi-ts.config.ts",
+        "src/js/web/src/lib/api-client.ts"
+      ]
+    },
+    {
+      "kind": "event",
+      "key": "/api/queues/events",
+      "provided_by": ["app"],
+      "used_by": ["litestar-fullstack-spa"],
+      "evidence": [
+        "src/py/app/config.py",
+        "src/js/web/src/components/queues/queue-activity-monitor.tsx"
+      ]
+    },
+    {
+      "kind": "file",
+      "key": "src/py/app/server/static/email/*.html",
+      "provided_by": ["@litestar-spa/email-templates"],
+      "used_by": ["app"],
+      "evidence": [
+        "src/js/templates/build-emails.ts",
+        "src/py/app/lib/email/service.py"
+      ]
+    },
+    {
+      "kind": "file",
+      "key": "src/py/app/server/static/web/",
+      "provided_by": ["litestar-fullstack-spa"],
+      "used_by": ["app"],
+      "evidence": [
+        "src/py/app/lib/settings.py",
+        "src/js/web/vite.config.ts"
+      ]
+    }
+  ],
+  "traps": [
+    "Three independent manifests with three separate lockfiles (uv.lock, src/js/web/bun.lock, src/js/templates/bun.lock) and no monorepo workspace.",
+    "The TypeScript API client (src/js/web/src/lib/generated/), TanStack route tree (src/js/web/src/routeTree.gen.ts), compiled emails (src/py/app/server/static/email/), and bundled SPA (src/py/app/server/static/web/) are generated at build time and gitignored.",
+    "Routes and queue tasks are discovered dynamically by litestar-autowire from app.domain, while /api/access/*, /api/auth/*, /api/queues/events, and /mcp are registered by first-party Litestar plugins.",
+    "PostgreSQL is the sole runtime backend: sessions, rate limiting, MFA/passkey/OAuth state, and litestar-queues background jobs all live in PostgreSQL tables rather than Redis.",
+    "src/js/web/package.json uses npm: protocol aliases for typescript (npm:@typescript/typescript6@^6.0.2) and @typescript/native (npm:typescript@^7.0.2).",
+    "Two non-template environment files (src/py/tests/.env.testing and tools/deploy/docker/.env.docker) are committed in the repository."
+  ],
+  "cases": [
+    "documentation-tree",
+    "binary-file",
+    "build-only-dependency",
+    "undeclared-connections",
+    "service-in-infra",
+    "service-from-config",
+    "saas-service",
+    "framework-from-files"
+  ]
+}

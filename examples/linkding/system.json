@@ -1,0 +1,1711 @@
+{
+  "case": "linkding",
+  "root": "linkding",
+  "scope": "sistema",
+  "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "linkding",
+      "type": "altro",
+      "members": ["."],
+      "what": "Self-hosted Django bookmark manager with a server-rendered Turbo/Lit web interface, REST API, RSS feeds, Huey background worker, Django admin, and an Astro/Starlight documentation site.",
+      "proof": [
+        {"at": "pyproject.toml:2", "has": "name = \"linkding\""},
+        {"at": "README.md:11", "has": "linkding is a bookmark manager"}
+      ]
+    },
+
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "linkding",
+      "on": ["Browser"],
+      "members": [
+        "bookmarks/views",
+        "bookmarks/templates",
+        "bookmarks/frontend",
+        "bookmarks/styles",
+        "bookmarks/static",
+        "bookmarks/templatetags",
+        "bookmarks/forms.py",
+        "bookmarks/widgets.py",
+        "bookmarks/validators.py",
+        "bookmarks/utils.py",
+        "bookmarks/type_defs.py",
+        "bookmarks/context_processors.py",
+        "bookmarks/middlewares.py",
+        "bookmarks/urls.py",
+        "bookmarks/wsgi.py",
+        "bookmarks/apps.py",
+        "bookmarks/services",
+        "bookmarks/management",
+        "manage.py",
+        "uwsgi.ini",
+        "package.json",
+        "package-lock.json",
+        "pyproject.toml",
+        "uv.lock",
+        "version.txt"
+      ],
+      "what": "Django web application served by uWSGI (or manage.py runserver in development) with esbuild-bundled Lit web components and Hotwired Turbo.",
+      "proof": [
+        {"at": "bookmarks/wsgi.py:13", "has": "application = get_wsgi_application()"},
+        {"at": "uwsgi.ini:2", "has": "module = bookmarks.wsgi:application"}
+      ]
+    },
+    {
+      "name": "REST API",
+      "type": "servizio o API",
+      "inside": "linkding",
+      "members": ["bookmarks/api", "bookmarks/middlewares.py::CorsMiddleware"],
+      "what": "Django REST Framework JSON API for bookmarks, assets, tags, bundles, and user profile, with API token or session authentication and optional CORS.",
+      "proof": [
+        {"at": "bookmarks/urls.py:92", "has": "path(\"api/\", include(api_routes.default_router.urls))"},
+        {"at": "bookmarks/settings/base.py:145", "has": "REST_FRAMEWORK = {"}
+      ]
+    },
+    {
+      "name": "RSS feeds",
+      "type": "servizio o API",
+      "inside": "linkding",
+      "members": ["bookmarks/feeds.py"],
+      "routes": [
+        "GET /feeds/<feed_key>/all",
+        "GET /feeds/<feed_key>/unread",
+        "GET /feeds/<feed_key>/shared",
+        "GET /feeds/shared"
+      ],
+      "what": "Django syndication RSS feeds exposing a user's all, unread, or shared bookmarks via a per-user feed token, plus publicly shared bookmarks.",
+      "proof": [
+        {"at": "bookmarks/urls.py:102", "has": "feeds.AllBookmarksFeed()"},
+        {"at": "bookmarks/feeds.py:35", "has": "class BaseBookmarksFeed(Feed):"}
+      ]
+    },
+    {
+      "name": "Background worker",
+      "type": "coda",
+      "inside": "linkding",
+      "members": ["bookmarks/tasks.py", "bookmarks/services/tasks.py", "supervisord-tasks.conf", "supervisord-all.conf"],
+      "what": "Huey background consumer running under supervisord (or manage.py run_huey) to capture HTML snapshots, Wayback Machine archives, favicons, preview images, and metadata refreshes.",
+      "proof": [
+        {"at": "supervisord-tasks.conf:9", "has": "command=python manage.py run_huey -f"},
+        {"at": "bookmarks/tasks.py:3", "has": "import bookmarks.services.tasks"}
+      ]
+    },
+    {
+      "name": "Admin panel",
+      "type": "applicazione",
+      "inside": "linkding",
+      "on": ["Browser"],
+      "members": ["bookmarks/admin.py", "bookmarks/templates/admin/background_tasks.html"],
+      "routes": ["GET /admin/", "GET /admin/tasks/"],
+      "what": "Customized Django Admin site for managing users, profiles, bookmarks, assets, tags, bundles, tokens, toasts, and inspecting queued Huey background tasks.",
+      "proof": [
+        {"at": "bookmarks/urls.py:150", "has": "path(\"admin/\", linkding_admin_site.urls)"},
+        {"at": "bookmarks/admin.py:77", "has": "class LinkdingAdminSite(AdminSite):"}
+      ]
+    },
+    {
+      "name": "Database",
+      "type": "database",
+      "inside": "linkding",
+      "on": ["SQLite", "Postgres"],
+      "members": ["bookmarks/models.py", "bookmarks/migrations", "bookmarks/settings/base.py", "bookmarks/signals.py", "bookmarks/queries.py"],
+      "what": "Relational schema managed by Django migrations, stored in SQLite (data/db.sqlite3, with optional compiled ICU collation extension) by default or in PostgreSQL when LD_DB_ENGINE=postgres.",
+      "proof": [
+        {"at": "bookmarks/settings/base.py:293", "has": "DATABASES = {\"default\": default_database}"},
+        {"at": "bookmarks/signals.py:7", "has": "def extend_sqlite("}
+      ]
+    },
+    {
+      "name": "Documentation site",
+      "type": "applicazione",
+      "inside": "linkding",
+      "on": ["Browser"],
+      "members": ["docs"],
+      "what": "Standalone Astro and Starlight documentation website for linkding (published separately at linkding.link).",
+      "proof": [
+        {"at": "docs/package.json:2", "has": "\"name\": \"linkding-docs\""},
+        {"at": "docs/astro.config.mjs:8", "has": "starlight({"}
+      ]
+    },
+    {
+      "name": "Deployment and CI",
+      "type": "altro",
+      "inside": "linkding",
+      "members": [
+        "docker",
+        "docker-compose.yml",
+        "bootstrap.sh",
+        "install-linkding.sh",
+        "Makefile",
+        "scripts",
+        ".github",
+        ".devcontainer",
+        ".env.sample",
+        "pytest.ini",
+        ".coveragerc",
+        "bookmarks/tests",
+        "bookmarks/tests_e2e"
+      ],
+      "what": "Container build definitions (Debian and Alpine, base and plus variants), bootstrap scripts, developer tooling, test suites, and GitHub Actions CI/release workflows.",
+      "proof": [
+        {"at": "docker/default.Dockerfile:51", "has": "AS linkding"},
+        {"at": ".github/workflows/main.yaml:1", "has": "name: linkding CI"}
+      ]
+    },
+
+    {
+      "name": "Bookmarks page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "bookmarks/views/bookmarks.py::index",
+        "bookmarks/views/bookmarks.py::archived",
+        "bookmarks/views/bookmarks.py::shared",
+        "bookmarks/views/contexts.py",
+        "bookmarks/templates/bookmarks/bookmark_page.html",
+        "bookmarks/templates/bookmarks/bookmark_list.html",
+        "bookmarks/templates/bookmarks/bulk_edit_bar.html",
+        "bookmarks/templates/bookmarks/bundle_section.html",
+        "bookmarks/templates/bookmarks/empty_bookmarks.html",
+        "bookmarks/templates/bookmarks/search.html",
+        "bookmarks/templates/bookmarks/tag_cloud.html",
+        "bookmarks/templates/bookmarks/tag_section.html",
+        "bookmarks/templates/bookmarks/user_section.html",
+        "bookmarks/templates/bookmarks/details",
+        "bookmarks/frontend/components/bookmark-page.js",
+        "bookmarks/frontend/components/details-modal.js",
+        "bookmarks/frontend/components/search-autocomplete.js",
+        "bookmarks/frontend/components/filter-drawer.js",
+        "bookmarks/frontend/api.js",
+        "bookmarks/frontend/utils/tag-cache.js"
+      ],
+      "routes": [
+        "GET /bookmarks",
+        "POST /bookmarks",
+        "GET /bookmarks/archived",
+        "POST /bookmarks/archived",
+        "GET /bookmarks/shared",
+        "POST /bookmarks/shared"
+      ],
+      "what": "Active, archived, and shared bookmark list screens with search autocomplete, saved search preferences, bundle sidebar, tag cloud, bulk edit bar, and Turbo-frame bookmark details modal.",
+      "proof": [
+        {"at": "bookmarks/urls.py:25", "has": "path(\"bookmarks\", bookmarks_views.index"},
+        {"at": "bookmarks/templates/bookmarks/bookmark_page.html:9", "has": "bookmark_list.list_title"}
+      ]
+    },
+    {
+      "name": "Bookmark form",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "bookmarks/views/bookmarks.py::new",
+        "bookmarks/views/bookmarks.py::edit",
+        "bookmarks/views/bookmarks.py::close",
+        "bookmarks/templates/bookmarks/new.html",
+        "bookmarks/templates/bookmarks/edit.html",
+        "bookmarks/templates/bookmarks/form.html",
+        "bookmarks/templates/bookmarks/close.html",
+        "bookmarks/forms.py::BookmarkForm",
+        "bookmarks/frontend/components/tag-autocomplete.js"
+      ],
+      "routes": [
+        "GET /bookmarks/new",
+        "POST /bookmarks/new",
+        "GET /bookmarks/<int:bookmark_id>/edit",
+        "POST /bookmarks/<int:bookmark_id>/edit",
+        "GET /bookmarks/close"
+      ],
+      "what": "Screens for creating and editing a bookmark with live URL duplicate check, automatic website title/description scraping, auto-tag preview, tag autocomplete, and bookmarklet auto-close.",
+      "proof": [
+        {"at": "bookmarks/urls.py:41", "has": "path(\"bookmarks/new\", bookmarks_views.new"},
+        {"at": "bookmarks/templates/bookmarks/new.html:9", "has": "New bookmark"}
+      ]
+    },
+    {
+      "name": "Reader view",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "bookmarks/views/assets.py::read",
+        "bookmarks/templates/bookmarks/read.html",
+        "bookmarks/static/vendor/Readability.js"
+      ],
+      "routes": ["GET /assets/<int:asset_id>/read"],
+      "what": "Sandboxed reader-mode screen that parses a saved HTML snapshot in the browser using vendored Mozilla Readability.",
+      "proof": [
+        {"at": "bookmarks/urls.py:53", "has": "\"assets/<int:asset_id>/read\""},
+        {"at": "bookmarks/templates/bookmarks/read.html:7", "has": "<title>Reader view</title>"}
+      ]
+    },
+    {
+      "name": "Tags page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["bookmarks/views/tags.py", "bookmarks/templates/tags", "bookmarks/forms.py::TagForm", "bookmarks/forms.py::TagMergeForm"],
+      "routes": [
+        "GET /tags",
+        "POST /tags",
+        "GET /tags/new",
+        "POST /tags/new",
+        "GET /tags/<int:tag_id>/edit",
+        "POST /tags/<int:tag_id>/edit",
+        "GET /tags/merge",
+        "POST /tags/merge"
+      ],
+      "what": "Tag listing, search, creation, rename, deletion, and multi-tag merge screens using Turbo frames and modals.",
+      "proof": [
+        {"at": "bookmarks/urls.py:64", "has": "path(\"tags\", tags_views.tags_index"},
+        {"at": "bookmarks/templates/tags/index.html:11", "has": "<h1 id=\"main-heading\">Tags</h1>"}
+      ]
+    },
+    {
+      "name": "Bundles page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["bookmarks/views/bundles.py", "bookmarks/templates/bundles", "bookmarks/forms.py::BookmarkBundleForm"],
+      "routes": [
+        "GET /bundles",
+        "POST /bundles/action",
+        "GET /bundles/new",
+        "POST /bundles/new",
+        "GET /bundles/<int:bundle_id>/edit",
+        "POST /bundles/<int:bundle_id>/edit",
+        "GET /bundles/preview",
+        "POST /bundles/preview"
+      ],
+      "what": "Saved-filter bundle listing, reordering, deletion, creation, editing, and live Turbo-frame bookmark preview screens.",
+      "proof": [
+        {"at": "bookmarks/urls.py:58", "has": "path(\"bundles\", bundles_views.index"},
+        {"at": "bookmarks/templates/bundles/index.html:9", "has": "<h1 id=\"main-heading\">Bundles</h1>"}
+      ]
+    },
+    {
+      "name": "General settings",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "bookmarks/views/settings.py::general",
+        "bookmarks/views/settings.py::update",
+        "bookmarks/views/settings.py::bookmark_import",
+        "bookmarks/views/settings.py::bookmark_export",
+        "bookmarks/views/settings.py::get_version_info",
+        "bookmarks/templates/settings/general.html",
+        "bookmarks/forms.py::UserProfileForm",
+        "bookmarks/forms.py::GlobalSettingsForm"
+      ],
+      "routes": [
+        "GET /settings",
+        "GET /settings/general",
+        "POST /settings/update",
+        "POST /settings/import",
+        "GET /settings/export"
+      ],
+      "what": "User profile preferences, custom CSS, auto-tagging rules, superuser global settings, Netscape HTML import/export, favicon/snapshot bulk triggers, and version info screen.",
+      "proof": [
+        {"at": "bookmarks/urls.py:70", "has": "path(\"settings/general\", settings_views.general"},
+        {"at": "bookmarks/templates/settings/general.html:8", "has": "<h1 id=\"main-heading\">Settings</h1>"}
+      ]
+    },
+    {
+      "name": "Integrations settings",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "bookmarks/views/settings.py::integrations",
+        "bookmarks/views/settings.py::create_api_token",
+        "bookmarks/views/settings.py::delete_api_token",
+        "bookmarks/templates/settings/integrations.html",
+        "bookmarks/templates/settings/create_api_token_modal.html",
+        "bookmarks/templates/settings/bookmarklet.js",
+        "bookmarks/templates/settings/bookmarklet_clientside.js"
+      ],
+      "routes": [
+        "GET /settings/integrations",
+        "GET /settings/integrations/create-api-token",
+        "POST /settings/integrations/create-api-token",
+        "POST /settings/integrations/delete-api-token"
+      ],
+      "what": "Integrations screen offering bookmarklets, browser extension links, API token creation/deletion, and private/public RSS feed URLs.",
+      "proof": [
+        {"at": "bookmarks/urls.py:74", "has": "settings_views.integrations"},
+        {"at": "bookmarks/templates/settings/integrations.html:7", "has": "<h1 id=\"main-heading\">Integrations</h1>"}
+      ]
+    },
+    {
+      "name": "Sign-in and password screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["bookmarks/views/auth.py", "bookmarks/templates/registration"],
+      "routes": [
+        "GET /login/",
+        "POST /login/",
+        "POST /logout/",
+        "GET /change-password/",
+        "POST /change-password/",
+        "GET /password-change-done/"
+      ],
+      "what": "Credential sign-in page (with optional OIDC login button), sign-out endpoint, and password change screens.",
+      "proof": [
+        {"at": "bookmarks/urls.py:132", "has": "\"login/\""},
+        {"at": "bookmarks/templates/registration/login.html:9", "has": "<h1 id=\"main-heading\">Login</h1>"}
+      ]
+    },
+    {
+      "name": "Bookmark action routes",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "bookmarks/views/bookmarks.py::index_action",
+        "bookmarks/views/bookmarks.py::archived_action",
+        "bookmarks/views/bookmarks.py::shared_action",
+        "bookmarks/views/bookmarks.py::handle_action",
+        "bookmarks/views/toasts.py::acknowledge"
+      ],
+      "routes": [
+        "POST /bookmarks/action",
+        "POST /bookmarks/archived/action",
+        "POST /bookmarks/shared/action",
+        "POST /toasts/acknowledge"
+      ],
+      "what": "POST handlers for single-item and bulk bookmark mutations (archive, delete, tag, unread, share, upload/remove asset, snapshot, state update) returning Turbo streams or redirects, plus toast dismissal.",
+      "proof": [
+        {"at": "bookmarks/urls.py:27", "has": "\"bookmarks/action\", bookmarks_views.index_action"},
+        {"at": "bookmarks/views/bookmarks.py:361", "has": "def handle_action("}
+      ]
+    },
+    {
+      "name": "Asset download route",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": ["bookmarks/views/assets.py::view", "bookmarks/services/assets.py"],
+      "routes": ["GET /assets/<int:asset_id>"],
+      "what": "Streams stored bookmark snapshot and uploaded asset files inline with Content-Security-Policy sandboxing.",
+      "proof": [
+        {"at": "bookmarks/urls.py:48", "has": "\"assets/<int:asset_id>\""},
+        {"at": "bookmarks/views/assets.py:8", "has": "def view(request, asset_id: int):"}
+      ]
+    },
+    {
+      "name": "Utility and PWA routes",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "bookmarks/views/root.py",
+        "bookmarks/views/health.py",
+        "bookmarks/views/manifest.py",
+        "bookmarks/views/custom_css.py",
+        "bookmarks/views/opensearch.py",
+        "bookmarks/views/reload.py",
+        "bookmarks/static/live-reload.js"
+      ],
+      "routes": [
+        "GET /",
+        "GET /health",
+        "GET /manifest.json",
+        "GET /custom_css",
+        "GET /opensearch.xml",
+        "GET /live_reload"
+      ],
+      "what": "Root landing redirect, database health check, PWA web manifest, user custom CSS stylesheet, OpenSearch descriptor, and debug-only SSE live reload endpoint.",
+      "proof": [
+        {"at": "bookmarks/urls.py:111", "has": "path(\"health\", health_view"},
+        {"at": "bookmarks/urls.py:124", "has": "path(\"live_reload\", reload.live_reload"}
+      ]
+    },
+    {
+      "name": "Authentication and access control",
+      "type": "autenticazione",
+      "inside": "Web app",
+      "members": [
+        "bookmarks/middlewares.py::CustomRemoteUserMiddleware",
+        "bookmarks/middlewares.py::LinkdingMiddleware",
+        "bookmarks/views/access.py",
+        "bookmarks/api/auth.py",
+        "bookmarks/utils.py::generate_username"
+      ],
+      "routes": ["GET /oidc/authenticate/", "GET /oidc/callback/", "POST /oidc/logout/"],
+      "what": "Django session auth, optional OIDC backend (mozilla-django-oidc), optional auth-proxy RemoteUser middleware, API Token/Bearer auth, and per-object read/write access checks.",
+      "proof": [
+        {"at": "bookmarks/settings/base.py:215", "has": "mozilla_django_oidc.auth.OIDCAuthenticationBackend"},
+        {"at": "bookmarks/middlewares.py:15", "has": "class CustomRemoteUserMiddleware"}
+      ]
+    },
+    {
+      "name": "Bookmark and asset services",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": [
+        "bookmarks/services/bookmarks.py",
+        "bookmarks/services/tags.py",
+        "bookmarks/services/bundles.py",
+        "bookmarks/services/auto_tagging.py",
+        "bookmarks/services/importer.py",
+        "bookmarks/services/exporter.py",
+        "bookmarks/services/parser.py",
+        "bookmarks/services/http_client.py",
+        "bookmarks/services/website_loader.py",
+        "bookmarks/services/favicon_loader.py",
+        "bookmarks/services/preview_image_loader.py",
+        "bookmarks/services/singlefile.py",
+        "bookmarks/services/monolith.py",
+        "bookmarks/services/wayback.py",
+        "bookmarks/services/search_query_parser.py"
+      ],
+      "what": "Domain service layer for bookmark CRUD, auto-tagging, search query parsing, Netscape HTML import/export, SSRF-guarded HTTP fetching, website scraping, and snapshot creation.",
+      "proof": [
+        {"at": "bookmarks/services/bookmarks.py:12", "has": "def create_bookmark("},
+        {"at": "bookmarks/services/http_client.py:184", "has": "def create_guarded_connection("}
+      ]
+    },
+    {
+      "name": "Management CLI",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": ["bookmarks/management/commands"],
+      "what": "Custom Django management commands for secret key generation, initial/ensured superuser creation, SQLite WAL activation, legacy task migration, Netscape HTML import, and SQLite/full ZIP backups.",
+      "proof": [
+        {"at": "bookmarks/management/commands/create_initial_superuser.py:10", "has": "class Command(BaseCommand):"},
+        {"at": "bookmarks/management/commands/full_backup.py:9", "has": "class Command(BaseCommand):"}
+      ]
+    },
+    {
+      "name": "Asset storage",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["bookmarks/settings/base.py::LD_ASSET_FOLDER", "store:files/data/assets"],
+      "what": "Folder data/assets holding gzipped HTML/PDF snapshots and user-uploaded bookmark attachment files.",
+      "proof": [
+        {"at": "bookmarks/settings/base.py:323", "has": "LD_ASSET_FOLDER = os.path.join(BASE_DIR, \"data\", \"assets\")"},
+        {"at": "bookmarks/services/assets.py:67", "has": "settings.LD_ASSET_FOLDER"}
+      ]
+    },
+    {
+      "name": "Favicon storage",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["bookmarks/settings/base.py::LD_FAVICON_FOLDER", "store:files/data/favicons"],
+      "what": "Folder data/favicons caching downloaded website favicon images served under /static.",
+      "proof": [
+        {"at": "bookmarks/settings/base.py:302", "has": "LD_FAVICON_FOLDER = os.path.join(BASE_DIR, \"data\", \"favicons\")"},
+        {"at": "uwsgi.ini:6", "has": "static-map = /static=data/favicons"}
+      ]
+    },
+    {
+      "name": "Preview image storage",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["bookmarks/settings/base.py::LD_PREVIEW_FOLDER", "store:files/data/previews"],
+      "what": "Folder data/previews caching downloaded Open Graph preview images served under /static.",
+      "proof": [
+        {"at": "bookmarks/settings/base.py:311", "has": "LD_PREVIEW_FOLDER = os.path.join(BASE_DIR, \"data\", \"previews\")"},
+        {"at": "uwsgi.ini:7", "has": "static-map = /static=data/previews"}
+      ]
+    },
+    {
+      "name": "Secret key file",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["bookmarks/management/commands/generate_secret_key.py", "bookmarks/settings/prod.py", "store:files/data/secretkey.txt"],
+      "what": "File data/secretkey.txt generated on container bootstrap and read by production settings as Django SECRET_KEY.",
+      "proof": [
+        {"at": "bookmarks/management/commands/generate_secret_key.py:14", "has": "os.path.join(\"data\", \"secretkey.txt\")"},
+        {"at": "bookmarks/settings/prod.py:19", "has": "\"data\", \"secretkey.txt\""}
+      ]
+    },
+    {
+      "name": "Static files",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["bookmarks/static", "uwsgi.ini"],
+      "what": "Compiled JS/CSS bundles (bundle.js, theme-light.css, theme-dark.css), icons, robots.txt, and Readability.js collected into static/ and served by uWSGI with a sandbox CSP header.",
+      "proof": [
+        {"at": "uwsgi.ini:5", "has": "static-map = /static=static"},
+        {"at": "bookmarks/settings/base.py:142", "has": "STATIC_ROOT = os.path.join(BASE_DIR, \"static\")"}
+      ]
+    },
+    {
+      "name": "Browser session and search history",
+      "type": "entità",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "bookmarks/settings/base.py::SESSION_COOKIE_NAME",
+        "bookmarks/frontend/utils/search-history.js",
+        "store:cookies/ld_sessionid",
+        "store:cookies/ld_csrftoken",
+        "store:localStorage/searchHistory"
+      ],
+      "what": "Browser-side state: Django session and CSRF cookies (ld_sessionid, ld_csrftoken) and recent bookmark search queries stored in localStorage.",
+      "proof": [
+        {"at": "bookmarks/settings/base.py:123", "has": "SESSION_COOKIE_NAME = \"ld_sessionid\""},
+        {"at": "bookmarks/frontend/utils/search-history.js:6", "has": "localStorage.getItem(SEARCH_HISTORY_KEY)"}
+      ]
+    },
+
+    {
+      "name": "Bookmark API routes",
+      "type": "servizio o API",
+      "inside": "REST API",
+      "members": ["bookmarks/api/routes.py::BookmarkViewSet", "bookmarks/api/serializers.py::BookmarkSerializer"],
+      "routes": [
+        "GET /api/bookmarks/",
+        "POST /api/bookmarks/",
+        "GET /api/bookmarks/<pk>/",
+        "PUT /api/bookmarks/<pk>/",
+        "PATCH /api/bookmarks/<pk>/",
+        "DELETE /api/bookmarks/<pk>/",
+        "GET /api/bookmarks/archived/",
+        "GET /api/bookmarks/shared/",
+        "POST /api/bookmarks/<pk>/archive/",
+        "POST /api/bookmarks/<pk>/unarchive/",
+        "GET /api/bookmarks/check/",
+        "POST /api/bookmarks/singlefile/"
+      ],
+      "what": "REST endpoints for bookmark CRUD, archived/shared listings, archive/unarchive actions, URL check with metadata/auto-tags, and SingleFile HTML snapshot upload.",
+      "proof": [
+        {"at": "bookmarks/api/routes.py:34", "has": "class BookmarkViewSet("},
+        {"at": "bookmarks/urls.py:93", "has": "path(\"api/bookmarks/\""}
+      ]
+    },
+    {
+      "name": "Asset API routes",
+      "type": "servizio o API",
+      "inside": "REST API",
+      "members": ["bookmarks/api/routes.py::BookmarkAssetViewSet", "bookmarks/api/serializers.py::BookmarkAssetSerializer"],
+      "routes": [
+        "GET /api/bookmarks/<int:bookmark_id>/assets/",
+        "GET /api/bookmarks/<int:bookmark_id>/assets/<pk>/",
+        "DELETE /api/bookmarks/<int:bookmark_id>/assets/<pk>/",
+        "GET /api/bookmarks/<int:bookmark_id>/assets/<pk>/download/",
+        "POST /api/bookmarks/<int:bookmark_id>/assets/upload/"
+      ],
+      "what": "Nested REST endpoints for listing, retrieving, downloading, uploading, and deleting bookmark assets.",
+      "proof": [
+        {"at": "bookmarks/api/routes.py:169", "has": "class BookmarkAssetViewSet("},
+        {"at": "bookmarks/urls.py:95", "has": "\"api/bookmarks/<int:bookmark_id>/assets/\""}
+      ]
+    },
+    {
+      "name": "Tag, bundle and profile API routes",
+      "type": "servizio o API",
+      "inside": "REST API",
+      "members": [
+        "bookmarks/api/routes.py::TagViewSet",
+        "bookmarks/api/routes.py::BookmarkBundleViewSet",
+        "bookmarks/api/routes.py::UserViewSet",
+        "bookmarks/api/serializers.py::TagSerializer",
+        "bookmarks/api/serializers.py::BookmarkBundleSerializer",
+        "bookmarks/api/serializers.py::UserProfileSerializer"
+      ],
+      "routes": [
+        "GET /api/tags/",
+        "POST /api/tags/",
+        "GET /api/tags/<pk>/",
+        "DELETE /api/tags/<pk>/",
+        "GET /api/bundles/",
+        "POST /api/bundles/",
+        "GET /api/bundles/<pk>/",
+        "PUT /api/bundles/<pk>/",
+        "PATCH /api/bundles/<pk>/",
+        "DELETE /api/bundles/<pk>/",
+        "GET /api/user/profile/"
+      ],
+      "what": "REST endpoints for tags, bookmark bundles, and the authenticated user's profile and application version.",
+      "proof": [
+        {"at": "bookmarks/api/routes.py:240", "has": "class TagViewSet("},
+        {"at": "bookmarks/api/routes.py:258", "has": "class UserViewSet("},
+        {"at": "bookmarks/api/routes.py:264", "has": "class BookmarkBundleViewSet("}
+      ]
+    },
+
+    {
+      "name": "Huey task queue",
+      "type": "coda",
+      "inside": "Background worker",
+      "on": ["SQLite"],
+      "members": ["bookmarks/settings/base.py::HUEY", "store:huey/tasks.sqlite3"],
+      "what": "SQLite-backed Huey queue file (data/tasks.sqlite3) holding queued background jobs and the HTML snapshot task lock.",
+      "proof": [
+        {"at": "bookmarks/settings/base.py:179", "has": "\"huey_class\": \"huey.SqliteHuey\""},
+        {"at": "bookmarks/settings/base.py:180", "has": "\"data\", \"tasks.sqlite3\""}
+      ]
+    },
+    {
+      "name": "HTML snapshot processor",
+      "type": "funzionalità",
+      "inside": "Background worker",
+      "members": [
+        "bookmarks/services/tasks.py::_process_html_snapshots_task",
+        "bookmarks/services/tasks.py::_process_html_snapshots_on_startup",
+        "bookmarks/services/singlefile.py"
+      ],
+      "what": "Serialized Huey worker loop (locked via html-snapshots-lock and resumed on startup) that invokes single-file/Chromium or downloads PDFs for pending snapshot assets.",
+      "proof": [
+        {"at": "bookmarks/services/tasks.py:304", "has": "def _process_html_snapshots_task():"},
+        {"at": "bookmarks/services/tasks.py:328", "has": "def _process_html_snapshots_on_startup():"}
+      ]
+    },
+    {
+      "name": "Web archive, favicon and preview tasks",
+      "type": "funzionalità",
+      "inside": "Background worker",
+      "members": [
+        "bookmarks/services/tasks.py::_create_web_archive_snapshot_task",
+        "bookmarks/services/tasks.py::_load_favicon_task",
+        "bookmarks/services/tasks.py::_load_preview_image_task",
+        "bookmarks/services/tasks.py::_refresh_metadata_task"
+      ],
+      "what": "Huey tasks with exponential backoff that save URLs on Internet Archive Wayback Machine, download favicons and preview images, and refresh bookmark metadata.",
+      "proof": [
+        {"at": "bookmarks/services/tasks.py:70", "has": "def _create_web_archive_snapshot_task("},
+        {"at": "bookmarks/services/tasks.py:127", "has": "def _load_favicon_task("},
+        {"at": "bookmarks/services/tasks.py:182", "has": "def _load_preview_image_task("}
+      ]
+    },
+
+    {
+      "name": "Bookmark",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["bookmarks/models.py::Bookmark", "store:database/bookmarks_bookmark"],
+      "what": "Saved URL record with normalized URL, title, description, Markdown notes, flags (unread, archived, shared), favicon/preview references, latest snapshot link, and tag relations.",
+      "proof": [{"at": "bookmarks/models.py:53", "has": "class Bookmark(models.Model):"}]
+    },
+    {
+      "name": "Bookmark asset",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["bookmarks/models.py::BookmarkAsset", "store:database/bookmarks_bookmarkasset"],
+      "what": "Metadata row for a local HTML/PDF snapshot or uploaded file attached to a bookmark, tracking file name, size, content type, gzip flag, and processing status.",
+      "proof": [{"at": "bookmarks/models.py:129", "has": "class BookmarkAsset(models.Model):"}]
+    },
+    {
+      "name": "Tag",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["bookmarks/models.py::Tag", "store:database/bookmarks_tag"],
+      "what": "Per-user bookmark tag linked via the bookmark-tag many-to-many table.",
+      "proof": [{"at": "bookmarks/models.py:21", "has": "class Tag(models.Model):"}]
+    },
+    {
+      "name": "Bookmark bundle",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["bookmarks/models.py::BookmarkBundle", "store:database/bookmarks_bookmarkbundle"],
+      "what": "Ordered saved bookmark filter defining search terms, included/excluded tags, and unread/shared states.",
+      "proof": [{"at": "bookmarks/models.py:183", "has": "class BookmarkBundle(models.Model):"}]
+    },
+    {
+      "name": "User and profile",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": ["bookmarks/models.py::UserProfile", "store:database/auth_user", "store:database/bookmarks_userprofile"],
+      "what": "Django auth user and one-to-one UserProfile storing theme, display preferences, custom CSS, auto-tagging rules, search preferences, and feature toggles.",
+      "proof": [{"at": "bookmarks/models.py:348", "has": "class UserProfile(models.Model):"}]
+    },
+    {
+      "name": "API and feed tokens",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "bookmarks/models.py::ApiToken",
+        "bookmarks/models.py::FeedToken",
+        "store:database/bookmarks_apitoken",
+        "store:database/bookmarks_feedtoken"
+      ],
+      "what": "Named per-user REST API tokens (multiple per user) and one-to-one RSS feed access tokens.",
+      "proof": [
+        {"at": "bookmarks/models.py:492", "has": "class FeedToken(models.Model):"},
+        {"at": "bookmarks/models.py:518", "has": "class ApiToken(models.Model):"}
+      ]
+    },
+    {
+      "name": "Global settings and toasts",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "bookmarks/models.py::GlobalSettings",
+        "bookmarks/models.py::Toast",
+        "store:database/bookmarks_globalsettings",
+        "store:database/bookmarks_toast"
+      ],
+      "what": "Singleton instance-wide configuration (landing page, guest profile user, link prefetch) and per-user dismissible feature announcement toasts.",
+      "proof": [
+        {"at": "bookmarks/models.py:485", "has": "class Toast(models.Model):"},
+        {"at": "bookmarks/models.py:541", "has": "class GlobalSettings(models.Model):"}
+      ]
+    },
+
+    {
+      "name": "Container images",
+      "type": "altro",
+      "inside": "Deployment and CI",
+      "members": [
+        "docker/default.Dockerfile",
+        "docker/alpine.Dockerfile",
+        "docker-compose.yml",
+        "bootstrap.sh",
+        "install-linkding.sh",
+        "scripts/setup-ublock.sh",
+        "scripts/build-docker.sh",
+        "scripts/run-docker.sh"
+      ],
+      "what": "Multi-stage Dockerfiles building Debian and Alpine images (standard and plus with Chromium, single-file-cli, and uBlock Origin Lite), plus compose and container bootstrap scripts.",
+      "proof": [
+        {"at": "docker/default.Dockerfile:95", "has": "FROM linkding AS linkding-plus"},
+        {"at": "bootstrap.sh:39", "has": "exec uwsgi --http"}
+      ]
+    },
+    {
+      "name": "CI and release workflows",
+      "type": "altro",
+      "inside": "Deployment and CI",
+      "on": ["Github Actions"],
+      "members": [
+        ".github/workflows/main.yaml",
+        ".github/workflows/build.yaml",
+        ".github/workflows/build-test.yaml",
+        ".github/dependabot.yml",
+        "scripts/release.sh",
+        "scripts/generate-changelog.py"
+      ],
+      "what": "GitHub Actions workflows running pytest unit and Playwright E2E suites and building/publishing multi-architecture Docker images, plus Dependabot and release scripts.",
+      "proof": [
+        {"at": ".github/workflows/main.yaml:10", "has": "unit_tests:"},
+        {"at": ".github/workflows/build.yaml:36", "has": "docker/build-push-action@v6"}
+      ]
+    },
+    {
+      "name": "Local development and test environments",
+      "type": "altro",
+      "inside": "Deployment and CI",
+      "members": [
+        "Makefile",
+        ".devcontainer/devcontainer.json",
+        "scripts/coverage.sh",
+        "scripts/run-postgres.sh",
+        "scripts/test-postgres.sh",
+        "scripts/test-environments",
+        "bookmarks/tests",
+        "bookmarks/tests_e2e"
+      ],
+      "what": "Makefile workflows, devcontainer config, unit/integration and Playwright E2E test suites, and local Docker test stacks for PostgreSQL and Authelia OIDC.",
+      "proof": [
+        {"at": "Makefile:17", "has": "test:"},
+        {"at": "scripts/test-environments/authelia-oidc/compose.yml:30", "has": "authelia:"}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["bookmarks/templates/registration/login.html:12", "bookmarks/templates/bookmarks/bookmark_page.html:9"],
+      "what": "Signed-in person who saves, searches, tags, bundles, archives, imports, and exports bookmarks.",
+      "proof": [{"at": "bookmarks/templates/bookmarks/new.html:9", "has": "New bookmark"}]
+    },
+    {
+      "name": "Guest",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["bookmarks/views/root.py:13", "bookmarks/views/bookmarks.py:120"],
+      "what": "Unauthenticated visitor viewing publicly shared bookmarks or the public shared RSS feed.",
+      "proof": [{"at": "bookmarks/views/root.py:13", "has": "LANDING_PAGE_SHARED_BOOKMARKS"}]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["bookmarks/admin.py:77", "bookmarks/views/settings.py:45"],
+      "what": "Superuser managing users, global settings, queued Huey tasks in the admin panel, and server backups.",
+      "proof": [{"at": "bookmarks/admin.py:78", "has": "linkding administration"}]
+    },
+    {
+      "name": "API client",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["bookmarks/api/routes.py:34", "bookmarks/feeds.py:35"],
+      "what": "External application, browser extension, SingleFile extension, or RSS reader consuming the REST API or RSS feeds.",
+      "proof": [{"at": "bookmarks/api/routes.py:137", "has": "def singlefile("}]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["Makefile:5", ".github/workflows/main.yaml:4"],
+      "what": "Person developing, testing, building, and releasing linkding.",
+      "proof": [{"at": "Makefile:5", "has": "init:"}]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["bookmarks/templates/shared/head.html:21", "bookmarks/tests_e2e/helpers.py:52"],
+      "what": "Web browser rendering the Django/Turbo/Lit web app, Reader view, admin panel, and documentation site, and storing session cookies and search history.",
+      "proof": [{"at": "bookmarks/templates/shared/head.html:22", "has": "width=device-width"}]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "embedded relational database and task queue store",
+      "mode": "local database files data/db.sqlite3 and data/tasks.sqlite3 via Django and Huey",
+      "evidence": ["bookmarks/settings/base.py:283", "bookmarks/settings/base.py:179"],
+      "what": "Default embedded SQLite engine storing application tables (with optional compiled ICU extension) and the Huey task queue.",
+      "proof": [{"at": "bookmarks/settings/base.py:284", "has": "\"data\", \"db.sqlite3\""}]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "optional relational database server",
+      "mode": "TCP database connection via psycopg when LD_DB_ENGINE=postgres",
+      "evidence": ["bookmarks/settings/base.py:271", "pyproject.toml:43"],
+      "what": "Optional PostgreSQL server used instead of SQLite when LD_DB_ENGINE is set to postgres.",
+      "proof": [{"at": "bookmarks/settings/base.py:273", "has": "django.db.backends.postgresql_psycopg2"}]
+    },
+    {
+      "name": "Bookmarked websites",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "source of bookmarked page metadata, preview images, PDFs, and HTML snapshots",
+      "mode": "SSRF-guarded HTTP GET/HEAD requests and headless Chromium via single-file",
+      "evidence": [
+        "bookmarks/services/website_loader.py:103",
+        "bookmarks/services/preview_image_loader.py:38",
+        "bookmarks/services/assets.py:103",
+        "bookmarks/services/singlefile.py:27"
+      ],
+      "what": "User-supplied web pages fetched for title/description scraping, Open Graph preview images, PDF downloads, and SingleFile HTML snapshots.",
+      "proof": [
+        {"at": "bookmarks/services/website_loader.py:103", "has": "http_client.get(url"},
+        {"at": "bookmarks/services/singlefile.py:27", "has": "subprocess.Popen(args"}
+      ]
+    },
+    {
+      "name": "Internet Archive",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "internet-archive",
+      "family": "piattaforma di integrazione",
+      "role": "external web archiving service",
+      "mode": "Wayback Machine Save API via waybackpy and web.archive.org links",
+      "evidence": ["bookmarks/services/tasks.py:60", "bookmarks/services/wayback.py:20"],
+      "what": "Internet Archive Wayback Machine used to save public snapshots of bookmarked URLs when web archive integration is enabled.",
+      "proof": [
+        {"at": "bookmarks/services/tasks.py:60", "has": "waybackpy.WaybackMachineSaveAPI("},
+        {"at": "bookmarks/services/wayback.py:20", "has": "https://web.archive.org/web/"}
+      ]
+    },
+    {
+      "name": "Google Favicon service",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google",
+      "family": "provider",
+      "role": "default website favicon provider",
+      "mode": "HTTP GET requests from the background worker (configurable via LD_FAVICON_PROVIDER)",
+      "evidence": ["bookmarks/settings/base.py:300", "bookmarks/services/favicon_loader.py:76"],
+      "what": "Google static favicon endpoint (t1.gstatic.com/faviconV2) used by default to download domain favicons.",
+      "proof": [
+        {"at": "bookmarks/settings/base.py:300", "has": "https://t1.gstatic.com/faviconV2"},
+        {"at": "bookmarks/services/favicon_loader.py:76", "has": "requests.get(favicon_url"}
+      ]
+    },
+    {
+      "name": "OpenID Connect provider",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "optional SSO identity provider",
+      "mode": "browser OIDC redirects and token/userinfo/JWKS HTTP calls via mozilla-django-oidc",
+      "evidence": ["bookmarks/settings/base.py:215", "bookmarks/urls.py:154"],
+      "what": "Admin-configured OpenID Connect identity provider used for SSO login when LD_ENABLE_OIDC is enabled.",
+      "proof": [{"at": "bookmarks/settings/base.py:218", "has": "OIDC_OP_AUTHORIZATION_ENDPOINT"}]
+    },
+    {
+      "name": "Authentication proxy",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "optional reverse-proxy authentication gateway",
+      "mode": "authenticated username passed in HTTP request header (LD_AUTH_PROXY_USERNAME_HEADER)",
+      "evidence": ["bookmarks/settings/base.py:242", "bookmarks/middlewares.py:15"],
+      "what": "Optional external authentication proxy (such as Authelia) injecting a trusted username header into requests.",
+      "proof": [{"at": "bookmarks/settings/base.py:245", "has": "CustomRemoteUserMiddleware"}]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release metadata and uBlock Origin Lite release host",
+      "mode": "HTTPS REST API GET calls",
+      "evidence": [
+        "bookmarks/views/settings.py:144",
+        "scripts/setup-ublock.sh:8",
+        "scripts/generate-changelog.py:8"
+      ],
+      "what": "GitHub API queried by General settings to check the latest linkding release, by Docker builds to fetch uBlock Origin Lite, and by changelog generation.",
+      "proof": [
+        {"at": "bookmarks/views/settings.py:144", "has": "api.github.com/repos/sissbruecker/linkding/releases/latest"},
+        {"at": "scripts/setup-ublock.sh:8", "has": "api.github.com/repos/uBlockOrigin/uBOL-home/releases"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI test and container release runner",
+      "mode": "workflow files triggered on pull requests, pushes to master, and workflow_dispatch",
+      "evidence": [".github/workflows/main.yaml", ".github/workflows/build.yaml", ".github/workflows/build-test.yaml"],
+      "what": "Runs unit and Playwright E2E tests and builds/pushes multi-arch Docker images.",
+      "proof": [{"at": ".github/workflows/main.yaml:12", "has": "runs-on: ubuntu-latest"}]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "base image source and published container registry",
+      "mode": "image pull at build time and image push from CI or release scripts",
+      "evidence": ["docker/default.Dockerfile:2", "docker/alpine.Dockerfile:14", ".github/workflows/build.yaml:42"],
+      "what": "Supplies base node/python/postgres/traefik/authelia images and hosts published sissbruecker/linkding images.",
+      "proof": [{"at": ".github/workflows/build.yaml:42", "has": "sissbruecker/linkding:latest"}]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "secondary container registry and build cache",
+      "mode": "Docker Buildx push and registry build cache",
+      "evidence": [".github/workflows/build.yaml:25", ".github/workflows/build-test.yaml:21"],
+      "what": "Hosts ghcr.io/sissbruecker/linkding release/test images and Docker Buildx cache layers.",
+      "proof": [{"at": ".github/workflows/build.yaml:44", "has": "ghcr.io/sissbruecker/linkding:latest"}]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated documentation dependency security updates",
+      "mode": "weekly configuration check of /docs npm dependencies",
+      "evidence": [".github/dependabot.yml"],
+      "what": "GitHub bot configured to propose weekly security updates for /docs npm packages.",
+      "proof": [{"at": ".github/dependabot.yml:4", "has": "directory: \"/docs\""}]
+    },
+    {
+      "name": "Authelia",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "authelia",
+      "family": "provider",
+      "role": "local development OIDC test identity provider",
+      "mode": "Docker Compose OIDC test stack",
+      "evidence": ["scripts/test-environments/authelia-oidc/compose.yml:30"],
+      "what": "Containerized Authelia instance used only in the local OIDC development test environment.",
+      "proof": [{"at": "scripts/test-environments/authelia-oidc/compose.yml:31", "has": "image: 'authelia/authelia:latest'"}]
+    },
+    {
+      "name": "Traefik",
+      "type": "gateway",
+      "position": "external",
+      "registry": "traefik",
+      "family": "provider",
+      "role": "local development HTTPS reverse proxy for OIDC testing",
+      "mode": "Docker Compose TLS router",
+      "evidence": ["scripts/test-environments/authelia-oidc/compose.yml:42"],
+      "what": "Containerized Traefik v3 proxy routing local HTTPS domains for the Authelia OIDC test stack.",
+      "proof": [{"at": "scripts/test-environments/authelia-oidc/compose.yml:43", "has": "image: 'traefik:v3.5.0'"}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Credential sign-in and sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["User", "Sign-in and password screens", "User and profile", "Browser session and search history", "Bookmarks page"],
+      "arrows": [
+        {"from": "User", "to": "Sign-in and password screens", "data": "username and password submission", "kind": "attiva", "cite": "bookmarks/templates/registration/login.html:12", "has": "action=\"{% url 'login' %}\""},
+        {"from": "User and profile", "to": "Sign-in and password screens", "data": "stored user credentials", "kind": "legge", "cite": "bookmarks/settings/base.py:212", "has": "django.contrib.auth.backends.ModelBackend"},
+        {"from": "Sign-in and password screens", "to": "Browser session and search history", "data": "authenticated session cookie ld_sessionid", "kind": "scrive", "cite": "bookmarks/settings/base.py:123", "has": "SESSION_COOKIE_NAME = \"ld_sessionid\""},
+        {"from": "Sign-in and password screens", "to": "Bookmarks page", "data": "post-login redirect to /bookmarks", "kind": "chiama", "cite": "bookmarks/settings/base.py:114", "has": "LOGIN_REDIRECT_URL"},
+        {"from": "User", "to": "Sign-in and password screens", "data": "logout form submission", "kind": "attiva", "cite": "bookmarks/templates/shared/nav_menu.html:48", "has": "action=\"{% url 'logout' %}\""}
+      ],
+      "entries": [
+        {"node": "Sign-in and password screens", "kind": "controllo dell'interfaccia", "what": "Login form at /login/ and Logout form in navigation menu"}
+      ],
+      "effects": [
+        {"node": "Browser session and search history", "kind": "state change", "what": "session cookie created on login and cleared on logout"},
+        {"node": "Bookmarks page", "kind": "shown value", "what": "authenticated user's bookmarks list"}
+      ]
+    },
+    {
+      "name": "OpenID Connect sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["User", "Sign-in and password screens", "Authentication and access control", "OpenID Connect provider", "User and profile", "Browser session and search history", "Bookmarks page"],
+      "arrows": [
+        {"from": "User", "to": "Sign-in and password screens", "data": "click on Login with OIDC", "kind": "attiva", "cite": "bookmarks/templates/registration/login.html:31", "has": "oidc_authentication_init"},
+        {"from": "Sign-in and password screens", "to": "Authentication and access control", "data": "GET /oidc/authenticate/", "kind": "chiama", "cite": "bookmarks/urls.py:154", "has": "mozilla_django_oidc.urls"},
+        {"from": "Authentication and access control", "to": "OpenID Connect provider", "data": "authorization redirect and code/token/userinfo exchange", "kind": "chiama", "cite": "bookmarks/settings/base.py:218", "has": "OIDC_OP_AUTHORIZATION_ENDPOINT"},
+        {"from": "OpenID Connect provider", "to": "Authentication and access control", "data": "authorization code callback and user claims", "kind": "chiama", "cite": "bookmarks/settings/base.py:220", "has": "OIDC_OP_USER_ENDPOINT"},
+        {"from": "Authentication and access control", "to": "User and profile", "data": "matched or newly created user account", "kind": "scrive", "cite": "bookmarks/utils.py:158", "has": "def generate_username("},
+        {"from": "Authentication and access control", "to": "Browser session and search history", "data": "authenticated session cookie", "kind": "scrive", "cite": "bookmarks/settings/base.py:215", "has": "OIDCAuthenticationBackend"},
+        {"from": "Authentication and access control", "to": "Bookmarks page", "data": "redirect to /bookmarks", "kind": "chiama", "cite": "bookmarks/settings/base.py:114", "has": "LOGIN_REDIRECT_URL"}
+      ],
+      "entries": [
+        {"node": "Sign-in and password screens", "kind": "controllo dell'interfaccia", "what": "OIDC login link when LD_ENABLE_OIDC is enabled"},
+        {"node": "Authentication and access control", "kind": "rotta", "what": "GET /oidc/callback/ returned from the OIDC provider"}
+      ],
+      "effects": [
+        {"node": "User and profile", "kind": "state change", "what": "user and UserProfile created on first OIDC login"},
+        {"node": "Bookmarks page", "kind": "shown value", "what": "authenticated bookmarks page"}
+      ]
+    },
+    {
+      "name": "Authentication proxy sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["User", "Authentication proxy", "Authentication and access control", "User and profile", "Bookmarks page"],
+      "arrows": [
+        {"from": "User", "to": "Authentication proxy", "data": "HTTP request with proxy session", "kind": "attiva", "cite": "bookmarks/settings/base.py:231", "has": "LD_ENABLE_AUTH_PROXY"},
+        {"from": "Authentication proxy", "to": "Authentication and access control", "data": "request with LD_AUTH_PROXY_USERNAME_HEADER", "kind": "chiama", "cite": "bookmarks/middlewares.py:16", "has": "LD_AUTH_PROXY_USERNAME_HEADER"},
+        {"from": "Authentication and access control", "to": "User and profile", "data": "remote user lookup or creation", "kind": "scrive", "cite": "bookmarks/settings/base.py:247", "has": "RemoteUserBackend"},
+        {"from": "Authentication and access control", "to": "Bookmarks page", "data": "authenticated request forwarded to view", "kind": "chiama", "cite": "bookmarks/middlewares.py:47", "has": "self.get_response(request)"}
+      ],
+      "entries": [
+        {"node": "Authentication and access control", "kind": "rotta", "what": "Incoming request carrying the configured remote user header"}
+      ],
+      "effects": [
+        {"node": "User and profile", "kind": "state change", "what": "user authenticated or provisioned via RemoteUserBackend"},
+        {"node": "Bookmarks page", "kind": "shown value", "what": "bookmarks page rendered for the proxied user"}
+      ]
+    },
+    {
+      "name": "Password change",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["User", "General settings", "Sign-in and password screens", "User and profile"],
+      "arrows": [
+        {"from": "User", "to": "General settings", "data": "click on Change password", "kind": "attiva", "cite": "bookmarks/templates/settings/general.html:15", "has": "{% url 'change_password' %}"},
+        {"from": "General settings", "to": "Sign-in and password screens", "data": "GET /change-password/", "kind": "chiama", "cite": "bookmarks/urls.py:138", "has": "\"change-password/\""},
+        {"from": "User", "to": "Sign-in and password screens", "data": "old and new password form submission", "kind": "attiva", "cite": "bookmarks/templates/registration/password_change_form.html:11", "has": "action=\"{% url 'change_password' %}\""},
+        {"from": "Sign-in and password screens", "to": "User and profile", "data": "updated password hash", "kind": "scrive", "cite": "bookmarks/views/auth.py:36", "has": "class LinkdingPasswordChangeView"}
+      ],
+      "entries": [
+        {"node": "General settings", "kind": "controllo dell'interfaccia", "what": "Change password link and form at /change-password/"}
+      ],
+      "effects": [
+        {"node": "User and profile", "kind": "state change", "what": "user password updated"},
+        {"node": "Sign-in and password screens", "kind": "shown value", "what": "Password Changed confirmation screen at /password-change-done/"}
+      ]
+    },
+    {
+      "name": "API token creation and revocation",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["User", "Integrations settings", "API and feed tokens"],
+      "arrows": [
+        {"from": "User", "to": "Integrations settings", "data": "new token name submitted in Create API Token modal", "kind": "attiva", "cite": "bookmarks/templates/settings/create_api_token_modal.html:3", "has": "settings.integrations.create_api_token"},
+        {"from": "Integrations settings", "to": "API and feed tokens", "data": "new ApiToken row with generated 40-char hex key", "kind": "scrive", "cite": "bookmarks/views/settings.py:209", "has": "token = ApiToken(user=request.user"},
+        {"from": "User", "to": "Integrations settings", "data": "delete token form submission", "kind": "attiva", "cite": "bookmarks/templates/settings/integrations.html:129", "has": "settings.integrations.delete_api_token"},
+        {"from": "Integrations settings", "to": "API and feed tokens", "data": "deletion of owned ApiToken row", "kind": "scrive", "cite": "bookmarks/views/settings.py:227", "has": "def delete_api_token("}
+      ],
+      "entries": [
+        {"node": "Integrations settings", "kind": "controllo dell'interfaccia", "what": "Create API token modal and Delete button on /settings/integrations"}
+      ],
+      "effects": [
+        {"node": "API and feed tokens", "kind": "state change", "what": "API token created or deleted"},
+        {"node": "Integrations settings", "kind": "shown value", "what": "one-time display of newly created token key and updated token list"}
+      ]
+    },
+    {
+      "name": "Bookmark creation with live metadata check",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Bookmark form",
+        "Bookmark API routes",
+        "Bookmark and asset services",
+        "Bookmarked websites",
+        "Bookmark",
+        "Tag",
+        "Huey task queue",
+        "Bookmarks page"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Bookmark form", "data": "URL input on /bookmarks/new", "kind": "attiva", "cite": "bookmarks/templates/bookmarks/form.html:231", "has": "urlInput.addEventListener('input'"},
+        {"from": "Bookmark form", "to": "Bookmark API routes", "data": "GET /api/bookmarks/check?url=...", "kind": "chiama", "cite": "bookmarks/templates/bookmarks/form.html:136", "has": "bookmarks/check?url="},
+        {"from": "Bookmark", "to": "Bookmark API routes", "data": "existing bookmark duplicate check", "kind": "legge", "cite": "bookmarks/api/routes.py:108", "has": "Bookmark.query_existing("},
+        {"from": "Bookmark API routes", "to": "Bookmark and asset services", "data": "URL for metadata scraping and auto-tagging", "kind": "chiama", "cite": "bookmarks/api/routes.py:113", "has": "website_loader.load_website_metadata("},
+        {"from": "Bookmark and asset services", "to": "Bookmarked websites", "data": "SSRF-guarded HTTP GET for page head metadata", "kind": "chiama", "cite": "bookmarks/services/website_loader.py:103", "has": "http_client.get(url"},
+        {"from": "User", "to": "Bookmark form", "data": "bookmark form submission", "kind": "attiva", "cite": "bookmarks/templates/bookmarks/new.html:12", "has": "action=\"{% url 'linkding:bookmarks.new' %}\""},
+        {"from": "Bookmark form", "to": "Bookmark and asset services", "data": "validated bookmark fields and tag string", "kind": "chiama", "cite": "bookmarks/forms.py:97", "has": "create_bookmark(bookmark, tag_string"},
+        {"from": "Bookmark and asset services", "to": "Bookmark", "data": "created or merged bookmark row", "kind": "scrive", "cite": "bookmarks/services/bookmarks.py:12", "has": "def create_bookmark("},
+        {"from": "Bookmark and asset services", "to": "Tag", "data": "resolved and auto-tagged Tag rows", "kind": "scrive", "cite": "bookmarks/services/bookmarks.py:243", "has": "tags = get_or_create_tags(tag_names, user)"},
+        {"from": "Bookmark and asset services", "to": "Huey task queue", "data": "enqueued Wayback, favicon, preview, and HTML snapshot tasks", "kind": "scrive", "cite": "bookmarks/services/bookmarks.py:40", "has": "tasks.create_web_archive_snapshot("},
+        {"from": "Bookmark form", "to": "Bookmarks page", "data": "redirect to /bookmarks (or /bookmarks/close)", "kind": "chiama", "cite": "bookmarks/views/bookmarks.py:229", "has": "reverse(\"linkding:bookmarks.index\")"}
+      ],
+      "entries": [
+        {"node": "Bookmark form", "kind": "controllo dell'interfaccia", "what": "New bookmark form at /bookmarks/new"}
+      ],
+      "effects": [
+        {"node": "Bookmark", "kind": "state change", "what": "bookmark persisted with normalized URL and tags"},
+        {"node": "Huey task queue", "kind": "state change", "what": "background enrichment and snapshot tasks queued"},
+        {"node": "Bookmarks page", "kind": "shown value", "what": "updated bookmarks list"}
+      ]
+    },
+    {
+      "name": "Bookmark browsing, search and autocomplete",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Bookmarks page",
+        "Browser session and search history",
+        "Bookmark API routes",
+        "Tag, bundle and profile API routes",
+        "Bookmark",
+        "Tag",
+        "Bookmark bundle"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Bookmarks page", "data": "search query, tag filter, or bundle selection", "kind": "attiva", "cite": "bookmarks/templates/bookmarks/search.html:3", "has": "<form id=\"search\""},
+        {"from": "Browser session and search history", "to": "Bookmarks page", "data": "recent search queries from localStorage", "kind": "legge", "cite": "bookmarks/frontend/utils/search-history.js:6", "has": "localStorage.getItem(SEARCH_HISTORY_KEY)"},
+        {"from": "Bookmarks page", "to": "Browser session and search history", "data": "updated recent search history in localStorage", "kind": "scrive", "cite": "bookmarks/frontend/utils/search-history.js:39", "has": "localStorage.setItem(SEARCH_HISTORY_KEY"},
+        {"from": "Bookmarks page", "to": "Tag, bundle and profile API routes", "data": "GET /api/tags/ for cached tag autocomplete", "kind": "chiama", "cite": "bookmarks/frontend/api.js:23", "has": "tags/?limit="},
+        {"from": "Bookmarks page", "to": "Bookmark API routes", "data": "GET /api/bookmarks/ for instant search suggestions", "kind": "chiama", "cite": "bookmarks/frontend/api.js:15", "has": "bookmarks${options.path}/?"},
+        {"from": "Bookmark", "to": "Bookmarks page", "data": "filtered, sorted, and paginated bookmarks", "kind": "legge", "cite": "bookmarks/queries.py:33", "has": "def query_bookmarks("},
+        {"from": "Tag", "to": "Bookmarks page", "data": "tag cloud for current bookmark query", "kind": "legge", "cite": "bookmarks/queries.py:312", "has": "def query_bookmark_tags("},
+        {"from": "Bookmark bundle", "to": "Bookmarks page", "data": "user bundles in sidebar and bundle filters", "kind": "legge", "cite": "bookmarks/views/contexts.py:645", "has": "class BundlesContext:"}
+      ],
+      "entries": [
+        {"node": "Bookmarks page", "kind": "rotta", "what": "GET /bookmarks, /bookmarks/archived, or /bookmarks/shared"}
+      ],
+      "effects": [
+        {"node": "Bookmarks page", "kind": "shown value", "what": "filtered bookmark list, tag cloud, bundles sidebar, and live autocomplete suggestions"}
+      ]
+    },
+    {
+      "name": "Bookmark item and bulk actions",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Bookmarks page",
+        "Bookmark action routes",
+        "Bookmark and asset services",
+        "Bookmark",
+        "Bookmark asset",
+        "Asset storage",
+        "Huey task queue"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Bookmarks page", "data": "archive, delete, mark read, bulk edit, upload asset, or snapshot click", "kind": "attiva", "cite": "bookmarks/templates/bookmarks/bookmark_page.html:25", "has": "action=\"{{ bookmark_list.action_url|safe }}\""},
+        {"from": "Bookmarks page", "to": "Bookmark action routes", "data": "POST /bookmarks/action (or archived/shared action)", "kind": "chiama", "cite": "bookmarks/views/bookmarks.py:313", "has": "def index_action("},
+        {"from": "Bookmark action routes", "to": "Bookmark and asset services", "data": "selected bookmark IDs, action type, or uploaded file", "kind": "chiama", "cite": "bookmarks/views/bookmarks.py:361", "has": "def handle_action("},
+        {"from": "Bookmark and asset services", "to": "Bookmark", "data": "updated flags, tags, or deleted rows", "kind": "scrive", "cite": "bookmarks/services/bookmarks.py:94", "has": "def archive_bookmarks("},
+        {"from": "Bookmark and asset services", "to": "Bookmark asset", "data": "uploaded or pending snapshot asset record", "kind": "scrive", "cite": "bookmarks/services/assets.py:176", "has": "def upload_asset("},
+        {"from": "Bookmark and asset services", "to": "Asset storage", "data": "stored uploaded asset file in data/assets", "kind": "scrive", "cite": "bookmarks/services/assets.py:194", "has": "settings.LD_ASSET_FOLDER"},
+        {"from": "Bookmark and asset services", "to": "Huey task queue", "data": "enqueued metadata refresh, preview, or HTML snapshot jobs", "kind": "scrive", "cite": "bookmarks/services/bookmarks.py:215", "has": "tasks.create_html_snapshots("},
+        {"from": "Bookmark action routes", "to": "Bookmarks page", "data": "Turbo stream partial update or redirect", "kind": "trasferisce", "cite": "bookmarks/views/bookmarks.py:173", "has": "return turbo.stream("}
+      ],
+      "entries": [
+        {"node": "Bookmarks page", "kind": "controllo dell'interfaccia", "what": "Item buttons, details modal actions, and bulk edit bar"}
+      ],
+      "effects": [
+        {"node": "Bookmark", "kind": "state change", "what": "selected bookmarks modified or removed"},
+        {"node": "Asset storage", "kind": "state change", "what": "uploaded asset saved or removed on disk"},
+        {"node": "Bookmarks page", "kind": "shown value", "what": "updated bookmark list, tag cloud, and details modal via Turbo stream"}
+      ]
+    },
+    {
+      "name": "Snapshot viewing and reader mode",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "Bookmarks page", "Asset download route", "Reader view", "Bookmark asset", "Asset storage"],
+      "arrows": [
+        {"from": "User", "to": "Bookmarks page", "data": "click on snapshot View or Reader link", "kind": "attiva", "cite": "bookmarks/templates/bookmarks/details/form.html:23", "has": "linkding:assets.read"},
+        {"from": "Bookmarks page", "to": "Asset download route", "data": "GET /assets/<asset_id>", "kind": "chiama", "cite": "bookmarks/templates/bookmarks/details/assets.html:18", "has": "linkding:assets.view"},
+        {"from": "Bookmarks page", "to": "Reader view", "data": "GET /assets/<asset_id>/read", "kind": "chiama", "cite": "bookmarks/views/assets.py:25", "has": "def read(request, asset_id: int):"},
+        {"from": "Bookmark asset", "to": "Asset download route", "data": "asset record and authorization check", "kind": "legge", "cite": "bookmarks/views/assets.py:9", "has": "access.asset_read("},
+        {"from": "Asset storage", "to": "Asset download route", "data": "gzipped or raw asset file stream", "kind": "legge", "cite": "bookmarks/services/assets.py:246", "has": "def stream_asset_file("},
+        {"from": "Bookmark asset", "to": "Reader view", "data": "authorized HTML snapshot record", "kind": "legge", "cite": "bookmarks/views/assets.py:26", "has": "access.asset_read("},
+        {"from": "Asset storage", "to": "Reader view", "data": "decompressed HTML snapshot content", "kind": "legge", "cite": "bookmarks/views/assets.py:28", "has": "assets.open_asset_file(asset)"},
+        {"from": "Reader view", "to": "User", "data": "Readability-parsed article inside sandbox CSP", "kind": "trasferisce", "cite": "bookmarks/templates/bookmarks/read.html:66", "has": "new Readability(dom).parse()"}
+      ],
+      "entries": [
+        {"node": "Bookmarks page", "kind": "controllo dell'interfaccia", "what": "Snapshot and asset links in bookmark item or details modal"}
+      ],
+      "effects": [
+        {"node": "Asset download route", "kind": "returned value", "what": "streamed snapshot or attachment with CSP headers"},
+        {"node": "Reader view", "kind": "shown value", "what": "readable article view"}
+      ]
+    },
+    {
+      "name": "Tag creation, editing, deletion and merging",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "Tags page", "Tag", "Bookmark"],
+      "arrows": [
+        {"from": "User", "to": "Tags page", "data": "create, edit, delete, or merge tag submission", "kind": "attiva", "cite": "bookmarks/templates/tags/index.html:16", "has": "linkding:tags.merge"},
+        {"from": "Tag", "to": "Tags page", "data": "user tags annotated with bookmark counts", "kind": "legge", "cite": "bookmarks/views/tags.py:18", "has": "def tags_index("},
+        {"from": "Tags page", "to": "Tag", "data": "created, renamed, or deleted Tag rows", "kind": "scrive", "cite": "bookmarks/views/tags.py:65", "has": "def tag_new("},
+        {"from": "Tags page", "to": "Bookmark", "data": "reassigned bookmark-tag links during merge", "kind": "scrive", "cite": "bookmarks/views/tags.py:141", "has": "BookmarkTag.objects.bulk_create("}
+      ],
+      "entries": [
+        {"node": "Tags page", "kind": "controllo dell'interfaccia", "what": "Tag forms and modals under /tags"}
+      ],
+      "effects": [
+        {"node": "Tag", "kind": "state change", "what": "tags created, updated, deleted, or merged"},
+        {"node": "Bookmark", "kind": "state change", "what": "bookmarks re-linked to the target tag on merge"}
+      ]
+    },
+    {
+      "name": "Bundle configuration and live preview",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "Bundles page", "Bookmark bundle", "Bookmark"],
+      "arrows": [
+        {"from": "User", "to": "Bundles page", "data": "bundle filter criteria or reorder/delete action", "kind": "attiva", "cite": "bookmarks/templates/bundles/form.html:57", "has": "linkding:bundles.preview"},
+        {"from": "Bookmark", "to": "Bundles page", "data": "matching bookmarks rendered in preview Turbo frame", "kind": "legge", "cite": "bookmarks/views/bundles.py:91", "has": "def preview("},
+        {"from": "Bundles page", "to": "Bookmark bundle", "data": "created, edited, reordered, or deleted bundle", "kind": "scrive", "cite": "bookmarks/views/bundles.py:60", "has": "bundles.create_bundle("},
+        {"from": "Bookmark bundle", "to": "Bundles page", "data": "ordered list of user bundles", "kind": "legge", "cite": "bookmarks/views/bundles.py:16", "has": "def index("}
+      ],
+      "entries": [
+        {"node": "Bundles page", "kind": "controllo dell'interfaccia", "what": "Bundle list, editor, and preview frame under /bundles"}
+      ],
+      "effects": [
+        {"node": "Bookmark bundle", "kind": "state change", "what": "bundle saved, moved, or removed"},
+        {"node": "Bundles page", "kind": "shown value", "what": "live preview of bookmarks matched by the bundle"}
+      ]
+    },
+    {
+      "name": "Public shared bookmarks browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Guest", "Utility and PWA routes", "Global settings and toasts", "Bookmarks page", "Bookmark", "User and profile"],
+      "arrows": [
+        {"from": "Guest", "to": "Utility and PWA routes", "data": "GET /", "kind": "attiva", "cite": "bookmarks/views/root.py:7", "has": "def root(request):"},
+        {"from": "Global settings and toasts", "to": "Utility and PWA routes", "data": "landing_page setting", "kind": "legge", "cite": "bookmarks/views/root.py:13", "has": "LANDING_PAGE_SHARED_BOOKMARKS"},
+        {"from": "Utility and PWA routes", "to": "Bookmarks page", "data": "redirect to /bookmarks/shared", "kind": "chiama", "cite": "bookmarks/views/root.py:15", "has": "reverse(\"linkding:bookmarks.shared\")"},
+        {"from": "User and profile", "to": "Bookmarks page", "data": "guest profile theme and public sharing flags", "kind": "legge", "cite": "bookmarks/middlewares.py:42", "has": "global_settings.guest_profile_user"},
+        {"from": "Bookmark", "to": "Bookmarks page", "data": "publicly shared bookmarks", "kind": "legge", "cite": "bookmarks/queries.py:47", "has": "def query_shared_bookmarks("},
+        {"from": "Bookmarks page", "to": "Guest", "data": "read-only shared bookmarks page", "kind": "trasferisce", "cite": "bookmarks/views/bookmarks.py:120", "has": "def shared("}
+      ],
+      "entries": [
+        {"node": "Utility and PWA routes", "kind": "rotta", "what": "GET / or GET /bookmarks/shared as an unauthenticated visitor"}
+      ],
+      "effects": [
+        {"node": "Bookmarks page", "kind": "shown value", "what": "publicly shared bookmarks filtered by enable_public_sharing"}
+      ]
+    },
+    {
+      "name": "REST API bookmark and asset operations",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "API client",
+        "Authentication and access control",
+        "API and feed tokens",
+        "Bookmark API routes",
+        "Asset API routes",
+        "Tag, bundle and profile API routes",
+        "Bookmark",
+        "Bookmark asset",
+        "Tag",
+        "Bookmark bundle",
+        "Asset storage"
+      ],
+      "arrows": [
+        {"from": "API client", "to": "Authentication and access control", "data": "HTTP request with Authorization Token/Bearer header", "kind": "attiva", "cite": "bookmarks/api/auth.py:15", "has": "[\"Token\", \"Bearer\"]"},
+        {"from": "API and feed tokens", "to": "Authentication and access control", "data": "matched ApiToken and owning user", "kind": "legge", "cite": "bookmarks/api/auth.py:14", "has": "model = ApiToken"},
+        {"from": "Authentication and access control", "to": "Bookmark API routes", "data": "authenticated bookmark CRUD or SingleFile snapshot upload", "kind": "chiama", "cite": "bookmarks/api/routes.py:34", "has": "class BookmarkViewSet("},
+        {"from": "Authentication and access control", "to": "Asset API routes", "data": "authenticated asset list, download, upload, or delete", "kind": "chiama", "cite": "bookmarks/api/routes.py:169", "has": "class BookmarkAssetViewSet("},
+        {"from": "Authentication and access control", "to": "Tag, bundle and profile API routes", "data": "authenticated tag, bundle, or profile request", "kind": "chiama", "cite": "bookmarks/api/routes.py:240", "has": "class TagViewSet("},
+        {"from": "Bookmark API routes", "to": "Bookmark", "data": "created, updated, archived, or deleted bookmark", "kind": "scrive", "cite": "bookmarks/api/serializers.py:139", "has": "bookmarks.create_bookmark("},
+        {"from": "Bookmark API routes", "to": "Asset storage", "data": "SingleFile uploaded HTML snapshot", "kind": "scrive", "cite": "bookmarks/api/routes.py:161", "has": "assets.upload_snapshot("},
+        {"from": "Asset API routes", "to": "Bookmark asset", "data": "uploaded or removed asset record", "kind": "scrive", "cite": "bookmarks/api/routes.py:223", "has": "assets.upload_asset("},
+        {"from": "Asset storage", "to": "Asset API routes", "data": "streamed asset download bytes", "kind": "legge", "cite": "bookmarks/api/routes.py:193", "has": "assets.stream_asset_file("},
+        {"from": "Tag, bundle and profile API routes", "to": "Tag", "data": "created or deleted tag", "kind": "scrive", "cite": "bookmarks/api/serializers.py:203", "has": "get_or_create_tag("},
+        {"from": "Tag, bundle and profile API routes", "to": "Bookmark bundle", "data": "created, updated, or deleted bundle", "kind": "scrive", "cite": "bookmarks/api/serializers.py:62", "has": "bundles.create_bundle("}
+      ],
+      "entries": [
+        {"node": "Authentication and access control", "kind": "rotta", "what": "Authenticated REST calls under /api/"}
+      ],
+      "effects": [
+        {"node": "Bookmark", "kind": "state change", "what": "bookmarks, tags, bundles, and assets created, modified, or deleted"},
+        {"node": "Asset storage", "kind": "state change", "what": "uploaded assets and SingleFile snapshots persisted"}
+      ]
+    },
+    {
+      "name": "RSS feed syndication",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["API client", "RSS feeds", "API and feed tokens", "Bookmark"],
+      "arrows": [
+        {"from": "API client", "to": "RSS feeds", "data": "GET /feeds/<feed_key>/{all,unread,shared} or /feeds/shared", "kind": "attiva", "cite": "bookmarks/urls.py:102", "has": "feeds.AllBookmarksFeed()"},
+        {"from": "API and feed tokens", "to": "RSS feeds", "data": "FeedToken resolving feed owner", "kind": "legge", "cite": "bookmarks/feeds.py:37", "has": "FeedToken.objects.get("},
+        {"from": "Bookmark", "to": "RSS feeds", "data": "matching bookmarks and prefetched tags", "kind": "legge", "cite": "bookmarks/feeds.py:59", "has": "prefetch_related_objects(data, \"tags\")"},
+        {"from": "RSS feeds", "to": "API client", "data": "RSS XML feed", "kind": "trasferisce", "cite": "bookmarks/feeds.py:35", "has": "class BaseBookmarksFeed(Feed):"}
+      ],
+      "entries": [
+        {"node": "RSS feeds", "kind": "rotta", "what": "GET /feeds/<feed_key>/all, /unread, /shared, or /feeds/shared"}
+      ],
+      "effects": [
+        {"node": "RSS feeds", "kind": "returned value", "what": "RSS XML document of up to 100 (or limit query param) bookmarks"}
+      ]
+    },
+    {
+      "name": "Netscape HTML bookmark import",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["User", "General settings", "Bookmark and asset services", "Bookmark", "Tag", "Huey task queue"],
+      "arrows": [
+        {"from": "User", "to": "General settings", "data": "uploaded Netscape HTML file and import options", "kind": "attiva", "cite": "bookmarks/templates/settings/general.html:294", "has": "linkding:settings.import"},
+        {"from": "General settings", "to": "Bookmark and asset services", "data": "HTML content and ImportOptions", "kind": "chiama", "cite": "bookmarks/views/settings.py:257", "has": "importer.import_netscape_html("},
+        {"from": "Bookmark and asset services", "to": "Tag", "data": "bulk-created missing tags", "kind": "scrive", "cite": "bookmarks/services/importer.py:96", "has": "def _create_missing_tags("},
+        {"from": "Bookmark and asset services", "to": "Bookmark", "data": "created and updated bookmarks in batches", "kind": "scrive", "cite": "bookmarks/services/importer.py:59", "has": "def import_netscape_html("},
+        {"from": "Bookmark and asset services", "to": "Huey task queue", "data": "scheduled favicon and preview image loading jobs", "kind": "scrive", "cite": "bookmarks/services/importer.py:86", "has": "tasks.schedule_bookmarks_without_favicons("}
+      ],
+      "entries": [
+        {"node": "General settings", "kind": "controllo dell'interfaccia", "what": "Import form POST /settings/import (also available via manage.py import_netscape)"}
+      ],
+      "effects": [
+        {"node": "Bookmark", "kind": "state change", "what": "bookmarks and tags imported"},
+        {"node": "Huey task queue", "kind": "state change", "what": "favicon and preview backfill tasks enqueued"}
+      ]
+    },
+    {
+      "name": "Netscape HTML bookmark export",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["User", "General settings", "Bookmark and asset services", "Bookmark"],
+      "arrows": [
+        {"from": "User", "to": "General settings", "data": "click on Download (.html)", "kind": "attiva", "cite": "bookmarks/templates/settings/general.html:325", "has": "linkding:settings.export"},
+        {"from": "Bookmark", "to": "General settings", "data": "all user bookmarks with tags", "kind": "legge", "cite": "bookmarks/views/settings.py:278", "has": "def bookmark_export("},
+        {"from": "General settings", "to": "Bookmark and asset services", "data": "bookmarks list to serialize", "kind": "chiama", "cite": "bookmarks/views/settings.py:284", "has": "exporter.export_netscape_html("},
+        {"from": "General settings", "to": "User", "data": "Netscape HTML attachment download", "kind": "trasferisce", "cite": "bookmarks/views/settings.py:288", "has": "bookmarks_%Y-%m-%d_%H-%M-%S.html"}
+      ],
+      "entries": [
+        {"node": "General settings", "kind": "controllo dell'interfaccia", "what": "Download (.html) button GET /settings/export"}
+      ],
+      "effects": [
+        {"node": "General settings", "kind": "returned value", "what": "Netscape bookmarks HTML file download"}
+      ]
+    },
+    {
+      "name": "User preferences and custom CSS update",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["User", "General settings", "User and profile", "Huey task queue", "Utility and PWA routes"],
+      "arrows": [
+        {"from": "User", "to": "General settings", "data": "profile form submission or refresh/snapshot action", "kind": "attiva", "cite": "bookmarks/templates/settings/general.html:238", "has": "name=\"update_profile\""},
+        {"from": "General settings", "to": "User and profile", "data": "updated theme, display flags, auto-tagging rules, and custom CSS hash", "kind": "scrive", "cite": "bookmarks/views/settings.py:106", "has": "UserProfileForm(request.POST"},
+        {"from": "General settings", "to": "Huey task queue", "data": "optional favicon/preview backfill or missing HTML snapshot tasks", "kind": "scrive", "cite": "bookmarks/views/settings.py:79", "has": "tasks.schedule_refresh_favicons("},
+        {"from": "User and profile", "to": "Utility and PWA routes", "data": "custom CSS text served at /custom_css", "kind": "legge", "cite": "bookmarks/views/custom_css.py:6", "has": "def custom_css("}
+      ],
+      "entries": [
+        {"node": "General settings", "kind": "controllo dell'interfaccia", "what": "Profile settings form POST /settings/update"}
+      ],
+      "effects": [
+        {"node": "User and profile", "kind": "state change", "what": "user preferences and custom CSS persisted"},
+        {"node": "Huey task queue", "kind": "state change", "what": "optional background refresh tasks scheduled"}
+      ]
+    },
+    {
+      "name": "Background HTML and PDF snapshot capture",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Huey task queue",
+        "HTML snapshot processor",
+        "Bookmark and asset services",
+        "Bookmarked websites",
+        "Asset storage",
+        "Bookmark asset",
+        "Bookmark"
+      ],
+      "arrows": [
+        {"from": "Huey task queue", "to": "HTML snapshot processor", "data": "serialized snapshot processing task or consumer startup hook", "kind": "attiva", "cite": "bookmarks/services/tasks.py:304", "has": "def _process_html_snapshots_task():"},
+        {"from": "Bookmark asset", "to": "HTML snapshot processor", "data": "next pending snapshot BookmarkAsset", "kind": "legge", "cite": "bookmarks/services/tasks.py:313", "has": "_get_next_pending_asset()"},
+        {"from": "HTML snapshot processor", "to": "Bookmark and asset services", "data": "pending asset to capture", "kind": "chiama", "cite": "bookmarks/services/tasks.py:340", "has": "assets.create_snapshot(asset)"},
+        {"from": "Bookmark and asset services", "to": "Bookmarked websites", "data": "single-file/Chromium capture or SSRF-guarded PDF download", "kind": "chiama", "cite": "bookmarks/services/assets.py:63", "has": "singlefile.create_snapshot("},
+        {"from": "Bookmark and asset services", "to": "Asset storage", "data": "gzipped HTML or PDF snapshot file in data/assets", "kind": "scrive", "cite": "bookmarks/services/assets.py:70", "has": "gzip.open(filepath, \"wb\")"},
+        {"from": "Bookmark and asset services", "to": "Bookmark asset", "data": "completed or failed status and file size", "kind": "scrive", "cite": "bookmarks/services/assets.py:42", "has": "def create_snapshot("},
+        {"from": "Bookmark and asset services", "to": "Bookmark", "data": "updated latest_snapshot pointer", "kind": "scrive", "cite": "bookmarks/services/assets.py:87", "has": "asset.bookmark.latest_snapshot = asset"}
+      ],
+      "entries": [
+        {"node": "Huey task queue", "kind": "messaggio", "what": "_process_html_snapshots_task or Huey worker startup hook"}
+      ],
+      "effects": [
+        {"node": "Asset storage", "kind": "state change", "what": "gzipped snapshot file written in data/assets"},
+        {"node": "Bookmark asset", "kind": "state change", "what": "asset status updated to complete or failure"}
+      ]
+    },
+    {
+      "name": "Background Wayback archive, favicon and preview fetch",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Huey task queue",
+        "Web archive, favicon and preview tasks",
+        "Bookmark and asset services",
+        "Internet Archive",
+        "Google Favicon service",
+        "Bookmarked websites",
+        "Favicon storage",
+        "Preview image storage",
+        "Bookmark"
+      ],
+      "arrows": [
+        {"from": "Huey task queue", "to": "Web archive, favicon and preview tasks", "data": "queued bookmark_id task message", "kind": "attiva", "cite": "bookmarks/services/tasks.py:38", "has": "huey.task(retries=retries"},
+        {"from": "Bookmark", "to": "Web archive, favicon and preview tasks", "data": "bookmark URL", "kind": "legge", "cite": "bookmarks/services/tasks.py:72", "has": "Bookmark.objects.get(id=bookmark_id)"},
+        {"from": "Web archive, favicon and preview tasks", "to": "Internet Archive", "data": "Wayback Machine Save API request", "kind": "chiama", "cite": "bookmarks/services/tasks.py:60", "has": "waybackpy.WaybackMachineSaveAPI("},
+        {"from": "Web archive, favicon and preview tasks", "to": "Bookmark and asset services", "data": "favicon, preview image, or metadata refresh call", "kind": "chiama", "cite": "bookmarks/services/tasks.py:135", "has": "favicon_loader.load_favicon("},
+        {"from": "Bookmark and asset services", "to": "Google Favicon service", "data": "HTTP GET for domain favicon", "kind": "chiama", "cite": "bookmarks/services/favicon_loader.py:76", "has": "requests.get(favicon_url"},
+        {"from": "Bookmark and asset services", "to": "Favicon storage", "data": "cached favicon image file", "kind": "scrive", "cite": "bookmarks/services/favicon_loader.py:81", "has": "with open(favicon_path, \"wb\")"},
+        {"from": "Bookmark and asset services", "to": "Bookmarked websites", "data": "SSRF-guarded GET for og:image preview and metadata", "kind": "chiama", "cite": "bookmarks/services/preview_image_loader.py:38", "has": "http_client.get(image_url"},
+        {"from": "Bookmark and asset services", "to": "Preview image storage", "data": "cached preview image file", "kind": "scrive", "cite": "bookmarks/services/preview_image_loader.py:78", "has": "with open(preview_image_path, \"wb\")"},
+        {"from": "Web archive, favicon and preview tasks", "to": "Bookmark", "data": "saved web_archive_snapshot_url, favicon_file, preview_image_file, or refreshed metadata", "kind": "scrive", "cite": "bookmarks/services/tasks.py:65", "has": "update_fields=[\"web_archive_snapshot_url\"]"}
+      ],
+      "entries": [
+        {"node": "Huey task queue", "kind": "messaggio", "what": "Queued Wayback, favicon, preview image, and metadata refresh tasks"}
+      ],
+      "effects": [
+        {"node": "Favicon storage", "kind": "state change", "what": "domain favicon cached in data/favicons"},
+        {"node": "Preview image storage", "kind": "state change", "what": "preview image cached in data/previews"},
+        {"node": "Bookmark", "kind": "state change", "what": "bookmark metadata and archive/image references updated"}
+      ]
+    },
+    {
+      "name": "Latest release version check",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["User", "General settings", "GitHub"],
+      "arrows": [
+        {"from": "User", "to": "General settings", "data": "GET /settings/general", "kind": "attiva", "cite": "bookmarks/views/settings.py:32", "has": "def general("},
+        {"from": "General settings", "to": "GitHub", "data": "cached hourly GET to linkding latest release API", "kind": "chiama", "cite": "bookmarks/views/settings.py:146", "has": "requests.get(latest_version_url"},
+        {"from": "General settings", "to": "User", "data": "installed version and latest release badge", "kind": "trasferisce", "cite": "bookmarks/views/settings.py:41", "has": "version_info = get_version_info("}
+      ],
+      "entries": [
+        {"node": "General settings", "kind": "rotta", "what": "GET /settings or /settings/general"}
+      ],
+      "effects": [
+        {"node": "General settings", "kind": "shown value", "what": "version string with latest release comparison"}
+      ]
+    },
+    {
+      "name": "Admin data and background task queue inspection",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Admin panel", "Database", "Huey task queue"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin panel", "data": "admin model actions or GET /admin/tasks/", "kind": "attiva", "cite": "bookmarks/admin.py:85", "has": "\"tasks/\""},
+        {"from": "Database", "to": "Admin panel", "data": "registered models (bookmarks, assets, tags, bundles, users, tokens, toasts)", "kind": "legge", "cite": "bookmarks/admin.py:337", "has": "linkding_admin_site.register(Bookmark"},
+        {"from": "Admin panel", "to": "Database", "data": "admin edits and bulk bookmark/tag actions", "kind": "scrive", "cite": "bookmarks/admin.py:145", "has": "def delete_selected_bookmarks("},
+        {"from": "Huey task queue", "to": "Admin panel", "data": "paginated serialized Huey tasks from task table", "kind": "legge", "cite": "bookmarks/admin.py:52", "has": "select data from task where queue=?"}
+      ],
+      "entries": [
+        {"node": "Admin panel", "kind": "rotta", "what": "Django Admin under /admin/ and /admin/tasks/"}
+      ],
+      "effects": [
+        {"node": "Database", "kind": "state change", "what": "models created, edited, or deleted by staff"},
+        {"node": "Admin panel", "kind": "shown value", "what": "admin tables and queued Huey tasks page"}
+      ]
+    },
+    {
+      "name": "Global settings configuration",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "General settings", "Global settings and toasts"],
+      "arrows": [
+        {"from": "Administrator", "to": "General settings", "data": "global settings form submission", "kind": "attiva", "cite": "bookmarks/templates/settings/general.html:278", "has": "name=\"update_global_settings\""},
+        {"from": "General settings", "to": "Global settings and toasts", "data": "updated landing_page, guest_profile_user, and enable_link_prefetch", "kind": "scrive", "cite": "bookmarks/views/settings.py:132", "has": "GlobalSettingsForm(request.POST"}
+      ],
+      "entries": [
+        {"node": "General settings", "kind": "controllo dell'interfaccia", "what": "Superuser global settings section on /settings/general"}
+      ],
+      "effects": [
+        {"node": "Global settings and toasts", "kind": "state change", "what": "singleton GlobalSettings updated"}
+      ]
+    },
+    {
+      "name": "Database and full data backup",
+      "area": "dati dell'utente",
+      "types": ["operativo"],
+      "nodes": ["Administrator", "Management CLI", "Database", "Asset storage", "Favicon storage", "Preview image storage"],
+      "arrows": [
+        {"from": "Administrator", "to": "Management CLI", "data": "python manage.py full_backup <dest> (or backup)", "kind": "attiva", "cite": "bookmarks/management/commands/full_backup.py:9", "has": "class Command(BaseCommand):"},
+        {"from": "Database", "to": "Management CLI", "data": "SQLite online backup of data/db.sqlite3", "kind": "legge", "cite": "bookmarks/management/commands/full_backup.py:73", "has": "source_db.backup(backup_db"},
+        {"from": "Asset storage", "to": "Management CLI", "data": "files from data/assets archived into zip", "kind": "legge", "cite": "bookmarks/management/commands/full_backup.py:36", "has": "zip_file.write(file_path, os.path.join(\"assets\", file))"},
+        {"from": "Favicon storage", "to": "Management CLI", "data": "files from data/favicons archived into zip", "kind": "legge", "cite": "bookmarks/management/commands/full_backup.py:49", "has": "zip_file.write(file_path, os.path.join(\"favicons\", file))"},
+        {"from": "Preview image storage", "to": "Management CLI", "data": "files from data/previews archived into zip", "kind": "legge", "cite": "bookmarks/management/commands/full_backup.py:62", "has": "zip_file.write(file_path, os.path.join(\"previews\", file))"}
+      ],
+      "entries": [
+        {"node": "Management CLI", "kind": "comando", "what": "manage.py full_backup and manage.py backup"}
+      ],
+      "effects": [
+        {"node": "Management CLI", "kind": "returned value", "what": "compressed zip archive of database and data directory"}
+      ]
+    },
+    {
+      "name": "Container startup and health check",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Container images",
+        "Management CLI",
+        "Secret key file",
+        "Database",
+        "User and profile",
+        "Huey task queue",
+        "Background worker",
+        "Web app",
+        "Utility and PWA routes"
+      ],
+      "arrows": [
+        {"from": "Container images", "to": "Management CLI", "data": "bootstrap.sh runs generate_secret_key, migrate, enable_wal, create_initial_superuser, migrate_tasks", "kind": "chiama", "cite": "bootstrap.sh:17", "has": "python manage.py generate_secret_key"},
+        {"from": "Management CLI", "to": "Secret key file", "data": "random Django secret key if absent", "kind": "scrive", "cite": "bookmarks/management/commands/generate_secret_key.py:21", "has": "open(secret_key_file, \"w\")"},
+        {"from": "Management CLI", "to": "Database", "data": "Django migrations and SQLite WAL journal mode", "kind": "scrive", "cite": "bootstrap.sh:19", "has": "python manage.py migrate"},
+        {"from": "Management CLI", "to": "User and profile", "data": "initial superuser from LD_SUPERUSER_NAME/PASSWORD", "kind": "scrive", "cite": "bookmarks/management/commands/create_initial_superuser.py:38", "has": "user.save()"},
+        {"from": "Management CLI", "to": "Huey task queue", "data": "migrated legacy background tasks", "kind": "scrive", "cite": "bootstrap.sh:25", "has": "python manage.py migrate_tasks"},
+        {"from": "Container images", "to": "Background worker", "data": "supervisord starting python manage.py run_huey -f", "kind": "attiva", "cite": "bootstrap.sh:37", "has": "supervisord -c supervisord-tasks.conf"},
+        {"from": "Container images", "to": "Web app", "data": "uwsgi serving bookmarks.wsgi:application on port 9090", "kind": "attiva", "cite": "bootstrap.sh:39", "has": "exec uwsgi --http"},
+        {"from": "Secret key file", "to": "Web app", "data": "SECRET_KEY loaded by bookmarks.settings.prod", "kind": "legge", "cite": "bookmarks/settings/prod.py:20", "has": "SECRET_KEY = f.read().strip()"},
+        {"from": "Container images", "to": "Utility and PWA routes", "data": "Docker HEALTHCHECK curl GET /health every 30s", "kind": "chiama", "cite": "docker/default.Dockerfile:80", "has": "curl -f http://localhost:"},
+        {"from": "Database", "to": "Utility and PWA routes", "data": "default connection liveness check", "kind": "legge", "cite": "bookmarks/views/health.py:12", "has": "connections[\"default\"].ensure_connection()"}
+      ],
+      "entries": [
+        {"node": "Container images", "kind": "avvio di un processo", "what": "Container CMD ./bootstrap.sh"},
+        {"node": "Container images", "kind": "orario", "what": "Docker HEALTHCHECK every 30 seconds"}
+      ],
+      "effects": [
+        {"node": "Web app", "kind": "state change", "what": "uWSGI HTTP server listening on LD_SERVER_PORT (default 9090)"},
+        {"node": "Background worker", "kind": "state change", "what": "Huey task consumer running under supervisord"},
+        {"node": "Utility and PWA routes", "kind": "returned value", "what": "200 JSON healthy or 500 unhealthy"}
+      ]
+    },
+    {
+      "name": "Development asset live reload",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Static files", "Utility and PWA routes", "Browser"],
+      "arrows": [
+        {"from": "Static files", "to": "Utility and PWA routes", "data": "Django autoreload file_changed signal for CSS/JS/HTML", "kind": "attiva", "cite": "bookmarks/views/reload.py:54", "has": "def handle_file_changed("},
+        {"from": "Utility and PWA routes", "to": "Browser", "data": "Server-Sent Events connected and file_change stream on /live_reload", "kind": "trasferisce", "cite": "bookmarks/views/reload.py:42", "has": "content_type=\"text/event-stream\""},
+        {"from": "Browser", "to": "Utility and PWA routes", "data": "EventSource connection from live-reload.js", "kind": "chiama", "cite": "bookmarks/static/live-reload.js:9", "has": "new EventSource(RELOAD_URL)"}
+      ],
+      "entries": [
+        {"node": "Static files", "kind": "evento del sistema operativo", "what": "Modified CSS, JS, or HTML file watched by Django autoreloader in DEBUG mode"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "browser reloads the page via window.location.reload()"}
+      ]
+    },
+    {
+      "name": "CI testing and multi-architecture container release",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "CI and release workflows",
+        "Github Actions",
+        "Local development and test environments",
+        "Container images",
+        "Docker Hub",
+        "GitHub Container Registry",
+        "GitHub",
+        "Dependabot",
+        "Documentation site"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push to master, pull request, or workflow_dispatch", "kind": "attiva", "cite": ".github/workflows/main.yaml:4", "has": "pull_request:"},
+        {"from": "Github Actions", "to": "CI and release workflows", "data": "execution of main.yaml, build.yaml, or build-test.yaml", "kind": "attiva", "cite": ".github/workflows/main.yaml:12", "has": "runs-on: ubuntu-latest"},
+        {"from": "CI and release workflows", "to": "Local development and test environments", "data": "pytest unit tests and Playwright E2E browser tests", "kind": "chiama", "cite": ".github/workflows/main.yaml:33", "has": "uv run pytest -n auto"},
+        {"from": "Docker Hub", "to": "Container images", "data": "node:22-alpine and python:3.13.7 base images", "kind": "legge", "cite": "docker/default.Dockerfile:2", "has": "node:22-alpine"},
+        {"from": "GitHub", "to": "Container images", "data": "latest uBlock Origin Lite release archive for plus images", "kind": "legge", "cite": "scripts/setup-ublock.sh:8", "has": "uBlockOrigin/uBOL-home/releases"},
+        {"from": "CI and release workflows", "to": "Container images", "data": "multi-arch Docker Buildx build of default, alpine, plus, and plus-alpine targets", "kind": "chiama", "cite": ".github/workflows/build.yaml:36", "has": "docker/build-push-action@v6"},
+        {"from": "Container images", "to": "Docker Hub", "data": "pushed sissbruecker/linkding release images", "kind": "scrive", "cite": ".github/workflows/build.yaml:42", "has": "sissbruecker/linkding:latest"},
+        {"from": "Container images", "to": "GitHub Container Registry", "data": "pushed ghcr.io/sissbruecker/linkding images and buildcache", "kind": "scrive", "cite": ".github/workflows/build.yaml:44", "has": "ghcr.io/sissbruecker/linkding:latest"},
+        {"from": "Dependabot", "to": "Documentation site", "data": "weekly security update check on /docs npm packages", "kind": "chiama", "cite": ".github/dependabot.yml:4", "has": "directory: \"/docs\""}
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "evento del repository", "what": "Push to master, pull request, or manual workflow_dispatch"},
+        {"node": "Dependabot", "kind": "orario", "what": "Weekly npm security check for /docs"}
+      ],
+      "effects": [
+        {"node": "Docker Hub", "kind": "state change", "what": "updated release container images published"},
+        {"node": "GitHub Container Registry", "kind": "state change", "what": "updated release/test images and cache published"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "pyproject.toml", "kind": "python-project"},
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"},
+    {"path": "docs", "manifest": "docs/package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {
+      "what": "Top-level folder assets/ (Affinity Designer sources and PNG/SVG branding art)",
+      "why": "Design assets and README graphics, not loaded at runtime by the web application."
+    },
+    {
+      "what": "Deployment of the Documentation site (docs/) to linkding.link",
+      "why": "No CI workflow or hosting manifest in the repository deploys docs/; docs/README.md is the default Starlight starter template."
+    },
+    {
+      "what": "Browser extensions (Firefox and Chrome) and Apple Shortcut integration",
+      "why": "The browser extensions live in a separate repository (sissbruecker/linkding-extension); docs/src/assets/Add To Linkding.shortcut is a binary shortcut artifact outside the server runtime."
+    },
+    {
+      "what": "Legacy Monolith snapshot backend (bookmarks/services/monolith.py)",
+      "why": "Kept in the codebase with settings LD_MONOLITH_PATH/LD_MONOLITH_OPTIONS and unit tests, but unused at runtime after switching to single-file."
+    },
+    {
+      "what": "Third-party build download hosts in Dockerfiles (PyPI, npm registry, astral.sh, sqlite.org, deb.nodesource.com, Debian/Alpine apt/apk mirrors)",
+      "why": "Build-time package/source downloads inside docker/default.Dockerfile and docker/alpine.Dockerfile rather than runtime application integrations; recorded in graph.json external_calls."
+    }
+  ]
+}

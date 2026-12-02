@@ -1,0 +1,5054 @@
+{
+  "languages": [
+    {
+      "path": "packages/db/schema.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "apps/web/app/page.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "apps/web/next.config.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "apps/landing/src/pages/index.astro",
+      "language": "Astro"
+    },
+    {
+      "path": "tooling/tailwind/globals.css",
+      "language": "CSS"
+    },
+    {
+      "path": "apps/browser-extension/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "packages/db/drizzle/0000_luxuriant_johnny_blaze.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "docs/docs/api/add-bookmark-to-list.api.mdx",
+      "language": "MDX"
+    },
+    {
+      "path": "start-dev.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "docker/root/etc/s6-overlay/scripts/drop-privileges",
+      "language": "Shell"
+    },
+    {
+      "path": "docker/root/etc/s6-overlay/s6-rc.d/svc-web/run",
+      "language": "Shell"
+    },
+    {
+      "path": "docker/Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "docker/docker-bake.hcl",
+      "language": "HCL"
+    },
+    {
+      "path": "kubernetes/Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "docker/garage/garage.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "apps/mobile/plugins/network_security_config.xml",
+      "language": "XML"
+    },
+    {
+      "path": "apps/browser-extension/src/assets/react.svg",
+      "language": "SVG"
+    },
+    {
+      "path": "patches/react-tweet@3.2.2.patch",
+      "language": "Diff"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "release-notes/",
+      "why": "documentation"
+    },
+    {
+      "path": "charts/",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/versioned_docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/versioned_sidebars/",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/docs/api/",
+      "why": "generated"
+    },
+    {
+      "path": "packages/db/drizzle/",
+      "why": "generated"
+    },
+    {
+      "path": "packages/open-api/karakeep-openapi-spec.json",
+      "why": "generated"
+    },
+    {
+      "path": "packages/sdk/src/karakeep-api.d.ts",
+      "why": "generated"
+    },
+    {
+      "path": "screenshots/",
+      "why": "binary"
+    },
+    {
+      "path": "snapshots/",
+      "why": "binary"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": "AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "GEMINI.md",
+      "why": "documentation"
+    },
+    {
+      "path": "skills/",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "@karakeep/browser-extension",
+      "kind": "npm-package",
+      "root": "apps/browser-extension",
+      "manifest": "apps/browser-extension/package.json",
+      "source_roots": [
+        "apps/browser-extension/src"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/shared-react",
+        "@karakeep/tailwind-config",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/browser-extension/tsconfig.json"
+        ],
+        "entry_files": [
+          "apps/browser-extension/index.html",
+          "apps/browser-extension/src/main.tsx",
+          "apps/browser-extension/src/background/background.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/cli",
+      "kind": "npm-package",
+      "root": "apps/cli",
+      "manifest": "apps/cli/package.json",
+      "source_roots": [
+        "apps/cli/src"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/cli/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/cli/src/*"
+          ]
+        },
+        "entry_files": [
+          "apps/cli/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/landing",
+      "kind": "npm-package",
+      "root": "apps/landing",
+      "manifest": "apps/landing/package.json",
+      "source_roots": [
+        "apps/landing/src",
+        "apps/landing/components",
+        "apps/landing/lib"
+      ],
+      "depends_on": [
+        "@karakeep/tailwind-config",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/landing/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/landing/*"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@karakeep/mcp",
+      "kind": "npm-package",
+      "root": "apps/mcp",
+      "manifest": "apps/mcp/package.json",
+      "source_roots": [
+        "apps/mcp/src"
+      ],
+      "depends_on": [
+        "@karakeep/sdk",
+        "@karakeep/shared",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/mcp/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/mcp/src/*"
+          ]
+        },
+        "entry_files": [
+          "apps/mcp/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/mobile",
+      "kind": "npm-package",
+      "root": "apps/mobile",
+      "manifest": "apps/mobile/package.json",
+      "source_roots": [
+        "apps/mobile/app",
+        "apps/mobile/components",
+        "apps/mobile/lib",
+        "apps/mobile/plugins",
+        "apps/mobile/theme"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/shared-react",
+        "@karakeep/tailwind-config",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/mobile/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/mobile/*"
+          ]
+        },
+        "entry_files": [
+          "apps/mobile/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/web",
+      "kind": "npm-package",
+      "root": "apps/web",
+      "manifest": "apps/web/package.json",
+      "source_roots": [
+        "apps/web/app",
+        "apps/web/components",
+        "apps/web/lib",
+        "apps/web/server"
+      ],
+      "depends_on": [
+        "@karakeep/api",
+        "@karakeep/db",
+        "@karakeep/shared",
+        "@karakeep/shared-react",
+        "@karakeep/shared-server",
+        "@karakeep/tailwind-config",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/web/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "apps/web/*"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@karakeep/workers",
+      "kind": "npm-package",
+      "root": "apps/workers",
+      "manifest": "apps/workers/package.json",
+      "source_roots": [
+        "apps/workers/workers",
+        "apps/workers/scripts"
+      ],
+      "depends_on": [
+        "@karakeep/db",
+        "@karakeep/shared",
+        "@karakeep/shared-server",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "apps/workers/tsconfig.json"
+        ],
+        "paths": {
+          "playwright": [
+            "node_modules/patchright"
+          ]
+        },
+        "entry_files": [
+          "apps/workers/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/docs",
+      "kind": "npm-package",
+      "root": "docs",
+      "manifest": "docs/package.json",
+      "source_roots": [
+        "docs/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "docs/tsconfig.json"
+        ],
+        "paths": {
+          "@site/*": [
+            "docs/*"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@karakeep/root",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "scripts"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@karakeep/api",
+      "kind": "npm-package",
+      "root": "packages/api",
+      "manifest": "packages/api/package.json",
+      "source_roots": [
+        "packages/api/middlewares",
+        "packages/api/routes",
+        "packages/api/utils"
+      ],
+      "depends_on": [
+        "@karakeep/db",
+        "@karakeep/shared",
+        "@karakeep/shared-server",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/api/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/api/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/benchmarks",
+      "kind": "npm-package",
+      "root": "packages/benchmarks",
+      "manifest": "packages/benchmarks/package.json",
+      "source_roots": [
+        "packages/benchmarks/src"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/benchmarks/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/benchmarks/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/db",
+      "kind": "npm-package",
+      "root": "packages/db",
+      "manifest": "packages/db/package.json",
+      "source_roots": [
+        "packages/db"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/db/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/db/index.ts",
+          "packages/db/migrate.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/e2e_tests",
+      "kind": "npm-package",
+      "root": "packages/e2e_tests",
+      "manifest": "packages/e2e_tests/package.json",
+      "source_roots": [
+        "packages/e2e_tests/tests",
+        "packages/e2e_tests/setup",
+        "packages/e2e_tests/utils"
+      ],
+      "depends_on": [
+        "@karakeep/plugins",
+        "@karakeep/sdk",
+        "@karakeep/shared",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/e2e_tests/tsconfig.json"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/open-api",
+      "kind": "npm-package",
+      "root": "packages/open-api",
+      "manifest": "packages/open-api/package.json",
+      "source_roots": [
+        "packages/open-api/lib"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/open-api/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/open-api/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/plugins",
+      "kind": "npm-package",
+      "root": "packages/plugins",
+      "manifest": "packages/plugins/package.json",
+      "source_roots": [
+        "packages/plugins/assetstore-filesystem",
+        "packages/plugins/assetstore-s3",
+        "packages/plugins/lib",
+        "packages/plugins/queue-liteque",
+        "packages/plugins/queue-restate",
+        "packages/plugins/ratelimit-memory",
+        "packages/plugins/ratelimit-redis",
+        "packages/plugins/search-meilisearch",
+        "packages/plugins/vectorstore-meilisearch"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/plugins/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/plugins/assetstore-filesystem/index.ts",
+          "packages/plugins/assetstore-s3/index.ts",
+          "packages/plugins/queue-liteque/index.ts",
+          "packages/plugins/queue-restate/index.ts",
+          "packages/plugins/ratelimit-memory/index.ts",
+          "packages/plugins/ratelimit-redis/index.ts",
+          "packages/plugins/search-meilisearch/index.ts",
+          "packages/plugins/vectorstore-meilisearch/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/sdk",
+      "kind": "npm-package",
+      "root": "packages/sdk",
+      "manifest": "packages/sdk/package.json",
+      "source_roots": [
+        "packages/sdk/src"
+      ],
+      "depends_on": [
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/sdk/tsconfig.json",
+          "packages/sdk/tsconfig.build.json"
+        ],
+        "paths": {
+          "@/*": [
+            "packages/sdk/src/*"
+          ]
+        },
+        "entry_files": [
+          "packages/sdk/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/shared",
+      "kind": "npm-package",
+      "root": "packages/shared",
+      "manifest": "packages/shared/package.json",
+      "source_roots": [
+        "packages/shared"
+      ],
+      "depends_on": [
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/shared/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/shared/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/shared-react",
+      "kind": "npm-package",
+      "root": "packages/shared-react",
+      "manifest": "packages/shared-react/package.json",
+      "source_roots": [
+        "packages/shared-react/components",
+        "packages/shared-react/hooks",
+        "packages/shared-react/lib",
+        "packages/shared-react/providers"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/shared-react/tsconfig.json"
+        ],
+        "paths": {
+          "@/*": [
+            "packages/shared-react/*"
+          ]
+        }
+      }
+    },
+    {
+      "name": "@karakeep/shared-server",
+      "kind": "npm-package",
+      "root": "packages/shared-server",
+      "manifest": "packages/shared-server/package.json",
+      "source_roots": [
+        "packages/shared-server/src"
+      ],
+      "depends_on": [
+        "@karakeep/db",
+        "@karakeep/plugins",
+        "@karakeep/shared",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/shared-server/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/shared-server/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/trpc",
+      "kind": "npm-package",
+      "root": "packages/trpc",
+      "manifest": "packages/trpc/package.json",
+      "source_roots": [
+        "packages/trpc/lib",
+        "packages/trpc/models",
+        "packages/trpc/routers"
+      ],
+      "depends_on": [
+        "@karakeep/db",
+        "@karakeep/shared",
+        "@karakeep/shared-server",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "packages/trpc/tsconfig.json"
+        ],
+        "entry_files": [
+          "packages/trpc/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/github",
+      "kind": "npm-package",
+      "root": "tooling/github",
+      "manifest": "tooling/github/package.json",
+      "source_roots": [
+        "tooling/github/setup"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "oxlint",
+      "kind": "npm-package",
+      "root": "tooling/oxlint",
+      "manifest": "tooling/oxlint/package.json",
+      "source_roots": [
+        "tooling/oxlint"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@karakeep/tailwind-config",
+      "kind": "npm-package",
+      "root": "tooling/tailwind",
+      "manifest": "tooling/tailwind/package.json",
+      "source_roots": [
+        "tooling/tailwind"
+      ],
+      "depends_on": [
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "tooling/tailwind/tsconfig.json"
+        ],
+        "entry_files": [
+          "tooling/tailwind/native.ts",
+          "tooling/tailwind/web.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/tsconfig",
+      "kind": "npm-package",
+      "root": "tooling/typescript",
+      "manifest": "tooling/typescript/package.json",
+      "source_roots": [
+        "tooling/typescript"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@karakeep/compare-models",
+      "kind": "npm-package",
+      "root": "tools/compare-models",
+      "manifest": "tools/compare-models/package.json",
+      "source_roots": [
+        "tools/compare-models/src"
+      ],
+      "depends_on": [
+        "@karakeep/sdk",
+        "@karakeep/shared"
+      ],
+      "config": {
+        "tsconfig": [
+          "tools/compare-models/tsconfig.json"
+        ],
+        "entry_files": [
+          "tools/compare-models/src/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "@karakeep/seed-snapshot",
+      "kind": "npm-package",
+      "root": "tools/seed-snapshot",
+      "manifest": "tools/seed-snapshot/package.json",
+      "source_roots": [
+        "tools/seed-snapshot/src"
+      ],
+      "depends_on": [
+        "@karakeep/shared",
+        "@karakeep/trpc",
+        "@karakeep/tsconfig"
+      ],
+      "config": {
+        "tsconfig": [
+          "tools/seed-snapshot/tsconfig.json"
+        ],
+        "entry_files": [
+          "tools/seed-snapshot/src/index.ts",
+          "tools/seed-snapshot/src/apply.ts"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "pnpm",
+    "root": ".",
+    "members": [
+      "apps/browser-extension",
+      "apps/cli",
+      "apps/landing",
+      "apps/mcp",
+      "apps/mobile",
+      "apps/web",
+      "apps/workers",
+      "docs",
+      "packages/api",
+      "packages/benchmarks",
+      "packages/db",
+      "packages/e2e_tests",
+      "packages/open-api",
+      "packages/plugins",
+      "packages/sdk",
+      "packages/shared",
+      "packages/shared-react",
+      "packages/shared-server",
+      "packages/trpc",
+      "tooling/github",
+      "tooling/oxlint",
+      "tooling/tailwind",
+      "tooling/typescript",
+      "tools/compare-models",
+      "tools/seed-snapshot"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".nvmrc"
+    },
+    {
+      "tool": "pnpm",
+      "version": "11.28.9",
+      "declared_in": "package.json#packageManager"
+    },
+    {
+      "tool": "node",
+      "version": ">=18.0",
+      "declared_in": "docs/package.json#engines"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": "tooling/github/setup/action.yml"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": "docker/Dockerfile"
+    },
+    {
+      "tool": "node",
+      "version": "24-alpine",
+      "declared_in": "docker/Dockerfile.dev"
+    },
+    {
+      "tool": "rust",
+      "version": "1-bookworm",
+      "declared_in": "docker/Dockerfile"
+    },
+    {
+      "tool": "java",
+      "version": "17",
+      "declared_in": ".github/workflows/android.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@radix-ui/react-dialog",
+      "declared": "^1.1.14",
+      "resolved": "1.1.14",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@radix-ui/react-popover",
+      "declared": "^1.1.14",
+      "resolved": "1.1.14",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@radix-ui/react-select",
+      "declared": "^2.2.5",
+      "resolved": "2.2.5",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@radix-ui/react-slot",
+      "declared": "^1.2.4",
+      "resolved": "1.2.4",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@radix-ui/react-switch",
+      "declared": "^1.2.5",
+      "resolved": "1.2.5",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@tanstack/react-query",
+      "declared": "5.90.2",
+      "resolved": "5.90.2",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@tanstack/react-query-persist-client",
+      "declared": "5.90.2",
+      "resolved": "5.90.2",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@trpc/client",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@trpc/server",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@trpc/tanstack-react-query",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@uidotdev/usehooks",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "class-variance-authority",
+      "declared": "^0.7.0",
+      "resolved": "0.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "clsx",
+      "declared": "^2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "cmdk",
+      "declared": "^1.1.1",
+      "resolved": "1.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "lucide-react",
+      "declared": "^0.501.0",
+      "resolved": "0.501.0",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "react-dom",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "react-router-dom",
+      "declared": "^6.30.6",
+      "resolved": "6.30.6",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "single-file-core",
+      "declared": "^1.5.84",
+      "resolved": "1.5.84",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "tailwind-merge",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "tailwindcss-animate",
+      "declared": "^1.0.7",
+      "resolved": "1.0.7",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@crxjs/vite-plugin",
+      "declared": "3.0.0",
+      "resolved": "3.0.0",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@types/chrome",
+      "declared": "^0.0.260",
+      "resolved": "0.0.260",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@types/react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@types/react-dom",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "@vitejs/plugin-react-swc",
+      "declared": "^4.3.3",
+      "resolved": "4.3.3",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "autoprefixer",
+      "declared": "^10.4.17",
+      "resolved": "10.4.21",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "postcss",
+      "declared": "^8.5.28",
+      "resolved": "8.5.28",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "tailwindcss",
+      "declared": "^3.4.1",
+      "resolved": "3.4.1",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/browser-extension",
+      "name": "vite",
+      "declared": "^8.3.0",
+      "resolved": "8.3.8",
+      "scope": "dev",
+      "declared_in": "apps/browser-extension/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "@commander-js/extra-typings",
+      "declared": "^12.0.1",
+      "resolved": "12.1.0",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "@trpc/client",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "@trpc/server",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "@tsconfig/node22",
+      "declared": "^22.0.0",
+      "resolved": "22.0.2",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "chalk",
+      "declared": "^5.3.0",
+      "resolved": "5.4.1",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "commander",
+      "declared": "^12.0.0",
+      "resolved": "12.1.0",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "table",
+      "declared": "^6.8.2",
+      "resolved": "6.9.0",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "vite",
+      "declared": "^8.3.0",
+      "resolved": "8.3.8",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/cli",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "dev",
+      "declared_in": "apps/cli/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "@astrojs/markdown-satteri",
+      "declared": "^0.3.8",
+      "resolved": "0.3.8",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "@astrojs/react",
+      "declared": "^6.0.6",
+      "resolved": "6.0.6",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "@astrojs/rss",
+      "declared": "^4.0.19",
+      "resolved": "4.0.19",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "@astrojs/sitemap",
+      "declared": "^3.7.3",
+      "resolved": "3.7.3",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "@radix-ui/react-slot",
+      "declared": "^1.2.4",
+      "resolved": "1.2.4",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "astro",
+      "declared": "^7.2.8",
+      "resolved": "7.2.8",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "class-variance-authority",
+      "declared": "^0.7.0",
+      "resolved": "0.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "clsx",
+      "declared": "^2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "lucide-react",
+      "declared": "^0.501.0",
+      "resolved": "0.501.0",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "react-dom",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "sharp",
+      "declared": "^0.35.5",
+      "resolved": "0.35.5",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "tailwind-merge",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "tailwindcss-animate",
+      "declared": "^1.0.7",
+      "resolved": "1.0.7",
+      "scope": "runtime",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "@tailwindcss/typography",
+      "declared": "^0.5.10",
+      "resolved": "0.5.16",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "@types/react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "@types/react-dom",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "autoprefixer",
+      "declared": "^10.4.17",
+      "resolved": "10.4.21",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "portless",
+      "declared": "^0.10.3",
+      "resolved": "0.10.3",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "postcss",
+      "declared": "^8.5.28",
+      "resolved": "8.5.28",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "tailwindcss",
+      "declared": "^3.4.1",
+      "resolved": "3.4.1",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "vite",
+      "declared": "^8.3.0",
+      "resolved": "8.3.8",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/landing",
+      "name": "vite-plugin-svgr",
+      "declared": "^4.3.0",
+      "resolved": "4.3.0",
+      "scope": "dev",
+      "declared_in": "apps/landing/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "@modelcontextprotocol/server",
+      "declared": "^2.0.0",
+      "resolved": "2.4.0",
+      "scope": "runtime",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "turndown",
+      "declared": "^7.2.0",
+      "resolved": "7.2.0",
+      "scope": "runtime",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "@tsconfig/node22",
+      "declared": "^22.0.0",
+      "resolved": "22.0.2",
+      "scope": "dev",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "@types/turndown",
+      "declared": "^5.0.5",
+      "resolved": "5.0.5",
+      "scope": "dev",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "vite",
+      "declared": "^8.3.0",
+      "resolved": "8.3.8",
+      "scope": "dev",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mcp",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "apps/mcp/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@emoji-mart/data",
+      "declared": "^1.1.2",
+      "resolved": "1.1.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@expo/dom-webview",
+      "declared": "~58.0.2",
+      "resolved": "58.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@expo/metro-runtime",
+      "declared": "~58.0.15",
+      "resolved": "58.0.17",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@expo/vector-icons",
+      "declared": "^15.0.3",
+      "resolved": "15.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@react-native-async-storage/async-storage",
+      "declared": "2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@react-native-community/slider",
+      "declared": "5.2.1",
+      "resolved": "5.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@react-native-menu/menu",
+      "declared": "^2.0.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@rn-primitives/hooks",
+      "declared": "^1.3.0",
+      "resolved": "1.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@rn-primitives/slot",
+      "declared": "^1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@sentry/react-native",
+      "declared": "^8.14.0",
+      "resolved": "8.18.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@shopify/flash-list",
+      "declared": "2.3.2",
+      "resolved": "2.3.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@tanstack/react-query",
+      "declared": "5.90.2",
+      "resolved": "5.90.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@tanstack/react-query-persist-client",
+      "declared": "5.90.2",
+      "resolved": "5.90.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "class-variance-authority",
+      "declared": "^0.7.0",
+      "resolved": "0.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "clsx",
+      "declared": "^2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "date-fns",
+      "declared": "^3.6.0",
+      "resolved": "3.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo",
+      "declared": "~58.0.19",
+      "resolved": "58.0.25",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-blur",
+      "declared": "~58.0.5",
+      "resolved": "58.0.6",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-build-properties",
+      "declared": "~58.0.11",
+      "resolved": "58.0.12",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-checkbox",
+      "declared": "~58.0.2",
+      "resolved": "58.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-clipboard",
+      "declared": "~58.0.4",
+      "resolved": "58.0.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-constants",
+      "declared": "~58.0.13",
+      "resolved": "58.0.16",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-dev-client",
+      "declared": "~58.0.15",
+      "resolved": "58.0.20",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-file-system",
+      "declared": "~58.0.11",
+      "resolved": "58.0.13",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-glass-effect",
+      "declared": "~58.0.5",
+      "resolved": "58.0.5",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-haptics",
+      "declared": "~58.0.7",
+      "resolved": "58.0.8",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-image",
+      "declared": "~58.0.17",
+      "resolved": "58.0.18",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-image-picker",
+      "declared": "~58.0.10",
+      "resolved": "58.0.10",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-keep-awake",
+      "declared": "~58.0.3",
+      "resolved": "58.0.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-linking",
+      "declared": "~58.0.14",
+      "resolved": "58.0.17",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-localization",
+      "declared": "~58.0.5",
+      "resolved": "58.0.5",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-navigation-bar",
+      "declared": "~58.0.4",
+      "resolved": "58.0.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-network",
+      "declared": "~58.0.4",
+      "resolved": "58.0.5",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-router",
+      "declared": "~58.0.26",
+      "resolved": "58.0.31",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-secure-store",
+      "declared": "~58.0.2",
+      "resolved": "58.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-share-intent",
+      "declared": "^9.0.0",
+      "resolved": "9.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-sharing",
+      "declared": "~58.0.20",
+      "resolved": "58.0.23",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-status-bar",
+      "declared": "~58.0.4",
+      "resolved": "58.0.5",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-symbols",
+      "declared": "~58.0.4",
+      "resolved": "58.0.5",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-system-ui",
+      "declared": "~58.0.6",
+      "resolved": "58.0.7",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "expo-web-browser",
+      "declared": "~58.0.6",
+      "resolved": "58.0.8",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "i18next",
+      "declared": "^23.16.5",
+      "resolved": "23.16.5",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "intl-pluralrules",
+      "declared": "^2.0.1",
+      "resolved": "2.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "lucide-react-native",
+      "declared": "^0.513.0",
+      "resolved": "0.513.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "nativewind",
+      "declared": "^4.2.6",
+      "resolved": "4.2.6",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-dom",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-i18next",
+      "declared": "^15.1.1",
+      "resolved": "15.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native",
+      "declared": "0.88.1",
+      "resolved": "0.88.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-blob-util",
+      "declared": "^0.21.2",
+      "resolved": "0.21.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-css-interop",
+      "declared": "0.2.6",
+      "resolved": "0.2.6",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-gesture-handler",
+      "declared": "~3.3.0",
+      "resolved": "3.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-image-viewing",
+      "declared": "^0.2.2",
+      "resolved": "0.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-keyboard-controller",
+      "declared": "1.22.7",
+      "resolved": "1.22.7",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-markdown-display",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-mmkv",
+      "declared": "^4.3.2",
+      "resolved": "4.3.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-nitro-modules",
+      "declared": "^0.37.1",
+      "resolved": "0.37.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-pdf",
+      "declared": "7.0.3",
+      "resolved": "7.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-purchases",
+      "declared": "^10.12.2",
+      "resolved": "10.12.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-purchases-ui",
+      "declared": "^10.12.2",
+      "resolved": "10.12.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-reanimated",
+      "declared": "4.7.1",
+      "resolved": "4.7.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-safe-area-context",
+      "declared": "~5.11.1",
+      "resolved": "5.11.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-screens",
+      "declared": "~4.30.0",
+      "resolved": "4.30.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-svg",
+      "declared": "15.16.0",
+      "resolved": "15.16.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-web",
+      "declared": "^0.21.4",
+      "resolved": "0.21.4",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-webview",
+      "declared": "14.0.1",
+      "resolved": "14.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "react-native-worklets",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "sonner-native",
+      "declared": "^0.22.2",
+      "resolved": "0.22.2",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "tailwind-merge",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "zustand",
+      "declared": "^5.0.5",
+      "resolved": "5.0.8",
+      "scope": "runtime",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@babel/core",
+      "declared": "^7.29.7",
+      "resolved": "7.29.7",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@tailwindcss/typography",
+      "declared": "^0.5.10",
+      "resolved": "0.5.16",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "@types/react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "ajv",
+      "declared": "^8.20.0",
+      "resolved": "8.20.0",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "metro-cache",
+      "declared": "^0.87.1",
+      "resolved": "0.87.3",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "tailwindcss",
+      "declared": "^3.4.1",
+      "resolved": "3.4.1",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/mobile",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "apps/mobile/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@emoji-mart/data",
+      "declared": "^1.1.2",
+      "resolved": "1.1.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@emoji-mart/react",
+      "declared": "^1.1.1",
+      "resolved": "1.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@hookform/resolvers",
+      "declared": "^5.2.2",
+      "resolved": "5.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@lexical/code",
+      "declared": "^0.20.2",
+      "resolved": "0.20.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@lexical/link",
+      "declared": "^0.20.2",
+      "resolved": "0.20.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@lexical/list",
+      "declared": "^0.20.2",
+      "resolved": "0.20.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@lexical/markdown",
+      "declared": "^0.20.2",
+      "resolved": "0.20.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@lexical/react",
+      "declared": "^0.20.2",
+      "resolved": "0.20.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@lexical/rich-text",
+      "declared": "^0.20.2",
+      "resolved": "0.20.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@lexical/utils",
+      "declared": "^0.20.2",
+      "resolved": "0.20.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@marsidev/react-turnstile",
+      "declared": "^1.3.1",
+      "resolved": "1.3.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@paralleldrive/cuid2",
+      "declared": "^2.2.2",
+      "resolved": "2.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-avatar",
+      "declared": "^1.1.11",
+      "resolved": "1.1.11",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-collapsible",
+      "declared": "^1.1.11",
+      "resolved": "1.1.11",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-dialog",
+      "declared": "^1.1.14",
+      "resolved": "1.1.14",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-dropdown-menu",
+      "declared": "^2.1.15",
+      "resolved": "2.1.15",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-label",
+      "declared": "^2.1.7",
+      "resolved": "2.1.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-progress",
+      "declared": "^1.1.7",
+      "resolved": "1.1.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-radio-group",
+      "declared": "^1.3.8",
+      "resolved": "1.3.8",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-scroll-area",
+      "declared": "^1.2.9",
+      "resolved": "1.2.9",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-select",
+      "declared": "^2.2.5",
+      "resolved": "2.2.5",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-separator",
+      "declared": "^1.1.7",
+      "resolved": "1.1.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-slider",
+      "declared": "^1.3.5",
+      "resolved": "1.3.5",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-slot",
+      "declared": "^1.2.4",
+      "resolved": "1.2.4",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-switch",
+      "declared": "^1.2.5",
+      "resolved": "1.2.5",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-tabs",
+      "declared": "^1.1.12",
+      "resolved": "1.1.12",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-toast",
+      "declared": "^1.2.14",
+      "resolved": "1.2.14",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-toggle",
+      "declared": "^1.1.9",
+      "resolved": "1.1.9",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-tooltip",
+      "declared": "^1.2.7",
+      "resolved": "1.2.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@radix-ui/react-visually-hidden",
+      "declared": "^1.2.3",
+      "resolved": "1.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@svgr/webpack",
+      "declared": "^8.1.0",
+      "resolved": "8.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@tanstack/react-query",
+      "declared": "5.90.2",
+      "resolved": "5.90.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@tanstack/react-query-devtools",
+      "declared": "5.90.2",
+      "resolved": "5.90.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@trpc/client",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@trpc/server",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@trpc/tanstack-react-query",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "better-auth",
+      "declared": "1.7.16",
+      "resolved": "1.7.16",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "better-sqlite3",
+      "declared": "^13.0.3",
+      "resolved": "13.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "class-variance-authority",
+      "declared": "^0.7.0",
+      "resolved": "0.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "clsx",
+      "declared": "^2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "cmdk",
+      "declared": "^1.1.1",
+      "resolved": "1.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "date-fns",
+      "declared": "^3.6.0",
+      "resolved": "3.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "drizzle-orm",
+      "declared": "^0.45.4",
+      "resolved": "0.45.4",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "fastest-levenshtein",
+      "declared": "^1.0.16",
+      "resolved": "1.0.16",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "hono",
+      "declared": "^4.13.8",
+      "resolved": "4.13.16",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "i18next",
+      "declared": "^23.16.5",
+      "resolved": "23.16.5",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "i18next-resources-to-backend",
+      "declared": "^1.2.1",
+      "resolved": "1.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "lexical",
+      "declared": "^0.20.2",
+      "resolved": "0.20.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "lucide-react",
+      "declared": "^0.501.0",
+      "resolved": "0.501.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "modern-screenshot",
+      "declared": "^4.6.7",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "next",
+      "declared": "16.4.6",
+      "resolved": "16.4.6",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "next-themes",
+      "declared": "^0.4.6",
+      "resolved": "0.4.6",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "nuqs",
+      "declared": "^2.4.3",
+      "resolved": "2.4.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-day-picker",
+      "declared": "^9.7.0",
+      "resolved": "9.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-dom",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-draggable",
+      "declared": "^4.5.0",
+      "resolved": "4.5.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-dropzone",
+      "declared": "^14.2.3",
+      "resolved": "14.2.3",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-error-boundary",
+      "declared": "^5.0.0",
+      "resolved": "5.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-hook-form",
+      "declared": "^7.57.0",
+      "resolved": "7.62.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-hotkeys-hook",
+      "declared": "^5.2.1",
+      "resolved": "5.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-i18next",
+      "declared": "^15.1.1",
+      "resolved": "15.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-intersection-observer",
+      "declared": "^9.13.1",
+      "resolved": "9.13.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-markdown",
+      "declared": "^9.0.1",
+      "resolved": "9.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-masonry-css",
+      "declared": "^1.0.16",
+      "resolved": "1.0.16",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-syntax-highlighter",
+      "declared": "^15.6.6",
+      "resolved": "15.6.6",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "react-tweet",
+      "declared": "^3.2.2",
+      "resolved": "3.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "remark-breaks",
+      "declared": "^4.0.0",
+      "resolved": "4.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "remark-gfm",
+      "declared": "^4.0.0",
+      "resolved": "4.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "sharp",
+      "declared": "^0.35.5",
+      "resolved": "0.35.5",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "sonner",
+      "declared": "^2.0.7",
+      "resolved": "2.0.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "tailwind-merge",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "zustand",
+      "declared": "^5.0.5",
+      "resolved": "5.0.8",
+      "scope": "runtime",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@next/bundle-analyzer",
+      "declared": "16.4.6",
+      "resolved": "16.4.6",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@testing-library/react",
+      "declared": "^16.3.2",
+      "resolved": "16.3.2",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@types/emoji-mart",
+      "declared": "^3.0.14",
+      "resolved": "3.0.14",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@types/react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@types/react-dom",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "@types/react-syntax-highlighter",
+      "declared": "^15.5.13",
+      "resolved": "15.5.13",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "autoprefixer",
+      "declared": "^10.4.17",
+      "resolved": "10.4.21",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "bcryptjs",
+      "declared": "^2.4.3",
+      "resolved": "2.4.3",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "jsdom",
+      "declared": "^31.0.1",
+      "resolved": "31.0.1",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "portless",
+      "declared": "^0.10.3",
+      "resolved": "0.10.3",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "postcss",
+      "declared": "^8.5.28",
+      "resolved": "8.5.28",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "tailwindcss",
+      "declared": "^3.4.1",
+      "resolved": "3.4.1",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/web",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "apps/web/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@duckduckgo/autoconsent",
+      "declared": "^16.6.0",
+      "resolved": "16.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@ghostery/adblocker-playwright",
+      "declared": "^2.5.1",
+      "resolved": "2.7.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@hono/node-server",
+      "declared": "^2.1.6",
+      "resolved": "2.1.6",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@hono/prometheus",
+      "declared": "^1.0.2",
+      "resolved": "1.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@mozilla/readability",
+      "declared": "^0.6.0",
+      "resolved": "0.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@paralleldrive/cuid2",
+      "declared": "^2.2.2",
+      "resolved": "2.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@remix-run/multipart-parser",
+      "declared": "^1.0.0",
+      "resolved": "1.1.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@trpc/server",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@tsconfig/node22",
+      "declared": "^22.0.0",
+      "resolved": "22.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "archiver",
+      "declared": "^7.0.1",
+      "resolved": "7.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "async-mutex",
+      "declared": "^0.4.1",
+      "resolved": "0.4.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "better-sqlite3",
+      "declared": "^13.0.3",
+      "resolved": "13.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "cheerio",
+      "declared": "^1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "data-uri-to-buffer",
+      "declared": "^4.0.1",
+      "resolved": "4.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "defuddle",
+      "declared": "0.19.13",
+      "resolved": "0.19.13",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "dompurify",
+      "declared": "^3.4.17",
+      "resolved": "3.4.17",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "dotenv",
+      "declared": "^16.4.1",
+      "resolved": "16.4.5",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "drizzle-orm",
+      "declared": "^0.45.4",
+      "resolved": "0.45.4",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "execa",
+      "declared": "9.3.1",
+      "resolved": "9.3.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "hono",
+      "declared": "^4.13.8",
+      "resolved": "4.13.16",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "html-encoding-sniffer",
+      "declared": "^7.0.0",
+      "resolved": "7.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "html-entities",
+      "declared": "^2.6.0",
+      "resolved": "2.6.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "http-proxy-agent",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "https-proxy-agent",
+      "declared": "^7.0.6",
+      "resolved": "7.0.6",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "ipaddr.js",
+      "declared": "^2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "jsdom",
+      "declared": "^31.0.1",
+      "resolved": "31.0.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "linkedom",
+      "declared": "^0.18.15",
+      "resolved": "0.18.15",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "liteque",
+      "declared": "^0.10.0",
+      "resolved": "0.10.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "lru-cache",
+      "declared": "^11.2.2",
+      "resolved": "11.2.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper",
+      "declared": "^5.58.1",
+      "resolved": "5.58.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-amazon",
+      "declared": "^5.56.2",
+      "resolved": "5.56.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-author",
+      "declared": "^5.56.2",
+      "resolved": "5.56.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-date",
+      "declared": "^5.56.2",
+      "resolved": "5.56.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-description",
+      "declared": "^5.56.2",
+      "resolved": "5.56.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-image",
+      "declared": "^5.56.2",
+      "resolved": "5.56.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-logo-favicon",
+      "declared": "5.53.0",
+      "resolved": "5.53.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-publisher",
+      "declared": "^5.56.2",
+      "resolved": "5.56.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-title",
+      "declared": "^5.56.2",
+      "resolved": "5.56.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-url",
+      "declared": "^5.56.2",
+      "resolved": "5.56.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-x",
+      "declared": "^5.58.1",
+      "resolved": "5.58.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "metascraper-youtube",
+      "declared": "^5.58.1",
+      "resolved": "5.58.1",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "node-cron",
+      "declared": "^3.0.3",
+      "resolved": "3.0.3",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "node-fetch",
+      "declared": "^3.3.2",
+      "resolved": "3.3.2",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "patchright",
+      "declared": "1.59.4",
+      "resolved": "1.59.4",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "pdf2pic",
+      "declared": "^3.1.3",
+      "resolved": "3.1.3",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "pdfjs-dist",
+      "declared": "6.4.299",
+      "resolved": "6.4.299",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "prom-client",
+      "declared": "^15.1.3",
+      "resolved": "15.1.3",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "rss-parser",
+      "declared": "^3.13.0",
+      "resolved": "3.13.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "sharp",
+      "declared": "^0.35.5",
+      "resolved": "0.35.5",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "tesseract.js",
+      "declared": "^7.0.0",
+      "resolved": "7.0.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "tiktoken",
+      "declared": "^1.0.22",
+      "resolved": "1.0.22",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "winston",
+      "declared": "^3.11.0",
+      "resolved": "3.17.0",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@types/archiver",
+      "declared": "^7.0.0",
+      "resolved": "7.0.0",
+      "scope": "dev",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@types/jsdom",
+      "declared": "^30.0.0",
+      "resolved": "30.0.0",
+      "scope": "dev",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "@types/node-cron",
+      "declared": "^3.0.11",
+      "resolved": "3.0.11",
+      "scope": "dev",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "tsdown",
+      "declared": "^0.12.9",
+      "resolved": "0.12.9",
+      "scope": "dev",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/workers",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "apps/workers/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "@docusaurus/core",
+      "declared": "3.10.2",
+      "resolved": "3.10.2",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "@docusaurus/plugin-client-redirects",
+      "declared": "^3.10.2",
+      "resolved": "3.10.2",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "@docusaurus/preset-classic",
+      "declared": "3.10.2",
+      "resolved": "3.10.2",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "@mdx-js/react",
+      "declared": "^3.0.0",
+      "resolved": "3.1.0",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "clsx",
+      "declared": "^2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "docusaurus-plugin-openapi-docs",
+      "declared": "^5.1.3",
+      "resolved": "5.1.3",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "docusaurus-theme-openapi-docs",
+      "declared": "^5.0.0",
+      "resolved": "5.1.3",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "lucide-react",
+      "declared": "^0.501.0",
+      "resolved": "0.501.0",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "prism-react-renderer",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "react",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "react-dom",
+      "declared": "19.3.0",
+      "resolved": "19.3.0",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "url",
+      "declared": "^0.11.4",
+      "resolved": "0.11.4",
+      "scope": "runtime",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "@docusaurus/module-type-aliases",
+      "declared": "3.10.2",
+      "resolved": "3.10.2",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "@docusaurus/types",
+      "declared": "3.10.2",
+      "resolved": "3.10.2",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/docs",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "@karakeep/root",
+      "name": "@types/node",
+      "declared": "^24",
+      "resolved": "24.10.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "@karakeep/root",
+      "name": "husky",
+      "declared": "^9.0.11",
+      "resolved": "9.1.7",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "@karakeep/root",
+      "name": "oxfmt",
+      "declared": "^0.72.0",
+      "resolved": "0.72.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "@karakeep/root",
+      "name": "oxlint",
+      "declared": "^1.87.0",
+      "resolved": "1.87.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "@karakeep/root",
+      "name": "sherif",
+      "declared": "^1.6.1",
+      "resolved": "1.6.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "@karakeep/root",
+      "name": "turbo",
+      "declared": "^2.10.13",
+      "resolved": "2.10.13",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "@hono/otel",
+      "declared": "^1.1.1",
+      "resolved": "1.1.1",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "@hono/prometheus",
+      "declared": "^1.0.2",
+      "resolved": "1.0.2",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "@hono/trpc-server",
+      "declared": "^0.4.2",
+      "resolved": "0.4.2",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "@hono/zod-validator",
+      "declared": "^0.7.6",
+      "resolved": "0.7.6",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "@trpc/server",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "drizzle-orm",
+      "declared": "^0.45.4",
+      "resolved": "0.45.4",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "file-type",
+      "declared": "^21.3.4",
+      "resolved": "21.3.4",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "hono",
+      "declared": "^4.13.8",
+      "resolved": "4.13.16",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "prom-client",
+      "declared": "^15.1.3",
+      "resolved": "15.1.3",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "rss",
+      "declared": "^1.2.2",
+      "resolved": "1.2.2",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "@types/bcryptjs",
+      "declared": "^2.4.6",
+      "resolved": "2.4.6",
+      "scope": "dev",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "@types/rss",
+      "declared": "^0.0.32",
+      "resolved": "0.0.32",
+      "scope": "dev",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/api",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "packages/api/package.json"
+    },
+    {
+      "unit": "@karakeep/benchmarks",
+      "name": "@trpc/client",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/benchmarks/package.json"
+    },
+    {
+      "unit": "@karakeep/benchmarks",
+      "name": "p-limit",
+      "declared": "^7.2.0",
+      "resolved": "7.2.0",
+      "scope": "runtime",
+      "declared_in": "packages/benchmarks/package.json"
+    },
+    {
+      "unit": "@karakeep/benchmarks",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "packages/benchmarks/package.json"
+    },
+    {
+      "unit": "@karakeep/benchmarks",
+      "name": "tinybench",
+      "declared": "^6.0.0",
+      "resolved": "6.0.0",
+      "scope": "runtime",
+      "declared_in": "packages/benchmarks/package.json"
+    },
+    {
+      "unit": "@karakeep/benchmarks",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/benchmarks/package.json"
+    },
+    {
+      "unit": "@karakeep/benchmarks",
+      "name": "oxlint",
+      "declared": "^1.87.0",
+      "resolved": "1.87.0",
+      "scope": "dev",
+      "declared_in": "packages/benchmarks/package.json"
+    },
+    {
+      "unit": "@karakeep/benchmarks",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "packages/benchmarks/package.json"
+    },
+    {
+      "unit": "@karakeep/benchmarks",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/benchmarks/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "@opentelemetry/api",
+      "declared": "^1.9.0",
+      "resolved": "1.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "@paralleldrive/cuid2",
+      "declared": "^2.2.2",
+      "resolved": "2.2.2",
+      "scope": "runtime",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "better-sqlite3",
+      "declared": "^13.0.3",
+      "resolved": "13.0.3",
+      "scope": "runtime",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "dotenv",
+      "declared": "^16.4.1",
+      "resolved": "16.4.5",
+      "scope": "runtime",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "drizzle-orm",
+      "declared": "^0.45.4",
+      "resolved": "0.45.4",
+      "scope": "runtime",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "@types/better-sqlite3",
+      "declared": "^7.6.11",
+      "resolved": "7.6.13",
+      "scope": "dev",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "drizzle-kit",
+      "declared": "^0.31.10",
+      "resolved": "0.31.10",
+      "scope": "dev",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "rolldown",
+      "declared": "^1.2.16",
+      "resolved": "1.2.16",
+      "scope": "dev",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/db",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/db/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "@aws-sdk/client-s3",
+      "declared": "^3.1135.0",
+      "resolved": "3.1135.0",
+      "scope": "runtime",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "@trpc/client",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "@types/adm-zip",
+      "declared": "^0.5.7",
+      "resolved": "0.5.7",
+      "scope": "dev",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "adm-zip",
+      "declared": "^0.6.1",
+      "resolved": "0.6.1",
+      "scope": "dev",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "playwright",
+      "declared": "^1.59.1",
+      "resolved": "1.59.1",
+      "scope": "dev",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/e2e_tests",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "packages/e2e_tests/package.json"
+    },
+    {
+      "unit": "@karakeep/open-api",
+      "name": "@asteasolutions/zod-to-openapi",
+      "declared": "^8.5.0",
+      "resolved": "8.5.0",
+      "scope": "runtime",
+      "declared_in": "packages/open-api/package.json"
+    },
+    {
+      "unit": "@karakeep/open-api",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/open-api/package.json"
+    },
+    {
+      "unit": "@karakeep/open-api",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "packages/open-api/package.json"
+    },
+    {
+      "unit": "@karakeep/open-api",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/open-api/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "@aws-sdk/client-s3",
+      "declared": "^3.1135.0",
+      "resolved": "3.1135.0",
+      "scope": "runtime",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "@restatedev/restate-sdk",
+      "declared": "^1.18.4",
+      "resolved": "1.18.4",
+      "scope": "runtime",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "@restatedev/restate-sdk-clients",
+      "declared": "^1.18.4",
+      "resolved": "1.18.4",
+      "scope": "runtime",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "async-mutex",
+      "declared": "^0.4.1",
+      "resolved": "0.4.1",
+      "scope": "runtime",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "liteque",
+      "declared": "^0.10.0",
+      "resolved": "0.10.0",
+      "scope": "runtime",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "meilisearch",
+      "declared": "^0.58.0",
+      "resolved": "0.58.0",
+      "scope": "runtime",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "redis",
+      "declared": "^5.11.0",
+      "resolved": "5.11.0",
+      "scope": "runtime",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/plugins",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "packages/plugins/package.json"
+    },
+    {
+      "unit": "@karakeep/sdk",
+      "name": "openapi-fetch",
+      "declared": "^0.13.3",
+      "resolved": "0.13.8",
+      "scope": "runtime",
+      "declared_in": "packages/sdk/package.json"
+    },
+    {
+      "unit": "@karakeep/sdk",
+      "name": "@tsconfig/node22",
+      "declared": "^22.0.0",
+      "resolved": "22.0.2",
+      "scope": "dev",
+      "declared_in": "packages/sdk/package.json"
+    },
+    {
+      "unit": "@karakeep/sdk",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "packages/sdk/package.json"
+    },
+    {
+      "unit": "@karakeep/sdk",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/sdk/package.json"
+    },
+    {
+      "unit": "@karakeep/sdk",
+      "name": "vite",
+      "declared": "^8.3.0",
+      "resolved": "8.3.8",
+      "scope": "dev",
+      "declared_in": "packages/sdk/package.json"
+    },
+    {
+      "unit": "@karakeep/sdk",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "packages/sdk/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "cheerio",
+      "declared": "^1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "csv-parse",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "domhandler",
+      "declared": "^5.0.3",
+      "resolved": "5.0.3",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "html-to-text",
+      "declared": "^9.0.5",
+      "resolved": "9.0.5",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "ollama",
+      "declared": "^0.5.14",
+      "resolved": "0.5.17",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "openai",
+      "declared": "^6.34.0",
+      "resolved": "6.34.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "tiktoken",
+      "declared": "^1.0.22",
+      "resolved": "1.0.22",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "typescript-parsec",
+      "declared": "^0.3.4",
+      "resolved": "0.3.4",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "undici",
+      "declared": "^6.28.1",
+      "resolved": "6.29.1",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "winston",
+      "declared": "^3.11.0",
+      "resolved": "3.17.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "@types/html-to-text",
+      "declared": "^9.0.4",
+      "resolved": "9.0.4",
+      "scope": "dev",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "packages/shared/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "@radix-ui/react-popover",
+      "declared": "^1.1.14",
+      "resolved": "1.1.14",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "@radix-ui/react-slot",
+      "declared": "^1.2.4",
+      "resolved": "1.2.4",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "@tanstack/react-query",
+      "declared": "5.90.2",
+      "resolved": "5.90.2",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "@trpc/client",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "@trpc/tanstack-react-query",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "class-variance-authority",
+      "declared": "^0.7.0",
+      "resolved": "0.7.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "clsx",
+      "declared": "^2.1.0",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "lucide-react",
+      "declared": "^0.501.0",
+      "resolved": "0.501.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "tailwind-merge",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "react",
+      "declared": "^19.2.1",
+      "resolved": null,
+      "scope": "peer",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "react-dom",
+      "declared": "^19.2.1",
+      "resolved": null,
+      "scope": "peer",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-react",
+      "name": "react-native",
+      "declared": "0.88.1",
+      "resolved": null,
+      "scope": "peer",
+      "declared_in": "packages/shared-react/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/api",
+      "declared": "^1.9.0",
+      "resolved": "1.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/api-logs",
+      "declared": "^0.213.0",
+      "resolved": "0.213.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/exporter-logs-otlp-http",
+      "declared": "^0.213.0",
+      "resolved": "0.213.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/exporter-trace-otlp-http",
+      "declared": "^0.208.0",
+      "resolved": "0.208.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/resources",
+      "declared": "^2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/sdk-logs",
+      "declared": "^0.213.0",
+      "resolved": "0.213.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/sdk-trace-base",
+      "declared": "^2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/sdk-trace-node",
+      "declared": "^2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/semantic-conventions",
+      "declared": "^1.38.0",
+      "resolved": "1.38.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@opentelemetry/winston-transport",
+      "declared": "^0.23.0",
+      "resolved": "0.23.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "@trpc/server",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "drizzle-orm",
+      "declared": "^0.45.4",
+      "resolved": "0.45.4",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "sharp",
+      "declared": "^0.35.5",
+      "resolved": "0.35.5",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "winston",
+      "declared": "^3.11.0",
+      "resolved": "3.17.0",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/shared-server",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "packages/shared-server/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "@opentelemetry/api",
+      "declared": "^1.9.0",
+      "resolved": "1.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "@trpc/server",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "bcryptjs",
+      "declared": "^2.4.3",
+      "resolved": "2.4.3",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "drizzle-orm",
+      "declared": "^0.45.4",
+      "resolved": "0.45.4",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "nodemailer",
+      "declared": "^10.0.9",
+      "resolved": "10.3.1",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "prom-client",
+      "declared": "^15.1.3",
+      "resolved": "15.1.3",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "stripe",
+      "declared": "^20.3.1",
+      "resolved": "20.3.1",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "tiny-invariant",
+      "declared": "^1.3.3",
+      "resolved": "1.3.3",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "turndown",
+      "declared": "^7.2.0",
+      "resolved": "7.2.0",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "@types/bcryptjs",
+      "declared": "^2.4.6",
+      "resolved": "2.4.6",
+      "scope": "dev",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "@types/nodemailer",
+      "declared": "^6.4.17",
+      "resolved": "6.4.17",
+      "scope": "dev",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "@types/turndown",
+      "declared": "^5.0.5",
+      "resolved": "5.0.5",
+      "scope": "dev",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "vite-tsconfig-paths",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "scope": "dev",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/trpc",
+      "name": "vitest",
+      "declared": "^4.1.11",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "packages/trpc/package.json"
+    },
+    {
+      "unit": "@karakeep/tailwind-config",
+      "name": "@tailwindcss/typography",
+      "declared": "^0.5.10",
+      "resolved": "0.5.16",
+      "scope": "runtime",
+      "declared_in": "tooling/tailwind/package.json"
+    },
+    {
+      "unit": "@karakeep/tailwind-config",
+      "name": "nativewind",
+      "declared": "^4.2.6",
+      "resolved": "4.2.6",
+      "scope": "runtime",
+      "declared_in": "tooling/tailwind/package.json"
+    },
+    {
+      "unit": "@karakeep/tailwind-config",
+      "name": "postcss",
+      "declared": "^8.5.28",
+      "resolved": "8.5.28",
+      "scope": "runtime",
+      "declared_in": "tooling/tailwind/package.json"
+    },
+    {
+      "unit": "@karakeep/tailwind-config",
+      "name": "tailwindcss",
+      "declared": "^3.4.1",
+      "resolved": "3.4.1",
+      "scope": "runtime",
+      "declared_in": "tooling/tailwind/package.json"
+    },
+    {
+      "unit": "@karakeep/tailwind-config",
+      "name": "tailwindcss-animate",
+      "declared": "^1.0.7",
+      "resolved": "1.0.7",
+      "scope": "runtime",
+      "declared_in": "tooling/tailwind/package.json"
+    },
+    {
+      "unit": "@karakeep/tailwind-config",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "tooling/tailwind/package.json"
+    },
+    {
+      "unit": "@karakeep/tsconfig",
+      "name": "@tsconfig/node22",
+      "declared": "^22.0.0",
+      "resolved": "22.0.2",
+      "scope": "dev",
+      "declared_in": "tooling/typescript/package.json"
+    },
+    {
+      "unit": "@karakeep/compare-models",
+      "name": "chalk",
+      "declared": "^5.3.0",
+      "resolved": "5.4.1",
+      "scope": "runtime",
+      "declared_in": "tools/compare-models/package.json"
+    },
+    {
+      "unit": "@karakeep/compare-models",
+      "name": "zod",
+      "declared": "^4.2.0",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "tools/compare-models/package.json"
+    },
+    {
+      "unit": "@karakeep/compare-models",
+      "name": "@types/node",
+      "declared": "^24",
+      "resolved": "24.10.3",
+      "scope": "dev",
+      "declared_in": "tools/compare-models/package.json"
+    },
+    {
+      "unit": "@karakeep/compare-models",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "tools/compare-models/package.json"
+    },
+    {
+      "unit": "@karakeep/compare-models",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "tools/compare-models/package.json"
+    },
+    {
+      "unit": "@karakeep/seed-snapshot",
+      "name": "@trpc/client",
+      "declared": "^11.9.0",
+      "resolved": "11.9.0",
+      "scope": "runtime",
+      "declared_in": "tools/seed-snapshot/package.json"
+    },
+    {
+      "unit": "@karakeep/seed-snapshot",
+      "name": "superjson",
+      "declared": "^2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "tools/seed-snapshot/package.json"
+    },
+    {
+      "unit": "@karakeep/seed-snapshot",
+      "name": "oxlint",
+      "declared": "^1.87.0",
+      "resolved": "1.87.0",
+      "scope": "dev",
+      "declared_in": "tools/seed-snapshot/package.json"
+    },
+    {
+      "unit": "@karakeep/seed-snapshot",
+      "name": "tsx",
+      "declared": "^4.23.13",
+      "resolved": "4.23.13",
+      "scope": "dev",
+      "declared_in": "tools/seed-snapshot/package.json"
+    },
+    {
+      "unit": "@karakeep/seed-snapshot",
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "tools/seed-snapshot/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Turborepo",
+      "unit": "@karakeep/root",
+      "evidence": "turbo.json"
+    },
+    {
+      "name": "Next.js",
+      "unit": "@karakeep/web",
+      "evidence": "apps/web/next.config.mjs"
+    },
+    {
+      "name": "React",
+      "unit": "@karakeep/web",
+      "evidence": "apps/web/package.json"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "@karakeep/web",
+      "evidence": "apps/web/tailwind.config.ts"
+    },
+    {
+      "name": "Better Auth",
+      "unit": "@karakeep/web",
+      "evidence": "apps/web/server/auth.ts"
+    },
+    {
+      "name": "Hono",
+      "unit": "@karakeep/web",
+      "evidence": "apps/web/app/api/[[...route]]/route.ts"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/web",
+      "evidence": "apps/web/vitest.config.ts"
+    },
+    {
+      "name": "Hono",
+      "unit": "@karakeep/api",
+      "evidence": "packages/api/index.ts"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/api",
+      "evidence": "packages/api/package.json"
+    },
+    {
+      "name": "tRPC",
+      "unit": "@karakeep/trpc",
+      "evidence": "packages/trpc/index.ts"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/trpc",
+      "evidence": "packages/trpc/vitest.config.ts"
+    },
+    {
+      "name": "Drizzle ORM",
+      "unit": "@karakeep/db",
+      "evidence": "packages/db/drizzle.config.ts"
+    },
+    {
+      "name": "Hono",
+      "unit": "@karakeep/workers",
+      "evidence": "apps/workers/server.ts"
+    },
+    {
+      "name": "tsdown",
+      "unit": "@karakeep/workers",
+      "evidence": "apps/workers/tsdown.config.ts"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/workers",
+      "evidence": "apps/workers/package.json"
+    },
+    {
+      "name": "Expo",
+      "unit": "@karakeep/mobile",
+      "evidence": "apps/mobile/app.config.js"
+    },
+    {
+      "name": "React Native",
+      "unit": "@karakeep/mobile",
+      "evidence": "apps/mobile/package.json"
+    },
+    {
+      "name": "Expo Router",
+      "unit": "@karakeep/mobile",
+      "evidence": "apps/mobile/app.config.js"
+    },
+    {
+      "name": "NativeWind",
+      "unit": "@karakeep/mobile",
+      "evidence": "apps/mobile/package.json"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/mobile",
+      "evidence": "apps/mobile/vitest.config.mts"
+    },
+    {
+      "name": "React",
+      "unit": "@karakeep/browser-extension",
+      "evidence": "apps/browser-extension/package.json"
+    },
+    {
+      "name": "Vite",
+      "unit": "@karakeep/browser-extension",
+      "evidence": "apps/browser-extension/vite.config.ts"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "@karakeep/browser-extension",
+      "evidence": "apps/browser-extension/tailwind.config.js"
+    },
+    {
+      "name": "Commander",
+      "unit": "@karakeep/cli",
+      "evidence": "apps/cli/src/index.ts"
+    },
+    {
+      "name": "Vite",
+      "unit": "@karakeep/cli",
+      "evidence": "apps/cli/package.json"
+    },
+    {
+      "name": "Model Context Protocol SDK",
+      "unit": "@karakeep/mcp",
+      "evidence": "apps/mcp/src/index.ts"
+    },
+    {
+      "name": "Vite",
+      "unit": "@karakeep/mcp",
+      "evidence": "apps/mcp/package.json"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/mcp",
+      "evidence": "apps/mcp/vitest.config.ts"
+    },
+    {
+      "name": "Astro",
+      "unit": "@karakeep/landing",
+      "evidence": "apps/landing/astro.config.ts"
+    },
+    {
+      "name": "React",
+      "unit": "@karakeep/landing",
+      "evidence": "apps/landing/astro.config.ts"
+    },
+    {
+      "name": "Docusaurus",
+      "unit": "@karakeep/docs",
+      "evidence": "docs/docusaurus.config.ts"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/e2e_tests",
+      "evidence": "packages/e2e_tests/vitest.config.ts"
+    },
+    {
+      "name": "Playwright",
+      "unit": "@karakeep/e2e_tests",
+      "evidence": "packages/e2e_tests/utils/browser.ts"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/plugins",
+      "evidence": "packages/plugins/vitest.config.ts"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/shared",
+      "evidence": "packages/shared/vitest.config.ts"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@karakeep/shared-server",
+      "evidence": "packages/shared-server/vitest.config.ts"
+    },
+    {
+      "name": "Vite",
+      "unit": "@karakeep/sdk",
+      "evidence": "packages/sdk/package.json"
+    },
+    {
+      "name": "React",
+      "unit": "@karakeep/shared-react",
+      "evidence": "packages/shared-react/package.json"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "@karakeep/tailwind-config",
+      "evidence": "tooling/tailwind/package.json"
+    }
+  ],
+  "services": [
+    {
+      "name": "SQLite",
+      "kind": "database",
+      "evidence": "packages/db/drizzle.config.ts"
+    },
+    {
+      "name": "Meilisearch",
+      "kind": "search",
+      "evidence": "docker/docker-compose.yml"
+    },
+    {
+      "name": "Headless Chrome",
+      "kind": "browser",
+      "evidence": "docker/docker-compose.yml"
+    },
+    {
+      "name": "OpenAI",
+      "kind": "ai",
+      "evidence": "packages/shared/inference.ts"
+    },
+    {
+      "name": "Ollama",
+      "kind": "ai",
+      "evidence": "packages/shared/inference.ts"
+    },
+    {
+      "name": "Stripe",
+      "kind": "payments",
+      "evidence": "packages/trpc/routers/subscriptions.ts"
+    },
+    {
+      "name": "RevenueCat",
+      "kind": "payments",
+      "evidence": "packages/trpc/lib/revenueCat.ts"
+    },
+    {
+      "name": "Cloudflare Turnstile",
+      "kind": "bot-protection",
+      "evidence": "packages/trpc/lib/turnstile.ts"
+    },
+    {
+      "name": "SMTP",
+      "kind": "email",
+      "evidence": "packages/trpc/email.ts"
+    },
+    {
+      "name": "AWS S3",
+      "kind": "storage",
+      "evidence": "packages/plugins/assetstore-s3/src/index.ts"
+    },
+    {
+      "name": "Garage",
+      "kind": "storage",
+      "evidence": "packages/e2e_tests/docker-compose.yml"
+    },
+    {
+      "name": "Redis",
+      "kind": "cache",
+      "evidence": "packages/plugins/ratelimit-redis/src/index.ts"
+    },
+    {
+      "name": "Restate",
+      "kind": "queue",
+      "evidence": "packages/plugins/queue-restate/src/index.ts"
+    },
+    {
+      "name": "OpenTelemetry Collector",
+      "kind": "observability",
+      "evidence": "packages/shared-server/src/tracing.ts"
+    },
+    {
+      "name": "Sentry",
+      "kind": "observability",
+      "evidence": "apps/mobile/app/_layout.tsx"
+    },
+    {
+      "name": "Prometheus",
+      "kind": "metrics",
+      "evidence": "packages/api/routes/metrics.ts"
+    },
+    {
+      "name": "Custom OIDC Provider",
+      "kind": "auth",
+      "evidence": "apps/web/server/auth.ts"
+    },
+    {
+      "name": "GitHub API",
+      "kind": "releases",
+      "evidence": "apps/web/components/admin/BasicStats.tsx"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "Native Node addons (better-sqlite3, sharp, re2) and full E2E/plugin test suites require Docker containers (Meilisearch, headless Chrome, Garage, aimock, Restate, Redis) and external binaries (yt-dlp, monolith, graphicsmagick, ghostscript, ffmpeg)."
+  },
+  "traps": [
+    "Root @karakeep/root package is private and sits outside pnpm-workspace.yaml members; pnpm-workspace.yaml uses globs (packages/*, apps/*, tooling/*, tools/*, docs) plus 6 patchedDependencies and global React 19.3.0 overrides.",
+    "tooling/oxlint declares its npm package name as 'oxlint', colliding with the published external npm devDependency 'oxlint' declared in root package.json.",
+    "apps/web mounts Hono (@karakeep/api) at /api/[[...route]], which in turn mounts tRPC (@karakeep/trpc) at /api/trpc and REST v1 at /api/v1, while Better Auth sits on a separate Next.js route handler at /api/auth/[...all].",
+    "apps/workers operates in two distinct modes controlled by SANDBOX_REMOTE_SERVER_ENABLED: normal background queue/cron/import workers vs stateless HTTP remote sandbox server (/sandbox/v1/*).",
+    "packages/db/drizzle, packages/open-api/karakeep-openapi-spec.json, packages/sdk/src/karakeep-api.d.ts, and docs/docs/api are generated files committed to git.",
+    "apps/workers aliases 'playwright' to '../../node_modules/patchright' in tsconfig.json so Playwright imports resolve to the patched Patchright CDP driver."
+  ],
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "/api/trpc/*",
+      "provided_by": [
+        "@karakeep/web",
+        "@karakeep/api",
+        "@karakeep/trpc"
+      ],
+      "used_by": [
+        "@karakeep/web",
+        "@karakeep/mobile",
+        "@karakeep/browser-extension",
+        "@karakeep/cli",
+        "@karakeep/e2e_tests",
+        "@karakeep/benchmarks",
+        "@karakeep/seed-snapshot"
+      ],
+      "evidence": [
+        "packages/api/routes/trpc.ts",
+        "apps/browser-extension/src/utils/trpc.ts",
+        "apps/cli/src/lib/trpc.ts"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "/api/v1/*",
+      "provided_by": [
+        "@karakeep/web",
+        "@karakeep/api"
+      ],
+      "used_by": [
+        "@karakeep/sdk",
+        "@karakeep/mcp",
+        "@karakeep/compare-models",
+        "@karakeep/e2e_tests"
+      ],
+      "evidence": [
+        "packages/api/index.ts",
+        "apps/mcp/src/shared.ts",
+        "packages/sdk/src/index.ts"
+      ]
+    },
+    {
+      "kind": "queue",
+      "key": "karakeep-job-queues",
+      "provided_by": [
+        "@karakeep/workers",
+        "@karakeep/plugins"
+      ],
+      "used_by": [
+        "@karakeep/trpc",
+        "@karakeep/shared-server",
+        "@karakeep/workers"
+      ],
+      "evidence": [
+        "packages/shared-server/src/queues.ts",
+        "apps/workers/index.ts"
+      ]
+    },
+    {
+      "kind": "table",
+      "key": "sqlite/db.db",
+      "provided_by": [
+        "@karakeep/db"
+      ],
+      "used_by": [
+        "@karakeep/web",
+        "@karakeep/trpc",
+        "@karakeep/workers",
+        "@karakeep/api"
+      ],
+      "evidence": [
+        "packages/db/schema.ts",
+        "packages/db/drizzle.ts"
+      ]
+    },
+    {
+      "kind": "codegen",
+      "key": "openapi-spec",
+      "provided_by": [
+        "@karakeep/open-api"
+      ],
+      "used_by": [
+        "@karakeep/sdk",
+        "@karakeep/docs"
+      ],
+      "evidence": [
+        "packages/open-api/index.ts",
+        "packages/sdk/package.json",
+        "docs/docusaurus.config.ts"
+      ]
+    }
+  ]
+}
