@@ -343,6 +343,33 @@
   },
   {
    "kind": "tests",
+   "unit": "pake-cli",
+   "root": ".",
+   "argv": [
+    "node",
+    "./tests/release.js"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docs/advanced-usage.md:278",
+   "has": "node ./tests/release.js",
+   "from_docs": true,
+   "runner": "node",
+   "scope": "integration",
+   "needs": {
+    "tools": [
+     {
+      "name": "rust",
+      "at": "rust-toolchain.toml:2"
+     }
+    ]
+   },
+   "note": "tests/index.js also runs it after a successful real build (tests/index.js:1070); it packages two apps of default_app_list.json with dist/cli.js",
+   "what": "Runs the release smoke test that packages sample popular apps with the built CLI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
    "unit": "pake",
    "root": "src-tauri",
    "argv": [
@@ -834,6 +861,9 @@
    "grade": "dichiarato",
    "declared_in": "package.json:47",
    "has": "\"cli\": \"cross-env NODE_ENV=development rollup -c -w\"",
+   "interface": "App window",
+   "surface": "desktop",
+   "port": null,
    "interactive": true,
    "also_in": [
     "package.json:48"
@@ -878,7 +908,7 @@
      }
     ]
    },
-   "note": "no dev server: frontendDist is ../dist (src-tauri/tauri.conf.json:18) and the window loads the URL of src-tauri/pake.json:4; start (package.json:40) runs pnpm run dev",
+   "note": "tauri dev compiles and runs the crate pake in src-tauri (the shell); no dev server: frontendDist is ../dist (src-tauri/tauri.conf.json:18) and the window loads the URL of src-tauri/pake.json:4; start (package.json:40) runs pnpm run dev",
    "what": "Starts the template app (src-tauri with its own pake.json) in development mode.",
    "in_daodan": "not measured"
   },
@@ -1245,6 +1275,21 @@
    "what": "Rust compiler flags the CLI extends for Windows GNU builds."
   },
   {
+   "name": "CARGO_ENCODED_RUSTFLAGS",
+   "secret": false,
+   "units": [
+    "pake-cli"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "bin/builders/env.ts:65",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Encoded Rust compiler flags the CLI extends instead of RUSTFLAGS for Windows GNU builds when set."
+  },
+  {
    "name": "RUSTUP_TOOLCHAIN",
    "secret": false,
    "units": [
@@ -1273,6 +1318,36 @@
    "default_in": "rollup.config.js:15",
    "set_in": [],
    "what": "Minimum macOS version set while bundling on macOS."
+  },
+  {
+   "name": "CFLAGS",
+   "secret": false,
+   "units": [
+    "pake-cli"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "rollup.config.js:16",
+   "required": false,
+   "default_in": "rollup.config.js:16",
+   "set_in": [],
+   "what": "C compiler flags set while bundling on macOS."
+  },
+  {
+   "name": "CXXFLAGS",
+   "secret": false,
+   "units": [
+    "pake-cli"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "rollup.config.js:17",
+   "required": false,
+   "default_in": "rollup.config.js:17",
+   "set_in": [],
+   "what": "C++ compiler flags set while bundling on macOS."
   },
   {
    "name": "TAURI_BUNDLER_DMG_IGNORE_CI",
@@ -1718,12 +1793,6 @@
  ],
  "logins": [],
  "gaps": [
-  {
-   "class": "not_established",
-   "unit": "pake",
-   "what": "the crate has no start command of its own",
-   "why": "it is started by pake-cli's dev script (package.json:41, tauri dev) or compiled by the CLI's tauri build; cargo run is not declared anywhere"
-  },
   {
    "class": "no_debug",
    "unit": "pake",

@@ -219,7 +219,7 @@ Once all 50 new cases have verified `.daodan` files (151 total) and `D:/Projects
 
 The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the dataset `id`, `commit` = the dataset record's commit (not the repository's latest). Order: test (1-14), val (15-32), train (33-92). Written in a cloud session with the same `case-author` / `case-reviewer` method, checkers and packing as sections 3-4.
 
-### Split `test` (9/14 Done)
+### Split `test` (10/14 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 1 | `chakra-ui` | `chakra-ui/chakra-ui` | `d8d067df7c3796f7570f201e2056dfa813dafd0a` | test | Done (`836 KB`, reviewed, verified) |
@@ -231,7 +231,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 7 | `gin` | `gin-gonic/gin` | `eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8` | test | Done (`504 KB`, reviewed, verified) |
 | 8 | `hono` | `honojs/hono` | `717dc17cb80bff270ddc557614fe3c3e1b916a1f` | test | Done (`956 KB`, reviewed, verified) |
 | 9 | `nowinandroid` | `android/nowinandroid` | `2982e63cb691ad49cd009aab43dc206fee6699c2` | test | Pending |
-| 10 | `pake` | `tw93/Pake` | `ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd` | test | Pending |
+| 10 | `pake` | `tw93/Pake` | `ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd` | test | Done (`632 KB`, reviewed, verified) |
 | 11 | `posting` | `darrenburns/posting` | `32c45669032342cf9b95d5758af47a0d93de0ad7` | test | Pending |
 | 12 | `rich` | `Textualize/rich` | `3a109ccdffe5b2d0e30684a304fbd388e99ce57b` | test | Done (`564 KB`, reviewed, verified) |
 | 13 | `supersonic` | `dweymouth/supersonic` | `f28980f8d79d0c6b43d43b512c99d84a66632e47` | test | Pending |

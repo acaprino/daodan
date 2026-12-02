@@ -296,46 +296,6 @@
    "declared_in": ".github/workflows/npm-publish.yml#jobs.publish.steps.version"
   },
   {
-   "tool": "node",
-   "version": "22",
-   "declared_in": ".github/workflows/quality-and-test.yml#env.NODE_VERSION"
-  },
-  {
-   "tool": "pnpm",
-   "version": "10.26.2",
-   "declared_in": ".github/workflows/quality-and-test.yml#env.PNPM_VERSION"
-  },
-  {
-   "tool": "node",
-   "version": "22",
-   "declared_in": ".github/workflows/release.yml#env.NODE_VERSION"
-  },
-  {
-   "tool": "pnpm",
-   "version": "10.26.2",
-   "declared_in": ".github/workflows/release.yml#env.PNPM_VERSION"
-  },
-  {
-   "tool": "node",
-   "version": "22",
-   "declared_in": ".github/workflows/single-app.yaml#env.NODE_VERSION"
-  },
-  {
-   "tool": "pnpm",
-   "version": "10.26.2",
-   "declared_in": ".github/workflows/single-app.yaml#env.PNPM_VERSION"
-  },
-  {
-   "tool": "node",
-   "version": "22",
-   "declared_in": ".github/workflows/pake-cli.yaml#env.NODE_VERSION"
-  },
-  {
-   "tool": "pnpm",
-   "version": "10.26.2",
-   "declared_in": ".github/workflows/pake-cli.yaml#env.PNPM_VERSION"
-  },
-  {
    "tool": "rust",
    "version": "latest",
    "declared_in": "Dockerfile#FROM rust"

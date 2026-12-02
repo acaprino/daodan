@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode",
+ "commit": "a199a26bdb9c4a2ad0c957248ccd3761909cf5e9",
+ "licence": "GPL-3.0-or-later",
+ "why": "Windows desktop utility that switches the light and dark theme on a schedule, made of a WinUI 3 settings app, a WinForms tray service with a named-pipe command API, a console shell and two Rust helper executables (updater and installer downloader); the case proves a multi-process Windows system whose parts talk over named pipes, a shared YAML configuration and process launches rather than HTTP."
+}
