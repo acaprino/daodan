@@ -23,10 +23,11 @@ STATUS = {None: "confermato", "confirmed": "confermato", "inferred": "dedotto", 
 STATUS_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incompleto": "incomplete"}
 POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
 POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
-GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "confirmed"}
-DESCRIPTIVE = ("description", "languages", "technologies")
+GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "declared"}
+DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
-STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict")
+STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict", "profile_site", "condition")
+RELATION_ATTRS = ("counts", "link_type", "key", "conflict", "profile_site", "condition")
 
 
 def _site(site: str) -> dict:
@@ -89,11 +90,12 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
         if relation["kind"] == "contains" and parents.get(relation["target"]) == relation["source"]:
             continue  # the parent says it
         attributes = {"identity": _identity(relation["ref"]),
-                      **{key: relation[key] for key in ("counts", "link_type", "key", "conflict") if key in relation}}
+                      **{key: relation[key] for key in RELATION_ATTRS if key in relation}}
         rows.append({"key": relation["ref"], "kind": "edge", "provenance": "analysis",
                      "evidence": _evidence(relation.get("evidence", ())),
                      "fields": {"source_id": relation["source"], "target_id": relation["target"], "kind": relation["kind"],
-                                "grade": relation.get("status") or "confirmed", "profile": None, "attributes": attributes}})
+                                "grade": relation.get("status") or "confirmed", "profile": relation.get("profile"),
+                                "attributes": attributes}})
     for member, group in members:
         key = f"member:{member}->{group}"
         rows.append({"key": key, "kind": "edge", "provenance": "analysis",
@@ -102,29 +104,46 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
     step_edges: set[str] = set()
     for flow in envelope["flows"]:
         ref = flow["ref"]
-        variant = f"{ref}#variant"
         rows.append({"key": ref, "kind": "flow", "provenance": "analysis",
                      "fields": {"name": flow.get("label") or entities[flow["entry"]]["name"], "feature_id": None,
                                 "attributes": {"identity": _identity(ref),
                                                **{key: flow[key] for key in FLOW_FIELDS if key in flow}}}})
-        rows.append({"key": variant, "kind": "variant", "provenance": "analysis",
-                     "fields": {"flow_id": ref, "name": "predefinita", "profile": None, "condition": None},
-                     "endpoints": [{"role": "entry", "node_id": flow["entry"]}]})
-        for order, step in enumerate(flow["steps"]):
-            grade = step.get("confidence") or "confirmed"
-            edge = f"step:{step['type']}:{grade}:{step['source']}->{step['target']}@{step.get('site')}"
-            if edge not in step_edges:  # two steps may walk the same edge
-                step_edges.add(edge)
-                rows.append({"key": edge, "kind": "edge", "provenance": "analysis",
-                             "evidence": [_site(step["site"])] if step.get("site") else [],
-                             "fields": {"source_id": step["source"], "target_id": step["target"], "kind": step["type"],
-                                        "grade": grade, "profile": None,
-                                        "attributes": {"identity": _identity(edge),
-                                                       **{key: step[key] for key in STEP_FIELDS if key in step}}}})
-            following = order + 1 < len(flow["steps"])
-            rows.append({"key": f"{ref}#step:{order}", "kind": "step", "provenance": "analysis",
-                         "fields": {"variant_id": variant, "display_order": order, "label": step["type"]},
-                         "edges": [edge], "transitions": [{"to_step_id": f"{ref}#step:{order + 1}"}] if following else []})
+        variant_specs = flow.get("variants") or [
+            {"name": "predefinita", "profile": None, "condition": None, "steps": flow["steps"]}
+        ]
+        for vspec in variant_specs:
+            v_profile = vspec.get("profile")
+            variant = f"{ref}#variant:{v_profile}" if v_profile else f"{ref}#variant"
+            step_prefix = variant if v_profile else ref
+            v_steps = vspec.get("steps") or ()
+            rows.append({"key": variant, "kind": "variant", "provenance": "analysis",
+                         "fields": {"flow_id": ref, "name": vspec.get("name") or (v_profile or "predefinita"),
+                                    "profile": v_profile, "condition": vspec.get("condition")},
+                         "endpoints": [{"role": "entry", "node_id": flow["entry"]}]})
+            for order, step in enumerate(v_steps):
+                grade = step.get("confidence") or ("declared" if step.get("origin") == "dichiarato" else "confirmed")
+                s_profile = step.get("profile")
+                edge = (f"step:{step['type']}:{grade}:{step['source']}->{step['target']}@{step.get('site')}"
+                        + (f"#{s_profile}" if s_profile else ""))
+                if edge not in step_edges:  # two steps may walk the same edge
+                    step_edges.add(edge)
+                    ev = []
+                    if step.get("site"):
+                        ev.append(_site(step["site"]))
+                    if step.get("profile_site"):
+                        psite = _site(step["profile_site"])
+                        if psite not in ev:
+                            ev.append(psite)
+                    rows.append({"key": edge, "kind": "edge", "provenance": "analysis",
+                                 "evidence": ev,
+                                 "fields": {"source_id": step["source"], "target_id": step["target"], "kind": step["type"],
+                                            "grade": grade, "profile": s_profile,
+                                            "attributes": {"identity": _identity(edge),
+                                                           **{key: step[key] for key in STEP_FIELDS if key in step}}}})
+                following = order + 1 < len(v_steps)
+                rows.append({"key": f"{step_prefix}#step:{order}", "kind": "step", "provenance": "analysis",
+                             "fields": {"variant_id": variant, "display_order": order, "label": step["type"]},
+                             "edges": [edge], "transitions": [{"to_step_id": f"{step_prefix}#step:{order + 1}"}] if following else []})
         for number, gap in enumerate(flow.get("gaps", ())):
             reason = gap["reason"]
             rows.append({"key": f"{ref}#gap:{number}", "kind": "gap", "provenance": "analysis",
@@ -373,7 +392,7 @@ def _entity_kind(species: str, ref: str, location: str, attrs: dict) -> tuple[st
     if species == "modulo":
         prefix = ref.split(":", 1)[0]
         return ("build" if prefix == "build" else "component"), None
-    if species == "funzionalità":
+    if species == "funzionalità" and ref.startswith("feature:"):
         return "feature", species
     return species, species
 
@@ -392,6 +411,7 @@ def to_envelope(db) -> dict:
     config = json.loads(config_json) if config_json else {}
     rows = project_file.state(db, head_rev)
     opened_conflicts = {item["object_id"] for item in project_file.conflicts(db, head_rev) if item["open"]}
+    base_names = project_file.analysis_names(db, head_rev)
 
     ref_of: dict[str, str] = {}
     used_refs: dict[str, set[str]] = {"node": set(), "flow": set()}
@@ -406,6 +426,8 @@ def to_envelope(db) -> dict:
     entities: list[dict] = []
     known: set[str] = set()
     dir_files: dict[str, list[str]] = {}
+    catalog_by_ref: dict[str, str] = {}
+    marked: set[str] | None = None
     for oid, row in rows.items():
         if row["kind"] != "node":
             continue
@@ -433,16 +455,23 @@ def to_envelope(db) -> dict:
         if node_type is not None:
             entity["node_type"] = node_type
         if f.get("catalog_id"):
-            entity["mark"] = f["catalog_id"]
+            catalog_by_ref[ref] = f["catalog_id"]
+            if marked is None:
+                from daodan.core import service_registry
+                marked = service_registry.marked()
+            if f["catalog_id"] in marked:
+                entity["mark"] = f["catalog_id"]
         if kind == "file":
             entity["path"] = identity.get("path") or ref.removeprefix("file:")
         elif kind == "directory":
             entity["path"] = ref.removeprefix("directory:")
-        for extra in ("languages", "technologies"):
+        for extra in ("languages", "technologies", "libraries"):
             if attrs.get(extra):
                 entity[extra] = attrs[extra]
         if row["provenance"] == "manual":
             entity["manual"] = True
+        if oid in base_names and base_names[oid] != f["name"]:
+            entity["analysis_name"] = base_names[oid]
         if oid in opened_conflicts:
             entity["conflict"] = True
         entities.append(entity)
@@ -481,7 +510,7 @@ def to_envelope(db) -> dict:
             add_membership(ref, parent_ref, "physical")
             relations.append({"ref": f"contains:{parent_ref}->{ref}", "kind": "contains",
                               "source": parent_ref, "target": ref, "status": "confirmed", "evidence": []})
-        elif parent_species == "gruppo":
+        else:
             add_membership(ref, parent_ref, "logical")
 
     for oid, row in rows.items():
@@ -511,7 +540,9 @@ def to_envelope(db) -> dict:
             "status": GRADE_BACK.get(f["grade"], f["grade"]),
             "evidence": _evidence_back(row.get("evidence", ())),
         }
-        for extra in ("counts", "link_type", "key", "conflict"):
+        if f.get("profile") is not None:
+            rel["profile"] = f["profile"]
+        for extra in RELATION_ATTRS:
             if extra in attrs:
                 rel[extra] = attrs[extra]
         relations.append(rel)
@@ -534,6 +565,37 @@ def to_envelope(db) -> dict:
                 refs = [ref_of[subject]] if subject in ref_of and ref_of[subject] in known else []
                 gaps.append({"refs": refs, "reason": row["fields"]["description"]})
 
+    def _variant_steps(variant_row: dict) -> list[dict]:
+        out_steps: list[dict] = []
+        ordered = sorted(steps_by_variant.get(variant_row["id"], ()), key=lambda s: s["fields"]["display_order"])
+        for step in ordered:
+            edge_ids = step.get("edges") or ()
+            if not edge_ids or edge_ids[0] not in rows:
+                continue
+            edge = rows[edge_ids[0]]
+            ef = edge["fields"]
+            esrc, edst = ref_of.get(ef["source_id"]), ref_of.get(ef["target_id"])
+            if not esrc or not edst or esrc not in known or edst not in known:
+                continue
+            eattrs = ef.get("attributes") or {}
+            step_label = eattrs.get("data") or step["fields"].get("label")
+            item: dict = {
+                "source": esrc,
+                "target": edst,
+                "type": ef["kind"],
+                "origin": eattrs.get("origin") or edge["provenance"],
+                "site": eattrs.get("site") or _site_back(edge.get("evidence", ())),
+                "confidence": GRADE_BACK.get(ef["grade"], ef["grade"]),
+                **({"label": step_label} if step_label and step_label != ef["kind"] else {}),
+                **({"profile": ef["profile"]} if ef.get("profile") is not None else {}),
+            }
+            for extra in ("route", "resolver", "conflict", "profile_site", "condition"):
+                if extra in eattrs:
+                    item[extra] = eattrs[extra]
+            out_steps.append(item)
+        return out_steps
+
+    from daodan.core import profile_flows
     flows: list[dict] = []
     for oid, row in rows.items():
         if row["kind"] != "flow":
@@ -541,39 +603,43 @@ def to_envelope(db) -> dict:
         f = row["fields"]
         attrs = f.get("attributes") or {}
         ref = ref_of[oid]
-        variants = variants_by_flow.get(oid, [])
-        variant = next((v for v in variants if v["fields"].get("profile") is None), variants[0] if variants else None)
+        variants = sorted(
+            variants_by_flow.get(oid, ()),
+            key=lambda v: (v["fields"].get("profile") is not None, v["fields"].get("profile") or "", v["fields"]["name"]),
+        )
+        profile_variants = [v for v in variants if v["fields"].get("profile") is not None]
+        default_variant = next((v for v in variants if v["fields"].get("profile") is None), variants[0] if variants else None)
         entry_ref = None
-        if variant is not None:
-            for ep in variant.get("endpoints", ()):
+        if default_variant is not None:
+            for ep in default_variant.get("endpoints", ()):
                 if ep.get("role") == "entry" and ep.get("node_id") in ref_of:
                     entry_ref = ref_of[ep["node_id"]]
                     break
-        flow_steps: list[dict] = []
-        if variant is not None:
-            ordered = sorted(steps_by_variant.get(variant["id"], ()), key=lambda s: s["fields"]["display_order"])
-            for step in ordered:
-                edge_ids = step.get("edges") or ()
-                if not edge_ids or edge_ids[0] not in rows:
-                    continue
-                edge = rows[edge_ids[0]]
-                ef = edge["fields"]
-                esrc, edst = ref_of.get(ef["source_id"]), ref_of.get(ef["target_id"])
-                if not esrc or not edst or esrc not in known or edst not in known:
-                    continue
-                eattrs = ef.get("attributes") or {}
-                item: dict = {
-                    "source": esrc,
-                    "target": edst,
-                    "type": ef["kind"],
-                    "origin": eattrs.get("origin") or edge["provenance"],
-                    "site": eattrs.get("site") or _site_back(edge.get("evidence", ())),
-                    "confidence": GRADE_BACK.get(ef["grade"], ef["grade"]),
-                }
-                for extra in ("route", "resolver", "conflict"):
-                    if extra in eattrs:
-                        item[extra] = eattrs[extra]
-                flow_steps.append(item)
+        rebuilt_variants: list[dict] = []
+        if profile_variants:
+            flow_steps = []
+            seen_step_keys: set[tuple] = set()
+            for vrow in profile_variants:
+                vf = vrow["fields"]
+                v_steps = _variant_steps(vrow)
+                v_nodes: list[str] = [entry_ref] if entry_ref else []
+                for st in v_steps:
+                    for end in (st["source"], st["target"]):
+                        if end not in v_nodes:
+                            v_nodes.append(end)
+                    skey = (st["source"], st["target"], st["type"], st["site"], st.get("profile"))
+                    if skey not in seen_step_keys:
+                        seen_step_keys.add(skey)
+                        flow_steps.append(st)
+                rebuilt_variants.append({
+                    "name": vf["name"],
+                    "profile": vf["profile"],
+                    "condition": vf.get("condition"),
+                    "nodes": v_nodes,
+                    "steps": v_steps,
+                })
+        else:
+            flow_steps = _variant_steps(default_variant) if default_variant is not None else []
         if entry_ref is None and flow_steps:
             entry_ref = flow_steps[0]["source"]
         if entry_ref is None or entry_ref not in known:
@@ -583,6 +649,7 @@ def to_envelope(db) -> dict:
             for end in (st["source"], st["target"]):
                 if end not in nodes_seen:
                     nodes_seen.append(end)
+        divs = profile_flows.divergences(flow_steps) if rebuilt_variants else []
         flow_dict: dict = {
             "ref": ref,
             "entry": entry_ref,
@@ -591,6 +658,8 @@ def to_envelope(db) -> dict:
             "label": f["name"],
             "nodes": nodes_seen,
             "steps": flow_steps,
+            **({"variants": rebuilt_variants} if rebuilt_variants else {}),
+            **({"divergences": divs} if divs else {}),
             "gaps": [{"site": _site_back(g.get("evidence", ())), "reason": g["fields"]["description"]}
                      for g in flow_gaps.get(oid, ())],
         }
@@ -599,10 +668,16 @@ def to_envelope(db) -> dict:
                 flow_dict[extra] = attrs[extra]
         if row["provenance"] == "manual":
             flow_dict["manual"] = True
+        if oid in base_names and base_names[oid] != f["name"]:
+            flow_dict["analysis_name"] = base_names[oid]
         if oid in opened_conflicts:
             flow_dict["conflict"] = True
         flows.append(flow_dict)
 
+    profile_names = sorted(
+        {rel["profile"] for rel in relations if rel.get("profile")}
+        | {v["profile"] for fl in flows for v in (fl.get("variants") or ()) if v.get("profile")}
+    )
     return {
         "schema": "daodan/visual@1",
         "meta": {
@@ -620,6 +695,71 @@ def to_envelope(db) -> dict:
         "relations": relations,
         "memberships": memberships,
         "flows": flows,
+        **({"profiles": [{"profile": name, "tool": "", "declared_in": "", "units": []} for name in profile_names]}
+           if profile_names else {}),
         "gaps": gaps,
-        "technologies": [],
+        "technologies": _technologies(entities, relations, catalog_by_ref),
     }
+
+
+def _technologies(entities: list[dict], relations: list[dict], catalog_by_ref: dict[str, str]) -> list[dict]:
+    """Reconstruct the envelope's `technologies` stack list from technology/external nodes and module attributes."""
+    sites_by_id: dict[str, list[dict]] = {}
+    has_direct_site: set[tuple[str, str]] = set()
+    for rel in relations:
+        if rel["kind"] == "uses":
+            if rel["target"].startswith("technology:"):
+                ident = catalog_by_ref.get(rel["target"]) or rel["target"].removeprefix("technology:")
+                sites_by_id.setdefault(ident, []).extend(rel.get("evidence") or ())
+                if rel.get("evidence"):
+                    has_direct_site.add((rel["source"], ident))
+            elif rel["target"].startswith("external:"):
+                ident = catalog_by_ref.get(rel["target"]) or rel["target"].removeprefix("external:")
+                sites_by_id.setdefault(ident, []).extend(rel.get("evidence") or ())
+                if rel.get("evidence"):
+                    has_direct_site.add((rel["source"], ident))
+    for entity in entities:
+        ref = entity["ref"]
+        if entity["type"] == "technology":
+            ident = catalog_by_ref.get(ref) or ref.removeprefix("technology:")
+            sites_by_id.setdefault(ident, []).extend(entity.get("evidence") or ())
+        elif entity["type"] == "external" and ref in catalog_by_ref:
+            sites_by_id.setdefault(catalog_by_ref[ref], []).extend(entity.get("evidence") or ())
+        for lib in entity.get("libraries") or ():
+            if isinstance(lib, dict) and lib.get("id") and lib.get("path"):
+                site = {"path": lib["path"], **({"line": lib["line"]} if isinstance(lib.get("line"), int) else {})}
+                sites_by_id.setdefault(lib["id"], []).append(site)
+                has_direct_site.add((ref, lib["id"]))
+        for ident in entity.get("technologies") or ():
+            if isinstance(ident, str) and ident:
+                bucket = sites_by_id.setdefault(ident, [])
+                if (ref, ident) not in has_direct_site:
+                    bucket.extend(entity.get("evidence") or ())
+    if not sites_by_id:
+        return []
+    from daodan.core import service_registry
+    registry = {entry["id"]: entry for entry in service_registry.load()["entries"]}
+    marked = service_registry.marked()
+    out: list[dict] = []
+    for ident in sorted(sites_by_id):
+        entry = registry.get(ident)
+        if entry is None:
+            continue
+        category = entry.get("category") or ("service" if entry.get("kind") == "service" else "tool")
+        seen: dict[tuple[str, int | None], dict] = {}
+        for site in sites_by_id[ident]:
+            path = site.get("path") if isinstance(site, dict) else None
+            if path:
+                line = site.get("line") if isinstance(site.get("line"), int) else None
+                seen[(path, line)] = {"path": path, **({"line": line} if line else {})}
+        evidence = list(seen.values())
+        out.append({
+            "id": ident,
+            "name": entry["name"],
+            "type": entry.get("type") or "altro",
+            "category": category,
+            **({"mark": ident} if ident in marked else {}),
+            "paths": sorted({item["path"] for item in evidence}),
+            "evidence": evidence,
+        })
+    return out

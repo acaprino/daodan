@@ -48,17 +48,26 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
+from daodan.core import egress_proxy  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 from daodan.core.run_store import _try_lock  # noqa: E402  the OS byte-range lock the store takes for its registry
+
+# Daodan's canonical package/toolchain whitelist (`package-managers.json`), passed explicitly into `egress_proxy`
+# at initialization (`POLICY`); `egress_proxy` itself holds no default whitelist.
+_HOSTS = json.loads((Path(__file__).resolve().parents[1] / "data/package-managers.json").read_text(encoding="utf-8"))
+REGISTRIES: tuple[str, ...] = tuple(
+    dict.fromkeys(host for part in ("managers", "toolchains") for hosts in _HOSTS[part].values() for host in hosts)
+)
+POLICY = egress_proxy.EgressPolicy(canonical=REGISTRIES)
 
 PENDING_FILE, SESSION_FILE, LOCK = "egress-pending.json", "egress-session.json", "egress.lock"
 LOCK_SECONDS = 5  # past it the file is read and written without the lock: a stuck holder must not stop an analysis
 PENDING: dict[str, dict] = {}  # project -> its requests still to answer, by (host, port): the analysis's register
 WHERE: dict[str, dict] = {}  # project -> {host: [files that declare it]}, from `declare`
-MARK = "@@daodan-refused "  # the line `container.PROXY_SCRIPT` prints for each refusal
-FULL = "@@daodan-full"  # the line it prints for a connection it has no thread for (`full`)
-ASKED = "@@daodan-asked "  # ... for a connection it holds until the answer (`answerable`)
-GONE = "@@daodan-gone "  # ... for a held connection whose client gave up before the answer
+MARK = egress_proxy.MARK_REFUSED
+FULL = egress_proxy.MARK_FULL
+ASKED = egress_proxy.MARK_ASKED
+GONE = egress_proxy.MARK_GONE
 ANSWERS = "DAODAN_ANSWERS"  # "app" in the processes the app starts, where a person answers (`answerable`)
 POLL = 0.5  # how often a run that waits for an answer reads the answers again, in seconds
 LOOKUPS = 16  # the names one analysis looks up at most, counted in its row of `SESSION_FILE` ("looked")
@@ -339,17 +348,21 @@ def keep(project: str, host: str, reply: str) -> None:
         project_file.keep_answer(db, host, reply, person())
 
 
-def decide(host: str, project: str, state: dict, session: dict | None = None) -> str:
+def decide(host: str, project: str, state: dict, session: dict | None = None, *,
+           policy: egress_proxy.EgressPolicy | None = None) -> str:
     """"deny" for a host the project blocked or one refused in this analysis, "allow" for a canonical, an approved or
     a once-allowed host, "ask" for any other. `state` is the project's lists (`load(project)`)."""
-    from daodan.core.container import REGISTRIES  # here, not above: `container` will use this module to filter its proxy's hosts
-    host, session = host.lower(), session or new_session()
-    bare = host.removeprefix("http://")  # an apt archive is approved as its host is
-    if bare in state["block"] or bare in session["deny"]:
-        return "deny"
-    if host in REGISTRIES or bare in state["always"] or bare in session["allow"]:
-        return "allow"
-    return "ask"
+    active_session = session or new_session()
+    active_policy = policy or (
+        POLICY if REGISTRIES == POLICY.canonical else egress_proxy.EgressPolicy(canonical=REGISTRIES)
+    )
+    return active_policy.decide(
+        host,
+        always=state["always"],
+        block=state["block"],
+        allow=active_session["allow"],
+        deny=active_session["deny"],
+    )
 
 
 def answer(state: dict, session: dict, host: str, project: str, reply: str) -> tuple[dict, dict]:
@@ -392,26 +405,13 @@ def wait(project: str, hosts, stop=None) -> None:
 def refused(log: str, mark: str = MARK) -> list[dict]:
     """The `{host, port}` of each refusal in a proxy's log, in order and once each; with `mark`, of each line it marks
     (`ASKED`, `GONE`)."""
-    found = []
-    for line in log.splitlines():
-        if not line.startswith(mark):
-            continue
-        try:
-            row = json.loads(line[len(mark):])
-            host, port = row["host"], row["port"]
-        except (ValueError, KeyError, TypeError):
-            continue
-        if isinstance(host, str) and isinstance(port, str) and host:
-            entry = {"host": host.lower(), "port": port}
-            if entry not in found:
-                found.append(entry)
-    return found
+    return egress_proxy.parse_events(log, mark)
 
 
 def full(log: str, most: int) -> list[dict]:
     """The gap of the connections a proxy closed because it held `most` already, its threads (`container.PROXY_PIDS`);
     none when it closed none."""
-    closed = sum(line == FULL for line in log.splitlines())
+    closed = egress_proxy.count_full(log)
     return [{"kind": "proxy_connections_full", "connections": closed,
              "detail": f"the run's proxy holds {most} connections at once and closed {closed} more: the tool that opened "
                        "them saw its connection reset, and what it fetched may be incomplete"}] if closed else []

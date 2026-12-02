@@ -28,7 +28,7 @@ from test_codebase_map_premap_sveltekit import nothing_started, spied
 from daodan.core import entries  # noqa: E402
 from daodan.core.entry_points import django_app  # noqa: E402
 
-BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/django-routes"
+BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/django-routes"
 FIXTURE = BENCHMARK / "fixture"
 LAYOUTS = BENCHMARK / "layouts"
 RECORDED = Path(__file__).parent / "fixtures/premap/django"

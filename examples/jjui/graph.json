@@ -1,0 +1,407 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "jjui",
+  "modules": [
+    {
+      "name": "github.com/idursun/jjui",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": ["go", "lua", "nix", "shell"],
+      "toolchains": [
+        {"tool": "go", "version": "1.27.0", "declared_in": "go.mod"},
+        {"tool": "go", "version": "1.27.0", "declared_in": ".github/workflows/go.yml"},
+        {"tool": "go", "version": "1.27.0", "declared_in": ".github/workflows/release.yml"},
+        {"tool": "go", "version": "1.27", "declared_in": "nix/package.nix"},
+        {"tool": "go", "version": "1.27", "declared_in": "nix/shells.nix"}
+      ],
+      "technologies": [
+        "golang",
+        "bubbletea",
+        "bubbles",
+        "lipgloss",
+        "ultraviolet",
+        "gopher-lua",
+        "lua",
+        "chroma",
+        "toml",
+        "clipboard",
+        "fuzzy",
+        "go-shellwords",
+        "peercred",
+        "testify",
+        "jujutsu",
+        "nix",
+        "flake-parts",
+        "direnv",
+        "taskfile",
+        "github-actions",
+        "bash"
+      ],
+      "start": {"command": "go run ./cmd/jjui", "declared_in": "Taskfile.yml:7", "port": null},
+      "build": {"command": "go install ./cmd/jjui/", "declared_in": "Taskfile.yml:27"},
+      "test": {"command": "go test ./...", "declared_in": "Taskfile.yml:17", "runner": "go test", "source": "project"}
+    },
+    {
+      "name": "github.com/idursun/jjui/e2e",
+      "root": "e2e",
+      "tool": "go",
+      "manifest": "e2e/go.mod",
+      "lockfile": "e2e/go.sum",
+      "languages": ["go", "dockerfile"],
+      "toolchains": [
+        {"tool": "go", "version": "1.27.0", "declared_in": "e2e/go.mod"},
+        {"tool": "go", "version": "1.27", "declared_in": "e2e/Dockerfile"},
+        {"tool": "zig", "version": "0.16.0", "declared_in": "e2e/Dockerfile"},
+        {"tool": "jj", "version": "0.47.1", "declared_in": "e2e/Dockerfile"}
+      ],
+      "technologies": [
+        "golang",
+        "cgo",
+        "libghostty",
+        "pty",
+        "zig",
+        "jujutsu",
+        "git",
+        "docker",
+        "docker-compose",
+        "taskfile"
+      ],
+      "start": null,
+      "test": {"command": "docker compose run --rm --build test", "declared_in": "e2e/Taskfile.yml:7", "runner": "go test", "source": "project"}
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "github.com/idursun/jjui/e2e",
+      "to": "github.com/idursun/jjui",
+      "kind": "cli-binary",
+      "at": "e2e/setup.go:46",
+      "via": "compiles ./cmd/jjui to /tmp/jjui and spawns it in a PTY via JJUI_BIN",
+      "declared_in": ["e2e/compose.yaml:15", "e2e/setup.go:64", "Taskfile.yml:22"]
+    }
+  ],
+  "externals": [
+    {
+      "name": "Jujutsu CLI (jj)",
+      "type": "servizio o API",
+      "declared_in": ["cmd/jjui/main.go:119", "internal/ui/context/command_runner.go:38", "e2e/Dockerfile:42"],
+      "used_by": [
+        "cmd/jjui/main.go::run",
+        "internal/ui/context/command_runner.go::MainCommandRunner.RunCommandImmediateWithEnv",
+        "internal/ui/context/command_runner.go::MainCommandRunner.RunCommandStreaming",
+        "internal/ui/context/command_runner.go::MainCommandRunner.runCommandWithInput",
+        "internal/ui/context/command_runner.go::MainCommandRunner.RunInteractiveCommand",
+        "internal/ui/exec_process/exec_process.go::ExecLine",
+        "e2e/setup.go::newTestRepo"
+      ]
+    },
+    {
+      "name": "External editor and shell",
+      "type": "servizio o API",
+      "declared_in": ["internal/config/config.go:288", "internal/ui/exec_process/exec_process.go:54"],
+      "used_by": [
+        "internal/config/config.go::Edit",
+        "internal/ui/exec_process/exec_process.go::ExecLine",
+        "internal/scripting/lua.go::registerAPI"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "dispositivo",
+      "declared_in": ["go.mod:11", "internal/ui/annotation/model.go:101", "internal/scripting/lua.go:317"],
+      "used_by": [
+        "internal/ui/annotation/model.go::New",
+        "internal/scripting/lua.go::registerAPI"
+      ]
+    },
+    {
+      "name": "Git and SSH remotes",
+      "type": "servizio o API",
+      "declared_in": ["internal/jj/commands.go:372", "internal/jj/commands.go:380", "internal/askpass/server.go:268"],
+      "used_by": [
+        "internal/ui/revset/bookmarks.go::bookmarksView",
+        "internal/askpass/server.go::Server.NewSubprocess"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/go.yml", ".github/workflows/nix.yml", ".github/workflows/release.yml"],
+      "used_by": []
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com",
+      "declared_in": [".github/workflows/release.yml:40", "e2e/Dockerfile:42", "e2e/Dockerfile:51", "flake.nix:5", "default.nix:8"],
+      "used_by": ["e2e/Dockerfile", "flake.nix", "default.nix", "shell.nix"]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": ["e2e/Dockerfile:4", "Taskfile.yml:73"],
+      "used_by": ["e2e/Dockerfile", "Taskfile.yml"]
+    },
+    {
+      "name": "Zig downloads",
+      "type": "servizio o API",
+      "url": "https://ziglang.org",
+      "declared_in": ["e2e/Dockerfile:28"],
+      "used_by": ["e2e/Dockerfile"]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {"module": "github.com/idursun/jjui", "symbol": "cmd/jjui/main.go::main", "at": "cmd/jjui/main.go:61", "how": "go run ./cmd/jjui, installed jjui binary, or askpass subprocess re-invocation when JJUI_ASKPASS_ADDR is set"},
+      {"module": "github.com/idursun/jjui", "symbol": "cmd/genactions/main.go::main", "at": "cmd/genactions/main.go:55", "how": "go generate ./... (internal/ui/actions/generate.go:3) or task generate"},
+      {"module": "github.com/idursun/jjui/e2e", "symbol": "e2e/main.go::main", "at": "e2e/main.go:90", "how": "standalone libghostty VT encoding demo"},
+      {"module": "github.com/idursun/jjui", "symbol": "test/testdata/generate.sh", "at": "test/testdata/generate.sh:1", "how": "developer script regenerating jj log --color=debug testdata fixtures"}
+    ],
+    "command": [
+      {"module": "github.com/idursun/jjui", "what": "jjui [flags] [location] interactive TUI", "symbol": "cmd/jjui/main.go::run", "at": "cmd/jjui/main.go:65"},
+      {"module": "github.com/idursun/jjui", "what": "jjui --config (create/open config.toml in $EDITOR/$VISUAL)", "symbol": "internal/config/config.go::Edit", "at": "cmd/jjui/main.go:101"},
+      {"module": "github.com/idursun/jjui", "what": "jjui --install-lua-types (write types.lua and .luarc.json)", "symbol": "internal/config/loader.go::SetupLuaTypes", "at": "cmd/jjui/main.go:88"},
+      {"module": "github.com/idursun/jjui", "what": "jjui --version", "symbol": "cmd/jjui/main.go::run", "at": "cmd/jjui/main.go:78"},
+      {"module": "github.com/idursun/jjui", "what": "jjui --help", "symbol": "cmd/jjui/main.go::run", "at": "cmd/jjui/main.go:75"},
+      {"module": "github.com/idursun/jjui", "what": "jjui askpass helper subprocess (GIT_ASKPASS / SSH_ASKPASS)", "symbol": "internal/askpass/server.go::Server.IsSubprocess", "at": "cmd/jjui/main.go:69"}
+    ],
+    "screen": [
+      {"module": "github.com/idursun/jjui", "name": "Root UI shell", "symbol": "internal/ui/ui.go::Model", "at": "internal/ui/ui.go:48", "created_by": "internal/ui/ui.go:829"},
+      {"module": "github.com/idursun/jjui", "name": "Revisions graph", "symbol": "internal/ui/revisions/revisions.go::Model", "at": "internal/ui/revisions/revisions.go:57", "created_by": "internal/ui/ui.go:830"},
+      {"module": "github.com/idursun/jjui", "name": "Revset and bookmarks bar", "symbol": "internal/ui/revset/revset.go::Model", "at": "internal/ui/revset/revset.go:51", "created_by": "internal/ui/ui.go:833"},
+      {"module": "github.com/idursun/jjui", "name": "Preview pane", "symbol": "internal/ui/preview/preview.go::Model", "at": "internal/ui/preview/preview.go:24", "created_by": "internal/ui/split.go:47"},
+      {"module": "github.com/idursun/jjui", "name": "Diff view", "symbol": "internal/ui/diff/diff.go::Model", "at": "internal/ui/diff/diff.go:403", "created_by": "internal/ui/ui.go:638"},
+      {"module": "github.com/idursun/jjui", "name": "Code review annotations", "symbol": "internal/ui/annotation/model.go::Model", "at": "internal/ui/annotation/model.go:50", "created_by": "internal/ui/ui.go:646"},
+      {"module": "github.com/idursun/jjui", "name": "File annotation view", "symbol": "internal/ui/file_view/file_view.go::Model", "at": "internal/ui/file_view/file_view.go:87", "created_by": "internal/ui/ui.go:630"},
+      {"module": "github.com/idursun/jjui", "name": "Operation log", "symbol": "internal/ui/oplog/operation_log.go::Model", "at": "internal/ui/oplog/operation_log.go:42", "created_by": "internal/ui/ui.go:591"}
+    ],
+    "dialog": [
+      {"module": "github.com/idursun/jjui", "name": "Exec prompt", "symbol": "internal/ui/exec_prompt/exec_prompt.go::Model", "at": "internal/ui/exec_prompt/exec_prompt.go:34"},
+      {"module": "github.com/idursun/jjui", "name": "Quick search", "symbol": "internal/ui/quick_search/quick_search.go::Model", "at": "internal/ui/quick_search/quick_search.go:31"},
+      {"module": "github.com/idursun/jjui", "name": "Undo confirmation", "symbol": "internal/ui/undo/undo.go::Model", "at": "internal/ui/undo/undo.go:70"},
+      {"module": "github.com/idursun/jjui", "name": "Redo confirmation", "symbol": "internal/ui/redo/redo.go::Model", "at": "internal/ui/redo/redo.go:70"},
+      {"module": "github.com/idursun/jjui", "name": "Help overlay", "symbol": "internal/ui/help/help.go::Model", "at": "internal/ui/help/help.go:343"},
+      {"module": "github.com/idursun/jjui", "name": "Choose dialog", "symbol": "internal/ui/choose/choose.go::Model", "at": "internal/ui/choose/choose.go:54"},
+      {"module": "github.com/idursun/jjui", "name": "Input dialog", "symbol": "internal/ui/input/input.go::Model", "at": "internal/ui/input/input.go:36"},
+      {"module": "github.com/idursun/jjui", "name": "Target picker", "symbol": "internal/ui/operations/target_picker/target_picker.go::Model", "at": "internal/ui/operations/target_picker/target_picker.go:90"},
+      {"module": "github.com/idursun/jjui", "name": "Command history", "symbol": "internal/ui/flash/command_history.go::CommandHistoryModel", "at": "internal/ui/flash/command_history.go:36"},
+      {"module": "github.com/idursun/jjui", "name": "Askpass password prompt", "symbol": "internal/ui/password/password.go::Model", "at": "internal/ui/password/password.go:23"},
+      {"module": "github.com/idursun/jjui", "name": "Status bar", "symbol": "internal/ui/status/status.go::Model", "at": "internal/ui/status/status.go:399"},
+      {"module": "github.com/idursun/jjui", "name": "Flash notifications", "symbol": "internal/ui/flash/flash.go::Model", "at": "internal/ui/flash/flash.go:236"}
+    ],
+    "operation": [
+      {"module": "github.com/idursun/jjui", "name": "Abandon", "symbol": "internal/ui/operations/abandon/abandon.go::NewOperation", "at": "internal/ui/operations/abandon/abandon.go:174"},
+      {"module": "github.com/idursun/jjui", "name": "Absorb", "symbol": "internal/ui/operations/absorb/absorb.go::NewOperation", "at": "internal/ui/operations/absorb/absorb.go:161"},
+      {"module": "github.com/idursun/jjui", "name": "Ace jump", "symbol": "internal/ui/operations/ace_jump/operation.go::NewOperation", "at": "internal/ui/operations/ace_jump/operation.go:49"},
+      {"module": "github.com/idursun/jjui", "name": "Set bookmark", "symbol": "internal/ui/operations/bookmark/set_bookmark.go::NewSetBookmarkOperation", "at": "internal/ui/operations/bookmark/set_bookmark.go:250"},
+      {"module": "github.com/idursun/jjui", "name": "Move bookmark", "symbol": "internal/ui/operations/bookmark/move_bookmark.go::NewMoveBookmarkOperation", "at": "internal/ui/operations/bookmark/move_bookmark.go:52"},
+      {"module": "github.com/idursun/jjui", "name": "Rename bookmark", "symbol": "internal/ui/operations/bookmark/rename_bookmark.go::NewRenameBookmarkOperation", "at": "internal/ui/operations/bookmark/rename_bookmark.go:36"},
+      {"module": "github.com/idursun/jjui", "name": "Inline describe", "symbol": "internal/ui/operations/describe/describe.go::NewOperation", "at": "internal/ui/operations/describe/describe.go:246"},
+      {"module": "github.com/idursun/jjui", "name": "Revision details", "symbol": "internal/ui/operations/details/details.go::NewOperation", "at": "internal/ui/operations/details/details.go:619"},
+      {"module": "github.com/idursun/jjui", "name": "Diff range", "symbol": "internal/ui/operations/diff_range/diff_range_operation.go::New", "at": "internal/ui/operations/diff_range/diff_range_operation.go:180"},
+      {"module": "github.com/idursun/jjui", "name": "Duplicate", "symbol": "internal/ui/operations/duplicate/duplicate_operation.go::NewOperation", "at": "internal/ui/operations/duplicate/duplicate_operation.go:188"},
+      {"module": "github.com/idursun/jjui", "name": "Evolution log", "symbol": "internal/ui/operations/evolog/evolog_operation.go::NewOperation", "at": "internal/ui/operations/evolog/evolog_operation.go:264"},
+      {"module": "github.com/idursun/jjui", "name": "New between", "symbol": "internal/ui/operations/new_between/new_between_operation.go::New", "at": "internal/ui/operations/new_between/new_between_operation.go:116"},
+      {"module": "github.com/idursun/jjui", "name": "Rebase", "symbol": "internal/ui/operations/rebase/rebase_operation.go::NewOperation", "at": "internal/ui/operations/rebase/rebase_operation.go:288"},
+      {"module": "github.com/idursun/jjui", "name": "Revert", "symbol": "internal/ui/operations/revert/revert_operation.go::NewOperation", "at": "internal/ui/operations/revert/revert_operation.go:204"},
+      {"module": "github.com/idursun/jjui", "name": "Set parents", "symbol": "internal/ui/operations/set_parents/set_parents_operation.go::NewModel", "at": "internal/ui/operations/set_parents/set_parents_operation.go:137"},
+      {"module": "github.com/idursun/jjui", "name": "Squash", "symbol": "internal/ui/operations/squash/squash_operation.go::NewOperation", "at": "internal/ui/operations/squash/squash_operation.go:154"},
+      {"module": "github.com/idursun/jjui", "name": "Set tag", "symbol": "internal/ui/operations/tag/set_tag.go::NewSetTagOperation", "at": "internal/ui/operations/tag/set_tag.go:29"},
+      {"module": "github.com/idursun/jjui", "name": "Add workspace", "symbol": "internal/ui/operations/workspace/add_workspace.go::NewAddWorkspaceOperation", "at": "internal/ui/operations/workspace/add_workspace.go:29"},
+      {"module": "github.com/idursun/jjui", "name": "Remove workspace", "symbol": "internal/ui/operations/workspace/remove_workspace.go::NewRemoveWorkspaceOperation", "at": "internal/ui/operations/workspace/remove_workspace.go:29"},
+      {"module": "github.com/idursun/jjui", "name": "Rename workspace", "symbol": "internal/ui/operations/workspace/rename_workspace.go::NewRenameWorkspaceOperation", "at": "internal/ui/operations/workspace/rename_workspace.go:36"}
+    ],
+    "socket": [
+      {"module": "github.com/idursun/jjui", "what": "Askpass Unix domain socket server ($TMPDIR/jjui-askpass-<pid>-<rand>.sock)", "symbol": "internal/askpass/server.go::Server.Serve", "at": "internal/askpass/server.go:166", "started_at": "cmd/jjui/main.go:246"}
+    ],
+    "signal": [
+      {"module": "github.com/idursun/jjui", "what": "SIGUSR1 live theme reload on Unix", "symbol": "cmd/jjui/signals_unix.go::watchThemeReloadSignals", "at": "cmd/jjui/signals_unix.go:17"}
+    ],
+    "scheduled": [
+      {"module": "github.com/idursun/jjui", "what": "8ms frame render throttle tick", "symbol": "internal/ui/ui.go::wrapper.Update", "at": "internal/ui/ui.go:798", "every": "8 milliseconds"},
+      {"module": "github.com/idursun/jjui", "what": "OSC 11 terminal background/color-scheme poll (stops when mode 2031 is confirmed)", "symbol": "internal/ui/appearance.go::scheduleColorSchemePoll", "at": "internal/ui/appearance.go:89", "every": "1 second"},
+      {"module": "github.com/idursun/jjui", "what": "Optional periodic jj op log auto-refresh", "symbol": "internal/ui/ui.go::Model.scheduleAutoRefresh", "at": "internal/ui/ui.go:502", "every": "ui.auto_refresh_interval seconds (disabled by default: 0)"}
+    ],
+    "event": [
+      {"module": "github.com/idursun/jjui", "what": "Bubble Tea key, mouse, focus, resize, mode report, and color-scheme events", "symbol": "internal/ui/ui.go::Model.Update", "at": "internal/ui/ui.go:155"},
+      {"module": "github.com/idursun/jjui", "what": "Terminal light/dark and OSC palette appearance events", "symbol": "internal/ui/appearance.go::Model.handleAppearanceMsg", "at": "internal/ui/appearance.go:24"},
+      {"what": "Go lint and test workflow on push/pull_request to main", "at": ".github/workflows/go.yml:2", "runs_in": "Github Actions"},
+      {"what": "Nix flake check workflow on pull_request/push to main", "at": ".github/workflows/nix.yml:2", "runs_in": "Github Actions"},
+      {"what": "Cross-platform binary release workflow on release created", "at": ".github/workflows/release.yml:2", "runs_in": "Github Actions"}
+    ],
+    "generator": [
+      {"module": "github.com/idursun/jjui", "what": "go:generate action catalog, metadata, and LuaLS types generator", "symbol": "cmd/genactions/main.go::main", "at": "internal/ui/actions/generate.go:3"}
+    ],
+    "test": [
+      {"module": "github.com/idursun/jjui", "symbol": "cmd/jjui/main_test.go::TestIsSecretPromptFailsSafe", "at": "cmd/jjui/main_test.go:8", "runner": "go test"},
+      {"module": "github.com/idursun/jjui", "symbol": "internal/ui/revisions/revisions_test.go::TestModel_highlightChanges", "at": "internal/ui/revisions/revisions_test.go:21", "runner": "go test"},
+      {"module": "github.com/idursun/jjui/e2e", "symbol": "e2e/pty_test.go::Test_PTY_AnswersTerminalQueries", "at": "e2e/pty_test.go:13", "runner": "go test", "build_tag": "e2e"},
+      {"module": "github.com/idursun/jjui/e2e", "symbol": "e2e/scenario_preview_objects_test.go::Test_PreviewObjects_FollowsFocusedBookmark", "at": "e2e/scenario_preview_objects_test.go:9", "runner": "go test", "note": "untagged e2e scenario file"},
+      {"module": "github.com/idursun/jjui/e2e", "symbol": "e2e/scenario_text_objects_test.go::Test_TextObjects_DeletesFocusedBookmark", "at": "e2e/scenario_text_objects_test.go:52", "runner": "go test", "note": "untagged e2e scenario file"},
+      {"module": "github.com/idursun/jjui/e2e", "symbol": "e2e/scenario_workspace_objects_test.go::Test_WorkspaceObjects_ForgetsFocusedWorkspace", "at": "e2e/scenario_workspace_objects_test.go:25", "runner": "go test", "note": "untagged e2e scenario file"}
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {"caller": "cmd/jjui/main.go:119", "to": "Jujutsu CLI (jj)", "what": "jj root --color=always to resolve repository root at startup"},
+    {"caller": "internal/ui/context/command_runner.go:38", "to": "Jujutsu CLI (jj)", "what": "immediate jj commands (config list, diff, show, file annotate, file list, op log, bookmark/tag/remote queries, revset validation)"},
+    {"caller": "internal/ui/context/command_runner.go:58", "to": "Jujutsu CLI (jj)", "what": "streaming jj log --color debug for incremental revision graph loading", "used_by": ["internal/ui/graph/graph_streamer.go:36"]},
+    {"caller": "internal/ui/context/command_runner.go:88", "to": "Jujutsu CLI (jj)", "what": "background jj mutations and git fetch/push with GIT_ASKPASS and SSH_ASKPASS env injection"},
+    {"caller": "internal/ui/context/command_runner.go:146", "to": "Jujutsu CLI (jj)", "what": "interactive TTY jj commands via tea.ExecProcess (commit, describe --editor, diffedit, split, interactive squash/restore)"},
+    {"caller": "internal/ui/exec_process/exec_process.go:50", "to": "Jujutsu CLI (jj)", "what": "user-entered jj command line from exec prompt with template placeholders"},
+    {"caller": "internal/ui/exec_process/exec_process.go:59", "to": "External editor and shell", "what": "$SHELL -c <line> (fallback sh) with jjui context env vars", "used_by": ["internal/ui/ui.go:275", "internal/scripting/lua.go:332"]},
+    {"caller": "internal/config/config.go:333", "to": "External editor and shell", "what": "$EDITOR / $VISUAL (or nano/vim/vi/notepad.exe fallback) on config.toml via jjui --config"},
+    {"caller": "internal/ui/annotation/model.go:279", "to": "System clipboard", "what": "copies formatted line-level code review comments to OS clipboard via atotto/clipboard"},
+    {"caller": "internal/scripting/lua.go:317", "to": "System clipboard", "what": "copies arbitrary text to OS clipboard from Lua copy_to_clipboard()"},
+    {"caller": "e2e/Dockerfile:4", "to": "docker-hub", "what": "pulls golang:1.27-trixie base image for e2e container"},
+    {"caller": "Taskfile.yml:73", "to": "docker-hub", "what": "runs nixos/nix:latest container to update nix/vendor-hash"},
+    {"caller": "e2e/Dockerfile:28", "to": "Zig downloads", "what": "downloads Zig 0.16.0 Linux tarball to build libghostty-vt"},
+    {"caller": "e2e/Dockerfile:42", "to": "github", "what": "downloads pinned jj v0.47.1 musl release archive"},
+    {"caller": "e2e/Dockerfile:51", "to": "github", "what": "fetches pinned Ghostty source commit to compile libghostty-vt"},
+    {"caller": "flake.nix:5", "to": "github", "what": "fetches nixpkgs and flake-parts flake inputs"},
+    {"caller": "default.nix:8", "to": "github", "what": "fetches NixOS/flake-compat tarball"},
+    {"caller": ".github/workflows/release.yml:40", "to": "github", "what": "uploads zipped release binaries via softprops/action-gh-release"}
+  ],
+  "stores": {
+    "files/config.toml": {
+      "node_type": "filesystem",
+      "kind": "user TOML configuration at $JJUI_CONFIG_DIR/config.toml or <UserConfigDir>/jjui/config.toml",
+      "declared_in": ["internal/config/loader.go:35", "internal/config/loader.go:207"],
+      "writes": ["internal/config/config.go::Edit"],
+      "reads": ["internal/config/loader.go::LoadConfigFile"]
+    },
+    "files/repo-config.toml": {
+      "node_type": "filesystem",
+      "kind": "repository-local TOML configuration at <repoRoot>/.jjui/config.toml (skipped when JJUI_CONFIG_DIR is set)",
+      "declared_in": ["internal/config/loader.go:220"],
+      "writes": [],
+      "reads": ["internal/config/loader.go::LoadRepoConfigFile"]
+    },
+    "files/bindings-profile": {
+      "node_type": "filesystem",
+      "kind": "optional custom bindings profile TOML file referenced by bindings_profile",
+      "declared_in": ["internal/config/loader.go:158"],
+      "writes": [],
+      "reads": ["internal/config/loader.go::Config.Load"]
+    },
+    "files/config.lua": {
+      "node_type": "filesystem",
+      "kind": "user Lua setup script (<configDir>/config.lua) and require-able Lua modules in <configDir>",
+      "declared_in": ["internal/config/loader.go:191", "internal/scripting/config.go:311"],
+      "writes": [],
+      "reads": ["internal/config/loader.go::LoadLuaConfigFile", "internal/scripting/config.go::RunSetup"]
+    },
+    "files/repo-config.lua": {
+      "node_type": "filesystem",
+      "kind": "repository-local Lua setup script at <repoRoot>/.jjui/config.lua (skipped when JJUI_CONFIG_DIR is set)",
+      "declared_in": ["internal/config/loader.go:229"],
+      "writes": [],
+      "reads": ["internal/config/loader.go::LoadRepoLuaConfigFile"]
+    },
+    "files/themes": {
+      "node_type": "filesystem",
+      "kind": "user theme TOML files under <configDir>/themes/<name>.toml",
+      "declared_in": ["internal/config/loader.go:324"],
+      "writes": [],
+      "reads": ["internal/config/loader.go::LoadTheme"]
+    },
+    "files/lua-types": {
+      "node_type": "filesystem",
+      "kind": "LuaLS type definition file (<configDir>/types.lua) and workspace config (<configDir>/.luarc.json)",
+      "declared_in": ["internal/config/loader.go:341"],
+      "writes": ["internal/config/loader.go::SetupLuaTypes", "internal/config/loader.go::ensureLuaRC"],
+      "reads": []
+    },
+    "files/history": {
+      "node_type": "filesystem",
+      "kind": "per-mode prompt history files (search, exec_jj, exec_sh) under <UserCacheDir>/jjui/history/",
+      "declared_in": ["internal/config/history.go:125"],
+      "writes": ["internal/config/history.go::History.flush"],
+      "reads": ["internal/config/history.go::History.Entries"],
+      "through": {
+        "writes": ["cmd/jjui/main.go::run", "internal/ui/exec_prompt/exec_prompt.go::Model.apply", "internal/ui/quick_search/quick_search.go::Model.HandleIntent"],
+        "reads": ["internal/ui/exec_prompt/exec_prompt.go::New", "internal/ui/quick_search/quick_search.go::New"]
+      }
+    },
+    "files/debug.log": {
+      "node_type": "filesystem",
+      "kind": "Bubble Tea debug log written in working directory when JJUI_DEBUG is non-empty",
+      "declared_in": ["cmd/jjui/main.go:131"],
+      "writes": ["cmd/jjui/main.go::run"],
+      "reads": []
+    },
+    "unix-socket/jjui-askpass": {
+      "node_type": "filesystem",
+      "kind": "Unix domain socket in $TMPDIR/jjui-askpass-<pid>-<rand>.sock carrying askpass prompts and responses",
+      "declared_in": ["internal/askpass/server.go:36", "internal/askpass/server.go:109"],
+      "writes": ["internal/askpass/server.go::dialServer", "internal/askpass/server.go::Server.handle"],
+      "reads": ["internal/askpass/server.go::dialServer", "internal/askpass/server.go::Server.handle"]
+    },
+    "clipboard/os-clipboard": {
+      "node_type": "dispositivo",
+      "kind": "Host OS clipboard written via github.com/atotto/clipboard",
+      "declared_in": ["internal/ui/annotation/model.go:101", "internal/scripting/lua.go:317"],
+      "writes": ["internal/ui/annotation/model.go::Model.HandleIntent", "internal/scripting/lua.go::registerAPI"],
+      "reads": []
+    },
+    "jj-repo/working-copy": {
+      "node_type": "filesystem",
+      "kind": "Local Jujutsu repository read and mutated exclusively via jj CLI subprocesses",
+      "declared_in": ["cmd/jjui/main.go:119", "internal/ui/context/command_runner.go:38"],
+      "writes": ["internal/ui/context/command_runner.go::MainCommandRunner.runCommandWithInput", "internal/ui/context/command_runner.go::MainCommandRunner.RunInteractiveCommand"],
+      "reads": ["cmd/jjui/main.go::run", "internal/ui/context/command_runner.go::MainCommandRunner.RunCommandImmediateWithEnv", "internal/ui/context/command_runner.go::MainCommandRunner.RunCommandStreaming"]
+    }
+  },
+  "config": [
+    {"key": "JJUI", "kind": "environment variable set by jjui for subprocesses", "value": "1", "declared_in": ["cmd/jjui/main.go:67"], "reads": []},
+    {"key": "JJUI_DEBUG", "declared_in": ["cmd/jjui/main.go:131"], "reads": ["cmd/jjui/main.go:131"]},
+    {"key": "JJUI_CONFIG_DIR", "declared_in": ["internal/config/loader.go:25"], "reads": ["internal/config/loader.go:25", "cmd/jjui/main.go:158", "cmd/jjui/main.go:194"]},
+    {"key": "JJUI_CONF_DIR", "kind": "shellHook hint variable in nix/shells.nix (mismatched spelling vs JJUI_CONFIG_DIR in loader.go)", "declared_in": ["nix/shells.nix:19"], "reads": ["nix/shells.nix:19"]},
+    {"key": "XDG_CONFIG_HOME", "declared_in": ["internal/config/loader.go:46"], "reads": ["internal/config/loader.go:46"]},
+    {"key": "HOME", "declared_in": ["internal/config/loader.go:45"], "reads": ["internal/config/loader.go:45"]},
+    {"key": "EDITOR", "declared_in": ["internal/config/config.go:288"], "reads": ["internal/config/config.go:288"]},
+    {"key": "VISUAL", "declared_in": ["internal/config/config.go:290"], "reads": ["internal/config/config.go:290"]},
+    {"key": "SHELL", "declared_in": ["internal/ui/exec_process/exec_process.go:54"], "reads": ["internal/ui/exec_process/exec_process.go:54"]},
+    {"key": "JJUI_ASKPASS_ADDR", "declared_in": ["internal/askpass/server.go:58", "internal/askpass/server.go:272"], "reads": ["internal/askpass/server.go:58"]},
+    {"key": "JJUI_ASKPASS_KEY", "declared_in": ["internal/askpass/server.go:59", "internal/askpass/server.go:273"], "reads": ["internal/askpass/server.go:59"]},
+    {"key": "JJUI_SSH_ASKPASS_ADDR", "kind": "legacy compatibility askpass env var", "declared_in": ["internal/askpass/server.go:63"], "reads": ["internal/askpass/server.go:63"]},
+    {"key": "JJUI_SSH_ASKPASS_KEY", "kind": "legacy compatibility askpass env var", "declared_in": ["internal/askpass/server.go:64"], "reads": ["internal/askpass/server.go:64"]},
+    {"key": "GIT_ASKPASS", "kind": "injected into jj subprocesses by askpass server", "declared_in": ["internal/askpass/server.go:268"], "reads": []},
+    {"key": "GIT_TERMINAL_PROMPT", "kind": "injected into jj subprocesses by askpass server", "value": "0", "declared_in": ["internal/askpass/server.go:269"], "reads": []},
+    {"key": "SSH_ASKPASS", "kind": "injected into jj subprocesses by askpass server", "declared_in": ["internal/askpass/server.go:270"], "reads": []},
+    {"key": "SSH_ASKPASS_REQUIRE", "kind": "injected into jj subprocesses by askpass server", "value": "force", "declared_in": ["internal/askpass/server.go:271"], "reads": []},
+    {"key": "DFT_WIDTH", "kind": "injected into diff/preview jj subprocesses", "declared_in": ["internal/ui/context/main_context.go:98", "internal/ui/preview/preview.go:250", "internal/ui/diff/diff.go:448"], "reads": []},
+    {"key": "COLUMNS", "kind": "injected into diff/preview jj subprocesses", "declared_in": ["internal/ui/context/main_context.go:99", "internal/ui/preview/preview.go:251", "internal/ui/diff/diff.go:449"], "reads": []},
+    {"key": "LINES", "kind": "injected into diff/preview jj subprocesses", "declared_in": ["internal/ui/context/main_context.go:100", "internal/ui/preview/preview.go:252", "internal/ui/diff/diff.go:450"], "reads": []},
+    {"key": "JJUI_BIN", "declared_in": ["e2e/setup.go:64", "e2e/compose.yaml:15"], "reads": ["e2e/setup.go:64"]},
+    {"key": "JJUI_PATH", "declared_in": ["e2e/compose.yaml:7"], "reads": ["e2e/compose.yaml:7"]},
+    {"key": "E2E_TEST", "declared_in": ["e2e/compose.yaml:11", "e2e/Taskfile.yml:7"], "reads": ["e2e/compose.yaml:15"]},
+    {"key": "E2E_PARALLEL", "declared_in": ["e2e/compose.yaml:15"], "reads": ["e2e/compose.yaml:15"]},
+    {"key": "E2E_SHUFFLE", "declared_in": ["e2e/compose.yaml:15"], "reads": ["e2e/compose.yaml:15"]},
+    {"key": "CGO_ENABLED", "declared_in": ["e2e/Dockerfile:10", "nix/shells.nix:16"], "reads": []},
+    {"key": "PKG_CONFIG_PATH", "declared_in": ["e2e/Dockerfile:11"], "reads": []},
+    {"key": "GOCACHE", "declared_in": ["e2e/Dockerfile:59"], "reads": []},
+    {"key": "GHOSTTY_COMMIT", "kind": "Docker build ARG", "declared_in": ["e2e/Dockerfile:6"], "reads": ["e2e/Dockerfile:52", "e2e/Dockerfile:59"]},
+    {"key": "ZIG_VERSION", "kind": "Docker build ARG", "declared_in": ["e2e/Dockerfile:7"], "reads": ["e2e/Dockerfile:28", "e2e/Dockerfile:59"]},
+    {"key": "JJ_VERSION", "kind": "Docker build ARG", "declared_in": ["e2e/Dockerfile:8"], "reads": ["e2e/Dockerfile:42"]},
+    {"key": "NIX_CONFIG", "declared_in": ["Taskfile.yml:70"], "reads": []},
+    {"key": "VERSION", "declared_in": [".github/workflows/release.yml:33"], "reads": [".github/workflows/release.yml:37"]},
+    {"key": "GOOS", "declared_in": [".github/workflows/release.yml:34"], "reads": []},
+    {"key": "GOARCH", "declared_in": [".github/workflows/release.yml:35"], "reads": []},
+    {"key": "GITHUB_TOKEN", "declared_in": [".github/workflows/release.yml:44"], "reads": []},
+    {"key": "embedded default/*.toml and default/types.lua", "kind": "compile-time go:embed defaults", "declared_in": ["internal/config/config.go:14"], "reads": ["internal/config/loader.go:78", "internal/config/loader.go:90", "internal/config/loader.go:317", "internal/config/loader.go:346"]}
+  ],
+  "gaps": [
+    {"what": "373 generated built-in actions across 59 scopes (internal/ui/actions/catalog_gen.go, internal/ui/actionmeta/builtins_gen.go) and 24 inline Lua actions in internal/config/default/config.toml were not individually enumerated in entry_points", "class": "not_enumerated"},
+    {"what": "905 Go unit tests across 113 *_test.go files in github.com/idursun/jjui and 124 PTY tests across 39 *_test.go files (123 scenario tests in 38 scenario_*_test.go files plus 1 PTY harness test in e2e/pty_test.go) in github.com/idursun/jjui/e2e were not individually enumerated; representative entries are listed", "class": "not_enumerated"},
+    {"what": "Bubble Tea key routing resolves key -> scope binding -> action -> generated catalog or Lua script -> intent -> ScopeHandler dynamically via internal/ui/dispatch/resolver.go and internal/ui/ui.go::dispatchScopes", "class": "dynamic_dispatch"},
+    {"what": "Preview commands (preview.object.*.command in internal/config/default/config.toml) and custom exec_prompt/Lua jj commands construct jj arguments dynamically at runtime with template placeholders", "class": "dynamic_dispatch"},
+    {"what": "Mouse click, wheel, and drag targets are registered per frame into immediate-mode DisplayContext rather than static widget handlers (internal/ui/render/interaction.go)", "class": "framework_callback"},
+    {"what": "github.com/idursun/jjui/e2e has no Go module dependency on github.com/idursun/jjui; e2e/compose.yaml compiles ./cmd/jjui externally and passes its path via JJUI_BIN", "class": "indirect_call"},
+    {"what": "e2e/scenario_preview_objects_test.go, e2e/scenario_text_objects_test.go, and e2e/scenario_workspace_objects_test.go omit //go:build e2e (unlike the other 36 e2e test files) and fail if run without JJUI_BIN", "class": "note"},
+    {"what": "nix/shells.nix checks JJUI_CONF_DIR whereas internal/config/loader.go reads JJUI_CONFIG_DIR", "class": "note"},
+    {"what": "Live TUI screens, askpass prompts, and jj subprocess interactions require a terminal/PTY and an installed jj v0.47+ binary", "class": "needs_live_service"}
+  ]
+}

@@ -128,6 +128,38 @@ class BindTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             composition.leaf_roles("senior-review:x", entries)
 
+    def test_overlapping_compositions_deduplicate_leaf_specialists(self):
+        roles = [
+            "senior-review:code-auditor",
+            "senior-review:performance-auditor",
+            "senior-review:operability-auditor",
+            "senior-review:cleanup-auditor",
+            "senior-review:dependency-auditor",
+            "senior-review:tauri-auditor",
+        ]
+        prepared = composition.bind(roster(roles), BINDINGS, PLUGIN_ROOT)
+        by_role = {job["role"]: job["specialist_ids"] for job in prepared["jobs"]}
+        all_leaves = [member for members in by_role.values() for member in members]
+        self.assertEqual(len(all_leaves), len(set(all_leaves)))
+        for leaf in ("senior-review:algorithmic-cost-auditor", "senior-review:resource-lifecycle-auditor",
+                     "senior-review:capacity-quota-auditor"):
+            self.assertIn(leaf, by_role["senior-review:performance-auditor"])
+            self.assertNotIn(leaf, by_role["senior-review:code-auditor"])
+        self.assertIn("senior-review:dependency-usage-auditor", by_role["senior-review:dependency-auditor"])
+        self.assertNotIn("senior-review:dependency-usage-auditor", by_role["senior-review:cleanup-auditor"])
+        # Full-scope operability outranks stack-only tauri for shared build-pruning-auditor.
+        self.assertIn("senior-review:build-pruning-auditor", by_role["senior-review:operability-auditor"])
+        self.assertNotIn("senior-review:build-pruning-auditor", by_role["senior-review:tauri-auditor"])
+        self.assertEqual(len(by_role["senior-review:tauri-auditor"]), 4)
+        # A composition completely subsumed by explicit leaf roles is dropped cleanly.
+        subsumed = composition.bind(
+            roster(["senior-review:dependency-auditor", "senior-review:dependency-usage-auditor",
+                    "senior-review:dependency-provenance-auditor"]),
+            BINDINGS, PLUGIN_ROOT,
+        )
+        self.assertEqual([job["role"] for job in subsumed["jobs"]],
+                         ["senior-review:dependency-usage-auditor", "senior-review:dependency-provenance-auditor"])
+
 
 class InputModeTest(unittest.TestCase):
     def test_light_obligation_on_a_second_scope_is_an_error(self):
@@ -207,18 +239,18 @@ class CliTest(unittest.TestCase):
             (root / "roster.json").write_text(json.dumps(roster(["senior-review:accessibility-auditor"])), encoding="utf-8")
             (root / "bad.json").write_text(json.dumps(roster(["nobody:auditor"])), encoding="utf-8")
             (root / "bindings.json").write_text(json.dumps(BINDINGS), encoding="utf-8")
-            ok = subprocess.run([sys.executable, str(SCRIPTS / "composition.py"), "bind", "--roster", str(root / "roster.json"),
+            ok = subprocess.run([sys.executable, "-m", "daodan.core.composition", "bind", "--roster", str(root / "roster.json"),
                                  "--bindings", str(root / "bindings.json"), "--out", str(root / "ok.json")],
-                                capture_output=True, text=True)
+                                cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(ok.returncode, 0, ok.stderr)
             self.assertEqual(json.loads(ok.stdout)["jobs"], 1)
-            bad = subprocess.run([sys.executable, str(SCRIPTS / "composition.py"), "bind", "--roster", str(root / "bad.json"),
+            bad = subprocess.run([sys.executable, "-m", "daodan.core.composition", "bind", "--roster", str(root / "bad.json"),
                                   "--bindings", str(root / "bindings.json"), "--out", str(root / "bad-out.json")],
-                                 capture_output=True, text=True)
+                                 cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(bad.returncode, 1)
             self.assertEqual(json.loads(bad.stdout)["unbound"], ["job-01"])
-            cat = subprocess.run([sys.executable, str(SCRIPTS / "composition.py"), "catalog", "--out", str(root / "catalog.json")],
-                                 capture_output=True, text=True)
+            cat = subprocess.run([sys.executable, "-m", "daodan.core.composition", "catalog", "--out", str(root / "catalog.json")],
+                                 cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(cat.returncode, 0, cat.stderr)
             self.assertEqual(json.loads(cat.stdout)["entries"], 77)
 
@@ -241,7 +273,7 @@ class CoverageCase(unittest.TestCase):
         self.files = self.root / "FILES.json"
         self.inventory(FIXTURE)
 
-    def inventory(self, specs, contents=None):
+    def inventory(self, specs, contents=None, imports=None):
         rows = []
         for path, language, size in specs:
             data = (contents or {}).get(path, b"x" * size)
@@ -249,7 +281,7 @@ class CoverageCase(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             rows.append({"path": path, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data),
-                         "lines": 1, "language": language})
+                         "lines": 1, "language": language, "imports": (imports or {}).get(path, [])})
         self.paths = [row["path"] for row in rows]
         self.files.write_text(json.dumps({"schema": "codebase-map/files/v1", "manifest": "manifest.sqlite",
                                           "files": rows}), encoding="utf-8")
@@ -333,7 +365,7 @@ class CoverageBindTest(CoverageCase):
         cells = self.cells(self.bind([TYPESCRIPT]), TYPESCRIPT)
         self.assertEqual({path: cell["status"] for path, cell in cells.items()},
                          {"app/a.py": "not-applicable", "app/b.py": "not-applicable",
-                          "docs/d.md": "open", "web/c.ts": "open"})
+                          "docs/d.md": "not-applicable", "web/c.ts": "open"})
         self.assertIsNone(cells["app/a.py"]["job_id"])
         self.assertIn("typescript", cells["app/a.py"]["note"])
 
@@ -392,6 +424,60 @@ class CoverageBindTest(CoverageCase):
         self.assertEqual({job["role"] for job in prepared["jobs"]}, {CODE})
         self.assertEqual({cell["status"] for cell in self.cells(prepared, TYPESCRIPT).values()}, {"not-applicable"})
         self.assertIn(TYPESCRIPT, prepared["coverage"]["reviewers"])
+
+    def test_absent_stack_reviewers_skip_yaml_markdown_and_non_matching_files(self):
+        self.inventory(
+            [
+                ("k8s/deploy.yaml", None, 200),
+                ("README.md", None, 200),
+                ("infra/main.tf", None, 200),
+                ("pom.xml", None, 200),
+                ("static/index.js", "javascript", 200),
+                ("api/app.py", "python", 200),
+                ("api/pyproject.toml", None, 100),
+            ],
+            contents={
+                "k8s/deploy.yaml": b"apiVersion: apps/v1\nkind: Deployment\n",
+                "README.md": b"# Demo service\n",
+                "infra/main.tf": b'resource "null_resource" "x" {}\n',
+                "pom.xml": b"<project></project>\n",
+                "static/index.js": b'document.getElementById("pay").addEventListener("click", () => {});\n',
+                "api/app.py": b"def main():\n    return 1\n",
+                "api/pyproject.toml": b'[project]\nname = "api"\n',
+            },
+        )
+        absent = [TYPESCRIPT, "senior-review:react-auditor", TAURI, "senior-review:stripe-auditor"]
+        prepared = self.bind([*absent, "senior-review:python-auditor"])
+        self.assertEqual({job["role"] for job in prepared["jobs"]}, {"senior-review:python-auditor"})
+        for role in absent:
+            with self.subTest(role=role):
+                self.assertEqual({c["status"] for c in self.cells(prepared, role).values()}, {"not-applicable"})
+        py_open = {p for p, c in self.cells(prepared, "senior-review:python-auditor").items() if c["status"] == "open"}
+        self.assertEqual(py_open, {"api/app.py", "api/pyproject.toml"})
+
+    def test_react_and_typescript_keep_real_stack_files(self):
+        self.inventory(
+            [
+                ("src/App.tsx", "typescript", 50),
+                ("src/hooks.ts", "typescript", 50),
+                ("src/legacy.js", "javascript", 50),
+                ("package.json", "json", 50),
+                ("docs/guide.md", None, 50),
+            ],
+            contents={
+                "src/App.tsx": b"export function App() { return <div />; }\n",
+                "src/hooks.ts": b"import { useState } from 'react';\nexport const useX = () => useState(0);\n",
+                "src/legacy.js": b"export function helper() { return 1; }\n",
+                "package.json": b'{"dependencies": {"react": "^18.0.0"}}\n',
+                "docs/guide.md": b"# Guide\n",
+            },
+            imports={"src/hooks.ts": ["react"]},
+        )
+        prepared = self.bind([TYPESCRIPT, "senior-review:react-auditor"])
+        react_open = {p for p, c in self.cells(prepared, "senior-review:react-auditor").items() if c["status"] == "open"}
+        ts_open = {p for p, c in self.cells(prepared, TYPESCRIPT).items() if c["status"] == "open"}
+        self.assertEqual(react_open, {"src/App.tsx", "src/hooks.ts", "package.json"})
+        self.assertEqual(ts_open, {"src/App.tsx", "src/hooks.ts", "src/legacy.js", "package.json"})
 
     def test_missing_inventory_file_fails(self):
         (self.root / "app/b.py").unlink()
@@ -506,7 +592,7 @@ class CoverageAccountTest(CoverageCase):
         _, report = self.account(prepared, deliveries)
         self.assertEqual(report["schema"], "daodan/review-coverage/v1")
         self.assertEqual(report["summary"], {CODE: {"covered": 4, "open": 1, "not-applicable": 0},
-                                             TYPESCRIPT: {"covered": 0, "open": 3, "not-applicable": 2}})
+                                             TYPESCRIPT: {"covered": 0, "open": 2, "not-applicable": 3}})
 
     def test_account_cli_uses_prepared_root(self):
         prepared = self.bind([CODE], budget=60000)
@@ -518,12 +604,14 @@ class CoverageAccountTest(CoverageCase):
         prepared_path = self.root / "PREPARED-REVIEW.json"
         prepared_path.write_text(json.dumps(prepared), encoding="utf-8")
         outputs = []
+        import os
+        env = {**os.environ, "PYTHONPATH": str(SCRIPTS.parents[1])}
         with tempfile.TemporaryDirectory() as elsewhere:
             for cwd in (self.root, Path(elsewhere)):
                 out = Path(elsewhere) / f"coverage-{len(outputs)}.json"
-                run = subprocess.run([sys.executable, str(SCRIPTS / "composition.py"), "account",
+                run = subprocess.run([sys.executable, "-m", "daodan.core.composition", "account",
                                       "--prepared", str(prepared_path), "--out", str(out)],
-                                     capture_output=True, text=True, cwd=cwd)
+                                     capture_output=True, text=True, cwd=cwd, env=env)
                 self.assertEqual(run.returncode, 0, run.stderr)
                 outputs.append(json.loads(run.stdout))
                 self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["schema"], "daodan/review-coverage/v1")
@@ -533,6 +621,54 @@ class CoverageAccountTest(CoverageCase):
         notes = {cell["path"]: cell["note"] for cell in outputs[0]["open"]}
         self.assertEqual(notes["web/c.ts"], "no result file")
         self.assertIn("invalid result", notes["app/b.py"])
+
+    def test_token_estimate_reports_cache_aware_token_buckets_without_currency(self):
+        prepared = self.bind([CODE], budget=60000)
+        est = prepared["token_estimate"]
+        self.assertEqual(est["schema"], composition.TOKEN_ESTIMATE_SCHEMA)
+        self.assertEqual(est["unit"], "tokens")
+        self.assertEqual(est["jobs"], len(prepared["jobs"]))
+        self.assertTrue(est["source_bytes_known"])
+        self.assertGreater(est["source_bytes"], 0)
+        serialized = json.dumps(est).lower()
+        for currency in ("usd", "dollar", "$"):
+            self.assertNotIn(currency, serialized)
+
+        keys = {"input", "cache_creation", "cache_read", "output", "total"}
+        for phase in ("discovery", "verification_cap", "coordinator", "total"):
+            low, high = est[phase]["low"], est[phase]["high"]
+            self.assertEqual(set(low), keys)
+            self.assertEqual(set(high), keys)
+            for bound in (low, high):
+                self.assertEqual(bound["total"],
+                                 bound["input"] + bound["cache_creation"] + bound["cache_read"] + bound["output"])
+            for k in keys:
+                self.assertLessEqual(low[k], high[k], (phase, k))
+
+        # Multi-turn cache re-reads dominate cache creation on worker jobs.
+        self.assertGreater(est["discovery"]["low"]["cache_read"], est["discovery"]["low"]["cache_creation"])
+        # Verification cap tracks 25% of discovery.
+        self.assertAlmostEqual(
+            est["verification_cap"]["high"]["cache_read"] / est["discovery"]["high"]["cache_read"],
+            composition.VERIFICATION_CAP_RATIO,
+            places=2,
+        )
+
+        # Empty plan yields all-zero buckets.
+        empty = composition.estimate_tokens({"jobs": []}, PLUGIN_ROOT)
+        self.assertEqual(empty["total"]["high"]["total"], 0)
+        self.assertFalse(empty["source_bytes_known"])
+
+        # CLI `estimate` reproduces the same report.
+        import os
+        prepared_path = self.root / "PREPARED-EST.json"
+        prepared_path.write_text(json.dumps(prepared), encoding="utf-8")
+        env = {**os.environ, "PYTHONPATH": str(SCRIPTS.parents[1])}
+        run = subprocess.run([sys.executable, "-m", "daodan.core.composition", "estimate",
+                              "--prepared", str(prepared_path)],
+                             capture_output=True, text=True, env=env)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout), est)
 
 
 if __name__ == "__main__":

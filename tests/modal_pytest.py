@@ -91,9 +91,9 @@ FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.r
 # again. The proof itself installs the release and Daodan's Node the product's way (`stack_analyser.cli` and `node`, into a
 # folder of the test): the container needs github.com and nodejs.org when it runs: the image's Node is another one and its copy of the release
 # serves the naive starts.
-STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.8/"
-                  "stack-analyzer-daodan-1.27.6-daodan.8.tgz",
-                  "f0927489703752b6a5310e1b00043e0b315b59a413360856aae027012042e286", "/opt/stack-analyser")
+STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.9/"
+                  "stack-analyzer-daodan-1.27.6-daodan.9.tgz",
+                  "758642d6fd39ed9e1ad51e0143d19d62a707d5c543e215e615f8fe7e875a519d", "/opt/stack-analyser")
 FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
                         "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s/release.tgz', 'wb').write(data)\""
                         % STACK_ANALYSER)
@@ -122,16 +122,13 @@ image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands(f"mkdir -p {STACK_ANALYSER[2]}", FETCH_STACK_ANALYSER,
                        f"tar -xzf {STACK_ANALYSER[2]}/release.tgz -C {STACK_ANALYSER[2]}"))
 if LOCAL:
-    # The results stay: suites replay the recorded answers kept there. The explorer's probes are no suite's.
-    skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "codebase-explorer/*-probe/**",
-               # private projects' reference maps and what was measured on them: out of git, and out of the container
-               "system-map/expected/*-system.json", "system-map/results/system/**"]
+    skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
     # The project-model fixtures go up as they are (mix-edge-vendored commits node_modules/ on purpose), in a
     # folder of their own: a "!" exception in `skipped` would stop Modal pruning the skipped folders.
-    fixtures = "project-model/fixtures"
-    for folder in ("daodan", "plugins", "tests", "benchmarks", "docs"):
+    fixtures = "fixtures/benchmarks/project-model/fixtures"
+    for folder in ("daodan", "datasets", "plugins", "tests", "examples", "benchmarks", "docs"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=[*skipped, fixtures])
-    image = image.add_local_dir(REPO / "benchmarks" / fixtures, f"{REMOTE}/benchmarks/{fixtures}")
+    image = image.add_local_dir(REPO / "tests" / fixtures, f"{REMOTE}/tests/{fixtures}")
     for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 app = modal.App("daodan-tests", image=image)

@@ -19,7 +19,7 @@ import pytest
 
 from test_codebase_map_container_runner import bound, container, container_runner, manifest_of, entry_points, premap, recorder
 
-BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/nuxt-routes/fixture"
+BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/nuxt-routes/fixture"
 ANSWERS = json.loads((Path(__file__).parent / "fixtures/premap/nuxt/answers.json").read_text(encoding="utf-8"))
 SOURCE = "nuxt@daodan/premap/v3"  # v3: the route's `schema`, a page is `page`
 GAP = "no function found for the exports the framework starts {} from: default: anonymous default export is unresolved"

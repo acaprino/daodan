@@ -1,0 +1,1088 @@
+{
+  "case": "solid-hackernews",
+  "root": "solid-hackernews",
+  "scope": "sistema",
+  "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Solid Hacker News",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Client-side SolidJS Hacker News web application bundled with Rollup and served through a Cloudflare Workers static asset edge script.",
+      "proof": [
+        {
+          "at": "README.md:1",
+          "has": "Solid Hacker News"
+        },
+        {
+          "at": "package.json:2",
+          "has": "\"name\": \"solid-hackernews\""
+        }
+      ]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "Solid Hacker News",
+      "members": [
+        "src"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "The client-side SolidJS single-page application that displays Hacker News story feeds, story discussion threads, and user profiles.",
+      "proof": [
+        {
+          "at": "src/index.jsx:6",
+          "has": "render("
+        },
+        {
+          "at": "rollup.config.js:18",
+          "has": "<title>Solid - Hacker News</title>"
+        }
+      ]
+    },
+    {
+      "name": "Edge asset worker",
+      "type": "servizio o API",
+      "inside": "Solid Hacker News",
+      "members": [
+        "index.js",
+        "wrangler.toml"
+      ],
+      "on": [
+        "Cloudflare Workers"
+      ],
+      "routes": [
+        "GET /*",
+        "HEAD /*"
+      ],
+      "what": "The Cloudflare Worker serving static assets from the public/ bucket and falling back to index.html for client-side SPA routes.",
+      "proof": [
+        {
+          "at": "index.js:3",
+          "has": "addEventListener(\"fetch\""
+        },
+        {
+          "at": "wrangler.toml:4",
+          "has": "main = \"index.js\""
+        }
+      ]
+    },
+    {
+      "name": "Build pipeline",
+      "type": "altro",
+      "inside": "Solid Hacker News",
+      "members": [
+        "rollup.config.js",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "what": "The Rollup and Babel build setup that compiles SolidJS JSX into ESM chunks, replaces build-time constants, and generates public/index.html.",
+      "proof": [
+        {
+          "at": "rollup.config.js:33",
+          "has": "input: \"src/index.jsx\""
+        },
+        {
+          "at": "package.json:9",
+          "has": "rollup -c --environment production"
+        }
+      ]
+    },
+    {
+      "name": "Static bundle directory",
+      "type": "filesystem",
+      "inside": "Solid Hacker News",
+      "members": [
+        "public"
+      ],
+      "what": "The public/ folder holding tracked static assets (stylesheet, icons, web manifest, robots.txt) and build-generated ESM chunks and index.html.",
+      "proof": [
+        {
+          "at": "rollup.config.js:35",
+          "has": "dir: \"public\""
+        },
+        {
+          "at": "wrangler.toml:8",
+          "has": "bucket = \"./public\""
+        }
+      ]
+    },
+    {
+      "name": "Navigation bar",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": [
+        "src/components/nav.jsx",
+        "src/routes.js"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "The persistent top header mounted around every route, linking to the five Hacker News story feeds and the Solid repository.",
+      "proof": [
+        {
+          "at": "src/components/nav.jsx:1",
+          "has": "export default function Nav()"
+        },
+        {
+          "at": "src/routes.js:11",
+          "has": "<Nav />"
+        }
+      ]
+    },
+    {
+      "name": "Stories feed",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/pages/[...stories].jsx",
+        "src/pages/[...stories].data.js",
+        "src/components/story.jsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /*stories"
+      ],
+      "what": "The paginated list of Hacker News stories for top, new, show, ask, and job feeds, with links to articles, discussions, and authors.",
+      "proof": [
+        {
+          "at": "src/pages/[...stories].jsx:5",
+          "has": "export default function Stories(props)"
+        },
+        {
+          "at": "src/routes.js:27",
+          "has": "path: \"/*stories\""
+        }
+      ]
+    },
+    {
+      "name": "Story discussion",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/pages/stories/[id].jsx",
+        "src/pages/stories/[id].data.js",
+        "src/components/comment.jsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /stories/:id"
+      ],
+      "what": "The detail screen for a single Hacker News item showing its title, external URL, score, author, and recursive collapsible comment tree.",
+      "proof": [
+        {
+          "at": "src/pages/stories/[id].jsx:5",
+          "has": "export default function Story(props)"
+        },
+        {
+          "at": "src/routes.js:22",
+          "has": "path: \"/stories/:id\""
+        }
+      ]
+    },
+    {
+      "name": "User profile",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/pages/users/[id].jsx",
+        "src/pages/users/[id].data.js"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /users/:id"
+      ],
+      "what": "The user detail screen showing a Hacker News user's handle, creation timestamp, karma, about HTML, and links to Hacker News submissions and comments.",
+      "proof": [
+        {
+          "at": "src/pages/users/[id].jsx:4",
+          "has": "export default function User(props)"
+        },
+        {
+          "at": "src/routes.js:17",
+          "has": "path: \"/users/:id\""
+        }
+      ]
+    },
+    {
+      "name": "Hacker News API client",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": [
+        "src/lib/api.js"
+      ],
+      "what": "The browser fetch helper that routes user profile paths to the Hacker News Firebase API and story/item paths to node-hnapi.",
+      "proof": [
+        {
+          "at": "src/lib/api.js:5",
+          "has": "export default function fetchAPI(path)"
+        }
+      ]
+    },
+    {
+      "name": "Client router cache",
+      "type": "entità",
+      "inside": "Web app",
+      "members": [
+        "store:router-cache/stories",
+        "store:router-cache/story",
+        "store:router-cache/user",
+        "src/pages/[...stories].data.js",
+        "src/pages/stories/[id].data.js",
+        "src/pages/users/[id].data.js"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "In-memory @solidjs/router cache storing fetched story lists, story detail trees, and user profiles under keys stories, story, and user.",
+      "proof": [
+        {
+          "at": "src/pages/[...stories].data.js:12",
+          "has": "export const getStories = cache("
+        },
+        {
+          "at": "src/pages/stories/[id].data.js:4",
+          "has": "export const getStory = cache("
+        },
+        {
+          "at": "src/pages/users/[id].data.js:4",
+          "has": "export const getUser = cache("
+        }
+      ]
+    },
+    {
+      "name": "Reader",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/components/nav.jsx:5",
+        "src/pages/[...stories].jsx:20"
+      ],
+      "what": "A person browsing Hacker News feeds, expanding or collapsing comments, and inspecting user profiles.",
+      "proof": [
+        {
+          "at": "src/components/nav.jsx:5",
+          "has": "<a href=\"/\">"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "package.json:8",
+        "README.md:10"
+      ],
+      "what": "The developer who installs packages, runs the local server and watcher, builds production assets, and deploys with Wrangler.",
+      "proof": [
+        {
+          "at": "package.json:8",
+          "has": "\"start\":"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "rollup.config.js:20",
+        "src/index.jsx:12"
+      ],
+      "what": "The web browser that loads the ESM bundle, executes the SolidJS SPA, holds the router cache in memory, and calls the Hacker News APIs.",
+      "proof": [
+        {
+          "at": "src/index.jsx:12",
+          "has": "document.body"
+        },
+        {
+          "at": "rollup.config.js:20",
+          "has": "width=device-width"
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare Workers",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "cloudflare.workers",
+      "family": "provider",
+      "role": "edge hosting and static asset KV storage",
+      "mode": "Wrangler deployment and Workers Sites KV asset lookup",
+      "evidence": [
+        "wrangler.toml:1",
+        "index.js:1",
+        "package.json:34",
+        "package.json:45"
+      ],
+      "what": "The Cloudflare Workers edge runtime and Workers Sites KV namespace hosting index.js and the static files from public/.",
+      "proof": [
+        {
+          "at": "wrangler.toml:1",
+          "has": "name = \"hackernews-csr\""
+        },
+        {
+          "at": "index.js:1",
+          "has": "@cloudflare/kv-asset-handler"
+        }
+      ]
+    },
+    {
+      "name": "node-hnapi",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "source of Hacker News story feeds and nested comment trees",
+      "mode": "client-side HTTPS GET requests returning JSON",
+      "evidence": [
+        "src/lib/api.js:1",
+        "src/pages/[...stories].data.js:13",
+        "src/pages/stories/[id].data.js:4"
+      ],
+      "what": "The unofficial Hacker News JSON API at node-hnapi.herokuapp.com serving paginated story lists and nested item comment trees.",
+      "proof": [
+        {
+          "at": "src/lib/api.js:1",
+          "has": "https://node-hnapi.herokuapp.com/"
+        }
+      ]
+    },
+    {
+      "name": "Hacker News Firebase API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "source of Hacker News user profiles",
+      "mode": "client-side HTTPS GET requests returning JSON",
+      "evidence": [
+        "src/lib/api.js:3",
+        "src/pages/users/[id].data.js:4"
+      ],
+      "what": "The official Hacker News v0 REST API at hacker-news.firebaseio.com serving user records (id, created, karma, about).",
+      "proof": [
+        {
+          "at": "src/lib/api.js:3",
+          "has": "https://hacker-news.firebaseio.com/v0/"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Story feed browsing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Reader",
+        "Navigation bar",
+        "Stories feed",
+        "Client router cache",
+        "Hacker News API client",
+        "node-hnapi"
+      ],
+      "arrows": [
+        {
+          "from": "Reader",
+          "to": "Navigation bar",
+          "data": "click on a feed tab (HN, New, Show, Ask, or Jobs)",
+          "kind": "attiva",
+          "cite": "src/components/nav.jsx:5",
+          "has": "<a href=\"/\">"
+        },
+        {
+          "from": "Navigation bar",
+          "to": "Stories feed",
+          "data": "client navigation to feed route /*stories",
+          "kind": "chiama",
+          "cite": "src/routes.js:27",
+          "has": "path: \"/*stories\""
+        },
+        {
+          "from": "Reader",
+          "to": "Stories feed",
+          "data": "click on previous or next page link",
+          "kind": "attiva",
+          "cite": "src/pages/[...stories].jsx:33",
+          "has": "aria-label=\"Next Page\""
+        },
+        {
+          "from": "Stories feed",
+          "to": "Client router cache",
+          "data": "feed type and page number lookup",
+          "kind": "chiama",
+          "cite": "src/pages/[...stories].jsx:8",
+          "has": "getStories(type(), page())"
+        },
+        {
+          "from": "Client router cache",
+          "to": "Hacker News API client",
+          "data": "mapped feed endpoint and page query string",
+          "kind": "chiama",
+          "cite": "src/pages/[...stories].data.js:13",
+          "has": "fetchAPI(`${mapStories[type]}?page=${page}`)"
+        },
+        {
+          "from": "Hacker News API client",
+          "to": "node-hnapi",
+          "data": "HTTPS GET request for paginated story feed",
+          "kind": "chiama",
+          "cite": "src/lib/api.js:1",
+          "has": "https://node-hnapi.herokuapp.com/"
+        },
+        {
+          "from": "node-hnapi",
+          "to": "Client router cache",
+          "data": "JSON array of story summaries",
+          "kind": "trasferisce",
+          "cite": "src/lib/api.js:8",
+          "has": "fetch(url).then((r) => r.json())"
+        },
+        {
+          "from": "Client router cache",
+          "to": "Stories feed",
+          "data": "cached story list",
+          "kind": "legge",
+          "cite": "src/pages/[...stories].jsx:8",
+          "has": "createAsync(() => getStories"
+        },
+        {
+          "from": "Stories feed",
+          "to": "Reader",
+          "data": "rendered story list with points, domains, authors, and comment counts",
+          "kind": "trasferisce",
+          "cite": "src/pages/[...stories].jsx:41",
+          "has": "<Story story={story} />"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Navigation bar",
+          "kind": "controllo dell'interfaccia",
+          "what": "HN, New, Show, Ask, and Jobs links"
+        },
+        {
+          "node": "Stories feed",
+          "kind": "rotta",
+          "what": "GET /*stories (defaulting to top feed, page 1) and prev/more pagination links"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Client router cache",
+          "kind": "state change",
+          "what": "story list cached in memory under key stories"
+        },
+        {
+          "node": "Stories feed",
+          "kind": "shown value",
+          "what": "paginated list of Hacker News stories rendered"
+        }
+      ]
+    },
+    {
+      "name": "Story discussion reading",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Reader",
+        "Stories feed",
+        "Story discussion",
+        "Client router cache",
+        "Hacker News API client",
+        "node-hnapi"
+      ],
+      "arrows": [
+        {
+          "from": "Reader",
+          "to": "Stories feed",
+          "data": "click on a story comments, discuss, or job timestamp link",
+          "kind": "attiva",
+          "cite": "src/components/story.jsx:24",
+          "has": "/stories/${props.story.id}"
+        },
+        {
+          "from": "Stories feed",
+          "to": "Story discussion",
+          "data": "client navigation to /stories/:id",
+          "kind": "chiama",
+          "cite": "src/routes.js:22",
+          "has": "path: \"/stories/:id\""
+        },
+        {
+          "from": "Story discussion",
+          "to": "Client router cache",
+          "data": "story item id lookup",
+          "kind": "chiama",
+          "cite": "src/pages/stories/[id].jsx:6",
+          "has": "getStory(props.params.id)"
+        },
+        {
+          "from": "Client router cache",
+          "to": "Hacker News API client",
+          "data": "item/{id} path",
+          "kind": "chiama",
+          "cite": "src/pages/stories/[id].data.js:4",
+          "has": "fetchAPI(`item/${id}`)"
+        },
+        {
+          "from": "Hacker News API client",
+          "to": "node-hnapi",
+          "data": "HTTPS GET request for story detail and comment tree",
+          "kind": "chiama",
+          "cite": "src/lib/api.js:1",
+          "has": "https://node-hnapi.herokuapp.com/"
+        },
+        {
+          "from": "node-hnapi",
+          "to": "Client router cache",
+          "data": "JSON story record with nested comments array",
+          "kind": "trasferisce",
+          "cite": "src/lib/api.js:8",
+          "has": "fetch(url).then((r) => r.json())"
+        },
+        {
+          "from": "Client router cache",
+          "to": "Story discussion",
+          "data": "cached story detail and comments",
+          "kind": "legge",
+          "cite": "src/pages/stories/[id].jsx:6",
+          "has": "createAsync(() => getStory"
+        },
+        {
+          "from": "Story discussion",
+          "to": "Reader",
+          "data": "story header and recursive comment threads",
+          "kind": "trasferisce",
+          "cite": "src/pages/stories/[id].jsx:32",
+          "has": "<Comment comment={comment} />"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Stories feed",
+          "kind": "controllo dell'interfaccia",
+          "what": "comments, discuss, or job time_ago link on a story item"
+        },
+        {
+          "node": "Story discussion",
+          "kind": "rotta",
+          "what": "GET /stories/:id"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Client router cache",
+          "kind": "state change",
+          "what": "story detail cached in memory under key story"
+        },
+        {
+          "node": "Story discussion",
+          "kind": "shown value",
+          "what": "story header and nested comment threads rendered"
+        }
+      ]
+    },
+    {
+      "name": "Comment thread collapsing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Reader",
+        "Story discussion"
+      ],
+      "arrows": [
+        {
+          "from": "Reader",
+          "to": "Story discussion",
+          "data": "click on [-] or [+] toggle control on a comment with replies",
+          "kind": "attiva",
+          "cite": "src/components/comment.jsx:16",
+          "has": "onClick={() => setOpen(!open())}"
+        },
+        {
+          "from": "Story discussion",
+          "to": "Reader",
+          "data": "expanded child comment list or collapsed reply count",
+          "kind": "trasferisce",
+          "cite": "src/components/comment.jsx:17",
+          "has": "collapsed"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Story discussion",
+          "kind": "controllo dell'interfaccia",
+          "what": "comment collapse and expand toggle link"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Story discussion",
+          "kind": "shown value",
+          "what": "child comments shown or hidden with reply count"
+        }
+      ]
+    },
+    {
+      "name": "User profile viewing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Reader",
+        "Stories feed",
+        "Story discussion",
+        "User profile",
+        "Client router cache",
+        "Hacker News API client",
+        "Hacker News Firebase API"
+      ],
+      "arrows": [
+        {
+          "from": "Reader",
+          "to": "Stories feed",
+          "data": "click on a story author link",
+          "kind": "attiva",
+          "cite": "src/components/story.jsx:22",
+          "has": "/users/${props.story.user}"
+        },
+        {
+          "from": "Stories feed",
+          "to": "User profile",
+          "data": "client navigation to /users/:id",
+          "kind": "chiama",
+          "cite": "src/routes.js:17",
+          "has": "path: \"/users/:id\""
+        },
+        {
+          "from": "Reader",
+          "to": "Story discussion",
+          "data": "click on a story header or comment author link",
+          "kind": "attiva",
+          "cite": "src/components/comment.jsx:10",
+          "has": "/users/${props.comment.user}"
+        },
+        {
+          "from": "Story discussion",
+          "to": "User profile",
+          "data": "client navigation to /users/:id",
+          "kind": "chiama",
+          "cite": "src/pages/stories/[id].jsx:21",
+          "has": "/users/${story().user}"
+        },
+        {
+          "from": "User profile",
+          "to": "Client router cache",
+          "data": "username lookup",
+          "kind": "chiama",
+          "cite": "src/pages/users/[id].jsx:5",
+          "has": "getUser(props.params.id)"
+        },
+        {
+          "from": "Client router cache",
+          "to": "Hacker News API client",
+          "data": "user/{id} path",
+          "kind": "chiama",
+          "cite": "src/pages/users/[id].data.js:4",
+          "has": "fetchAPI(`user/${id}`)"
+        },
+        {
+          "from": "Hacker News API client",
+          "to": "Hacker News Firebase API",
+          "data": "HTTPS GET request for v0/user/{id}.json",
+          "kind": "chiama",
+          "cite": "src/lib/api.js:3",
+          "has": "https://hacker-news.firebaseio.com/v0/"
+        },
+        {
+          "from": "Hacker News Firebase API",
+          "to": "Client router cache",
+          "data": "JSON user profile record (id, created, karma, about)",
+          "kind": "trasferisce",
+          "cite": "src/lib/api.js:8",
+          "has": "fetch(url).then((r) => r.json())"
+        },
+        {
+          "from": "Client router cache",
+          "to": "User profile",
+          "data": "cached user profile record",
+          "kind": "legge",
+          "cite": "src/pages/users/[id].jsx:5",
+          "has": "createAsync(() => getUser"
+        },
+        {
+          "from": "User profile",
+          "to": "Reader",
+          "data": "user id, created timestamp, karma, about HTML, and external Hacker News links",
+          "kind": "trasferisce",
+          "cite": "src/pages/users/[id].jsx:10",
+          "has": "User : {user().id}"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Stories feed",
+          "kind": "controllo dell'interfaccia",
+          "what": "author link on a story row"
+        },
+        {
+          "node": "Story discussion",
+          "kind": "controllo dell'interfaccia",
+          "what": "author link on a story header or comment"
+        },
+        {
+          "node": "User profile",
+          "kind": "rotta",
+          "what": "GET /users/:id"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Client router cache",
+          "kind": "state change",
+          "what": "user profile cached in memory under key user"
+        },
+        {
+          "node": "User profile",
+          "kind": "shown value",
+          "what": "user profile details or User not found heading rendered"
+        }
+      ]
+    },
+    {
+      "name": "Dual-API request routing",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Client router cache",
+        "Hacker News API client",
+        "node-hnapi",
+        "Hacker News Firebase API"
+      ],
+      "arrows": [
+        {
+          "from": "Client router cache",
+          "to": "Hacker News API client",
+          "data": "resource path (feed query, item/{id}, or user/{id})",
+          "kind": "chiama",
+          "cite": "src/lib/api.js:5",
+          "has": "export default function fetchAPI(path)"
+        },
+        {
+          "from": "Hacker News API client",
+          "to": "Hacker News Firebase API",
+          "data": "HTTPS GET when path starts with user",
+          "kind": "chiama",
+          "cite": "src/lib/api.js:6",
+          "has": "path.startsWith(\"user\")"
+        },
+        {
+          "from": "Hacker News API client",
+          "to": "node-hnapi",
+          "data": "HTTPS GET for story lists and item detail requests",
+          "kind": "chiama",
+          "cite": "src/lib/api.js:1",
+          "has": "https://node-hnapi.herokuapp.com/"
+        },
+        {
+          "from": "Hacker News Firebase API",
+          "to": "Client router cache",
+          "data": "parsed JSON user payload",
+          "kind": "trasferisce",
+          "cite": "src/lib/api.js:8",
+          "has": "fetch(url).then((r) => r.json())"
+        },
+        {
+          "from": "node-hnapi",
+          "to": "Client router cache",
+          "data": "parsed JSON stories array or item payload",
+          "kind": "trasferisce",
+          "cite": "src/lib/api.js:8",
+          "has": "fetch(url).then((r) => r.json())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Client router cache",
+          "kind": "comando",
+          "what": "route loader invocation of getStories, getStory, or getUser"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Client router cache",
+          "kind": "state change",
+          "what": "fetched JSON response stored in the @solidjs/router cache"
+        }
+      ]
+    },
+    {
+      "name": "SPA delivery at the edge",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Browser",
+        "Cloudflare Workers",
+        "Edge asset worker",
+        "Static bundle directory",
+        "Web app"
+      ],
+      "arrows": [
+        {
+          "from": "Browser",
+          "to": "Cloudflare Workers",
+          "data": "HTTP GET or HEAD request for a page path or static asset",
+          "kind": "chiama",
+          "cite": "wrangler.toml:1",
+          "has": "name = \"hackernews-csr\""
+        },
+        {
+          "from": "Cloudflare Workers",
+          "to": "Edge asset worker",
+          "data": "fetch event",
+          "kind": "attiva",
+          "cite": "index.js:3",
+          "has": "addEventListener(\"fetch\""
+        },
+        {
+          "from": "Static bundle directory",
+          "to": "Edge asset worker",
+          "data": "static asset or index.html SPA fallback from Workers Sites KV",
+          "kind": "legge",
+          "cite": "index.js:8",
+          "has": "getAssetFromKV(event, { mapRequestToAsset: serveSinglePageApp })"
+        },
+        {
+          "from": "Edge asset worker",
+          "to": "Browser",
+          "data": "HTML shell, ESM JavaScript chunks, CSS, icons, and web manifest",
+          "kind": "trasferisce",
+          "cite": "index.js:4",
+          "has": "event.respondWith(handleEvent(event))"
+        },
+        {
+          "from": "Browser",
+          "to": "Web app",
+          "data": "ESM entry module load and SolidJS mount into document.body",
+          "kind": "attiva",
+          "cite": "src/index.jsx:6",
+          "has": "render("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Edge asset worker",
+          "kind": "rotta",
+          "what": "Cloudflare Workers fetch event for GET /* or HEAD /*"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web app",
+          "kind": "state change",
+          "what": "SolidJS Router mounted into document.body in the browser"
+        }
+      ]
+    },
+    {
+      "name": "Production bundle build",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Build pipeline",
+        "Web app",
+        "Static bundle directory"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Build pipeline",
+          "data": "build command (rollup -c --environment production)",
+          "kind": "attiva",
+          "cite": "package.json:9",
+          "has": "rollup -c --environment production"
+        },
+        {
+          "from": "Web app",
+          "to": "Build pipeline",
+          "data": "SolidJS JSX and JS modules starting at src/index.jsx",
+          "kind": "legge",
+          "cite": "rollup.config.js:33",
+          "has": "input: \"src/index.jsx\""
+        },
+        {
+          "from": "Build pipeline",
+          "to": "Static bundle directory",
+          "data": "minified ESM chunks and generated public/index.html",
+          "kind": "scrive",
+          "cite": "rollup.config.js:35",
+          "has": "dir: \"public\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Build pipeline",
+          "kind": "comando",
+          "what": "pnpm run build (rollup -c --environment production)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Static bundle directory",
+          "kind": "state change",
+          "what": "public/ refreshed with generated index.html and minified ESM bundles while preserving tracked static assets"
+        }
+      ]
+    },
+    {
+      "name": "Edge deployment to Cloudflare Workers",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Edge asset worker",
+        "Static bundle directory",
+        "Cloudflare Workers"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Edge asset worker",
+          "data": "Wrangler deploy command reading wrangler.toml",
+          "kind": "attiva",
+          "cite": "wrangler.toml:1",
+          "has": "name = \"hackernews-csr\""
+        },
+        {
+          "from": "Static bundle directory",
+          "to": "Edge asset worker",
+          "data": "static site bucket ./public selected by wrangler.toml",
+          "kind": "legge",
+          "cite": "wrangler.toml:8",
+          "has": "bucket = \"./public\""
+        },
+        {
+          "from": "Edge asset worker",
+          "to": "Cloudflare Workers",
+          "data": "worker entry index.js and ./public static site bucket published to workers.dev",
+          "kind": "trasferisce",
+          "cite": "wrangler.toml:4",
+          "has": "main = \"index.js\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Edge asset worker",
+          "kind": "comando",
+          "what": "wrangler deploy (Wrangler CLI convention for wrangler.toml)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cloudflare Workers",
+          "kind": "state change",
+          "what": "hackernews-csr worker script and public/ KV asset bucket deployed"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "worker/script.js has no runtime node of its own.",
+      "why": "It is a stale pre-bundled webpack worker artifact from an older Wrangler v1 setup; wrangler.toml:4 now sets main = 'index.js'."
+    },
+    {
+      "what": "public/404.html is not part of any active flow.",
+      "why": "It is a vendored rafgraph/spa-github-pages redirect script left over from GitHub Pages hosting; Cloudflare Workers uses serveSinglePageApp (index.js:8) and local serve uses -s (package.json:8)."
+    },
+    {
+      "what": "public/sw.js and its Cache Storage bucket 'solid-hn' are not part of any active flow.",
+      "why": "Service worker registration is commented out in src/index.jsx:15-20 and Workbox generation is commented out in rollup.config.js:71-74."
+    },
+    {
+      "what": "Outbound hyperlinks (story article URLs, news.ycombinator.com/submitted and threads in src/pages/users/[id].jsx:23-24, and github.com/solidjs/solid in src/components/nav.jsx:20) are not external service nodes.",
+      "why": "They are browser navigation links leaving the application rather than API or runtime dependencies."
+    },
+    {
+      "what": "Internal self-post title links in src/components/story.jsx:8 do not reach Story discussion.",
+      "why": "src/components/story.jsx:8 links to /item/${props.story.id}, which is not registered in src/routes.js (the story route is /stories/:id) and instead falls into the /*stories catch-all."
+    },
+    {
+      "what": "README.md, .gitignore, and .prettierrc have no node of their own.",
+      "why": "Documentation and repository/formatter configuration files."
+    },
+    {
+      "what": "The npm package registry is not modeled as an external node.",
+      "why": "pnpm-lock.yaml uses default npm registry resolution and no custom registry URL is declared in the repository."
+    }
+  ]
+}

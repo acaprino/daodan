@@ -1,0 +1,1605 @@
+{
+  "case": "screentogif",
+  "root": "screentogif-a4d0a67c-git",
+  "scope": "sistema",
+  "commit": "a4d0a67c2131cd048ceec86cd40afc2f1a06f2fd",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "ScreenToGif",
+      "type": "altro",
+      "members": [
+        "GifRecorder.sln",
+        "Directory.Build.props",
+        "Directory.Packages.props",
+        "ScreenToGif",
+        "ScreenToGif.Model",
+        "ScreenToGif.Native",
+        "ScreenToGif.Util",
+        "ScreenToGif.ViewModel",
+        "ScreenToGif.Test",
+        "Other",
+        ".github"
+      ],
+      "what": "Windows desktop screen, webcam, and sketchboard recorder with an integrated frame editor, multi-format encoder, cloud uploaders, auto-updater, and standalone localization translator.",
+      "proof": [
+        {"at": "GifRecorder.sln:16", "has": "ScreenToGif\\ScreenToGif.csproj"},
+        {"at": "Directory.Build.props:15", "has": "Screen, webcam and sketchboard recorder, with integrated editor!"}
+      ]
+    },
+
+    {
+      "name": "Desktop app",
+      "type": "applicazione",
+      "inside": "ScreenToGif",
+      "on": ["Windows PC"],
+      "members": ["ScreenToGif"],
+      "what": "The main .NET 9 WPF desktop application hosting the launcher, screen/webcam/board recorders, frame editor, encoder status window, options, updater, feedback dialog, and notification tray icon.",
+      "proof": [
+        {"at": "ScreenToGif/ScreenToGif.csproj:5", "has": "<OutputType>WinExe</OutputType>"},
+        {"at": "ScreenToGif/App.xaml:8", "has": "Startup=\"App_Startup\""}
+      ]
+    },
+    {
+      "name": "Translator app",
+      "type": "applicazione",
+      "inside": "ScreenToGif",
+      "on": ["Windows PC"],
+      "members": ["Other/Translator"],
+      "what": "Standalone .NET 8 WPF companion utility for fetching, editing, and exporting ScreenToGif XAML string resource localizations.",
+      "proof": [
+        {"at": "Other/Translator/Translator.csproj:4", "has": "<OutputType>WinExe</OutputType>"},
+        {"at": "Other/Translator/TranslatorWindow.xaml:6", "has": "Title=\"ScreenToGif - Translator\""}
+      ]
+    },
+    {
+      "name": "Domain model library",
+      "type": "altro",
+      "inside": "ScreenToGif",
+      "members": ["ScreenToGif.Model"],
+      "what": "Shared .NET 9 class library (ScreenToGif.Domain) declaring enums, domain models, interfaces, events, exceptions, structs, and base view models.",
+      "proof": [
+        {"at": "ScreenToGif.Model/ScreenToGif.Domain.csproj:3", "has": "<TargetFramework>net9.0-windows7.0</TargetFramework>"}
+      ]
+    },
+    {
+      "name": "Native interop library",
+      "type": "altro",
+      "inside": "ScreenToGif",
+      "members": ["ScreenToGif.Native"],
+      "what": "Windows P/Invoke wrapper library exposing User32, Gdi32, DwmApi, Kernel32, ShCore, Shell32, WinMm, monitor DPI enumeration, global hotkeys, and native structs.",
+      "proof": [
+        {"at": "ScreenToGif.Native/ScreenToGif.Native.csproj:3", "has": "<TargetFramework>net9.0-windows7.0</TargetFramework>"},
+        {"at": "ScreenToGif.Native/External/User32.cs:1", "has": "using"}
+      ]
+    },
+    {
+      "name": "Utilities and codecs library",
+      "type": "altro",
+      "inside": "ScreenToGif",
+      "members": ["ScreenToGif.Util"],
+      "what": "Shared runtime library providing GIF/APNG/PSD codecs, Gifski P/Invoke interop, XAML user settings and migrations, named-pipe IPC channels, CLI argument parsing, logging, and HTTP/GitHub/localization helpers.",
+      "proof": [
+        {"at": "ScreenToGif.Util/ScreenToGif.Util.csproj:3", "has": "<TargetFramework>net9.0-windows7.0</TargetFramework>"},
+        {"at": "ScreenToGif.Util/Settings/UserSettings.cs:30", "has": "public class UserSettings"}
+      ]
+    },
+    {
+      "name": "View models and presets library",
+      "type": "altro",
+      "inside": "ScreenToGif",
+      "members": ["ScreenToGif.ViewModel"],
+      "what": "MVVM view models for recorders, editor, video import, plugin management, export presets, upload presets, and automated tasks.",
+      "proof": [
+        {"at": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:3", "has": "<TargetFramework>net9.0-windows7.0</TargetFramework>"},
+        {"at": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:16", "has": "class PluginSettingsViewModel"}
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "ScreenToGif",
+      "members": ["ScreenToGif.Test"],
+      "what": "xUnit test project checking WCAG theme contrast across WPF color dictionaries, bitmap frame difference calculation, and live Yandex.Disk upload.",
+      "proof": [
+        {"at": "ScreenToGif.Test/ScreenToGif.Test.csproj:13", "has": "xunit"},
+        {"at": "ScreenToGif.Test/A11Y/ThemeContrastTests.cs:68", "has": "ThemeContrastShouldMeetWCAG"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "ScreenToGif",
+      "members": [".github"],
+      "what": "GitHub workflow, funding metadata, and issue templates maintained in the repository.",
+      "proof": [
+        {"at": ".github/workflows/discord-releases.yml:2", "has": "Discord"}
+      ]
+    },
+
+    {
+      "name": "StartUp",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Other/Startup.xaml",
+        "ScreenToGif/Windows/Other/Startup.xaml.cs"
+      ],
+      "what": "Launcher window with buttons and shortcuts to open Screen Recorder, Webcam Recorder, Board Recorder, Editor, Options, or a pending update.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Other/Startup.xaml:5", "has": "S.StartUp.Title"},
+        {"at": "ScreenToGif/Windows/Other/Startup.xaml:61", "has": "OpenRecorder"}
+      ]
+    },
+    {
+      "name": "Screen Recorder",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Recorder.xaml",
+        "ScreenToGif/Windows/Recorder.xaml.cs",
+        "ScreenToGif/Windows/NewRecorder.xaml",
+        "ScreenToGif/Windows/NewRecorder.xaml.cs",
+        "ScreenToGif/Windows/Other/RegionSelection.xaml",
+        "ScreenToGif/Windows/Other/RegionSelection.xaml.cs",
+        "ScreenToGif/Windows/Other/RegionSelector.xaml",
+        "ScreenToGif/Windows/Other/RegionSelector.xaml.cs",
+        "ScreenToGif/Windows/Other/RegionMagnifier.xaml",
+        "ScreenToGif/Windows/Other/RegionMagnifier.xaml.cs"
+      ],
+      "what": "Classic and modern screen capture windows with region selection, magnifier, frame-rate controls, pause/discard, and stop handoff to the Editor.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Recorder.xaml.cs:37", "has": "public partial class Recorder"},
+        {"at": "ScreenToGif/Windows/NewRecorder.xaml.cs:35", "has": "public partial class NewRecorder"}
+      ]
+    },
+    {
+      "name": "Webcam Recorder",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Webcam.xaml",
+        "ScreenToGif/Windows/Webcam.xaml.cs",
+        "ScreenToGif/Controls/WebcamControl.xaml",
+        "ScreenToGif/Controls/WebcamControl.xaml.cs"
+      ],
+      "what": "Live webcam preview and frame recorder window that enumerates DirectShow video devices and captures frames to a project.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Webcam.xaml:8", "has": "S.Webcam.Title"},
+        {"at": "ScreenToGif/Windows/Webcam.xaml.cs:340", "has": "RecordPauseButton_Click"}
+      ]
+    },
+    {
+      "name": "Board Recorder",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Board.xaml",
+        "ScreenToGif/Windows/Board.xaml.cs"
+      ],
+      "what": "Interactive InkCanvas sketchboard window that records freehand drawings as PNG frames into a project.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Board.xaml:9", "has": "S.Board.Title"},
+        {"at": "ScreenToGif/Windows/Board.xaml.cs:136", "has": "private void RecordPause()"}
+      ]
+    },
+    {
+      "name": "Editor",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Editor.xaml",
+        "ScreenToGif/Windows/Editor.xaml.cs",
+        "ScreenToGif/UserControls/BorderPanel.xaml",
+        "ScreenToGif/UserControls/BorderPanel.xaml.cs",
+        "ScreenToGif/UserControls/DelayPanel.xaml",
+        "ScreenToGif/UserControls/DelayPanel.xaml.cs",
+        "ScreenToGif/UserControls/ExportPanel.xaml",
+        "ScreenToGif/UserControls/ExportPanel.xaml.cs",
+        "ScreenToGif/UserControls/ImageViewer.xaml",
+        "ScreenToGif/UserControls/ImageViewer.xaml.cs",
+        "ScreenToGif/UserControls/KGySoftGifOptionsPanel.xaml",
+        "ScreenToGif/UserControls/KGySoftGifOptionsPanel.xaml.cs",
+        "ScreenToGif/UserControls/KeyStrokesPanel.xaml",
+        "ScreenToGif/UserControls/KeyStrokesPanel.xaml.cs",
+        "ScreenToGif/UserControls/MouseClicksPanel.xaml",
+        "ScreenToGif/UserControls/MouseClicksPanel.xaml.cs",
+        "ScreenToGif/UserControls/ProgressPanel.xaml",
+        "ScreenToGif/UserControls/ProgressPanel.xaml.cs",
+        "ScreenToGif/UserControls/ResizePanel.xaml",
+        "ScreenToGif/UserControls/ResizePanel.xaml.cs",
+        "ScreenToGif/UserControls/ShadowPanel.xaml",
+        "ScreenToGif/UserControls/ShadowPanel.xaml.cs",
+        "ScreenToGif/Windows/Other/Insert.xaml",
+        "ScreenToGif/Windows/Other/Insert.xaml.cs",
+        "ScreenToGif/Windows/Other/VideoSource.xaml",
+        "ScreenToGif/Windows/Other/VideoSource.xaml.cs",
+        "ScreenToGif/Windows/Other/GoTo.xaml",
+        "ScreenToGif/Windows/Other/GoTo.xaml.cs",
+        "ScreenToGif/Windows/Other/ColorSelector.xaml",
+        "ScreenToGif/Windows/Other/ColorSelector.xaml.cs",
+        "ScreenToGif/Windows/Other/AutomatedTask.xaml",
+        "ScreenToGif/Windows/Other/AutomatedTask.xaml.cs",
+        "ScreenToGif/Windows/Other/Preset.xaml",
+        "ScreenToGif/Windows/Other/Preset.xaml.cs",
+        "ScreenToGif/Windows/Other/KeyStrokes.xaml",
+        "ScreenToGif/Windows/Other/KeyStrokes.xaml.cs",
+        "ScreenToGif/Windows/Other/PickAlbumDialog.xaml",
+        "ScreenToGif/Windows/Other/PickAlbumDialog.xaml.cs"
+      ],
+      "what": "Main frame-by-frame editing workspace for loading recordings and media, importing video frames, editing/undoing frames, configuring export presets, and launching encoding.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Editor.xaml:14", "has": "S.Editor.Title"},
+        {"at": "ScreenToGif/Windows/Editor.xaml.cs:5373", "has": "EncodingManager.StartEncoding"}
+      ]
+    },
+    {
+      "name": "Options",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Options.xaml",
+        "ScreenToGif/Windows/Options.xaml.cs",
+        "ScreenToGif/Views/Settings",
+        "ScreenToGif/Windows/Other/Upload.xaml",
+        "ScreenToGif/Windows/Other/Upload.xaml.cs",
+        "ScreenToGif/UserControls/ImgurPanel.xaml",
+        "ScreenToGif/UserControls/ImgurPanel.xaml.cs",
+        "ScreenToGif/UserControls/YandexPanel.xaml",
+        "ScreenToGif/UserControls/YandexPanel.xaml.cs",
+        "ScreenToGif/Windows/Other/UploadHistory.xaml",
+        "ScreenToGif/Windows/Other/UploadHistory.xaml.cs",
+        "ScreenToGif/Windows/Other/Localization.xaml",
+        "ScreenToGif/Windows/Other/Localization.xaml.cs",
+        "ScreenToGif/Windows/Other/CacheDialog.xaml",
+        "ScreenToGif/Windows/Other/CacheDialog.xaml.cs"
+      ],
+      "what": "Settings window navigating eleven configuration pages including startup, shortcuts, language, storage, cloud upload presets, external plugins, donations, and about.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Options.xaml:5", "has": "S.Options.Title"},
+        {"at": "ScreenToGif/Windows/Options.xaml.cs:81", "has": "private void Navigate(int tabIndex)"}
+      ]
+    },
+    {
+      "name": "Encoder",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Other/Encoder.xaml",
+        "ScreenToGif/Windows/Other/Encoder.xaml.cs",
+        "ScreenToGif/Windows/Other/CommandPreviewer.xaml",
+        "ScreenToGif/Windows/Other/CommandPreviewer.xaml.cs"
+      ],
+      "what": "Background encoding status window displaying active and completed export tasks, upload URLs, and command outputs.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Other/Encoder.xaml.cs:9", "has": "public partial class Encoder : IEncoding"},
+        {"at": "ScreenToGif/Windows/Other/Encoder.xaml.cs:72", "has": "public EncoderListViewItem EncodingAdded"}
+      ]
+    },
+    {
+      "name": "Updater",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Other/DownloadDialog.xaml",
+        "ScreenToGif/Windows/Other/DownloadDialog.xaml.cs",
+        "ScreenToGif/Windows/Other/Downloader.xaml",
+        "ScreenToGif/Windows/Other/Downloader.xaml.cs"
+      ],
+      "what": "Release update confirmation dialog and legacy standalone CLI downloader window (-download mode).",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Other/DownloadDialog.xaml.cs:17", "has": "public partial class DownloadDialog"},
+        {"at": "ScreenToGif/Windows/Other/Downloader.xaml.cs:12", "has": "public partial class Downloader"}
+      ]
+    },
+    {
+      "name": "Feedback",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/Windows/Other/Feedback.xaml",
+        "ScreenToGif/Windows/Other/Feedback.xaml.cs",
+        "ScreenToGif/Windows/Other/FeedbackPreview.xaml",
+        "ScreenToGif/Windows/Other/FeedbackPreview.xaml.cs"
+      ],
+      "what": "Feedback composer collecting user report text, hardware/OS diagnostics, log files, and Settings.xaml into a queued HTML report and zip bundle.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Other/Feedback.xaml:6", "has": "S.Feedback.Feedback"},
+        {"at": "ScreenToGif/Windows/Other/Feedback.xaml.cs:381", "has": "private async void Persist()"}
+      ]
+    },
+    {
+      "name": "System tray and diagnostics",
+      "type": "schermata",
+      "inside": "Desktop app",
+      "on": ["Windows PC"],
+      "members": [
+        "ScreenToGif/App.xaml",
+        "ScreenToGif/Windows/Other/Troubleshoot.xaml",
+        "ScreenToGif/Windows/Other/Troubleshoot.xaml.cs",
+        "ScreenToGif/Windows/Other/Dialog.xaml",
+        "ScreenToGif/Windows/Other/Dialog.xaml.cs",
+        "ScreenToGif/Windows/Other/ErrorDialog.xaml",
+        "ScreenToGif/Windows/Other/ErrorDialog.xaml.cs",
+        "ScreenToGif/Windows/Other/ExceptionDialog.xaml",
+        "ScreenToGif/Windows/Other/ExceptionDialog.xaml.cs",
+        "ScreenToGif/Windows/Other/ExceptionViewer.xaml",
+        "ScreenToGif/Windows/Other/ExceptionViewer.xaml.cs",
+        "ScreenToGif/Windows/Other/GraphicsConfigurationDialog.xaml",
+        "ScreenToGif/Windows/Other/GraphicsConfigurationDialog.xaml.cs"
+      ],
+      "what": "Windows notification-area tray icon context menu and modal diagnostic, error, exception, and graphics troubleshooting dialogs.",
+      "proof": [
+        {"at": "ScreenToGif/App.xaml:89", "has": "x:Key=\"NotifyIcon\""},
+        {"at": "ScreenToGif/Windows/Other/Troubleshoot.xaml.cs:16", "has": "public partial class Troubleshoot"}
+      ]
+    },
+    {
+      "name": "Application lifecycle and updater",
+      "type": "funzionalità",
+      "inside": "Desktop app",
+      "members": [
+        "ScreenToGif/App.xaml.cs",
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs",
+        "ScreenToGif/ViewModel/ApplicationBaseViewModel.cs",
+        "ScreenToGif/Util/NotificationManager.cs",
+        "ScreenToGif/Util/StorageUtils.cs",
+        "ScreenToGif/Util/ThemeHelper.cs",
+        "ScreenToGif/Util/FrameworkHelper.cs",
+        "ScreenToGif/Util/Extensions/SettingsExtension.cs"
+      ],
+      "what": "Startup orchestration, CLI argument dispatch, single-instance mutex and IPC listener, global hotkeys, background cache cleanup, GitHub/FossHub auto-updater, feedback dispatcher, and graceful shutdown.",
+      "proof": [
+        {"at": "ScreenToGif/App.xaml.cs:47", "has": "private void App_Startup"},
+        {"at": "ScreenToGif/ViewModel/ApplicationViewModel.cs:883", "has": "CheckForUpdates"}
+      ]
+    },
+    {
+      "name": "Screen capture engine",
+      "type": "funzionalità",
+      "inside": "Desktop app",
+      "members": ["ScreenToGif/Capture"],
+      "what": "Asynchronous screen frame capture pipeline supporting GDI+ BitBlt (ImageCapture, CachedCapture) and Direct3D 11 Desktop Duplication via SharpDX (DirectImageCapture, DirectCachedCapture).",
+      "proof": [
+        {"at": "ScreenToGif/Capture/BaseCapture.cs:9", "has": "public abstract class BaseCapture"},
+        {"at": "ScreenToGif/Capture/DirectImageCapture.cs:34", "has": "internal class DirectImageCapture"}
+      ]
+    },
+    {
+      "name": "Webcam capture engine",
+      "type": "funzionalità",
+      "inside": "Desktop app",
+      "members": ["ScreenToGif/Webcam"],
+      "what": "DirectShow and DirectX video input device enumeration and live preview graph management.",
+      "proof": [
+        {"at": "ScreenToGif/Webcam/DirectX/CaptureWebcam.cs:24", "has": "public class CaptureWebcam"}
+      ]
+    },
+    {
+      "name": "Encoding and export pipeline",
+      "type": "funzionalità",
+      "inside": "Desktop app",
+      "members": [
+        "ScreenToGif/Util/EncodingManager.cs",
+        "ScreenToGif/ImageUtil",
+        "ScreenToGif/Util/ActionStack.cs",
+        "ScreenToGif/Util/ClipBoard.cs",
+        "ScreenToGif/Model/ProjectInfo.cs",
+        "ScreenToGif/Model/FrameInfo.cs"
+      ],
+      "what": "Background encoding queue exporting frames to GIF, APNG, WebP, AVIF, video formats, PSD, images, and .stg archives, plus frame undo/redo history, clipboard copy, and post-export cloud upload or shell commands.",
+      "proof": [
+        {"at": "ScreenToGif/Util/EncodingManager.cs:77", "has": "internal static void StartEncoding"},
+        {"at": "ScreenToGif/Util/ActionStack.cs:13", "has": "public static class ActionStack"}
+      ]
+    },
+    {
+      "name": "Cloud uploaders",
+      "type": "funzionalità",
+      "inside": "Desktop app",
+      "members": ["ScreenToGif/Cloud"],
+      "what": "Uploader factory and HTTP/OAuth clients for Imgur (anonymous/authenticated image upload, PIN token exchange, token refresh, album list) and Yandex.Disk (OAuth upload and download link retrieval).",
+      "proof": [
+        {"at": "ScreenToGif/Cloud/CloudFactory.cs:9", "has": "public static IUploader CreateCloud"},
+        {"at": "ScreenToGif/Cloud/Imgur.cs:21", "has": "public async Task<IHistory> UploadFileAsync"},
+        {"at": "ScreenToGif/Cloud/YandexDisk.cs:19", "has": "public async Task<IHistory> UploadFileAsync"}
+      ]
+    },
+    {
+      "name": "Feedback sender",
+      "type": "funzionalità",
+      "inside": "Desktop app",
+      "members": ["ScreenToGif/Util/FeedbackHelper.cs"],
+      "what": "Dispatches queued HTML feedback reports and zip attachments to the feedback relay API or falls back to SMTP over SSL.",
+      "proof": [
+        {"at": "ScreenToGif/Util/FeedbackHelper.cs:13", "has": "internal static bool Send"},
+        {"at": "ScreenToGif/Util/FeedbackHelper.cs:85", "has": "private static bool? SendToServer"}
+      ]
+    },
+    {
+      "name": "Recording cache folder",
+      "type": "filesystem",
+      "inside": "Desktop app",
+      "members": [
+        "ScreenToGif/Model/ProjectInfo.cs",
+        "store:filesystem/temp-recording-cache"
+      ],
+      "what": "Temporary recording directory (%temp%\\ScreenToGif\\Recording\\<timestamp>) storing captured frame PNGs, compressed Frames.cache, Project.json, ActionStack Undo/Redo snapshots, Import frames, and Encode copies.",
+      "proof": [
+        {"at": "ScreenToGif/Model/ProjectInfo.cs:81", "has": "Path.Combine(UserSettings.All.TemporaryFolderResolved, \"ScreenToGif\", \"Recording\", RelativePath)"},
+        {"at": "ScreenToGif/Model/ProjectInfo.cs:86", "has": "Project.json"}
+      ]
+    },
+    {
+      "name": "Exported output files",
+      "type": "filesystem",
+      "inside": "Desktop app",
+      "members": [
+        "ScreenToGif/Util/EncodingManager.cs",
+        "store:filesystem/exported-media"
+      ],
+      "what": "User-selected destination folder (or temp folder when uploading without saving) where encoded GIF, APNG, WebP, AVIF, video, PSD, PNG/JPG/BMP, ZIP, or .stg project files are written.",
+      "proof": [
+        {"at": "ScreenToGif/Util/EncodingManager.cs:497", "has": "preset.FullPath = Path.Combine"}
+      ]
+    },
+    {
+      "name": "Feedback queue folder",
+      "type": "filesystem",
+      "inside": "Desktop app",
+      "members": [
+        "ScreenToGif/Windows/Other/Feedback.xaml.cs",
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs",
+        "store:filesystem/feedback-queue"
+      ],
+      "what": "Temporary queue directory (%temp%\\ScreenToGif\\Feedback) holding pending .html feedback reports and .zip attachments until delivered.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Other/Feedback.xaml.cs:385", "has": "Path.Combine(UserSettings.All.TemporaryFolderResolved, \"ScreenToGif\", \"Feedback\")"},
+        {"at": "ScreenToGif/ViewModel/ApplicationViewModel.cs:851", "has": "\"Feedback\""}
+      ]
+    },
+    {
+      "name": "Updates cache folder",
+      "type": "filesystem",
+      "inside": "Desktop app",
+      "members": [
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs::DownloadUpdate",
+        "store:filesystem/updates-cache"
+      ],
+      "what": "Temporary directory (%temp%\\ScreenToGif\\Updates) storing downloaded .msi, .zip, or .msix release packages before installation and periodic cleanup.",
+      "proof": [
+        {"at": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1194", "has": "Path.Combine(UserSettings.All.TemporaryFolderResolved, \"ScreenToGif\", \"Updates\")"}
+      ]
+    },
+    {
+      "name": "Windows Registry",
+      "type": "filesystem",
+      "inside": "Desktop app",
+      "members": [
+        "ScreenToGif/Views/Settings/ApplicationSettings.xaml.cs",
+        "ScreenToGif/Util/ThemeHelper.cs",
+        "ScreenToGif/Util/FrameworkHelper.cs",
+        "store:registry/hkcu-run-and-theme"
+      ],
+      "what": "Windows Registry entries read and written for run-at-login (HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run), Windows light/dark theme detection, and installed .NET Framework version checks.",
+      "proof": [
+        {"at": "ScreenToGif/Views/Settings/ApplicationSettings.xaml.cs:43", "has": "SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run"},
+        {"at": "ScreenToGif/Util/ThemeHelper.cs:52", "has": "Themes\\Personalize"}
+      ]
+    },
+    {
+      "name": "Windows Clipboard",
+      "type": "altro",
+      "inside": "Desktop app",
+      "members": [
+        "ScreenToGif/Util/EncodingManager.cs::EncodingManager",
+        "ScreenToGif/Controls/EncoderListViewItem.cs::SetClipboard",
+        "store:os/windows-clipboard"
+      ],
+      "what": "Windows system clipboard receiving exported media files, paths, or upload links after encoding.",
+      "proof": [
+        {"at": "ScreenToGif/Util/EncodingManager.cs:1225", "has": "System.Windows.Clipboard.SetDataObject"},
+        {"at": "ScreenToGif/Controls/EncoderListViewItem.cs:772", "has": "Clipboard.SetDataObject(data, true)"}
+      ]
+    },
+
+    {
+      "name": "Built-in codecs and Gifski interop",
+      "type": "funzionalità",
+      "inside": "Utilities and codecs library",
+      "members": [
+        "ScreenToGif.Util/Codification",
+        "ScreenToGif.Util/GifskiInterop.cs"
+      ],
+      "what": "Managed GIF, APNG, and PSD encoders/decoders and dynamic P/Invoke interop wrapper for native gifski.dll.",
+      "proof": [
+        {"at": "ScreenToGif.Util/Codification/Gif/Encoder/GifFile.cs:1", "has": "using"},
+        {"at": "ScreenToGif.Util/GifskiInterop.cs:17", "has": "public class GifskiInterop"}
+      ]
+    },
+    {
+      "name": "Inter-process named pipes",
+      "type": "coda",
+      "inside": "Utilities and codecs library",
+      "members": ["ScreenToGif.Util/InterProcessChannel"],
+      "what": "Local Windows named-pipe IPC channels forwarding CLI arguments to an already-running instance and serialized settings to an elevated (-settings) helper instance.",
+      "proof": [
+        {"at": "ScreenToGif.Util/InterProcessChannel/InstanceSwitcherChannel.cs:17", "has": "ScreenToGit.InstanceSwitcher"},
+        {"at": "ScreenToGif.Util/InterProcessChannel/SettingsPersistenceChannel.cs:25", "has": "ScreenToGit.SettingsPersistence"}
+      ]
+    },
+    {
+      "name": "User settings file",
+      "type": "filesystem",
+      "inside": "Utilities and codecs library",
+      "members": [
+        "ScreenToGif.Util/Settings",
+        "store:filesystem/settings-xaml"
+      ],
+      "what": "XAML ResourceDictionary file (Settings.xaml) in %AppData%\\ScreenToGif\\ or beside the executable storing preferences, shortcuts, upload/export presets, and OAuth tokens, with automatic migrations.",
+      "proof": [
+        {"at": "ScreenToGif.Util/Settings/UserSettings.cs:66", "has": "Settings.xaml"},
+        {"at": "ScreenToGif.Util/Settings/UserSettings.cs:312", "has": "XamlWriter.Save"}
+      ]
+    },
+    {
+      "name": "Application logs folder",
+      "type": "filesystem",
+      "inside": "Utilities and codecs library",
+      "members": [
+        "ScreenToGif.Util/LogWritter.cs",
+        "store:filesystem/logs"
+      ],
+      "what": "Daily diagnostic and exception log files stored under Documents\\ScreenToGif\\Logs (or a user-configured logs folder).",
+      "proof": [
+        {"at": "ScreenToGif.Util/LogWritter.cs:54", "has": "Path.Combine(documents, \"ScreenToGif\", \"Logs\")"}
+      ]
+    },
+    {
+      "name": "Localization cache and fetcher",
+      "type": "funzionalità",
+      "inside": "Utilities and codecs library",
+      "members": [
+        "ScreenToGif.Util/LocalizationHelper.cs",
+        "ScreenToGif.Util/GitHubHelper.cs",
+        "ScreenToGif.Util/WebHelper.cs"
+      ],
+      "what": "Selects embedded WPF localization dictionaries, checks GitHub commits for newer StringResources.*.xaml files cached in %temp%\\ScreenToGif\\Localization, and queries GitHub releases for plugin downloads.",
+      "proof": [
+        {"at": "ScreenToGif.Util/LocalizationHelper.cs:173", "has": "CheckForUpdates"},
+        {"at": "ScreenToGif.Util/GitHubHelper.cs:9", "has": "GetLatestRelease"}
+      ]
+    },
+    {
+      "name": "Localization cache folder",
+      "type": "filesystem",
+      "inside": "Utilities and codecs library",
+      "members": [
+        "ScreenToGif.Util/LocalizationHelper.cs::CheckForUpdates",
+        "store:filesystem/localization-cache"
+      ],
+      "what": "Temporary localization cache (%temp%\\ScreenToGif\\Localization) holding downloaded StringResources.<culture>.new.xaml translation dictionaries.",
+      "proof": [
+        {"at": "ScreenToGif.Util/LocalizationHelper.cs:180", "has": "Path.Combine(UserSettings.All.TemporaryFolderResolved, \"ScreenToGif\", \"Localization\")"},
+        {"at": "ScreenToGif.Util/LocalizationHelper.cs:317", "has": "File.WriteAllTextAsync(file, decoded)"}
+      ]
+    },
+    {
+      "name": "Plugin binaries folder",
+      "type": "filesystem",
+      "inside": "Utilities and codecs library",
+      "members": [
+        "ScreenToGif.Util/PathHelper.cs",
+        "store:filesystem/plugins"
+      ],
+      "what": "Local plugin storage (%AppData%\\ScreenToGif\\Plugins, %ProgramData%\\ScreenToGif, PATH, or custom location) holding optional ffmpeg.exe and gifski.dll binaries.",
+      "proof": [
+        {"at": "ScreenToGif.Util/PathHelper.cs:78", "has": "%ProgramData%\\ScreenToGif\\ffmpeg.exe"},
+        {"at": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:302", "has": "%appdata%\\\\ScreenToGif\\\\Plugins"}
+      ]
+    },
+
+    {
+      "name": "Plugin manager",
+      "type": "funzionalità",
+      "inside": "View models and presets library",
+      "members": ["ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs"],
+      "what": "Downloads FFmpeg (.7z) and Gifski (.tar.xz) release archives from GitHub, unpacks binaries via SharpCompress, and verifies them.",
+      "proof": [
+        {"at": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:190", "has": "public async void DownloadFFmpeg()"},
+        {"at": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:242", "has": "public async void DownloadGifski()"}
+      ]
+    },
+    {
+      "name": "Video importer",
+      "type": "funzionalità",
+      "inside": "View models and presets library",
+      "members": ["ScreenToGif.ViewModel/VideoSourceViewModel.cs"],
+      "what": "Previews and extracts frames from external video files using either WPF MediaPlayer or an external FFmpeg process.",
+      "proof": [
+        {"at": "ScreenToGif.ViewModel/VideoSourceViewModel.cs:271", "has": "public async Task LoadPreview()"},
+        {"at": "ScreenToGif.ViewModel/VideoSourceViewModel.cs:650", "has": "public async Task Import()"}
+      ]
+    },
+
+    {
+      "name": "Translator window",
+      "type": "schermata",
+      "inside": "Translator app",
+      "on": ["Windows PC"],
+      "members": [
+        "Other/Translator/TranslatorWindow.xaml",
+        "Other/Translator/TranslatorWindow.xaml.cs",
+        "Other/Translator/App.xaml",
+        "Other/Translator/App.xaml.cs"
+      ],
+      "what": "WPF window for downloading English and target StringResources.*.xaml files from GitHub, fetching language codes from DataHub, editing translations, and exporting XAML resource files.",
+      "proof": [
+        {"at": "Other/Translator/TranslatorWindow.xaml:6", "has": "Title=\"ScreenToGif - Translator\""},
+        {"at": "Other/Translator/TranslatorWindow.xaml.cs:381", "has": "DownloadResourcesAsync"}
+      ]
+    },
+    {
+      "name": "Translator files and logs",
+      "type": "filesystem",
+      "inside": "Translator app",
+      "members": [
+        "Other/Translator/Util/LogWriter.cs",
+        "store:filesystem/translator-xaml-and-logs"
+      ],
+      "what": "Local XAML translation files loaded and exported by Translator plus its diagnostic logs.",
+      "proof": [
+        {"at": "Other/Translator/TranslatorWindow.xaml.cs:619", "has": "File.WriteAllText(path"},
+        {"at": "Other/Translator/Util/LogWriter.cs:25", "has": "Path.Combine(documents, \"ScreenToGif\", \"Logs\")"}
+      ]
+    },
+
+    {
+      "name": "Discord release workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/discord-releases.yml"],
+      "what": "GitHub Actions workflow triggered on published GitHub releases or manual dispatch that posts release notes to a Discord channel via webhook.",
+      "proof": [
+        {"at": ".github/workflows/discord-releases.yml:7", "has": "release:"},
+        {"at": ".github/workflows/discord-releases.yml:26", "has": "nhevia/discord-styled-releases@main"}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "ScreenToGif/Windows/Other/Startup.xaml:59",
+        "ScreenToGif/Windows/Editor.xaml:545"
+      ],
+      "what": "Desktop user who records the screen, webcam, or sketchboard, edits and exports animations, configures options, uploads outputs, or submits feedback.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Other/Startup.xaml:59", "has": "S.StartUp.Recorder"}
+      ]
+    },
+    {
+      "name": "Translator contributor",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "Other/Translator/TranslatorWindow.xaml:51",
+        "LOCALIZATION.md:1"
+      ],
+      "what": "Volunteer contributor using the Translator desktop utility to create or update ScreenToGif UI translations.",
+      "proof": [
+        {"at": "Other/Translator/TranslatorWindow.xaml:51", "has": "RefreshButton"}
+      ]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/discord-releases.yml:11",
+        "ScreenToGif/Properties/PublishProfiles/Publish as x64.pubxml:6"
+      ],
+      "what": "Project maintainer who builds/publishes ScreenToGif releases and can manually trigger the Discord release announcement workflow.",
+      "proof": [
+        {"at": ".github/workflows/discord-releases.yml:11", "has": "workflow_dispatch:"}
+      ]
+    },
+    {
+      "name": "Windows PC",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "ScreenToGif/ScreenToGif.csproj:3",
+        "ScreenToGif/app.manifest:54",
+        "Other/Translator/Translator.csproj:3"
+      ],
+      "what": "Windows 7+ x86, x64, or ARM64 desktop computer providing displays, input devices, .NET Windows Desktop runtime, Win32/DirectX APIs, and local filesystem.",
+      "proof": [
+        {"at": "ScreenToGif/ScreenToGif.csproj:3", "has": "net9.0-windows7.0"},
+        {"at": "ScreenToGif/app.manifest:54", "has": "PerMonitorV2"}
+      ]
+    },
+    {
+      "name": "Webcam",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "ScreenToGif/Webcam/DirectX/CaptureWebcam.cs:24",
+        "ScreenToGif/Windows/Webcam.xaml.cs:107"
+      ],
+      "what": "Physical or virtual video capture camera exposed through Windows DirectShow.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Webcam.xaml.cs:109", "has": "VideoInputDevices"}
+      ]
+    },
+    {
+      "name": "FFmpeg",
+      "type": "altro",
+      "position": "external",
+      "registry": "ffmpeg",
+      "family": "provider",
+      "role": "external video and animation encoder and decoder",
+      "mode": "local child process invocation via ffmpeg.exe",
+      "evidence": [
+        "ScreenToGif/Util/EncodingManager.cs:1779",
+        "ScreenToGif.ViewModel/VideoSourceViewModel.cs:348",
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:374"
+      ],
+      "what": "Optional user-supplied or auto-downloaded ffmpeg.exe invoked as a child process to encode MP4, MKV, MOV, AVI, WebM, GIF, WebP, APNG, and AVIF and to decode video files during import.",
+      "proof": [
+        {"at": "ScreenToGif/Util/EncodingManager.cs:1779", "has": "UserSettings.All.FfmpegLocation"},
+        {"at": "ScreenToGif.ViewModel/VideoSourceViewModel.cs:706", "has": "UserSettings.All.FfmpegLocation"}
+      ]
+    },
+    {
+      "name": "Gifski",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "high-quality cross-frame GIF encoder library",
+      "mode": "native DLL P/Invoke via gifski.dll",
+      "evidence": [
+        "ScreenToGif.Util/GifskiInterop.cs:53",
+        "ScreenToGif/Util/EncodingManager.cs:796"
+      ],
+      "what": "Optional x64 native gifski.dll dynamically loaded via LoadLibrary/GetProcAddress for high-quality GIF encoding.",
+      "proof": [
+        {"at": "ScreenToGif.Util/GifskiInterop.cs:53", "has": "gifski_new"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release update, plugin binary, and localization source",
+      "mode": "HTTPS REST API calls to api.github.com",
+      "evidence": [
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs:973",
+        "ScreenToGif.Util/GitHubHelper.cs:17",
+        "ScreenToGif.Util/LocalizationHelper.cs:242",
+        "ScreenToGif.Util/LocalizationHelper.cs:283",
+        "Other/Translator/TranslatorWindow.xaml.cs:336"
+      ],
+      "what": "GitHub REST API hosting latest ScreenToGif releases, GyanD/codexffmpeg and ImageOptim/gifski plugin releases, and live StringResources XAML localization files.",
+      "proof": [
+        {"at": "ScreenToGif/ViewModel/ApplicationViewModel.cs:973", "has": "https://api.github.com/repos/NickeManarin/ScreenToGif/releases/latest"},
+        {"at": "ScreenToGif.Util/GitHubHelper.cs:17", "has": "https://api.github.com/repos/{repository}/releases/latest"}
+      ]
+    },
+    {
+      "name": "FossHub",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "fallback release update feed",
+      "mode": "HTTPS GET JSON feed",
+      "evidence": ["ScreenToGif/ViewModel/ApplicationViewModel.cs:1158"],
+      "what": "Fallback JSON release feed queried when checking for ScreenToGif updates on GitHub fails.",
+      "proof": [
+        {"at": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1158", "has": "https://www.fosshub.com/feed/5bfc6fce8c9fe8186f809d24.json"}
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "legacy host for plugin zip downloads",
+      "mode": "HTTPS file downloads in -download CLI mode",
+      "evidence": [
+        "ScreenToGif/Windows/Other/Downloader.xaml.cs:35",
+        "ScreenToGif/Windows/Other/Downloader.xaml.cs:38"
+      ],
+      "what": "nickemanarin.github.io static download host used by the legacy Downloader window to fetch Gifski.zip and FFmpeg zip archives.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Other/Downloader.xaml.cs:35", "has": "https://nickemanarin.github.io/ScreenToGif-Website/downloads/Gifski.zip"}
+      ]
+    },
+    {
+      "name": "Imgur",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "image and GIF cloud hosting",
+      "mode": "OAuth 2.0 browser PIN flow and HTTPS REST API calls",
+      "evidence": [
+        "ScreenToGif/Cloud/Imgur.cs:65",
+        "ScreenToGif/Cloud/Imgur.cs:120",
+        "ScreenToGif/Cloud/Imgur.cs:144",
+        "ScreenToGif/Cloud/Imgur.cs:164"
+      ],
+      "what": "Imgur API supporting anonymous and OAuth-authenticated GIF/image uploads, token exchange/refresh, and album retrieval.",
+      "proof": [
+        {"at": "ScreenToGif/Cloud/Imgur.cs:164", "has": "https://api.imgur.com/3/image"}
+      ]
+    },
+    {
+      "name": "Yandex.Disk",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "cloud file hosting",
+      "mode": "OAuth browser flow and HTTPS REST upload calls",
+      "evidence": [
+        "ScreenToGif/Cloud/YandexDisk.cs:26",
+        "ScreenToGif/Cloud/YandexDisk.cs:36",
+        "ScreenToGif/Cloud/YandexDisk.cs:117"
+      ],
+      "what": "Yandex.Disk REST API and OAuth endpoint for uploading exported files and retrieving shareable download links.",
+      "proof": [
+        {"at": "ScreenToGif/Cloud/YandexDisk.cs:26", "has": "https://cloud-api.yandex.net/v1/disk/resources/upload"}
+      ]
+    },
+    {
+      "name": "Feedback relay API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "primary user feedback submission endpoint",
+      "mode": "HTTPS multipart POST to compile-time Secret.ServerAddress",
+      "evidence": [
+        "ScreenToGif/Util/FeedbackHelper.cs:92",
+        "ScreenToGif/Util/FeedbackHelper.cs:103"
+      ],
+      "what": "Maintainer-hosted HTTP relay endpoint (api/v1/relay/send) configured via compile-time Secret.ServerAddress to receive user feedback HTML and attachments.",
+      "proof": [
+        {"at": "ScreenToGif/Util/FeedbackHelper.cs:103", "has": "api/v1/relay/send"}
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "fallback outgoing feedback e-mail delivery",
+      "mode": "SMTP over SSL with compile-time credentials",
+      "evidence": [
+        "ScreenToGif/Util/FeedbackHelper.cs:41",
+        "ScreenToGif/Util/FeedbackHelper.cs:70"
+      ],
+      "what": "Fallback SMTP server configured via compile-time Secret.Host/Port/Email/Password sending feedback emails to the maintainer.",
+      "proof": [
+        {"at": "ScreenToGif/Util/FeedbackHelper.cs:41", "has": "new SmtpClient"}
+      ]
+    },
+    {
+      "name": "DataHub",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "ISO language code catalog",
+      "mode": "HTTPS GET JSON datapackage",
+      "evidence": [
+        "ScreenToGif/Windows/Other/Localization.xaml.cs:435",
+        "Other/Translator/TranslatorWindow.xaml.cs:728"
+      ],
+      "what": "datahub.io language-codes datapackage queried to fetch IETF language tags for localization import and the Translator app.",
+      "proof": [
+        {"at": "ScreenToGif/Windows/Other/Localization.xaml.cs:435", "has": "https://datahub.io/core/language-codes/datapackage.json"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "runner of the release announcement workflow",
+      "mode": "workflow file triggered by GitHub release events",
+      "evidence": [".github/workflows/discord-releases.yml:18"],
+      "what": "GitHub Actions ubuntu-latest runner executing the Discord release announcement workflow and supplying webhook secrets.",
+      "proof": [
+        {"at": ".github/workflows/discord-releases.yml:18", "has": "runs-on: ubuntu-latest"}
+      ]
+    },
+    {
+      "name": "Discord",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "discord",
+      "family": "piattaforma di integrazione",
+      "role": "release announcement channel",
+      "mode": "webhook POST from GitHub Actions",
+      "evidence": [".github/workflows/discord-releases.yml:26"],
+      "what": "Discord News channel receiving styled release announcements via webhook ID and token secrets.",
+      "proof": [
+        {"at": ".github/workflows/discord-releases.yml:19", "has": "Discord/News channel"}
+      ]
+    },
+    {
+      "name": "NuGet",
+      "type": "altro",
+      "position": "external",
+      "registry": "nuget",
+      "family": "provider",
+      "role": "package registry for .NET dependencies",
+      "mode": "package restore at build time",
+      "evidence": ["Directory.Packages.props:3"],
+      "what": "NuGet package source supplying centrally versioned KGySoft, SharpDX, SharpCompress, System.Management, xUnit, and analyzer packages.",
+      "proof": [
+        {"at": "Directory.Packages.props:3", "has": "ManagePackageVersionsCentrally"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Screen recording to editor",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "User",
+        "StartUp",
+        "Application lifecycle and updater",
+        "Screen Recorder",
+        "Screen capture engine",
+        "Windows PC",
+        "Recording cache folder",
+        "Editor"
+      ],
+      "arrows": [
+        {"from": "User", "to": "StartUp", "data": "click on Recorder", "kind": "attiva", "cite": "ScreenToGif/Windows/Other/Startup.xaml:61", "has": "OpenRecorder"},
+        {"from": "StartUp", "to": "Application lifecycle and updater", "data": "OpenRecorder command", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:125", "has": "public ICommand OpenRecorder"},
+        {"from": "Application lifecycle and updater", "to": "Screen Recorder", "data": "classic or new recorder window instance", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:146", "has": "new NewRecorder()"},
+        {"from": "User", "to": "Screen Recorder", "data": "click on Record and Stop", "kind": "attiva", "cite": "ScreenToGif/Windows/Recorder.xaml:328", "has": "RecordCommand"},
+        {"from": "Screen Recorder", "to": "Recording cache folder", "data": "new timestamped project and ActionStack folders", "kind": "scrive", "cite": "ScreenToGif/Windows/NewRecorder.xaml.cs:1033", "has": "CreateProjectFolder(ProjectByType.ScreenRecorder)"},
+        {"from": "Screen Recorder", "to": "Screen capture engine", "data": "capture region, DPI scale, interval, and project", "kind": "chiama", "cite": "ScreenToGif/Windows/Recorder.xaml.cs:1561", "has": "Capture.Start("},
+        {"from": "Windows PC", "to": "Screen capture engine", "data": "desktop pixels via GDI BitBlt or Direct3D11 Desktop Duplication", "kind": "legge", "cite": "ScreenToGif/Capture/ImageCapture.cs:60", "has": "Gdi32.StretchBlt"},
+        {"from": "Screen capture engine", "to": "Recording cache folder", "data": "captured frame PNG files or compressed Frames.cache stream", "kind": "scrive", "cite": "ScreenToGif/Capture/ImageCapture.cs:171", "has": "frame.Image.Save(frame.Path)"},
+        {"from": "Screen Recorder", "to": "Application lifecycle and updater", "data": "recorded ProjectInfo on recorder close", "kind": "trasferisce", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:155", "has": "ShowEditor(window.Project)"},
+        {"from": "Application lifecycle and updater", "to": "Editor", "data": "recorded project opened in Editor", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:552", "has": "new Editor { Project = project }"},
+        {"from": "Recording cache folder", "to": "Editor", "data": "cached frame bytes and PNG frames loaded into timeline", "kind": "legge", "cite": "ScreenToGif/Windows/Editor.xaml.cs:3405", "has": "Project.CachePath"},
+        {"from": "Editor", "to": "User", "data": "recorded frame timeline ready for editing", "kind": "trasferisce", "cite": "ScreenToGif/Windows/Editor.xaml.cs:3381", "has": "LoadCallback(result)"}
+      ],
+      "entries": [
+        {"node": "StartUp", "kind": "controllo dell'interfaccia", "what": "Recorder button or Ctrl+N shortcut"},
+        {"node": "Screen Recorder", "kind": "controllo dell'interfaccia", "what": "Record and Stop controls"}
+      ],
+      "effects": [
+        {"node": "Recording cache folder", "kind": "state change", "what": "captured frames persisted on disk"},
+        {"node": "Editor", "kind": "shown value", "what": "recorded animation opened in the frame editor"}
+      ]
+    },
+    {
+      "name": "Webcam recording to editor",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "User",
+        "StartUp",
+        "Application lifecycle and updater",
+        "Webcam Recorder",
+        "Webcam capture engine",
+        "Webcam",
+        "Recording cache folder",
+        "Editor"
+      ],
+      "arrows": [
+        {"from": "User", "to": "StartUp", "data": "click on Webcam", "kind": "attiva", "cite": "ScreenToGif/Windows/Other/Startup.xaml:66", "has": "OpenWebcamRecorder"},
+        {"from": "StartUp", "to": "Application lifecycle and updater", "data": "OpenWebcamRecorder command", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:213", "has": "OpenWebcamRecorder"},
+        {"from": "Application lifecycle and updater", "to": "Webcam Recorder", "data": "webcam window instance", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:232", "has": "new Windows.Webcam()"},
+        {"from": "Webcam Recorder", "to": "Webcam capture engine", "data": "enumerate video devices and start DirectShow preview", "kind": "chiama", "cite": "ScreenToGif/Controls/WebcamControl.xaml.cs:69", "has": "new CaptureWebcam(VideoDevice)"},
+        {"from": "Webcam", "to": "Webcam capture engine", "data": "live video stream through DirectShow filter graph", "kind": "legge", "cite": "ScreenToGif/Webcam/DirectX/CaptureWebcam.cs:24", "has": "ISampleGrabberCB"},
+        {"from": "Webcam capture engine", "to": "Webcam Recorder", "data": "live preview rendered inside WebcamControl", "kind": "trasferisce", "cite": "ScreenToGif/Controls/WebcamControl.xaml.cs:69", "has": "PreviewWindow = this"},
+        {"from": "User", "to": "Webcam Recorder", "data": "click on Record and Stop", "kind": "attiva", "cite": "ScreenToGif/Windows/Webcam.xaml:147", "has": "RecordPauseButton_Click"},
+        {"from": "Webcam Recorder", "to": "Recording cache folder", "data": "project folder and captured webcam frame PNGs", "kind": "scrive", "cite": "ScreenToGif/Windows/Webcam.xaml.cs:269", "has": "bitmap.Save(filename)"},
+        {"from": "Webcam Recorder", "to": "Application lifecycle and updater", "data": "recorded ProjectInfo on close", "kind": "trasferisce", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:241", "has": "ShowEditor(window.Project)"},
+        {"from": "Application lifecycle and updater", "to": "Editor", "data": "webcam recording opened in Editor", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:568", "has": "editor.LoadProject(project"},
+        {"from": "Recording cache folder", "to": "Editor", "data": "webcam PNG frames", "kind": "legge", "cite": "ScreenToGif/Windows/Editor.xaml.cs:3380", "has": "Task.Run(Load)"}
+      ],
+      "entries": [
+        {"node": "StartUp", "kind": "controllo dell'interfaccia", "what": "Webcam button or Ctrl+W shortcut"},
+        {"node": "Webcam Recorder", "kind": "controllo dell'interfaccia", "what": "Record and Stop buttons"}
+      ],
+      "effects": [
+        {"node": "Recording cache folder", "kind": "state change", "what": "webcam frames written as PNG files"},
+        {"node": "Editor", "kind": "shown value", "what": "recorded webcam frames loaded into Editor"}
+      ]
+    },
+    {
+      "name": "Sketchboard recording to editor",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "StartUp",
+        "Application lifecycle and updater",
+        "Board Recorder",
+        "Recording cache folder",
+        "Editor"
+      ],
+      "arrows": [
+        {"from": "User", "to": "StartUp", "data": "click on Board", "kind": "attiva", "cite": "ScreenToGif/Windows/Other/Startup.xaml:71", "has": "OpenBoardRecorder"},
+        {"from": "StartUp", "to": "Application lifecycle and updater", "data": "OpenBoardRecorder command", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:266", "has": "OpenBoardRecorder"},
+        {"from": "Application lifecycle and updater", "to": "Board Recorder", "data": "board window instance", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:285", "has": "new Board()"},
+        {"from": "User", "to": "Board Recorder", "data": "drawing strokes and Stop button", "kind": "attiva", "cite": "ScreenToGif/Windows/Board.xaml:187", "has": "MainInkCanvas_OnPreviewMouseDown"},
+        {"from": "Board Recorder", "to": "Recording cache folder", "data": "rendered InkCanvas PNG frames", "kind": "scrive", "cite": "ScreenToGif/Windows/Board.xaml.cs:75", "has": "encoder.Save(stream)"},
+        {"from": "Board Recorder", "to": "Application lifecycle and updater", "data": "recorded ProjectInfo on close", "kind": "trasferisce", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:294", "has": "ShowEditor(window.Project)"},
+        {"from": "Application lifecycle and updater", "to": "Editor", "data": "board recording opened in Editor", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:552", "has": "new Editor { Project = project }"},
+        {"from": "Recording cache folder", "to": "Editor", "data": "sketchboard PNG frames", "kind": "legge", "cite": "ScreenToGif/Windows/Editor.xaml.cs:3380", "has": "Task.Run(Load)"}
+      ],
+      "entries": [
+        {"node": "StartUp", "kind": "controllo dell'interfaccia", "what": "Board button or Ctrl+B shortcut"},
+        {"node": "Board Recorder", "kind": "controllo dell'interfaccia", "what": "InkCanvas strokes and Stop button"}
+      ],
+      "effects": [
+        {"node": "Recording cache folder", "kind": "state change", "what": "rendered drawing frames stored on disk"},
+        {"node": "Editor", "kind": "shown value", "what": "board recording opened in Editor"}
+      ]
+    },
+    {
+      "name": "Video frame import into editor",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Editor",
+        "Video importer",
+        "FFmpeg",
+        "Recording cache folder"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Editor", "data": "selection of a video file to import", "kind": "attiva", "cite": "ScreenToGif/Windows/Editor.xaml.cs:4332", "has": "new VideoSource"},
+        {"from": "Editor", "to": "Video importer", "data": "video path, target frame rate, and time range", "kind": "chiama", "cite": "ScreenToGif/Windows/Other/VideoSource.xaml.cs:106", "has": "_viewModel.Import()"},
+        {"from": "Video importer", "to": "FFmpeg", "data": "ffmpeg frame-extraction command when FFmpeg importer is selected", "kind": "chiama", "cite": "ScreenToGif.ViewModel/VideoSourceViewModel.cs:706", "has": "new ProcessStartInfo(UserSettings.All.FfmpegLocation)"},
+        {"from": "FFmpeg", "to": "Recording cache folder", "data": "extracted video PNG frames written into Import folder", "kind": "scrive", "cite": "ScreenToGif.ViewModel/VideoSourceViewModel.cs:690", "has": "Path.Combine(RootFolder, \"Import\")"},
+        {"from": "Recording cache folder", "to": "Editor", "data": "imported frames inserted into the active project", "kind": "legge", "cite": "ScreenToGif/Windows/Editor.xaml.cs:4340", "has": "vid.Frames"}
+      ],
+      "entries": [
+        {"node": "Editor", "kind": "controllo dell'interfaccia", "what": "Open Media / Import Video dialog"}
+      ],
+      "effects": [
+        {"node": "Recording cache folder", "kind": "state change", "what": "video frames extracted into project Import folder"},
+        {"node": "Editor", "kind": "shown value", "what": "imported frames added to the timeline"}
+      ]
+    },
+    {
+      "name": "Frame editing and undo history",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Editor",
+        "Encoding and export pipeline",
+        "Recording cache folder"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Editor", "data": "frame edit, removal, Undo, or Redo command", "kind": "attiva", "cite": "ScreenToGif/Windows/Editor.xaml:233", "has": "Undo_Executed"},
+        {"from": "Editor", "to": "Encoding and export pipeline", "data": "ActionStack.SaveState before frame mutations", "kind": "chiama", "cite": "ScreenToGif/Windows/Editor.xaml.cs:1106", "has": "ActionStack.SaveState"},
+        {"from": "Encoding and export pipeline", "to": "Recording cache folder", "data": "copied frame backups under ActionStack\\Undo", "kind": "scrive", "cite": "ScreenToGif/Util/ActionStack.cs:72", "has": "File.Copy(frame.Path, savedFrame)"},
+        {"from": "Editor", "to": "Encoding and export pipeline", "data": "Undo or Redo request", "kind": "chiama", "cite": "ScreenToGif/Windows/Editor.xaml.cs:1050", "has": "ActionStack.Undo("},
+        {"from": "Recording cache folder", "to": "Encoding and export pipeline", "data": "saved snapshot frames restored from ActionStack", "kind": "legge", "cite": "ScreenToGif/Util/ActionStack.cs:418", "has": "File.Copy(frame.Path, file)"},
+        {"from": "Encoding and export pipeline", "to": "Editor", "data": "restored frame list displayed on timeline", "kind": "trasferisce", "cite": "ScreenToGif/Windows/Editor.xaml.cs:1050", "has": "Project.Frames = ActionStack.Undo"}
+      ],
+      "entries": [
+        {"node": "Editor", "kind": "controllo dell'interfaccia", "what": "editing tools, Undo, and Redo commands"}
+      ],
+      "effects": [
+        {"node": "Recording cache folder", "kind": "state change", "what": "undo and redo frame snapshots maintained on disk"},
+        {"node": "Editor", "kind": "shown value", "what": "updated or restored frame list"}
+      ]
+    },
+    {
+      "name": "Project export and encoding",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Editor",
+        "Encoding and export pipeline",
+        "Recording cache folder",
+        "Built-in codecs and Gifski interop",
+        "Gifski",
+        "FFmpeg",
+        "Exported output files",
+        "Windows Clipboard",
+        "Encoder"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Editor", "data": "click on Save / Export preset", "kind": "attiva", "cite": "ScreenToGif/Windows/Editor.xaml:227", "has": "SaveAs_Executed"},
+        {"from": "Editor", "to": "Encoding and export pipeline", "data": "copied frames and selected ExportPreset", "kind": "chiama", "cite": "ScreenToGif/Windows/Editor.xaml.cs:5373", "has": "EncodingManager.StartEncoding(copied, preset)"},
+        {"from": "Recording cache folder", "to": "Encoding and export pipeline", "data": "project PNG frames copied to Encode subfolder", "kind": "legge", "cite": "ScreenToGif/Model/ProjectInfo.cs:303", "has": "File.Copy(info.Path, filename, true)"},
+        {"from": "Encoding and export pipeline", "to": "Encoder", "data": "task creation and encoding progress updates", "kind": "chiama", "cite": "ScreenToGif/Util/EncodingManager.cs:81", "has": "Encoder.Start(preset.Scale)"},
+        {"from": "Encoding and export pipeline", "to": "Built-in codecs and Gifski interop", "data": "frame stream for built-in GIF, APNG, PSD, or Gifski encoding", "kind": "chiama", "cite": "ScreenToGif/Util/EncodingManager.cs:655", "has": "new GifFile(stream)"},
+        {"from": "Built-in codecs and Gifski interop", "to": "Exported output files", "data": "encoded GIF, APNG, or PSD stream written to output file", "kind": "scrive", "cite": "ScreenToGif/Util/EncodingManager.cs:1100", "has": "stream.WriteTo(fileStream)"},
+        {"from": "Built-in codecs and Gifski interop", "to": "Gifski", "data": "P/Invoke gifski_new and frame calls when Gifski encoder is selected", "kind": "chiama", "cite": "ScreenToGif.Util/GifskiInterop.cs:72", "has": "_new(new GifskiSettings"},
+        {"from": "Gifski", "to": "Exported output files", "data": "encoded cross-frame GIF written to destination path", "kind": "scrive", "cite": "ScreenToGif.Util/GifskiInterop.cs:139", "has": "_setFileOutput(handle, destination)"},
+        {"from": "Encoding and export pipeline", "to": "FFmpeg", "data": "ffmpeg command-line arguments for video, WebP, AVIF, or FFmpeg GIF", "kind": "chiama", "cite": "ScreenToGif/Util/EncodingManager.cs:1779", "has": "new ProcessStartInfo(UserSettings.All.FfmpegLocation)"},
+        {"from": "FFmpeg", "to": "Exported output files", "data": "encoded video or animated image file written by ffmpeg.exe", "kind": "scrive", "cite": "ScreenToGif/Util/EncodingManager.cs:1789", "has": "Process.Start(process)"},
+        {"from": "Encoding and export pipeline", "to": "Exported output files", "data": "exported images, KGySoft GIF, or .stg zip project archive", "kind": "scrive", "cite": "ScreenToGif/Util/EncodingManager.cs:1123", "has": "ZipFile.CreateFromDirectory"},
+        {"from": "Encoding and export pipeline", "to": "Windows Clipboard", "data": "exported file drop list, path, or link when SaveToClipboard is enabled", "kind": "scrive", "cite": "ScreenToGif/Util/EncodingManager.cs:1225", "has": "System.Windows.Clipboard.SetDataObject"},
+        {"from": "Encoder", "to": "User", "data": "completion status, file size, and open-file actions", "kind": "trasferisce", "cite": "ScreenToGif/Windows/Other/Encoder.xaml.cs:82", "has": "UpdateEncoding(id)"}
+      ],
+      "entries": [
+        {"node": "Editor", "kind": "controllo dell'interfaccia", "what": "Save As / Export panel"}
+      ],
+      "effects": [
+        {"node": "Exported output files", "kind": "state change", "what": "encoded media file written to disk"},
+        {"node": "Windows Clipboard", "kind": "state change", "what": "optional clipboard copy populated"},
+        {"node": "Encoder", "kind": "shown value", "what": "progress and completion item displayed"}
+      ]
+    },
+    {
+      "name": "Cloud upload to Imgur",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Exported output files",
+        "Encoding and export pipeline",
+        "Cloud uploaders",
+        "Imgur",
+        "User settings file",
+        "Encoder"
+      ],
+      "arrows": [
+        {"from": "Exported output files", "to": "Encoding and export pipeline", "data": "encoded file path ready for upload", "kind": "legge", "cite": "ScreenToGif/Util/EncodingManager.cs:1149", "has": "preset.UploadFile && File.Exists(preset.FullPath)"},
+        {"from": "Encoding and export pipeline", "to": "Cloud uploaders", "data": "ImgurPreset and encoded file path", "kind": "chiama", "cite": "ScreenToGif/Util/EncodingManager.cs:1166", "has": "cloud.UploadFileAsync"},
+        {"from": "Cloud uploaders", "to": "Imgur", "data": "multipart image upload to api.imgur.com/3/image with Client-ID or Bearer token", "kind": "chiama", "cite": "ScreenToGif/Cloud/Imgur.cs:164", "has": "https://api.imgur.com/3/image"},
+        {"from": "Imgur", "to": "Cloud uploaders", "data": "upload JSON response with link and deletehash", "kind": "trasferisce", "cite": "ScreenToGif/Cloud/Imgur.cs:165", "has": "Serializer.Deserialize<ImgurUploadResponse>(result)"},
+        {"from": "Cloud uploaders", "to": "Encoding and export pipeline", "data": "ImgurHistory with share and deletion links", "kind": "trasferisce", "cite": "ScreenToGif/Util/EncodingManager.cs:1166", "has": "var history = await cloud.UploadFileAsync"},
+        {"from": "Encoding and export pipeline", "to": "User settings file", "data": "persisted upload history record", "kind": "scrive", "cite": "ScreenToGif/Util/EncodingManager.cs:1169", "has": "UserSettings.Save()"},
+        {"from": "Encoding and export pipeline", "to": "Encoder", "data": "uploaded URL and deletion link", "kind": "chiama", "cite": "ScreenToGif/Util/EncodingManager.cs:1174", "has": "SetUpload(id, true"}
+      ],
+      "entries": [
+        {"node": "Encoding and export pipeline", "kind": "cambio di un dato", "what": "completion of an export preset with UploadFile enabled for Imgur"}
+      ],
+      "effects": [
+        {"node": "Imgur", "kind": "state change", "what": "encoded media hosted on Imgur"},
+        {"node": "User settings file", "kind": "state change", "what": "ImgurHistory entry saved"},
+        {"node": "Encoder", "kind": "shown value", "what": "Imgur share and delete links shown"}
+      ]
+    },
+    {
+      "name": "Cloud upload to Yandex.Disk",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Exported output files",
+        "Encoding and export pipeline",
+        "Cloud uploaders",
+        "Yandex.Disk",
+        "User settings file",
+        "Encoder"
+      ],
+      "arrows": [
+        {"from": "Exported output files", "to": "Encoding and export pipeline", "data": "encoded file path ready for upload", "kind": "legge", "cite": "ScreenToGif/Util/EncodingManager.cs:1149", "has": "preset.UploadFile && File.Exists(preset.FullPath)"},
+        {"from": "Encoding and export pipeline", "to": "Cloud uploaders", "data": "YandexPreset and encoded file path", "kind": "chiama", "cite": "ScreenToGif/Util/EncodingManager.cs:1166", "has": "cloud.UploadFileAsync"},
+        {"from": "Cloud uploaders", "to": "Yandex.Disk", "data": "upload-slot request, PUT file stream, and download-link query with OAuth token", "kind": "chiama", "cite": "ScreenToGif/Cloud/YandexDisk.cs:26", "has": "https://cloud-api.yandex.net/v1/disk/resources/upload"},
+        {"from": "Yandex.Disk", "to": "Cloud uploaders", "data": "download URL for the uploaded file", "kind": "trasferisce", "cite": "ScreenToGif/Cloud/YandexDisk.cs:36", "has": "https://cloud-api.yandex.net/v1/disk/resources/download"},
+        {"from": "Cloud uploaders", "to": "Encoding and export pipeline", "data": "History record with uploaded link", "kind": "trasferisce", "cite": "ScreenToGif/Util/EncodingManager.cs:1166", "has": "var history = await cloud.UploadFileAsync"},
+        {"from": "Encoding and export pipeline", "to": "User settings file", "data": "persisted upload history record", "kind": "scrive", "cite": "ScreenToGif/Util/EncodingManager.cs:1169", "has": "UserSettings.Save()"},
+        {"from": "Encoding and export pipeline", "to": "Encoder", "data": "uploaded download link", "kind": "chiama", "cite": "ScreenToGif/Util/EncodingManager.cs:1174", "has": "SetUpload(id, true"}
+      ],
+      "entries": [
+        {"node": "Encoding and export pipeline", "kind": "cambio di un dato", "what": "completion of an export preset with UploadFile enabled for Yandex.Disk"}
+      ],
+      "effects": [
+        {"node": "Yandex.Disk", "kind": "state change", "what": "encoded media stored in app folder on Yandex.Disk"},
+        {"node": "User settings file", "kind": "state change", "what": "History entry saved"},
+        {"node": "Encoder", "kind": "shown value", "what": "Yandex.Disk download link shown"}
+      ]
+    },
+    {
+      "name": "Imgur OAuth authorization",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Options",
+        "Cloud uploaders",
+        "Imgur",
+        "User settings file"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Options", "data": "click on Get Token link and Authorize button with OAuth PIN", "kind": "attiva", "cite": "ScreenToGif/UserControls/ImgurPanel.xaml:72", "has": "AuthorizeButton_Click"},
+        {"from": "Options", "to": "Cloud uploaders", "data": "request authorization URL, exchange PIN for tokens, and load albums", "kind": "chiama", "cite": "ScreenToGif/UserControls/ImgurPanel.xaml.cs:66", "has": "Imgur.GetTokens(preset)"},
+        {"from": "Cloud uploaders", "to": "Imgur", "data": "OAuth2 authorize URL, POST /oauth2/token, and GET /3/account/me/albums", "kind": "chiama", "cite": "ScreenToGif/Cloud/Imgur.cs:144", "has": "https://api.imgur.com/oauth2/token"},
+        {"from": "Imgur", "to": "Cloud uploaders", "data": "OAuth2 access token, refresh token, expiry, and album list", "kind": "trasferisce", "cite": "ScreenToGif/Cloud/Imgur.cs:154", "has": "preset.AccessToken = token.AccessToken"},
+        {"from": "Cloud uploaders", "to": "Options", "data": "authorized ImgurPreset and user albums", "kind": "trasferisce", "cite": "ScreenToGif/UserControls/ImgurPanel.xaml.cs:106", "has": "Imgur.GetAlbums(preset)"},
+        {"from": "Options", "to": "User settings file", "data": "ImgurPreset with access token, refresh token, expiry, and albums", "kind": "scrive", "cite": "ScreenToGif/Windows/Options.xaml.cs:78", "has": "UserSettings.Save()"}
+      ],
+      "entries": [
+        {"node": "Options", "kind": "controllo dell'interfaccia", "what": "Upload Service dialog ImgurPanel token and Authorize controls"}
+      ],
+      "effects": [
+        {"node": "User settings file", "kind": "state change", "what": "Imgur OAuth access and refresh tokens saved in Settings.xaml"}
+      ]
+    },
+    {
+      "name": "Yandex.Disk OAuth authorization",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Options",
+        "Cloud uploaders",
+        "Yandex.Disk",
+        "User settings file"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Options", "data": "click on Get Token link and paste OAuth token", "kind": "attiva", "cite": "ScreenToGif/UserControls/YandexPanel.xaml:47", "has": "TokenHyperlink_RequestNavigate"},
+        {"from": "Options", "to": "Cloud uploaders", "data": "build Yandex OAuth authorization address", "kind": "chiama", "cite": "ScreenToGif/UserControls/YandexPanel.xaml.cs:36", "has": "YandexDisk.GetAuthorizationAdress()"},
+        {"from": "Cloud uploaders", "to": "Yandex.Disk", "data": "OAuth authorize request opened in browser", "kind": "chiama", "cite": "ScreenToGif/Cloud/YandexDisk.cs:117", "has": "oauth.yandex."},
+        {"from": "Yandex.Disk", "to": "User", "data": "OAuth token displayed in browser to copy into YandexPanel", "kind": "trasferisce", "cite": "ScreenToGif/Cloud/YandexDisk.cs:114", "has": "\"response_type\", \"token\""},
+        {"from": "Options", "to": "User settings file", "data": "YandexPreset with OAuth token", "kind": "scrive", "cite": "ScreenToGif/Windows/Options.xaml.cs:78", "has": "UserSettings.Save()"}
+      ],
+      "entries": [
+        {"node": "Options", "kind": "controllo dell'interfaccia", "what": "Upload Service dialog YandexPanel Get Token link and token box"}
+      ],
+      "effects": [
+        {"node": "User settings file", "kind": "state change", "what": "Yandex.Disk OAuth token saved in Settings.xaml"}
+      ]
+    },
+    {
+      "name": "Plugin download and installation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Options",
+        "Plugin manager",
+        "Localization cache and fetcher",
+        "GitHub",
+        "Plugin binaries folder",
+        "User settings file",
+        "FFmpeg",
+        "Gifski"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Options", "data": "click Download FFmpeg or Download Gifski in Extras settings", "kind": "attiva", "cite": "ScreenToGif/Views/Settings/PluginSettings.xaml.cs:29", "has": "DownloadFFmpegCommand"},
+        {"from": "Options", "to": "Plugin manager", "data": "DownloadFFmpeg or DownloadGifski invocation", "kind": "chiama", "cite": "ScreenToGif/Views/Settings/PluginSettings.xaml.cs:35", "has": "DownloadGifski()"},
+        {"from": "Plugin manager", "to": "Localization cache and fetcher", "data": "latest release lookup for GyanD/codexffmpeg or ImageOptim/gifski", "kind": "chiama", "cite": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:200", "has": "GitHubHelper.GetLatestRelease(\"GyanD/codexffmpeg\")"},
+        {"from": "Localization cache and fetcher", "to": "GitHub", "data": "GET latest release metadata and archive download stream", "kind": "chiama", "cite": "ScreenToGif.Util/GitHubHelper.cs:17", "has": "https://api.github.com/repos/{repository}/releases/latest"},
+        {"from": "GitHub", "to": "Localization cache and fetcher", "data": "release JSON metadata and .7z or .tar.xz archive stream", "kind": "trasferisce", "cite": "ScreenToGif.Util/GitHubHelper.cs:24", "has": "Deserialize<GitHubRelease>"},
+        {"from": "Localization cache and fetcher", "to": "Plugin manager", "data": "release asset stream for unpacking", "kind": "trasferisce", "cite": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:219", "has": "WebHelper.GetStream(asset.BrowserDownloadUrl)"},
+        {"from": "Plugin manager", "to": "Plugin binaries folder", "data": "extracted ffmpeg.exe or gifski.dll in %AppData%\\ScreenToGif\\Plugins", "kind": "scrive", "cite": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:312", "has": "entry.WriteToDirectory(destinationPath"},
+        {"from": "Plugin manager", "to": "FFmpeg", "data": "ffmpeg -version verification check", "kind": "chiama", "cite": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:374", "has": "FFmpegPath + \" -version\""},
+        {"from": "FFmpeg", "to": "Plugin manager", "data": "detected FFmpeg version string", "kind": "trasferisce", "cite": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:377", "has": "FfmpegHelper.IdentifyVersion(output)"},
+        {"from": "Plugin manager", "to": "Gifski", "data": "GifskiInterop DLL load check", "kind": "chiama", "cite": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:411", "has": "new GifskiInterop(GifskiPath)"},
+        {"from": "Gifski", "to": "Plugin manager", "data": "Gifski readiness flag", "kind": "trasferisce", "cite": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:413", "has": "interop.IsProperlySetup"},
+        {"from": "Plugin manager", "to": "User settings file", "data": "detected FfmpegLocation, FfmpegVersionText, or GifskiLocation", "kind": "scrive", "cite": "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:36", "has": "UserSettings.All.FfmpegLocation = value"}
+      ],
+      "entries": [
+        {"node": "Options", "kind": "controllo dell'interfaccia", "what": "Extras page Download FFmpeg and Download Gifski buttons"}
+      ],
+      "effects": [
+        {"node": "Plugin binaries folder", "kind": "state change", "what": "ffmpeg.exe or gifski.dll installed"},
+        {"node": "User settings file", "kind": "state change", "what": "plugin binary paths and version saved"}
+      ]
+    },
+    {
+      "name": "Legacy CLI plugin download",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Windows PC",
+        "Application lifecycle and updater",
+        "Updater",
+        "Github Pages",
+        "Plugin binaries folder"
+      ],
+      "arrows": [
+        {"from": "Windows PC", "to": "Application lifecycle and updater", "data": "-download <mode> <destination> CLI arguments", "kind": "attiva", "cite": "ScreenToGif/App.xaml.cs:76", "has": "Arguments.IsInDownloadMode"},
+        {"from": "Application lifecycle and updater", "to": "Updater", "data": "DownloadMode and DestinationPath", "kind": "chiama", "cite": "ScreenToGif/App.xaml.cs:78", "has": "new Downloader"},
+        {"from": "Updater", "to": "Github Pages", "data": "HTTPS GET Gifski.zip or FFmpeg zip archive", "kind": "chiama", "cite": "ScreenToGif/Windows/Other/Downloader.xaml.cs:75", "has": "DownloadFileTaskAsync"},
+        {"from": "Github Pages", "to": "Updater", "data": "zip archive bytes downloaded to temp file", "kind": "trasferisce", "cite": "ScreenToGif/Windows/Other/Downloader.xaml.cs:85", "has": "ZipFile.Open(temp"},
+        {"from": "Updater", "to": "Plugin binaries folder", "data": "extracted gifski.dll, ffmpeg.exe, or sharpdx DLLs", "kind": "scrive", "cite": "ScreenToGif/Windows/Other/Downloader.xaml.cs:96", "has": "ExtractToFile(DestinationPath"}
+      ],
+      "entries": [
+        {"node": "Application lifecycle and updater", "kind": "comando", "what": "ScreenToGif.exe -download <mode> <path>"}
+      ],
+      "effects": [
+        {"node": "Plugin binaries folder", "kind": "state change", "what": "downloaded plugin archive extracted to target path"}
+      ]
+    },
+    {
+      "name": "User feedback submission",
+      "area": "comunicazioni",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "User",
+        "Feedback",
+        "Application logs folder",
+        "User settings file",
+        "Feedback queue folder",
+        "Application lifecycle and updater",
+        "Feedback sender",
+        "Feedback relay API",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Feedback", "data": "feedback title, message, email, and click on Send", "kind": "attiva", "cite": "ScreenToGif/Windows/Other/Feedback.xaml:179", "has": "SendButton_Click"},
+        {"from": "Application logs folder", "to": "Feedback", "data": "default diagnostic log files attached to report", "kind": "legge", "cite": "ScreenToGif/Windows/Other/Feedback.xaml.cs:113", "has": "Directory.GetFiles(logFolder)"},
+        {"from": "User settings file", "to": "Feedback", "data": "Settings.xaml attached for diagnostics", "kind": "legge", "cite": "ScreenToGif/Windows/Other/Feedback.xaml.cs:107", "has": "Settings.xaml"},
+        {"from": "Feedback", "to": "Feedback queue folder", "data": "rendered HTML report and zipped attachments", "kind": "scrive", "cite": "ScreenToGif/Windows/Other/Feedback.xaml.cs:398", "has": "File.WriteAllText(name + \".html\""},
+        {"from": "Feedback queue folder", "to": "Application lifecycle and updater", "data": "queued .html and .zip feedback files read on dialog close or startup", "kind": "legge", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:868", "has": "File.ReadAllText(file.FullName)"},
+        {"from": "Application lifecycle and updater", "to": "Feedback sender", "data": "HTML body and zip attachment path", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:868", "has": "FeedbackHelper.Send("},
+        {"from": "Feedback sender", "to": "Feedback relay API", "data": "multipart POST to api/v1/relay/send when Secret.ServerAddress is configured", "kind": "chiama", "cite": "ScreenToGif/Util/FeedbackHelper.cs:103", "has": "api/v1/relay/send"},
+        {"from": "Feedback sender", "to": "SMTP mail server", "data": "fallback SSL SMTP feedback e-mail with attachments", "kind": "chiama", "cite": "ScreenToGif/Util/FeedbackHelper.cs:70", "has": "smtp.Send(mail)"}
+      ],
+      "entries": [
+        {"node": "Feedback", "kind": "controllo dell'interfaccia", "what": "Send button in Feedback window"},
+        {"node": "Application lifecycle and updater", "kind": "avvio di un processo", "what": "background SendFeedback task on startup"}
+      ],
+      "effects": [
+        {"node": "Feedback queue folder", "kind": "state change", "what": "report queued on submit and deleted after successful send"},
+        {"node": "Feedback relay API", "kind": "state change", "what": "feedback submitted to relay server"},
+        {"node": "SMTP mail server", "kind": "state change", "what": "fallback feedback e-mail dispatched"}
+      ]
+    },
+    {
+      "name": "Automatic update check and installation",
+      "area": "esercizio",
+      "types": ["operativo", "funzionale"],
+      "nodes": [
+        "Windows PC",
+        "Application lifecycle and updater",
+        "GitHub",
+        "FossHub",
+        "Updates cache folder",
+        "Updater"
+      ],
+      "arrows": [
+        {"from": "Windows PC", "to": "Application lifecycle and updater", "data": "application startup triggers background CheckForUpdates task", "kind": "attiva", "cite": "ScreenToGif/App.xaml.cs:204", "has": "MainViewModel.CheckForUpdates()"},
+        {"from": "Application lifecycle and updater", "to": "GitHub", "data": "GET latest ScreenToGif release metadata and download asset", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:973", "has": "releases/latest"},
+        {"from": "GitHub", "to": "Application lifecycle and updater", "data": "release tag, changelog, and MSI/zip asset URL", "kind": "trasferisce", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:984", "has": "ParseDownloadUrls(release, version)"},
+        {"from": "Application lifecycle and updater", "to": "FossHub", "data": "fallback GET FossHub JSON release feed when GitHub check fails", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1158", "has": "fosshub.com/feed/5bfc6fce8c9fe8186f809d24.json"},
+        {"from": "FossHub", "to": "Application lifecycle and updater", "data": "fallback release version and manual download links", "kind": "trasferisce", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1169", "has": "ParseDownloadUrls(release, version)"},
+        {"from": "Application lifecycle and updater", "to": "Updates cache folder", "data": "downloaded MSI installer, portable zip, or MSIX package", "kind": "scrive", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1236", "has": "stream.CopyToAsync(fileStream)"},
+        {"from": "Application lifecycle and updater", "to": "Updater", "data": "prompt user with release notes and update options", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1280", "has": "new DownloadDialog"},
+        {"from": "Updater", "to": "Application lifecycle and updater", "data": "user approval to download and install update", "kind": "chiama", "cite": "ScreenToGif/Windows/Other/DownloadDialog.xaml.cs:219", "has": "App.MainViewModel.DownloadUpdate()"},
+        {"from": "Updates cache folder", "to": "Application lifecycle and updater", "data": "downloaded installer file path", "kind": "legge", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1290", "has": "File.Exists(Global.UpdateAvailable.ActivePath)"},
+        {"from": "Application lifecycle and updater", "to": "Windows PC", "data": "msiexec or OS shell launch of update package", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1318", "has": "FileName = \"msiexec\""}
+      ],
+      "entries": [
+        {"node": "Application lifecycle and updater", "kind": "avvio di un processo", "what": "CheckForUpdates task launched in App_Startup"}
+      ],
+      "effects": [
+        {"node": "Updates cache folder", "kind": "state change", "what": "installer or portable update cached"},
+        {"node": "Windows PC", "kind": "state change", "what": "msiexec or shell launches downloaded update"}
+      ]
+    },
+    {
+      "name": "Application startup and single-instance handoff",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": [
+        "User",
+        "Application lifecycle and updater",
+        "User settings file",
+        "Inter-process named pipes",
+        "StartUp",
+        "System tray and diagnostics"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Application lifecycle and updater", "data": "process launch with optional CLI arguments", "kind": "attiva", "cite": "ScreenToGif/App.xaml.cs:66", "has": "Arguments.Prepare(e.Args)"},
+        {"from": "User settings file", "to": "Application lifecycle and updater", "data": "persisted AppData and local Settings.xaml preferences", "kind": "legge", "cite": "ScreenToGif.Util/Settings/UserSettings.cs:84", "has": "Load(appData)"},
+        {"from": "Application lifecycle and updater", "to": "Inter-process named pipes", "data": "register server or forward CLI args to existing single instance", "kind": "scrive", "cite": "ScreenToGif/App.xaml.cs:138", "has": "InstanceSwitcherChannel.SendMessage"},
+        {"from": "Inter-process named pipes", "to": "Application lifecycle and updater", "data": "forwarded arguments delivered to running instance", "kind": "legge", "cite": "ScreenToGif/App.xaml.cs:151", "has": "InstanceSwitcherChannel.RegisterServer"},
+        {"from": "Application lifecycle and updater", "to": "System tray and diagnostics", "data": "initialize tray NotifyIcon and register global hotkeys", "kind": "chiama", "cite": "ScreenToGif/App.xaml.cs:169", "has": "FindResource(\"NotifyIcon\")"},
+        {"from": "Application lifecycle and updater", "to": "StartUp", "data": "open default startup window", "kind": "chiama", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:108", "has": "new Startup()"}
+      ],
+      "entries": [
+        {"node": "Application lifecycle and updater", "kind": "avvio di un processo", "what": "App_Startup entry point"}
+      ],
+      "effects": [
+        {"node": "StartUp", "kind": "shown value", "what": "configured startup window opened"},
+        {"node": "System tray and diagnostics", "kind": "state change", "what": "tray icon and global hotkeys active"}
+      ]
+    },
+    {
+      "name": "User settings save and elevated persistence",
+      "area": "dati dell'utente",
+      "types": ["tecnico", "dati"],
+      "nodes": [
+        "User",
+        "Options",
+        "Application lifecycle and updater",
+        "User settings file",
+        "Windows Registry",
+        "Inter-process named pipes"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Options", "data": "preference changes and closing Options", "kind": "attiva", "cite": "ScreenToGif/Windows/Options.xaml.cs:56", "has": "Window_Closing"},
+        {"from": "Options", "to": "Windows Registry", "data": "add or remove HKCU Run autostart entry", "kind": "scrive", "cite": "ScreenToGif/Views/Settings/ApplicationSettings.xaml.cs:127", "has": "sub.SetValue(\"ScreenToGif\", name)"},
+        {"from": "Options", "to": "User settings file", "data": "serialized Settings.xaml dictionary", "kind": "scrive", "cite": "ScreenToGif/Windows/Options.xaml.cs:78", "has": "UserSettings.Save()"},
+        {"from": "Application lifecycle and updater", "to": "Inter-process named pipes", "data": "serialized Settings.xaml sent to elevated -settings helper on UnauthorizedAccessException", "kind": "scrive", "cite": "ScreenToGif/Util/Extensions/SettingsExtension.cs:55", "has": "SettingsPersistenceChannel.SendMessage"},
+        {"from": "Inter-process named pipes", "to": "User settings file", "data": "elevated helper writes Settings.xaml with backup", "kind": "scrive", "cite": "ScreenToGif.Util/InterProcessChannel/SettingsPersistenceChannel.cs:88", "has": "SaveFromAnotherInstance"}
+      ],
+      "entries": [
+        {"node": "Options", "kind": "controllo dell'interfaccia", "what": "Options window changes and close"},
+        {"node": "Application lifecycle and updater", "kind": "avvio di un processo", "what": "App_Exit ForceSave and -settings elevated helper"}
+      ],
+      "effects": [
+        {"node": "User settings file", "kind": "state change", "what": "Settings.xaml persisted locally or in AppData"},
+        {"node": "Windows Registry", "kind": "state change", "what": "optional Windows startup registration updated"}
+      ]
+    },
+    {
+      "name": "Temporary cache cleanup and disk check",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Windows PC",
+        "Application lifecycle and updater",
+        "Recording cache folder",
+        "Updates cache folder"
+      ],
+      "arrows": [
+        {"from": "Windows PC", "to": "Application lifecycle and updater", "data": "startup triggers background ClearTemporaryFiles task", "kind": "attiva", "cite": "ScreenToGif/App.xaml.cs:203", "has": "MainViewModel.ClearTemporaryFiles"},
+        {"from": "Application lifecycle and updater", "to": "Recording cache folder", "data": "delete expired unlocked recording folders and check free disk space", "kind": "scrive", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:788", "has": "Directory.Delete(folder.FullName, true)"},
+        {"from": "Application lifecycle and updater", "to": "Updates cache folder", "data": "delete expired cached update files", "kind": "scrive", "cite": "ScreenToGif/ViewModel/ApplicationViewModel.cs:810", "has": "File.Delete(file.FullName)"}
+      ],
+      "entries": [
+        {"node": "Application lifecycle and updater", "kind": "avvio di un processo", "what": "ClearTemporaryFiles task in App_Startup"}
+      ],
+      "effects": [
+        {"node": "Recording cache folder", "kind": "state change", "what": "expired recording directories removed"},
+        {"node": "Updates cache folder", "kind": "state change", "what": "expired update installers removed"}
+      ]
+    },
+    {
+      "name": "Live localization update and customization",
+      "area": "dati dell'utente",
+      "types": ["tecnico", "funzionale"],
+      "nodes": [
+        "User",
+        "Options",
+        "Localization cache and fetcher",
+        "Localization cache folder",
+        "GitHub",
+        "DataHub"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Options", "data": "language change or open Localization manager", "kind": "attiva", "cite": "ScreenToGif/Views/Settings/LanguageSettings.xaml.cs:30", "has": "LocalizationHelper.SelectCulture"},
+        {"from": "Options", "to": "Localization cache and fetcher", "data": "load culture dictionary and check for newer translation commit", "kind": "chiama", "cite": "ScreenToGif.Util/LocalizationHelper.cs:144", "has": "CheckForUpdates(culture)"},
+        {"from": "Localization cache and fetcher", "to": "GitHub", "data": "GET commits and base64 contents of StringResources.{culture}.xaml", "kind": "chiama", "cite": "ScreenToGif.Util/LocalizationHelper.cs:283", "has": "api.github.com/repos/NickeManarin/ScreenToGif/contents"},
+        {"from": "GitHub", "to": "Localization cache and fetcher", "data": "base64-encoded XAML string dictionary", "kind": "trasferisce", "cite": "ScreenToGif.Util/LocalizationHelper.cs:315", "has": "FromBase64String(contentBase64)"},
+        {"from": "Localization cache and fetcher", "to": "Localization cache folder", "data": "decoded StringResources.{culture}.new.xaml file written to cache", "kind": "scrive", "cite": "ScreenToGif.Util/LocalizationHelper.cs:317", "has": "File.WriteAllTextAsync(file, decoded)"},
+        {"from": "Localization cache folder", "to": "Localization cache and fetcher", "data": "cached XAML resource dictionary loaded and merged into app resources", "kind": "legge", "cite": "ScreenToGif.Util/LocalizationHelper.cs:212", "has": "new FileStream(file, FileMode.Open, FileAccess.Read"},
+        {"from": "Options", "to": "DataHub", "data": "GET IETF language codes datapackage in Localization dialog", "kind": "chiama", "cite": "ScreenToGif/Windows/Other/Localization.xaml.cs:435", "has": "datahub.io/core/language-codes/datapackage.json"},
+        {"from": "DataHub", "to": "Options", "data": "language tag list used to validate imported XAML resources", "kind": "trasferisce", "cite": "ScreenToGif/Windows/Other/Localization.xaml.cs:455", "has": "ietf-language-tags_json"}
+      ],
+      "entries": [
+        {"node": "Options", "kind": "controllo dell'interfaccia", "what": "Language settings page and Localization dialog"}
+      ],
+      "effects": [
+        {"node": "Localization cache folder", "kind": "state change", "what": "updated XAML resource dictionary cached on disk"},
+        {"node": "Localization cache and fetcher", "kind": "state change", "what": "updated XAML resource dictionary merged into application resources"},
+        {"node": "Options", "kind": "shown value", "what": "available and custom localizations updated"}
+      ]
+    },
+    {
+      "name": "Translation authoring in Translator app",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Translator contributor",
+        "Translator window",
+        "GitHub",
+        "DataHub",
+        "Translator files and logs"
+      ],
+      "arrows": [
+        {"from": "Translator contributor", "to": "Translator window", "data": "launch Translator, select language, edit strings, and Save", "kind": "attiva", "cite": "Other/Translator/TranslatorWindow.xaml:53", "has": "Click=\"Refresh_Click\""},
+        {"from": "Translator window", "to": "DataHub", "data": "GET IETF language codes datapackage", "kind": "chiama", "cite": "Other/Translator/TranslatorWindow.xaml.cs:728", "has": "datahub.io/core/language-codes/datapackage.json"},
+        {"from": "DataHub", "to": "Translator window", "data": "IETF language code options", "kind": "trasferisce", "cite": "Other/Translator/TranslatorWindow.xaml.cs:701", "has": "WebRequest.Create(path)"},
+        {"from": "Translator window", "to": "GitHub", "data": "GET StringResources localization list and XAML resource files", "kind": "chiama", "cite": "Other/Translator/TranslatorWindow.xaml.cs:385", "has": "api.github.com/repos/NickeManarin/ScreenToGif/contents/ScreenToGif/Resources/Localization"},
+        {"from": "GitHub", "to": "Translator window", "data": "base English and target StringResources XAML files", "kind": "trasferisce", "cite": "Other/Translator/TranslatorWindow.xaml.cs:410", "has": "DownloadFileAsync(new Uri(downloadUrl), name)"},
+        {"from": "Translator files and logs", "to": "Translator window", "data": "existing local XAML translation file imported via Open", "kind": "legge", "cite": "Other/Translator/TranslatorWindow.xaml.cs:235", "has": "File.ReadAllText(ofd.FileName"},
+        {"from": "Translator window", "to": "Translator files and logs", "data": "exported StringResources.<culture>.xaml file", "kind": "scrive", "cite": "Other/Translator/TranslatorWindow.xaml.cs:619", "has": "File.WriteAllText(path"}
+      ],
+      "entries": [
+        {"node": "Translator window", "kind": "controllo dell'interfaccia", "what": "Refresh, Open, and Save commands in TranslatorWindow"}
+      ],
+      "effects": [
+        {"node": "Translator files and logs", "kind": "state change", "what": "translated StringResources XAML file saved to disk"}
+      ]
+    },
+    {
+      "name": "Solution restore and publish",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "ScreenToGif",
+        "NuGet",
+        "Desktop app"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "ScreenToGif", "data": "dotnet restore, build, or publish using GifRecorder.sln and PublishProfiles", "kind": "attiva", "cite": "GifRecorder.sln:16", "has": "ScreenToGif\\ScreenToGif.csproj"},
+        {"from": "ScreenToGif", "to": "NuGet", "data": "restore centrally versioned packages from Directory.Packages.props", "kind": "usa", "cite": "Directory.Packages.props:3", "has": "ManagePackageVersionsCentrally"},
+        {"from": "ScreenToGif", "to": "Desktop app", "data": "compiled x86, x64, or ARM64 single-file or self-contained binaries", "kind": "scrive", "cite": "ScreenToGif/Properties/PublishProfiles/Publish as x64.pubxml:9", "has": "<PublishDir>bin\\Publish\\Full-Single\\x64</PublishDir>"}
+      ],
+      "entries": [
+        {"node": "ScreenToGif", "kind": "comando", "what": "dotnet restore / dotnet build / dotnet publish on GifRecorder.sln"}
+      ],
+      "effects": [
+        {"node": "Desktop app", "kind": "state change", "what": "built Windows executable artifacts and PostBuildEvent/AfterBuild outputs"}
+      ]
+    },
+    {
+      "name": "Release announcement on Discord",
+      "area": "comunicazioni",
+      "types": ["devops", "operativo"],
+      "nodes": [
+        "Maintainer",
+        "GitHub",
+        "Github Actions",
+        "Discord release workflow",
+        "Discord"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "GitHub", "data": "publish release or manually dispatch workflow", "kind": "attiva", "cite": ".github/workflows/discord-releases.yml:7", "has": "release:"},
+        {"from": "GitHub", "to": "Github Actions", "data": "release published or workflow_dispatch event", "kind": "attiva", "cite": ".github/workflows/discord-releases.yml:11", "has": "workflow_dispatch:"},
+        {"from": "Github Actions", "to": "Discord release workflow", "data": "run released job on ubuntu-latest with webhook secrets", "kind": "chiama", "cite": ".github/workflows/discord-releases.yml:18", "has": "runs-on: ubuntu-latest"},
+        {"from": "Discord release workflow", "to": "Discord", "data": "styled release notes posted via webhook", "kind": "chiama", "cite": ".github/workflows/discord-releases.yml:26", "has": "nhevia/discord-styled-releases@main"}
+      ],
+      "entries": [
+        {"node": "Discord release workflow", "kind": "evento del repository", "what": "release published or manual workflow_dispatch"}
+      ],
+      "effects": [
+        {"node": "Discord", "kind": "state change", "what": "release announcement message posted in Discord News channel"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": "ScreenToGif", "manifest": "ScreenToGif/ScreenToGif.csproj", "kind": "dotnet-project"},
+    {"path": "ScreenToGif.Model", "manifest": "ScreenToGif.Model/ScreenToGif.Domain.csproj", "kind": "dotnet-project"},
+    {"path": "ScreenToGif.Native", "manifest": "ScreenToGif.Native/ScreenToGif.Native.csproj", "kind": "dotnet-project"},
+    {"path": "ScreenToGif.Util", "manifest": "ScreenToGif.Util/ScreenToGif.Util.csproj", "kind": "dotnet-project"},
+    {"path": "ScreenToGif.ViewModel", "manifest": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj", "kind": "dotnet-project"},
+    {"path": "ScreenToGif.Test", "manifest": "ScreenToGif.Test/ScreenToGif.Test.csproj", "kind": "dotnet-project"},
+    {"path": "Other/Translator", "manifest": "Other/Translator/Translator.csproj", "kind": "dotnet-project"}
+  ],
+  "gaps": [
+    {"what": "Compile-time credentials in ScreenToGif.Util/Secret.cs", "why": "ServerAddress, Email, Password, Port, Host, ImgurId, ImgurSecret, and YandexId are empty/zero placeholders in the open-source repository; real values are supplied outside this repository for official builds."},
+    {"what": "UWP/MSIX packaging project referenced by AfterBuild target", "why": "ScreenToGif/ScreenToGif.csproj copies build outputs to ../ScreenToGif.UWP/win32/, which lives outside this repository checkout."},
+    {"what": "Donation links in DonateSettings", "why": "ScreenToGif/Views/Settings/DonateSettings.xaml.cs only opens external PayPal, Patreon, Ko-fi, Stripe, Steam, and GOG URLs via the OS shell; there is no payment API, webhook, or subscription logic."},
+    {"what": "Non-compiled tracked files and documentation", "why": "ScreenToGif/Util/Commands.cs and ScreenToGif/Themes/Old.xaml are explicitly excluded from compilation in ScreenToGif/ScreenToGif.csproj; root Markdown and license files are project documentation."},
+    {"what": "CI build and test automation", "why": "No CI build or test workflow is committed in .github/workflows; only discord-releases.yml exists, while building and publishing rely on local dotnet/MSBuild tooling and PublishProfiles."}
+  ]
+}

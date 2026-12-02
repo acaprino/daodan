@@ -1,0 +1,990 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "harlequin",
+  "commit": "96c2b011247b1a9a011b21c3cb7afe9e358353e5",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "sync", "--locked", "--group", "test"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:58",
+      "has": "uv sync --locked --group test",
+      "also_in": [".github/workflows/static.yml:73"],
+      "needs": {
+        "files": [{"name": "uv.lock", "at": ".github/workflows/test.yml:58"}],
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:47"},
+          {"name": "uv", "at": ".github/workflows/test.yml:50"}
+        ]
+      },
+      "what": "Installs locked runtime and test dependencies with uv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "sync", "--locked", "--group", "static", "--group", "test"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:32",
+      "has": "uv sync --locked --group static --group test",
+      "needs": {
+        "files": [{"name": "uv.lock", "at": ".github/workflows/static.yml:32"}],
+        "tools": [
+          {"name": "python", "at": ".github/workflows/static.yml:29"},
+          {"name": "uv", "at": ".github/workflows/static.yml:21"}
+        ]
+      },
+      "what": "Installs locked static analysis and test dependency groups with uv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-c",
+        "from harlequin.windows_timezone import download_tzdata, locate_tzdata; locate_tzdata() or download_tzdata()"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:66",
+      "has": "locate_tzdata() or download_tzdata()",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--locked", "--group", "test"], "declared_in": ".github/workflows/test.yml:58"}
+      ],
+      "needs": {
+        "tools": [{"name": "uv", "at": ".github/workflows/test.yml:50"}]
+      },
+      "what": "Pre-downloads the IANA timezone database on Windows runners before parallel xdist workers start.",
+      "note": "Runs only on Windows-latest; avoids worker races downloading tzdata.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["npm", "install", "-g", "@anthropic-ai/claude-code@2.1.251"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:79",
+      "has": "npm install -g @anthropic-ai/claude-code@2.1.251",
+      "needs": {
+        "tools": [{"name": "npm", "at": ".github/workflows/static.yml:79"}]
+      },
+      "what": "Installs the Claude Code CLI globally in CI so test_plugin.py can execute claude plugin validate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "run", "python", "scripts/write_config_schema.py"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-artifacts.yml:81",
+      "has": "uv run python scripts/write_config_schema.py",
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/publish-artifacts.yml:63"},
+          {"name": "uv", "at": ".github/workflows/publish-artifacts.yml:66"}
+        ]
+      },
+      "what": "Regenerates the committed base JSON config schema at src/harlequin/schemas/config-v1.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "run", "python", "scripts/write_cli_reference.py"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-artifacts.yml:82",
+      "has": "uv run python scripts/write_cli_reference.py",
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/publish-artifacts.yml:63"},
+          {"name": "uv", "at": ".github/workflows/publish-artifacts.yml:66"}
+        ]
+      },
+      "what": "Regenerates the committed hsql CLI reference markdown at docs/generated/hsql-reference.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "sync", "--group", "test", "--group", "static"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:7",
+      "has": "uv sync --group test --group static",
+      "also_in": ["Makefile:12", "Makefile:18", "Makefile:26"],
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:7"}]
+      },
+      "what": "Syncs runtime, test, and static-analysis dependency groups locally.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "sync", "--group", "dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:38",
+      "has": "uv sync --group dev",
+      "also_in": ["Makefile:43", "Makefile:48", "Makefile:54", "Makefile:60", "Makefile:64"],
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:38"}]
+      },
+      "what": "Syncs development dependencies (textual-dev, pyinstrument, pre-commit, postgres/mysql adapters).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "sync", "--group", "static"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:33",
+      "has": "uv sync --group static",
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:33"}]
+      },
+      "what": "Syncs static-analysis dependencies before staging published artifacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["localedef", "-i", "en_US", "-f", "UTF-8", "en_US.UTF-8"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:53",
+      "has": "localedef -i en_US -f UTF-8 en_US.UTF-8",
+      "from_docs": true,
+      "what": "Generates the en_US.UTF-8 locale required on bare Linux containers by the autouse test fixture.",
+      "note": "tests/conftest.py sets en_US.UTF-8 at session start; without it every test errors in setup on minimal Linux images.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "pytest",
+        "-m",
+        "not online",
+        "${{ matrix.os == 'Windows-latest' && '--force-flaky --max-runs=3' || '' }}",
+        "--snapshot-warn-unused"
+      ],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "tui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:70",
+      "has": "uv run --no-sync pytest -m \"not online\"",
+      "configured_in": "pyproject.toml:225",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--locked", "--group", "test"], "declared_in": ".github/workflows/test.yml:58"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test.yml:47"},
+          {"name": "uv", "at": ".github/workflows/test.yml:50"}
+        ],
+        "env": [{"name": "motherduck_token", "at": ".github/workflows/test.yml:23"}]
+      },
+      "what": "Runs the full unit, DuckDB/SQLite adapter, and Textual pilot functional/snapshot test suite in CI, excluding online tests.",
+      "note": "pyproject.toml:229 configures -n auto via pytest-xdist. Functional tests also cover Keymap Editor via tests/functional_tests/test_keys_app.py. motherduck_token is injected in the job env though -m 'not online' skips MotherDuck tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "run", "--no-sync", "pytest", "tests/unit_tests/test_plugin.py", "-n0"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/static.yml:82",
+      "has": "uv run --no-sync pytest tests/unit_tests/test_plugin.py -n0",
+      "configured_in": "pyproject.toml:225",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--locked", "--group", "test"], "declared_in": ".github/workflows/static.yml:73"},
+        {"root": ".", "argv": ["npm", "install", "-g", "@anthropic-ai/claude-code@2.1.251"], "declared_in": ".github/workflows/static.yml:79"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": ".github/workflows/static.yml:62"},
+          {"name": "claude", "at": "tests/unit_tests/test_plugin.py:164"}
+        ]
+      },
+      "what": "Validates the Claude Code marketplace and hsql plugin manifests with claude plugin validate --strict.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "-m", "'$(TEST_MARKERS)'"],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:10",
+      "has": "uv run pytest -m '$(TEST_MARKERS)'",
+      "inside": "Makefile",
+      "configured_in": "pyproject.toml:225",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--group", "test", "--group", "static"], "declared_in": "Makefile:7"}
+      ],
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:10"}]
+      },
+      "what": "Runs the local unit, adapter, and Textual pilot functional/snapshot test suite with TEST_MARKERS := not online.",
+      "note": "Functional tests also cover Keymap Editor via tests/functional_tests/test_keys_app.py.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "--python", "3.12", "--group", "test", "pytest", "-m", "'py12 and ($(TEST_MARKERS))'"],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:11",
+      "has": "uv run --python 3.12 --group test pytest -m 'py12 and ($(TEST_MARKERS))'",
+      "inside": "Makefile",
+      "configured_in": "pyproject.toml:225",
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "Makefile:11"},
+          {"name": "python", "at": "Makefile:11"}
+        ]
+      },
+      "what": "Runs Python 3.12+ tests (SQLite autocommit transaction mode adapter tests and Textual pilot UI tests) locally.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "-m", "\"not online\""],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:40",
+      "has": "uv run pytest -m \"not online\"",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:225",
+      "what": "Standard documented local pytest invocation covering unit, adapter, and functional tests offline.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "tests/functional_tests/test_app.py::test_select_1", "-n0"],
+      "runner": "pytest",
+      "scope": "ui",
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:41",
+      "has": "uv run pytest tests/functional_tests/test_app.py::test_select_1 -n0",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:225",
+      "what": "Runs a single Textual pilot UI test in a single process without xdist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "tests/unit_tests/test_import_hygiene.py"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:86",
+      "has": "uv run pytest tests/unit_tests/test_import_hygiene.py",
+      "from_docs": true,
+      "configured_in": "pyproject.toml:225",
+      "what": "Verifies at runtime in subprocesses that headless hsql and adapter imports defer Textual and stay lean.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "builds",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "build", "--all-packages"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-build.yml:53",
+      "has": "uv build --all-packages",
+      "also_in": [".github/workflows/publish.yml:45", ".github/workflows/release.yml:56"],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/test-build.yml:44"},
+          {"name": "uv", "at": ".github/workflows/test-build.yml:47"}
+        ]
+      },
+      "what": "Builds wheel and sdist distributions for harlequin via hatchling.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "hsql",
+      "root": ".",
+      "argv": ["uv", "build", "packaging/hsql", "--out-dir", "dist"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:48",
+      "has": "uv build packaging/hsql --out-dir dist",
+      "also_in": [".github/workflows/release.yml:57"],
+      "needs": {
+        "files": [{"name": "packaging/hsql/pyproject.toml", "at": ".github/workflows/publish.yml:48"}],
+        "tools": [
+          {"name": "python", "at": ".github/workflows/publish.yml:33"},
+          {"name": "uv", "at": ".github/workflows/publish.yml:36"}
+        ]
+      },
+      "what": "Builds the empty hsql metapackage wheel and sdist into dist/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "run", "python", "scripts/publish_artifacts.py"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:34",
+      "has": "uv run python scripts/publish_artifacts.py",
+      "inside": "Makefile",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--group", "static"], "declared_in": "Makefile:33"}
+      ],
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:34"}]
+      },
+      "what": "Stages the generated config schema, hsql CLI reference, Agent Skill, and manifest into dist/artifacts/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "harlequin",
+      "root": ".",
+      "argv": ["uv", "run", "python", "scripts/publish_artifacts.py", "--output", "\"$STAGED_DIR\""],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-artifacts.yml:89",
+      "has": "uv run python scripts/publish_artifacts.py --output \"$STAGED_DIR\"",
+      "before": [
+        {"root": ".", "argv": ["uv", "run", "python", "scripts/write_config_schema.py"], "declared_in": ".github/workflows/publish-artifacts.yml:81"},
+        {"root": ".", "argv": ["uv", "run", "python", "scripts/write_cli_reference.py"], "declared_in": ".github/workflows/publish-artifacts.yml:82"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "python", "at": ".github/workflows/publish-artifacts.yml:63"},
+          {"name": "uv", "at": ".github/workflows/publish-artifacts.yml:66"}
+        ],
+        "env": [{"name": "STAGED_DIR", "at": ".github/workflows/publish-artifacts.yml:89"}]
+      },
+      "what": "Stages the publishable artifacts into the CI workflow staging directory before opening a PR on harlequin-web.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "textual", "run", "--dev", "-c", "harlequin", "-P", "dev", "-f", ".", "f1.db"],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "uv run textual run --dev -c harlequin -P dev -f . f1.db",
+      "inside": "Makefile",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--group", "dev"], "declared_in": "Makefile:38"}
+      ],
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:39"}]
+      },
+      "what": "Starts the Harlequin Terminal IDE in Textual dev mode against a local DuckDB database f1.db with profile dev.",
+      "note": "f1.db and profile dev are local developer fixtures not tracked in the repository; the TUI listens on no network port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "textual", "run", "--dev", "-c", "harlequin", "-P", "sqlite"],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:44",
+      "has": "uv run textual run --dev -c harlequin -P sqlite",
+      "inside": "Makefile",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--group", "dev"], "declared_in": "Makefile:43"}
+      ],
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:44"}]
+      },
+      "what": "Starts the Harlequin Terminal IDE in Textual dev mode with the sqlite profile.",
+      "note": "The TUI listens on no network port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Keymap Editor",
+      "root": ".",
+      "argv": ["uv", "run", "textual", "run", "--dev", "-c", "harlequin", "--keys"],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:49",
+      "has": "uv run textual run --dev -c harlequin --keys",
+      "inside": "Makefile",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--group", "dev"], "declared_in": "Makefile:48"}
+      ],
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:49"}]
+      },
+      "what": "Starts the standalone Keymap Editor TUI in Textual dev mode.",
+      "note": "The TUI listens on no network port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "harlequin"],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:44",
+      "has": "uv run harlequin",
+      "from_docs": true,
+      "what": "Starts the Harlequin Terminal IDE from source against an in-memory DuckDB database with no external dependencies.",
+      "note": "Default DuckDB adapter opens :memory: when no connection string is supplied; listens on no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "harlequin"],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--locked", "--group", "test"], "declared_in": ".github/workflows/test.yml:58"}
+      ],
+      "rests_on": ["pyproject.toml:135", "src/harlequin/cli.py:508", "src/harlequin_duckdb/adapter.py:44"],
+      "why": "Harlequin is a self-contained single-process TUI whose default DuckDB adapter connects to :memory: with zero external services; running uv run harlequin starts the full interactive application.",
+      "what": "Starts the complete Harlequin Terminal IDE locally against an in-memory DuckDB database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Config Wizard",
+      "root": ".",
+      "argv": ["uv", "run", "harlequin", "--config"],
+      "interactive": true,
+      "port": null,
+      "surface": "tui",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["pyproject.toml:135", "src/harlequin/core_options.py:980", "src/harlequin/cli.py:258"],
+      "why": "The --config flag launches the interactive Questionary configuration wizard and no Makefile target wraps it.",
+      "what": "Starts the interactive configuration wizard in the terminal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "harlequin",
+      "interface": "Warm Session Server",
+      "root": ".",
+      "argv": ["uv", "run", "hsql", "--serve", "dev"],
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["pyproject.toml:136", "src/harlequin/hsql/client.py:116", "src/harlequin/hsql/server.py:464"],
+      "why": "hsql --serve NAME starts the long-lived Unix-socket warm session daemon holding a database connection open; no Makefile target starts one.",
+      "what": "Starts a POSIX warm session server named dev listening on a user-private AF_UNIX socket.",
+      "note": "POSIX only (AF_UNIX); listens on $XDG_RUNTIME_DIR/hsql/dev.sock or $TMPDIR/hsql-<uid>/dev.sock rather than a TCP port.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "debug",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "textual", "run", "--dev", "-c", "harlequin"],
+      "interactive": true,
+      "surface": "tui",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--group", "dev"], "declared_in": "Makefile:38"}
+      ],
+      "rests_on": ["Makefile:39", "pyproject.toml:82", "src/harlequin/app_base.py:158"],
+      "why": "textual-dev is in the dev dependency group and AppBase._handle_exception checks 'debug' in self.features to append full tracebacks under textual run --dev without needing the untracked f1.db file.",
+      "what": "Starts the Harlequin Terminal IDE in Textual dev/debug mode with live devtools and full tracebacks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "harlequin",
+      "interface": "Terminal IDE",
+      "root": ".",
+      "argv": ["uv", "run", "python", "-m", "debugpy", "--listen", "5678", "-m", "harlequin"],
+      "interactive": true,
+      "surface": "tui",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/harlequin/__main__.py:1", "pyproject.toml:135"],
+      "why": "debugpy is Python's standard remote debugger attachment convention and src/harlequin/__main__.py allows launching via python -m harlequin.",
+      "what": "Starts the Harlequin Terminal IDE under debugpy listening on port 5678.",
+      "note": "debugpy is not in pyproject.toml and must be installed into the environment.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "HARLEQUIN_CONFIG_PATH",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "tests", "debug"],
+      "read_in": ["src/harlequin/core_options.py:525", "src/harlequin/hsql/protocol.py:66"],
+      "required": false,
+      "feature": "explicit path to a TOML configuration file",
+      "default_in": null,
+      "set_in": [],
+      "what": "Supplies --config-path to both harlequin and hsql and is forwarded to warm sessions."
+    },
+    {
+      "name": "HSQL_SESSION",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "tests"],
+      "read_in": ["src/harlequin/hsql/session.py:24", "src/harlequin/hsql/session.py:113"],
+      "required": false,
+      "feature": "ambient warm session routing for hsql",
+      "default_in": null,
+      "set_in": [],
+      "what": "Names the default warm session hsql connects to when --session is not explicitly passed."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "tests", "debug"],
+      "read_in": ["src/harlequin/colors.py:54", "src/harlequin/hsql/cli.py:2625", "src/harlequin/hsql/protocol.py:66"],
+      "required": false,
+      "feature": "disabling ANSI colors in Questionary prompts and hsql output",
+      "default_in": null,
+      "set_in": [],
+      "what": "Disables ANSI color styling in the config wizard and hsql --color auto output; forwarded to warm sessions."
+    },
+    {
+      "name": "VISUAL",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts"],
+      "read_in": ["src/harlequin/external.py:30", "src/harlequin/external.py:69"],
+      "required": false,
+      "feature": "external SQL buffer editor",
+      "default_in": null,
+      "set_in": [],
+      "what": "Preferred external editor command invoked when editing the current SQL buffer outside Harlequin."
+    },
+    {
+      "name": "EDITOR",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts"],
+      "read_in": ["src/harlequin/external.py:30", "src/harlequin/external.py:69"],
+      "required": false,
+      "feature": "external SQL buffer editor fallback",
+      "default_in": null,
+      "set_in": [],
+      "what": "Fallback external editor command used when VISUAL is unset."
+    },
+    {
+      "name": "XDG_RUNTIME_DIR",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "tests"],
+      "read_in": "src/harlequin/hsql/session.py:174",
+      "required": false,
+      "feature": "hsql warm session socket directory",
+      "default_in": "src/harlequin/hsql/session.py:177",
+      "set_in": [],
+      "what": "Base runtime directory where hsql places POSIX warm-session sockets under hsql/<name>.sock."
+    },
+    {
+      "name": "TMPDIR",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "tests"],
+      "read_in": "src/harlequin/hsql/session.py:177",
+      "required": false,
+      "feature": "fallback directory for hsql warm session sockets",
+      "default_in": "src/harlequin/hsql/session.py:177",
+      "set_in": [],
+      "what": "Fallback parent directory (defaulting to /tmp) for per-uid hsql-<uid> socket directories when XDG_RUNTIME_DIR is unset."
+    },
+    {
+      "name": "motherduck_token",
+      "secret": true,
+      "units": ["harlequin"],
+      "used_for": ["starts", "tests"],
+      "read_in": ["src/harlequin_duckdb/cli_options.py:61", "tests/adapter_tests/test_duckdb.py:65"],
+      "required": false,
+      "feature": "MotherDuck cloud DuckDB authentication and online MotherDuck tests",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/test.yml:23", "how": "secret"}],
+      "what": "MotherDuck service token read by DuckDB when connecting to md: URIs without --md-token."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:61",
+      "required": false,
+      "feature": "terminal diagnostics in Debug Information and crash reports",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal type recorded in runtime environment reports."
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:62",
+      "required": false,
+      "feature": "terminal diagnostics in Debug Information and crash reports",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal emulator name recorded in runtime environment reports."
+    },
+    {
+      "name": "TERM_PROGRAM_VERSION",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:63",
+      "required": false,
+      "feature": "terminal diagnostics in Debug Information and crash reports",
+      "default_in": null,
+      "set_in": [],
+      "what": "Terminal emulator version recorded in runtime environment reports."
+    },
+    {
+      "name": "COLORTERM",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:64",
+      "required": false,
+      "feature": "terminal diagnostics in Debug Information and crash reports",
+      "default_in": null,
+      "set_in": [],
+      "what": "Color capability hint recorded in runtime environment reports."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:65",
+      "required": false,
+      "feature": "shell diagnostics in Debug Information and crash reports",
+      "default_in": null,
+      "set_in": [],
+      "what": "POSIX login shell path recorded in runtime environment reports."
+    },
+    {
+      "name": "COMSPEC",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:65",
+      "required": false,
+      "feature": "Windows shell diagnostics in Debug Information and crash reports",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows shell path fallback recorded when SHELL is unset."
+    },
+    {
+      "name": "WSL_DISTRO_NAME",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:66",
+      "required": false,
+      "feature": "WSL diagnostics in Debug Information and crash reports",
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows Subsystem for Linux distribution name recorded in runtime environment reports."
+    },
+    {
+      "name": "SSH_CONNECTION",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:67",
+      "required": false,
+      "feature": "remote SSH session flag in diagnostics",
+      "default_in": null,
+      "set_in": [],
+      "what": "Checked only for presence (boolean) to note whether Harlequin runs inside an SSH session."
+    },
+    {
+      "name": "SSH_TTY",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/harlequin/environment.py:67",
+      "required": false,
+      "feature": "remote SSH session flag in diagnostics",
+      "default_in": null,
+      "set_in": [],
+      "what": "Checked only for presence (boolean) to note whether Harlequin runs inside an SSH session."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "tests"],
+      "read_in": "src/harlequin/ssh.py:970",
+      "required": false,
+      "feature": "locating the ssh client executable",
+      "default_in": "src/harlequin/ssh.py:970",
+      "set_in": [],
+      "what": "Searched directly (ignoring cwd) to locate the system ssh binary for SSH tunneling."
+    },
+    {
+      "name": "PATHEXT",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["starts", "tests"],
+      "read_in": "src/harlequin/ssh.py:966",
+      "required": false,
+      "feature": "locating ssh.exe on Windows",
+      "default_in": "src/harlequin/ssh.py:966",
+      "set_in": [],
+      "what": "Windows executable suffix list used when resolving the ssh client binary."
+    },
+    {
+      "name": "CLAUDE_CONFIG_DIR",
+      "secret": false,
+      "units": ["harlequin"],
+      "used_for": ["tests"],
+      "read_in": "tests/unit_tests/test_plugin.py:168",
+      "required": false,
+      "feature": "isolating claude plugin validate in tests",
+      "default_in": null,
+      "set_in": [{"where": "script", "at": "tests/unit_tests/test_plugin.py:168", "how": "reference"}],
+      "what": "Passed to the claude CLI subprocess in test_plugin.py so validation uses a temporary config directory."
+    },
+    {
+      "name": "SITE_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/publish-artifacts.yml:40", ".github/workflows/publish-artifacts.yml:95"],
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/publish-artifacts.yml:40", "how": "secret"}],
+      "what": "Fine-grained GitHub PAT scoped to tconbeer/harlequin-web for pushing the vendored artifacts branch and opening the PR."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/publish-artifacts.yml:125",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/publish-artifacts.yml:125", "how": "reference"}],
+      "what": "Token passed to gh pr list (sourced from SITE_TOKEN) to check for an existing artifact PR on harlequin-web."
+    },
+    {
+      "name": "HARLEQUIN_RELEASE_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/publish.yml:67",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/publish.yml:67", "how": "secret"}],
+      "what": "GitHub Actions secret token passed to action-gh-release when creating tagged GitHub Releases."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/release.yml:72", ".github/workflows/publish-artifacts.yml:134"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/release.yml:72", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/publish-artifacts.yml:134", "how": "reference"}
+      ],
+      "what": "GitHub Actions token used to create release PRs and site artifact PRs."
+    },
+    {
+      "name": "SITE_REPO",
+      "secret": false,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/publish-artifacts.yml:41",
+      "required": false,
+      "default_in": ".github/workflows/publish-artifacts.yml:41",
+      "set_in": [{"where": "ci", "at": ".github/workflows/publish-artifacts.yml:41", "how": "literal"}],
+      "what": "Target site repository (tconbeer/harlequin-web) receiving vendored artifacts."
+    },
+    {
+      "name": "SITE_ARTIFACTS_DIR",
+      "secret": false,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/publish-artifacts.yml:42",
+      "required": false,
+      "default_in": ".github/workflows/publish-artifacts.yml:42",
+      "set_in": [{"where": "ci", "at": ".github/workflows/publish-artifacts.yml:42", "how": "literal"}],
+      "what": "Destination directory inside harlequin-web (static/artifacts) where artifacts are vendored."
+    },
+    {
+      "name": "STAGED_DIR",
+      "secret": false,
+      "units": [],
+      "used_for": ["builds", "release"],
+      "read_in": [".github/workflows/publish-artifacts.yml:43", ".github/workflows/publish-artifacts.yml:89"],
+      "required": false,
+      "default_in": ".github/workflows/publish-artifacts.yml:43",
+      "set_in": [{"where": "ci", "at": ".github/workflows/publish-artifacts.yml:43", "how": "reference"}],
+      "what": "Staging directory path passed to scripts/publish_artifacts.py --output in CI."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": "harlequin",
+      "what": "Harlequin and hsql have no application login or user account system",
+      "why": "Harlequin is a local terminal IDE and headless SQL CLI; database or cloud credentials belong to external target systems (MotherDuck, AWS S3, SSH, or third-party adapters)"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "harlequin",
+      "what": "online MotherDuck tests (@pytest.mark.online) and live AWS S3/GCS catalog browsing",
+      "why": "test_connect_motherduck requires a real MotherDuck token in motherduck_token, and live S3Tree browsing requires AWS/GCS credentials configured for boto3; both are deselected or mocked in offline runs"
+    },
+    {
+      "class": "no_tests",
+      "unit": "hsql",
+      "what": "packaging/hsql has no test suite of its own",
+      "why": "hsql is an empty metapackage; packaging consistency checks live in the root harlequin package at tests/unit_tests/test_packaging.py"
+    },
+    {
+      "class": "not_started",
+      "unit": "hsql",
+      "what": "packaging/hsql is not started as a standalone service or app",
+      "why": "it ships no Python modules (bypass-selection = true) and only pins harlequin==2.18.0 while exposing harlequin.hsql:main"
+    },
+    {
+      "class": "no_debug",
+      "unit": "hsql",
+      "what": "packaging/hsql has no debug command",
+      "why": "it is an empty metapackage with no code of its own"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "harlequin",
+      "what": "Config Wizard has no live interactive terminal UI tests",
+      "why": "tests/unit_tests/test_config_wizard.py mocks Questionary prompts rather than driving a live PTY"
+    },
+    {
+      "class": "other_kind",
+      "unit": "harlequin",
+      "what": "lint, format, type-check, import-linter, benchmark, profiling, screenshot, fixture, and release commands (ruff format/check, mypy, lint-imports, scripts/cold_start.py, scripts/catalog_lag.py, scripts/export_screenshots.py, scripts/profile_buffers.py, scripts/profile_fast_query.py, scripts/write_legacy_cache.py, scripts/bump_versions.py, release.yml, publish.yml, publish-artifacts.yml)",
+      "why": "static verification, benchmarking, marketing asset generation, and release publishing are outside the five command kinds"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "harlequin",
+      "what": "harlequin.sh documentation site repository (tconbeer/harlequin-web) and out-of-tree database adapters",
+      "why": "publish-artifacts.yml opens PRs against tconbeer/harlequin-web, and optional adapters (harlequin-postgres, harlequin-mysql, etc.) live in separate repositories"
+    },
+    {
+      "class": "not_established",
+      "unit": "harlequin",
+      "what": "arbitrary ${VAR} environment variables interpolated from user TOML profiles and the untracked local f1.db database",
+      "why": "src/harlequin/config.py:920 resolves whatever ${VAR} names a user writes in their TOML config file at runtime, and Makefile:39 references a local f1.db file and dev profile that are not tracked in git"
+    }
+  ]
+}

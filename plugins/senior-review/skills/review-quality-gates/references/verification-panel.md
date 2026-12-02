@@ -1,69 +1,110 @@
-# Verification panel and completeness critic
+# Adversarial verification and completeness critic
 
 Consolidation unit of `senior-review:review-quality-gates`; account for every
 selected reviewer first. Briefs: `references/panel-and-critic-prompts.md`.
 
-Roster/run requirements set minimum panel/critic obligations. `--fast`/cost guard
-reduce optional work only. `--no-context` changes inputs, never roster, blind
-derivation, Lens 0 eligibility or actual provenance. Missing required evidence/delivery
-leaves the run incomplete.
+Roster/run requirements set the base verification level and critic obligations.
+`--fast` reduces optional work only; the dynamic cost guard bounds verification
+spend to **25% of discovery** unless `--rigorous` is set. `--no-context` changes
+inputs, never roster, blind derivation or actual provenance. Missing required
+evidence or delivery on selected findings leaves the run incomplete.
 
-## Adversarial Verification Panel
+## Adversarial Verification (Single Verifier)
 
-For each selected deduplicated finding, dispatch isolated lenses through the
-consuming workflow's host harness: Lens 0 uses declared
-`senior-review:premise-auditor`; lenses 1-3 use the isolated-worker binding,
-`senior-review:isolated-worker`. Each stage below is one wave across all selected
-findings: every Lens 0 in one turn, then every Lens 1 and 2, then every Lens 3. If no such binding exists, declare lenses 1-3 unavailable rather than
-running them in a shared context. Briefs carry owned scope, authorization, budget,
-inputs and report path. Ledger delivered/failed outcomes. Lenses receive no peer
-findings before independent delivery. Inherit session model; overrides require
-explicit user request and supported host binding, never invented aliases.
+For each selected deduplicated finding, dispatch **one** fresh isolated worker
+through the host binding `senior-review:isolated-worker`, inheriting the session
+model (never sharing context with discovery or other findings). Dispatch in
+priority waves (`Critical` and `High` first, then `Medium` in batches while
+budget remains). If no isolated binding exists, declare independent verification
+unavailable instead of running in a shared context. Ledger delivered/failed
+outcomes for every dispatched worker.
 
-### Lens gating and Lens 0 resolution
+### What the single verifier checks (one pass on the source)
 
-1. **Lens 0 runs first** (Premise Challenge, Mode 2): eligible provenance is
-   `shared-context`, `mixed`, or missing after pipeline execution; also any
-   universal/negative premise (`no`, `never`, `cannot`, `always`, `only`).
-   - `REFUTED` (`PREMISE`) or (`SUPPORT` + `shared-context`): discard
-     (`filtered: premise-refuted`); do not spawn lenses 1-2.
-   - `REFUTED` (`SUPPORT` + `mixed`): strike shared support, restate from
-     independent evidence, then lenses 1-2.
-   - `UNCERTAIN`, errors or `REFUTED` without `file:line`: lenses 1-2,
-     tagged `premise-contested`.
-   - `HOLDS`: lenses 1-2 unchanged.
-   - Record `premise_form: non-compliant` regardless of verdict.
-   - **Absence claims too:** universal assurance over shared/multi-instance state
-     receives Lens 0: verify instance/path scope and alternate paths.
-     `REFUTED` becomes a contested coverage gap citing the counterexample, never
-     an opposite defect without its own lenses 1-2.
-2. **Lenses 1 (Reachability) and 2 (False-Positive Causes)** run independently:
-   - >= 2 `REAL`: survives.
-   - >= 2 `FALSE_POSITIVE`: discard, report filtered count.
-   - Tie or < 2 valid verdicts: survives `contested` (fail-open).
-3. **Lens 3 (Severity Calibration)**: gated, only after survival.
-   Confirmed real: use its `severity_vote`; otherwise retain reviewer severity.
+Each verifier opens the relevant source once and runs three checks in order:
 
-### Selection and Cost Guard
+1. **Premise & reachability:** confirm the `file:line` citation, challenge the
+   load-bearing premise across callers and alternate paths (especially when
+   `premise_provenance` is `shared-context`/`mixed` or carries universal/negative
+   quantifiers like `no`, `never`, `cannot`, `always`, `only`), and confirm the
+   buggy path is reachable. When a container reproduction grant is active, the
+   coordinator runs the reproduction test inside Daodan's container and records
+   `reproduced`.
+2. **False-positive refutation:** actively try to refute the finding as a false
+   premise, a code misread, a framework convention, an intentional/documented
+   design choice (including declared dev/demo defaults), or preexisting code
+   excluded by a changeset base policy. Check rates/costs against actual
+   deduplication, caps and phase transitions.
+3. **Severity calibration (only if `REAL`):** calibrate `Critical`, `High`,
+   `Medium`, or `Low` against actual impact (`derived` numbers alone cannot
+   justify `Critical`).
 
-The roster's `verification` sets the work per finding:
+### Evidence and survival rule
 
-| `verification` | Rigor | Findings | Lenses |
+- **`PREMISE_REFUTED`** (requires a concrete `file:line` counterexample falsifying
+  the load-bearing `PREMISE`, or `SUPPORT` on `shared-context`): discard and
+  record `filtered: premise-refuted`. If a `mixed`-provenance finding only has
+  shared `SUPPORT` refuted, restate from independent evidence and judge the
+  finding on that basis.
+- **`FALSE_POSITIVE`** (requires concrete `file:line` evidence showing the code
+  misread, unreachable path, convention, or intentional design): discard and
+  record `filtered`.
+- **`REAL`:** survives as `verified`, using the verifier's calibrated
+  `severity_vote`.
+- **`UNCERTAIN`**, missing/invalid verdict, or `FALSE_POSITIVE`/`PREMISE_REFUTED`
+  **without a `file:line` counterexample**: survives as `contested` (fail-open),
+  retaining the reviewer's original severity. Record `premise_form: non-compliant`
+  whenever the declared premise was a paraphrase rather than a falsifiable
+  proposition.
+
+Universal absence claims over shared/multi-instance state follow the same
+counterexample rule: a located counterexample becomes a contested coverage gap,
+never an opposite defect without its own verification.
+
+### Selection and Dynamic Cost Guard
+
+The roster's `verification` sets which severities above the 50% confidence floor
+are eligible:
+
+| `verification` | Rigor | Eligible findings (`confidence >= 50%`) | Verifier |
 |---|---|---|---|
-| `critical` | quick | Critical with confidence >= 50% | Lens 1 |
-| `critical-high` | standard, light's default | Critical and High with confidence >= 50% | Lens 0 and Lens 1 |
-| `all-above-floor` | deep | Every deduplicated finding with confidence >= 50% | Lens 0 when eligible, Lenses 1 and 2, Lens 3 after survival |
+| `critical` | quick | `Critical` | 1 adversarial verifier per finding |
+| `critical-high` | standard, light's default | `Critical` and `High` | 1 adversarial verifier per finding |
+| `all-above-floor` | deep | `Critical`, `High`, and `Medium` (`Low` only with `--rigorous`) | 1 adversarial verifier per finding |
 
-Under `critical` and `critical-high`, a refuted premise or `FALSE_POSITIVE` filters
-the finding, uncertainty keeps it `contested`, severity stays the reviewer's, and the
-findings left out are reported `unverified (rigor)`.
+Findings left out by rigor are reported `unverified (rigor)`.
 
-- **Cost guard:** > 25 survivors without `--rigorous`. Preserve required
-  verification; optional selection retains Critical/High, Medium/Low at 50-75%
-  confidence or conflicting severity. Label omitted optional findings
-  `unverified (cost-guard)`; disclose narrowing. Count proxies token spend.
-- **`--rigorous`:** all above the floor with all lenses, at any rigor. **`--fast`:**
-  optional panel/critic only; never waives required checks or Lens 0 eligibility.
+- **Never verify `Low` automatically:** unless `--rigorous` is set, `Low`
+  findings stay in the report labeled `unverified (cost-guard)` (under `deep`)
+  or `unverified (rigor)` (under `quick`/`standard`), spending zero verification
+  tokens.
+- **Priority order:** rank eligible findings strictly by severity (`Critical` →
+  `High` → `Medium`), then highest `confidence` first (corroborated findings or
+  conflicting reviewer severity break ties, then `file`, `line`).
+- **Dynamic budget (25% of discovery, minimum floor of 10 calls):**
+  - When the host exposes worker tokens (e.g., `usage` / `task_notification`),
+    set the verification budget to **25% of total discovery tokens**, with a
+    minimum floor of **10 verifier calls** so small PRs still verify their core
+    findings.
+  - When the host does not expose worker tokens, fall back to
+    `max(10, discovery_jobs)` verifier calls.
+- **Wave execution and pause on severe overflow:**
+  - **Wave 1 (`Critical` and `High`):** always prioritized first, never cut off
+    at a fixed count. If remaining `Critical`/`High` findings would exceed the
+    25% budget:
+    - In an **interactive session**, pause after reaching the budget and ask the
+      user whether to verify the remaining `N` `Critical`/`High` findings or
+      leave them `unverified (cost-guard)`.
+    - In a **non-interactive / unattended run**, stop at the budget boundary and
+      label the remaining findings `unverified (cost-guard)`.
+  - **Wave 2+ (`Medium`, under `deep`):** run in small batches using only the
+    budget left over after `Critical`/`High`. Stop automatically once the budget
+    is reached; keep omitted findings in the report labeled
+    `unverified (cost-guard)` and disclose the dynamic budget.
+- **`--rigorous`:** lifts the 25% dynamic budget and includes `Low`, verifying
+  every deduplicated finding above the 50% confidence floor at any rigor.
+- **`--fast`:** omits optional critic or follow-up only; never waives the
+  roster's verification level on findings within budget.
 
 ## Completeness Critic
 

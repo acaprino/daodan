@@ -96,9 +96,13 @@ def test_the_server_takes_its_project_from_the_launch_never_from_where_it_starts
             importlib.import_module(name)
         except ImportError:  # the SDK is uv's to provide: the entry needs only its names
             monkeypatch.setitem(sys.modules, name, mock.MagicMock())
+    import daodan.core as core_pkg
     held = sys.modules.pop("daodan.core.mcp_server", None)
+    held_attr = getattr(core_pkg, "mcp_server", None)
+    if hasattr(core_pkg, "mcp_server"):
+        delattr(core_pkg, "mcp_server")
     try:
-        from daodan.core import mcp_server
+        mcp_server = importlib.import_module("daodan.core.mcp_server")
         bound = []
         monkeypatch.setattr(mcp_server, "create_server",
                             lambda project, store=None: bound.append(Path(project)) or mock.MagicMock())
@@ -113,5 +117,9 @@ def test_the_server_takes_its_project_from_the_launch_never_from_where_it_starts
         assert stopped.value.code == 2 and "--project" in capsys.readouterr().err and len(bound) == 2
     finally:
         sys.modules.pop("daodan.core.mcp_server", None)
+        if hasattr(core_pkg, "mcp_server"):
+            delattr(core_pkg, "mcp_server")
         if held is not None:
             sys.modules["daodan.core.mcp_server"] = held
+        if held_attr is not None:
+            core_pkg.mcp_server = held_attr

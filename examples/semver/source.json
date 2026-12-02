@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/dtolnay/semver.git",
+ "commit": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
+ "licence": "MIT OR Apache-2.0",
+ "why": "a pure Rust no_std library crate with a build.rs script, renamed and cfg-gated dependencies (serde_core, cfg(any()), cfg(not(miri))), shared integration-test modules, an optional Node.js cross-check cfg, an independent nested cargo-fuzz workspace (fuzz/), no Cargo.lock, and a multi-toolchain CI matrix"
+}

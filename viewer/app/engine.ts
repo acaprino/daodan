@@ -1,12 +1,13 @@
 // The engine and the questions, in words: the engines to choose from, the key, how a question goes, the tools its answer took.
 import type { AppState, Engine } from './server.ts';
 import { ctx, isOpenedFile } from './snapshot.ts';
-import type { Snapshot } from './snapshot.ts';
+import type { EngineDraft, Snapshot } from './snapshot.ts';
 
 export const NO_ENGINE = 'none';  // the choice of no engine: a select takes an empty value as no choice at all
 const ENGINE: Record<string, string> = {
   openai: 'Endpoint compatibile OpenAI', claude: 'Claude Code (riga di comando)', codex: 'Codex (riga di comando)',
 };
+export const engineLabel = (engine: string | null | undefined) => (engine && engine !== NO_ENGINE ? ENGINE[engine] ?? engine : 'Non scelto');
 export const engineOptions = (engines: readonly string[] = []) =>
   [{ value: NO_ENGINE, label: 'Nessuno' }, ...engines.map(value => ({ value, label: ENGINE[value] ?? value }))];
 // Only an endpoint has an address, a model and a key: a command line has its own.
@@ -14,6 +15,16 @@ export const needsEndpoint = (engine: string | null | undefined) => engine === '
 export const hasKey = (engine: Pick<Engine, 'api_key'> | undefined) => engine?.api_key === 'set';
 export const keyHelp = (engine: Pick<Engine, 'api_key'> | undefined) =>
   (hasKey(engine) ? 'Chiave impostata: lasciare vuoto per tenerla.' : 'Va nel deposito delle credenziali del sistema.');
+// Whether the form holds an unsaved change compared to what the server keeps.
+export function engineDirty(engine: Engine | undefined, draft: EngineDraft | null): boolean {
+  if (!engine || !draft) return false;
+  const chosen = draft.engine && draft.engine !== NO_ENGINE ? draft.engine : null;
+  if (chosen !== (engine.engine ?? null)) return true;
+  if (!needsEndpoint(chosen)) return false;
+  return (draft.base_url ?? '').trim() !== (engine.base_url ?? '').trim()
+    || (draft.model ?? '').trim() !== (engine.model ?? '').trim()
+    || draft.api_key.trim() !== '';
+}
 
 const ASKED: Record<string, string> = {
   running: 'in corso', done: 'conclusa', failed: 'non riuscita', cancelled: 'interrotta', no_engine: 'senza motore',
@@ -22,14 +33,16 @@ export const askedWord = (state: string) => ASKED[state] ?? state;
 export const askFailed = (state: string | undefined) => state !== undefined && state !== 'running' && state !== 'done';
 
 // Why a question cannot be asked now; empty when it can.
-export const askReason = (s: Pick<Snapshot, 'server'>) =>
+export const askReason = (s: Pick<Snapshot, 'server'> & Partial<Pick<Snapshot, 'question'>>) =>
   (!ctx(s) ? 'Seleziona prima una repository.'
     : isOpenedFile(s) ? 'Seleziona prima una repository: con un solo file .daodan il motore non legge i sorgenti.'
-    : s.server?.engine?.engine ? '' : 'Scegli e salva prima un motore.');
+    : !s.server?.engine?.engine ? 'Scegli e salva prima un motore.'
+    : s.question !== undefined && !s.question.trim() ? 'Scrivi una domanda.' : '');
 export const isAsking = (s: Pick<Snapshot, 'server' | 'asked'>) => s.asked?.state === 'running' || s.server?.asked?.state === 'running';
 
 // What is said beside the button: that the engine is at work, or why it cannot be asked.
-export const askNote = (s: Pick<Snapshot, 'server' | 'asked'>) => (isAsking(s) ? 'Il motore sta rispondendo.' : askReason(s));
+export const askNote = (s: Pick<Snapshot, 'server' | 'asked'> & Partial<Pick<Snapshot, 'question'>>) =>
+  (isAsking(s) ? 'Il motore sta rispondendo.' : askReason(s));
 
 // The question the server has, where this page asked none; empty without one.
 export const lastQuestion = (asked: AppState['asked']) =>

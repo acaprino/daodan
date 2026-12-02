@@ -1,12 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { parseEnvelope } from '../src/envelope.ts';
-import { entryName, headOf, stepMeta } from '../src/names.ts';
+import { entryName, headOf, levelsTitle, nodeMeta, projectName, stepMeta, thingName } from '../src/names.ts';
+import type { FlowStep, FlowSummary, View, ViewNode } from '../src/projection.ts';
 import { MORE, plural, relationCounts } from '../src/words.ts';
 
-const env = parseEnvelope(JSON.parse(readFileSync(new URL('./fixture.json', import.meta.url), 'utf8')));
-const entity = (ref: string) => env.entities.find(item => item.ref === ref);
+const WEB: ViewNode = {
+  id: 'component:web', name: 'web', kind: 'component', species: 'modulo',
+  files: ['web/checkout.tsx'], location: 'internal', status: 'confirmed', group: null,
+};
+const VIEW: View = {
+  grouping: 'modules', levels: ['codice', 'fisico'], files: 1, unassigned: { count: 0 },
+  meta: { project_root: 'shop' }, open: [], nodes: [WEB], edges: [],
+};
+const FLOW: FlowSummary = {
+  ref: 'flow:pay', name: 'pay', entry: 'symbol:web/checkout.tsx::pay', entry_kind: 'azione', complete: true, steps: 2,
+};
 
 test('one thing is counted in the singular, none and many in the plural', () => {
   assert.deepEqual([0, 1, 8].map(count => plural(count, 'passo', 'passi')), ['0 passi', '1 passo', '8 passi']);
@@ -25,21 +33,50 @@ test('a relation says how many of each kind it counts, and a kind with no word k
 });
 
 test('the inspector is named by the element, else by the flow, else by the project', () => {
-  const web = entity('component:web'), flow = env.flows[0];
-  assert.deepEqual(headOf(env, web, flow), { title: 'Dettaglio', name: 'web', icon: 'structure' });
-  assert.deepEqual(headOf(env, undefined, flow), { title: 'Flusso', name: 'pay', icon: 'branch' });
-  assert.deepEqual(headOf(env), { title: 'Informazioni sul progetto', name: 'shop', icon: 'info' });
-  assert.equal(headOf({ ...env, meta: {} }).name, 'Progetto');
+  assert.deepEqual(headOf(VIEW, WEB, FLOW), { title: 'Dettaglio', name: 'web', icon: 'structure' });
+  assert.deepEqual(headOf(VIEW, undefined, FLOW), { title: 'Flusso', name: 'pay', icon: 'branch' });
+  assert.deepEqual(headOf(VIEW), { title: 'Informazioni sul progetto', name: 'shop', icon: 'info' });
+  assert.equal(projectName({ project_name: 'Example Voting App' }), 'Example Voting App');
+  assert.equal(headOf({ ...VIEW, meta: {} }).name, 'Progetto');
+  assert.equal(levelsTitle(VIEW), 'Codice · Fisico');
+  assert.equal(thingName(VIEW, 'component:web'), 'web');
+  assert.equal(thingName(VIEW, 'symbol:web/checkout.tsx::pay'), 'pay');
+  assert.equal(nodeMeta({ kind: 'external', species: 'gateway', node_type: 'gateway', location: 'external', status: 'incomplete' }), 'gateway · esterno · incompleto');
 });
 
 test('a step says its route, its site, where its proof comes from and what weakens it', () => {
-  const step = { source: 'a', target: 'b', type: 'chiama', origin: 'dedotto', site: 'web/api.ts:4' };
+  const step: FlowStep = {
+    n: 1, parent: null, source: 'a', target: 'b', proof: [],
+    relation: { source: 'a', target: 'b', type: 'chiama', origin: 'dedotto', site: 'web/api.ts:4' },
+  };
   assert.equal(stepMeta(step), 'web/api.ts:4 · dedotto');
-  assert.equal(stepMeta({ ...step, route: ['http', 'POST', '/payments'], confidence: 'observed', conflict: true }),
-    'POST /payments · web/api.ts:4 · dedotto · osservata in esecuzione · destinazioni in conflitto');
+  assert.equal(
+    stepMeta({ ...step, relation: { ...step.relation, route: ['http', 'POST', '/payments'], confidence: 'observed', conflict: true } }),
+    'POST /payments · web/api.ts:4 · dedotto · osservata in esecuzione · destinazioni in conflitto',
+  );
 });
 
 test('an entry the interface has no word for keeps its own', () => {
-  assert.equal(entryName(env.flows[0]), "azione dell'utente");
-  assert.equal(entryName({ ...env.flows[0], entry_kind: 'altro ingresso' }), 'altro ingresso');
+  assert.equal(entryName('azione'), "azione dell'utente");
+  assert.equal(entryName('altro ingresso'), 'altro ingresso');
+});
+
+test('persone UI nodes use their Italian labels, icons, and flow list pluralization', () => {
+  const appNode: ViewNode = {
+    id: 'applicazione:shop-web', name: 'Shop Web', kind: 'applicazione', species: 'applicazione',
+    files: [], location: 'internal', status: 'inferred', group: null, surface: 'web',
+  };
+  const screenNode: ViewNode = {
+    id: 'schermata:shop-web/checkout', name: 'checkout', kind: 'schermata', species: 'schermata',
+    files: [], location: 'internal', status: 'confirmed', group: 'applicazione:shop-web',
+  };
+  const deviceNode: ViewNode = {
+    id: 'dispositivo:browser', name: 'Browser', kind: 'dispositivo', species: 'dispositivo',
+    files: [], location: 'external', status: 'inferred', group: null,
+  };
+  assert.deepEqual(headOf(VIEW, appNode), { title: 'Dettaglio', name: 'Shop Web', icon: 'structure' });
+  assert.deepEqual(headOf(VIEW, screenNode), { title: 'Dettaglio', name: 'checkout', icon: 'layout' });
+  assert.deepEqual(headOf(VIEW, deviceNode), { title: 'Dettaglio', name: 'Browser', icon: 'device' });
+  assert.deepEqual([MORE.flows(1), MORE.flows(3)], ['1 altro flusso', 'Altri 3 flussi']);
+  assert.equal(relationCounts({ on: 1, triggers: 2 }), '1 esecuzione su, 2 attivazioni');
 });

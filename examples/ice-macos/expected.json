@@ -1,0 +1,305 @@
+{
+ "languages": [
+  {
+   "path": "Ice/Main/IceApp.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "Ice/Bridging/Bridging.swift",
+   "language": "Swift"
+  },
+  {
+   "path": "Ice/Assets.xcassets/Contents.json",
+   "language": "JSON"
+  },
+  {
+   "path": "Ice.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+   "language": "JSON"
+  },
+  {
+   "path": "Ice/Info.plist",
+   "language": "XML Property List"
+  },
+  {
+   "path": "Ice/Ice.entitlements",
+   "language": "XML Property List"
+  },
+  {
+   "path": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme",
+   "language": "XML"
+  },
+  {
+   "path": "Ice.xcodeproj/project.pbxproj",
+   "language": "OpenStep Property List"
+  },
+  {
+   "path": ".github/workflows/lint.yml",
+   "language": "YAML"
+  },
+  {
+   "path": ".swiftlint.yml",
+   "language": "YAML"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "CODE_OF_CONDUCT.md",
+   "why": "documentation"
+  },
+  {
+   "path": "FREQUENT_ISSUES.md",
+   "why": "documentation"
+  },
+  {
+   "path": "Ice/Resources/Acknowledgements.rtf",
+   "why": "documentation"
+  },
+  {
+   "path": "Ice/Resources/Acknowledgements.pdf",
+   "why": "binary"
+  },
+  {
+   "path": "Resources/",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_16x16.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_32x32.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_128x128.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_256x256.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_512x512.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/ControlItemImages/Dot/DotFill.imageset/DotFill.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/ControlItemImages/Dot/DotStroke.imageset/DotStroke.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/ControlItemImages/Ellipsis/EllipsisFill.imageset/EllipsisFill.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/ControlItemImages/Ellipsis/EllipsisStroke.imageset/EllipsisStroke.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/ControlItemImages/IceCube/IceCubeFill.imageset/IceCubeFill.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/ControlItemImages/IceCube/IceCubeStroke.imageset/IceCubeStroke.png",
+   "why": "binary"
+  },
+  {
+   "path": "Ice/Assets.xcassets/Warning.imageset/Warning.png",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": "Ice",
+   "kind": "xcode-target",
+   "root": ".",
+   "manifest": "Ice.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "Ice"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "Ice/Main/IceApp.swift"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "swift",
+   "version": "5.0",
+   "declared_in": "Ice.xcodeproj/project.pbxproj#SWIFT_VERSION"
+  },
+  {
+   "tool": "xcode",
+   "version": "14.0",
+   "declared_in": "Ice.xcodeproj/project.pbxproj#compatibilityVersion"
+  },
+  {
+   "tool": "macos",
+   "version": "14.0",
+   "declared_in": "Ice.xcodeproj/project.pbxproj#MACOSX_DEPLOYMENT_TARGET"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "Ice",
+   "name": "AXSwift",
+   "declared": ">=0.3.2 <1.0.0",
+   "resolved": "0.3.2",
+   "scope": "runtime",
+   "declared_in": "Ice.xcodeproj/project.pbxproj"
+  },
+  {
+   "unit": "Ice",
+   "name": "CompactSlider",
+   "declared": ">=1.1.5 <2.0.0",
+   "resolved": "1.1.6",
+   "scope": "runtime",
+   "declared_in": "Ice.xcodeproj/project.pbxproj"
+  },
+  {
+   "unit": "Ice",
+   "name": "Ifrit",
+   "declared": ">=2.0.3 <3.0.0",
+   "resolved": "2.0.3",
+   "scope": "runtime",
+   "declared_in": "Ice.xcodeproj/project.pbxproj"
+  },
+  {
+   "unit": "Ice",
+   "name": "LaunchAtLogin-Modern",
+   "declared": ">=1.0.0 <2.0.0",
+   "resolved": "1.1.0",
+   "scope": "runtime",
+   "declared_in": "Ice.xcodeproj/project.pbxproj"
+  },
+  {
+   "unit": "Ice",
+   "name": "Sparkle",
+   "declared": ">=2.5.2 <3.0.0",
+   "resolved": "2.6.4",
+   "scope": "runtime",
+   "declared_in": "Ice.xcodeproj/project.pbxproj"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "SwiftUI",
+   "unit": "Ice",
+   "evidence": "Ice/Main/IceApp.swift#L6"
+  },
+  {
+   "name": "AppKit",
+   "unit": "Ice",
+   "evidence": "Ice/Main/AppDelegate.swift#L9"
+  },
+  {
+   "name": "Combine",
+   "unit": "Ice",
+   "evidence": "Ice/Main/AppState.swift#L6"
+  },
+  {
+   "name": "ScreenCaptureKit",
+   "unit": "Ice",
+   "evidence": "Ice/Utilities/ScreenCapture.swift#L7"
+  },
+  {
+   "name": "Sparkle",
+   "unit": "Ice",
+   "evidence": "Ice/Updates/UpdatesManager.swift#L6"
+  },
+  {
+   "name": "UserNotifications",
+   "unit": "Ice",
+   "evidence": "Ice/UserNotifications/UserNotificationManager.swift#L6"
+  }
+ ],
+ "services": [
+  {
+   "name": "GitHub Pages",
+   "kind": "updates",
+   "evidence": "Ice/Info.plist#L6"
+  },
+  {
+   "name": "GitHub",
+   "kind": "vcs",
+   "evidence": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift#L23"
+  },
+  {
+   "name": "Ice website",
+   "kind": "website",
+   "evidence": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift#L32"
+  },
+  {
+   "name": "GitHub Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/lint.yml#L17"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "no Package.swift exists: all five SwiftPM dependencies are declared in Ice.xcodeproj/project.pbxproj (XCRemoteSwiftPackageReference with upToNextMajorVersion) and pinned in Ice.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+  "project.pbxproj uses Xcode 16 objectVersion 70 with PBXFileSystemSynchronizedRootGroup for Ice/: individual Swift source files are not enumerated in PBXBuildFile or PBXSourcesBuildPhase, and only membershipExceptions (Info.plist and Resources/Acknowledgements.rtf) are excluded from the synchronized folder",
+  "package identity differs from linked product/import name for two dependencies: LaunchAtLogin-Modern links product LaunchAtLogin, and Ifrit links product IfritStatic (imported as Ifrit)",
+  "Ice.xcodeproj/project.xcworkspace/contents.xcworkspacedata is the implicit self-referencing workspace inside the .xcodeproj bundle (location self:), not a multi-project workspace",
+  "Package.resolved is JSON under a .resolved extension, Ice/Info.plist and Ice/Ice.entitlements are XML Property Lists, and Ice.xcodeproj/project.pbxproj is an OpenStep Property List",
+  "project.pbxproj declares default C/C++ language standards (gnu11, gnu++20) from Xcode's template even though the repository contains no C or C++ source files",
+  "Ice/Info.plist declares only SUFeedURL and SUPublicEDKey; remaining Info.plist keys (PRODUCT_BUNDLE_IDENTIFIER, MARKETING_VERSION, CURRENT_PROJECT_VERSION, LSUIElement, LSApplicationCategoryType) are synthesized by Xcode via GENERATE_INFOPLIST_FILE = YES",
+  "Ice has no test target: Ice.xcscheme has an empty TestAction and no test files exist in the repository",
+  "project.pbxproj includes a PBXShellScriptBuildPhase that runs swiftlint if installed, and .github/workflows/lint.yml runs swiftlint --strict on ubuntu-latest without compiling the macOS app",
+  "Ice/Bridging/Shims/Private.swift binds private macOS SkyLight/CoreGraphics symbols via @_silgen_name, Ice/Bridging/Shims/Deprecated.swift binds GetProcessForPID, and Ice/Swizzling/NSSplitViewItem+swizzledCanCollapse.swift swizzles AppKit at startup",
+  "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift modifies macOS per-host global defaults by spawning /usr/bin/env defaults and relaunches running menu bar apps",
+  "Ice/Assets.xcassets mixes JSON metadata files (Contents.json) with binary PNG icons, while Resources/ holds binary Figma/image/GIF/MOV design and gallery assets"
+ ],
+ "cases": [
+  "targets-as-units",
+  "name-mismatch",
+  "platform-sdk",
+  "version-range",
+  "locked-versions",
+  "git-dependency",
+  "ambiguous-extension",
+  "dot-folder-facts",
+  "documentation-tree",
+  "binary-file",
+  "service-from-config",
+  "framework-from-files"
+ ]
+}

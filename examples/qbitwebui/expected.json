@@ -1,0 +1,208 @@
+{
+  "languages": [
+    {"path": "src/App.tsx", "language": "TSX"},
+    {"path": "src/server/index.ts", "language": "TypeScript"},
+    {"path": "vite.config.ts", "language": "TypeScript"},
+    {"path": "docs/.vitepress/config.ts", "language": "TypeScript"},
+    {"path": "eslint.config.js", "language": "JavaScript"},
+    {"path": "net-agent/main.go", "language": "Go"},
+    {"path": "index.html", "language": "HTML"},
+    {"path": "src/index.css", "language": "CSS"},
+    {"path": "docs/.vitepress/theme/custom.css", "language": "CSS"},
+    {"path": "Dockerfile", "language": "Dockerfile"},
+    {"path": "net-agent/Dockerfile", "language": "Dockerfile"}
+  ],
+  "excluded": [
+    {"path": "README.md", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "net-agent/README.md", "why": "documentation"},
+    {"path": ".github/ISSUE_TEMPLATE/", "why": "documentation"},
+    {"path": "docs/index.md", "why": "documentation"},
+    {"path": "docs/guide/", "why": "documentation"}
+  ],
+  "units": [
+    {
+      "name": "qbitwebui",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src",
+        "__tests__",
+        "docs/.vitepress"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "tsconfig.json",
+          "tsconfig.app.json",
+          "tsconfig.node.json",
+          "tsconfig.server.json"
+        ],
+        "entry_files": [
+          "index.html",
+          "src/main.tsx",
+          "src/server/index.ts"
+        ]
+      }
+    },
+    {
+      "name": "github.com/mac-torreon/qbitwebui/net-agent",
+      "kind": "go-module",
+      "root": "net-agent",
+      "manifest": "net-agent/go.mod",
+      "source_roots": [
+        "net-agent"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "net-agent/main.go"
+        ],
+        "packages": [
+          "github.com/mac-torreon/qbitwebui/net-agent"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "bun", "version": "1.3.2", "declared_in": "package.json#packageManager"},
+    {"tool": "bun", "version": ">=1.3.2", "declared_in": "package.json#engines"},
+    {"tool": "node", "version": "24", "declared_in": ".github/workflows/tests.yml#jobs.ci.steps"},
+    {"tool": "go", "version": "1.22", "declared_in": "net-agent/go.mod"},
+    {"tool": "go", "version": "1.22", "declared_in": ".github/workflows/tests.yml#jobs.agent.steps"},
+    {"tool": "go", "version": "1.22", "declared_in": "net-agent/Dockerfile"}
+  ],
+  "dependencies": [
+    {"unit": "qbitwebui", "name": "@tanstack/react-query", "declared": "^5.104.1", "resolved": "5.104.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "colord", "declared": "^2.10.0", "resolved": "2.10.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "hono", "declared": "^4.13.13", "resolved": "4.13.13", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "jszip", "declared": "^3.10.2", "resolved": "3.10.2", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "lucide-react", "declared": "^1.52.0", "resolved": "1.52.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "react", "declared": "^19.3.0", "resolved": "19.3.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "react-colorful", "declared": "^5.8.1", "resolved": "5.8.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "react-dom", "declared": "^19.3.0", "resolved": "19.3.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "tar-stream", "declared": "^3.2.2", "resolved": "3.2.2", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "vaul", "declared": "^1.1.2", "resolved": "1.1.2", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "xml2js", "declared": "^0.6.2", "resolved": "0.6.2", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@eslint/js", "declared": "^10.0.1", "resolved": "10.0.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@tailwindcss/vite", "declared": "^4.3.3", "resolved": "4.3.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@testing-library/dom", "declared": "^10.4.2", "resolved": "10.4.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@testing-library/react", "declared": "^16.3.3", "resolved": "16.3.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@types/bun", "declared": "^1.4.2", "resolved": "1.4.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@types/jsdom", "declared": "^30.0.0", "resolved": "30.0.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@types/node", "declared": "^24.19.1", "resolved": "24.19.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@types/react", "declared": "^19.3.0", "resolved": "19.3.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@types/react-dom", "declared": "^19.3.0", "resolved": "19.3.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@types/tar-stream", "declared": "^3.1.5", "resolved": "3.1.5", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@types/xml2js", "declared": "^0.4.14", "resolved": "0.4.14", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@vitejs/plugin-react", "declared": "^6.1.2", "resolved": "6.1.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "@vitest/coverage-v8", "declared": "5.0.3", "resolved": "5.0.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "concurrently", "declared": "^10.0.6", "resolved": "10.0.6", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "eslint", "declared": "^10.12.0", "resolved": "10.12.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "eslint-plugin-react-hooks", "declared": "^7.1.1", "resolved": "7.1.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "eslint-plugin-react-refresh", "declared": "^0.5.7", "resolved": "0.5.7", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "globals", "declared": "^17.13.0", "resolved": "17.13.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "jsdom", "declared": "^30.1.2", "resolved": "30.1.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "picocolors", "declared": "^1.1.1", "resolved": "1.1.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "prettier", "declared": "^3.9.9", "resolved": "3.9.9", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "tailwindcss", "declared": "^4.3.3", "resolved": "4.3.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "typescript", "declared": "~6.0.3", "resolved": "6.0.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "typescript-eslint", "declared": "^8.71.1", "resolved": "8.71.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "vite", "declared": "^8.3.4", "resolved": "8.3.4", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "vitepress", "declared": "^1.6.4", "resolved": "1.6.4", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "qbitwebui", "name": "vitest", "declared": "^5.0.3", "resolved": "5.0.3", "scope": "dev", "declared_in": "package.json"}
+  ],
+  "frameworks": [
+    {"name": "React", "unit": "qbitwebui", "evidence": "package.json#L34"},
+    {"name": "Hono", "unit": "qbitwebui", "evidence": "package.json#L31"},
+    {"name": "Vite", "unit": "qbitwebui", "evidence": "package.json#L66"},
+    {"name": "Tailwind CSS", "unit": "qbitwebui", "evidence": "package.json#L63"},
+    {"name": "TanStack Query", "unit": "qbitwebui", "evidence": "package.json#L29"},
+    {"name": "Vitest", "unit": "qbitwebui", "evidence": "package.json#L68"},
+    {"name": "VitePress", "unit": "qbitwebui", "evidence": "package.json#L67"}
+  ],
+  "services": [
+    {"name": "SQLite", "kind": "database", "evidence": "src/server/db/index.ts#L1"},
+    {"name": "qBittorrent", "kind": "api", "evidence": "src/server/utils/qbt.ts#L35"},
+    {"name": "Prowlarr", "kind": "api", "evidence": "src/server/routes/integrations.ts#L116"},
+    {"name": "IPinfo", "kind": "api", "evidence": "net-agent/main.go#L142"},
+    {"name": "Ookla Speedtest", "kind": "api", "evidence": "net-agent/main.go#L162"},
+    {"name": "GitHub", "kind": "api", "evidence": "src/hooks/useUpdateCheck.ts#L25"},
+    {"name": "Google Fonts", "kind": "cdn", "evidence": "src/index.css#L1"}
+  ],
+  "connections": [
+    {
+      "kind": "http-route",
+      "key": "GET /health",
+      "provided_by": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_by": ["qbitwebui"],
+      "evidence": ["net-agent/main.go", "src/server/routes/instances.ts", "src/server/routes/proxy.ts", "src/api/netAgent.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /ip",
+      "provided_by": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_by": ["qbitwebui"],
+      "evidence": ["net-agent/main.go", "src/server/routes/proxy.ts", "src/api/netAgent.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /speedtest",
+      "provided_by": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_by": ["qbitwebui"],
+      "evidence": ["net-agent/main.go", "src/server/routes/proxy.ts", "src/api/netAgent.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /speedtest/servers",
+      "provided_by": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_by": ["qbitwebui"],
+      "evidence": ["net-agent/main.go", "src/server/routes/proxy.ts", "src/api/netAgent.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /dns",
+      "provided_by": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_by": ["qbitwebui"],
+      "evidence": ["net-agent/main.go", "src/server/routes/proxy.ts", "src/api/netAgent.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /interfaces",
+      "provided_by": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_by": ["qbitwebui"],
+      "evidence": ["net-agent/main.go", "src/server/routes/proxy.ts", "src/api/netAgent.ts"]
+    },
+    {
+      "kind": "http-route",
+      "key": "GET /exec",
+      "provided_by": ["github.com/mac-torreon/qbitwebui/net-agent"],
+      "used_by": ["qbitwebui"],
+      "evidence": ["net-agent/main.go", "src/server/routes/proxy.ts", "src/api/netAgent.ts"]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "one npm package at the root combines three distinct applications: the Bun + Hono backend (src/server/), the React/Vite desktop and mobile SPA (src/), and the VitePress documentation site (docs/), split across three TypeScript project references (tsconfig.app.json, tsconfig.node.json, tsconfig.server.json)",
+    "net-agent/ is an independent Go 1.22 module (github.com/mac-torreon/qbitwebui/net-agent) with zero external Go dependencies and no shared workspace; qbitwebui calls it over HTTP via src/server/routes/instances.ts and src/server/routes/proxy.ts",
+    "the root package enforces Bun (packageManager bun@1.3.2, engines.bun >=1.3.2, bun.lock, preinstall npx only-allow bun) and imports the built-in bun:sqlite module in src/server/db/index.ts, while Vitest runs under Node/jsdom in CI and aliases bun:sqlite to __tests__/__mocks__/bun-sqlite.ts in vitest.config.ts",
+    "src/server/index.ts mounts two separate Hono sub-routers (instances and proxy) under the same /api/instances prefix; proxy.ts forwards arbitrary paths to external qBittorrent instances (/:id/qbt/*) and net-agent (/:id/agent/*)",
+    "client routing uses window.location.hash in src/App.tsx and src/mobile/MobileApp.tsx without a router library, and switches between desktop and mobile trees at runtime by viewport width (window.innerWidth < 768)",
+    "net-agent/Dockerfile downloads the Ookla Speedtest CLI binary from install.speedtest.net and installs Alpine networking utilities (curl, wget, bind-tools, iproute2, iputils, traceroute) invoked through os/exec in net-agent/main.go",
+    "src/index.css loads Google Fonts via CSS @import and src/hooks/useUpdateCheck.ts fetches GitHub release metadata directly from the browser",
+    "net-agent/go.mod still declares module path github.com/mac-torreon/qbitwebui/net-agent using the author's former GitHub handle rather than mkbula"
+  ],
+  "cases": [
+    "one-unit-many-parts",
+    "multi-ecosystem",
+    "documentation-tree",
+    "undeclared-connections",
+    "service-from-config",
+    "framework-from-files"
+  ]
+}

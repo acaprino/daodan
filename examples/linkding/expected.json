@@ -1,0 +1,225 @@
+{
+  "languages": [
+    {"path": "manage.py", "language": "Python"},
+    {"path": "bookmarks/models.py", "language": "Python"},
+    {"path": "scripts/generate-changelog.py", "language": "Python"},
+    {"path": "bookmarks/frontend/index.js", "language": "JavaScript"},
+    {"path": "bookmarks/static/live-reload.js", "language": "JavaScript"},
+    {"path": "docs/astro.config.mjs", "language": "JavaScript"},
+    {"path": "docs/src/content.config.ts", "language": "TypeScript"},
+    {"path": "docs/src/components/Card.astro", "language": "Astro"},
+    {"path": "bookmarks/templates/shared/layout.html", "language": "HTML"},
+    {"path": "bookmarks/templates/bookmarks/bookmark_page.html", "language": "HTML"},
+    {"path": "bookmarks/templates/opensearch.xml", "language": "XML"},
+    {"path": "bookmarks/styles/theme-light.css", "language": "CSS"},
+    {"path": "docs/src/styles/custom.css", "language": "CSS"},
+    {"path": "bootstrap.sh", "language": "Shell"},
+    {"path": "install-linkding.sh", "language": "Shell"},
+    {"path": "scripts/setup-ublock.sh", "language": "Shell"},
+    {"path": "Makefile", "language": "Makefile"},
+    {"path": "docker/default.Dockerfile", "language": "Dockerfile"},
+    {"path": "docker/alpine.Dockerfile", "language": "Dockerfile"},
+    {"path": "uwsgi.ini", "language": "INI"},
+    {"path": "pytest.ini", "language": "INI"},
+    {"path": "supervisord-all.conf", "language": "INI"},
+    {"path": "docker-compose.yml", "language": "YAML"},
+    {"path": ".github/workflows/main.yaml", "language": "YAML"},
+    {"path": "package.json", "language": "JSON"},
+    {"path": ".devcontainer/devcontainer.json", "language": "JSON"},
+    {"path": "pyproject.toml", "language": "TOML"},
+    {"path": "docs/src/content/docs/index.mdx", "language": "MDX"},
+    {"path": "README.md", "language": "Markdown"}
+  ],
+  "excluded": [
+    {"path": "bookmarks/static/vendor/Readability.js", "why": "vendored"},
+    {"path": "README.md", "why": "documentation"},
+    {"path": "CHANGELOG.md", "why": "documentation"},
+    {"path": "LICENSE.txt", "why": "documentation"},
+    {"path": "SECURITY.md", "why": "documentation"},
+    {"path": "bookmarks/styles/theme/LICENSE", "why": "documentation"},
+    {"path": "docs/README.md", "why": "documentation"},
+    {"path": "docs/src/content/docs/", "why": "documentation"},
+    {"path": "assets/header.afdesign", "why": "binary"},
+    {"path": "assets/header.png", "why": "binary"},
+    {"path": "assets/logo-inset.afdesign", "why": "binary"},
+    {"path": "assets/logo.afdesign", "why": "binary"},
+    {"path": "assets/logo.png", "why": "binary"},
+    {"path": "assets/social-preview.afdesign", "why": "binary"},
+    {"path": "assets/social-preview.png", "why": "binary"},
+    {"path": "bookmarks/static/apple-touch-icon.png", "why": "binary"},
+    {"path": "bookmarks/static/favicon.ico", "why": "binary"},
+    {"path": "bookmarks/static/linkding-screenshot.png", "why": "binary"},
+    {"path": "bookmarks/static/logo-192.png", "why": "binary"},
+    {"path": "bookmarks/static/logo-512.png", "why": "binary"},
+    {"path": "bookmarks/static/logo.png", "why": "binary"},
+    {"path": "bookmarks/static/maskable-logo-192.png", "why": "binary"},
+    {"path": "bookmarks/static/maskable-logo-512.png", "why": "binary"},
+    {"path": "bookmarks/tests/resources/invalid_import_file.png", "why": "binary"},
+    {"path": "docs/public/donations/", "why": "binary"},
+    {"path": "docs/public/linkding-screenshot.png", "why": "binary"},
+    {"path": "docs/public/linkding-screenshot-dark.png", "why": "binary"},
+    {"path": "docs/src/assets/Add To Linkding.shortcut", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "linkding",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": ["bookmarks", "scripts"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["manage.py", "bookmarks/wsgi.py", "bookmarks/tasks.py"],
+        "packages": ["bookmarks"]
+      }
+    },
+    {
+      "name": "linkding",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": ["bookmarks/frontend", "bookmarks/styles"],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "bookmarks/frontend/index.js",
+          "bookmarks/frontend/dev.js",
+          "bookmarks/styles/theme-light.css",
+          "bookmarks/styles/theme-dark.css"
+        ]
+      }
+    },
+    {
+      "name": "linkding-docs",
+      "kind": "npm-package",
+      "root": "docs",
+      "manifest": "docs/package.json",
+      "source_roots": ["docs/src"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": ["docs/tsconfig.json"]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "python", "version": ">=3.13", "declared_in": "pyproject.toml#project.requires-python"},
+    {"tool": "python", "version": "3.13", "declared_in": ".github/workflows/main.yaml#jobs.unit_tests"},
+    {"tool": "python", "version": "3.13", "declared_in": ".github/workflows/main.yaml#jobs.e2e_tests"},
+    {"tool": "python", "version": "3.13.7-slim-trixie", "declared_in": "docker/default.Dockerfile"},
+    {"tool": "python", "version": "3.13.7-alpine3.22", "declared_in": "docker/alpine.Dockerfile"},
+    {"tool": "python", "version": "3.13", "declared_in": ".devcontainer/devcontainer.json"},
+    {"tool": "uv", "version": "0.8.13", "declared_in": "docker/default.Dockerfile"},
+    {"tool": "uv", "version": "0.8.13", "declared_in": "docker/alpine.Dockerfile"},
+    {"tool": "node", "version": "20", "declared_in": ".github/workflows/main.yaml#jobs.unit_tests"},
+    {"tool": "node", "version": "20", "declared_in": ".github/workflows/main.yaml#jobs.e2e_tests"},
+    {"tool": "node", "version": "22-alpine", "declared_in": "docker/default.Dockerfile"},
+    {"tool": "node", "version": "22-alpine", "declared_in": "docker/alpine.Dockerfile"},
+    {"tool": "node", "version": "22", "declared_in": "docker/default.Dockerfile#NODE_MAJOR"}
+  ],
+  "dependencies": [
+    {"unit": "linkding", "name": "beautifulsoup4", "declared": ">=4.14.3", "resolved": "4.14.3", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "bleach", "declared": ">=6.4.0", "resolved": "6.4.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "bleach-allowlist", "declared": ">=1.0.3", "resolved": "1.0.3", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "django", "declared": ">=6.0.7", "resolved": "6.0.7", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "djangorestframework", "declared": ">=3.16.1", "resolved": "3.17.2", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "huey", "declared": ">=2.5.5", "resolved": "2.5.5", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "markdown", "declared": ">=3.10", "resolved": "3.10", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "mozilla-django-oidc", "declared": ">=5.0.2", "resolved": "5.0.2", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "requests", "declared": ">=2.33.0", "resolved": "2.33.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "supervisor", "declared": ">=4.3.0", "resolved": "4.3.0", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "uwsgi", "declared": ">=2.0.31", "resolved": "2.0.31", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "waybackpy", "declared": ">=3.0.6", "resolved": "3.0.6", "scope": "runtime", "declared_in": "pyproject.toml#project.dependencies"},
+    {"unit": "linkding", "name": "coverage", "declared": ">=7.13.1", "resolved": "7.13.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "cryptography", "declared": ">=50.0.0", "resolved": "50.0.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "django-debug-toolbar", "declared": ">=6.1.0", "resolved": "6.1.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "djlint", "declared": ">=1.36.4", "resolved": "1.36.4", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "playwright", "declared": ">=1.62.0", "resolved": "1.62.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "psycopg", "declared": ">=3.2.9", "resolved": "3.3.2", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "pytest", "declared": ">=9.0.3", "resolved": "9.0.3", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "pytest-django", "declared": ">=4.11.1", "resolved": "4.11.1", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "pytest-xdist", "declared": ">=3.8.0", "resolved": "3.8.0", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "ruff", "declared": ">=0.14.10", "resolved": "0.14.10", "scope": "dev", "declared_in": "pyproject.toml#dependency-groups.dev"},
+    {"unit": "linkding", "name": "psycopg", "declared": ">=3.2.9", "resolved": "3.3.2", "scope": "optional", "declared_in": "pyproject.toml#dependency-groups.postgres"},
+    {"unit": "linkding", "name": "@floating-ui/dom", "declared": "^1.7.4", "resolved": "1.7.4", "scope": "runtime", "declared_in": "package.json#dependencies"},
+    {"unit": "linkding", "name": "@hotwired/turbo", "declared": "^8.0.21", "resolved": "8.0.21", "scope": "runtime", "declared_in": "package.json#dependencies"},
+    {"unit": "linkding", "name": "esbuild", "declared": "^0.28.2", "resolved": "0.28.2", "scope": "runtime", "declared_in": "package.json#dependencies"},
+    {"unit": "linkding", "name": "lit", "declared": "^3.3.1", "resolved": "3.3.1", "scope": "runtime", "declared_in": "package.json#dependencies"},
+    {"unit": "linkding", "name": "prettier", "declared": "^3.3.3", "resolved": "3.6.2", "scope": "dev", "declared_in": "package.json#devDependencies"},
+    {"unit": "linkding-docs", "name": "@astrojs/check", "declared": "^0.9.9", "resolved": "0.9.9", "scope": "runtime", "declared_in": "docs/package.json#dependencies"},
+    {"unit": "linkding-docs", "name": "@astrojs/starlight", "declared": "^0.41.6", "resolved": "0.41.6", "scope": "runtime", "declared_in": "docs/package.json#dependencies"},
+    {"unit": "linkding-docs", "name": "astro", "declared": "^7.3.2", "resolved": "7.3.2", "scope": "runtime", "declared_in": "docs/package.json#dependencies"},
+    {"unit": "linkding-docs", "name": "sharp", "declared": "^0.35.4", "resolved": "0.35.4", "scope": "runtime", "declared_in": "docs/package.json#dependencies"},
+    {"unit": "linkding-docs", "name": "typescript", "declared": "^6.0.3", "resolved": "6.0.3", "scope": "runtime", "declared_in": "docs/package.json#dependencies"}
+  ],
+  "frameworks": [
+    {"name": "Django", "unit": "linkding", "evidence": "bookmarks/settings/base.py#L41"},
+    {"name": "Django REST Framework", "unit": "linkding", "evidence": "bookmarks/settings/base.py#L49"},
+    {"name": "Huey", "unit": "linkding", "evidence": "bookmarks/settings/base.py#L51"},
+    {"name": "Lit", "unit": "linkding", "evidence": "package.json#L14"},
+    {"name": "Hotwired Turbo", "unit": "linkding", "evidence": "package.json#L12"},
+    {"name": "pytest", "unit": "linkding", "evidence": "pytest.ini#L1"},
+    {"name": "Playwright", "unit": "linkding", "evidence": "bookmarks/tests_e2e/helpers.py#L4"},
+    {"name": "Astro", "unit": "linkding-docs", "evidence": "docs/astro.config.mjs#L2"},
+    {"name": "Starlight", "unit": "linkding-docs", "evidence": "docs/astro.config.mjs#L3"}
+  ],
+  "services": [
+    {"name": "SQLite", "kind": "database", "evidence": "bookmarks/settings/base.py#L283"},
+    {"name": "PostgreSQL", "kind": "database", "evidence": "bookmarks/settings/base.py#L273"},
+    {"name": "Internet Archive", "kind": "api", "evidence": "bookmarks/services/tasks.py#L60"},
+    {"name": "Google Favicon service", "kind": "api", "evidence": "bookmarks/settings/base.py#L300"},
+    {"name": "GitHub", "kind": "api", "evidence": "bookmarks/views/settings.py#L144"},
+    {"name": "OpenID Connect provider", "kind": "auth", "evidence": "bookmarks/settings/base.py#L215"},
+    {"name": "Authelia", "kind": "auth", "evidence": "scripts/test-environments/authelia-oidc/compose.yml#L30"},
+    {"name": "Traefik", "kind": "proxy", "evidence": "scripts/test-environments/authelia-oidc/compose.yml#L42"}
+  ],
+  "connections": [
+    {
+      "kind": "static-asset",
+      "key": "bookmarks/static/bundle.js",
+      "provided_by": ["linkding"],
+      "used_by": ["linkding"],
+      "evidence": ["package.json", "bookmarks/templates/shared/head.html"]
+    },
+    {
+      "kind": "static-asset",
+      "key": "bookmarks/static/theme-light.css",
+      "provided_by": ["linkding"],
+      "used_by": ["linkding"],
+      "evidence": ["package.json", "bookmarks/templates/shared/head.html"]
+    },
+    {
+      "kind": "static-asset",
+      "key": "bookmarks/static/theme-dark.css",
+      "provided_by": ["linkding"],
+      "used_by": ["linkding"],
+      "evidence": ["package.json", "bookmarks/templates/shared/head.html"]
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "the repository root holds two units with the same name 'linkding': pyproject.toml (python-project, uv.lock) and package.json (npm-package, package-lock.json); the npm package bundles bookmarks/frontend/ and bookmarks/styles/ with esbuild into bookmarks/static/ for Django templates and collectstatic",
+    "docs/ is an independent Astro + Starlight npm package ('linkding-docs') with its own docs/package-lock.json and docs/tsconfig.json, not part of any npm workspace",
+    "psycopg is declared twice in pyproject.toml under separate uv dependency groups with different extras: psycopg[binary] in dependency-groups.dev and psycopg[c] in dependency-groups.postgres (both resolve to psycopg 3.3.2 in uv.lock)",
+    "package.json places esbuild (a build tool) in dependencies rather than devDependencies, and docs/package.json places @astrojs/check and typescript in dependencies",
+    "bookmarks/settings/__init__.py tries importing bookmarks.settings.dev and falls back to bookmarks.settings.prod; pytest.ini selects bookmarks.settings.dev while uwsgi.ini forces DJANGO_SETTINGS_MODULE=bookmarks.settings.prod",
+    "Huey uses SQLite (data/tasks.sqlite3 via huey.SqliteHuey in bookmarks/settings/base.py) rather than Redis or RabbitMQ",
+    "single-file-cli (npm global 2.0.75 with pinned transitive simple-cdp 1.8.6), Chromium, uBlock Origin Lite (downloaded by scripts/setup-ublock.sh), and the compiled SQLite ICU extension libicu.so are built/installed only inside docker/default.Dockerfile and docker/alpine.Dockerfile, outside pyproject.toml and package.json",
+    "bookmarks/static/vendor/Readability.js (Mozilla Readability) is vendored directly into static files outside package.json and used in bookmarks/templates/bookmarks/read.html",
+    "bookmarks/services/monolith.py and LD_MONOLITH_PATH/LD_MONOLITH_OPTIONS remain in source and tests as an unused legacy snapshot prototype superseded by single-file",
+    "django.contrib.admin, django.contrib.auth, rest_framework, huey.contrib.djhuey, and mozilla_django_oidc contribute routes, templates, and tables beyond the files inside bookmarks/",
+    "CI workflows use Node 20 (.github/workflows/main.yaml) whereas docker/default.Dockerfile and docker/alpine.Dockerfile use node:22-alpine and NodeSource NODE_MAJOR=22",
+    "bookmarks/templates/bookmarks/read.html, settings/bookmarklet.js, and settings/bookmarklet_clientside.js are Django-rendered templates (HTML and JS), while bookmarks/templates/opensearch.xml is a Django-rendered XML template"
+  ],
+  "cases": [
+    "shared-root",
+    "shared-name",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "undeclared-connections"
+  ]
+}

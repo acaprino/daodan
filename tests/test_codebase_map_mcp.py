@@ -1048,7 +1048,7 @@ class SystemMapServiceTests(unittest.TestCase):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from daodan.core import system_brief
         from test_codebase_map_system_map import TEST_MAP
-        bench = Path(__file__).resolve().parents[1] / "benchmarks/flow-model"
+        bench = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/flow-model"
         cls.temporary = tempfile.TemporaryDirectory(prefix="map-mcp-system-")
         project = Path(cls.temporary.name).resolve()
         shutil.copytree(bench / "app", project / "app")
@@ -1093,6 +1093,10 @@ class SystemMapServiceTests(unittest.TestCase):
         self.assertEqual({n["name"] for n in people["nodes"]}, {"Cliente", "Checkout", "Badge pagamento"})
         self.assertEqual(self.service.flows("system", start="app/web/badge.ts::renderBadge", direction="to",
                                             level="dati")["status"], "ok")
+        with self.assertRaisesRegex(ValueError, "'logico' ora si chiama 'moduli'"):
+            self.service.flows("system", start="app/web/badge.ts::renderBadge", direction="to", level="logico")
+        with self.assertRaisesRegex(ValueError, "'infrastruttura' ora si chiama 'fisico'"):
+            self.service.flows("system", about="Pagare un ordine", levels=["infrastruttura"])
 
     def test_ast_candidates_are_inspectable_before_rules_and_do_not_count_as_covered_entries(self):
         from daodan.core import entries

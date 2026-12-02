@@ -1,0 +1,1323 @@
+{
+  "case": "sveltekit-realworld",
+  "root": "sveltekit-realworld-df796708",
+  "commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
+  "scope": "sistema",
+  "made": "2026-11-29",
+  "nodes": [
+    {
+      "name": "Conduit",
+      "type": "altro",
+      "members": ["."],
+      "what": "Full-stack RealWorld blogging web application built with SvelteKit on top of the external RealWorld REST API.",
+      "proof": [
+        {"at": "package.json:2", "has": "\"name\": \"realworld.svelte.dev\""},
+        {"at": "src/routes/+page.svelte:16", "has": "<title>Conduit</title>"}
+      ]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "Conduit",
+      "on": ["Browser", "Vercel"],
+      "members": ["src", "static", "svelte.config.js", "vite.config.js", "jsconfig.json"],
+      "what": "SvelteKit application serving server-rendered pages, form actions, session cookie middleware and the RealWorld API HTTP client.",
+      "proof": [
+        {"at": "svelte.config.js:9", "has": "adapter: adapter()"},
+        {"at": "vite.config.js:5", "has": "plugins: [sveltekit()]"}
+      ]
+    },
+    {
+      "name": "App shell",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "src/app.html",
+        "src/routes/+layout.svelte",
+        "src/routes/+layout.server.js",
+        "src/routes/Nav.svelte",
+        "src/routes/PreloadingIndicator.svelte",
+        "src/routes/+error.svelte",
+        "src/lib/ListErrors.svelte",
+        "src/lib/constants.js",
+        "src/lib/assets",
+        "static"
+      ],
+      "what": "Shared HTML document shell, top navigation bar, client navigation progress bar, error boundary page, shared error list and static assets.",
+      "proof": [
+        {"at": "src/routes/+layout.svelte:18", "has": "<Nav />"},
+        {"at": "src/routes/+error.svelte:10", "has": "page.status === 404"}
+      ]
+    },
+    {
+      "name": "Home feed",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "src/routes/+page.svelte",
+        "src/routes/+page.server.js",
+        "src/routes/Pagination.svelte",
+        "src/lib/ArticleList/index.svelte",
+        "src/lib/ArticleList/ArticlePreview.svelte"
+      ],
+      "routes": ["GET /"],
+      "what": "Landing page displaying the Global Feed, authenticated Your Feed, tag-filtered articles, popular tags sidebar, pagination and article preview cards.",
+      "proof": [
+        {"at": "src/routes/+page.server.js:5", "has": "export async function load({ locals, url })"},
+        {"at": "src/routes/+page.svelte:38", "has": "Global Feed"}
+      ]
+    },
+    {
+      "name": "Article page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "src/routes/article/[slug]/+page.svelte",
+        "src/routes/article/[slug]/+page.server.js",
+        "src/routes/article/[slug]/ArticleMeta.svelte",
+        "src/routes/article/[slug]/CommentContainer.svelte",
+        "src/routes/article/[slug]/CommentInput.svelte",
+        "src/routes/article/[slug]/Comment.svelte"
+      ],
+      "routes": [
+        "GET /article/[slug]",
+        "POST /article/[slug]?/createComment",
+        "POST /article/[slug]?/deleteComment",
+        "POST /article/[slug]?/deleteArticle",
+        "POST /article/[slug]?/toggleFavorite"
+      ],
+      "what": "Article detail page rendering sanitized Markdown content, author edit/delete actions, comment creation/deletion and favorite toggling.",
+      "proof": [
+        {"at": "src/routes/article/[slug]/+page.server.js:7", "has": "export async function load({ locals, params })"},
+        {"at": "src/routes/article/[slug]/+page.server.js:20", "has": "export const actions = {"}
+      ]
+    },
+    {
+      "name": "Article editor",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "src/routes/editor/+page.svelte",
+        "src/routes/editor/+page.server.js",
+        "src/routes/editor/[slug]/+page.svelte",
+        "src/routes/editor/[slug]/+page.server.js",
+        "src/routes/editor/Editor.svelte"
+      ],
+      "routes": [
+        "GET /editor",
+        "POST /editor",
+        "GET /editor/[slug]",
+        "POST /editor/[slug]"
+      ],
+      "what": "Authenticated editor screen to compose and publish new articles or modify existing articles and their tags.",
+      "proof": [
+        {"at": "src/routes/editor/+page.server.js:10", "has": "export const actions = {"},
+        {"at": "src/routes/editor/[slug]/+page.server.js:12", "has": "export const actions = {"}
+      ]
+    },
+    {
+      "name": "Sign in",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "src/routes/login/+page.svelte",
+        "src/routes/login/+page.server.js"
+      ],
+      "routes": ["GET /login", "POST /login"],
+      "what": "Authentication page where a visitor submits email and password to sign in.",
+      "proof": [
+        {"at": "src/routes/login/+page.svelte:16", "has": "<h1 class=\"text-xs-center\">Sign In</h1>"},
+        {"at": "src/routes/login/+page.server.js:14", "has": "api.post('users/login'"}
+      ]
+    },
+    {
+      "name": "Sign up",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "src/routes/register/+page.svelte",
+        "src/routes/register/+page.server.js"
+      ],
+      "routes": ["GET /register", "POST /register"],
+      "what": "Registration page where a visitor creates a new Conduit account with username, email and password.",
+      "proof": [
+        {"at": "src/routes/register/+page.svelte:16", "has": "<h1 class=\"text-xs-center\">Sign up</h1>"},
+        {"at": "src/routes/register/+page.server.js:21", "has": "api.post('users', { user })"}
+      ]
+    },
+    {
+      "name": "User profile",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "src/routes/profile/+page.js",
+        "src/routes/profile/+page.svelte",
+        "src/routes/profile/@[user]/+layout.svelte",
+        "src/routes/profile/@[user]/+layout.server.js",
+        "src/routes/profile/@[user]/+page.svelte",
+        "src/routes/profile/@[user]/+page.server.js",
+        "src/routes/profile/@[user]/favorites/+page.svelte",
+        "src/routes/profile/@[user]/favorites/+page.server.js",
+        "src/routes/profile/@[user]/get_articles.js",
+        "src/lib/ArticleList/index.svelte",
+        "src/lib/ArticleList/ArticlePreview.svelte"
+      ],
+      "routes": [
+        "GET /profile",
+        "GET /profile/@[user]",
+        "POST /profile/@[user]?/toggleFollow",
+        "GET /profile/@[user]/favorites"
+      ],
+      "what": "Profile screen displaying user bio, follow toggle and tabs for authored and favorited articles, plus the /profile redirect.",
+      "proof": [
+        {"at": "src/routes/profile/@[user]/+layout.server.js:4", "has": "api.get(`profiles/${params.user}`"},
+        {"at": "src/routes/profile/@[user]/+page.server.js:13", "has": "toggleFollow: async"}
+      ]
+    },
+    {
+      "name": "Settings",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "src/routes/settings/+page.svelte",
+        "src/routes/settings/+page.server.js"
+      ],
+      "routes": [
+        "GET /settings",
+        "POST /settings?/save",
+        "POST /settings?/logout"
+      ],
+      "what": "Authenticated account settings page to update profile details, email or password, and sign out.",
+      "proof": [
+        {"at": "src/routes/settings/+page.svelte:16", "has": "<h1 class=\"text-xs-center\">Your Settings</h1>"},
+        {"at": "src/routes/settings/+page.server.js:28", "has": "api.put('user', { user }"}
+      ]
+    },
+    {
+      "name": "Session handling",
+      "type": "autenticazione",
+      "inside": "Web app",
+      "members": ["src/hooks.server.js"],
+      "what": "SvelteKit server handle hook that reads and decodes the jwt cookie into event.locals.user on every request.",
+      "proof": [
+        {"at": "src/hooks.server.js:2", "has": "export function handle({ event, resolve })"},
+        {"at": "src/hooks.server.js:4", "has": "event.locals.user = jwt ? JSON.parse(atob(jwt)) : null;"}
+      ]
+    },
+    {
+      "name": "Session cookie",
+      "type": "entità",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["store:cookies/jwt"],
+      "what": "Browser cookie named jwt storing the base64-encoded JSON user profile and API authentication token.",
+      "proof": [
+        {"at": "src/hooks.server.js:3", "has": "const jwt = event.cookies.get('jwt');"},
+        {"at": "src/routes/login/+page.server.js:26", "has": "cookies.set('jwt', value, { path: '/' });"}
+      ]
+    },
+    {
+      "name": "Visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/routes/+page.svelte:20",
+        "src/routes/Nav.svelte:34",
+        "src/routes/article/[slug]/CommentContainer.svelte:13"
+      ],
+      "what": "Unauthenticated person who browses public feeds, articles and profiles, and signs in or registers.",
+      "proof": [
+        {"at": "src/routes/Nav.svelte:36", "has": "href=\"/login\""},
+        {"at": "src/routes/article/[slug]/CommentContainer.svelte:15", "has": "<a href=\"/login\">Sign in</a>"}
+      ]
+    },
+    {
+      "name": "Signed-in user",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/routes/+page.svelte:42",
+        "src/routes/Nav.svelte:16",
+        "src/routes/settings/+page.svelte:16"
+      ],
+      "what": "Authenticated user who reads their personal feed, writes and edits articles, comments, favorites articles, follows authors and updates settings.",
+      "proof": [
+        {"at": "src/routes/Nav.svelte:16", "has": "{#if page.data.user}"},
+        {"at": "src/routes/+page.svelte:44", "has": "Your Feed"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["src/app.html:1", "static/manifest.json:1"],
+      "what": "Web browser displaying the Conduit interface, sending requests and holding the jwt session cookie.",
+      "proof": [
+        {"at": "src/app.html:1", "has": "<!doctype html>"},
+        {"at": "static/manifest.json:4", "has": "\"name\": \"Svelte RealWorld\""}
+      ]
+    },
+    {
+      "name": "RealWorld API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "application backend and data store",
+      "mode": "JSON REST API calls over HTTPS with token authentication",
+      "evidence": ["src/lib/api.js:3", "src/lib/api.js:17"],
+      "what": "External RealWorld REST backend at https://api.realworld.show/api storing users, profiles, articles, comments, favorites, follows and tags.",
+      "proof": [
+        {"at": "src/lib/api.js:3", "has": "const base = 'https://api.realworld.show/api';"},
+        {"at": "src/lib/api.js:17", "has": "const res = await fetch(`${base}/${path}`, opts);"}
+      ]
+    },
+    {
+      "name": "Vercel",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "vercel",
+      "family": "provider",
+      "role": "application hosting and deployment platform",
+      "mode": "SvelteKit deployment adapter",
+      "evidence": ["package.json:15", "svelte.config.js:1", "svelte.config.js:9"],
+      "what": "Deployment platform targeted by @sveltejs/adapter-vercel during production builds.",
+      "proof": [
+        {"at": "svelte.config.js:1", "has": "import adapter from '@sveltejs/adapter-vercel';"},
+        {"at": "svelte.config.js:9", "has": "adapter: adapter()"}
+      ]
+    },
+    {
+      "name": "Ionicons",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "ionicons",
+      "family": "provider",
+      "role": "icon font stylesheet CDN",
+      "mode": "browser CSS stylesheet request",
+      "evidence": ["src/app.html:10"],
+      "what": "External CDN at code.ionicframework.com serving the Ionicons 2.0.1 CSS stylesheet.",
+      "proof": [
+        {"at": "src/app.html:10", "has": "code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css"}
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "web font stylesheet CDN",
+      "mode": "browser CSS stylesheet request",
+      "evidence": ["src/app.html:15"],
+      "what": "External CDN at fonts.googleapis.com serving the Titillium Web, Source Serif Pro, Merriweather Sans and Source Sans Pro font families.",
+      "proof": [
+        {"at": "src/app.html:15", "has": "fonts.googleapis.com/css?family=Titillium+Web"}
+      ]
+    },
+    {
+      "name": "ProductionReady static CDN",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "fallback avatar image host",
+      "mode": "browser image request",
+      "evidence": ["src/lib/constants.js:2", "src/routes/article/[slug]/CommentInput.svelte:15"],
+      "what": "External static host at static.productionready.io serving the default avatar image when a user has no profile image.",
+      "proof": [
+        {"at": "src/lib/constants.js:2", "has": "https://static.productionready.io/images/smiley-cyrus.jpg"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "User sign-up",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Sign up", "RealWorld API", "Session cookie", "Home feed"],
+      "entries": [
+        {"node": "Visitor", "kind": "controllo dell'interfaccia", "what": "submits the Sign up form on /register"}
+      ],
+      "effects": [
+        {"node": "Session cookie", "what": "stores the base64-encoded user profile and JWT token"},
+        {"node": "Home feed", "what": "redirects the newly registered user to /"}
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Sign up",
+          "data": "username, email and password",
+          "kind": "attiva",
+          "cite": "src/routes/register/+page.svelte:23",
+          "has": "<form use:enhance method=\"POST\">"
+        },
+        {
+          "from": "Sign up",
+          "to": "RealWorld API",
+          "data": "POST /api/users registration payload",
+          "kind": "chiama",
+          "cite": "src/routes/register/+page.server.js:21",
+          "has": "api.post('users', { user })"
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Sign up",
+          "data": "created user profile and JWT token",
+          "kind": "legge",
+          "cite": "src/routes/register/+page.server.js:21",
+          "has": "const body = await api.post('users'"
+        },
+        {
+          "from": "Sign up",
+          "to": "Session cookie",
+          "data": "base64-encoded user and JWT token",
+          "kind": "scrive",
+          "cite": "src/routes/register/+page.server.js:28",
+          "has": "cookies.set('jwt', value, { path: '/' });"
+        },
+        {
+          "from": "Sign up",
+          "to": "Home feed",
+          "data": "307 redirect to /",
+          "kind": "attiva",
+          "cite": "src/routes/register/+page.server.js:30",
+          "has": "redirect(307, '/');"
+        }
+      ]
+    },
+    {
+      "name": "User sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Sign in", "RealWorld API", "Session cookie", "Home feed"],
+      "entries": [
+        {"node": "Visitor", "kind": "controllo dell'interfaccia", "what": "submits the Sign in form on /login"}
+      ],
+      "effects": [
+        {"node": "Session cookie", "what": "stores the base64-encoded user profile and JWT token"},
+        {"node": "Home feed", "what": "redirects the authenticated user to /"}
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Sign in",
+          "data": "email and password",
+          "kind": "attiva",
+          "cite": "src/routes/login/+page.svelte:23",
+          "has": "<form use:enhance method=\"POST\">"
+        },
+        {
+          "from": "Sign in",
+          "to": "RealWorld API",
+          "data": "POST /api/users/login credentials",
+          "kind": "chiama",
+          "cite": "src/routes/login/+page.server.js:14",
+          "has": "api.post('users/login'"
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Sign in",
+          "data": "authenticated user profile and JWT token",
+          "kind": "legge",
+          "cite": "src/routes/login/+page.server.js:14",
+          "has": "const body = await api.post('users/login'"
+        },
+        {
+          "from": "Sign in",
+          "to": "Session cookie",
+          "data": "base64-encoded user and JWT token",
+          "kind": "scrive",
+          "cite": "src/routes/login/+page.server.js:26",
+          "has": "cookies.set('jwt', value, { path: '/' });"
+        },
+        {
+          "from": "Sign in",
+          "to": "Home feed",
+          "data": "307 redirect to /",
+          "kind": "attiva",
+          "cite": "src/routes/login/+page.server.js:28",
+          "has": "redirect(307, '/');"
+        }
+      ]
+    },
+    {
+      "name": "User sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Settings", "Session cookie"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "clicks the logout button on /settings"}
+      ],
+      "effects": [
+        {"node": "Session cookie", "what": "deletes the jwt cookie"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Settings",
+          "data": "logout form submission",
+          "kind": "attiva",
+          "cite": "src/routes/settings/+page.svelte:86",
+          "has": "action=\"?/logout\""
+        },
+        {
+          "from": "Settings",
+          "to": "Session cookie",
+          "data": "deletion of jwt cookie",
+          "kind": "scrive",
+          "cite": "src/routes/settings/+page.server.js:11",
+          "has": "cookies.delete('jwt', { path: '/' });"
+        }
+      ]
+    },
+    {
+      "name": "Request session resolution",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": ["Session cookie", "Session handling", "App shell"],
+      "entries": [
+        {"node": "Session cookie", "kind": "rotta", "what": "incoming HTTP request carrying the jwt cookie"}
+      ],
+      "effects": [
+        {"node": "App shell", "what": "exposes username, email, image and bio to layout and pages"}
+      ],
+      "arrows": [
+        {
+          "from": "Session cookie",
+          "to": "Session handling",
+          "data": "base64-encoded jwt cookie",
+          "kind": "legge",
+          "cite": "src/hooks.server.js:3",
+          "has": "const jwt = event.cookies.get('jwt');"
+        },
+        {
+          "from": "Session handling",
+          "to": "App shell",
+          "data": "decoded user object in event.locals.user",
+          "kind": "trasferisce",
+          "cite": "src/routes/+layout.server.js:4",
+          "has": "user: locals.user && {"
+        }
+      ]
+    },
+    {
+      "name": "Account settings update",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Settings", "RealWorld API", "Session cookie"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "submits the Update Settings form on /settings"}
+      ],
+      "effects": [
+        {"node": "RealWorld API", "what": "persists updated user profile and credentials"},
+        {"node": "Session cookie", "what": "overwrites the jwt cookie with the updated user payload"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Settings",
+          "data": "image URL, username, bio, email and optional new password",
+          "kind": "attiva",
+          "cite": "src/routes/settings/+page.svelte:28",
+          "has": "action=\"?/save\""
+        },
+        {
+          "from": "Settings",
+          "to": "RealWorld API",
+          "data": "PUT /api/user payload with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/settings/+page.server.js:28",
+          "has": "api.put('user', { user }, locals.user.token)"
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Settings",
+          "data": "updated user profile and token",
+          "kind": "legge",
+          "cite": "src/routes/settings/+page.server.js:28",
+          "has": "const body = await api.put('user'"
+        },
+        {
+          "from": "Settings",
+          "to": "Session cookie",
+          "data": "updated base64-encoded user session",
+          "kind": "scrive",
+          "cite": "src/routes/settings/+page.server.js:32",
+          "has": "cookies.set('jwt', value, { path: '/' });"
+        }
+      ]
+    },
+    {
+      "name": "Global and tagged feed browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Home feed", "RealWorld API"],
+      "entries": [
+        {"node": "Visitor", "kind": "rotta", "what": "opens / or chooses a tag or page number"}
+      ],
+      "effects": [
+        {"node": "Home feed", "what": "renders paginated articles and popular tags"}
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Home feed",
+          "data": "GET / with optional tag and page query parameters",
+          "kind": "attiva",
+          "cite": "src/routes/+page.server.js:5",
+          "has": "export async function load({ locals, url })"
+        },
+        {
+          "from": "Home feed",
+          "to": "RealWorld API",
+          "data": "GET /api/articles with limit, offset and optional tag",
+          "kind": "chiama",
+          "cite": "src/routes/+page.server.js:19",
+          "has": "api.get(`${endpoint}?${q}`, locals.user?.token)"
+        },
+        {
+          "from": "Home feed",
+          "to": "RealWorld API",
+          "data": "GET /api/tags request",
+          "kind": "chiama",
+          "cite": "src/routes/+page.server.js:20",
+          "has": "api.get('tags')"
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Home feed",
+          "data": "articles list, total count and popular tags",
+          "kind": "legge",
+          "cite": "src/routes/+page.server.js:18",
+          "has": "const [{ articles, articlesCount }, { tags }]"
+        }
+      ]
+    },
+    {
+      "name": "Personal feed browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Home feed", "RealWorld API"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "clicks Your Feed on /"}
+      ],
+      "effects": [
+        {"node": "Home feed", "what": "renders paginated articles from followed authors and popular tags"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Home feed",
+          "data": "GET /?tab=feed request",
+          "kind": "attiva",
+          "cite": "src/routes/+page.svelte:44",
+          "has": "href=\"/?tab=feed\""
+        },
+        {
+          "from": "Home feed",
+          "to": "RealWorld API",
+          "data": "GET /api/articles/feed with limit, offset and auth token",
+          "kind": "chiama",
+          "cite": "src/routes/+page.server.js:10",
+          "has": "const endpoint = tab === 'feed' ? 'articles/feed' : 'articles';"
+        },
+        {
+          "from": "Home feed",
+          "to": "RealWorld API",
+          "data": "GET /api/tags request",
+          "kind": "chiama",
+          "cite": "src/routes/+page.server.js:20",
+          "has": "api.get('tags')"
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Home feed",
+          "data": "followed authors' articles, total count and tags",
+          "kind": "legge",
+          "cite": "src/routes/+page.server.js:19",
+          "has": "api.get(`${endpoint}?${q}`, locals.user?.token)"
+        }
+      ]
+    },
+    {
+      "name": "Article reading",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Article page", "RealWorld API"],
+      "entries": [
+        {"node": "Visitor", "kind": "rotta", "what": "opens /article/[slug]"}
+      ],
+      "effects": [
+        {"node": "Article page", "what": "renders sanitized HTML article body, tags and comments"}
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Article page",
+          "data": "article slug in GET /article/[slug]",
+          "kind": "attiva",
+          "cite": "src/routes/article/[slug]/+page.server.js:7",
+          "has": "export async function load({ locals, params })"
+        },
+        {
+          "from": "Article page",
+          "to": "RealWorld API",
+          "data": "GET /api/articles/{slug}",
+          "kind": "chiama",
+          "cite": "src/routes/article/[slug]/+page.server.js:9",
+          "has": "api.get(`articles/${params.slug}`, locals.user?.token)"
+        },
+        {
+          "from": "Article page",
+          "to": "RealWorld API",
+          "data": "GET /api/articles/{slug}/comments",
+          "kind": "chiama",
+          "cite": "src/routes/article/[slug]/+page.server.js:10",
+          "has": "api.get(`articles/${params.slug}/comments`, locals.user?.token)"
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Article page",
+          "data": "article Markdown body, metadata and comment list",
+          "kind": "legge",
+          "cite": "src/routes/article/[slug]/+page.server.js:8",
+          "has": "const [{ article }, { comments }]"
+        }
+      ]
+    },
+    {
+      "name": "Article publication",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Article editor", "RealWorld API", "Article page"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "submits the Publish Article form on /editor"}
+      ],
+      "effects": [
+        {"node": "RealWorld API", "what": "creates the new article"},
+        {"node": "Article page", "what": "redirects the author to /article/{slug}"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Article editor",
+          "data": "title, description, Markdown body and tags",
+          "kind": "attiva",
+          "cite": "src/routes/editor/Editor.svelte:18",
+          "has": "<form use:enhance method=\"POST\">"
+        },
+        {
+          "from": "Article editor",
+          "to": "RealWorld API",
+          "data": "POST /api/articles payload with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/editor/+page.server.js:16",
+          "has": "const result = await api.post("
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Article editor",
+          "data": "created article slug",
+          "kind": "legge",
+          "cite": "src/routes/editor/+page.server.js:31",
+          "has": "result.article.slug"
+        },
+        {
+          "from": "Article editor",
+          "to": "Article page",
+          "data": "303 redirect to /article/{slug}",
+          "kind": "attiva",
+          "cite": "src/routes/editor/+page.server.js:31",
+          "has": "redirect(303, `/article/${result.article.slug}`);"
+        }
+      ]
+    },
+    {
+      "name": "Article editing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Article editor", "RealWorld API", "Article page"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "opens /editor/[slug] and submits the updated article"}
+      ],
+      "effects": [
+        {"node": "RealWorld API", "what": "updates the existing article"},
+        {"node": "Article page", "what": "redirects the author to /article/{slug}"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Article editor",
+          "data": "article slug in GET /editor/[slug]",
+          "kind": "attiva",
+          "cite": "src/routes/editor/[slug]/+page.server.js:4",
+          "has": "export async function load({ locals, params })"
+        },
+        {
+          "from": "Article editor",
+          "to": "RealWorld API",
+          "data": "GET /api/articles/{slug} with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/editor/[slug]/+page.server.js:7",
+          "has": "api.get(`articles/${params.slug}`, locals.user.token)"
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Article editor",
+          "data": "existing article fields and tag list",
+          "kind": "legge",
+          "cite": "src/routes/editor/[slug]/+page.server.js:7",
+          "has": "const { article } = await api.get("
+        },
+        {
+          "from": "Signed-in user",
+          "to": "Article editor",
+          "data": "updated title, description, Markdown body and tags",
+          "kind": "attiva",
+          "cite": "src/routes/editor/Editor.svelte:86",
+          "has": "Publish Article"
+        },
+        {
+          "from": "Article editor",
+          "to": "RealWorld API",
+          "data": "PUT /api/articles/{slug} payload with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/editor/[slug]/+page.server.js:18",
+          "has": "const result = await api.put("
+        },
+        {
+          "from": "RealWorld API",
+          "to": "Article editor",
+          "data": "updated article slug",
+          "kind": "legge",
+          "cite": "src/routes/editor/[slug]/+page.server.js:33",
+          "has": "result.article.slug"
+        },
+        {
+          "from": "Article editor",
+          "to": "Article page",
+          "data": "303 redirect to /article/{slug}",
+          "kind": "attiva",
+          "cite": "src/routes/editor/[slug]/+page.server.js:33",
+          "has": "redirect(303, `/article/${result.article.slug}`);"
+        }
+      ]
+    },
+    {
+      "name": "Article deletion",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Article page", "RealWorld API", "Home feed"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "clicks Delete Article on /article/[slug]"}
+      ],
+      "effects": [
+        {"node": "RealWorld API", "what": "deletes the article"},
+        {"node": "Home feed", "what": "redirects the author to /"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Article page",
+          "data": "deleteArticle form submission",
+          "kind": "attiva",
+          "cite": "src/routes/article/[slug]/ArticleMeta.svelte:25",
+          "has": "action=\"?/deleteArticle\""
+        },
+        {
+          "from": "Article page",
+          "to": "RealWorld API",
+          "data": "DELETE /api/articles/{slug} with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/article/[slug]/+page.server.js:49",
+          "has": "api.del(`articles/${params.slug}`, locals.user.token)"
+        },
+        {
+          "from": "Article page",
+          "to": "Home feed",
+          "data": "307 redirect to /",
+          "kind": "attiva",
+          "cite": "src/routes/article/[slug]/+page.server.js:50",
+          "has": "redirect(307, '/');"
+        }
+      ]
+    },
+    {
+      "name": "Comment creation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Article page", "RealWorld API"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "submits the Post Comment form on /article/[slug]"}
+      ],
+      "effects": [
+        {"node": "RealWorld API", "what": "stores the new comment on the article"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Article page",
+          "data": "comment body text",
+          "kind": "attiva",
+          "cite": "src/routes/article/[slug]/CommentInput.svelte:8",
+          "has": "action=\"?/createComment\""
+        },
+        {
+          "from": "Article page",
+          "to": "RealWorld API",
+          "data": "POST /api/articles/{slug}/comments payload with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/article/[slug]/+page.server.js:26",
+          "has": "await api.post("
+        }
+      ]
+    },
+    {
+      "name": "Comment deletion",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Article page", "RealWorld API"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "clicks Delete comment on /article/[slug]"}
+      ],
+      "effects": [
+        {"node": "RealWorld API", "what": "deletes the selected comment"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Article page",
+          "data": "comment id in deleteComment form action",
+          "kind": "attiva",
+          "cite": "src/routes/article/[slug]/Comment.svelte:24",
+          "has": "action=\"?/deleteComment&id={comment.id}\""
+        },
+        {
+          "from": "Article page",
+          "to": "RealWorld API",
+          "data": "DELETE /api/articles/{slug}/comments/{id} with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/article/[slug]/+page.server.js:41",
+          "has": "api.del(`articles/${params.slug}/comments/${id}`"
+        }
+      ]
+    },
+    {
+      "name": "Article favorite toggle",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "Home feed", "User profile", "Article page", "RealWorld API"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "clicks the favorite heart button on an article preview card"}
+      ],
+      "effects": [
+        {"node": "RealWorld API", "what": "adds or removes the article from the user's favorites"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Home feed",
+          "data": "current favorited checkbox state",
+          "kind": "attiva",
+          "cite": "src/lib/ArticleList/ArticlePreview.svelte:21",
+          "has": "action=\"/article/{article.slug}?/toggleFavorite\""
+        },
+        {
+          "from": "Home feed",
+          "to": "Article page",
+          "data": "POST /article/[slug]?/toggleFavorite form submission",
+          "kind": "chiama",
+          "cite": "src/lib/ArticleList/ArticlePreview.svelte:21",
+          "has": "toggleFavorite"
+        },
+        {
+          "from": "Signed-in user",
+          "to": "User profile",
+          "data": "current favorited checkbox state from a profile article list",
+          "kind": "attiva",
+          "cite": "src/routes/profile/@[user]/+page.svelte:7",
+          "has": "<ArticleList articles={data.articles} />"
+        },
+        {
+          "from": "User profile",
+          "to": "Article page",
+          "data": "POST /article/[slug]?/toggleFavorite form submission",
+          "kind": "chiama",
+          "cite": "src/lib/ArticleList/ArticlePreview.svelte:21",
+          "has": "toggleFavorite"
+        },
+        {
+          "from": "Article page",
+          "to": "RealWorld API",
+          "data": "POST /api/articles/{slug}/favorite with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/article/[slug]/+page.server.js:60",
+          "has": "api.post(`articles/${params.slug}/favorite`"
+        },
+        {
+          "from": "Article page",
+          "to": "RealWorld API",
+          "data": "DELETE /api/articles/{slug}/favorite with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/article/[slug]/+page.server.js:62",
+          "has": "api.del(`articles/${params.slug}/favorite`"
+        }
+      ]
+    },
+    {
+      "name": "Author profile viewing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "User profile", "RealWorld API"],
+      "entries": [
+        {"node": "Visitor", "kind": "rotta", "what": "opens /profile/@[user]"}
+      ],
+      "effects": [
+        {"node": "User profile", "what": "renders the author's profile header and authored articles"}
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "User profile",
+          "data": "username parameter in GET /profile/@[user]",
+          "kind": "attiva",
+          "cite": "src/routes/profile/@[user]/+page.server.js:6",
+          "has": "export async function load(event)"
+        },
+        {
+          "from": "User profile",
+          "to": "RealWorld API",
+          "data": "GET /api/profiles/{user}",
+          "kind": "chiama",
+          "cite": "src/routes/profile/@[user]/+layout.server.js:4",
+          "has": "api.get(`profiles/${params.user}`"
+        },
+        {
+          "from": "User profile",
+          "to": "RealWorld API",
+          "data": "GET /api/articles filtered by author",
+          "kind": "chiama",
+          "cite": "src/routes/profile/@[user]/get_articles.js:12",
+          "has": "const { articles, articlesCount } = await api.get("
+        },
+        {
+          "from": "RealWorld API",
+          "to": "User profile",
+          "data": "profile metadata and authored articles",
+          "kind": "legge",
+          "cite": "src/routes/profile/@[user]/+layout.server.js:4",
+          "has": "const { profile } = await api.get("
+        }
+      ]
+    },
+    {
+      "name": "User favorited articles viewing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "User profile", "RealWorld API"],
+      "entries": [
+        {"node": "Visitor", "kind": "controllo dell'interfaccia", "what": "selects the Favorites tab on /profile/@[user]"}
+      ],
+      "effects": [
+        {"node": "User profile", "what": "renders articles favorited by that user"}
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "User profile",
+          "data": "GET /profile/@[user]/favorites request",
+          "kind": "attiva",
+          "cite": "src/routes/profile/@[user]/+layout.svelte:83",
+          "has": "href=\"/profile/@{data.profile.username}/favorites\""
+        },
+        {
+          "from": "User profile",
+          "to": "RealWorld API",
+          "data": "GET /api/profiles/{user}",
+          "kind": "chiama",
+          "cite": "src/routes/profile/@[user]/+layout.server.js:4",
+          "has": "api.get(`profiles/${params.user}`"
+        },
+        {
+          "from": "User profile",
+          "to": "RealWorld API",
+          "data": "GET /api/articles filtered by favorited",
+          "kind": "chiama",
+          "cite": "src/routes/profile/@[user]/favorites/+page.server.js:5",
+          "has": "get_articles(event, 'favorited')"
+        },
+        {
+          "from": "RealWorld API",
+          "to": "User profile",
+          "data": "profile metadata and favorited articles",
+          "kind": "legge",
+          "cite": "src/routes/profile/@[user]/get_articles.js:12",
+          "has": "const { articles, articlesCount } = await api.get("
+        }
+      ]
+    },
+    {
+      "name": "Author follow toggle",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "User profile", "RealWorld API"],
+      "entries": [
+        {"node": "Signed-in user", "kind": "controllo dell'interfaccia", "what": "clicks Follow or Unfollow on /profile/@[user]"}
+      ],
+      "effects": [
+        {"node": "RealWorld API", "what": "creates or removes the follow relationship"}
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "User profile",
+          "data": "current following checkbox state",
+          "kind": "attiva",
+          "cite": "src/routes/profile/@[user]/+layout.svelte:33",
+          "has": "action=\"/profile/@{data.profile.username}?/toggleFollow\""
+        },
+        {
+          "from": "User profile",
+          "to": "RealWorld API",
+          "data": "POST /api/profiles/{user}/follow with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/profile/@[user]/+page.server.js:20",
+          "has": "api.post(`profiles/${params.user}/follow`"
+        },
+        {
+          "from": "User profile",
+          "to": "RealWorld API",
+          "data": "DELETE /api/profiles/{user}/follow with auth token",
+          "kind": "chiama",
+          "cite": "src/routes/profile/@[user]/+page.server.js:21",
+          "has": "api.del(`profiles/${params.user}/follow`"
+        }
+      ]
+    },
+    {
+      "name": "Profile shortcut redirect",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": ["Visitor", "Signed-in user", "User profile", "Sign in"],
+      "entries": [
+        {"node": "Visitor", "kind": "rotta", "what": "opens /profile directly"},
+        {"node": "Signed-in user", "kind": "rotta", "what": "opens /profile directly"}
+      ],
+      "effects": [
+        {"node": "User profile", "what": "redirects a signed-in user to /profile/@{username}"},
+        {"node": "Sign in", "what": "redirects an unauthenticated visitor to /login"}
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "User profile",
+          "data": "GET /profile request",
+          "kind": "attiva",
+          "cite": "src/routes/profile/+page.js:3",
+          "has": "export async function load({ parent })"
+        },
+        {
+          "from": "Signed-in user",
+          "to": "User profile",
+          "data": "GET /profile request by signed-in user",
+          "kind": "attiva",
+          "cite": "src/routes/profile/+page.js:5",
+          "has": "redirect(307, user ? `/profile/@${user.username}` : '/login');"
+        },
+        {
+          "from": "User profile",
+          "to": "Sign in",
+          "data": "307 redirect to /login when unauthenticated",
+          "kind": "attiva",
+          "cite": "src/routes/profile/+page.js:5",
+          "has": "redirect(307, user ? `/profile/@${user.username}` : '/login');"
+        }
+      ]
+    },
+    {
+      "name": "External stylesheet loading",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Browser", "App shell", "Ionicons", "Google Fonts"],
+      "entries": [
+        {"node": "Browser", "kind": "rotta", "what": "loads the HTML document shell"}
+      ],
+      "effects": [
+        {"node": "App shell", "what": "applies Ionicons and Google Fonts stylesheets to the page"}
+      ],
+      "arrows": [
+        {
+          "from": "Browser",
+          "to": "App shell",
+          "data": "initial HTML document request",
+          "kind": "attiva",
+          "cite": "src/app.html:1",
+          "has": "<!doctype html>"
+        },
+        {
+          "from": "App shell",
+          "to": "Ionicons",
+          "data": "CSS request for Ionicons 2.0.1",
+          "kind": "chiama",
+          "cite": "src/app.html:10",
+          "has": "code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css"
+        },
+        {
+          "from": "Ionicons",
+          "to": "App shell",
+          "data": "icon stylesheet and glyph definitions",
+          "kind": "legge",
+          "cite": "src/app.html:10",
+          "has": "ionicons.min.css"
+        },
+        {
+          "from": "App shell",
+          "to": "Google Fonts",
+          "data": "CSS request for theme font families",
+          "kind": "chiama",
+          "cite": "src/app.html:15",
+          "has": "fonts.googleapis.com/css?family=Titillium+Web"
+        },
+        {
+          "from": "Google Fonts",
+          "to": "App shell",
+          "data": "web font CSS definitions",
+          "kind": "legge",
+          "cite": "src/app.html:15",
+          "has": "fonts.googleapis.com/css"
+        }
+      ]
+    },
+    {
+      "name": "Fallback avatar loading",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Browser", "Article page", "ProductionReady static CDN"],
+      "entries": [
+        {"node": "Browser", "kind": "rotta", "what": "renders CommentInput for a signed-in user without a profile image"}
+      ],
+      "effects": [
+        {"node": "Article page", "what": "displays the default avatar image next to the comment box"}
+      ],
+      "arrows": [
+        {
+          "from": "Browser",
+          "to": "Article page",
+          "data": "comment composer render without user.image",
+          "kind": "attiva",
+          "cite": "src/routes/article/[slug]/CommentInput.svelte:15",
+          "has": "user.image || placeholder"
+        },
+        {
+          "from": "Article page",
+          "to": "ProductionReady static CDN",
+          "data": "GET request for smiley-cyrus.jpg",
+          "kind": "chiama",
+          "cite": "src/routes/article/[slug]/CommentInput.svelte:15",
+          "has": "user.image || placeholder"
+        },
+        {
+          "from": "ProductionReady static CDN",
+          "to": "Article page",
+          "data": "placeholder avatar image",
+          "kind": "legge",
+          "cite": "src/lib/constants.js:2",
+          "has": "static.productionready.io/images/smiley-cyrus.jpg"
+        }
+      ]
+    },
+    {
+      "name": "API error display",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["RealWorld API", "Web app", "App shell"],
+      "entries": [
+        {"node": "RealWorld API", "kind": "messaggio", "what": "returns a non-OK HTTP status other than 422"}
+      ],
+      "effects": [
+        {"node": "App shell", "what": "renders the 404 or generic error view"}
+      ],
+      "arrows": [
+        {
+          "from": "RealWorld API",
+          "to": "Web app",
+          "data": "non-OK HTTP error status",
+          "kind": "trasferisce",
+          "cite": "src/lib/api.js:23",
+          "has": "error(res.status);"
+        },
+        {
+          "from": "Web app",
+          "to": "App shell",
+          "data": "SvelteKit error status for +error.svelte",
+          "kind": "attiva",
+          "cite": "src/routes/+error.svelte:10",
+          "has": "page.status === 404"
+        }
+      ]
+    },
+    {
+      "name": "Vercel production build",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Web app", "Vercel"],
+      "entries": [
+        {"node": "Web app", "kind": "comando", "what": "pnpm run build (vite build)"}
+      ],
+      "effects": [
+        {"node": "Vercel", "what": "produces a Vercel-ready SvelteKit deployment bundle"}
+      ],
+      "arrows": [
+        {
+          "from": "Web app",
+          "to": "Vercel",
+          "data": "compiled SvelteKit server and static bundle",
+          "kind": "usa",
+          "cite": "svelte.config.js:9",
+          "has": "adapter: adapter()"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": false},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {
+      "what": "Backend persistence, schema and JWT signing of RealWorld API",
+      "why": "The backend runs externally at https://api.realworld.show/api (src/lib/api.js:3) and its source code is outside this repository."
+    },
+    {
+      "what": "Error handling on favorite toggling",
+      "why": "src/routes/article/[slug]/+page.server.js:60 and :62 call api.post and api.del without await before redirecting, so API responses and errors are not observed by the action."
+    },
+    {
+      "what": "Pagination on user profile article lists",
+      "why": "src/routes/profile/@[user]/+page.server.js:7 and favorites/+page.server.js:5 destructure page from get_articles, which returns pages (get_articles.js:19), and neither profile template renders Pagination.svelte."
+    },
+    {
+      "what": "Settings and edit-article form validation feedback",
+      "why": "src/routes/settings/+page.server.js:29 returns fail(400, body.errors) while settings/+page.svelte:18 reads form?.errors, and src/routes/editor/[slug]/+page.server.js:31 throws error(400, result.errors) instead of returning fail(400, result)."
+    },
+    {
+      "what": "Top-level documentation and repository configuration files",
+      "why": "README.md, CHANGELOG.md, LICENSE, logo.png, .gitignore, .npmrc, .nvmrc, .prettierignore, .prettierrc, pnpm-lock.yaml and pnpm-workspace.yaml are documentation or tooling files owned by the root Conduit node rather than runtime components."
+    }
+  ]
+}

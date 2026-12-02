@@ -1,0 +1,926 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "fastify-demo",
+  "commit": "895908e4e706b896aa3991f3f6507617edddb1dd",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["npm", "i", "--ignore-scripts"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:62",
+      "has": "npm i --ignore-scripts",
+      "needs": {
+        "files": [{"name": "package.json", "at": ".github/workflows/ci.yml:62"}],
+        "tools": [{"name": "node", "at": ".github/workflows/ci.yml:56"}]
+      },
+      "what": "Installs npm dependencies without executing lifecycle scripts in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["npm", "install"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:18",
+      "has": "npm install",
+      "from_docs": true,
+      "configured_in": ".npmrc:1",
+      "needs": {
+        "files": [{"name": "package.json", "at": "package.json:1"}],
+        "tools": [{"name": "node", "at": "README.md:7"}]
+      },
+      "what": "Installs npm dependencies locally (honoring ignore-scripts=true in .npmrc).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["docker", "compose", "up"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:31",
+      "has": "docker compose up",
+      "from_docs": true,
+      "configured_in": "docker-compose.yml:1",
+      "port": 3306,
+      "port_in": "docker-compose.yml:10",
+      "needs": {
+        "env": [
+          {"name": "MYSQL_DATABASE", "at": "docker-compose.yml:6"},
+          {"name": "MYSQL_USER", "at": "docker-compose.yml:7"},
+          {"name": "MYSQL_PASSWORD", "at": "docker-compose.yml:8"}
+        ],
+        "files": [{"name": "docker-compose.yml", "at": "docker-compose.yml:1"}],
+        "tools": [{"name": "docker", "at": "README.md:29"}]
+      },
+      "what": "Starts the local MySQL 8.4 container defined in docker-compose.yml in the foreground.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["docker", "compose", "up", "-d"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:36",
+      "has": "docker compose up -d",
+      "from_docs": true,
+      "configured_in": "docker-compose.yml:1",
+      "port": 3306,
+      "port_in": "docker-compose.yml:10",
+      "needs": {
+        "env": [
+          {"name": "MYSQL_DATABASE", "at": "docker-compose.yml:6"},
+          {"name": "MYSQL_USER", "at": "docker-compose.yml:7"},
+          {"name": "MYSQL_PASSWORD", "at": "docker-compose.yml:8"}
+        ],
+        "files": [{"name": "docker-compose.yml", "at": "docker-compose.yml:1"}],
+        "tools": [{"name": "docker", "at": "README.md:29"}]
+      },
+      "what": "Starts the local MySQL 8.4 container in detached mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["COOKIE_SECRET=$(openssl", "rand", "-hex", "32)", "&&", "echo", "\"COOKIE_SECRET=$COOKIE_SECRET\"", ">>", "$GITHUB_ENV"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:72",
+      "has": "COOKIE_SECRET=$(openssl rand -hex 32)",
+      "needs": {
+        "tools": [{"name": "openssl", "at": ".github/workflows/ci.yml:72"}]
+      },
+      "what": "Generates a random 32-byte hex COOKIE_SECRET and exports it to GITHUB_ENV in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["touch", ".env"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:76",
+      "has": "touch .env",
+      "what": "Creates an empty .env file in CI so tsx --env-file=.env scripts do not fail.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["tsx", "--env-file=.env", "./scripts/create-database.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "\"db:create\": \"tsx --env-file=.env ./scripts/create-database.ts\"",
+      "needs": {
+        "services": [{"name": "mysql", "at": "scripts/create-database.ts:8"}],
+        "env": [
+          {"name": "CAN_CREATE_DATABASE", "at": "scripts/create-database.ts:3"},
+          {"name": "MYSQL_HOST", "at": "scripts/create-database.ts:9"},
+          {"name": "MYSQL_PORT", "at": "scripts/create-database.ts:10"},
+          {"name": "MYSQL_USER", "at": "scripts/create-database.ts:11"},
+          {"name": "MYSQL_PASSWORD", "at": "scripts/create-database.ts:12"},
+          {"name": "MYSQL_DATABASE", "at": "scripts/create-database.ts:26"}
+        ],
+        "files": [{"name": ".env", "at": "package.json:19"}]
+      },
+      "what": "Creates the MySQL database if it does not exist (npm run db:create; requires CAN_CREATE_DATABASE=1).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["tsx", "--env-file=.env", "./scripts/drop-database.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:20",
+      "has": "\"db:drop\": \"tsx --env-file=.env ./scripts/drop-database.ts\"",
+      "needs": {
+        "services": [{"name": "mysql", "at": "scripts/drop-database.ts:8"}],
+        "env": [
+          {"name": "CAN_DROP_DATABASE", "at": "scripts/drop-database.ts:3"},
+          {"name": "MYSQL_HOST", "at": "scripts/drop-database.ts:9"},
+          {"name": "MYSQL_PORT", "at": "scripts/drop-database.ts:10"},
+          {"name": "MYSQL_USER", "at": "scripts/drop-database.ts:11"},
+          {"name": "MYSQL_PASSWORD", "at": "scripts/drop-database.ts:12"},
+          {"name": "MYSQL_DATABASE", "at": "scripts/drop-database.ts:26"}
+        ],
+        "files": [{"name": ".env", "at": "package.json:20"}]
+      },
+      "what": "Drops the MySQL database if it exists (npm run db:drop; requires CAN_DROP_DATABASE=1).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["tsx", "--env-file=.env", "./scripts/migrate.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "\"db:migrate\": \"tsx --env-file=.env ./scripts/migrate.ts\"",
+      "needs": {
+        "services": [{"name": "mysql", "at": "scripts/migrate.ts:12"}],
+        "env": [
+          {"name": "MYSQL_HOST", "at": "scripts/migrate.ts:14"},
+          {"name": "MYSQL_PORT", "at": "scripts/migrate.ts:15"},
+          {"name": "MYSQL_DATABASE", "at": "scripts/migrate.ts:16"},
+          {"name": "MYSQL_USER", "at": "scripts/migrate.ts:17"},
+          {"name": "MYSQL_PASSWORD", "at": "scripts/migrate.ts:18"}
+        ],
+        "files": [{"name": ".env", "at": "package.json:21"}]
+      },
+      "what": "Applies SQL migrations in migrations/ using Postgrator (npm run db:migrate).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["tsx", "--env-file=.env", "./scripts/seed-database.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"db:seed\": \"tsx --env-file=.env ./scripts/seed-database.ts\"",
+      "needs": {
+        "services": [{"name": "mysql", "at": "scripts/seed-database.ts:9"}],
+        "env": [
+          {"name": "CAN_SEED_DATABASE", "at": "scripts/seed-database.ts:4"},
+          {"name": "MYSQL_HOST", "at": "scripts/seed-database.ts:11"},
+          {"name": "MYSQL_PORT", "at": "scripts/seed-database.ts:12"},
+          {"name": "MYSQL_DATABASE", "at": "scripts/seed-database.ts:13"},
+          {"name": "MYSQL_USER", "at": "scripts/seed-database.ts:14"},
+          {"name": "MYSQL_PASSWORD", "at": "scripts/seed-database.ts:15"}
+        ],
+        "files": [{"name": ".env", "at": "package.json:22"}]
+      },
+      "what": "Truncates all tables and seeds basic, moderator, and admin accounts and roles (npm run db:seed; requires CAN_SEED_DATABASE=1).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["npm", "run", "build", "--", "--noEmit"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:65",
+      "has": "npm run build -- --noEmit",
+      "before": [
+        {"root": ".", "argv": ["npm", "i", "--ignore-scripts"], "declared_in": ".github/workflows/ci.yml:62"}
+      ],
+      "needs": {
+        "tools": [{"name": "node", "at": ".github/workflows/ci.yml:56"}]
+      },
+      "what": "Type-checks TypeScript sources in CI without emitting JavaScript output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["tsc"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "\"build\": \"tsc\"",
+      "configured_in": "tsconfig.json:1",
+      "needs": {
+        "files": [{"name": "tsconfig.json", "at": "tsconfig.json:1"}]
+      },
+      "what": "Compiles TypeScript sources under src/ to dist/ (npm run build).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["tsc", "-w"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "\"watch\": \"tsc -w\"",
+      "configured_in": "tsconfig.json:1",
+      "needs": {
+        "files": [{"name": "tsconfig.json", "at": "tsconfig.json:1"}]
+      },
+      "what": "Compiles TypeScript sources continuously in watch mode (npm run watch).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["npm", "run", "db:migrate", "&&", "npm", "run", "test"],
+      "shell": true,
+      "runner": "node:test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:89",
+      "has": "npm run db:migrate && npm run test",
+      "before": [
+        {"root": ".", "argv": ["npm", "i", "--ignore-scripts"], "declared_in": ".github/workflows/ci.yml:62"},
+        {"root": ".", "argv": ["npm", "run", "build", "--", "--noEmit"], "declared_in": ".github/workflows/ci.yml:65"},
+        {"root": ".", "argv": ["npm", "run", "lint"], "declared_in": ".github/workflows/ci.yml:68"},
+        {"root": ".", "argv": ["COOKIE_SECRET=$(openssl", "rand", "-hex", "32)", "&&", "echo", "\"COOKIE_SECRET=$COOKIE_SECRET\"", ">>", "$GITHUB_ENV"], "declared_in": ".github/workflows/ci.yml:72"},
+        {"root": ".", "argv": ["touch", ".env"], "declared_in": ".github/workflows/ci.yml:76"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": ".github/workflows/ci.yml:36"}],
+        "env": [
+          {"name": "MYSQL_HOST", "at": ".github/workflows/ci.yml:80"},
+          {"name": "MYSQL_PORT", "at": ".github/workflows/ci.yml:81"},
+          {"name": "MYSQL_DATABASE", "at": ".github/workflows/ci.yml:82"},
+          {"name": "MYSQL_USER", "at": ".github/workflows/ci.yml:83"},
+          {"name": "MYSQL_PASSWORD", "at": ".github/workflows/ci.yml:84"},
+          {"name": "COOKIE_SECRET", "at": ".github/workflows/ci.yml:73"},
+          {"name": "COOKIE_NAME", "at": ".github/workflows/ci.yml:86"},
+          {"name": "RATE_LIMIT_MAX", "at": ".github/workflows/ci.yml:87"},
+          {"name": "CAN_SEED_DATABASE", "at": ".github/workflows/ci.yml:88"}
+        ],
+        "tools": [{"name": "node", "at": ".github/workflows/ci.yml:56"}]
+      },
+      "what": "Runs database migrations, seeds MySQL, and executes all node:test integration and unit tests under c8 coverage in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["npm", "run", "db:seed", "&&", "c8", "npm", "run", "test:run"],
+      "shell": true,
+      "runner": "node:test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "\"test\": \"npm run db:seed && c8 npm run test:run\"",
+      "needs": {
+        "services": [{"name": "mysql", "at": "src/plugins/external/knex.ts:13"}],
+        "env": [
+          {"name": "CAN_SEED_DATABASE", "at": "scripts/seed-database.ts:4"},
+          {"name": "MYSQL_HOST", "at": "src/plugins/external/env.ts:36"},
+          {"name": "MYSQL_PORT", "at": "src/plugins/external/env.ts:40"},
+          {"name": "MYSQL_USER", "at": "src/plugins/external/env.ts:44"},
+          {"name": "MYSQL_PASSWORD", "at": "src/plugins/external/env.ts:47"},
+          {"name": "MYSQL_DATABASE", "at": "src/plugins/external/env.ts:50"},
+          {"name": "COOKIE_SECRET", "at": "src/plugins/external/env.ts:55"},
+          {"name": "COOKIE_NAME", "at": "src/plugins/external/env.ts:58"},
+          {"name": "RATE_LIMIT_MAX", "at": "test/app/rate-limit.test.ts:8"}
+        ],
+        "files": [{"name": ".env", "at": "package.json:22"}]
+      },
+      "what": "Seeds the MySQL database and runs the full test suite with c8 coverage (npm run test).",
+      "note": "test/app/rate-limit.test.ts expects RATE_LIMIT_MAX=4; database must be migrated beforehand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastify-demo",
+      "root": ".",
+      "argv": ["glob", "-c", "tsx --test", "./test/**/*.ts"],
+      "runner": "node:test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "\"test:run\": \"glob -c \\\"tsx --test\\\" \\\"./test/**/*.ts\\\"\"",
+      "inside": "package.json",
+      "needs": {
+        "services": [{"name": "mysql", "at": "src/plugins/external/knex.ts:13"}],
+        "env": [
+          {"name": "MYSQL_HOST", "at": "src/plugins/external/env.ts:36"},
+          {"name": "MYSQL_PORT", "at": "src/plugins/external/env.ts:40"},
+          {"name": "MYSQL_USER", "at": "src/plugins/external/env.ts:44"},
+          {"name": "MYSQL_PASSWORD", "at": "src/plugins/external/env.ts:47"},
+          {"name": "MYSQL_DATABASE", "at": "src/plugins/external/env.ts:50"},
+          {"name": "COOKIE_SECRET", "at": "src/plugins/external/env.ts:55"},
+          {"name": "COOKIE_NAME", "at": "src/plugins/external/env.ts:58"},
+          {"name": "RATE_LIMIT_MAX", "at": "test/app/rate-limit.test.ts:8"}
+        ]
+      },
+      "what": "Executes all test files under test/ using tsx and Node.js built-in test runner without reseeding (npm run test:run).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastify-demo",
+      "interface": "Swagger UI",
+      "root": ".",
+      "argv": ["tsx", "--env-file=.env", "./src/server.ts"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "\"dev\": \"tsx --env-file=.env ./src/server.ts\"",
+      "port": 3000,
+      "port_in": "src/server.ts:70",
+      "surface": "web",
+      "needs": {
+        "services": [{"name": "mysql", "at": "src/plugins/external/knex.ts:13"}],
+        "env": [
+          {"name": "MYSQL_USER", "at": "src/plugins/external/env.ts:44"},
+          {"name": "MYSQL_PASSWORD", "at": "src/plugins/external/env.ts:47"},
+          {"name": "MYSQL_DATABASE", "at": "src/plugins/external/env.ts:50"},
+          {"name": "COOKIE_SECRET", "at": "src/plugins/external/env.ts:55"},
+          {"name": "COOKIE_NAME", "at": "src/plugins/external/env.ts:58"}
+        ],
+        "files": [{"name": ".env", "at": "package.json:14"}]
+      },
+      "what": "Starts the Fastify REST API server and Swagger UI (/api/docs) in development mode directly via tsx (npm run dev).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastify-demo",
+      "interface": "Swagger UI",
+      "root": ".",
+      "argv": ["npm", "run", "build", "&&", "node", "dist/server.js"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "\"start\": \"npm run build && node dist/server.js\"",
+      "port": 3000,
+      "port_in": "src/server.ts:70",
+      "surface": "web",
+      "needs": {
+        "services": [{"name": "mysql", "at": "src/plugins/external/knex.ts:13"}],
+        "env": [
+          {"name": "MYSQL_USER", "at": "src/plugins/external/env.ts:44"},
+          {"name": "MYSQL_PASSWORD", "at": "src/plugins/external/env.ts:47"},
+          {"name": "MYSQL_DATABASE", "at": "src/plugins/external/env.ts:50"},
+          {"name": "COOKIE_SECRET", "at": "src/plugins/external/env.ts:55"},
+          {"name": "COOKIE_NAME", "at": "src/plugins/external/env.ts:58"}
+        ]
+      },
+      "what": "Compiles TypeScript to dist/ and starts the Fastify API server and Swagger UI in production mode (npm run start).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Swagger UI",
+      "root": ".",
+      "argv": ["npm", "run", "dev"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 3000,
+      "port_in": "src/server.ts:70",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "README.md:18"},
+        {"root": ".", "argv": ["docker", "compose", "up", "-d"], "declared_in": "README.md:36"},
+        {"root": ".", "argv": ["npm", "run", "db:migrate"], "declared_in": "package.json:21"},
+        {"root": ".", "argv": ["npm", "run", "db:seed"], "declared_in": "package.json:22"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "docker-compose.yml:3"}],
+        "env": [
+          {"name": "MYSQL_USER", "at": "src/plugins/external/env.ts:44"},
+          {"name": "MYSQL_PASSWORD", "at": "src/plugins/external/env.ts:47"},
+          {"name": "MYSQL_DATABASE", "at": "src/plugins/external/env.ts:50"},
+          {"name": "COOKIE_SECRET", "at": "src/plugins/external/env.ts:55"},
+          {"name": "COOKIE_NAME", "at": "src/plugins/external/env.ts:58"},
+          {"name": "CAN_SEED_DATABASE", "at": "scripts/seed-database.ts:4"}
+        ],
+        "files": [{"name": ".env", "at": "package.json:14"}]
+      },
+      "rests_on": [
+        "docker-compose.yml:1",
+        "package.json:14",
+        "package.json:21",
+        "package.json:22",
+        "src/server.ts:70"
+      ],
+      "why": "No single file starts both MySQL and the Fastify server: docker-compose.yml runs only the MySQL 8.4 database, which must be migrated and seeded before launching the API server.",
+      "what": "Starts MySQL via Docker Compose, migrates and seeds the database, and launches the Fastify API server and Swagger UI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "fastify-demo",
+      "interface": "Swagger UI",
+      "root": ".",
+      "argv": ["node", "--inspect", "dist/server.js"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 3000,
+      "port_in": "src/server.ts:70",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": "package.json:12"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "src/plugins/external/knex.ts:13"}],
+        "env": [
+          {"name": "MYSQL_USER", "at": "src/plugins/external/env.ts:44"},
+          {"name": "MYSQL_PASSWORD", "at": "src/plugins/external/env.ts:47"},
+          {"name": "MYSQL_DATABASE", "at": "src/plugins/external/env.ts:50"},
+          {"name": "COOKIE_SECRET", "at": "src/plugins/external/env.ts:55"},
+          {"name": "COOKIE_NAME", "at": "src/plugins/external/env.ts:58"}
+        ]
+      },
+      "rests_on": ["package.json:11", "package.json:12", "src/server.ts:70"],
+      "why": "The project declares no debug script or IDE launch config; attaching via node --inspect on the compiled dist/server.js entry follows the standard Node.js runtime convention.",
+      "what": "Starts the compiled Fastify server with the Node.js V8 inspector attached.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "MYSQL_HOST",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "prepares", "debug"],
+      "read_in": [
+        "src/plugins/external/env.ts:36",
+        "src/plugins/external/knex.ts:15",
+        "scripts/create-database.ts:9",
+        "scripts/drop-database.ts:9",
+        "scripts/migrate.ts:14",
+        "scripts/seed-database.ts:11"
+      ],
+      "required": false,
+      "default_in": "src/plugins/external/env.ts:38",
+      "set_in": [
+        {"where": "template", "at": ".env.example:10", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:80", "how": "literal"}
+      ],
+      "what": "Hostname of the MySQL server; defaults to localhost in the Fastify app, read without fallback by database scripts."
+    },
+    {
+      "name": "MYSQL_PORT",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "prepares", "debug"],
+      "read_in": [
+        "src/plugins/external/env.ts:40",
+        "src/plugins/external/knex.ts:19",
+        "scripts/create-database.ts:10",
+        "scripts/drop-database.ts:10",
+        "scripts/migrate.ts:15",
+        "scripts/seed-database.ts:12"
+      ],
+      "required": false,
+      "default_in": "src/plugins/external/env.ts:42",
+      "set_in": [
+        {"where": "template", "at": ".env.example:11", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:81", "how": "literal"}
+      ],
+      "what": "TCP port of the MySQL server; defaults to 3306 in @fastify/env."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "prepares", "debug"],
+      "read_in": [
+        "src/plugins/external/env.ts:50",
+        "src/plugins/external/knex.ts:18",
+        "docker-compose.yml:6",
+        "scripts/create-database.ts:26",
+        "scripts/drop-database.ts:26",
+        "scripts/migrate.ts:16",
+        "scripts/seed-database.ts:13"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:12", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:6", "how": "reference"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:42", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:82", "how": "literal"}
+      ],
+      "what": "Name of the MySQL database."
+    },
+    {
+      "name": "MYSQL_USER",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "prepares", "debug"],
+      "read_in": [
+        "src/plugins/external/env.ts:44",
+        "src/plugins/external/knex.ts:16",
+        "docker-compose.yml:7",
+        "scripts/create-database.ts:11",
+        "scripts/drop-database.ts:11",
+        "scripts/migrate.ts:17",
+        "scripts/seed-database.ts:14"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:13", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:7", "how": "reference"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:43", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:83", "how": "literal"}
+      ],
+      "what": "Username for authenticating to MySQL."
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "secret": true,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "prepares", "debug"],
+      "read_in": [
+        "src/plugins/external/env.ts:47",
+        "src/plugins/external/knex.ts:17",
+        "docker-compose.yml:8",
+        "scripts/create-database.ts:12",
+        "scripts/drop-database.ts:12",
+        "scripts/migrate.ts:18",
+        "scripts/seed-database.ts:15"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:14", "how": "literal"},
+        {"where": "compose", "at": "docker-compose.yml:8", "how": "reference"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:44", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:84", "how": "literal"}
+      ],
+      "what": "Password for authenticating to MySQL."
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": ["prepares", "tests"],
+      "read_in": ["docker-compose.yml:5", ".github/workflows/ci.yml:41"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yml:5", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:41", "how": "literal"}
+      ],
+      "what": "Root password required by the mysql:8.4 container image in Docker Compose and CI."
+    },
+    {
+      "name": "COOKIE_SECRET",
+      "secret": true,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "debug"],
+      "read_in": ["src/plugins/external/env.ts:55", "src/plugins/external/session.ts:20"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:21", "how": "empty"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:73", "how": "variable"}
+      ],
+      "what": "Secret key of at least 32 characters used by @fastify/session to sign session cookies."
+    },
+    {
+      "name": "COOKIE_NAME",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "debug"],
+      "read_in": [
+        "src/plugins/external/env.ts:58",
+        "src/plugins/external/session.ts:21",
+        "test/helper.ts:39"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:22", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:86", "how": "literal"}
+      ],
+      "what": "Name of the HTTP-only session cookie."
+    },
+    {
+      "name": "COOKIE_SECURED",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "debug"],
+      "read_in": ["src/plugins/external/env.ts:61", "src/plugins/external/session.ts:23"],
+      "required": false,
+      "default_in": "src/plugins/external/env.ts:63",
+      "set_in": [],
+      "what": "Sets the Secure attribute on the session cookie (defaults to true; must be false for plain HTTP browser sessions)."
+    },
+    {
+      "name": "RATE_LIMIT_MAX",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "debug"],
+      "read_in": ["src/plugins/external/env.ts:65", "src/plugins/external/rate-limit.ts:6"],
+      "required": false,
+      "default_in": "src/plugins/external/env.ts:67",
+      "set_in": [
+        {"where": "template", "at": ".env.example:23", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:87", "how": "literal"}
+      ],
+      "what": "Maximum requests per minute for global rate limiting (defaults to 100; tests expect 4)."
+    },
+    {
+      "name": "UPLOAD_DIRNAME",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "debug"],
+      "read_in": [
+        "src/plugins/external/env.ts:71",
+        "src/plugins/external/static.ts:7",
+        "src/plugins/app/tasks/tasks-file-manager.ts:19",
+        "src/routes/api/tasks/index.ts:266"
+      ],
+      "required": false,
+      "default_in": "src/plugins/external/env.ts:75",
+      "set_in": [],
+      "what": "Root directory name (and static URL prefix) for uploaded files; defaults to uploads and rejects '..'."
+    },
+    {
+      "name": "UPLOAD_TASKS_DIRNAME",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "tests", "debug"],
+      "read_in": [
+        "src/plugins/external/env.ts:77",
+        "src/plugins/app/tasks/tasks-file-manager.ts:20",
+        "src/routes/api/tasks/index.ts:267"
+      ],
+      "required": false,
+      "default_in": "src/plugins/external/env.ts:79",
+      "set_in": [],
+      "what": "Subdirectory under UPLOAD_DIRNAME storing task images; defaults to tasks."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/server.ts:70",
+      "required": false,
+      "default_in": "src/server.ts:70",
+      "set_in": [],
+      "what": "TCP port the Fastify HTTP server listens on; defaults to 3000."
+    },
+    {
+      "name": "LOG_LEVEL",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/server.ts:29",
+      "required": false,
+      "default_in": "src/server.ts:29",
+      "set_in": [{"where": "template", "at": ".env.example:18", "how": "literal"}],
+      "what": "Pino log level when stdout is not a TTY; defaults to silent."
+    },
+    {
+      "name": "FASTIFY_CLOSE_GRACE_DELAY",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts", "debug"],
+      "read_in": "src/server.ts:56",
+      "required": false,
+      "default_in": "src/server.ts:56",
+      "set_in": [{"where": "template", "at": ".env.example:17", "how": "literal"}],
+      "what": "Graceful shutdown delay in milliseconds passed to close-with-grace; defaults to 500."
+    },
+    {
+      "name": "CAN_CREATE_DATABASE",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["prepares"],
+      "read_in": "scripts/create-database.ts:3",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "template", "at": ".env.example:5", "how": "literal"}],
+      "what": "Safety guard that must equal 1 to permit scripts/create-database.ts to run."
+    },
+    {
+      "name": "CAN_DROP_DATABASE",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["prepares"],
+      "read_in": "scripts/drop-database.ts:3",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "template", "at": ".env.example:6", "how": "literal"}],
+      "what": "Safety guard that must equal 1 to permit scripts/drop-database.ts to run."
+    },
+    {
+      "name": "CAN_SEED_DATABASE",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["prepares", "tests"],
+      "read_in": "scripts/seed-database.ts:4",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "template", "at": ".env.example:7", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/ci.yml:88", "how": "literal"}
+      ],
+      "what": "Safety guard that must equal 1 to permit scripts/seed-database.ts (and npm run test) to truncate and seed MySQL."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": ["fastify-demo"],
+      "used_for": ["starts"],
+      "read_in": ".env.example:3",
+      "required": false,
+      "default_in": null,
+      "set_in": [{"where": "template", "at": ".env.example:3", "how": "literal"}],
+      "what": "Set to production in .env.example for Node.js/ecosystem behavior; src/server.ts explicitly avoids branching on it."
+    }
+  ],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "fastify-demo",
+      "method": "form",
+      "at": "src/routes/api/auth/index.ts:10",
+      "has": "'/login'",
+      "checked_at": "src/routes/api/auth/index.ts:33",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "scripts/seed-database.ts:51",
+        "user": "basic@example.com"
+      },
+      "needed_for": [
+        "tests of fastify-demo",
+        "User sign-in",
+        "API request authentication and role authorization",
+        "Password update",
+        "Service welcome check",
+        "Task creation, listing, and update",
+        "Task image upload, retrieval, and deletion",
+        "Task CSV export"
+      ],
+      "what": "JSON email/password login as the seeded basic user, issuing a signed session cookie."
+    },
+    {
+      "interface": null,
+      "unit": "fastify-demo",
+      "method": "form",
+      "at": "src/routes/api/auth/index.ts:10",
+      "has": "'/login'",
+      "checked_at": "src/routes/api/auth/index.ts:33",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "scripts/seed-database.ts:52",
+        "user": "moderator@example.com"
+      },
+      "needed_for": [
+        "tests of fastify-demo",
+        "Privileged task assignment and deletion"
+      ],
+      "what": "JSON email/password login as the seeded moderator user (roles: basic, moderator) required for task assignment."
+    },
+    {
+      "interface": null,
+      "unit": "fastify-demo",
+      "method": "form",
+      "at": "src/routes/api/auth/index.ts:10",
+      "has": "'/login'",
+      "checked_at": "src/routes/api/auth/index.ts:33",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "scripts/seed-database.ts:53",
+        "user": "admin@example.com"
+      },
+      "needed_for": [
+        "tests of fastify-demo",
+        "Privileged task assignment and deletion"
+      ],
+      "what": "JSON email/password login as the seeded admin user (roles: basic, moderator, admin) required for task deletion."
+    },
+    {
+      "interface": null,
+      "unit": "fastify-demo",
+      "method": "form",
+      "at": "src/routes/api/auth/index.ts:10",
+      "has": "'/login'",
+      "checked_at": "src/routes/api/auth/index.ts:33",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "test/routes/api/users/users.test.ts:7"
+      },
+      "needed_for": ["tests of fastify-demo"],
+      "what": "Ephemeral user accounts inserted directly into MySQL by test/routes/api/users/users.test.ts for password-update tests."
+    },
+    {
+      "interface": null,
+      "unit": "fastify-demo",
+      "method": "token",
+      "at": "src/routes/api/autohooks.ts:9",
+      "has": "if (!request.session.user)",
+      "checked_at": "src/routes/api/autohooks.ts:9",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "scripts/seed-database.ts:51",
+        "user": "basic@example.com"
+      },
+      "needed_for": [
+        "tests of fastify-demo",
+        "API request authentication and role authorization",
+        "Service welcome check",
+        "Password update",
+        "Task creation, listing, and update",
+        "Task image upload, retrieval, and deletion",
+        "Task CSV export",
+        "Privileged task assignment and deletion"
+      ],
+      "what": "Signed HTTP-only session cookie (named by COOKIE_NAME) obtained from POST /api/auth/login and verified by src/routes/api/autohooks.ts on every /api/* route."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": "fastify-demo",
+      "what": "Swagger UI (/api/docs) has no browser or UI tests.",
+      "why": "All 56 tests in test/ use in-process fastify.inject calls against API endpoints and plugins; none opens /api/docs in a browser."
+    },
+    {
+      "class": "other_kind",
+      "unit": "fastify-demo",
+      "what": "npm run lint (package.json:17, .github/workflows/ci.yml:68) and npm run lint:fix (package.json:18).",
+      "why": "ESLint code linting and auto-fixing commands do not belong to tests, starts, builds, prepares, or debug."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "fastify-demo",
+      "what": "Hardcoded MySQL password literals in docker-compose.yml:5, .github/workflows/ci.yml:41, .github/workflows/ci.yml:44, .github/workflows/ci.yml:84, and .env.example:14.",
+      "why": "Development and CI MySQL passwords are written literally in configuration files; values were not read or copied."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "fastify-demo",
+      "what": "Hardcoded password literals in scripts/seed-database.ts:55, test/helper.ts:34, test/plugins/scrypt.test.ts:15, test/routes/api/auth/auth.test.ts:22, test/routes/api/tasks/tasks.test.ts:65, and test/routes/api/users/users.test.ts:25.",
+      "why": "Seed and test accounts use literal passwords written in TypeScript source rather than environment variables; values were not read or copied."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "fastify-demo",
+      "what": "Reusable workflow fastify/workflows/.github/workflows/lock-threads.yml (.github/workflows/lock-threads.yml:19) and SonarCloud scan execution (.sonarcloud.properties:1).",
+      "why": "Their commands and execution definitions live outside this repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "fastify-demo",
+      "what": "Local .env file values and HTTP vs HTTPS session cookie setup.",
+      "why": ".env is untracked (.gitignore:79), .env.example:21 leaves COOKIE_SECRET empty (requires >=32 chars per README.md:25), and COOKIE_SECURED defaults to true (src/plugins/external/env.ts:63), which prevents browsers from storing cookies over plain local HTTP unless overridden."
+    }
+  ]
+}

@@ -858,7 +858,7 @@ def test_on_modal_an_app_that_ignores_sigterm_is_killed_and_nothing_is_left(tmp_
 def test_on_modal_the_vite_fixture_starts_with_its_declared_command_and_stops_clean(tmp_path):
     """`js-vite-react-ts` with its real dependencies (the restore's `npm install`, here with the network Modal's
     test container has): `npm run dev` prints its address, the driver takes it, and nothing of the app is left."""
-    fixture = SCRIPTS.parents[1] / "benchmarks/project-model/fixtures/js-vite-react-ts"
+    fixture = SCRIPTS.parents[1] / "tests/fixtures/benchmarks/project-model/fixtures/js-vite-react-ts"
     project = tmp_path / "proj"
     shutil.copytree(fixture, project, ignore=shutil.ignore_patterns("node_modules", "expected.json"))
     subprocess.run([shutil.which("npm"), "install", "--ignore-scripts", "--no-audit", "--no-fund"], cwd=project,
@@ -1057,3 +1057,218 @@ def test_a_project_outside_git_gets_none(tmp_path):
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     observe(tmp_path, played)
     assert played.given["dotenv_env"] == []
+
+
+def test_explored_node_and_python_apps_carry_their_interval_recorders_without_affecting_pilots():
+    """`T3.B.17`: explored Node and Python web apps pass their recorder in `DAODAN_APP_ENV`, while desktop pilots and Bun do not."""
+    py_start = {"root": "api", "mode": "start", "runner": "uvicorn", "argv": ["uvicorn", "app.main:app"],
+                "port": 8000, "needs_build": False, "declared_in": "api/pyproject.toml#project.scripts.api", "family": "python"}
+    bun_start = {"root": "edge", "mode": "dev", "runner": "bun", "argv": ["bun", "run", "dev"],
+                 "port": 3001, "needs_build": False, "declared_in": "edge/package.json#scripts.dev", "family": "node"}
+    planned = {"apps": [start("web", "dev", port=3000), py_start, bun_start, ELECTRON],
+               "gaps": [], "roots": ["web"], "toolchains": [], "explore": True}
+    prepare, execute = app.scripts(planned, [])
+    assert f"@babel/core@{app.javascript.BABEL}" in prepare
+    assert f"{app.python_tests.RECORDER.name} site {app.PY_SITE}" in execute
+    lines = [line for line in execute.splitlines() if "explore.cjs" in line]
+    web_line, py_line, bun_line, desk_line = lines
+    assert "DAODAN_APP_ENV=" in web_line and "javascript_record.js" in web_line and "DYN_INTERVAL_DIR" in web_line
+    assert "DAODAN_APP_ENV=" in py_line and app.PY_SITE in py_line and "DYN_INTERVAL_DIR" in py_line
+    assert "DAODAN_APP_ENV=" not in bun_line and "DAODAN_APP_ENV=" not in desk_line
+
+
+def test_ci_profile_wins_over_example_env_and_user_choice_overrides_profile_or_single_variables(tmp_path, monkeypatch):
+    """`T3.B.35`: when both CI and `.env.example` define `DATABASE_URL`, CI wins by default (`.env.example` placeholder
+    does not clobber CI). Switching to `example`, overriding a single variable, enabling an other-folder CI pre-step or
+    supplying a local user secret (kept out of `.daodan` and hashed in cache keys) all take effect cleanly."""
+    from daodan.core import commands
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    project = tracked_project(tmp_path, {
+        "package.json": '{"scripts":{"start":"node server.js"}}\n',
+        ".env.example": "DATABASE_URL=postgres://placeholder.invalid/wrong\nAPP_LABEL=from-example\n",
+        "backend/test.py": "def test_ok(): pass\n",
+    })
+    record = {
+        "starts": [start(".", "start")],
+        "tests": [
+            {"root": ".", "runner": "node:test", "declared_in": "package.json#scripts.test"},
+            {"root": "backend", "runner": "pytest", "declared_in": "backend/pyproject.toml#pytest"},
+        ],
+        "services": [POSTGRES],
+        "ci_steps": [
+            {"declared_in": "ci.yml#jobs.test.steps.2", "tests": "package.json#scripts.test",
+             "name": "Seed root", "cwd": ".", "run": "node db/seed.js"},
+            {"declared_in": "ci.yml#jobs.backend.steps.1", "tests": "backend/pyproject.toml#pytest",
+             "name": "Seed backend", "cwd": "backend", "run": "python seed.py"},
+            {"declared_in": "ci.yml#jobs.backend.steps.2", "tests": "backend/pyproject.toml#pytest",
+             "test": True, "env": {"BACKEND_ONLY": "from-backend-ci"}},
+        ],
+    }
+    # 1. Default (CI profile): CI's DATABASE_URL wins; `.env.example` placeholder is NOT exported; backend CI is not preselected.
+    planned_ci = app.plan(record, project=project)
+    assert planned_ci["beside"]["env"] == {"DATABASE_URL": "postgres://localhost:5432/shelf"}
+    assert planned_ci["beside"]["dotenv_env"] == []
+    assert [s["declared_in"] for s in planned_ci["beside"]["steps"]] == ["ci.yml#jobs.test.steps.2"]
+
+    # 2. Switch profile to `example`: `.env.example` runs as `("*", ".env.example")` and CI DATABASE_URL is omitted.
+    choices_ex = [{"kind": "starts", "root": ".", "runner": None, "source": "project",
+                   "declared_in": "package.json#scripts.start", "argv": None, "env_profile": "example"}]
+    planned_ex = app.plan(record, project=project, choices=choices_ex)
+    assert planned_ex["beside"]["env"] == {}
+    assert planned_ex["beside"]["dotenv_env"] == [("*", ".env.example")]
+
+    # 3. Per-variable choice: CI DATABASE_URL + example APP_LABEL + other-folder BACKEND_ONLY + local user secret + backend step.
+    proj_key = str(project.resolve())
+    commands.set_env_values(proj_key, [{"kind": "starts", "root": ".", "runner": None,
+                                        "values": {"API_TOKEN": "user-secret-9876"}}])
+    choices_mix = [{"kind": "starts", "root": ".", "runner": None, "source": "project",
+                    "declared_in": "package.json#scripts.start", "argv": None, "env_profile": "ci",
+                    "env": {"APP_LABEL": "example:.env.example", "BACKEND_ONLY": "ci:ci.yml#jobs.backend.steps.2",
+                            "API_TOKEN": "user"},
+                    "ci_steps": ["ci.yml#jobs.test.steps.2", "ci.yml#jobs.backend.steps.1"]}]
+    planned_mix = app.plan(record, project=project, choices=choices_mix)
+    assert planned_mix["beside"]["env"] == {"DATABASE_URL": "postgres://localhost:5432/shelf",
+                                            "BACKEND_ONLY": "from-backend-ci"}
+    assert planned_mix["beside"]["dotenv_env"] == [("APP_LABEL", ".env.example")]
+    assert planned_mix["beside"]["user_vars"] == [(".", "API_TOKEN")]
+    assert "user-secret-9876" not in json.dumps(planned_mix)
+    assert [s["declared_in"] for s in planned_mix["beside"]["steps"]] == [
+        "ci.yml#jobs.backend.steps.1", "ci.yml#jobs.test.steps.2"]
+
+    # observe() passes resolved secret_env and dotenv_env cleanly to container.run_in_container.
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, planned_mix, tmp_path / "runs")
+    assert played.given["dotenv_env"] == [("APP_LABEL", ".env.example")]
+    assert played.given["secret_env"] == {"API_TOKEN": "user-secret-9876"}
+
+
+# --- T3.B.25: app started from its image (BuildKit + pod) -----------------------------------------------------
+
+def image_start(root: str = ".", service: str | None = "api", port: int | None = 8000,
+                dockerfile: str = "Dockerfile", siblings: list[dict] | None = None,
+                env: dict[str, str] | None = None) -> dict:
+    decl = f"docker-compose.yml#services.{service}" if service else (dockerfile if root == "." else f"{root}/{dockerfile}")
+    img = {"dockerfile": dockerfile if root == "." else f"{root}/{dockerfile}", "context": root, "args": {},
+           **({"compose_service": service, "compose_file": "docker-compose.yml"} if service else {}),
+           **({"env": env} if env else {}),
+           **({"services": siblings} if siblings else {})}
+    return {"root": root, "mode": "image", "runner": "docker", "argv": None, "declared_in": decl, "port": port,
+            "needs_build": False, "image": img}
+
+
+def test_image_starts_rank_after_native_starts_and_prefer_compose_with_port():
+    """`T3.B.25`: a native project start stays preselected when present; alone in a folder an image start is
+    preselected, with Compose + port preferred over worker without port and standalone Dockerfile."""
+    api = image_start(".", service="api", port=8000)
+    worker = image_start(".", service="worker", port=None)
+    alone = image_start(".", service=None, port=8000)
+    assert app.chosen({"starts": [worker, alone, api]})["."]["declared_in"] == "docker-compose.yml#services.api"
+    assert dynamic.preselected(dynamic.offered(None, {"starts": [worker, alone, api]}))[0]["declared_in"] == (
+        "docker-compose.yml#services.api")
+    # Native script (`dev` or `run`) beats `image` in the same folder
+    for native in (start(".", "dev"), GO, CARGO):
+        rec = {"starts": [api, {**native, "root": "."}]}
+        assert app.chosen(rec)["."]["declared_in"] == native["declared_in"]
+        assert dynamic.preselected(dynamic.offered(None, rec))[0]["declared_in"] == native["declared_in"]
+
+
+def test_image_app_builds_starts_in_pod_with_siblings_and_cleans_up(tmp_path):
+    """`T3.B.25`: `app.plan` gives an image start `family == 'image'` without project restores; `app.observe` builds
+    it via `container.build_image`, places Compose siblings + local image in the pod, runs `--pod` exploration, and
+    removes the temporary built image in `finally`."""
+    siblings = [
+        {"name": "db", "image": "postgres:16", "declared_in": "docker-compose.yml.services.db", "host": "db",
+         "aliases": ["db"], "wait": "ports", "env": {"POSTGRES_PASSWORD": "orders"}},
+        {"name": "cache", "image": "redis:7", "declared_in": "docker-compose.yml.services.cache", "host": "cache",
+         "aliases": ["cache"], "wait": "ports"},
+    ]
+    entry = image_start(".", service="api", port=None, siblings=siblings,
+                        env={"DATABASE_URL": "postgresql+psycopg://orders:orders@db:5432/orders"})
+    planned = app.plan({"starts": [entry]}, explore=True)
+    assert planned["gaps"] == [] and planned["roots"] == []
+    assert planned["apps"][0]["family"] == "image"
+
+    project = write(tmp_path / "proj", {"Dockerfile": "FROM python:3.12-slim\nEXPOSE 8000\n"})
+    seen_services: list[dict] = []
+    removed: list[tuple] = []
+    fake_eng = container.Engine("fake", ("fake",))
+
+    def fake_run(proj, cmd, **kwargs):
+        beside_ctx = container.BESIDE.get()
+        seen_services.extend(beside_ctx[0])
+        beside_ctx[3].services.extend([{"name": s["name"], "image": s["image"], "outcome": "ready"} for s in beside_ctx[0]])
+        out_dir = Path(kwargs["out_dir"])
+        (out_dir / "out").mkdir(parents=True, exist_ok=True)
+        (out_dir / "out" / "app-0.json").write_text(result(port=8000), encoding="utf-8")
+        (out_dir / "out" / "explore-0.json").write_text(
+            json.dumps({"origin": "http://localhost:8000", "pages": [], "totals": {"pages": 1, "controls": 0, "pressed": 0, "skipped": 0, "failed": 0}, "gaps": []}),
+            encoding="utf-8",
+        )
+        (out_dir / "execute.log").write_text("DAODAN-APP 0 exit 0 3\n", encoding="utf-8")
+        return {"state": "done", "exit_code": 0, "outputs": [], "gaps": []}
+
+    with mock.patch.object(container, "build_image", return_value={
+        "state": "built", "image": "daodan-app-0123456789ab", "exposed_ports": [8000],
+        "registry_entry": str(tmp_path / "reg.json"), "gaps": [],
+    }) as build_mock, \
+            mock.patch.object(container, "remove_image", side_effect=lambda e, tag, reg: removed.append((tag, reg))), \
+            mock.patch.object(container, "run_in_container", side_effect=fake_run) as run_mock, \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        out = app.observe(project, planned, tmp_path / "runs", engine=fake_eng)
+
+    assert out["state"] == "ran"
+    assert [g["kind"] for g in out["gaps"]] == [app.FRONTIERS_GAP] and out["gaps"][0]["services"] == ["cache", "db"]
+    assert out["apps"][0]["state"] == "ready" and out["apps"][0]["port"] == 8000
+    assert build_mock.call_count == 1
+    assert "--pod" in run_mock.call_args.args[1][2]  # app.cjs probes already-running pod container
+    by_name = {s["name"]: s for s in seen_services}
+    assert set(by_name) == {"db", "cache", "daodan-app-0"}
+    assert by_name["daodan-app-0"]["local_image"] is True and by_name["daodan-app-0"]["proxied"] is True
+    assert by_name["daodan-app-0"]["ports"] == ["8000"]
+    assert by_name["daodan-app-0"]["after"] == {"db": "service_healthy", "cache": "service_healthy"}
+    assert by_name["daodan-app-0"]["env"]["DATABASE_URL"].startswith("postgresql")
+    assert removed == [("daodan-app-0123456789ab", str(tmp_path / "reg.json"))]
+
+
+def test_image_app_emits_image_build_failed_image_port_missing_and_approval_required(tmp_path):
+    """`T3.B.25` gaps: failing Dockerfile emits `image_build_failed` with file and line; missing port emits
+    `image_port_missing` and removes the built image; pending registry host emits `approval_required` without
+    blaming the Dockerfile."""
+    project = write(tmp_path / "proj", {"Dockerfile": "FROM alpine:3.21\n"})
+    fake_eng = container.Engine("fake", ("fake",))
+
+    # 1. Build failure -> `image_build_failed` with line number; no Playwright container starts
+    planned = app.plan({"starts": [image_start(".", service="api", port=3000)]}, explore=True)
+    with mock.patch.object(container, "build_image", return_value={
+        "state": "failed", "dockerfile": "Dockerfile", "line": 4, "cause": '"/package-lock.json": not found', "gaps": [],
+    }), mock.patch.object(container, "run_in_container") as run_mock:
+        out = app.observe(project, planned, tmp_path / "runs1", engine=fake_eng)
+    assert out["state"] == "ran" and out["apps"][0]["state"] == "not_started"
+    assert run_mock.call_count == 0
+    assert out["gaps"] == [{"kind": "image_build_failed", "path": "Dockerfile", "line": 4,
+                            "detail": 'Dockerfile:4: image build failed: "/package-lock.json": not found'}]
+
+    # 2. Built image with no Compose port and no EXPOSE -> `image_port_missing`, built image cleaned up
+    planned_noport = app.plan({"starts": [image_start(".", service=None, port=None)]}, explore=True)
+    removed = []
+    with mock.patch.object(container, "build_image", return_value={
+        "state": "built", "image": "daodan-app-abcdef012345", "exposed_ports": [],
+        "registry_entry": str(tmp_path / "r2.json"), "gaps": [],
+    }), mock.patch.object(container, "remove_image", side_effect=lambda e, t, r: removed.append(t)), \
+            mock.patch.object(container, "run_in_container") as run_mock:
+        out2 = app.observe(project, planned_noport, tmp_path / "runs2", engine=fake_eng)
+    assert out2["apps"][0]["state"] == "not_started" and run_mock.call_count == 0
+    assert [g["kind"] for g in out2["gaps"]] == ["image_port_missing"]
+    assert removed == ["daodan-app-abcdef012345"]
+
+    # 3. Pending registry host refusal -> `approval_required`, NOT `image_build_failed`
+    with mock.patch.object(container, "build_image", return_value={
+        "state": "failed", "dockerfile": "Dockerfile", "line": None, "cause": "403 Forbidden",
+        "asked": [{"host": "registry-1.docker.io", "port": "443"}],
+        "gaps": [{"kind": "approval_required", "hosts": ["registry-1.docker.io"], "detail": "approve registry"}],
+    }), mock.patch.object(container, "run_in_container") as run_mock:
+        out3 = app.observe(project, planned, tmp_path / "runs3", engine=fake_eng)
+    assert [g["kind"] for g in out3["gaps"]] == ["approval_required"] and run_mock.call_count == 0

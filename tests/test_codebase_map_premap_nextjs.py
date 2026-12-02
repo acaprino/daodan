@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from test_codebase_map_container_runner import container, container_runner, manifest_of, entry_points, premap, recorder
 
-SHOP_DIR = Path(__file__).resolve().parents[1] / "benchmarks/system-map/real-paths/next-shop"
+SHOP_DIR = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/system-map/real-paths/next-shop"
 SHOP = {path.relative_to(SHOP_DIR).as_posix(): path.read_text(encoding="utf-8")
         for path in SHOP_DIR.rglob("*") if path.is_file() and path.name != "package-lock.json"}
 VALIDATOR = (Path(__file__).parent / "fixtures/premap/next/validator.ts").read_text(encoding="utf-8")

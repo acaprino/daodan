@@ -1,0 +1,418 @@
+{
+  "languages": [
+    {
+      "path": "src/index.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "src/pages/root.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "src/converters/main.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "public/script.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "eslint.config.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "postcss.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "prettier.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "src/main.css",
+      "language": "CSS"
+    },
+    {
+      "path": "src/theme/theme.css",
+      "language": "CSS"
+    },
+    {
+      "path": "entrypoint.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": ".devcontainer/Dockerfile",
+      "language": "Dockerfile"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": "images/logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "images/preview.png",
+      "why": "binary"
+    },
+    {
+      "path": "public/android-chrome-192x192.png",
+      "why": "binary"
+    },
+    {
+      "path": "public/android-chrome-512x512.png",
+      "why": "binary"
+    },
+    {
+      "path": "public/apple-touch-icon.png",
+      "why": "binary"
+    },
+    {
+      "path": "public/favicon-16x16.png",
+      "why": "binary"
+    },
+    {
+      "path": "public/favicon-32x32.png",
+      "why": "binary"
+    },
+    {
+      "path": "public/favicon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "tests/integration/converters/inputs/sample.png",
+      "why": "binary"
+    },
+    {
+      "path": "tests/integration/converters/__snapshots__/all-formats.test.ts.snap",
+      "why": "generated"
+    }
+  ],
+  "units": [
+    {
+      "name": "convertx-frontend",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src",
+        "public",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "tsconfig.json",
+          "tsconfig.eslint.json"
+        ],
+        "entry_files": [
+          "src/index.tsx",
+          "public/script.ts",
+          "public/results.ts",
+          "public/history.ts"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "bun",
+      "version": "1.4.5",
+      "declared_in": ".bun-version"
+    },
+    {
+      "tool": "bun",
+      "version": "1.4.5",
+      "declared_in": "mise.toml#tools.bun"
+    },
+    {
+      "tool": "bun",
+      "version": "1.4.5-slim",
+      "declared_in": "Dockerfile"
+    },
+    {
+      "tool": "bun",
+      "version": "1.4.2",
+      "declared_in": ".devcontainer/Dockerfile"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "convertx-frontend",
+      "name": "@elysiajs/eden",
+      "declared": "^1.4.9",
+      "resolved": "1.4.9",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@elysiajs/html",
+      "declared": "^1.4.2",
+      "resolved": "1.4.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@elysiajs/jwt",
+      "declared": "^1.4.2",
+      "resolved": "1.4.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@elysiajs/static",
+      "declared": "^1.4.10",
+      "resolved": "1.4.12",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@kitajs/html",
+      "declared": "^4.2.13",
+      "resolved": "4.2.13",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "elysia",
+      "declared": "1.4.32",
+      "resolved": "1.4.32",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "sanitize-filename",
+      "declared": "^1.6.4",
+      "resolved": "1.6.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@eslint/js",
+      "declared": "^10.0.1",
+      "resolved": "10.0.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@happy-dom/global-registrator",
+      "declared": "^21.0.4",
+      "resolved": "21.0.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@kitajs/ts-html-plugin",
+      "declared": "^4.1.4",
+      "resolved": "4.1.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@tailwindcss/cli",
+      "declared": "^4.3.3",
+      "resolved": "4.3.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@tailwindcss/postcss",
+      "declared": "^4.3.3",
+      "resolved": "4.3.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@types/bun",
+      "declared": "1.4.5",
+      "resolved": "1.4.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "@types/node",
+      "declared": "^24.19.0",
+      "resolved": "24.19.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "eslint",
+      "declared": "^10.11.0",
+      "resolved": "10.15.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "eslint-plugin-better-tailwindcss",
+      "declared": "^4.7.0",
+      "resolved": "4.11.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "globals",
+      "declared": "^17.12.0",
+      "resolved": "17.14.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "knip",
+      "declared": "^6.38.0",
+      "resolved": "6.48.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "npm-run-all2",
+      "declared": "^9.0.3",
+      "resolved": "9.1.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "postcss",
+      "declared": "^8.5.28",
+      "resolved": "8.5.33",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "tailwind-scrollbar",
+      "declared": "^4.0.2",
+      "resolved": "4.0.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "tailwindcss",
+      "declared": "^4.3.3",
+      "resolved": "4.3.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "typescript",
+      "declared": "^5.9.3",
+      "resolved": "5.9.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "convertx-frontend",
+      "name": "typescript-eslint",
+      "declared": "^8.70.1",
+      "resolved": "8.73.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Elysia",
+      "unit": "convertx-frontend",
+      "evidence": "src/index.tsx#L5"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "convertx-frontend",
+      "evidence": "src/main.css#L2"
+    },
+    {
+      "name": "PostCSS",
+      "unit": "convertx-frontend",
+      "evidence": "postcss.config.js#L1"
+    },
+    {
+      "name": "Happy DOM",
+      "unit": "convertx-frontend",
+      "evidence": "tests/client/dom.ts#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "SQLite",
+      "kind": "database",
+      "evidence": "src/db/db.ts#L1"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "package.json names the single unit convertx-frontend even though it holds the entire full-stack Elysia server, SQLite database layer, 22 converters, browser client scripts and test suite",
+    "bun.lock is Bun's JSONC text lockfile; direct dependencies are resolved from it while transitive packages in bun.lock are excluded",
+    "Bun versions disagree across toolchain declarations: .bun-version, mise.toml and Dockerfile specify 1.4.5 (oven/bun:1.4.5-slim), whereas .devcontainer/Dockerfile downloads bun-v1.4.2 from GitHub Releases",
+    "tsx files use @kitajs/html via tsconfig.json jsxImportSource (and @kitajs/ts-html-plugin), not React; there is no react or htmx dependency",
+    "biome.json and prettier.config.js are committed in the repository even though neither @biomejs/biome nor prettier is in package.json (formatting uses bun fmt configured in bunfig.toml, while lint:xss runs xss-scan provided by @kitajs/ts-html-plugin)",
+    "public/ holds both static assets and three TypeScript browser entry points (public/script.ts, public/results.ts, public/history.ts) bundled to gitignored public/*.js files by bun run build:client; public/generated.css is generated at build time by @tailwindcss/cli and compiled on the fly by PostCSS in development (src/helpers/tailwind.ts)",
+    "SQLite is accessed through Bun's built-in bun:sqlite module (src/db/db.ts), so no sqlite driver package appears in package.json",
+    "21 of the 22 converters spawn external system CLI binaries via node:child_process execFile (assimp, ebook-convert, dasel, ddjvu, dvisvgm, ffmpeg, gm, magick, inkscape, heif-convert, djxl/cjxl, soffice, markitdown, msgconvert, pandoc, pdftops, potrace, resvg, vips, vtracer, latexmk) installed in Dockerfile via apt-get, pipx and a GitHub Release tarball; only src/converters/vcf.ts converts in-process in TypeScript",
+    "tests/integration/converters/__snapshots__/all-formats.test.ts.snap is a generated Bun test snapshot; public/favicon.svg, tests/integration/converters/inputs/sample.svg and sample.txt are text files and not binary",
+    "languages lists programming and markup languages only; JSON, YAML, TOML, Markdown, SVG and .webmanifest files are present and not listed"
+  ],
+  "cases": [
+    "one-unit-many-parts",
+    "name-mismatch",
+    "version-disagree",
+    "version-in-image",
+    "version-range",
+    "locked-versions",
+    "transitive-not-direct",
+    "build-generates-code",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "framework-from-files",
+    "test-only-framework"
+  ]
+}

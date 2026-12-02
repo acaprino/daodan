@@ -1,0 +1,1493 @@
+{
+  "case": "linkwarden",
+  "root": "linkwarden",
+  "scope": "sistema",
+  "commit": "7edc0198daf4f3647f3070de251fff132346c172",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Linkwarden",
+      "type": "altro",
+      "members": ["."],
+      "what": "Self-hosted collaborative bookmark manager to collect, organize, read, annotate, and preserve webpages across web, worker, mobile, and browser extension apps.",
+      "proof": [
+        {"at": "package.json:2", "has": "\"name\": \"linkwarden\""},
+        {"at": "README.md:30", "has": "collaborative bookmark manager"}
+      ]
+    },
+
+    {
+      "name": "Web application",
+      "type": "applicazione",
+      "inside": "Linkwarden",
+      "members": ["apps/web"],
+      "on": ["Browser"],
+      "what": "Next.js Pages Router web application serving both the browser interface and the REST API (/api/v1 and /api/v2).",
+      "proof": [
+        {"at": "apps/web/package.json:2", "has": "\"name\": \"@linkwarden/web\""},
+        {"at": "apps/web/next.config.js:6", "has": "const nextConfig ="}
+      ]
+    },
+    {
+      "name": "Background worker",
+      "type": "servizio o API",
+      "inside": "Linkwarden",
+      "members": ["apps/worker"],
+      "what": "Long-running Node/tsx worker process handling webpage archival, AI auto-tagging, Meilisearch indexing, RSS polling, and data migrations.",
+      "proof": [
+        {"at": "apps/worker/package.json:2", "has": "\"name\": \"@linkwarden/worker\""},
+        {"at": "apps/worker/worker.ts:14", "has": "Initializing the worker"}
+      ]
+    },
+    {
+      "name": "Mobile app",
+      "type": "applicazione",
+      "inside": "Linkwarden",
+      "members": ["apps/mobile"],
+      "on": ["iOS and Android devices"],
+      "what": "Expo and React Native mobile client with share-sheet capture, offline SQLite and file caching, native social sign-in, and store subscriptions.",
+      "proof": [
+        {"at": "apps/mobile/package.json:2", "has": "\"name\": \"@linkwarden/mobile\""},
+        {"at": "apps/mobile/app.config.ts:4", "has": "name: \"Linkwarden\""}
+      ]
+    },
+    {
+      "name": "Browser extension",
+      "type": "applicazione",
+      "inside": "Linkwarden",
+      "members": ["apps/extension"],
+      "on": ["Browser"],
+      "what": "Manifest V3 Vite and React browser extension for Chrome, Firefox, and Safari with popup capture, context menus, and omnibox search.",
+      "proof": [
+        {"at": "apps/extension/package.json:2", "has": "\"name\": \"@linkwarden/extension\""},
+        {"at": "apps/extension/manifest.config.ts:83", "has": "manifest_version: 3"}
+      ]
+    },
+    {
+      "name": "Primary database",
+      "type": "database",
+      "inside": "Linkwarden",
+      "members": ["packages/prisma"],
+      "on": ["Postgres"],
+      "what": "Prisma schema, SQL migrations, database client singleton, and seed script defining Linkwarden's PostgreSQL data model.",
+      "proof": [
+        {"at": "packages/prisma/schema.prisma:6", "has": "provider = \"postgresql\""},
+        {"at": "packages/prisma/index.ts:5", "has": "export const prisma ="}
+      ]
+    },
+    {
+      "name": "Archive file store",
+      "type": "filesystem",
+      "inside": "Linkwarden",
+      "members": ["packages/filesystem"],
+      "on": ["AWS S3"],
+      "what": "Storage abstraction writing preserved webpage files (screenshots, PDFs, readability JSON, monolith HTML, previews) and avatars to local disk or S3-compatible object storage.",
+      "proof": [
+        {"at": "packages/filesystem/createFile.ts:50", "has": "STORAGE_FOLDER"},
+        {"at": "packages/filesystem/s3Client.ts:9", "has": "new S3("}
+      ]
+    },
+    {
+      "name": "Search index",
+      "type": "database",
+      "inside": "Linkwarden",
+      "members": ["packages/lib/meilisearchClient.ts"],
+      "on": ["Meilisearch"],
+      "what": "Optional Meilisearch links index backing full-text search across saved links, descriptions, and preserved text content.",
+      "proof": [
+        {"at": "packages/lib/meilisearchClient.ts:6", "has": "new MeiliSearch("},
+        {"at": "apps/worker/workers/linkIndexing.ts:55", "has": "createIndex(\"links\""}
+      ]
+    },
+    {
+      "name": "Shared packages",
+      "type": "altro",
+      "inside": "Linkwarden",
+      "members": ["packages/lib", "packages/router", "packages/types"],
+      "what": "Shared workspace libraries providing Zod validation schemas, SSRF guards, SMTP/RSS/preview utilities, TanStack Query API hooks, and TypeScript types.",
+      "proof": [
+        {"at": "packages/lib/package.json:2", "has": "@linkwarden/lib"},
+        {"at": "packages/router/package.json:2", "has": "@linkwarden/router"}
+      ]
+    },
+    {
+      "name": "Container and workspace runtime",
+      "type": "altro",
+      "inside": "Linkwarden",
+      "members": ["Dockerfile", "docker-compose.yml", "docker-compose.dev.yml", "package.json", "vitest.config.mts", "crowdin.yml", ".devcontainer", ".vscode"],
+      "what": "Multi-stage container build (compiling Rust monolith and bundling web and worker), Docker Compose stack, Yarn 4 workspace scripts, Vitest config, and Crowdin i18n configuration.",
+      "proof": [
+        {"at": "Dockerfile:99", "has": "prisma migrate deploy"},
+        {"at": "docker-compose.yml:1", "has": "services:"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Linkwarden",
+      "members": [".github"],
+      "on": ["Github Actions"],
+      "what": "GitHub Actions workflows for builds, unit/integration/E2E tests, container releases, browser extension packaging, mobile EAS releases, and Crowdin i18n PR maintenance.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:1", "has": "name: CI"},
+        {"at": ".github/workflows/release-container.yml:55", "has": "docker/build-push-action"}
+      ]
+    },
+
+    {
+      "name": "Authentication pages",
+      "type": "schermata",
+      "inside": "Web application",
+      "members": ["apps/web/pages/login.tsx", "apps/web/pages/register.tsx", "apps/web/pages/forgot.tsx", "apps/web/pages/auth/reset-password.tsx", "apps/web/pages/auth/verify-email.tsx", "apps/web/pages/member-onboarding.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /login", "GET /register", "GET /forgot", "GET /auth/reset-password", "GET /auth/verify-email", "GET /member-onboarding"],
+      "what": "Web pages for credential sign-in, SSO sign-in, registration, email verification, password reset, and invited member onboarding.",
+      "proof": [
+        {"at": "apps/web/pages/login.tsx:24", "has": "export default function Login"},
+        {"at": "apps/web/pages/register.tsx:29", "has": "export default function Register"}
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "type": "schermata",
+      "inside": "Web application",
+      "members": ["apps/web/pages/index.tsx", "apps/web/pages/dashboard.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /", "GET /dashboard"],
+      "what": "Main web workspace dashboard displaying configurable stats, pinned links, recent links, and collection sections.",
+      "proof": [
+        {"at": "apps/web/pages/dashboard.tsx:12", "has": "useDashboardData"},
+        {"at": "apps/web/pages/index.tsx:4", "has": "export default function Index"}
+      ]
+    },
+    {
+      "name": "Links and Search",
+      "type": "schermata",
+      "inside": "Web application",
+      "members": ["apps/web/pages/links/index.tsx", "apps/web/pages/links/[id].tsx", "apps/web/pages/links/pinned.tsx", "apps/web/pages/search.tsx", "apps/web/components/LinkViews"],
+      "on": ["Browser"],
+      "routes": ["GET /links", "GET /links/[id]", "GET /links/pinned", "GET /search"],
+      "what": "Web screens for browsing, creating, editing, pinning, and searching saved links.",
+      "proof": [
+        {"at": "apps/web/pages/links/index.tsx:2", "has": "useLinks"},
+        {"at": "apps/web/pages/search.tsx:1", "has": "useLinks"}
+      ]
+    },
+    {
+      "name": "Collections and Tags",
+      "type": "schermata",
+      "inside": "Web application",
+      "members": ["apps/web/pages/collections/index.tsx", "apps/web/pages/collections/[id].tsx", "apps/web/pages/tags/index.tsx", "apps/web/pages/tags/[id].tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /collections", "GET /collections/[id]", "GET /tags", "GET /tags/[id]"],
+      "what": "Web screens for organizing hierarchical collections, member sharing permissions, and tags.",
+      "proof": [
+        {"at": "apps/web/pages/collections/index.tsx:13", "has": "useCollections"},
+        {"at": "apps/web/pages/tags/index.tsx:5", "has": "useTags"}
+      ]
+    },
+    {
+      "name": "Preserved archive viewer",
+      "type": "schermata",
+      "inside": "Web application",
+      "members": ["apps/web/pages/preserved/[id].tsx", "apps/web/pages/public/preserved/[id].tsx", "apps/web/components/Preservation"],
+      "on": ["Browser"],
+      "routes": ["GET /preserved/[id]", "GET /public/preserved/[id]"],
+      "what": "Reader and archive screen rendering preserved screenshots, PDFs, monolith single-file HTML, readable articles, and text highlights.",
+      "proof": [
+        {"at": "apps/web/pages/preserved/[id].tsx:2", "has": "PreservationPageContent"},
+        {"at": "apps/web/components/Preservation/ReadableView.tsx:72", "has": "/api/v1/archives/"}
+      ]
+    },
+    {
+      "name": "Public shared pages",
+      "type": "schermata",
+      "inside": "Web application",
+      "members": ["apps/web/pages/public/collections/[id]/index.tsx", "apps/web/pages/public/collections/[id]/rss.tsx", "apps/web/pages/public/links/[id].tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /public/collections/[id]", "GET /public/collections/[id]/rss", "GET /public/links/[id]"],
+      "what": "Public read-only collection pages, public link detail pages, and generated RSS XML feeds for public collections.",
+      "proof": [
+        {"at": "apps/web/pages/public/collections/[id]/index.tsx:35", "has": "export default function PublicCollections"},
+        {"at": "apps/web/pages/public/collections/[id]/rss.tsx:77", "has": "export default RSSFeed"}
+      ]
+    },
+    {
+      "name": "Account and Settings",
+      "type": "schermata",
+      "inside": "Web application",
+      "members": ["apps/web/pages/settings", "apps/web/pages/subscribe.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /settings", "GET /settings/account", "GET /settings/password", "GET /settings/preference", "GET /settings/access-tokens", "GET /settings/billing", "GET /settings/rss-subscriptions", "GET /settings/background-jobs", "GET /settings/worker", "GET /subscribe"],
+      "what": "User settings screens for profile, data import/export, preferences, API access tokens, RSS subscriptions, and cloud billing.",
+      "proof": [
+        {"at": "apps/web/pages/settings/account.tsx:319", "has": "/api/v1/migration"},
+        {"at": "apps/web/pages/subscribe.tsx:21", "has": "export default function Subscribe"}
+      ]
+    },
+    {
+      "name": "Admin console",
+      "type": "schermata",
+      "inside": "Web application",
+      "members": ["apps/web/pages/admin"],
+      "on": ["Browser"],
+      "routes": ["GET /admin", "GET /admin/user-administration", "GET /admin/background-jobs"],
+      "what": "Administrator console for creating or deleting users and inspecting or purging background archival jobs.",
+      "proof": [
+        {"at": "apps/web/pages/admin/user-administration.tsx:30", "has": "useUsers()"},
+        {"at": "apps/web/pages/admin/background-jobs.tsx:18", "has": "useDeletePreservations()"}
+      ]
+    },
+    {
+      "name": "Authentication and session API",
+      "type": "autenticazione",
+      "inside": "Web application",
+      "members": [
+        "apps/web/pages/api/v1/auth",
+        "apps/web/pages/api/v1/session",
+        "apps/web/pages/api/v1/logins",
+        "apps/web/pages/api/v1/tokens",
+        "apps/web/lib/api/authProviders.ts",
+        "apps/web/lib/api/verifyUser.ts",
+        "apps/web/lib/api/verifyToken.ts",
+        "apps/web/lib/api/verifyByCredentials.ts",
+        "apps/web/lib/api/apple.ts",
+        "apps/web/lib/api/google.ts",
+        "apps/web/lib/api/emailVerificationCode.ts",
+        "apps/web/lib/api/sendPasswordResetRequest.ts",
+        "apps/web/lib/api/sendInvitationRequest.ts",
+        "apps/web/lib/api/controllers/session",
+        "apps/web/lib/api/controllers/tokens"
+      ],
+      "routes": [
+        "* /api/v1/auth/[...nextauth]",
+        "POST /api/v1/auth/forgot-password",
+        "POST /api/v1/auth/reset-password",
+        "POST /api/v1/auth/verify-email",
+        "POST /api/v1/auth/request-verification-email",
+        "POST /api/v1/auth/mobile/apple",
+        "POST /api/v1/auth/mobile/google",
+        "POST /api/v1/session",
+        "DELETE /api/v1/session",
+        "GET /api/v1/logins",
+        "GET /api/v1/tokens",
+        "POST /api/v1/tokens",
+        "DELETE /api/v1/tokens/[id]"
+      ],
+      "what": "NextAuth credentials/email/SSO authentication, mobile Apple/Google token exchange, bearer session tokens, API keys, and password reset/verification flows.",
+      "proof": [
+        {"at": "apps/web/pages/api/v1/auth/[...nextauth].ts:161", "has": "return await NextAuth"},
+        {"at": "apps/web/pages/api/v1/session/index.ts:8", "has": "export default async function session"}
+      ]
+    },
+    {
+      "name": "Links, collections and tags API",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "apps/web/pages/api/v1/links",
+        "apps/web/pages/api/v1/collections",
+        "apps/web/pages/api/v1/tags",
+        "apps/web/pages/api/v1/highlights",
+        "apps/web/pages/api/v1/dashboard",
+        "apps/web/pages/api/v2/dashboard",
+        "apps/web/pages/api/v1/search",
+        "apps/web/pages/api/v1/rss",
+        "apps/web/pages/api/v1/public",
+        "apps/web/lib/api/controllers/links",
+        "apps/web/lib/api/controllers/collections",
+        "apps/web/lib/api/controllers/tags",
+        "apps/web/lib/api/controllers/highlights",
+        "apps/web/lib/api/controllers/dashboard",
+        "apps/web/lib/api/controllers/search",
+        "apps/web/lib/api/controllers/public"
+      ],
+      "routes": [
+        "GET /api/v1/links",
+        "POST /api/v1/links",
+        "PUT /api/v1/links",
+        "DELETE /api/v1/links",
+        "GET /api/v1/links/[id]",
+        "PUT /api/v1/links/[id]",
+        "DELETE /api/v1/links/[id]",
+        "PUT /api/v1/links/[id]/archive",
+        "PUT /api/v1/links/[id]/order",
+        "GET /api/v1/links/[id]/highlights",
+        "DELETE /api/v1/links/archive",
+        "GET /api/v1/collections",
+        "POST /api/v1/collections",
+        "GET /api/v1/collections/[id]",
+        "PUT /api/v1/collections/[id]",
+        "DELETE /api/v1/collections/[id]",
+        "GET /api/v1/tags",
+        "POST /api/v1/tags",
+        "DELETE /api/v1/tags",
+        "GET /api/v1/tags/[id]",
+        "PUT /api/v1/tags/[id]",
+        "DELETE /api/v1/tags/[id]",
+        "PUT /api/v1/tags/merge",
+        "POST /api/v1/highlights",
+        "DELETE /api/v1/highlights/[id]",
+        "GET /api/v1/search",
+        "GET /api/v1/dashboard",
+        "GET /api/v2/dashboard",
+        "PUT /api/v2/dashboard",
+        "GET /api/v1/rss",
+        "POST /api/v1/rss",
+        "DELETE /api/v1/rss/[id]",
+        "GET /api/v1/public/collections/[id]",
+        "GET /api/v1/public/collections/links",
+        "GET /api/v1/public/collections/tags",
+        "GET /api/v1/public/links/[id]",
+        "GET /api/v1/public/users/[id]"
+      ],
+      "what": "Authenticated and public REST endpoints for bookmark CRUD, shared collections, tags, highlights, dashboard layouts, full-text search, and RSS subscriptions.",
+      "proof": [
+        {"at": "apps/web/pages/api/v1/links/index.ts:11", "has": "export default async function links"},
+        {"at": "apps/web/pages/api/v1/search/index.ts:6", "has": "export default async function search"}
+      ]
+    },
+    {
+      "name": "Archives and media API",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "apps/web/pages/api/v1/archives",
+        "apps/web/pages/api/v1/preserved",
+        "apps/web/pages/api/v1/avatar",
+        "apps/web/pages/api/v1/getFavicon",
+        "apps/web/lib/api/archives",
+        "apps/web/lib/api/preserved"
+      ],
+      "routes": [
+        "POST /api/v1/archives",
+        "GET /api/v1/archives/[linkId]",
+        "POST /api/v1/archives/[linkId]",
+        "GET /api/v1/preserved/token",
+        "GET /api/v1/preserved/view",
+        "GET /api/v1/avatar/[id]",
+        "GET /api/v1/getFavicon"
+      ],
+      "what": "Endpoints for uploading and serving preserved link archives, signed sandboxed archive viewing tokens, user avatars, and proxied site favicons.",
+      "proof": [
+        {"at": "apps/web/pages/api/v1/archives/[linkId].ts:312", "has": "export default async function Index"},
+        {"at": "apps/web/pages/api/v1/getFavicon/index.ts:33", "has": "export default async function handler"}
+      ]
+    },
+    {
+      "name": "Users, migration and admin API",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "apps/web/pages/api/v1/users",
+        "apps/web/pages/api/v1/migration",
+        "apps/web/pages/api/v1/config",
+        "apps/web/pages/api/v1/worker",
+        "apps/web/lib/api/controllers/users",
+        "apps/web/lib/api/controllers/migration",
+        "apps/web/lib/api/controllers/worker",
+        "apps/web/lib/api/captureEvent.ts"
+      ],
+      "routes": [
+        "GET /api/v1/users",
+        "POST /api/v1/users",
+        "GET /api/v1/users/me",
+        "GET /api/v1/users/[id]",
+        "PUT /api/v1/users/[id]",
+        "DELETE /api/v1/users/[id]",
+        "PUT /api/v1/users/[id]/preference",
+        "GET /api/v1/migration",
+        "POST /api/v1/migration",
+        "GET /api/v1/config",
+        "GET /api/v1/worker",
+        "DELETE /api/v1/worker/preservation"
+      ],
+      "what": "Endpoints for user registration/profile/preferences, bookmark import/export, instance configuration, usage analytics capture, and admin worker monitoring/purging.",
+      "proof": [
+        {"at": "apps/web/pages/api/v1/migration/index.ts:49", "has": "export default async function users"},
+        {"at": "apps/web/pages/api/v1/worker/index.ts:5", "has": "export default async function worker"}
+      ]
+    },
+    {
+      "name": "Billing and store webhooks API",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "apps/web/pages/api/v1/payment",
+        "apps/web/pages/api/v1/billing",
+        "apps/web/pages/api/v1/webhook",
+        "apps/web/pages/api/v1/webhooks",
+        "apps/web/lib/api/paymentCheckout.ts",
+        "apps/web/lib/api/billing"
+      ],
+      "routes": [
+        "GET /api/v1/payment",
+        "POST /api/v1/billing/verify-store-purchase",
+        "POST /api/v1/webhook",
+        "POST /api/v1/webhooks/stripe",
+        "POST /api/v1/webhooks/app-store",
+        "POST /api/v1/webhooks/google-play"
+      ],
+      "what": "Cloud subscription checkout, mobile in-app purchase verification, and Stripe, Apple App Store, and Google Play webhook handlers.",
+      "proof": [
+        {"at": "apps/web/pages/api/v1/payment/index.ts:8", "has": "export default async function users"},
+        {"at": "apps/web/pages/api/v1/webhooks/stripe.ts:47", "has": "export default async function webhook"}
+      ]
+    },
+    {
+      "name": "Web E2E test suite",
+      "type": "altro",
+      "inside": "Web application",
+      "members": ["apps/web/e2e", "apps/web/playwright.config.ts"],
+      "what": "Playwright end-to-end tests for public, dashboard, email verification, and OIDC flows, including local SMTP sink and OIDC test provider.",
+      "proof": [
+        {"at": "apps/web/playwright.config.ts:10", "has": "testDir: \"./e2e\""},
+        {"at": "apps/web/e2e/support/mail-sink.mjs:29", "has": ".createServer("}
+      ]
+    },
+
+    {
+      "name": "Worker supervisor",
+      "type": "servizio o API",
+      "inside": "Background worker",
+      "members": ["apps/worker/index.ts", "apps/worker/worker.ts", "apps/worker/workers/migrationWorker.ts"],
+      "what": "Supervisor that spawns and restarts worker.ts, runs one-time app data migrations, and launches all background polling loops.",
+      "proof": [
+        {"at": "apps/worker/index.ts:3", "has": "function launch()"},
+        {"at": "apps/worker/worker.ts:12", "has": "await migrationWorker();"}
+      ]
+    },
+    {
+      "name": "Link preservation loop",
+      "type": "lavoro a orario",
+      "inside": "Background worker",
+      "members": [
+        "apps/worker/workers/linkProcessing.ts",
+        "apps/worker/lib/archiveHandler.ts",
+        "apps/worker/lib/browser.ts",
+        "apps/worker/lib/preservationScheme",
+        "apps/worker/lib/getLinkBatchFairly.ts",
+        "apps/worker/lib/ssrfProxy.ts",
+        "apps/worker/lib/protectPageRequests.ts"
+      ],
+      "what": "Periodic polling loop that claims unpreserved links, renders pages in headless Chromium via Playwright with SSRF protection, runs Rust monolith, generates readability/PDF/screenshots, and optionally submits URLs to the Wayback Machine.",
+      "proof": [
+        {"at": "apps/worker/workers/linkProcessing.ts:25", "has": "export async function linkProcessing"},
+        {"at": "apps/worker/lib/preservationScheme/handleMonolith.ts:68", "has": "spawn(\"monolith\""}
+      ]
+    },
+    {
+      "name": "AI auto-tagging loop",
+      "type": "lavoro a orario",
+      "inside": "Background worker",
+      "members": ["apps/worker/workers/autoTagPreservedLinks.ts", "apps/worker/lib/autoTagLink.ts", "apps/worker/lib/prompts.ts"],
+      "what": "Periodic polling loop that generates or selects tags for preserved links through Vercel AI SDK using the configured LLM provider.",
+      "proof": [
+        {"at": "apps/worker/workers/autoTagPreservedLinks.ts:19", "has": "export async function autoTagPreservedLinks"},
+        {"at": "apps/worker/lib/autoTagLink.ts:126", "has": "generateText("}
+      ]
+    },
+    {
+      "name": "Search indexing loop",
+      "type": "lavoro a orario",
+      "inside": "Background worker",
+      "members": ["apps/worker/workers/linkIndexing.ts", "apps/worker/lib/getLinkBatch.ts"],
+      "what": "Periodic polling loop that batches unindexed links from PostgreSQL into the Meilisearch links index and updates indexVersion.",
+      "proof": [
+        {"at": "apps/worker/workers/linkIndexing.ts:98", "has": "export async function startIndexing"},
+        {"at": "apps/worker/workers/linkIndexing.ts:198", "has": "addDocuments(chunk)"}
+      ]
+    },
+    {
+      "name": "RSS polling loop",
+      "type": "lavoro a orario",
+      "inside": "Background worker",
+      "members": ["apps/worker/workers/rssPolling.ts"],
+      "what": "Scheduled polling loop fetching subscribed RSS feeds via safeFetch and creating new Link records for unseen feed items.",
+      "proof": [
+        {"at": "apps/worker/workers/rssPolling.ts:16", "has": "export async function startRSSPolling"},
+        {"at": "apps/worker/workers/rssPolling.ts:62", "has": "await rssHandler("}
+      ]
+    },
+    {
+      "name": "Trial-end email worker",
+      "type": "lavoro a orario",
+      "inside": "Background worker",
+      "members": ["apps/worker/workers/trialEndEmailWorker.ts", "apps/worker/templates/trialEnded.html"],
+      "what": "Batch notifier sending trial-expiration emails via SMTP; defined in the worker package with its startup call commented out in worker.ts.",
+      "proof": [
+        {"at": "apps/worker/workers/trialEndEmailWorker.ts:21", "has": "export async function trialEndEmailWorker"},
+        {"at": "apps/worker/worker.ts:19", "has": "// trialEndEmailWorker();"}
+      ]
+    },
+
+    {
+      "name": "Mobile authentication and subscription screens",
+      "type": "schermata",
+      "inside": "Mobile app",
+      "members": ["apps/mobile/app/index.tsx", "apps/mobile/app/verify-email.tsx", "apps/mobile/app/subscribe.tsx", "apps/mobile/store/auth.ts", "apps/mobile/lib/iap.ts"],
+      "on": ["iOS and Android devices"],
+      "what": "Mobile sign-in, self-hosted server selection, Apple/Google native authentication, email verification, and App Store/Google Play subscription purchase screens.",
+      "proof": [
+        {"at": "apps/mobile/app/index.tsx:32", "has": "export default function HomeScreen"},
+        {"at": "apps/mobile/app/subscribe.tsx:84", "has": "export default function SubscribeScreen"}
+      ]
+    },
+    {
+      "name": "Mobile workspace and reader screens",
+      "type": "schermata",
+      "inside": "Mobile app",
+      "members": ["apps/mobile/app/(tabs)", "apps/mobile/app/links/[id].tsx", "apps/mobile/app/incoming.tsx", "apps/mobile/app/_layout.tsx", "apps/mobile/components", "apps/mobile/lib/analytics.ts"],
+      "on": ["iOS and Android devices"],
+      "what": "Tabbed mobile UI for dashboard, links, collections, tags, settings, incoming OS share intents, and native archive viewing.",
+      "proof": [
+        {"at": "apps/mobile/app/_layout.tsx:36", "has": "export default function RootLayout"},
+        {"at": "apps/mobile/app/incoming.tsx:22", "has": "export default function IncomingScreen"}
+      ]
+    },
+    {
+      "name": "Mobile offline cache",
+      "type": "database",
+      "inside": "Mobile app",
+      "members": ["apps/mobile/lib/queryPersister.ts", "apps/mobile/lib/cache.ts", "apps/mobile/lib/offlineSync.ts", "store:mobile-sqlite/react-query.db", "store:mobile-fs/cache"],
+      "on": ["iOS and Android devices"],
+      "what": "On-device SQLite TanStack Query cache (react-query.db) and Expo FileSystem cache for offline access to preserved link files.",
+      "proof": [
+        {"at": "apps/mobile/lib/queryPersister.ts:9", "has": "react-query.db"},
+        {"at": "apps/mobile/lib/offlineSync.ts:459", "has": "fetchFormatToCache"}
+      ]
+    },
+    {
+      "name": "Mobile secure credentials store",
+      "type": "entità",
+      "inside": "Mobile app",
+      "members": ["apps/mobile/store/auth.ts", "store:expo-secure-store/TOKEN", "store:expo-secure-store/INSTANCE"],
+      "on": ["iOS and Android devices"],
+      "what": "Encrypted device keychain/keystore entries storing the bearer session TOKEN and Linkwarden INSTANCE URL.",
+      "proof": [
+        {"at": "apps/mobile/store/auth.ts:205", "has": "getItemAsync(\"TOKEN\")"},
+        {"at": "apps/mobile/store/auth.ts:206", "has": "getItemAsync(\"INSTANCE\")"}
+      ]
+    },
+
+    {
+      "name": "Extension popup and options",
+      "type": "schermata",
+      "inside": "Browser extension",
+      "members": ["apps/extension/index.html", "apps/extension/src/pages/Popup", "apps/extension/src/pages/Options", "apps/extension/src/@/components"],
+      "on": ["Browser"],
+      "what": "Browser extension popup for saving the current tab or all tabs with tags/collection and options screen for configuring instance URL and API credentials.",
+      "proof": [
+        {"at": "apps/extension/src/pages/Popup/App.tsx:12", "has": "function App()"},
+        {"at": "apps/extension/src/pages/Options/Options.tsx:12", "has": "getElementById(\"options\")"}
+      ]
+    },
+    {
+      "name": "Extension background worker",
+      "type": "servizio o API",
+      "inside": "Browser extension",
+      "members": ["apps/extension/src/pages/Background", "apps/extension/src/@/lib/actions", "apps/extension/src/@/lib/auth"],
+      "what": "MV3 background script handling right-click context menus, address-bar omnibox search (lw keyword), and authenticated API calls to Linkwarden.",
+      "proof": [
+        {"at": "apps/extension/src/pages/Background/index.ts:197", "has": "contextMenus.onClicked"},
+        {"at": "apps/extension/src/pages/Background/index.ts:326", "has": "omnibox.onInputChanged"}
+      ]
+    },
+    {
+      "name": "Extension browser storage",
+      "type": "entità",
+      "inside": "Browser extension",
+      "members": ["apps/extension/src/@/lib/config.ts", "apps/extension/src/@/lib/cache.ts", "store:browser-storage/linkwarden_config", "store:browser-storage/lw_bookmarks_metadata_cache"],
+      "on": ["Browser"],
+      "what": "Browser extension storage persisting instance URL, API token, default collection, and cached bookmark metadata.",
+      "proof": [
+        {"at": "apps/extension/src/@/lib/config.ts:11", "has": "linkwarden_config"},
+        {"at": "apps/extension/src/@/lib/cache.ts:13", "has": "lw_bookmarks_metadata_cache"}
+      ]
+    },
+    {
+      "name": "Safari macOS wrapper",
+      "type": "applicazione",
+      "inside": "Browser extension",
+      "members": ["apps/extension/safari"],
+      "on": ["macOS"],
+      "what": "Native macOS Xcode app and Safari Web Extension wrapper packaging the dist-safari web extension bundle for App Store Connect.",
+      "proof": [
+        {"at": "apps/extension/safari/Linkwarden/Linkwarden/AppDelegate.swift:11", "has": "class AppDelegate"},
+        {"at": "apps/extension/safari/Linkwarden/Linkwarden Extension/SafariWebExtensionHandler.swift:11", "has": "SafariWebExtensionHandler"}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "entità",
+      "inside": "Primary database",
+      "members": ["packages/prisma/schema.prisma", "store:postgres/User", "store:postgres/Account", "store:postgres/AccessToken", "store:postgres/VerificationToken", "store:postgres/EmailVerificationCode", "store:postgres/PasswordResetToken"],
+      "on": ["Primary database"],
+      "what": "User profile, credentials, preferences, linked OAuth accounts, bearer/API access tokens, and email/password verification records.",
+      "proof": [
+        {"at": "packages/prisma/schema.prisma:28", "has": "model User {"},
+        {"at": "packages/prisma/schema.prisma:254", "has": "model AccessToken {"}
+      ]
+    },
+    {
+      "name": "Collection",
+      "type": "entità",
+      "inside": "Primary database",
+      "members": ["packages/prisma/schema.prisma", "store:postgres/Collection", "store:postgres/UsersAndCollections", "store:postgres/DashboardSection"],
+      "on": ["Primary database"],
+      "what": "Hierarchical bookmark collection, member sharing permissions (UsersAndCollections), and customizable dashboard layout sections.",
+      "proof": [
+        {"at": "packages/prisma/schema.prisma:130", "has": "model Collection {"},
+        {"at": "packages/prisma/schema.prisma:155", "has": "model UsersAndCollections {"}
+      ]
+    },
+    {
+      "name": "Link",
+      "type": "entità",
+      "inside": "Primary database",
+      "members": ["packages/prisma/schema.prisma", "store:postgres/Link", "store:postgres/Highlight"],
+      "on": ["Primary database"],
+      "what": "Saved URL or uploaded document record, archival artifact paths, extracted text content, search index version, and reader highlights.",
+      "proof": [
+        {"at": "packages/prisma/schema.prisma:170", "has": "model Link {"},
+        {"at": "packages/prisma/schema.prisma:280", "has": "model Highlight {"}
+      ]
+    },
+    {
+      "name": "Tag",
+      "type": "entità",
+      "inside": "Primary database",
+      "members": ["packages/prisma/schema.prisma", "store:postgres/Tag"],
+      "on": ["Primary database"],
+      "what": "User-owned or AI-generated tag linked to bookmarks, with optional per-tag archival format overrides.",
+      "proof": [{"at": "packages/prisma/schema.prisma:206", "has": "model Tag {"}]
+    },
+    {
+      "name": "Subscription",
+      "type": "entità",
+      "inside": "Primary database",
+      "members": ["packages/prisma/schema.prisma", "store:postgres/Subscription"],
+      "on": ["Primary database"],
+      "what": "Cloud subscription state across Stripe, Apple App Store, and Google Play, including seat quantity and child member links.",
+      "proof": [{"at": "packages/prisma/schema.prisma:226", "has": "model Subscription {"}]
+    },
+    {
+      "name": "RssSubscription",
+      "type": "entità",
+      "inside": "Primary database",
+      "members": ["packages/prisma/schema.prisma", "store:postgres/RssSubscription"],
+      "on": ["Primary database"],
+      "what": "Subscribed RSS feed URL bound to a target collection and owner for periodic polling.",
+      "proof": [{"at": "packages/prisma/schema.prisma:268", "has": "model RssSubscription {"}]
+    },
+
+    {
+      "name": "Shared query hooks",
+      "type": "funzionalità",
+      "inside": "Shared packages",
+      "members": ["packages/router"],
+      "what": "TanStack Query hooks shared between web and mobile apps for fetching and mutating links, collections, tags, highlights, tokens, RSS, and user state.",
+      "proof": [
+        {"at": "packages/router/links.tsx:474", "has": "\"/api/v1/links\""},
+        {"at": "packages/router/collections.tsx:90", "has": "\"/api/v1/collections\""}
+      ]
+    },
+    {
+      "name": "Shared utilities and mail/RSS helpers",
+      "type": "funzionalità",
+      "inside": "Shared packages",
+      "members": ["packages/lib"],
+      "what": "Shared Zod schemas, SSRF/safeFetch network guards, Nodemailer SMTP transport, RSS feed parser/importer, and image preview generator.",
+      "proof": [
+        {"at": "packages/lib/transporter.ts:4", "has": "createTransport("},
+        {"at": "packages/lib/rssHandler.ts:102", "has": "prisma.link.create("}
+      ]
+    },
+
+    {
+      "name": "Member user",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["apps/web/pages/login.tsx:24", "apps/mobile/app/index.tsx:32", "apps/extension/src/pages/Popup/App.tsx:12"],
+      "what": "Person who signs in via web, mobile, or browser extension to save, read, annotate, search, and share bookmarks.",
+      "proof": [{"at": "apps/web/pages/login.tsx:48", "has": "signIn(\"credentials\""}]
+    },
+    {
+      "name": "Public visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["apps/web/pages/public/collections/[id]/index.tsx:35", "apps/web/pages/public/collections/[id]/rss.tsx:77"],
+      "what": "Unauthenticated person browsing a publicly shared collection, link, preserved view, or collection RSS feed.",
+      "proof": [{"at": "apps/web/pages/public/collections/[id]/index.tsx:35", "has": "export default function PublicCollections"}]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["apps/web/pages/admin/user-administration.tsx:37", "apps/web/pages/api/v1/worker/index.ts:12"],
+      "what": "Instance administrator (configured by NEXT_PUBLIC_ADMIN, defaulting to user id 1) managing users and background preservation jobs.",
+      "proof": [{"at": "apps/web/pages/api/v1/worker/index.ts:12", "has": "NEXT_PUBLIC_ADMIN"}]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["package.json:17", ".github/workflows/ci.yml:3"],
+      "what": "Engineer developing, testing, building, and releasing Linkwarden apps and containers.",
+      "proof": [{"at": "package.json:17", "has": "concurrently:dev"}]
+    },
+
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["apps/web/next.config.js:6", "apps/extension/manifest.config.ts:83"],
+      "what": "Web browser (Chromium, Firefox, Safari) rendering the Next.js web application and running the browser extension.",
+      "proof": [{"at": "apps/extension/manifest.config.ts:31", "has": "minimumChromeVersion"}]
+    },
+    {
+      "name": "iOS and Android devices",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["apps/mobile/app.config.ts:11", "apps/mobile/app.config.ts:24"],
+      "what": "iOS and Android phones and tablets running the Expo React Native mobile app.",
+      "proof": [
+        {"at": "apps/mobile/app.config.ts:13", "has": "bundleIdentifier: \"app.linkwarden\""},
+        {"at": "apps/mobile/app.config.ts:29", "has": "package: \"app.linkwarden\""}
+      ]
+    },
+    {
+      "name": "macOS",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["apps/extension/safari/Linkwarden/Linkwarden/AppDelegate.swift:11"],
+      "what": "macOS host running the Safari Web Extension container app.",
+      "proof": [{"at": "apps/extension/safari/Linkwarden/Linkwarden/AppDelegate.swift:11", "has": "NSApplicationDelegate"}]
+    },
+
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "relational database server",
+      "mode": "PostgreSQL wire protocol via Prisma Client",
+      "evidence": ["docker-compose.yml:3", "packages/prisma/schema.prisma:6"],
+      "what": "PostgreSQL 16 database instance storing all structured Linkwarden application tables.",
+      "proof": [{"at": "docker-compose.yml:3", "has": "postgres:16-alpine"}]
+    },
+    {
+      "name": "Meilisearch",
+      "type": "database",
+      "position": "external",
+      "registry": "meilisearch",
+      "family": "provider",
+      "role": "full-text search engine",
+      "mode": "HTTP REST API via meilisearch SDK",
+      "evidence": ["docker-compose.yml:22", "packages/lib/meilisearchClient.ts:6"],
+      "what": "Optional Meilisearch server indexing link metadata and preserved text for instant full-text search.",
+      "proof": [{"at": "docker-compose.yml:22", "has": "getmeili/meilisearch"}]
+    },
+    {
+      "name": "AWS S3",
+      "type": "database",
+      "position": "external",
+      "registry": "aws.s3",
+      "family": "provider",
+      "role": "optional S3-compatible object storage for preserved archives and avatars",
+      "mode": "S3 HTTP API via @aws-sdk/client-s3",
+      "evidence": ["packages/filesystem/s3Client.ts:1", "packages/filesystem/createFile.ts:43"],
+      "what": "Optional AWS S3 or DigitalOcean Spaces bucket storing preserved link artifacts and user avatars when SPACES_* variables are configured.",
+      "proof": [{"at": "packages/filesystem/s3Client.ts:9", "has": "new S3("}]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "outgoing transactional email delivery",
+      "mode": "SMTP connection via Nodemailer",
+      "evidence": ["packages/lib/transporter.ts:4", "apps/web/lib/api/sendPasswordResetRequest.ts:32"],
+      "what": "Optional SMTP server sending email verification codes, password reset links, subscription invitations, and trial notifications.",
+      "proof": [{"at": "packages/lib/transporter.ts:4", "has": "createTransport("}]
+    },
+    {
+      "name": "Stripe",
+      "type": "gateway",
+      "position": "external",
+      "registry": "stripe",
+      "family": "provider",
+      "role": "web subscription billing and payment processor",
+      "mode": "Stripe REST API and signed webhooks",
+      "evidence": ["apps/web/lib/api/paymentCheckout.ts:65", "apps/web/pages/api/v1/webhooks/stripe.ts:85"],
+      "what": "Optional Stripe billing backend powering Linkwarden Cloud checkout sessions, customer portal, seat updates, and subscription webhooks.",
+      "proof": [{"at": "apps/web/lib/api/paymentCheckout.ts:65", "has": "stripe.checkout.sessions.create"}]
+    },
+    {
+      "name": "App Store",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "app-store",
+      "family": "provider",
+      "role": "iOS in-app subscription verification and server notifications",
+      "mode": "App Store Server API and V2 JWS webhook notifications",
+      "evidence": ["apps/web/lib/api/billing/appStore.ts:31", "apps/web/pages/api/v1/webhooks/app-store.ts:35"],
+      "what": "Apple App Store Server API and notification service verifying and syncing iOS mobile subscriptions.",
+      "proof": [{"at": "apps/web/lib/api/billing/appStore.ts:31", "has": "new AppStoreServerAPIClient"}]
+    },
+    {
+      "name": "Google Play Billing",
+      "type": "gateway",
+      "position": "external",
+      "family": "provider",
+      "role": "Android in-app subscription verification and Pub/Sub notifications",
+      "mode": "Android Publisher v3 REST API and Cloud Pub/Sub push webhooks",
+      "evidence": ["apps/web/lib/api/billing/googlePlay.ts:5", "apps/web/pages/api/v1/webhooks/google-play.ts:38"],
+      "what": "Google Play Android Publisher API and Real-Time Developer Notifications syncing Android subscriptions.",
+      "proof": [{"at": "apps/web/lib/api/billing/googlePlay.ts:5", "has": "androidpublisher.googleapis.com"}]
+    },
+    {
+      "name": "PostHog",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "posthog",
+      "family": "provider",
+      "role": "optional privacy-sanitized product analytics",
+      "mode": "HTTPS event capture via posthog-node, posthog-js, and posthog-react-native",
+      "evidence": ["apps/web/lib/api/captureEvent.ts:14", "apps/web/lib/client/analytics.ts:1", "apps/mobile/lib/analytics.ts:8"],
+      "what": "Optional analytics backend used on Linkwarden Cloud when POSTHOG_KEY and POSTHOG_HOST are set and user opt-in is enabled.",
+      "proof": [{"at": "apps/web/lib/api/captureEvent.ts:14", "has": "new PostHog("}]
+    },
+    {
+      "name": "Sign in with Apple",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "apple.signin",
+      "family": "provider",
+      "role": "Apple OAuth and mobile identity token issuer",
+      "mode": "OAuth redirect and JWKS ID token verification",
+      "evidence": ["apps/web/lib/api/apple.ts:6", "apps/mobile/store/auth.ts:463"],
+      "what": "Apple identity service used for web OAuth SSO and native iOS mobile sign-in.",
+      "proof": [{"at": "apps/web/lib/api/apple.ts:6", "has": "https://appleid.apple.com"}]
+    },
+    {
+      "name": "Google OAuth",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "google.oauth",
+      "family": "provider",
+      "role": "Google OAuth and mobile identity token issuer",
+      "mode": "OAuth redirect and JWKS ID token verification",
+      "evidence": ["apps/web/lib/api/google.ts:4", "apps/mobile/store/auth.ts:535"],
+      "what": "Google identity service used for web OAuth SSO and native mobile Google Sign-In.",
+      "proof": [{"at": "apps/web/lib/api/google.ts:4", "has": "createRemoteJWKSet"}]
+    },
+    {
+      "name": "OAuth and OIDC identity providers",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "configurable third-party SSO identity providers",
+      "mode": "OAuth 2.0 and OpenID Connect redirects via NextAuth",
+      "evidence": ["apps/web/lib/api/authProviders.ts:140", "apps/web/pages/api/v1/auth/[...nextauth].ts:149"],
+      "what": "58 optional NextAuth OAuth/OIDC providers (including Auth0, Authentik, Authelia, GitHub, Keycloak, Okta, Zitadel, and generic OIDC) selectable by environment flags.",
+      "proof": [{"at": "apps/web/lib/api/authProviders.ts:768", "has": "id: \"oidc\""}]
+    },
+    {
+      "name": "Openai",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "provider",
+      "role": "LLM provider for AI auto-tagging (OpenAI and OpenAI-compatible APIs)",
+      "mode": "HTTPS chat completions via @ai-sdk/openai-compatible",
+      "evidence": ["apps/worker/lib/autoTagLink.ts:30"],
+      "what": "OpenAI or custom OpenAI-compatible LLM endpoint used by the worker to auto-tag preserved links.",
+      "proof": [{"at": "apps/worker/lib/autoTagLink.ts:30", "has": "https://api.openai.com/v1"}]
+    },
+    {
+      "name": "Azure Openai",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "azure.openai",
+      "family": "provider",
+      "role": "optional LLM provider for AI auto-tagging",
+      "mode": "HTTPS API via @ai-sdk/azure",
+      "evidence": ["apps/worker/lib/autoTagLink.ts:44"],
+      "what": "Optional Azure OpenAI service used by the worker for link auto-tagging.",
+      "proof": [{"at": "apps/worker/lib/autoTagLink.ts:44", "has": "azure(process.env.AZURE_MODEL)"}]
+    },
+    {
+      "name": "Anthropic",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "anthropic",
+      "family": "provider",
+      "role": "optional LLM provider for AI auto-tagging",
+      "mode": "HTTPS API via @ai-sdk/anthropic",
+      "evidence": ["apps/worker/lib/autoTagLink.ts:46"],
+      "what": "Optional Anthropic Claude API used by the worker for link auto-tagging.",
+      "proof": [{"at": "apps/worker/lib/autoTagLink.ts:46", "has": "anthropic(process.env.ANTHROPIC_MODEL)"}]
+    },
+    {
+      "name": "Ollama",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "ollama",
+      "family": "provider",
+      "role": "optional self-hosted local LLM provider for AI auto-tagging",
+      "mode": "HTTP API via ollama-ai-provider-v2",
+      "evidence": ["apps/worker/lib/autoTagLink.ts:48"],
+      "what": "Optional local or self-hosted Ollama server generating link tags.",
+      "proof": [{"at": "apps/worker/lib/autoTagLink.ts:48", "has": "createOllama("}]
+    },
+    {
+      "name": "OpenRouter",
+      "type": "gateway",
+      "position": "external",
+      "registry": "openrouter",
+      "family": "provider",
+      "role": "optional multi-model LLM gateway for AI auto-tagging",
+      "mode": "HTTPS API via @openrouter/ai-sdk-provider",
+      "evidence": ["apps/worker/lib/autoTagLink.ts:58"],
+      "what": "Optional OpenRouter gateway routing AI auto-tagging requests.",
+      "proof": [{"at": "apps/worker/lib/autoTagLink.ts:58", "has": "createOpenRouter("}]
+    },
+    {
+      "name": "Perplexity",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "perplexity",
+      "family": "provider",
+      "role": "optional LLM provider for AI auto-tagging",
+      "mode": "HTTPS API via @ai-sdk/perplexity",
+      "evidence": ["apps/worker/lib/autoTagLink.ts:65"],
+      "what": "Optional Perplexity API generating link tags.",
+      "proof": [{"at": "apps/worker/lib/autoTagLink.ts:65", "has": "perplexity("}]
+    },
+    {
+      "name": "Internet Archive",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "internet-archive",
+      "family": "piattaforma di integrazione",
+      "role": "public web archive snapshot destination",
+      "mode": "HTTP GET to web.archive.org/save/<url>",
+      "evidence": ["apps/worker/lib/preservationScheme/sendToWayback.ts:14"],
+      "what": "Wayback Machine service optionally notified when preserving a bookmark.",
+      "proof": [{"at": "apps/worker/lib/preservationScheme/sendToWayback.ts:14", "has": "https://web.archive.org/save/"}]
+    },
+    {
+      "name": "DuckDuckGo Icons",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "duckduckgo-icons",
+      "family": "provider",
+      "role": "fallback website favicon lookup",
+      "mode": "HTTP GET proxied by /api/v1/getFavicon",
+      "evidence": ["apps/web/pages/api/v1/getFavicon/index.ts:67"],
+      "what": "DuckDuckGo icon proxy queried as a fallback when fetching bookmark favicons.",
+      "proof": [{"at": "apps/web/pages/api/v1/getFavicon/index.ts:67", "has": "icons.duckduckgo.com"}]
+    },
+    {
+      "name": "Google Favicon service",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "primary website favicon lookup",
+      "mode": "HTTP GET proxied by /api/v1/getFavicon",
+      "evidence": ["apps/web/pages/api/v1/getFavicon/index.ts:64"],
+      "what": "Google gstatic faviconV2 endpoint queried first by /api/v1/getFavicon.",
+      "proof": [{"at": "apps/web/pages/api/v1/getFavicon/index.ts:64", "has": "t2.gstatic.com/faviconV2"}]
+    },
+    {
+      "name": "Target websites and RSS feeds",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "external web pages and syndicated RSS feeds archived by Linkwarden",
+      "mode": "Playwright Chromium navigation, monolith fetch, and SSRF-guarded HTTP GET",
+      "evidence": ["apps/worker/lib/archiveHandler.ts:38", "apps/worker/workers/rssPolling.ts:6"],
+      "what": "Third-party URLs and RSS feeds submitted by users for webpage preservation and feed subscription polling.",
+      "proof": [{"at": "apps/worker/lib/archiveHandler.ts:38", "has": "assertUrlIsSafeForServerSideFetch"}]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD workflow runner",
+      "mode": "YAML workflows triggered on push, pull request, tags, and manual dispatch",
+      "evidence": [".github/workflows/ci.yml:1", ".github/workflows/e2e-tests.yml:1"],
+      "what": "Runs Linkwarden's build, unit, integration, E2E, container, extension, and mobile release workflows.",
+      "proof": [{"at": ".github/workflows/ci.yml:24", "has": "uses: ./.github/workflows/build.yml"}]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "base container image registry",
+      "mode": "Docker image pulls during build and compose startup",
+      "evidence": ["Dockerfile:4", "Dockerfile:11", "docker-compose.yml:3"],
+      "what": "Supplies rust, node, postgres, and meilisearch container images.",
+      "proof": [{"at": "Dockerfile:11", "has": "node:22.23.4-bookworm-slim"}]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "published Linkwarden container image registry",
+      "mode": "Docker Buildx push from release workflows and pull in docker-compose.yml",
+      "evidence": ["docker-compose.yml:13", ".github/workflows/release-container.yml:55"],
+      "what": "Hosts published ghcr.io/linkwarden/linkwarden production and edge container images.",
+      "proof": [{"at": "docker-compose.yml:13", "has": "ghcr.io/linkwarden/linkwarden"}]
+    },
+    {
+      "name": "Expo.dev",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "expodev",
+      "family": "provider",
+      "role": "mobile build and store submission platform (EAS)",
+      "mode": "EAS CLI build and submit commands in mobile-release.yml",
+      "evidence": ["apps/mobile/eas.json:1", ".github/workflows/mobile-release.yml:69"],
+      "what": "Expo Application Services used to build and submit iOS IPA and Android AAB/APK releases.",
+      "proof": [{"at": ".github/workflows/mobile-release.yml:69", "has": "eas build"}]
+    },
+    {
+      "name": "Crowdin",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "crowdin",
+      "family": "provider",
+      "role": "community localization sync",
+      "mode": "crowdin.yml translation file mapping and i18n pull requests",
+      "evidence": ["crowdin.yml:1", ".github/workflows/locale-action.yml:13"],
+      "what": "Translates apps/web/public/locales/en/common.json into 15+ target locales via automated pull requests.",
+      "proof": [{"at": "crowdin.yml:2", "has": "/apps/web/public/locales/en/common.json"}]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated dependency update pull requests",
+      "mode": "GitHub bot reading .github/dependabot.yml",
+      "evidence": [".github/dependabot.yml:1"],
+      "what": "Proposes dependency updates according to .github/dependabot.yml.",
+      "proof": [{"at": ".github/dependabot.yml:1", "has": "version:"}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Credentials sign-in and email verification",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Member user", "Authentication pages", "Authentication and session API", "User", "SMTP mail server", "Dashboard"],
+      "arrows": [
+        {"from": "Member user", "to": "Authentication pages", "data": "username or email, password, and optional 6-digit verification code", "kind": "attiva", "cite": "apps/web/pages/login.tsx:48", "has": "signIn(\"credentials\""},
+        {"from": "Authentication pages", "to": "Authentication and session API", "data": "NextAuth credentials sign-in request", "kind": "chiama", "cite": "apps/web/pages/api/v1/auth/[...nextauth].ts:61", "has": "CredentialsProvider("},
+        {"from": "User", "to": "Authentication and session API", "data": "user password hash and email verification state", "kind": "legge", "cite": "apps/web/lib/api/verifyByCredentials.ts:32", "has": "prisma.user.findFirst("},
+        {"from": "Authentication and session API", "to": "User", "data": "hashed 6-digit EmailVerificationCode record or verified timestamp", "kind": "scrive", "cite": "apps/web/lib/api/emailVerificationCode.ts:54", "has": "prisma.emailVerificationCode.upsert("},
+        {"from": "Authentication and session API", "to": "SMTP mail server", "data": "6-digit email verification code message", "kind": "chiama", "cite": "apps/web/lib/api/emailVerificationCode.ts:63", "has": "sendVerificationRequest("},
+        {"from": "Authentication and session API", "to": "Dashboard", "data": "JWT session cookie granting access to workspace", "kind": "trasferisce", "cite": "apps/web/pages/api/v1/auth/[...nextauth].ts:297", "has": "async jwt("}
+      ],
+      "entries": [{"node": "Authentication pages", "kind": "controllo dell'interfaccia", "what": "Sign-in form submit on /login"}],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "EmailVerificationCode created or emailVerified timestamp set"},
+        {"node": "Dashboard", "kind": "shown value", "what": "Authenticated user workspace"}
+      ]
+    },
+    {
+      "name": "OAuth and OIDC single sign-on",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Member user", "Authentication pages", "Authentication and session API", "OAuth and OIDC identity providers", "User", "Dashboard"],
+      "arrows": [
+        {"from": "Member user", "to": "Authentication pages", "data": "SSO provider button selection", "kind": "attiva", "cite": "apps/web/pages/login.tsx:82", "has": "signIn(method, {})"},
+        {"from": "Authentication pages", "to": "Authentication and session API", "data": "provider sign-in initiation", "kind": "chiama", "cite": "apps/web/pages/api/v1/auth/[...nextauth].ts:149", "has": "for (const entry of authProviders)"},
+        {"from": "Authentication and session API", "to": "OAuth and OIDC identity providers", "data": "OAuth/OIDC authorization redirect", "kind": "chiama", "cite": "apps/web/lib/api/authProviders.ts:90", "has": "factory({"},
+        {"from": "OAuth and OIDC identity providers", "to": "Authentication and session API", "data": "authorization callback code and identity claims", "kind": "chiama", "cite": "apps/web/pages/api/v1/auth/[...nextauth].ts:184", "has": "async signIn("},
+        {"from": "Authentication and session API", "to": "User", "data": "linked OAuth Account and created or updated User record", "kind": "scrive", "cite": "apps/web/pages/api/v1/auth/[...nextauth].ts:50", "has": "adapter.linkAccount ="},
+        {"from": "Authentication and session API", "to": "Dashboard", "data": "authenticated session cookie", "kind": "trasferisce", "cite": "apps/web/pages/api/v1/auth/[...nextauth].ts:408", "has": "async session("}
+      ],
+      "entries": [
+        {"node": "Authentication pages", "kind": "controllo dell'interfaccia", "what": "SSO provider sign-in button"},
+        {"node": "Authentication and session API", "kind": "rotta", "what": "GET /api/v1/auth/callback/<provider>"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "User and Account records created or linked"},
+        {"node": "Dashboard", "kind": "shown value", "what": "Authenticated workspace"}
+      ]
+    },
+    {
+      "name": "Mobile native Apple and Google sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Member user", "Mobile authentication and subscription screens", "Sign in with Apple", "Google OAuth", "Authentication and session API", "User", "Mobile secure credentials store"],
+      "arrows": [
+        {"from": "Member user", "to": "Mobile authentication and subscription screens", "data": "tap on Sign in with Apple or Sign in with Google", "kind": "attiva", "cite": "apps/mobile/store/auth.ts:463", "has": "AppleAuthentication.signInAsync"},
+        {"from": "Mobile authentication and subscription screens", "to": "Sign in with Apple", "data": "native Apple credential request", "kind": "chiama", "cite": "apps/mobile/store/auth.ts:463", "has": "AppleAuthentication.signInAsync"},
+        {"from": "Mobile authentication and subscription screens", "to": "Google OAuth", "data": "native Google Sign-In request", "kind": "chiama", "cite": "apps/mobile/store/auth.ts:535", "has": "GoogleSignin.signIn()"},
+        {"from": "Mobile authentication and subscription screens", "to": "Authentication and session API", "data": "Apple or Google identityToken POST to /api/v1/auth/mobile/*", "kind": "chiama", "cite": "apps/mobile/store/auth.ts:490", "has": "/api/v1/auth/mobile/apple"},
+        {"from": "Authentication and session API", "to": "Sign in with Apple", "data": "JWKS public key fetch to verify Apple ID token", "kind": "chiama", "cite": "apps/web/lib/api/apple.ts:7", "has": "createRemoteJWKSet"},
+        {"from": "Authentication and session API", "to": "Google OAuth", "data": "JWKS public key fetch to verify Google ID token", "kind": "chiama", "cite": "apps/web/lib/api/google.ts:4", "has": "createRemoteJWKSet"},
+        {"from": "Authentication and session API", "to": "User", "data": "linked OAuth account and bearer session AccessToken", "kind": "scrive", "cite": "apps/web/lib/api/controllers/session/createSession.ts:46", "has": "prisma.accessToken.create("},
+        {"from": "Mobile authentication and subscription screens", "to": "Mobile secure credentials store", "data": "returned bearer session TOKEN and INSTANCE URL", "kind": "scrive", "cite": "apps/mobile/store/auth.ts:507", "has": "setItemAsync(\"TOKEN\""}
+      ],
+      "entries": [{"node": "Mobile authentication and subscription screens", "kind": "controllo dell'interfaccia", "what": "Apple or Google sign-in button"}],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "Session AccessToken created in PostgreSQL"},
+        {"node": "Mobile secure credentials store", "kind": "state change", "what": "Bearer token persisted in device SecureStore"}
+      ]
+    },
+    {
+      "name": "Password reset by email",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Member user", "Authentication pages", "Authentication and session API", "User", "SMTP mail server"],
+      "arrows": [
+        {"from": "Member user", "to": "Authentication pages", "data": "email address on /forgot and new password on /auth/reset-password", "kind": "attiva", "cite": "apps/web/pages/forgot.tsx:25", "has": "/api/v1/auth/forgot-password"},
+        {"from": "Authentication pages", "to": "Authentication and session API", "data": "POST /api/v1/auth/forgot-password and POST /api/v1/auth/reset-password", "kind": "chiama", "cite": "apps/web/pages/auth/reset-password.tsx:41", "has": "/api/v1/auth/reset-password"},
+        {"from": "User", "to": "Authentication and session API", "data": "matching user account and PasswordResetToken lookup", "kind": "legge", "cite": "apps/web/pages/api/v1/auth/reset-password.ts:35", "has": "prisma.passwordResetToken.findFirst("},
+        {"from": "Authentication and session API", "to": "SMTP mail server", "data": "password reset link email", "kind": "chiama", "cite": "apps/web/lib/api/sendPasswordResetRequest.ts:32", "has": "transporter.sendMail("},
+        {"from": "Authentication and session API", "to": "User", "data": "updated bcrypt password hash, incremented sessionVersion, and consumed token", "kind": "scrive", "cite": "apps/web/pages/api/v1/auth/reset-password.ts:67", "has": "prisma.user.update("}
+      ],
+      "entries": [{"node": "Authentication pages", "kind": "controllo dell'interfaccia", "what": "Forgot-password and reset-password forms"}],
+      "effects": [
+        {"node": "SMTP mail server", "kind": "side effect", "what": "Password reset email delivered"},
+        {"node": "User", "kind": "state change", "what": "User password updated and prior sessions invalidated"}
+      ]
+    },
+    {
+      "name": "Link creation and background preservation",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Member user", "Links and Search", "Shared query hooks", "Links, collections and tags API", "Link", "Link preservation loop", "Target websites and RSS feeds", "Archive file store", "AWS S3", "Internet Archive"],
+      "arrows": [
+        {"from": "Member user", "to": "Links and Search", "data": "new bookmark URL, title, collection, and tags", "kind": "attiva", "cite": "apps/web/components/ModalContent/NewLinkModal.tsx:98", "has": "addLink.mutateAsync(link)"},
+        {"from": "Links and Search", "to": "Shared query hooks", "data": "create link mutation", "kind": "chiama", "cite": "packages/router/links.tsx:474", "has": "\"/api/v1/links\""},
+        {"from": "Shared query hooks", "to": "Links, collections and tags API", "data": "POST /api/v1/links", "kind": "chiama", "cite": "apps/web/pages/api/v1/links/index.ts:11", "has": "export default async function links"},
+        {"from": "Links, collections and tags API", "to": "Link", "data": "new unpreserved Link record", "kind": "scrive", "cite": "apps/web/lib/api/controllers/links/postLink.ts:107", "has": "prisma.link.create("},
+        {"from": "Link", "to": "Link preservation loop", "data": "batch of unpreserved links claimed fairly across users", "kind": "legge", "cite": "apps/worker/workers/linkProcessing.ts:94", "has": "getLinkBatchFairly("},
+        {"from": "Link preservation loop", "to": "Target websites and RSS feeds", "data": "SSRF-checked Playwright Chromium navigation and monolith asset fetch", "kind": "chiama", "cite": "apps/worker/lib/archiveHandler.ts:38", "has": "assertUrlIsSafeForServerSideFetch"},
+        {"from": "Link preservation loop", "to": "Archive file store", "data": "preserved screenshot JPEG, PDF, readability JSON, preview, and monolith HTML", "kind": "scrive", "cite": "apps/worker/lib/preservationScheme/handleMonolith.ts:114", "has": "await createFile("},
+        {"from": "Archive file store", "to": "AWS S3", "data": "PutObject upload when S3-compatible storage is configured", "kind": "scrive", "cite": "packages/filesystem/createFile.ts:43", "has": "PutObjectCommand"},
+        {"from": "Link preservation loop", "to": "Internet Archive", "data": "optional Wayback Machine snapshot request", "kind": "chiama", "cite": "apps/worker/lib/preservationScheme/sendToWayback.ts:14", "has": "https://web.archive.org/save/"},
+        {"from": "Link preservation loop", "to": "Link", "data": "artifact file paths, extracted textContent, and lastPreserved timestamp", "kind": "scrive", "cite": "apps/worker/lib/archiveHandler.ts:260", "has": "prisma.link.update("}
+      ],
+      "entries": [
+        {"node": "Links and Search", "kind": "controllo dell'interfaccia", "what": "Create link modal/form"},
+        {"node": "Link preservation loop", "kind": "orario", "what": "Polling loop every ARCHIVE_SCRIPT_INTERVAL seconds (default 10s)"}
+      ],
+      "effects": [
+        {"node": "Archive file store", "kind": "state change", "what": "Preserved archive files written to local disk or S3"},
+        {"node": "Link", "kind": "state change", "what": "Link updated with archive paths and extracted text"}
+      ]
+    },
+    {
+      "name": "Preserved archive viewing and highlighting",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Member user", "Preserved archive viewer", "Archives and media API", "Links, collections and tags API", "Archive file store", "AWS S3", "Link"],
+      "arrows": [
+        {"from": "Member user", "to": "Preserved archive viewer", "data": "open preserved format and highlight text passage", "kind": "attiva", "cite": "apps/web/pages/preserved/[id].tsx:4", "has": "export default function Index"},
+        {"from": "Preserved archive viewer", "to": "Archives and media API", "data": "GET /api/v1/archives/[linkId] and GET /api/v1/preserved/token", "kind": "chiama", "cite": "apps/web/components/Preservation/PreservationContent.tsx:125", "has": "/api/v1/preserved/token"},
+        {"from": "AWS S3", "to": "Archive file store", "data": "archived file stream from S3 bucket when configured", "kind": "legge", "cite": "packages/filesystem/readFile.ts:50", "has": "(s3Client as S3).send("},
+        {"from": "Archive file store", "to": "Archives and media API", "data": "preserved HTML, PDF, screenshot, or readability JSON", "kind": "legge", "cite": "apps/web/pages/api/v1/archives/[linkId].ts:124", "has": "await readFile(filePath)"},
+        {"from": "Archives and media API", "to": "Preserved archive viewer", "data": "preserved file response or signed user-content URL", "kind": "trasferisce", "cite": "apps/web/pages/api/v1/preserved/view.ts:143", "has": "await readFile(token.filePath)"},
+        {"from": "Preserved archive viewer", "to": "Links, collections and tags API", "data": "POST /api/v1/highlights or DELETE /api/v1/highlights/[id]", "kind": "chiama", "cite": "packages/router/highlights.tsx:54", "has": "\"/api/v1/highlights\""},
+        {"from": "Links, collections and tags API", "to": "Link", "data": "saved Highlight offset, color, text, and comment", "kind": "scrive", "cite": "apps/web/lib/api/controllers/highlights/postOrUpdateHighlight.ts:43", "has": "prisma.highlight.update("}
+      ],
+      "entries": [{"node": "Preserved archive viewer", "kind": "controllo dell'interfaccia", "what": "Archive format switcher and highlight toolbar"}],
+      "effects": [
+        {"node": "Preserved archive viewer", "kind": "shown value", "what": "Preserved page rendered"},
+        {"node": "Link", "kind": "state change", "what": "Highlight saved in PostgreSQL"}
+      ]
+    },
+    {
+      "name": "Full-text search indexing and querying",
+      "area": "funzioni principali",
+      "types": ["operativo", "funzionale"],
+      "nodes": ["Member user", "Links and Search", "Links, collections and tags API", "Link", "Search indexing loop", "Search index", "Meilisearch"],
+      "arrows": [
+        {"from": "Link", "to": "Search indexing loop", "data": "batch of links needing indexing or re-indexing", "kind": "legge", "cite": "apps/worker/workers/linkIndexing.ts:109", "has": "getLinkBatch("},
+        {"from": "Search indexing loop", "to": "Search index", "data": "chunked link documents with textContent, tags, and collectionId", "kind": "scrive", "cite": "apps/worker/workers/linkIndexing.ts:198", "has": "addDocuments(chunk)"},
+        {"from": "Search index", "to": "Meilisearch", "data": "HTTP index update to links index", "kind": "scrive", "cite": "packages/lib/meilisearchClient.ts:6", "has": "new MeiliSearch("},
+        {"from": "Search indexing loop", "to": "Link", "data": "updated indexVersion marker", "kind": "scrive", "cite": "apps/worker/workers/linkIndexing.ts:219", "has": "prisma.link.updateMany("},
+        {"from": "Member user", "to": "Links and Search", "data": "search query and filters", "kind": "attiva", "cite": "apps/web/pages/search.tsx:34", "has": "useLinks("},
+        {"from": "Links and Search", "to": "Links, collections and tags API", "data": "GET /api/v1/search", "kind": "chiama", "cite": "packages/router/links.tsx:85", "has": "\"/api/v1/search?cursor=\""},
+        {"from": "Meilisearch", "to": "Links, collections and tags API", "data": "ranked full-text search hits filtered by accessible collections", "kind": "legge", "cite": "apps/web/lib/api/controllers/search/searchLinks.ts:84", "has": "meiliClient.index(\"links\").search("},
+        {"from": "Links, collections and tags API", "to": "Links and Search", "data": "paginated matching links", "kind": "trasferisce", "cite": "apps/web/pages/api/v1/search/index.ts:35", "has": "res.status(statusCode).json(data)"}
+      ],
+      "entries": [
+        {"node": "Search indexing loop", "kind": "orario", "what": "Periodic indexing loop"},
+        {"node": "Links and Search", "kind": "controllo dell'interfaccia", "what": "Search bar query"}
+      ],
+      "effects": [
+        {"node": "Meilisearch", "kind": "state change", "what": "Links indexed for full-text search"},
+        {"node": "Links and Search", "kind": "shown value", "what": "Search results displayed"}
+      ]
+    },
+    {
+      "name": "Browser extension quick capture and omnibox search",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Member user", "Extension popup and options", "Extension background worker", "Extension browser storage", "Links, collections and tags API", "Archives and media API"],
+      "arrows": [
+        {"from": "Member user", "to": "Extension popup and options", "data": "bookmark form save or options configuration", "kind": "attiva", "cite": "apps/extension/src/@/components/BookmarkForm.tsx:93", "has": "await postLink("},
+        {"from": "Extension popup and options", "to": "Extension browser storage", "data": "saved baseUrl, apiKey, and defaultCollection", "kind": "scrive", "cite": "apps/extension/src/@/components/OptionsForm.tsx:198", "has": "await saveConfig("},
+        {"from": "Extension browser storage", "to": "Extension background worker", "data": "stored instance URL and bearer API token", "kind": "legge", "cite": "apps/extension/src/@/lib/config.ts:13", "has": "export async function getConfig"},
+        {"from": "Member user", "to": "Extension background worker", "data": "context-menu save click or lw omnibox query", "kind": "attiva", "cite": "apps/extension/src/pages/Background/index.ts:197", "has": "contextMenus.onClicked"},
+        {"from": "Extension background worker", "to": "Links, collections and tags API", "data": "POST /api/v1/links and GET /api/v1/search", "kind": "chiama", "cite": "apps/extension/src/@/lib/actions/links.ts:125", "has": "/api/v1/search?sort=0"},
+        {"from": "Extension background worker", "to": "Archives and media API", "data": "optional client-side tab screenshot upload to POST /api/v1/archives/[linkId]", "kind": "chiama", "cite": "apps/extension/src/@/lib/actions/links.ts:27", "has": "/api/v1/archives/"}
+      ],
+      "entries": [
+        {"node": "Extension popup and options", "kind": "controllo dell'interfaccia", "what": "Popup bookmark form"},
+        {"node": "Extension background worker", "kind": "controllo dell'interfaccia", "what": "Context menu or omnibox keyword lw"}
+      ],
+      "effects": [
+        {"node": "Links, collections and tags API", "kind": "state change", "what": "Current webpage saved to Linkwarden"},
+        {"node": "Extension browser storage", "kind": "state change", "what": "Instance settings persisted in browser storage"}
+      ]
+    },
+    {
+      "name": "Mobile offline cache synchronization",
+      "area": "funzioni principali",
+      "types": ["tecnico", "dati"],
+      "nodes": ["Member user", "Mobile workspace and reader screens", "Mobile secure credentials store", "Shared query hooks", "Links, collections and tags API", "Archives and media API", "Mobile offline cache"],
+      "arrows": [
+        {"from": "Member user", "to": "Mobile workspace and reader screens", "data": "browse bookmarks, trigger offline sync, or share URL via OS share sheet", "kind": "attiva", "cite": "apps/mobile/app/_layout.tsx:38", "has": "useShareIntent()"},
+        {"from": "Mobile secure credentials store", "to": "Mobile workspace and reader screens", "data": "bearer session TOKEN and INSTANCE URL", "kind": "legge", "cite": "apps/mobile/store/auth.ts:205", "has": "getItemAsync(\"TOKEN\")"},
+        {"from": "Mobile workspace and reader screens", "to": "Shared query hooks", "data": "links, collections, and tags queries", "kind": "chiama", "cite": "apps/mobile/app/(tabs)/links/index.tsx:8", "has": "export default function LinksScreen"},
+        {"from": "Shared query hooks", "to": "Links, collections and tags API", "data": "authenticated REST API requests", "kind": "chiama", "cite": "packages/router/links.tsx:474", "has": "\"/api/v1/links\""},
+        {"from": "Archives and media API", "to": "Mobile offline cache", "data": "downloaded preserved PDF, image, readable JSON, and webpage files", "kind": "legge", "cite": "apps/mobile/lib/cache.ts:317", "has": "/api/v1/archives/"},
+        {"from": "Mobile workspace and reader screens", "to": "Mobile offline cache", "data": "persisted TanStack Query JSON state in SQLite react-query.db", "kind": "scrive", "cite": "apps/mobile/lib/queryPersister.ts:22", "has": "openDatabaseAsync(DATABASE_NAME)"}
+      ],
+      "entries": [{"node": "Mobile workspace and reader screens", "kind": "avvio di un processo", "what": "App foreground/network online sync or user navigation"}],
+      "effects": [{"node": "Mobile offline cache", "kind": "state change", "what": "Queries and preserved archives cached locally for offline reading"}]
+    },
+    {
+      "name": "Public collection and RSS sharing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Public visitor", "Public shared pages", "Links, collections and tags API", "Archives and media API", "Collection", "Link", "Google Favicon service", "DuckDuckGo Icons"],
+      "arrows": [
+        {"from": "Public visitor", "to": "Public shared pages", "data": "open public collection URL, public link URL, or collection RSS feed", "kind": "attiva", "cite": "apps/web/pages/public/collections/[id]/index.tsx:35", "has": "export default function PublicCollections"},
+        {"from": "Public shared pages", "to": "Links, collections and tags API", "data": "GET /api/v1/public/collections/[id], links, and tags", "kind": "chiama", "cite": "apps/web/lib/client/getPublicCollectionData.ts:2", "has": "/api/v1/public/collections/"},
+        {"from": "Collection", "to": "Links, collections and tags API", "data": "public collection metadata (isPublic: true)", "kind": "legge", "cite": "apps/web/pages/api/v1/public/collections/[id].ts:4", "has": "export default async function collection"},
+        {"from": "Link", "to": "Links, collections and tags API", "data": "links belonging to the public collection", "kind": "legge", "cite": "apps/web/lib/api/controllers/public/links/linkId/getLinkById.ts:10", "has": "prisma.link.findFirst("},
+        {"from": "Public shared pages", "to": "Archives and media API", "data": "GET /api/v1/getFavicon for bookmark origin icon", "kind": "chiama", "cite": "apps/web/components/LinkViews/LinkComponents/LinkIcon.tsx:32", "has": "/api/v1/getFavicon"},
+        {"from": "Archives and media API", "to": "Google Favicon service", "data": "primary favicon fetch", "kind": "chiama", "cite": "apps/web/pages/api/v1/getFavicon/index.ts:64", "has": "t2.gstatic.com/faviconV2"},
+        {"from": "Archives and media API", "to": "DuckDuckGo Icons", "data": "fallback favicon fetch", "kind": "chiama", "cite": "apps/web/pages/api/v1/getFavicon/index.ts:67", "has": "icons.duckduckgo.com"}
+      ],
+      "entries": [{"node": "Public shared pages", "kind": "rotta", "what": "GET /public/collections/[id] or /public/collections/[id]/rss"}],
+      "effects": [{"node": "Public shared pages", "kind": "shown value", "what": "Public collection links or RSS XML feed served"}]
+    },
+    {
+      "name": "AI auto-tagging of preserved links",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["AI auto-tagging loop", "Link", "Tag", "Openai", "Azure Openai", "Anthropic", "Ollama", "OpenRouter", "Perplexity"],
+      "arrows": [
+        {"from": "Link", "to": "AI auto-tagging loop", "data": "preserved link textContent and metaDescription pending AI tagging", "kind": "legge", "cite": "apps/worker/workers/autoTagPreservedLinks.ts:25", "has": "getLinkBatchFairly("},
+        {"from": "Tag", "to": "AI auto-tagging loop", "data": "user's existing top tags when AiTaggingMethod is EXISTING", "kind": "legge", "cite": "apps/worker/lib/autoTagLink.ts:88", "has": "prisma.tag.findMany("},
+        {"from": "AI auto-tagging loop", "to": "Openai", "data": "prompt with link excerpt via OpenAI or OpenAI-compatible API", "kind": "chiama", "cite": "apps/worker/lib/autoTagLink.ts:35", "has": "createOpenAICompatible("},
+        {"from": "AI auto-tagging loop", "to": "Azure Openai", "data": "prompt when Azure OpenAI is configured", "kind": "chiama", "cite": "apps/worker/lib/autoTagLink.ts:44", "has": "azure(process.env.AZURE_MODEL)"},
+        {"from": "AI auto-tagging loop", "to": "Anthropic", "data": "prompt when Anthropic is configured", "kind": "chiama", "cite": "apps/worker/lib/autoTagLink.ts:46", "has": "anthropic(process.env.ANTHROPIC_MODEL)"},
+        {"from": "AI auto-tagging loop", "to": "Ollama", "data": "prompt when local Ollama endpoint is configured", "kind": "chiama", "cite": "apps/worker/lib/autoTagLink.ts:48", "has": "createOllama("},
+        {"from": "AI auto-tagging loop", "to": "OpenRouter", "data": "prompt when OpenRouter is configured", "kind": "chiama", "cite": "apps/worker/lib/autoTagLink.ts:58", "has": "createOpenRouter("},
+        {"from": "AI auto-tagging loop", "to": "Perplexity", "data": "prompt when Perplexity is configured", "kind": "chiama", "cite": "apps/worker/lib/autoTagLink.ts:65", "has": "perplexity("},
+        {"from": "AI auto-tagging loop", "to": "Tag", "data": "upserted AI-generated tags connected to the link", "kind": "scrive", "cite": "apps/worker/lib/autoTagLink.ts:159", "has": "connectOrCreate: tags.map("},
+        {"from": "AI auto-tagging loop", "to": "Link", "data": "aiTagged: true flag on processed link", "kind": "scrive", "cite": "apps/worker/workers/autoTagPreservedLinks.ts:56", "has": "prisma.link"}
+      ],
+      "entries": [{"node": "AI auto-tagging loop", "kind": "orario", "what": "Polling loop when any AI provider env var is configured"}],
+      "effects": [
+        {"node": "Tag", "kind": "state change", "what": "AI-generated tags attached to link"},
+        {"node": "Link", "kind": "state change", "what": "Link marked aiTagged"}
+      ]
+    },
+    {
+      "name": "Scheduled RSS feed polling",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["RSS polling loop", "RssSubscription", "Target websites and RSS feeds", "Shared utilities and mail/RSS helpers", "Link"],
+      "arrows": [
+        {"from": "RssSubscription", "to": "RSS polling loop", "data": "active RSS feed subscriptions across eligible users", "kind": "legge", "cite": "apps/worker/workers/rssPolling.ts:19", "has": "prisma.rssSubscription.findMany("},
+        {"from": "RSS polling loop", "to": "Target websites and RSS feeds", "data": "SSRF-checked HTTP fetch of remote RSS XML feed", "kind": "chiama", "cite": "apps/worker/workers/rssPolling.ts:57", "has": "await safeFetch(rssSubscription.url,"},
+        {"from": "RSS polling loop", "to": "Shared utilities and mail/RSS helpers", "data": "parsed feed items passed to rssHandler", "kind": "chiama", "cite": "apps/worker/workers/rssPolling.ts:62", "has": "await rssHandler("},
+        {"from": "Shared utilities and mail/RSS helpers", "to": "Link", "data": "new Link records created for unseen feed entries", "kind": "scrive", "cite": "packages/lib/rssHandler.ts:102", "has": "prisma.link.create("}
+      ],
+      "entries": [{"node": "RSS polling loop", "kind": "orario", "what": "Scheduled polling every NEXT_PUBLIC_RSS_POLLING_INTERVAL_MINUTES (default 60m)"}],
+      "effects": [{"node": "Link", "kind": "state change", "what": "New links inserted for downstream preservation"}]
+    },
+    {
+      "name": "Stripe subscription checkout and webhook sync",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Member user", "Account and Settings", "Billing and store webhooks API", "Stripe", "Subscription"],
+      "arrows": [
+        {"from": "Member user", "to": "Account and Settings", "data": "monthly or yearly plan selection on /subscribe", "kind": "attiva", "cite": "apps/web/pages/subscribe.tsx:63", "has": "/api/v1/payment?plan="},
+        {"from": "Account and Settings", "to": "Billing and store webhooks API", "data": "GET /api/v1/payment?plan=<plan>", "kind": "chiama", "cite": "apps/web/pages/api/v1/payment/index.ts:36", "has": "paymentCheckout("},
+        {"from": "Billing and store webhooks API", "to": "Stripe", "data": "Stripe Checkout session creation", "kind": "chiama", "cite": "apps/web/lib/api/paymentCheckout.ts:65", "has": "stripe.checkout.sessions.create("},
+        {"from": "Stripe", "to": "Billing and store webhooks API", "data": "signed subscription lifecycle webhook to /api/v1/webhooks/stripe", "kind": "chiama", "cite": "apps/web/pages/api/v1/webhooks/stripe.ts:85", "has": "stripe.webhooks.constructEvent("},
+        {"from": "Billing and store webhooks API", "to": "Subscription", "data": "upserted Stripe subscription status, seats, and period dates", "kind": "scrive", "cite": "apps/web/lib/api/billing/handleStripeSubscription.ts:74", "has": "prisma.subscription"}
+      ],
+      "entries": [
+        {"node": "Account and Settings", "kind": "controllo dell'interfaccia", "what": "Subscribe button on /subscribe"},
+        {"node": "Billing and store webhooks API", "kind": "rotta", "what": "POST /api/v1/webhooks/stripe (and legacy /api/v1/webhook)"}
+      ],
+      "effects": [{"node": "Subscription", "kind": "state change", "what": "Active Stripe subscription synchronized in PostgreSQL"}]
+    },
+    {
+      "name": "Mobile App Store and Google Play subscription sync",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Member user", "Mobile authentication and subscription screens", "Billing and store webhooks API", "App Store", "Google Play Billing", "Subscription"],
+      "arrows": [
+        {"from": "Member user", "to": "Mobile authentication and subscription screens", "data": "in-app subscription purchase or restore on iOS/Android", "kind": "attiva", "cite": "apps/mobile/app/subscribe.tsx:451", "has": "await requestPurchase("},
+        {"from": "Mobile authentication and subscription screens", "to": "Billing and store webhooks API", "data": "POST /api/v1/billing/verify-store-purchase with transactionId or purchaseToken", "kind": "chiama", "cite": "apps/mobile/lib/iap.ts:184", "has": "/api/v1/billing/verify-store-purchase"},
+        {"from": "App Store", "to": "Billing and store webhooks API", "data": "App Store Server Notifications V2 webhook to /api/v1/webhooks/app-store", "kind": "chiama", "cite": "apps/web/pages/api/v1/webhooks/app-store.ts:35", "has": "export default async function appStoreWebhook"},
+        {"from": "Google Play Billing", "to": "Billing and store webhooks API", "data": "Cloud Pub/Sub push webhook to /api/v1/webhooks/google-play", "kind": "chiama", "cite": "apps/web/pages/api/v1/webhooks/google-play.ts:38", "has": "export default async function googlePlayWebhook"},
+        {"from": "Billing and store webhooks API", "to": "App Store", "data": "authoritative subscription status query via App Store Server API", "kind": "chiama", "cite": "apps/web/lib/api/billing/appStore.ts:65", "has": "getAllSubscriptionStatuses("},
+        {"from": "Billing and store webhooks API", "to": "Google Play Billing", "data": "subscription verification and acknowledgement via Android Publisher v3", "kind": "chiama", "cite": "apps/web/lib/api/billing/googlePlay.ts:165", "has": "getClient().request("},
+        {"from": "Billing and store webhooks API", "to": "Subscription", "data": "upserted APPLE or GOOGLE subscription entitlement", "kind": "scrive", "cite": "apps/web/lib/api/billing/syncStoreSubscription.ts:90", "has": "prisma.subscription.upsert("}
+      ],
+      "entries": [
+        {"node": "Mobile authentication and subscription screens", "kind": "controllo dell'interfaccia", "what": "Purchase or Restore button"},
+        {"node": "Billing and store webhooks API", "kind": "rotta", "what": "POST /api/v1/webhooks/app-store and POST /api/v1/webhooks/google-play"}
+      ],
+      "effects": [{"node": "Subscription", "kind": "state change", "what": "Store subscription synced in PostgreSQL"}]
+    },
+    {
+      "name": "Bookmark import and data export",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Member user", "Account and Settings", "Users, migration and admin API", "Collection", "Link", "Tag"],
+      "arrows": [
+        {"from": "Member user", "to": "Account and Settings", "data": "upload HTML/JSON/CSV bookmark archive or click export", "kind": "attiva", "cite": "apps/web/pages/settings/account.tsx:319", "has": "/api/v1/migration"},
+        {"from": "Account and Settings", "to": "Users, migration and admin API", "data": "POST /api/v1/migration (import) or GET /api/v1/migration (export)", "kind": "chiama", "cite": "apps/web/lib/client/importBookmarks.ts:58", "has": "\"/api/v1/migration\""},
+        {"from": "Users, migration and admin API", "to": "Collection", "data": "imported bookmark folders as Collection records", "kind": "scrive", "cite": "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts:194", "has": "prisma.collection.create("},
+        {"from": "Users, migration and admin API", "to": "Link", "data": "imported bookmarks queued for preservation", "kind": "scrive", "cite": "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts:244", "has": "prisma.link.create("},
+        {"from": "Users, migration and admin API", "to": "Tag", "data": "imported bookmark tags", "kind": "scrive", "cite": "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts:255", "has": "connectOrCreate: tags.map("},
+        {"from": "Link", "to": "Users, migration and admin API", "data": "user's collections, links, and tags read for JSON backup export", "kind": "legge", "cite": "apps/web/lib/api/controllers/migration/exportData.ts:4", "has": "prisma.user.findUnique("},
+        {"from": "Users, migration and admin API", "to": "Account and Settings", "data": "exported JSON backup download", "kind": "trasferisce", "cite": "apps/web/lib/api/controllers/migration/exportData.ts:3", "has": "exportData"}
+      ],
+      "entries": [{"node": "Account and Settings", "kind": "controllo dell'interfaccia", "what": "Import and Export controls on /settings/account"}],
+      "effects": [
+        {"node": "Link", "kind": "state change", "what": "Imported bookmarks persisted"},
+        {"node": "Account and Settings", "kind": "returned value", "what": "Exported JSON archive downloaded"}
+      ]
+    },
+    {
+      "name": "Usage analytics telemetry and opt-out",
+      "area": "dati dell'utente",
+      "types": ["tecnico"],
+      "nodes": ["Member user", "Web application", "Mobile workspace and reader screens", "Users, migration and admin API", "User", "PostHog"],
+      "arrows": [
+        {"from": "Member user", "to": "Web application", "data": "page navigation or analytics consent toggle", "kind": "attiva", "cite": "apps/web/lib/client/analytics.ts:12", "has": "sanitizePath"},
+        {"from": "User", "to": "Users, migration and admin API", "data": "shareUsageAnalytics consent preference", "kind": "legge", "cite": "apps/web/lib/api/captureEvent.ts:39", "has": "user.shareUsageAnalytics"},
+        {"from": "Users, migration and admin API", "to": "PostHog", "data": "sanitized server-side usage events via posthog-node", "kind": "chiama", "cite": "apps/web/lib/api/captureEvent.ts:41", "has": "posthog.capture("},
+        {"from": "Web application", "to": "PostHog", "data": "sanitized pageview events via posthog-js when configured", "kind": "chiama", "cite": "apps/web/lib/client/analytics.ts:125", "has": "posthog.capture(\"$pageview\")"},
+        {"from": "Mobile workspace and reader screens", "to": "PostHog", "data": "in-memory anonymous screen and error events via posthog-react-native", "kind": "chiama", "cite": "apps/mobile/lib/analytics.ts:8", "has": "new PostHog(key"}
+      ],
+      "entries": [{"node": "Web application", "kind": "controllo dell'interfaccia", "what": "Page load or API action on a PostHog-enabled Cloud instance"}],
+      "effects": [{"node": "PostHog", "kind": "side effect", "what": "Usage event recorded only when configured and user opted in"}]
+    },
+    {
+      "name": "Subscription team invitation email",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Member user", "Account and Settings", "Authentication and session API", "User", "SMTP mail server"],
+      "arrows": [
+        {"from": "Member user", "to": "Account and Settings", "data": "invitee email address on /settings/billing", "kind": "attiva", "cite": "apps/web/pages/settings/billing.tsx:274", "has": "signIn(\"invite\""},
+        {"from": "Account and Settings", "to": "Authentication and session API", "data": "NextAuth invite EmailProvider trigger", "kind": "chiama", "cite": "apps/web/pages/api/v1/auth/[...nextauth].ts:96", "has": "EmailProvider("},
+        {"from": "User", "to": "Authentication and session API", "data": "parent subscription owner email and rate-limit check", "kind": "legge", "cite": "apps/web/pages/api/v1/auth/[...nextauth].ts:103", "has": "prisma.user.findFirst("},
+        {"from": "Authentication and session API", "to": "SMTP mail server", "data": "team invitation sign-in email", "kind": "chiama", "cite": "apps/web/lib/api/sendInvitationRequest.ts:31", "has": "transporter.sendMail("}
+      ],
+      "entries": [{"node": "Account and Settings", "kind": "controllo dell'interfaccia", "what": "Invite member action in billing settings"}],
+      "effects": [{"node": "SMTP mail server", "kind": "side effect", "what": "Invitation link emailed to team member"}]
+    },
+    {
+      "name": "Admin user administration and preservation purge",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Admin console", "Users, migration and admin API", "User", "Link", "Archive file store"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin console", "data": "create/delete user or purge preserved archives", "kind": "attiva", "cite": "apps/web/pages/admin/background-jobs.tsx:49", "has": "deletePreservations.mutateAsync"},
+        {"from": "Admin console", "to": "Users, migration and admin API", "data": "GET/POST/DELETE /api/v1/users, GET /api/v1/worker, DELETE /api/v1/worker/preservation", "kind": "chiama", "cite": "packages/router/worker.tsx:28", "has": "\"/api/v1/worker/preservation\""},
+        {"from": "Users, migration and admin API", "to": "User", "data": "created or deleted user accounts", "kind": "scrive", "cite": "apps/web/lib/api/controllers/users/postUser.ts:91", "has": "prisma.user.create("},
+        {"from": "Link", "to": "Users, migration and admin API", "data": "pending, completed, and failed preservation job counts", "kind": "legge", "cite": "apps/web/lib/api/controllers/worker/getWorkerStats.ts:6", "has": "prisma.link.count("},
+        {"from": "Users, migration and admin API", "to": "Archive file store", "data": "removal of stored archive files during purge", "kind": "scrive", "cite": "apps/web/pages/api/v1/worker/preservation.tsx:49", "has": "await removeFiles("},
+        {"from": "Users, migration and admin API", "to": "Link", "data": "cleared archive path columns on purged links", "kind": "scrive", "cite": "apps/web/pages/api/v1/worker/preservation.tsx:50", "has": "prisma.link.update("}
+      ],
+      "entries": [{"node": "Admin console", "kind": "controllo dell'interfaccia", "what": "Admin user management and background-jobs purge actions"}],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "Users provisioned or deleted"},
+        {"node": "Archive file store", "kind": "state change", "what": "Purged archives deleted from storage"}
+      ]
+    },
+    {
+      "name": "Container startup, migrations and CI test pipeline",
+      "area": "esercizio",
+      "types": ["devops", "tecnico"],
+      "nodes": ["Developer", "Repository automation", "Github Actions", "Container and workspace runtime", "Docker Hub", "GitHub Container Registry", "Expo.dev", "Crowdin", "Primary database", "Web application", "Background worker"],
+      "arrows": [
+        {"from": "Developer", "to": "Repository automation", "data": "git push, pull request, tag, or manual release dispatch", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "push:"},
+        {"from": "Repository automation", "to": "Github Actions", "data": "CI build, Vitest unit/integration, Playwright E2E, container, extension, and mobile release jobs", "kind": "chiama", "cite": ".github/workflows/ci.yml:24", "has": "uses: ./.github/workflows/build.yml"},
+        {"from": "Docker Hub", "to": "Container and workspace runtime", "data": "rust, node, postgres, and meilisearch base images", "kind": "legge", "cite": "Dockerfile:11", "has": "FROM node:22.23.4-bookworm-slim"},
+        {"from": "Repository automation", "to": "GitHub Container Registry", "data": "multi-arch container image push to ghcr.io/linkwarden/linkwarden", "kind": "scrive", "cite": ".github/workflows/release-container.yml:55", "has": "docker/build-push-action"},
+        {"from": "Repository automation", "to": "Expo.dev", "data": "EAS iOS/Android production build and store submission", "kind": "chiama", "cite": ".github/workflows/mobile-release.yml:69", "has": "eas build"},
+        {"from": "Crowdin", "to": "Repository automation", "data": "i18n translation pull requests rewritten by locale-action.yml", "kind": "chiama", "cite": ".github/workflows/locale-action.yml:13", "has": "head.ref == 'i18n'"},
+        {"from": "Container and workspace runtime", "to": "Primary database", "data": "prisma migrate deploy on container startup", "kind": "scrive", "cite": "Dockerfile:99", "has": "prisma migrate deploy"},
+        {"from": "Container and workspace runtime", "to": "Web application", "data": "concurrently launch of next start on port 3000", "kind": "attiva", "cite": "Dockerfile:99", "has": "exec next start"},
+        {"from": "Container and workspace runtime", "to": "Background worker", "data": "concurrently launch of tsx worker.ts", "kind": "attiva", "cite": "Dockerfile:99", "has": "exec tsx worker.ts"}
+      ],
+      "entries": [
+        {"node": "Repository automation", "kind": "evento del repository", "what": "Push, pull request, release tag, or workflow_dispatch"},
+        {"node": "Container and workspace runtime", "kind": "avvio di un processo", "what": "Container CMD startup"}
+      ],
+      "effects": [
+        {"node": "Primary database", "kind": "state change", "what": "Pending Prisma migrations applied"},
+        {"node": "GitHub Container Registry", "kind": "state change", "what": "Release images published"},
+        {"node": "Web application", "kind": "state change", "what": "Web server listening on port 3000"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": true},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"},
+    {"path": "apps/web", "manifest": "apps/web/package.json", "kind": "npm-package"},
+    {"path": "apps/worker", "manifest": "apps/worker/package.json", "kind": "npm-package"},
+    {"path": "apps/extension", "manifest": "apps/extension/package.json", "kind": "npm-package"},
+    {"path": "apps/mobile", "manifest": "apps/mobile/package.json", "kind": "npm-package"},
+    {"path": "packages/filesystem", "manifest": "packages/filesystem/package.json", "kind": "npm-package"},
+    {"path": "packages/lib", "manifest": "packages/lib/package.json", "kind": "npm-package"},
+    {"path": "packages/prisma", "manifest": "packages/prisma/package.json", "kind": "npm-package"},
+    {"path": "packages/router", "manifest": "packages/router/package.json", "kind": "npm-package"},
+    {"path": "packages/types", "manifest": "packages/types/package.json", "kind": "npm-package"},
+    {"path": "apps/extension/safari/Linkwarden", "manifest": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj", "kind": "xcode-target"}
+  ],
+  "gaps": [
+    {"what": "Sibling repositories docs.linkwarden.app (linkwarden/docs) and linkwarden.app (linkwarden/website)", "why": "Referenced in AGENTS.md and README.md but hosted outside this checkout."},
+    {"what": "58 individual optional OAuth/OIDC SSO providers in apps/web/lib/api/authProviders.ts", "why": "Grouped under the single external node 'OAuth and OIDC identity providers' (except Apple and Google which have dedicated mobile auth endpoints) rather than 58 separate nodes."},
+    {"what": "Trial-end email worker execution", "why": "apps/worker/workers/trialEndEmailWorker.ts is implemented but its invocation is commented out at apps/worker/worker.ts:19."},
+    {"what": "Non-source repository folders assets/ and patches/", "why": "Static README media assets and patch-package diffs applied at install time; not runtime architectural components."}
+  ]
+}

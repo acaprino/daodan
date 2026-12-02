@@ -273,8 +273,8 @@ class SemanticMapTests(unittest.TestCase):
         self.assertIn("Shared card", self.output.read_text())
 
     def test_cli_keeps_markdown_on_disk_and_reports_only_summary(self):
-        result = subprocess.run([sys.executable, str(SCRIPTS / "semantic_map.py"), str(self.manifest),
-                                 "--path", "pkg"], capture_output=True, text=True)
+        result = subprocess.run([sys.executable, "-m", "daodan.core.semantic_map", str(self.manifest),
+                                 "--path", "pkg"], cwd=SCRIPTS.parents[1], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         summary = json.loads(result.stdout)
         self.assertEqual(Path(summary["output"]), self.output)

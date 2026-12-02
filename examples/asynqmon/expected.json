@@ -1,0 +1,703 @@
+{
+ "languages": [
+  {
+   "path": "cmd/asynqmon/main.go",
+   "language": "Go"
+  },
+  {
+   "path": "handler.go",
+   "language": "Go"
+  },
+  {
+   "path": "ui/src/index.tsx",
+   "language": "TypeScript"
+  },
+  {
+   "path": "ui/src/api.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "ui/public/index.html",
+   "language": "HTML"
+  },
+  {
+   "path": "Makefile",
+   "language": "Makefile"
+  },
+  {
+   "path": "Dockerfile",
+   "language": "Dockerfile"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "ui/build/",
+   "why": "generated"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "ui/public/android-chrome-192x192.png",
+   "why": "binary"
+  },
+  {
+   "path": "ui/public/android-chrome-512x512.png",
+   "why": "binary"
+  },
+  {
+   "path": "ui/public/apple-touch-icon.png",
+   "why": "binary"
+  },
+  {
+   "path": "ui/public/favicon-16x16.png",
+   "why": "binary"
+  },
+  {
+   "path": "ui/public/favicon-32x32.png",
+   "why": "binary"
+  },
+  {
+   "path": "ui/public/favicon.ico",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": "github.com/hibiken/asynqmon",
+   "kind": "go-module",
+   "root": ".",
+   "manifest": "go.mod",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "cmd/asynqmon/main.go"
+    ],
+    "packages": [
+     "github.com/hibiken/asynqmon",
+     "github.com/hibiken/asynqmon/cmd/asynqmon"
+    ]
+   }
+  },
+  {
+   "name": "ui",
+   "kind": "npm-package",
+   "root": "ui",
+   "manifest": "ui/package.json",
+   "source_roots": [
+    "ui/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "ui/tsconfig.json"
+    ],
+    "entry_files": [
+     "ui/public/index.html",
+     "ui/src/index.tsx"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "go",
+   "version": "1.16",
+   "declared_in": "go.mod"
+  },
+  {
+   "tool": "go",
+   "version": "1.18",
+   "declared_in": "Dockerfile"
+  },
+  {
+   "tool": "go",
+   "version": "1.16",
+   "declared_in": ".github/workflows/release.yml"
+  },
+  {
+   "tool": "node",
+   "version": "12",
+   "declared_in": ".github/workflows/release.yml"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "github.com/hibiken/asynqmon",
+   "name": "github.com/google/go-cmp",
+   "declared": "v0.5.7",
+   "resolved": "v0.5.7",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/hibiken/asynqmon",
+   "name": "github.com/gorilla/mux",
+   "declared": "v1.8.0",
+   "resolved": "v1.8.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/hibiken/asynqmon",
+   "name": "github.com/hibiken/asynq",
+   "declared": "v0.24.1",
+   "resolved": "v0.24.1",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/hibiken/asynqmon",
+   "name": "github.com/hibiken/asynq/x",
+   "declared": "v0.0.0-20211219150637-8dfabfccb3be",
+   "resolved": "v0.0.0-20211219150637-8dfabfccb3be",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/hibiken/asynqmon",
+   "name": "github.com/prometheus/client_golang",
+   "declared": "v1.11.1",
+   "resolved": "v1.11.1",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/hibiken/asynqmon",
+   "name": "github.com/redis/go-redis/v9",
+   "declared": "v9.0.4",
+   "resolved": "v9.0.4",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "github.com/hibiken/asynqmon",
+   "name": "github.com/rs/cors",
+   "declared": "v1.7.0",
+   "resolved": "v1.7.0",
+   "scope": "runtime",
+   "declared_in": "go.mod"
+  },
+  {
+   "unit": "ui",
+   "name": "@material-ui/core",
+   "declared": "4.12.3",
+   "resolved": "4.12.3",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@material-ui/icons",
+   "declared": "4.11.2",
+   "resolved": "4.11.2",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@material-ui/lab",
+   "declared": "4.0.0-alpha.58",
+   "resolved": "4.0.0-alpha.58",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@reduxjs/toolkit",
+   "declared": "1.6.2",
+   "resolved": "1.6.2",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@testing-library/jest-dom",
+   "declared": "^5.12.0",
+   "resolved": "5.12.0",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@testing-library/react",
+   "declared": "^12.1.2",
+   "resolved": "12.1.2",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@testing-library/user-event",
+   "declared": "^13.1.9",
+   "resolved": "13.1.9",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/jest",
+   "declared": "^27.0.2",
+   "resolved": "27.0.2",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/lodash.uniqby",
+   "declared": "4.7.6",
+   "resolved": "4.7.6",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/node",
+   "declared": "^16.3.1",
+   "resolved": "16.3.1",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/react",
+   "declared": "^17.0.29",
+   "resolved": "17.0.29",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/react-dom",
+   "declared": "^17.0.9",
+   "resolved": "17.0.9",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/react-redux",
+   "declared": "7.1.19",
+   "resolved": "7.1.19",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/react-router-dom",
+   "declared": "5.3.1",
+   "resolved": "5.3.1",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/react-syntax-highlighter",
+   "declared": "13.5.2",
+   "resolved": "13.5.2",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/recharts",
+   "declared": "1.8.20",
+   "resolved": "1.8.20",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "axios",
+   "declared": "0.21.2",
+   "resolved": "0.21.2",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "clsx",
+   "declared": "1.1.1",
+   "resolved": "1.1.1",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "dayjs",
+   "declared": "1.10.7",
+   "resolved": "1.10.7",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "lodash.uniqby",
+   "declared": "4.7.0",
+   "resolved": "4.7.0",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "query-string",
+   "declared": "7.0.1",
+   "resolved": "7.0.1",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "react",
+   "declared": "^16.13.1",
+   "resolved": "16.14.0",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "react-dom",
+   "declared": "^16.13.1",
+   "resolved": "16.14.0",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "react-redux",
+   "declared": "7.2.4",
+   "resolved": "7.2.4",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "react-router-dom",
+   "declared": "5.3.0",
+   "resolved": "5.3.0",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "react-scripts",
+   "declared": "5.0.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "react-syntax-highlighter",
+   "declared": "15.4.3",
+   "resolved": "15.4.3",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "react-window",
+   "declared": "1.8.6",
+   "resolved": "1.8.6",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "recharts",
+   "declared": "2.1.4",
+   "resolved": "2.1.4",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "typescript",
+   "declared": "~4.2.4",
+   "resolved": "4.2.4",
+   "scope": "runtime",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "@types/react-window",
+   "declared": "1.8.5",
+   "resolved": "1.8.5",
+   "scope": "dev",
+   "declared_in": "ui/package.json"
+  },
+  {
+   "unit": "ui",
+   "name": "redux-devtools",
+   "declared": "3.7.0",
+   "resolved": "3.7.0",
+   "scope": "dev",
+   "declared_in": "ui/package.json"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Gorilla Mux",
+   "unit": "github.com/hibiken/asynqmon",
+   "evidence": "handler.go#L103"
+  },
+  {
+   "name": "React",
+   "unit": "ui",
+   "evidence": "ui/src/index.tsx#L1"
+  },
+  {
+   "name": "Redux",
+   "unit": "ui",
+   "evidence": "ui/src/store.ts#L1"
+  },
+  {
+   "name": "React Router",
+   "unit": "ui",
+   "evidence": "ui/src/App.tsx#L4"
+  },
+  {
+   "name": "Material-UI",
+   "unit": "ui",
+   "evidence": "ui/package.json#L6"
+  },
+  {
+   "name": "Create React App",
+   "unit": "ui",
+   "evidence": "ui/package.json#L31"
+  },
+  {
+   "name": "Testing Library",
+   "unit": "ui",
+   "evidence": "ui/src/App.test.tsx#L2"
+  }
+ ],
+ "services": [
+  {
+   "name": "Redis",
+   "kind": "database",
+   "evidence": "cmd/asynqmon/main.go#L63"
+  },
+  {
+   "name": "Prometheus",
+   "kind": "monitoring",
+   "evidence": "cmd/asynqmon/main.go#L73"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "the Go module at the repository root embeds the compiled React SPA from ui/build/* via //go:embed (handler.go:99) and renders ui/build/index.html as a Go html/template with custom delimiters /[[ and ]] (static.go:59), so ui/build/ is checked in despite being generated output",
+  "ui/yarn.lock is out of sync with ui/package.json: ui/package.json declares react-scripts 5.0.1 while ui/yarn.lock still locks react-scripts@4.0.3 (so resolved is null for react-scripts, and .github/workflows/release.yml:37 deletes yarn.lock before yarn install)",
+  "ui/src/views/MetricsView.tsx:11 and ui/src/components/QueuesOverviewTable.tsx import pretty-bytes, which is undeclared in ui/package.json and only resolves transitively through ui/yarn.lock",
+  "ui/package.json places build, typing, and testing packages (react-scripts, typescript, @types/*, @testing-library/*) under dependencies rather than devDependencies; only @types/react-window and redux-devtools are in devDependencies",
+  "Go versions disagree across manifests and build files: go.mod and .github/workflows/release.yml declare Go 1.16 while Dockerfile uses golang:1.18-alpine; Node 12 is declared only in .github/workflows/release.yml while Dockerfile installs unpinned nodejs from alpine:3.17 with NODE_OPTIONS=--openssl-legacy-provider",
+  "go.mod mixes 7 direct and 5 // indirect requirements inside a single require block; github.com/google/go-cmp is direct in go.mod but imported only in cmd/asynqmon/main_test.go",
+  "the Go root module acts both as an importable net/http library (package asynqmon) and a standalone CLI server binary (cmd/asynqmon); Makefile is a build coordinator for Go + Yarn + Docker, not a C/C++ build unit",
+  "all 3 tracked .js files live under the generated ui/build/static/js/ bundle; every hand-written UI source file under ui/src/ is TypeScript (.ts/.tsx), and ui/public/index.html doubles as a Go html/template",
+  "ui/src/api.ts switches API base URL by NODE_ENV (relative /api in production vs http://localhost:8080/api in development), coupling ui to the Go server without any declared workspace or manifest dependency",
+  "dependabot.yml watches only /ui (npm) and does not watch the root Go module; CodeQL scans go and javascript while ignoring ui/build"
+ ],
+ "connections": [
+  {
+   "kind": "embed",
+   "key": "ui/build/*",
+   "provided_by": [
+    "ui"
+   ],
+   "used_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "evidence": [
+    "handler.go",
+    "static.go",
+    "ui/package.json",
+    "Makefile",
+    "Dockerfile"
+   ]
+  },
+  {
+   "kind": "address",
+   "key": "http://localhost:8080",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "cmd/asynqmon/main.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/queues",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "queue_handlers.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/queue_stats",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "queue_handlers.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/queues/{qname}/active_tasks",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "task_handlers.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/queues/{qname}/tasks/{task_id}",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "task_handlers.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/queues/{qname}/groups",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "group_handlers.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/servers",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "server_handlers.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/scheduler_entries",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "scheduler_entry_handlers.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/redis_info",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "redis_info_handlers.go",
+    "ui/src/api.ts"
+   ]
+  },
+  {
+   "kind": "http-route",
+   "key": "GET /api/metrics",
+   "provided_by": [
+    "github.com/hibiken/asynqmon"
+   ],
+   "used_by": [
+    "ui"
+   ],
+   "evidence": [
+    "handler.go",
+    "metrics_handler.go",
+    "ui/src/api.ts"
+   ]
+  }
+ ],
+ "cases": [
+  "independent-units",
+  "version-disagree",
+  "version-range",
+  "version-in-image",
+  "locked-versions",
+  "transitive-not-direct",
+  "generated-file",
+  "documentation-tree",
+  "binary-file",
+  "dot-folder-facts",
+  "service-from-config",
+  "framework-per-unit",
+  "undeclared-connections"
+ ]
+}

@@ -56,11 +56,11 @@ Reference for defect taxonomy categories 1 and 2.
 
 ### 1.7 Incorrect Synchronization
 - **CWE**: 820, 662, 667
-- **Pattern**: Wrong lock scope, wrong lock identity, broken double-checked locking (CWE-609)
-- **Detection**: Coverity, Infer, SpotBugs `IS2_INCONSISTENT_SYNC`
-- **Fix**: Same lock for same data, `@GuardedBy` annotations, channels/actors over shared state
+- **Pattern**: Wrong lock scope, wrong lock identity, broken double-checked locking (CWE-609), single-flight `inFlight` coalescing using `if` instead of `while` across `await`, swallowed leader rejection causing N-way stampede, or `finally` map delete without entry-identity check (`map.get(k) === self`)
+- **Detection**: Coverity, Infer, SpotBugs `IS2_INCONSISTENT_SYNC`, manual audit of `inFlight` map/promise guards
+- **Fix**: Same lock for same data, `@GuardedBy` annotations, channels/actors over shared state, `while`-loop recheck and identity-guarded `finally` cleanup
 - **Difficulty**: Medium
-- **Signature**: Lock on local variable, lock on mutable field, DCL without `volatile`
+- **Signature**: Lock on local variable, lock on mutable field, DCL without `volatile`, `if (inFlight.has(k)) await inFlight.get(k)` without loop or identity check
 
 ### 1.8a ABA Problem
 - **Pattern**: Compare-and-swap sees the same value and assumes nothing changed, but the slot was freed and reused in between

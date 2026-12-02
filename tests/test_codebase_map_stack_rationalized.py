@@ -22,8 +22,8 @@ from daodan.core import stack_recognition  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]
-if str(HERE / "benchmarks/project-model") not in sys.path:
-    sys.path.insert(0, str(HERE / "benchmarks/project-model"))
+if str(HERE / "tests/fixtures/benchmarks/project-model") not in sys.path:
+    sys.path.insert(0, str(HERE / "tests/fixtures/benchmarks/project-model"))
 import score  # noqa: E402
 
 
@@ -161,7 +161,7 @@ def _stack(tmp_path, files: dict[str, str]) -> dict:
 
 
 def test_stack_uses_recorded_cargo_resolution_only_for_its_own_crates(real_stack, tmp_path):
-    bench = HERE / "benchmarks/project-model"
+    bench = HERE / "tests/fixtures/benchmarks/project-model"
     fixture = tmp_path / "workspace"
     shutil.copytree(bench / "fixtures/sys-rust-workspace", fixture)
     manifest = tmp_path / "out/manifest.sqlite"

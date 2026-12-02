@@ -162,36 +162,41 @@ class EnvelopeTests(unittest.TestCase):
         self.assertEqual((refs["component:runner"]["species"], refs["component:runner"]["concrete"]), ("modulo", False))
         self.assertEqual((refs["feature:running"]["species"], refs["feature:running"]["concrete"]), ("funzionalità", False))
 
-    def test_a_library_with_a_central_version_is_used_by_each_module_at_its_use(self):
-        """The stack places a library whose version a central file writes at each module's use of it (`used_in`, a
-        `libraries` row of the module): one arrow per module, at that site, to its node under «Tecnologie»."""
+    def test_a_framework_with_a_central_version_is_used_by_each_module_and_libraries_stay_off_the_graph(self):
+        """A framework or tool with a central version gets one `uses` arrow per module to its node under «Tecnologie»;
+        a library stays in `envelope['technologies']` for the module stack and is not a node in the graph."""
         original, used = visual._derived, {"runner": ("src/app/a.py", 1), "helpers": ("src/app/b.py", 1)}
 
         def derived(manifest):
             graph, stack = original(manifest)
+            spring = {"id": "spring", "name": "Spring", "type": None, "category": "framework", "site": None,
+                      "signs": [{"sign": "package", "value": "spring", "path": "gradle/libs.versions.toml", "line": 2,
+                                 "strength": "declared"}]}
             zod = {"id": "zod", "name": "Zod", "type": None, "category": "library", "site": None,
                    "signs": [{"sign": "package", "value": "zod", "path": "gradle/libs.versions.toml", "line": 3,
                               "strength": "declared"}]}
-            modules = [{**unit, "libraries": [*(unit.get("libraries") or ()), {
-                "ecosystem": "maven", "name": "zod", "id": "zod", "path": used[unit["name"]][0],
-                "line": used[unit["name"]][1]}]} if unit["name"] in used else unit
-                       for unit in stack.get("modules", stack["units"])]
-            return graph, {**stack, "technologies": [*stack["technologies"], zod], "modules": modules}
+            modules = [{**unit, "libraries": [*(unit.get("libraries") or ()),
+                {"ecosystem": "maven", "name": "spring", "id": "spring", "path": used[unit["name"]][0], "line": used[unit["name"]][1]},
+                {"ecosystem": "maven", "name": "zod", "id": "zod", "path": used[unit["name"]][0], "line": used[unit["name"]][1]}]}
+                if unit["name"] in used else unit for unit in stack.get("modules", stack["units"])]
+            return graph, {**stack, "technologies": [*stack["technologies"], spring, zod], "modules": modules}
 
         with mock.patch.object(visual, "_derived", derived):
             envelope = visual.build_envelope(self.project / ".daodan/map/runs/r1")
         visual.validate_envelope(envelope)
         arrows = {(item["source"], item["target"]): item for item in envelope["relations"] if item["kind"] == "uses"}
-        self.assertEqual({source: arrows[(source, "technology:zod")]["evidence"] for source, target in arrows
-                          if target == "technology:zod"},
+        self.assertEqual({source: arrows[(source, "technology:spring")]["evidence"] for source, target in arrows
+                          if target == "technology:spring"},
                          {"component:runner": [{"path": "src/app/a.py", "line": 1}],
                           "component:helpers": [{"path": "src/app/b.py", "line": 1}]})
-        self.assertIn({"member": "technology:zod", "group": "group:technologies", "view": "logical"},
+        self.assertIn({"member": "technology:spring", "group": "group:technologies", "view": "logical"},
                       envelope["memberships"])
         refs = {item["ref"]: item for item in envelope["entities"]}
-        self.assertEqual((refs["technology:zod"]["species"], refs["technology:zod"]["concrete"],
+        self.assertEqual((refs["technology:spring"]["species"], refs["technology:spring"]["concrete"],
                           refs["group:technologies"]["species"], refs["group:technologies"]["concrete"]),
                          ("tecnologia", True, "gruppo", False))
+        self.assertNotIn("technology:zod", refs)
+        self.assertIn("zod", {item["id"] for item in envelope["technologies"]})
 
     def card(self, run_id: str, purpose: str) -> None:
         run = self.project / ".daodan/map/runs" / run_id
@@ -276,11 +281,11 @@ class FlowEnvelopeTests(unittest.TestCase):
     def test_flows_list_their_steps_and_nodes_carry_type_and_location(self):
         project = Path(tempfile.mkdtemp(prefix="map-visual-flows-")).resolve()
         self.addCleanup(shutil.rmtree, project, True)
-        shutil.copytree(ROOT / "benchmarks/flow-model/app", project, dirs_exist_ok=True)
+        shutil.copytree(ROOT / "tests/fixtures/benchmarks/flow-model/app", project, dirs_exist_ok=True)
         git_project(project)
         service = mcp_service.MapService(project)
         service.create_run(".", "flows", engine=False)
-        rules = json.loads((ROOT / "benchmarks/flow-model/rules.json").read_text(encoding="utf-8"))["rules"]
+        rules = json.loads((ROOT / "tests/fixtures/benchmarks/flow-model/rules.json").read_text(encoding="utf-8"))["rules"]
         rules = [{**rule, "node_type": "database"} if rule.get("store") == "db" else rule for rule in rules]
         service.flows("flows", rules=rules)
         envelope = visual.build_envelope(project / ".daodan/map/runs/flows")
@@ -294,9 +299,16 @@ class FlowEnvelopeTests(unittest.TestCase):
         self.assertEqual(refs["store:db/payments"]["node_type"], "database")
         self.assertNotIn("node_type", refs["store:web state/cart"])
         external = refs["external:card-payment-provider"]
-        self.assertEqual((external["location"], external["node_type"]), ("external", "servizio o API"))
-        self.assertEqual(refs["symbol:server/payments.py::create_payment"]["node_type"], "servizio o API")
-        self.assertEqual(refs["symbol:web/checkout.ts::renderCheckout"]["node_type"], "schermata")
+        self.assertEqual((external["location"], external["species"]), ("external", "servizio o API"))
+        self.assertNotIn("node_type", external)
+        self.assertNotIn("node_type", refs["symbol:server/payments.py::create_payment"])
+        self.assertNotIn("node_type", refs["symbol:web/checkout.ts::renderCheckout"])
+        self.assertEqual(refs["symbol:server/payments.py::create_payment"]["species"], "simbolo")
+        self.assertEqual(refs["symbol:web/checkout.ts::renderCheckout"]["species"], "simbolo")
+        # node_type belongs only to registry entries and stores with a store rule.
+        for item in envelope["entities"]:
+            if "node_type" in item:
+                self.assertTrue(item.get("provenance") == "registry" or item["type"] == "store", item)
         pay = next(flow for flow in envelope["flows"] if flow["entry"] == "symbol:web/checkout.ts::onPayClick")
         self.assertIn("external:card-payment-provider", pay["nodes"])
         self.assertIn(["shop", "POST", "/payments"], [step.get("route") for step in pay["steps"]])
@@ -309,7 +321,7 @@ class LinkRelationTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        pets = ROOT / "benchmarks/connection-points/fixtures/pets"
+        pets = ROOT / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
         cls.project = Path(tempfile.mkdtemp(prefix="map-visual-links-")).resolve()
         shutil.copytree(pets / "app", cls.project, dirs_exist_ok=True)
         files = {"web/package.json": '{"name": "web", "version": "1.0.0"}\n',
@@ -464,7 +476,7 @@ class ServiceNodeTests(unittest.TestCase):
         self.assertEqual((technologies["stripe"]["mark"], technologies["express"]["mark"]), ("stripe", "express"))
         self.assertNotIn("mark", technologies["adobe.analytics"])
 
-    def test_a_framework_or_a_library_is_a_technology_under_technologies_never_an_external_node(self):
+    def test_a_framework_is_a_technology_under_technologies_never_an_external_node(self):
         externals = {ref for ref, item in self.refs.items() if item["type"] == "external"}
         self.assertIn("express", {item["id"] for item in self.envelope["technologies"]})  # the stack has it
         # `adobe`, the generic service the release gives beside `adobe.analytics`, stays as it gives it (the owner's
@@ -571,3 +583,58 @@ def test_without_flow_rules_the_envelope_has_flows_and_an_http_arc_between_two_m
     arcs = {(edge["source"], edge["target"]) for edge in app_view.graph(envelope)["edges"]
             if any(site.get("key") == "* POST /api/orders" for site in edge["evidence"])}
     assert (modules["orders-client"], modules["orders-server"]) in arcs
+
+
+def test_observed_route_link_reaches_visual_envelope_and_app_view_as_observed_arrow(tmp_path):
+    """An observed route link (`T3.B.20`) reaches `visual.build_envelope` (`relations` and `flows[*].steps`) with
+    status `observed`, grades and observed payload, and draws an `observed` module-to-module arrow in `app_view`."""
+    from daodan.core import app_view
+    from daodan.core import entry_points
+    from daodan.core import observed_entries
+    from daodan.core.entry_points import noir
+    from daodan.core.snapshot_store import STORAGE_VERSION
+    sys.path.insert(0, str(ROOT / "tests"))
+    from test_codebase_map_flows import read_project
+    from test_codebase_map_manifest_entries import noir_route
+    declared = {"schema": "daodan/declared-modules/v1", "modules": [
+        {"name": name, "kind": "component", "location": "internal", "responsibility": responsibility,
+         "members": [path], "evidence": [path]}
+        for name, responsibility, path in (("web-ui", "User page", "src/page.ts"),
+                                           ("orders-api", "Orders handler", "src/server.ts"))]}
+    manifest = read_project(tmp_path, {
+        "src/page.ts": "export function submitOrder() {\n  return 1;\n}\n",
+        "src/server.ts": "export function createOrder() {\n  return {};\n}\n",
+        "codebase-modules.json": json.dumps(declared),
+    })
+    entry_points.write(manifest, sources=(noir,), runner=lambda commands: [{
+        "root": "/work", "returncode": 0,
+        "stdout": json.dumps({"endpoints": [noir_route("/api/orders/:id", "POST", "src/server.ts", "createOrder", 1)]}),
+        "stderr": "",
+    }])
+    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev", "pages": [{
+        "url": "http://localhost:5173/checkout",
+        "controls": [{
+            "role": "button", "name": "Submit order", "url": None, "occurrence": 0, "state": "pressed",
+            "handler": {"name": "submitOrder", "url": "/assets/index.js", "source": "/src/page.ts", "line": 2},
+            "calls": [{"url": "/src/page.ts", "source": "src/page.ts", "line": 1, "name": "submitOrder", "count": 1}],
+            "requests": [{"method": "POST", "url": "http://localhost:5173/api/orders/9", "path": "/api/orders/9"}],
+        }],
+    }]}])
+    (tmp_path / "state.json").write_text(json.dumps({"snapshot": {
+        "format": "sqlite", "storage_version": STORAGE_VERSION, "path": "snapshot/manifest.sqlite"}}), encoding="utf-8")
+    envelope = visual.build_envelope(tmp_path)
+    visual.validate_envelope(envelope)
+    [relation] = [item for item in envelope["relations"]
+                  if item.get("key") == "* POST /api/orders/{}" and item["source"] == "file:src/page.ts"]
+    assert (relation["kind"], relation["target"], relation["status"], relation["origin"], relation["grades"]) == (
+        "calls", "file:src/server.ts", "observed", "osservato", ["observed"])
+    assert relation["observed"]["control"] == {"name": "Submit order", "role": "button", "page": "/checkout"}
+    assert relation["observed"]["request"]["path"] == "/api/orders/9"
+    [flow] = [item for item in envelope["flows"] if item["entry"] == "symbol:src/page.ts::submitOrder"]
+    [step] = [s for s in flow["steps"] if s.get("route") == ["*", "POST", "/api/orders/{}"]]
+    assert step["grades"] == ["observed"] and step["observed"]["control"]["name"] == "Submit order"
+    modules = {item["name"]: item["ref"] for item in envelope["entities"] if item["type"] == "component"}
+    [arc] = [edge for edge in app_view.graph(envelope)["edges"]
+             if edge["source"] == modules["web-ui"] and edge["target"] == modules["orders-api"]
+             and edge["status"] == "observed"]
+    assert any(site.get("key") == "* POST /api/orders/{}" for site in arc["evidence"])

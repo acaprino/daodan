@@ -1,0 +1,1209 @@
+{
+  "case": "biff",
+  "root": "biff",
+  "scope": "sistema",
+  "commit": "bb789b6bdd2008767f6649865c7e8174e1832d5e",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Biff",
+      "type": "altro",
+      "members": ["."],
+      "what": "Modular full-stack Clojure web framework monorepo comprising 15 libraries, a shared dependency catalog, runnable web demos, CLI developer tooling, and an Incus end-to-end test suite.",
+      "proof": [{"at": "README.md:1", "has": "Biff: full-stack Clojure web framework"}, {"at": "dev/config.edn:3", "has": "2.0.6"}]
+    },
+
+    {
+      "name": "Core & Configuration",
+      "type": "funzionalità",
+      "inside": "Biff",
+      "members": ["libs/core/src", "libs/config/src", "libs/fx/src", "libs/fx/resources", "libs/stuff/src", "libs/defaults"],
+      "what": "Foundational libraries providing module lifecycle management, Malli schema validation, Aero and config.env loading, pure effect state machines, shared helpers, and the defaults bundle.",
+      "proof": [{"at": "libs/core/src/com/biffweb/core/impl/system.clj:82", "has": "(defn start"}, {"at": "libs/config/src/com/biffweb/config.clj:66", "has": "(defn- start"}]
+    },
+    {
+      "name": "Web & Realtime Framework",
+      "type": "servizio o API",
+      "inside": "Biff",
+      "members": ["libs/ring/src", "libs/ring/resources", "libs/datastar/src"],
+      "what": "Ring, Reitit, and Jetty virtual-thread HTTP server with security/session middleware and Datastar Brotli-compressed SSE live rendering.",
+      "proof": [{"at": "libs/ring/src/com/biffweb/ring/impl/server.clj:48", "has": "ring.adapter.jetty/run-jetty"}, {"at": "libs/datastar/src/com/biffweb/datastar/impl.clj:324", "has": "(defn wrap-sse-render"}]
+    },
+    {
+      "name": "Graph & Database Adapters",
+      "type": "funzionalità",
+      "inside": "Biff",
+      "members": ["libs/graph/src", "libs/graph/resources", "libs/graph/dev", "libs/sqlite/src", "libs/xtdb/src"],
+      "what": "EQL graph query resolver engine paired with SQLite and XTDB v2 database adapters, authorization diffs, and key-value backends.",
+      "proof": [{"at": "libs/graph/src/com/biffweb/graph.clj:112", "has": "(defn query"}, {"at": "libs/sqlite/src/com/biffweb/sqlite/impl/system.clj:57", "has": "(defn module"}, {"at": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:89", "has": "(defn module"}]
+    },
+    {
+      "name": "SQLite database",
+      "type": "database",
+      "inside": "Biff",
+      "members": ["libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/execute.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/schema.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj"],
+      "on": ["SQLite"],
+      "what": "WAL-mode SQLite persistence managed through HikariCP read pool, single write connection, sqlite3def declarative migrations, and optional Litestream S3 replication.",
+      "proof": [{"at": "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj:20", "has": "jdbc:sqlite:"}, {"at": "libs/sqlite/src/com/biffweb/sqlite/impl/defaults.clj:4", "has": "storage/sqlite/main.db"}]
+    },
+    {
+      "name": "XTDB database",
+      "type": "database",
+      "inside": "Biff",
+      "members": ["libs/xtdb/src/com/biffweb/xtdb/impl/system.clj", "libs/xtdb/src/com/biffweb/xtdb/impl/tx.clj", "libs/xtdb/src/com/biffweb/xtdb/impl/kv.clj"],
+      "on": ["XTDB"],
+      "what": "In-process XTDB v2 bitemporal database with HikariCP connection pool, transaction listener, and optional S3 object storage and Kafka transaction log.",
+      "proof": [{"at": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:62", "has": "xt.node/start-node"}]
+    },
+    {
+      "name": "Background Workers",
+      "type": "funzionalità",
+      "inside": "Biff",
+      "members": ["libs/background/src"],
+      "what": "In-memory priority job queues and Chime-backed scheduled task execution.",
+      "proof": [{"at": "libs/background/src/com/biffweb/background/impl.clj:13", "has": "(defn- start-scheduled-tasks"}, {"at": "libs/background/src/com/biffweb/background/impl.clj:67", "has": "(defn- start-queues"}]
+    },
+    {
+      "name": "Authentication",
+      "type": "autenticazione",
+      "inside": "Biff",
+      "members": ["libs/authenticate/src"],
+      "on": ["Browser"],
+      "what": "Passwordless email one-time code sign-in and sign-up library with optional Turnstile, reCAPTCHA, or hCaptcha verification and CSRF protection.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/system.clj:60", "has": "(defn routes"}]
+    },
+    {
+      "name": "Admin dashboard",
+      "type": "applicazione",
+      "inside": "Biff",
+      "members": ["libs/admin/src", "libs/admin/resources", "libs/admin/dev"],
+      "on": ["Browser"],
+      "what": "Embeddable administrative web interface with usage metrics, searchable user directory, impersonation links, Tufte profiling views, Telemere error alerting, and JVM/disk telemetry.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/module.clj:31", "has": "(defn module"}]
+    },
+    {
+      "name": "Auth demo",
+      "type": "applicazione",
+      "inside": "Biff",
+      "members": ["libs/authenticate/demo"],
+      "on": ["Browser"],
+      "what": "Standalone Jetty and Reitit demonstration web application for biff.authenticate with an in-memory atom store, stdout email printer, and nREPL server.",
+      "proof": [{"at": "libs/authenticate/demo/demo.clj:113", "has": "(defn -main"}]
+    },
+    {
+      "name": "Datastar chat demo",
+      "type": "applicazione",
+      "inside": "Biff",
+      "members": ["libs/datastar/demo"],
+      "on": ["Browser"],
+      "what": "Standalone Jetty live multi-channel chat application showcasing biff.datastar Brotli SSE patching and per-tab state.",
+      "proof": [{"at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:424", "has": "(defn -main"}]
+    },
+    {
+      "name": "Core demo",
+      "type": "applicazione",
+      "inside": "Biff",
+      "members": ["libs/core/demo"],
+      "on": ["Browser"],
+      "what": "Minimal Jetty web application demonstrating biff.core module initialization, start order, and Malli schema registration.",
+      "proof": [{"at": "libs/core/demo/com/example.clj:30", "has": "(defn -main"}]
+    },
+    {
+      "name": "CLI task runner & tooling",
+      "type": "applicazione",
+      "inside": "Biff",
+      "members": ["libs/run/src", "libs/run/demo", "libs/tasks/src", "libs/tasks/resources", "dev", "deps", "bin"],
+      "what": "Clojure CLI task runner (biff.run), reusable app and library tasks (biff.tasks), and monorepo maintenance tasks for docs, version syncing, and Clojars releases.",
+      "proof": [{"at": "dev/tasks.clj:5", "has": "(def tasks"}, {"at": "libs/run/src/com/biffweb/run.clj:77", "has": "(defn main"}]
+    },
+    {
+      "name": "Test suites & E2E fixture",
+      "type": "altro",
+      "inside": "Biff",
+      "members": ["tests.edn", "libs/admin/test", "libs/authenticate/test", "libs/background/test", "libs/config/test", "libs/core/test", "libs/datastar/test", "libs/fx/test", "libs/graph/test", "libs/ring/test", "libs/run/test", "libs/sqlite/test", "libs/stuff/test", "libs/tasks/test", "libs/xtdb/test", "libs/tasks/dev/tasks.clj", "libs/tasks/dev/com/biffweb/tasks/e2e.clj", "libs/tasks/dev/com/biffweb/tasks/e2e-app"],
+      "what": "Kaocha unit tests spanning 14 libraries plus the Incus container end-to-end test harness and minimal HTTP/nREPL fixture app.",
+      "proof": [{"at": "tests.edn:1", "has": "#kaocha/v1"}, {"at": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:397", "has": "(defn test-e2e"}]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Biff",
+      "members": [".github", ".clj-kondo", ".cljfmt.edn", "libs/fx/pending-workflows"],
+      "what": "GitHub Actions code-quality workflow across Linux, macOS, and Windows runners, clj-kondo hooks/config, cljfmt formatting rules, and a pending workflow in libs/fx.",
+      "proof": [{"at": ".github/workflows/code-quality.yml:1", "has": "name: code quality"}, {"at": ".cljfmt.edn:1", "has": ":align-form-columns?"}]
+    },
+
+    {
+      "name": "Configuration loader",
+      "type": "funzionalità",
+      "inside": "Core & Configuration",
+      "members": ["libs/config/src/com/biffweb/config.clj", "libs/stuff/src/com/biffweb/stuff/secret.clj"],
+      "what": "Reads config.edn with Aero, resolving #biff/env and redacted #biff/secret tags from system properties, process environment, and config.env.",
+      "proof": [{"at": "libs/config/src/com/biffweb/config.clj:74", "has": "aero/read-config"}]
+    },
+    {
+      "name": "Config environment file",
+      "type": "filesystem",
+      "inside": "Core & Configuration",
+      "members": ["libs/config/src/com/biffweb/config.clj", "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/TEMPLATE.config.env", "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/TEMPLATE.config.prod.env"],
+      "what": "Optional local config.env and config.prod.env files read by biff.config and generated from TEMPLATE files by biff.tasks init.",
+      "proof": [{"at": "libs/config/src/com/biffweb/config.clj:44", "has": "(slurp \"config.env\")"}, {"at": "libs/tasks/src/com/biffweb/tasks/impl/init.clj:135", "has": "TEMPLATE.config.env"}]
+    },
+    {
+      "name": "Module lifecycle & effects",
+      "type": "funzionalità",
+      "inside": "Core & Configuration",
+      "members": ["libs/core/src/com/biffweb/core/impl/system.clj", "libs/core/src/com/biffweb/core/impl/validation.clj", "libs/fx/src/com/biffweb/fx/impl.clj", "libs/fx/src/com/biffweb/fx/impl/pipeline.clj"],
+      "what": "Starts and stops ordered modules, validates keys against the Malli registry, broadcasts :biff.core/on-tx hooks, and executes pure effect state machines.",
+      "proof": [{"at": "libs/core/src/com/biffweb/core/impl/system.clj:6", "has": ":biff.core/on-tx"}, {"at": "libs/fx/src/com/biffweb/fx/impl.clj:15", "has": ":biff.fx/http"}]
+    },
+    {
+      "name": "Ring HTTP server & middleware",
+      "type": "servizio o API",
+      "inside": "Web & Realtime Framework",
+      "members": ["libs/ring/src/com/biffweb/ring/impl/server.clj", "libs/ring/src/com/biffweb/ring/impl/middleware.clj", "libs/ring/src/com/biffweb/ring/impl/path.clj"],
+      "what": "Jetty virtual-thread server and Reitit router with Fetch-Metadata CSRF protection, encrypted cookie/memory sessions, SSL/HSTS, Muuntaja negotiation, and static resources.",
+      "proof": [{"at": "libs/ring/src/com/biffweb/ring/impl/server.clj:60", "has": "VirtualThreadPool"}, {"at": "libs/ring/src/com/biffweb/ring/impl/middleware.clj:48", "has": "(defn wrap-csrf-protection"}]
+    },
+    {
+      "name": "Datastar SSE middleware",
+      "type": "funzionalità",
+      "inside": "Web & Realtime Framework",
+      "members": ["libs/datastar/src/com/biffweb/datastar/impl.clj", "libs/datastar/src/com/biffweb/datastar/impl/uuid.clj"],
+      "what": "Parses Datastar signals, derives scoped UUIDv5 tab IDs, maintains long-lived Brotli-compressed SSE streams, and pushes DOM patches on refresh or :biff.core/on-tx.",
+      "proof": [{"at": "libs/datastar/src/com/biffweb/datastar/impl.clj:354", "has": ":biff.ring/site-middleware [wrap-sse-render]"}, {"at": "libs/datastar/src/com/biffweb/datastar/impl.clj:241", "has": "(defn refresh"}]
+    },
+    {
+      "name": "Graph query engine",
+      "type": "funzionalità",
+      "inside": "Graph & Database Adapters",
+      "members": ["libs/graph/src/com/biffweb/graph.clj", "libs/graph/src/com/biffweb/graph/impl/query.clj", "libs/graph/src/com/biffweb/graph/impl/resolver.clj", "libs/graph/src/com/biffweb/graph/impl/ctx.clj"],
+      "what": "Resolves EQL attribute and join queries across batched resolvers with per-query caching and middleware hooks.",
+      "proof": [{"at": "libs/graph/src/com/biffweb/graph.clj:112", "has": "(defn query"}]
+    },
+    {
+      "name": "SQLite adapter",
+      "type": "funzionalità",
+      "inside": "Graph & Database Adapters",
+      "members": ["libs/sqlite/src/com/biffweb/sqlite.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/authorize.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/resolver.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/validate.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/coerce.clj"],
+      "what": "Generates SQLite graph resolvers, validates and coerces HoneySQL queries, enforces authorization diffs, and runs declarative schema migrations.",
+      "proof": [{"at": "libs/sqlite/src/com/biffweb/sqlite/impl/authorize.clj:37", "has": "(def input-schema"}, {"at": "libs/sqlite/src/com/biffweb/sqlite/impl/system.clj:32", "has": "resolver/make-resolvers"}]
+    },
+    {
+      "name": "XTDB adapter",
+      "type": "funzionalità",
+      "inside": "Graph & Database Adapters",
+      "members": ["libs/xtdb/src/com/biffweb/xtdb.clj", "libs/xtdb/src/com/biffweb/xtdb/impl/authorize.clj", "libs/xtdb/src/com/biffweb/xtdb/impl/resolver.clj"],
+      "what": "Expands Biff transaction ops, validates Malli schemas, enforces authorization diffs, and exposes batched XTDB graph resolvers.",
+      "proof": [{"at": "libs/xtdb/src/com/biffweb/xtdb/impl/authorize.clj:62", "has": "(defn authorized-write"}, {"at": "libs/xtdb/src/com/biffweb/xtdb/impl/tx.clj:166", "has": "(defn expand-ops"}]
+    },
+    {
+      "name": "SQLite KV store",
+      "type": "entità",
+      "inside": "SQLite database",
+      "members": ["libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj", "store:sqlite/biff-sqlite-kv"],
+      "on": ["SQLite database"],
+      "what": "The biff_sqlite_kv SQLite table storing Nippy-serialized key-value records partitioned by namespace.",
+      "proof": [{"at": "libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj:11", "has": "(def columns"}, {"at": "libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj:32", "has": ":insert-into   :biff-sqlite-kv"}]
+    },
+    {
+      "name": "SQLite database file",
+      "type": "filesystem",
+      "inside": "SQLite database",
+      "members": ["libs/sqlite/src/com/biffweb/sqlite/impl/defaults.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj", "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj"],
+      "what": "Local SQLite file (default storage/sqlite/main.db), generated schema file (resources/schema.sql), and Litestream config (storage/litestream/litestream.yml).",
+      "proof": [{"at": "libs/sqlite/src/com/biffweb/sqlite/impl/defaults.clj:4", "has": "storage/sqlite/main.db"}, {"at": "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj:69", "has": "(spit schema-path full-sql)"}]
+    },
+    {
+      "name": "XTDB KV store",
+      "type": "entità",
+      "inside": "XTDB database",
+      "members": ["libs/xtdb/src/com/biffweb/xtdb/impl/kv.clj", "store:xtdb/biff-xtdb-kv"],
+      "on": ["XTDB database"],
+      "what": "The biff-xtdb-kv XTDB table storing Nippy-serialized key-value documents partitioned by namespace.",
+      "proof": [{"at": "libs/xtdb/src/com/biffweb/xtdb/impl/kv.clj:19", "has": ":put-docs :biff-xtdb-kv"}]
+    },
+    {
+      "name": "XTDB local storage",
+      "type": "filesystem",
+      "inside": "XTDB database",
+      "members": ["libs/xtdb/src/com/biffweb/xtdb/impl/system.clj"],
+      "what": "Local XTDB storage, transaction log, and remote object-store cache directories under storage/xtdb2/.",
+      "proof": [{"at": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:34", "has": "storage/xtdb2/storage"}, {"at": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:42", "has": "storage/xtdb2/log"}]
+    },
+    {
+      "name": "Job queue",
+      "type": "coda",
+      "inside": "Background Workers",
+      "members": ["libs/background/src/com/biffweb/background/impl.clj", "store:memory/background-queues"],
+      "what": "In-memory PriorityBlockingQueue instances drained by fixed thread pools with :biff.background.fx/submit-jobs effect integration.",
+      "proof": [{"at": "libs/background/src/com/biffweb/background/impl.clj:28", "has": "PriorityBlockingQueue."}, {"at": "libs/background/src/com/biffweb/background/impl.clj:76", "has": "(defn submit-jobs"}]
+    },
+    {
+      "name": "Task scheduler",
+      "type": "lavoro a orario",
+      "inside": "Background Workers",
+      "members": ["libs/background/src/com/biffweb/background/impl.clj"],
+      "what": "Chime scheduler executing module-registered :biff.background/tasks on their declared time sequences.",
+      "proof": [{"at": "libs/background/src/com/biffweb/background/impl.clj:16", "has": "chime/chime-at"}]
+    },
+
+    {
+      "name": "Sign in / sign up",
+      "type": "schermata",
+      "inside": "Authentication",
+      "members": ["libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /signin"],
+      "what": "Server-rendered sign-in email entry form and 6-digit verification code entry form served at /signin.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:214", "has": "(defn signin-page"}, {"at": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:221", "has": "signin-page-path"}]
+    },
+    {
+      "name": "Authentication routes",
+      "type": "servizio o API",
+      "inside": "Authentication",
+      "members": ["libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj", "libs/authenticate/src/com/biffweb/authenticate/impl/system.clj"],
+      "routes": ["POST /_biff/auth/send-code", "POST /_biff/auth/verify-code", "POST /_biff/auth/signout"],
+      "what": "Reitit handlers that generate and email 6-digit codes, verify hashed codes with retry/expiry limits, create or load users, and clear sessions.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:163", "has": "/_biff/auth/send-code"}, {"at": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:165", "has": "/_biff/auth/signout"}]
+    },
+    {
+      "name": "Captcha verification",
+      "type": "funzionalità",
+      "inside": "Authentication",
+      "members": ["libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj"],
+      "what": "Provider configurations and :biff.fx/http verification pipelines for Cloudflare Turnstile, Google reCAPTCHA v2/v3, and hCaptcha.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:11", "has": "turnstile-verify"}, {"at": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:47", "has": "recaptcha-verify"}, {"at": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:96", "has": "hcaptcha-verify"}]
+    },
+    {
+      "name": "Sign-in code record",
+      "type": "entità",
+      "inside": "Authentication",
+      "members": ["libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj", "store:kv/biff.auth:signin"],
+      "on": ["SQLite database", "XTDB database"],
+      "what": "SHA-256 hashed verification code, creation timestamp, failed-attempt counter, and saved form params stored under :biff.auth/signin.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:79", "has": ":biff.core/kv-set :biff.auth/signin"}]
+    },
+    {
+      "name": "User session",
+      "type": "entità",
+      "inside": "Authentication",
+      "members": ["libs/ring/src/com/biffweb/ring/impl/middleware.clj", "store:cookies/session"],
+      "on": ["Browser"],
+      "what": "Ring HTTP session (encrypted cookie or memory store) carrying :uid for authenticated users and :anon-uid for anonymous Datastar tabs.",
+      "proof": [{"at": "libs/ring/src/com/biffweb/ring/impl/middleware.clj:138", "has": "cookie/cookie-store"}, {"at": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:143", "has": "(assoc :uid user-id)"}]
+    },
+
+    {
+      "name": "Admin access guard",
+      "type": "autenticazione",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/util.clj", "libs/admin/src/com/biffweb/admin/impl/ui.clj"],
+      "what": "Middleware checking session :uid against :biff.admin/admin-user-id, returning 401/403 or the Admin Setup helper page when unconfigured.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/util.clj:5", "has": "(defn wrap-admin-access"}, {"at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:55", "has": "(defn admin-setup-page"}]
+    },
+    {
+      "name": "Metrics page",
+      "type": "schermata",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/metrics.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /_biff/admin"],
+      "what": "Admin dashboard tab displaying 30-day DAU, WAU, daily signups, and optional daily revenue computed from host callbacks.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/metrics.clj:121", "has": "/_biff/admin"}]
+    },
+    {
+      "name": "Users page",
+      "type": "schermata",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/users.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /_biff/admin/users"],
+      "what": "Paginated, searchable user directory with one-click impersonation sign-in link generation.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/users.clj:166", "has": "\"/users\""}]
+    },
+    {
+      "name": "Admin impersonation routes",
+      "type": "servizio o API",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/users.clj"],
+      "routes": ["POST /_biff/admin/generate-signin-code", "GET /_biff/admin/signin/:code"],
+      "what": "Generates 32-byte 5-minute single-use impersonation codes and exchanges them for a session as the target user.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/users.clj:164", "has": "/_biff/admin/signin/:code"}, {"at": "libs/admin/src/com/biffweb/admin/impl/users.clj:167", "has": "/generate-signin-code"}]
+    },
+    {
+      "name": "Performance page",
+      "type": "schermata",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/profiling.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /_biff/admin/performance"],
+      "what": "Displays formatted Tufte profiling tables for the last 7 UTC days across HTTP routes and graph resolvers.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:138", "has": "\"/performance\""}]
+    },
+    {
+      "name": "Errors page",
+      "type": "schermata",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/alerts.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /_biff/admin/errors", "GET /_biff/admin/stacktrace/:index", "POST /_biff/admin/test-alert"],
+      "what": "Lists recent application exceptions from the past 72 hours, shows full stack traces, and triggers a test error alert.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:203", "has": "\"/errors\""}, {"at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:206", "has": "\"/test-alert\""}]
+    },
+    {
+      "name": "System resources page",
+      "type": "schermata",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/resource.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /_biff/admin/system"],
+      "what": "Displays live JVM heap usage, disk usage for user.dir, and OS CPU load average.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/resource.clj:70", "has": "\"/system\""}]
+    },
+    {
+      "name": "Admin static assets",
+      "type": "filesystem",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/resources/com/biffweb/admin/main.css", "libs/admin/resources/com/biffweb/admin/main.js", "libs/admin/src/com/biffweb/admin/impl/ui.clj"],
+      "routes": ["GET /_biff/admin/main.css", "GET /_biff/admin/main.js"],
+      "what": "Compiled Tailwind stylesheet and clipboard helper JavaScript served from classpath resources.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:83", "has": "/_biff/admin/main.css"}, {"at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:84", "has": "/_biff/admin/main.js"}]
+    },
+    {
+      "name": "Hourly profiling flush",
+      "type": "lavoro a orario",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/profiling.clj", "libs/admin/src/com/biffweb/admin/impl/module.clj"],
+      "what": "Scheduled hourly background task flushing in-memory Tufte pstats into the KV store under :biff.admin/pstats.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/module.clj:40", "has": "profiling/hourly-schedule"}, {"at": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:70", "has": "(defn flush-pstats!"}]
+    },
+    {
+      "name": "Error alert handler",
+      "type": "funzionalità",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/alerts.clj"],
+      "what": "Telemere signal handler forwarding tools.logging errors, keeping the last 20 errors in memory, rate-limiting email alerts to once per 5 minutes, and persisting batches to KV.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:105", "has": "tel/add-handler! :biff.admin/alerts"}, {"at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:36", "has": "(defn- handle-error"}]
+    },
+    {
+      "name": "Profiling statistics",
+      "type": "entità",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/profiling.clj", "store:kv/biff.admin:pstats", "store:memory/admin-pstats"],
+      "on": ["SQLite database", "XTDB database"],
+      "what": "Daily Tufte timing statistics accumulated in :biff.admin/pstats atom and flushed to KV namespace :biff.admin/pstats.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:76", "has": "kv-set ctx :biff.admin/pstats"}]
+    },
+    {
+      "name": "Recorded exceptions",
+      "type": "entità",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/alerts.clj", "store:kv/biff.admin:errors", "store:memory/admin-alert-state"],
+      "on": ["SQLite database", "XTDB database"],
+      "what": "Recent exception summaries and stack traces held in :biff.admin/alert-state and persisted per hostname in KV namespace :biff.admin/errors.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:92", "has": "kv-set ctx :biff.admin/errors"}]
+    },
+    {
+      "name": "Admin impersonation code",
+      "type": "entità",
+      "inside": "Admin dashboard",
+      "members": ["libs/admin/src/com/biffweb/admin/impl/users.clj", "store:kv/biff.admin:signin-code"],
+      "on": ["SQLite database", "XTDB database"],
+      "what": "Short-lived impersonation token mapped to target user ID and generation timestamp in KV namespace :biff.admin/signin-code.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/users.clj:34", "has": ":biff.core/kv-set :biff.admin/signin-code"}]
+    },
+
+    {
+      "name": "Auth demo welcome page",
+      "type": "schermata",
+      "inside": "Auth demo",
+      "members": ["libs/authenticate/demo/demo.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /", "GET /app"],
+      "what": "Protected welcome screen showing the signed-in user ID with a Sign out form, redirecting visitors to /signin.",
+      "proof": [{"at": "libs/authenticate/demo/demo.clj:63", "has": "(defn app-page"}, {"at": "libs/authenticate/demo/demo.clj:102", "has": "home-page"}]
+    },
+    {
+      "name": "Auth demo store",
+      "type": "entità",
+      "inside": "Auth demo",
+      "members": ["libs/authenticate/demo/demo/store.clj", "store:memory/auth-demo-store"],
+      "on": ["Auth demo"],
+      "what": "In-memory atom holding demo users and KV entries for the Auth demo application.",
+      "proof": [{"at": "libs/authenticate/demo/demo/store.clj:4", "has": "(atom {:users {} :kv {}})"}]
+    },
+
+    {
+      "name": "Chat room page",
+      "type": "schermata",
+      "inside": "Datastar chat demo",
+      "members": ["libs/datastar/demo/com/biffweb/datastar/demo.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /"],
+      "what": "Live Datastar chat interface with channel selector, new-channel form, scrolling message feed, and message composer.",
+      "proof": [{"at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:247", "has": "(defn- chat-page"}, {"at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:272", "has": "biff.datastar demo chat"}]
+    },
+    {
+      "name": "Chat action endpoints",
+      "type": "servizio o API",
+      "inside": "Datastar chat demo",
+      "members": ["libs/datastar/demo/com/biffweb/datastar/demo.clj"],
+      "routes": ["POST /channel", "POST /channels", "POST /messages"],
+      "what": "Datastar signal POST handlers switching per-tab channel selection, creating channels, and appending messages.",
+      "proof": [{"at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:338", "has": "(def routes"}]
+    },
+    {
+      "name": "Chat state store",
+      "type": "entità",
+      "inside": "Datastar chat demo",
+      "members": ["libs/datastar/demo/com/biffweb/datastar/demo.clj", "store:memory/datastar-demo-state"],
+      "on": ["Datastar chat demo"],
+      "what": "Malli-validated atom storing channels, messages, and per-tab selected channels, triggering Datastar SSE refresh on mutation.",
+      "proof": [{"at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:398", "has": "(atom default-app-state)"}, {"at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:410", "has": "(biff.datastar/refresh ctx)"}]
+    },
+
+    {
+      "name": "Core demo landing page",
+      "type": "schermata",
+      "inside": "Core demo",
+      "members": ["libs/core/demo/com/example/app/landing_page.clj", "libs/core/demo/com/example/lib/ring.clj", "libs/core/demo/com/example/lib/config.clj", "libs/core/demo/com/example/modules.clj", "libs/core/demo/com/example.clj"],
+      "on": ["Browser"],
+      "routes": ["GET /"],
+      "what": "Simple HTML landing page served by Jetty inside the biff.core module lifecycle demo.",
+      "proof": [{"at": "libs/core/demo/com/example/app/landing_page.clj:3", "has": "(defn landing-page"}, {"at": "libs/core/demo/com/example/app/landing_page.clj:10", "has": "[:get \"/\"] landing-page"}]
+    },
+
+    {
+      "name": "Development & quality tasks",
+      "type": "funzionalità",
+      "inside": "CLI task runner & tooling",
+      "members": ["libs/tasks/src/com/biffweb/tasks.clj", "libs/tasks/src/com/biffweb/tasks/app.clj", "libs/tasks/src/com/biffweb/tasks/lib.clj", "libs/tasks/src/com/biffweb/tasks/impl/base.clj", "libs/tasks/src/com/biffweb/tasks/impl/dev.clj", "libs/tasks/src/com/biffweb/tasks/impl/init.clj", "libs/tasks/src/com/biffweb/tasks/impl/css.clj", "libs/tasks/src/com/biffweb/tasks/impl/format.clj", "libs/tasks/src/com/biffweb/tasks/impl/lint.clj", "libs/tasks/src/com/biffweb/tasks/impl/test.clj", "libs/tasks/src/com/biffweb/tasks/impl/code_quality.clj", "libs/tasks/src/com/biffweb/tasks/impl/update.clj", "libs/tasks/src/com/biffweb/tasks/impl/add.clj", "libs/tasks/src/com/biffweb/tasks/impl/nrepl.clj", "libs/tasks/src/com/biffweb/tasks/impl/reload.clj", "libs/tasks/src/com/biffweb/tasks/impl/agent.clj", "libs/tasks/src/com/biffweb/tasks/impl/util.clj"],
+      "what": "CLI tasks for initializing projects, watching and reloading dev code, compiling Tailwind CSS, formatting with cljfmt, linting with clj-kondo, running Kaocha tests, managing dependencies, and starting nREPL.",
+      "proof": [{"at": "libs/tasks/src/com/biffweb/tasks/impl/code_quality.clj:10", "has": "(defn lib-code-quality"}, {"at": "libs/tasks/src/com/biffweb/tasks/impl/dev.clj:38", "has": "(defn dev"}]
+    },
+    {
+      "name": "Build & release tasks",
+      "type": "funzionalità",
+      "inside": "CLI task runner & tooling",
+      "members": ["libs/tasks/src/com/biffweb/tasks/impl/publish.clj", "libs/tasks/src/com/biffweb/tasks/impl/uberjar.clj", "libs/tasks/src/com/biffweb/tasks/impl/docs.clj", "dev/tasks.clj", "dev/tasks/publish_all.clj", "dev/tasks/docs.clj", "dev/tasks/sync_deps.clj", "dev/tasks/sync_aliases.clj", "dev/tasks/profile_ns.clj", "dev/tasks/profile_requires.clj", "dev/config.edn", "deps/deps.edn", "bin/update-version"],
+      "what": "Tasks building library JARs and application uberjars with tools.build, generating API Markdown docs, syncing monorepo deps/aliases, and publishing the 15 libraries to Clojars.",
+      "proof": [{"at": "dev/tasks/publish_all.clj:21", "has": "(defn publish-all"}, {"at": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:192", "has": "(defn publish"}, {"at": "libs/tasks/src/com/biffweb/tasks/impl/uberjar.clj:9", "has": "(defn uberjar"}]
+    },
+    {
+      "name": "Server provisioning & deployment",
+      "type": "funzionalità",
+      "inside": "CLI task runner & tooling",
+      "members": ["libs/tasks/src/com/biffweb/tasks/impl/prod.clj", "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj", "libs/tasks/resources/com/biffweb/tasks/server-setup.sh"],
+      "what": "SSH-based server provisioning (Java, Clojure, trench, systemd unit, Caddy reverse proxy, UFW firewall), git-push deployment, soft nREPL reload, remote log tailing, and nREPL tunneling.",
+      "proof": [{"at": "libs/tasks/src/com/biffweb/tasks/impl/prod.clj:20", "has": "(defn prod-setup"}, {"at": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:102", "has": "(defn deploy"}]
+    },
+    {
+      "name": "Downloaded tool binaries",
+      "type": "filesystem",
+      "inside": "CLI task runner & tooling",
+      "members": ["libs/stuff/src/com/biffweb/stuff/bin.clj"],
+      "what": "Version-checked standalone executables cached in target/bin/ (tailwindcss, cljfmt, clj-kondo, litestream, sqlite3def).",
+      "proof": [{"at": "libs/stuff/src/com/biffweb/stuff/bin.clj:206", "has": "Failed to install correct version of binary"}]
+    },
+    {
+      "name": "E2E fixture app",
+      "type": "servizio o API",
+      "inside": "Test suites & E2E fixture",
+      "members": ["libs/tasks/dev/com/biffweb/tasks/e2e-app"],
+      "routes": ["GET /"],
+      "what": "Minimal Java HttpServer and nREPL fixture application used by test-e2e to exercise local and container deployment tasks.",
+      "proof": [{"at": "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj:18", "has": "(defn -main"}]
+    },
+
+    {
+      "name": "End user",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:217", "libs/datastar/demo/com/biffweb/datastar/demo.clj:218"],
+      "what": "Person signing in with an email verification code or using a Biff web application or demo.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:217", "has": "Sign in / sign up"}]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["libs/admin/src/com/biffweb/admin/impl/util.clj:5", "libs/admin/src/com/biffweb/admin/impl/ui.clj:43"],
+      "what": "Operator with :biff.admin/admin-user-id privileges monitoring metrics, users, performance, errors, and system resources.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/util.clj:6", "has": "admin-user-id"}]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["dev/tasks.clj:5", "README.md:32"],
+      "what": "Engineer developing, testing, formatting, publishing Biff libraries, or provisioning and deploying a Biff application.",
+      "proof": [{"at": "README.md:32", "has": "clj -M:run dev"}]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["libs/admin/src/com/biffweb/admin/impl/ui.clj:16", "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:96", "libs/datastar/demo/com/biffweb/datastar/demo.clj:57"],
+      "what": "Web browser rendering HTML pages, holding session cookies, running Datastar SSE connections, and loading captcha widgets.",
+      "proof": [{"at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:17", "has": "width=device-width"}]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "embedded relational database engine",
+      "mode": "in-process JDBC via sqlite-jdbc and HikariCP",
+      "evidence": ["libs/sqlite/deps.edn:12", "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj:20"],
+      "what": "Embedded SQLite database engine storing application tables and the biff_sqlite_kv table.",
+      "proof": [{"at": "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj:20", "has": "jdbc:sqlite:"}]
+    },
+    {
+      "name": "XTDB",
+      "type": "database",
+      "position": "external",
+      "registry": "xtdb",
+      "family": "provider",
+      "role": "embedded bitemporal database engine",
+      "mode": "in-process XTDB v2 node and JDBC pool",
+      "evidence": ["libs/xtdb/deps.edn:6", "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:62"],
+      "what": "Embedded XTDB v2 database engine supporting SQL/XTQL queries and transactional document storage.",
+      "proof": [{"at": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:62", "has": "xt.node/start-node"}]
+    },
+    {
+      "name": "AWS S3",
+      "type": "database",
+      "position": "external",
+      "registry": "aws.s3",
+      "family": "provider",
+      "role": "remote object storage for database replication and XTDB blocks",
+      "mode": "S3 API via Litestream replicate/restore and XTDB remote object store",
+      "evidence": ["libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:73", "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:37"],
+      "what": "S3 or S3-compatible bucket receiving Litestream SQLite WAL replicas and XTDB remote storage objects.",
+      "proof": [{"at": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:73", "has": "type: s3"}, {"at": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:37", "has": "[:s3 {:bucket"}]
+    },
+    {
+      "name": "Apache Kafka",
+      "type": "coda",
+      "position": "external",
+      "registry": "apache_kafka",
+      "family": "provider",
+      "role": "optional distributed transaction log for XTDB",
+      "mode": "Kafka producer/consumer configured in XTDB node log settings",
+      "evidence": ["libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:44"],
+      "what": "Optional Kafka broker cluster backing the XTDB transaction log when :biff.xtdb/log is :kafka.",
+      "proof": [{"at": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:44", "has": ":kafka {:bootstrap-servers"}]
+    },
+    {
+      "name": "Cloudflare Turnstile",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "cloudflare.turnstile",
+      "family": "provider",
+      "role": "bot-protection captcha verification",
+      "mode": "browser widget script and server-side HTTPS POST to siteverify",
+      "evidence": ["libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:9", "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:28"],
+      "what": "Optional Turnstile widget and verification endpoint supported by biff.authenticate.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:9", "has": "challenges.cloudflare.com/turnstile/v0/siteverify"}]
+    },
+    {
+      "name": "Google reCAPTCHA",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google.recaptcha",
+      "family": "provider",
+      "role": "bot-protection captcha verification",
+      "mode": "browser widget script and server-side HTTPS POST to siteverify",
+      "evidence": ["libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:45", "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:71"],
+      "what": "Optional Google reCAPTCHA v2/v3 widget and score verification endpoint supported by biff.authenticate.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:45", "has": "google.com/recaptcha/api/siteverify"}]
+    },
+    {
+      "name": "hCaptcha",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "hcaptcha",
+      "family": "provider",
+      "role": "bot-protection captcha verification",
+      "mode": "browser widget script and server-side HTTPS POST to siteverify",
+      "evidence": ["libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:94", "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:111"],
+      "what": "Optional hCaptcha widget and verification endpoint supported by biff.authenticate.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:94", "has": "hcaptcha.com/siteverify"}]
+    },
+    {
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "CDN delivering the Datastar client script",
+      "mode": "browser ES module script tag",
+      "evidence": ["libs/datastar/demo/com/biffweb/datastar/demo.clj:52"],
+      "what": "Public CDN serving starfederation/datastar@v1.0.1 to the Datastar chat demo page.",
+      "proof": [{"at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:52", "has": "cdn.jsdelivr.net/gh/starfederation/datastar"}]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release host for CLI tool binaries and install scripts",
+      "mode": "HTTPS download of versioned release archives",
+      "evidence": ["libs/tasks/src/com/biffweb/tasks/impl/css.clj:32", "libs/tasks/src/com/biffweb/tasks/impl/format.clj:127", "libs/tasks/src/com/biffweb/tasks/impl/lint.clj:28", "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:33", "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj:30", "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:25"],
+      "what": "GitHub Releases hosting tailwindcss, cljfmt, clj-kondo, litestream, sqlite3def, trenchman, and the Clojure Linux installer.",
+      "proof": [{"at": "libs/tasks/src/com/biffweb/tasks/impl/css.clj:32", "has": "github.com/tailwindlabs/tailwindcss/releases/download"}, {"at": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:33", "has": "github.com/benbjohnson/litestream/releases/download"}]
+    },
+    {
+      "name": "Clojars",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Clojure library Maven repository",
+      "mode": "HTTPS artifact metadata lookup and Maven JAR deployment via deps-deploy",
+      "evidence": ["libs/tasks/src/com/biffweb/tasks/impl/publish.clj:11", "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:75"],
+      "what": "Artifact registry checked for existing releases and targeted when publishing the 15 com.biffweb libraries.",
+      "proof": [{"at": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:11", "has": "https://clojars.org/repo"}, {"at": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:75", "has": "https://clojars.org/api/artifacts/"}]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration runner",
+      "mode": "workflow YAML triggered on push across Linux, macOS, and Windows runners",
+      "evidence": [".github/workflows/code-quality.yml:1", ".github/workflows/code-quality.yml:26"],
+      "what": "Runs clojure -M:run code-quality and verifies a clean git diff on every push across 5 OS/arch runners.",
+      "proof": [{"at": ".github/workflows/code-quality.yml:26", "has": "clojure -M:run code-quality"}]
+    },
+    {
+      "name": "Caddy",
+      "type": "gateway",
+      "position": "external",
+      "registry": "caddy",
+      "family": "provider",
+      "role": "production reverse proxy with automatic HTTPS",
+      "mode": "installed and configured via /etc/caddy/Caddyfile by server-setup.sh",
+      "evidence": ["libs/tasks/resources/com/biffweb/tasks/server-setup.sh:119", "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:126"],
+      "what": "Reverse proxy configured on provisioned Debian/Ubuntu servers to forward domain traffic to localhost:$PORT.",
+      "proof": [{"at": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:126", "has": "reverse_proxy localhost:$PORT"}]
+    },
+    {
+      "name": "Cloudsmith",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "cloudsmith",
+      "family": "provider",
+      "role": "APT repository hosting Caddy packages",
+      "mode": "HTTPS download of GPG key and APT source list during server setup",
+      "evidence": ["libs/tasks/resources/com/biffweb/tasks/server-setup.sh:115"],
+      "what": "Package repository used by server-setup.sh to install Caddy via apt-get.",
+      "proof": [{"at": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:115", "has": "dl.cloudsmith.io/public/caddy/stable/debian.deb.txt"}]
+    },
+    {
+      "name": "Incus",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "system container runtime for end-to-end deployment tests",
+      "mode": "local incus CLI managing Debian 13 and Ubuntu 24.04 containers",
+      "evidence": ["libs/tasks/dev/com/biffweb/tasks/e2e.clj:279", "libs/tasks/dev/com/biffweb/tasks/e2e.clj:405"],
+      "what": "Container hypervisor launched by test-e2e to test prod-setup, deploy, prod-restart, prod-logs, and prod-nrepl.",
+      "proof": [{"at": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:279", "has": "\"incus\" \"launch\""}]
+    },
+    {
+      "name": "Remote production server",
+      "type": "altro",
+      "position": "unseen",
+      "where": "Ubuntu or Debian server pointed to by :biff.tasks/domain outside this repository",
+      "evidence": ["libs/tasks/src/com/biffweb/tasks/impl/prod.clj:20", "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:55"],
+      "what": "Target Linux server provisioned over SSH by prod-setup and updated via git push, scp, systemctl, and trench.",
+      "proof": [{"at": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:56", "has": "ssh://"}]
+    },
+    {
+      "name": "Host email delivery",
+      "type": "servizio o API",
+      "position": "unseen",
+      "where": "Caller-supplied :biff.auth/send-email and :biff.admin/send-email callback outside this repository (printed to stdout in Auth demo)",
+      "evidence": ["libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:85", "libs/admin/src/com/biffweb/admin/impl/alerts.clj:81"],
+      "what": "Pluggable email delivery callback invoked by biff.authenticate for sign-in codes and by biff.admin for error alert batches.",
+      "proof": [{"at": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:85", "has": ":biff.auth/send-email"}, {"at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:81", "has": "(send-email ctx"}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Email code sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["End user", "Sign in / sign up", "Authentication routes", "Captcha verification", "Sign-in code record", "Host email delivery", "Auth demo store", "User session", "Auth demo welcome page"],
+      "arrows": [
+        {"from": "End user", "to": "Sign in / sign up", "data": "email address submission", "kind": "attiva", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:152", "has": "send-code-path"},
+        {"from": "Sign in / sign up", "to": "Authentication routes", "data": "POST /_biff/auth/send-code with email and captcha response", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:163", "has": "/_biff/auth/send-code"},
+        {"from": "Authentication routes", "to": "Captcha verification", "data": "captcha response token", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:66", "has": ":biff.auth/captcha-verify"},
+        {"from": "Authentication routes", "to": "Sign-in code record", "data": "SHA-256 code hash, timestamp, zero failed attempts, and params", "kind": "scrive", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:79", "has": ":biff.core/kv-set :biff.auth/signin"},
+        {"from": "Authentication routes", "to": "Host email delivery", "data": "6-digit sign-in code email", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:85", "has": ":biff.auth/send-email"},
+        {"from": "Authentication routes", "to": "Sign in / sign up", "data": "redirect to /signin?sent-to=email", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:93", "has": ":sent-to email"},
+        {"from": "End user", "to": "Sign in / sign up", "data": "6-digit verification code submission", "kind": "attiva", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:175", "has": "verify-code-path"},
+        {"from": "Sign in / sign up", "to": "Authentication routes", "data": "POST /_biff/auth/verify-code with email and code", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:164", "has": "/_biff/auth/verify-code"},
+        {"from": "Sign-in code record", "to": "Authentication routes", "data": "stored code hash, created-at, and failed-attempts count", "kind": "legge", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:100", "has": ":biff.core/kv-get :biff.auth/signin"},
+        {"from": "Authentication routes", "to": "Sign-in code record", "data": "deletion on success or incremented failed-attempts on mismatch", "kind": "scrive", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:117", "has": ":biff.core/kv-set :biff.auth/signin email nil"},
+        {"from": "Auth demo store", "to": "Authentication routes", "data": "existing user ID for email", "kind": "legge", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:119", "has": ":biff.auth/get-user-id"},
+        {"from": "Authentication routes", "to": "Auth demo store", "data": "new user record when email is unregistered", "kind": "scrive", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:136", "has": ":biff.auth/create-user"},
+        {"from": "Authentication routes", "to": "User session", "data": "authenticated :uid session key", "kind": "scrive", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:143", "has": "(assoc :uid user-id)"},
+        {"from": "Authentication routes", "to": "Auth demo welcome page", "data": "redirect to /app", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:141", "has": "\"location\" app-path"},
+        {"from": "User session", "to": "Auth demo welcome page", "data": "signed-in user ID", "kind": "legge", "cite": "libs/authenticate/demo/demo.clj:64", "has": "[:session :uid]"},
+        {"from": "Auth demo welcome page", "to": "End user", "data": "welcome page displaying user ID", "kind": "trasferisce", "cite": "libs/authenticate/demo/demo.clj:78", "has": "You are signed in."}
+      ],
+      "entries": [
+        {"node": "Sign in / sign up", "kind": "controllo dell'interfaccia", "what": "Email form Continue button and verification form Verify button"}
+      ],
+      "effects": [
+        {"node": "Sign-in code record", "kind": "state change", "what": "code stored then deleted on successful verification"},
+        {"node": "User session", "kind": "state change", "what": "session updated with :uid"},
+        {"node": "Auth demo welcome page", "kind": "shown value", "what": "signed-in welcome page"}
+      ]
+    },
+    {
+      "name": "User sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["End user", "Auth demo welcome page", "Authentication routes", "User session", "Sign in / sign up"],
+      "arrows": [
+        {"from": "End user", "to": "Auth demo welcome page", "data": "click on Sign out", "kind": "attiva", "cite": "libs/authenticate/demo/demo.clj:90", "has": "Sign out"},
+        {"from": "Auth demo welcome page", "to": "Authentication routes", "data": "POST /_biff/auth/signout with CSRF token", "kind": "chiama", "cite": "libs/authenticate/demo/demo.clj:79", "has": "biff.auth/signout-path"},
+        {"from": "Authentication routes", "to": "User session", "data": "empty session map", "kind": "scrive", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:149", "has": ":session {}"},
+        {"from": "Authentication routes", "to": "Auth demo welcome page", "data": "redirect to /", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:148", "has": "\"location\" \"/\""},
+        {"from": "Auth demo welcome page", "to": "Sign in / sign up", "data": "redirect from / to /signin", "kind": "chiama", "cite": "libs/authenticate/demo/demo.clj:96", "has": "\"location\" \"/signin\""}
+      ],
+      "entries": [
+        {"node": "Auth demo welcome page", "kind": "controllo dell'interfaccia", "what": "Sign out submit button"}
+      ],
+      "effects": [
+        {"node": "User session", "kind": "state change", "what": "session cleared"},
+        {"node": "Sign in / sign up", "kind": "shown value", "what": "sign-in screen"}
+      ]
+    },
+    {
+      "name": "Captcha verification",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["Sign in / sign up", "Captcha verification", "Cloudflare Turnstile", "Google reCAPTCHA", "hCaptcha"],
+      "arrows": [
+        {"from": "Sign in / sign up", "to": "Cloudflare Turnstile", "data": "Turnstile widget script request", "kind": "usa", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:28", "has": "challenges.cloudflare.com/turnstile/v0/api.js"},
+        {"from": "Sign in / sign up", "to": "Google reCAPTCHA", "data": "reCAPTCHA widget script request", "kind": "usa", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:71", "has": "google.com/recaptcha/api.js"},
+        {"from": "Sign in / sign up", "to": "hCaptcha", "data": "hCaptcha widget script request", "kind": "usa", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:111", "has": "js.hcaptcha.com/1/api.js"},
+        {"from": "Sign in / sign up", "to": "Captcha verification", "data": "captcha response token from submitted form", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:19", "has": ":cf-turnstile-response"},
+        {"from": "Captcha verification", "to": "Cloudflare Turnstile", "data": "secret and cf-turnstile-response to siteverify", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:15", "has": "turnstile-url"},
+        {"from": "Captcha verification", "to": "Google reCAPTCHA", "data": "secret and g-recaptcha-response to siteverify", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:51", "has": "recaptcha-url"},
+        {"from": "Captcha verification", "to": "hCaptcha", "data": "secret and h-captcha-response to siteverify", "kind": "chiama", "cite": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:100", "has": "hcaptcha-url"}
+      ],
+      "entries": [
+        {"node": "Sign in / sign up", "kind": "rotta", "what": "GET /signin rendering captcha script and POST /_biff/auth/send-code verifying token"}
+      ],
+      "effects": [
+        {"node": "Captcha verification", "kind": "returned value", "what": "boolean verification decision for send-code-handler"}
+      ]
+    },
+    {
+      "name": "Admin dashboard access check",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Admin access guard", "User session", "Metrics page"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin access guard", "data": "request to /_biff/admin", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/metrics.clj:121", "has": "util/wrap-admin-access"},
+        {"from": "User session", "to": "Admin access guard", "data": "current session :uid", "kind": "legge", "cite": "libs/admin/src/com/biffweb/admin/impl/util.clj:7", "has": "(:uid session)"},
+        {"from": "Admin access guard", "to": "Metrics page", "data": "authorized admin request when :uid matches :biff.admin/admin-user-id", "kind": "chiama", "cite": "libs/admin/src/com/biffweb/admin/impl/util.clj:24", "has": "(handler ctx)"},
+        {"from": "Admin access guard", "to": "Administrator", "data": "401 Unauthorized, 403 Forbidden, or Admin Setup page", "kind": "trasferisce", "cite": "libs/admin/src/com/biffweb/admin/impl/util.clj:16", "has": "ui/admin-setup-page"}
+      ],
+      "entries": [
+        {"node": "Admin access guard", "kind": "rotta", "what": "GET /_biff/admin/* protected by wrap-admin-access"}
+      ],
+      "effects": [
+        {"node": "Metrics page", "kind": "shown value", "what": "admin dashboard rendered for matching admin user"},
+        {"node": "Admin access guard", "kind": "returned value", "what": "401, 403, or setup page when unauthenticated or unconfigured"}
+      ]
+    },
+    {
+      "name": "Admin dashboard inspection",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Metrics page", "Users page", "Performance page", "Errors page", "System resources page", "Admin static assets", "Profiling statistics", "Recorded exceptions"],
+      "arrows": [
+        {"from": "Administrator", "to": "Metrics page", "data": "navigation to /_biff/admin", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/ui.clj:30", "has": "/_biff/admin"},
+        {"from": "Metrics page", "to": "Admin static assets", "data": "requests for main.css and main.js", "kind": "chiama", "cite": "libs/admin/src/com/biffweb/admin/impl/ui.clj:20", "has": "/_biff/admin/main.css"},
+        {"from": "Administrator", "to": "Users page", "data": "navigation or search query to /_biff/admin/users", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:96", "has": "/_biff/admin/users"},
+        {"from": "Administrator", "to": "Performance page", "data": "navigation to /_biff/admin/performance", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/ui.clj:33", "has": "/_biff/admin/performance"},
+        {"from": "Profiling statistics", "to": "Performance page", "data": "7-day Tufte profiling stats from memory and KV", "kind": "legge", "cite": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:122", "has": "recent-pstats-data"},
+        {"from": "Administrator", "to": "Errors page", "data": "navigation to /_biff/admin/errors and /_biff/admin/stacktrace/:index", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:131", "has": "/_biff/admin/stacktrace/"},
+        {"from": "Recorded exceptions", "to": "Errors page", "data": "72-hour exception list from memory and KV", "kind": "legge", "cite": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:139", "has": "(recent-errors ctx)"},
+        {"from": "Administrator", "to": "System resources page", "data": "navigation to /_biff/admin/system", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/ui.clj:35", "has": "/_biff/admin/system"},
+        {"from": "System resources page", "to": "Administrator", "data": "RAM, disk, and CPU load cards", "kind": "trasferisce", "cite": "libs/admin/src/com/biffweb/admin/impl/resource.clj:63", "has": "get-resource-usage"}
+      ],
+      "entries": [
+        {"node": "Metrics page", "kind": "rotta", "what": "GET /_biff/admin"},
+        {"node": "Users page", "kind": "rotta", "what": "GET /_biff/admin/users"},
+        {"node": "Performance page", "kind": "rotta", "what": "GET /_biff/admin/performance"},
+        {"node": "Errors page", "kind": "rotta", "what": "GET /_biff/admin/errors"},
+        {"node": "System resources page", "kind": "rotta", "what": "GET /_biff/admin/system"}
+      ],
+      "effects": [
+        {"node": "Administrator", "kind": "shown value", "what": "HTML dashboard tabs with live metrics, users, profiling, errors, and resource usage"}
+      ]
+    },
+    {
+      "name": "Admin user impersonation",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Users page", "Admin impersonation routes", "Admin impersonation code", "User session"],
+      "arrows": [
+        {"from": "Administrator", "to": "Users page", "data": "click on Copy sign-in link for a user", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:126", "has": "Copy sign-in link"},
+        {"from": "Users page", "to": "Admin impersonation routes", "data": "POST /_biff/admin/generate-signin-code with target user-id", "kind": "chiama", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:117", "has": "/_biff/admin/generate-signin-code"},
+        {"from": "Admin impersonation routes", "to": "Admin impersonation code", "data": "32-byte random code, target user ID, and timestamp", "kind": "scrive", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:34", "has": ":biff.core/kv-set :biff.admin/signin-code"},
+        {"from": "Admin impersonation routes", "to": "Users page", "data": "redirect with generated signin-url query parameter", "kind": "chiama", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:43", "has": "/_biff/admin/users?signin-url="},
+        {"from": "Administrator", "to": "Admin impersonation routes", "data": "GET /_biff/admin/signin/:code", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:164", "has": "/_biff/admin/signin/:code"},
+        {"from": "Admin impersonation code", "to": "Admin impersonation routes", "data": "stored user ID and generation timestamp", "kind": "legge", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:48", "has": ":biff.core/kv-get :biff.admin/signin-code"},
+        {"from": "Admin impersonation routes", "to": "Admin impersonation code", "data": "deletion of consumed code", "kind": "scrive", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:56", "has": ":biff.core/kv-set"},
+        {"from": "Admin impersonation routes", "to": "User session", "data": "target user :uid written into session", "kind": "scrive", "cite": "libs/admin/src/com/biffweb/admin/impl/users.clj:62", "has": "(assoc session :uid (:user-id entry))"}
+      ],
+      "entries": [
+        {"node": "Users page", "kind": "controllo dell'interfaccia", "what": "Copy sign-in link button"},
+        {"node": "Admin impersonation routes", "kind": "rotta", "what": "GET /_biff/admin/signin/:code"}
+      ],
+      "effects": [
+        {"node": "Admin impersonation code", "kind": "state change", "what": "single-use code created then consumed"},
+        {"node": "User session", "kind": "state change", "what": "session switches :uid to target user and redirects to /"}
+      ]
+    },
+    {
+      "name": "Error alert batching and persistence",
+      "area": "comunicazioni",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Administrator", "Errors page", "Error alert handler", "Recorded exceptions", "Host email delivery"],
+      "arrows": [
+        {"from": "Administrator", "to": "Errors page", "data": "click on Test alert", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:155", "has": "Test alert"},
+        {"from": "Errors page", "to": "Error alert handler", "data": "logged error signal via clojure.tools.logging and Telemere", "kind": "chiama", "cite": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:196", "has": "log/error"},
+        {"from": "Error alert handler", "to": "Recorded exceptions", "data": "formatted exception entry appended to in-memory ring buffer and persisted per hostname in KV", "kind": "scrive", "cite": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:92", "has": "kv-set ctx :biff.admin/errors"},
+        {"from": "Error alert handler", "to": "Host email delivery", "data": "rate-limited batch of up to 20 error stack traces", "kind": "chiama", "cite": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:81", "has": "(send-email ctx"}
+      ],
+      "entries": [
+        {"node": "Errors page", "kind": "controllo dell'interfaccia", "what": "Test alert form posting to POST /_biff/admin/test-alert"},
+        {"node": "Error alert handler", "kind": "messaggio", "what": "Telemere :error log signal"}
+      ],
+      "effects": [
+        {"node": "Recorded exceptions", "kind": "state change", "what": "recent exceptions stored in memory and KV"},
+        {"node": "Host email delivery", "kind": "state change", "what": "alert email dispatched at most once every 5 minutes"}
+      ]
+    },
+    {
+      "name": "Hourly profiling flush",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Task scheduler", "Hourly profiling flush", "Profiling statistics", "SQLite KV store"],
+      "arrows": [
+        {"from": "Task scheduler", "to": "Hourly profiling flush", "data": "hourly UTC schedule trigger", "kind": "attiva", "cite": "libs/admin/src/com/biffweb/admin/impl/module.clj:40", "has": "profiling/hourly-schedule"},
+        {"from": "Profiling statistics", "to": "Hourly profiling flush", "data": "accumulated in-memory Tufte pstats map", "kind": "legge", "cite": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:73", "has": "swap-vals! pstats"},
+        {"from": "Hourly profiling flush", "to": "SQLite KV store", "data": "daily pstats persisted via :biff.core/kv-set", "kind": "scrive", "cite": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:76", "has": "kv-set ctx :biff.admin/pstats"}
+      ],
+      "entries": [
+        {"node": "Task scheduler", "kind": "orario", "what": "Chime hourly UTC schedule"}
+      ],
+      "effects": [
+        {"node": "SQLite KV store", "kind": "state change", "what": "daily profiling statistics saved under :biff.admin/pstats"}
+      ]
+    },
+    {
+      "name": "Realtime chat messaging",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["End user", "Chat room page", "jsDelivr", "Chat action endpoints", "Chat state store", "Datastar SSE middleware"],
+      "arrows": [
+        {"from": "End user", "to": "Chat room page", "data": "page open and message submission", "kind": "attiva", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:220", "has": "@post(el.dataset.action)"},
+        {"from": "Chat room page", "to": "jsDelivr", "data": "Datastar client bundle script load", "kind": "usa", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:58", "has": "datastar-script-url"},
+        {"from": "Chat room page", "to": "Chat action endpoints", "data": "POST /messages with display name, channel ID, and message text signals", "kind": "chiama", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:342", "has": "send-message-path"},
+        {"from": "Chat action endpoints", "to": "Chat state store", "data": "new message map appended to channel", "kind": "scrive", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:322", "has": "[:channels channel-id :messages]"},
+        {"from": "Chat state store", "to": "Datastar SSE middleware", "data": "state watch refresh notification", "kind": "attiva", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:410", "has": "(biff.datastar/refresh ctx)"},
+        {"from": "Chat state store", "to": "Chat room page", "data": "updated channel messages rendered on SSE re-render", "kind": "legge", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:353", "has": "::state-value @(::state request)"},
+        {"from": "Datastar SSE middleware", "to": "Chat room page", "data": "Brotli-compressed datastar-patch-elements HTML fragment", "kind": "trasferisce", "cite": "libs/datastar/src/com/biffweb/datastar/impl.clj:303", "has": "patch-elements-event"},
+        {"from": "Chat room page", "to": "End user", "data": "live updated message list and cleared composer input", "kind": "trasferisce", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:333", "has": "patch-signals {::message-text \"\"}"}
+      ],
+      "entries": [
+        {"node": "Chat room page", "kind": "controllo dell'interfaccia", "what": "Send message form submitting to POST /messages"}
+      ],
+      "effects": [
+        {"node": "Chat state store", "kind": "state change", "what": "message appended to selected channel"},
+        {"node": "Chat room page", "kind": "shown value", "what": "live DOM update broadcast to connected browser tabs"}
+      ]
+    },
+    {
+      "name": "Chat channel creation and switching",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["End user", "Chat room page", "Chat action endpoints", "Chat state store", "Datastar SSE middleware"],
+      "arrows": [
+        {"from": "End user", "to": "Chat room page", "data": "channel dropdown change or new channel form submission", "kind": "attiva", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:129", "has": ":data-on:change"},
+        {"from": "Chat room page", "to": "Chat action endpoints", "data": "POST /channel or POST /channels with channel signals", "kind": "chiama", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:340", "has": "set-channel-path"},
+        {"from": "Chat action endpoints", "to": "Chat state store", "data": "new channel entry and updated per-tab channel ID", "kind": "scrive", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:308", "has": "[:tab-state tab-id :channel-id]"},
+        {"from": "Chat state store", "to": "Datastar SSE middleware", "data": "refresh signal waking SSE loop", "kind": "attiva", "cite": "libs/datastar/demo/com/biffweb/datastar/demo.clj:410", "has": "(biff.datastar/refresh ctx)"},
+        {"from": "Datastar SSE middleware", "to": "Chat room page", "data": "re-rendered channel view", "kind": "trasferisce", "cite": "libs/datastar/src/com/biffweb/datastar/impl.clj:295", "has": "(handler request)"}
+      ],
+      "entries": [
+        {"node": "Chat room page", "kind": "controllo dell'interfaccia", "what": "Channel selector and Create channel form"}
+      ],
+      "effects": [
+        {"node": "Chat state store", "kind": "state change", "what": "tab-scoped channel updated and new channel added"},
+        {"node": "Chat room page", "kind": "shown value", "what": "selected channel messages shown"}
+      ]
+    },
+    {
+      "name": "Core demo page request",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["End user", "Core demo landing page"],
+      "arrows": [
+        {"from": "End user", "to": "Core demo landing page", "data": "GET / request", "kind": "attiva", "cite": "libs/core/demo/com/example/app/landing_page.clj:10", "has": "[:get \"/\"] landing-page"},
+        {"from": "Core demo landing page", "to": "End user", "data": "HTML greeting containing :com.example/app-name", "kind": "trasferisce", "cite": "libs/core/demo/com/example/app/landing_page.clj:6", "has": "Welcome to "}
+      ],
+      "entries": [
+        {"node": "Core demo landing page", "kind": "rotta", "what": "GET /"}
+      ],
+      "effects": [
+        {"node": "Core demo landing page", "kind": "shown value", "what": "HTML welcome response"}
+      ]
+    },
+    {
+      "name": "Authorized SQLite write and graph query",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": ["Ring HTTP server & middleware", "Graph query engine", "SQLite adapter", "SQLite database", "Module lifecycle & effects", "Datastar SSE middleware"],
+      "arrows": [
+        {"from": "Ring HTTP server & middleware", "to": "Graph query engine", "data": "EQL query with request context", "kind": "chiama", "cite": "libs/graph/src/com/biffweb/graph.clj:112", "has": "(defn query"},
+        {"from": "Graph query engine", "to": "SQLite adapter", "data": "batched resolver lookup by primary or unique key", "kind": "chiama", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/system.clj:32", "has": "resolver/make-resolvers"},
+        {"from": "SQLite database", "to": "SQLite adapter", "data": "coerced SQL rows via HikariCP read pool", "kind": "legge", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/execute.clj:69", "has": "(execute-fn read-pool"},
+        {"from": "Ring HTTP server & middleware", "to": "SQLite adapter", "data": "authorized write statement", "kind": "chiama", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/system.clj:26", "has": "authorize/authorized-write"},
+        {"from": "SQLite adapter", "to": "SQLite database", "data": "validated SQLite mutation on serialized write connection", "kind": "scrive", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/execute.clj:64", "has": "(execute-fn write-conn"},
+        {"from": "SQLite adapter", "to": "Module lifecycle & effects", "data": ":biff.core/on-tx notification after write commit", "kind": "chiama", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/execute.clj:67", "has": "(run-on-tx! ctx)"},
+        {"from": "Module lifecycle & effects", "to": "Datastar SSE middleware", "data": "refresh broadcast to open SSE connections", "kind": "chiama", "cite": "libs/datastar/src/com/biffweb/datastar/impl.clj:355", "has": ":biff.core/on-tx           #'refresh"}
+      ],
+      "entries": [
+        {"node": "Ring HTTP server & middleware", "kind": "rotta", "what": "HTTP request invoking graph query or authorized SQLite write"}
+      ],
+      "effects": [
+        {"node": "SQLite database", "kind": "state change", "what": "authorized row change committed"},
+        {"node": "Datastar SSE middleware", "kind": "state change", "what": "SSE epoch incremented so connected browsers refresh"}
+      ]
+    },
+    {
+      "name": "Authorized XTDB transaction and query",
+      "area": "funzioni principali",
+      "types": ["tecnico"],
+      "nodes": ["Graph query engine", "XTDB adapter", "XTDB database", "Module lifecycle & effects", "Datastar SSE middleware"],
+      "arrows": [
+        {"from": "Graph query engine", "to": "XTDB adapter", "data": "batched entity lookup by table ID", "kind": "chiama", "cite": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:98", "has": "resolver/make-resolvers"},
+        {"from": "XTDB database", "to": "XTDB adapter", "data": "SQL/XTQL query rows through HikariCP pool", "kind": "legge", "cite": "libs/xtdb/src/com/biffweb/xtdb/impl/tx.clj:22", "has": "(defn q"},
+        {"from": "XTDB adapter", "to": "XTDB database", "data": "authorized expanded transaction ops", "kind": "scrive", "cite": "libs/xtdb/src/com/biffweb/xtdb/impl/authorize.clj:70", "has": "tx/submit-tx"},
+        {"from": "XTDB adapter", "to": "Module lifecycle & effects", "data": ":biff.core/on-tx callback with latest system-time", "kind": "chiama", "cite": "libs/xtdb/src/com/biffweb/xtdb/impl/tx.clj:44", "has": "(on-tx (assoc ctx :biff.xtdb/latest-system-time"},
+        {"from": "Module lifecycle & effects", "to": "Datastar SSE middleware", "data": "refresh notification", "kind": "chiama", "cite": "libs/core/src/com/biffweb/core/impl/system.clj:9", "has": "(on-tx ctx)"}
+      ],
+      "entries": [
+        {"node": "Graph query engine", "kind": "comando", "what": "biff.graph/query or biff.xtdb/authorized-write call"}
+      ],
+      "effects": [
+        {"node": "XTDB database", "kind": "state change", "what": "authorized document transaction committed"},
+        {"node": "Datastar SSE middleware", "kind": "state change", "what": "SSE refresh triggered"}
+      ]
+    },
+    {
+      "name": "SQLite schema migration and Litestream S3 replication",
+      "area": "integrazioni esterne",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Module lifecycle & effects", "SQLite database", "Downloaded tool binaries", "GitHub", "SQLite database file", "AWS S3"],
+      "arrows": [
+        {"from": "Module lifecycle & effects", "to": "SQLite database", "data": "module startup sequence", "kind": "attiva", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/system.clj:10", "has": "(defn- start"},
+        {"from": "SQLite database", "to": "Downloaded tool binaries", "data": "check or install litestream and sqlite3def binaries", "kind": "chiama", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:48", "has": "stuff.bin/ensure-binary"},
+        {"from": "Downloaded tool binaries", "to": "GitHub", "data": "HTTPS download of litestream and sqlite3def release archives", "kind": "chiama", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj:30", "has": "github.com/sqldef/sqldef/releases/download"},
+        {"from": "SQLite database", "to": "SQLite database file", "data": "generated litestream.yml and schema.sql applied to main.db", "kind": "scrive", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj:70", "has": "process/exec sqldef-path db-path"},
+        {"from": "AWS S3", "to": "SQLite database", "data": "initial restore when local main.db does not exist", "kind": "legge", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:89", "has": "bin-path \"restore\""},
+        {"from": "SQLite database", "to": "AWS S3", "data": "continuous WAL replication via litestream replicate", "kind": "scrive", "cite": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:97", "has": "bin-path \"replicate\""}
+      ],
+      "entries": [
+        {"node": "Module lifecycle & effects", "kind": "avvio di un processo", "what": "biff.core/start starting :biff.sqlite/module"}
+      ],
+      "effects": [
+        {"node": "SQLite database file", "kind": "state change", "what": "schema.sql applied and main.db restored or initialized"},
+        {"node": "AWS S3", "kind": "state change", "what": "SQLite WAL replicated to S3 bucket"}
+      ]
+    },
+    {
+      "name": "XTDB remote S3 and Kafka persistence",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["Module lifecycle & effects", "XTDB database", "XTDB local storage", "AWS S3", "Apache Kafka"],
+      "arrows": [
+        {"from": "Module lifecycle & effects", "to": "XTDB database", "data": "startup with expanded XTDB node configuration", "kind": "attiva", "cite": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:59", "has": "(defn- start"},
+        {"from": "XTDB database", "to": "XTDB local storage", "data": "local storage, log, or remote disk cache files", "kind": "scrive", "cite": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:29", "has": "storage/xtdb2/storage-cache"},
+        {"from": "XTDB database", "to": "AWS S3", "data": "remote XTDB object-store blocks when storage is :remote", "kind": "scrive", "cite": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:37", "has": "[:s3 {:bucket"},
+        {"from": "XTDB database", "to": "Apache Kafka", "data": "XTDB transaction log records when log is :kafka", "kind": "scrive", "cite": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:44", "has": ":kafka {:bootstrap-servers"}
+      ],
+      "entries": [
+        {"node": "Module lifecycle & effects", "kind": "avvio di un processo", "what": "biff.core/start starting :biff.xtdb/module"}
+      ],
+      "effects": [
+        {"node": "XTDB local storage", "kind": "state change", "what": "local XTDB directories initialized"},
+        {"node": "AWS S3", "kind": "state change", "what": "XTDB storage blocks synced when remote storage enabled"},
+        {"node": "Apache Kafka", "kind": "state change", "what": "XTDB transaction log topic written when Kafka log enabled"}
+      ]
+    },
+    {
+      "name": "Background priority job execution",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Module lifecycle & effects", "Job queue", "Error alert handler"],
+      "arrows": [
+        {"from": "Module lifecycle & effects", "to": "Job queue", "data": "jobs submitted via :biff.background.fx/submit-jobs", "kind": "scrive", "cite": "libs/background/src/com/biffweb/background/impl.clj:82", "has": "(.add queue %)"},
+        {"from": "Job queue", "to": "Module lifecycle & effects", "data": "highest-priority job polled by worker thread for consumer fn", "kind": "legge", "cite": "libs/background/src/com/biffweb/background/impl.clj:34", "has": "(.poll queue 1 TimeUnit/SECONDS)"},
+        {"from": "Job queue", "to": "Error alert handler", "data": "unhandled consumer exception logged via tools.logging", "kind": "chiama", "cite": "libs/background/src/com/biffweb/background/impl.clj:41", "has": "Exception while consuming background job"}
+      ],
+      "entries": [
+        {"node": "Module lifecycle & effects", "kind": "messaggio", "what": "biff.background/submit-jobs or :biff.background.fx/submit-jobs effect"}
+      ],
+      "effects": [
+        {"node": "Job queue", "kind": "state change", "what": "queued jobs drained in priority order by worker pool"}
+      ]
+    },
+    {
+      "name": "Configuration loading at startup",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Module lifecycle & effects", "Configuration loader", "Config environment file"],
+      "arrows": [
+        {"from": "Module lifecycle & effects", "to": "Configuration loader", "data": "module startup invocation", "kind": "attiva", "cite": "libs/config/src/com/biffweb/config.clj:66", "has": "(defn- start"},
+        {"from": "Config environment file", "to": "Configuration loader", "data": "key-value pairs parsed from optional config.env", "kind": "legge", "cite": "libs/config/src/com/biffweb/config.clj:44", "has": "(slurp \"config.env\")"},
+        {"from": "Configuration loader", "to": "Module lifecycle & effects", "data": "merged Aero config map with redacted secret-delays", "kind": "trasferisce", "cite": "libs/config/src/com/biffweb/config.clj:76", "has": "(merge ctx (remove-nil-values config))"}
+      ],
+      "entries": [
+        {"node": "Module lifecycle & effects", "kind": "avvio di un processo", "what": "biff.core/start starting :biff.config/module"}
+      ],
+      "effects": [
+        {"node": "Module lifecycle & effects", "kind": "state change", "what": "system context enriched with config values and JVM system properties set"}
+      ]
+    },
+    {
+      "name": "CI code quality verification",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Github Actions", "Repository automation", "Development & quality tasks", "Downloaded tool binaries", "GitHub", "Build & release tasks", "Test suites & E2E fixture"],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "git push triggering code-quality workflow", "kind": "attiva", "cite": ".github/workflows/code-quality.yml:4", "has": "push:"},
+        {"from": "Github Actions", "to": "Repository automation", "data": "matrix execution across 5 Ubuntu, macOS, and Windows runners", "kind": "chiama", "cite": ".github/workflows/code-quality.yml:16", "has": "runs-on: ${{ matrix.runner }}"},
+        {"from": "Repository automation", "to": "Development & quality tasks", "data": "clojure -M:run code-quality command", "kind": "chiama", "cite": ".github/workflows/code-quality.yml:26", "has": "clojure -M:run code-quality"},
+        {"from": "Development & quality tasks", "to": "Downloaded tool binaries", "data": "ensure cljfmt and clj-kondo binaries", "kind": "chiama", "cite": "libs/tasks/src/com/biffweb/tasks/impl/lint.clj:43", "has": "stuff.bin/ensure-binary"},
+        {"from": "Downloaded tool binaries", "to": "GitHub", "data": "download cljfmt and clj-kondo releases", "kind": "chiama", "cite": "libs/tasks/src/com/biffweb/tasks/impl/lint.clj:28", "has": "github.com/clj-kondo/clj-kondo/releases/download"},
+        {"from": "Development & quality tasks", "to": "Build & release tasks", "data": "docs task regenerating API markdown files", "kind": "chiama", "cite": "libs/tasks/src/com/biffweb/tasks/impl/code_quality.clj:13", "has": "(run-task \"docs\")"},
+        {"from": "Development & quality tasks", "to": "Test suites & E2E fixture", "data": "Kaocha unit test run across all 14 libraries", "kind": "chiama", "cite": "libs/tasks/src/com/biffweb/tasks/impl/code_quality.clj:15", "has": "(run-task \"test\")"}
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "evento del repository", "what": "push event running .github/workflows/code-quality.yml"}
+      ],
+      "effects": [
+        {"node": "Repository automation", "kind": "returned value", "what": "CI green only if format, docs, lint, tests pass and git diff is empty"}
+      ]
+    },
+    {
+      "name": "Monorepo library release to Clojars",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Build & release tasks", "Configuration loader", "Clojars"],
+      "arrows": [
+        {"from": "Developer", "to": "Build & release tasks", "data": "clojure -M:run publish command", "kind": "attiva", "cite": "dev/tasks.clj:20", "has": "\"publish\""},
+        {"from": "Configuration loader", "to": "Build & release tasks", "data": "Clojars username, secret, GPG key ID, and version 2.0.6", "kind": "legge", "cite": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:200", "has": "util/read-config"},
+        {"from": "Build & release tasks", "to": "Clojars", "data": "GET /api/artifacts/{group}/{lib} published-version check", "kind": "chiama", "cite": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:85", "has": "(hato/get url"},
+        {"from": "Build & release tasks", "to": "Clojars", "data": "signed JAR and POM deployed to https://clojars.org/repo", "kind": "scrive", "cite": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:164", "has": "deps-deploy/deploy options"}
+      ],
+      "entries": [
+        {"node": "Build & release tasks", "kind": "comando", "what": "clojure -M:run publish"}
+      ],
+      "effects": [
+        {"node": "Clojars", "kind": "state change", "what": "all 15 com.biffweb library artifacts published at version 2.0.6"}
+      ]
+    },
+    {
+      "name": "Production server provisioning and deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Server provisioning & deployment", "Development & quality tasks", "Remote production server", "GitHub", "Cloudsmith", "Caddy"],
+      "arrows": [
+        {"from": "Developer", "to": "Server provisioning & deployment", "data": "clojure -M:run prod-setup and deploy commands", "kind": "attiva", "cite": "libs/tasks/src/com/biffweb/tasks/app.clj:10", "has": "\"deploy\""},
+        {"from": "Server provisioning & deployment", "to": "Development & quality tasks", "data": "css --minify compilation before deploy", "kind": "chiama", "cite": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:117", "has": "(biff.run/run-task \"css\" \"--minify\")"},
+        {"from": "Server provisioning & deployment", "to": "Remote production server", "data": "scp and SSH execution of server-setup.sh, git force push, scp of untracked files, and systemctl restart or trench eval", "kind": "chiama", "cite": "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:77", "has": "\"git\" \"push\" \"--force\""},
+        {"from": "Remote production server", "to": "GitHub", "data": "download Clojure Linux installer and trenchman release", "kind": "chiama", "cite": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:38", "has": "github.com/athos/trenchman/releases/download"},
+        {"from": "Remote production server", "to": "Cloudsmith", "data": "download Caddy APT repository list and GPG key", "kind": "chiama", "cite": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:115", "has": "dl.cloudsmith.io/public/caddy/stable/debian.deb.txt"},
+        {"from": "Remote production server", "to": "Caddy", "data": "Caddyfile reverse_proxy localhost:$PORT reload", "kind": "scrive", "cite": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:126", "has": "reverse_proxy localhost:$PORT"}
+      ],
+      "entries": [
+        {"node": "Server provisioning & deployment", "kind": "comando", "what": "clojure -M:run prod-setup and clojure -M:run deploy [--soft]"}
+      ],
+      "effects": [
+        {"node": "Remote production server", "kind": "state change", "what": "systemd app service provisioned, repository updated, and app restarted or soft-reloaded"},
+        {"node": "Caddy", "kind": "state change", "what": "HTTPS reverse proxy configured for :biff.tasks/domain"}
+      ]
+    },
+    {
+      "name": "Incus end-to-end task verification",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Test suites & E2E fixture", "E2E fixture app", "Incus", "Server provisioning & deployment"],
+      "arrows": [
+        {"from": "Developer", "to": "Test suites & E2E fixture", "data": "clojure -M:run test-e2e in libs/tasks", "kind": "attiva", "cite": "libs/tasks/dev/tasks.clj:7", "has": "\"test-e2e\""},
+        {"from": "Test suites & E2E fixture", "to": "E2E fixture app", "data": "local task execution (add, update, init, css, format, lint, test, docs, uberjar, dev, nrepl) and HTTP/nREPL checks", "kind": "chiama", "cite": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:181", "has": "http://localhost:18080"},
+        {"from": "Test suites & E2E fixture", "to": "Incus", "data": "launch privileged Debian 13 and Ubuntu 24.04 containers", "kind": "chiama", "cite": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:279", "has": "\"incus\" \"launch\""},
+        {"from": "Test suites & E2E fixture", "to": "Server provisioning & deployment", "data": "run prod-setup, deploy, prod-restart, prod-logs, prod-nrepl, and deploy --soft against containers", "kind": "chiama", "cite": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:292", "has": "\"prod-setup\""}
+      ],
+      "entries": [
+        {"node": "Test suites & E2E fixture", "kind": "comando", "what": "clojure -M:run test-e2e"}
+      ],
+      "effects": [
+        {"node": "Test suites & E2E fixture", "kind": "returned value", "what": "verifies all local and production biff.tasks workflows end-to-end, then destroys temporary Incus containers"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "deps.edn", "kind": "clojure-deps"},
+    {"path": "deps", "manifest": "deps/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/admin", "manifest": "libs/admin/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/authenticate", "manifest": "libs/authenticate/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/background", "manifest": "libs/background/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/config", "manifest": "libs/config/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/core", "manifest": "libs/core/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/datastar", "manifest": "libs/datastar/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/defaults", "manifest": "libs/defaults/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/fx", "manifest": "libs/fx/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/graph", "manifest": "libs/graph/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/ring", "manifest": "libs/ring/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/run", "manifest": "libs/run/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/run/demo", "manifest": "libs/run/demo/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/sqlite", "manifest": "libs/sqlite/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/stuff", "manifest": "libs/stuff/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/tasks", "manifest": "libs/tasks/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/tasks/dev/com/biffweb/tasks/e2e-app", "manifest": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn", "kind": "clojure-deps"},
+    {"path": "libs/xtdb", "manifest": "libs/xtdb/deps.edn", "kind": "clojure-deps"}
+  ],
+  "gaps": [
+    {"what": "Top-level documentation folders and files (docs/, RELEASES/, README.md, AGENTS.md, CHANGELOG.md, LICENSE, and libs/*/docs/)", "why": "Documentation only, not runtime code; excluded from runtime nodes (though libs/tasks/src/com/biffweb/tasks/impl/init.clj packages repository Markdown files into the tasks JAR at publish time)."},
+    {"what": "Email delivery transport for sign-in codes and admin error alerts", "why": "biff.authenticate and biff.admin accept caller-provided :biff.auth/send-email and :biff.admin/send-email functions; no SMTP or transactional email provider is hardcoded in Biff 2.0.6, and Auth demo prints emails to stdout."},
+    {"what": "Admin metrics and user data sources", "why": "biff.admin obtains users, usage events, and optional revenue events through caller-supplied callbacks (:biff.admin/get-users, :biff.admin/get-usage-events, :biff.admin/get-revenue-events) rather than querying a fixed table."},
+    {"what": "Admin dashboard standalone entry point", "why": "libs/admin provides embeddable Reitit routes and a biff.core module, but has no standalone -main or :demo alias in this repository."},
+    {"what": "biff-starter application repository", "why": "README.md:30 instructs users to clone https://github.com/jacobobryant/biff-starter; that starter template lives in a separate repository outside this checkout."}
+  ]
+}

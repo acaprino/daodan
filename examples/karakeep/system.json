@@ -1,0 +1,3845 @@
+{
+  "case": "karakeep",
+  "root": "karakeep",
+  "scope": "sistema",
+  "commit": "c95ec8a7264289e7fd021a286f4ffb109bf689fd",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Karakeep",
+      "type": "altro",
+      "members": [
+        "apps",
+        "packages",
+        "docs",
+        "tools",
+        "tooling",
+        "docker",
+        "kubernetes",
+        "scripts",
+        ".github",
+        "start-dev.sh",
+        "karakeep-linux.sh",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "turbo.json"
+      ],
+      "what": "Self-hosted bookmark-everything monorepo with a Next.js web app, Hono/tRPC API, background workers, Expo mobile app, browser extension, CLI, MCP server, marketing site, and documentation.",
+      "proof": [
+        {
+          "at": "package.json:3",
+          "has": "\"name\": \"@karakeep/root\""
+        },
+        {
+          "at": "pnpm-workspace.yaml:1",
+          "has": "packages:"
+        }
+      ]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "Karakeep",
+      "members": [
+        "apps/web",
+        "packages/shared-react"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Next.js App Router web application serving the dashboard, reader, settings, admin panel, and authentication screens alongside the mounted API host.",
+      "proof": [
+        {
+          "at": "apps/web/package.json:2",
+          "has": "\"name\": \"@karakeep/web\""
+        },
+        {
+          "at": "apps/web/next.config.mjs:9",
+          "has": "output: \"standalone\""
+        }
+      ]
+    },
+    {
+      "name": "HTTP API",
+      "type": "servizio o API",
+      "inside": "Karakeep",
+      "members": [
+        "apps/web/app/api",
+        "packages/api",
+        "packages/trpc",
+        "packages/open-api",
+        "packages/sdk"
+      ],
+      "what": "Backend HTTP surface combining Hono REST v1 endpoints, tRPC procedures, Better Auth routes, payment webhooks, export endpoints, OpenAPI spec generation, and typed REST SDK.",
+      "proof": [
+        {
+          "at": "apps/web/app/api/[[...route]]/route.ts:21",
+          "has": "new Hono().basePath(\"/api\")"
+        },
+        {
+          "at": "packages/api/index.ts:88",
+          "has": ".route(\"/trpc\", trpc)"
+        }
+      ]
+    },
+    {
+      "name": "Background workers",
+      "type": "servizio o API",
+      "inside": "Karakeep",
+      "members": [
+        "apps/workers"
+      ],
+      "what": "Long-running Node.js worker process executing 12 job queues, cron schedules for RSS feeds and backups, an import poller, health/metrics HTTP routes, and an optional stateless remote sandbox server.",
+      "proof": [
+        {
+          "at": "apps/workers/package.json:2",
+          "has": "\"name\": \"@karakeep/workers\""
+        },
+        {
+          "at": "apps/workers/index.ts:163",
+          "has": "async function main()"
+        }
+      ]
+    },
+    {
+      "name": "Mobile app",
+      "type": "applicazione",
+      "inside": "Karakeep",
+      "members": [
+        "apps/mobile"
+      ],
+      "on": [
+        "Android device",
+        "iOS device"
+      ],
+      "what": "Expo and React Native mobile client with share-sheet capture, offline reading sync, MMKV query cache, Sentry telemetry, and RevenueCat subscriptions.",
+      "proof": [
+        {
+          "at": "apps/mobile/package.json:2",
+          "has": "\"name\": \"@karakeep/mobile\""
+        },
+        {
+          "at": "apps/mobile/app.config.js:11",
+          "has": "name: \"Karakeep\""
+        }
+      ]
+    },
+    {
+      "name": "Browser extension",
+      "type": "applicazione",
+      "inside": "Karakeep",
+      "members": [
+        "apps/browser-extension"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Chrome and Firefox Manifest V3 browser extension for saving pages, SingleFile HTML capture, badge status caching, and tag/list assignment over tRPC.",
+      "proof": [
+        {
+          "at": "apps/browser-extension/manifest.json:2",
+          "has": "\"manifest_version\": 3"
+        },
+        {
+          "at": "apps/browser-extension/package.json:2",
+          "has": "\"name\": \"@karakeep/browser-extension\""
+        }
+      ]
+    },
+    {
+      "name": "CLI",
+      "type": "applicazione",
+      "inside": "Karakeep",
+      "members": [
+        "apps/cli"
+      ],
+      "on": [
+        "Developer terminal"
+      ],
+      "what": "Commander command-line tool interacting with Karakeep over tRPC for bookmarks, lists, tags, highlights, assets, data dumps, and admin tasks.",
+      "proof": [
+        {
+          "at": "apps/cli/package.json:2",
+          "has": "\"name\": \"@karakeep/cli\""
+        },
+        {
+          "at": "apps/cli/src/index.ts:60",
+          "has": ".name(\"karakeep\")"
+        }
+      ]
+    },
+    {
+      "name": "MCP server",
+      "type": "servizio o API",
+      "inside": "Karakeep",
+      "members": [
+        "apps/mcp"
+      ],
+      "on": [
+        "AI client"
+      ],
+      "what": "Model Context Protocol stdio server exposing Karakeep bookmark, list, tag, highlight, and asset tools backed by @karakeep/sdk.",
+      "proof": [
+        {
+          "at": "apps/mcp/package.json:2",
+          "has": "\"name\": \"@karakeep/mcp\""
+        },
+        {
+          "at": "apps/mcp/src/index.ts:11",
+          "has": "serveStdio(createMcpServer)"
+        }
+      ]
+    },
+    {
+      "name": "Database",
+      "type": "database",
+      "inside": "Karakeep",
+      "members": [
+        "packages/db"
+      ],
+      "on": [
+        "SQLite"
+      ],
+      "what": "Primary SQLite database (db.db) and Drizzle ORM schema/migrations storing users, sessions, bookmarks, assets, lists, tags, highlights, feeds, rules, webhooks, backups, imports, and subscriptions.",
+      "proof": [
+        {
+          "at": "packages/db/drizzle.config.ts:12",
+          "has": "dialect: \"sqlite\""
+        },
+        {
+          "at": "packages/db/drizzle.ts:22",
+          "has": "export const db = drizzle(sqlite, { schema })"
+        }
+      ]
+    },
+    {
+      "name": "Shared platform and plugins",
+      "type": "funzionalità",
+      "inside": "Karakeep",
+      "members": [
+        "packages/shared",
+        "packages/shared-server",
+        "packages/plugins"
+      ],
+      "what": "Shared Zod environment config, AI inference/embedding clients, plugin registry (Liteque/Restate queues, filesystem/S3 asset stores, memory/Redis rate limiters, Meilisearch search/vector stores), tracing, and event logging.",
+      "proof": [
+        {
+          "at": "packages/shared/config.ts:725",
+          "has": "const serverConfig:"
+        },
+        {
+          "at": "packages/shared-server/src/plugins.ts:16",
+          "has": "export async function loadAllPlugins()"
+        }
+      ]
+    },
+    {
+      "name": "Marketing site",
+      "type": "applicazione",
+      "inside": "Karakeep",
+      "members": [
+        "apps/landing"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Public Astro marketing website serving the homepage, apps directory, pricing page, release blog, RSS feed, and legal policies.",
+      "proof": [
+        {
+          "at": "apps/landing/package.json:2",
+          "has": "\"name\": \"@karakeep/landing\""
+        },
+        {
+          "at": "apps/landing/astro.config.ts:34",
+          "has": "export default defineConfig"
+        }
+      ]
+    },
+    {
+      "name": "Documentation site",
+      "type": "applicazione",
+      "inside": "Karakeep",
+      "members": [
+        "docs"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Docusaurus documentation portal hosting versioned self-hosting docs, end-user help guides, and generated OpenAPI reference pages.",
+      "proof": [
+        {
+          "at": "docs/package.json:2",
+          "has": "\"name\": \"@karakeep/docs\""
+        },
+        {
+          "at": "docs/docusaurus.config.ts:18",
+          "has": "title: \"Karakeep\""
+        }
+      ]
+    },
+    {
+      "name": "Tests and developer tools",
+      "type": "altro",
+      "inside": "Karakeep",
+      "members": [
+        "packages/e2e_tests",
+        "packages/benchmarks",
+        "tools",
+        "tooling",
+        "scripts",
+        "start-dev.sh"
+      ],
+      "what": "Docker-backed E2E Vitest/Playwright suite, crawl/search benchmarks, seed-snapshot generator/applier, LLM model comparison CLI, workspace tooling presets, and local dev scripts.",
+      "proof": [
+        {
+          "at": "packages/e2e_tests/vitest.config.ts:13",
+          "has": "globalSetup: [\"./setup/startContainers.ts\", \"./setup/seed.ts\"]"
+        },
+        {
+          "at": "start-dev.sh:67",
+          "has": "pnpm run db:migrate"
+        }
+      ]
+    },
+    {
+      "name": "Deployment and CI",
+      "type": "altro",
+      "inside": "Karakeep",
+      "members": [
+        "docker",
+        "kubernetes",
+        ".github",
+        "karakeep-linux.sh"
+      ],
+      "what": "Multi-stage Dockerfiles, Docker Compose stacks, Docker Bake, s6-overlay supervision, headless Chrome container image, Kustomize Kubernetes manifests, Linux bare-metal installer, and GitHub Actions workflows.",
+      "proof": [
+        {
+          "at": "docker/Dockerfile:241",
+          "has": "FROM aio_builder AS aio"
+        },
+        {
+          "at": "docker/docker-compose.yml:3",
+          "has": "ghcr.io/karakeep-app/karakeep"
+        }
+      ]
+    },
+    {
+      "name": "Sign-in and registration screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "apps/web/app/signin",
+        "apps/web/app/signup",
+        "apps/web/app/forgot-password",
+        "apps/web/app/reset-password",
+        "apps/web/app/verify-email",
+        "apps/web/app/check-email",
+        "apps/web/app/invite",
+        "apps/web/app/logout",
+        "apps/web/components/signin",
+        "apps/web/components/signup",
+        "apps/web/lib/auth"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /signin",
+        "GET /signup",
+        "GET /forgot-password",
+        "GET /reset-password",
+        "GET /verify-email",
+        "GET /check-email",
+        "GET /invite/[token]",
+        "GET /logout"
+      ],
+      "what": "Authentication screens for email/password sign-in, Cloudflare Turnstile-protected sign-up, OIDC social login, invites, email verification, and password resets.",
+      "proof": [
+        {
+          "at": "apps/web/app/signin/page.tsx:8",
+          "has": "export default async function SignInPage"
+        },
+        {
+          "at": "apps/web/components/signup/SignUpForm.tsx:48",
+          "has": "export default function SignUpForm"
+        }
+      ]
+    },
+    {
+      "name": "Bookmarks dashboard",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "apps/web/app/page.tsx",
+        "apps/web/app/dashboard/bookmarks",
+        "apps/web/app/dashboard/favourites",
+        "apps/web/app/dashboard/archive",
+        "apps/web/app/dashboard/search",
+        "apps/web/app/dashboard/preview",
+        "apps/web/app/dashboard/@modal",
+        "apps/web/app/dashboard/cleanups",
+        "apps/web/components/dashboard"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /",
+        "GET /dashboard/bookmarks",
+        "GET /dashboard/favourites",
+        "GET /dashboard/archive",
+        "GET /dashboard/search",
+        "GET /dashboard/preview/[bookmarkId]",
+        "GET /dashboard/cleanups"
+      ],
+      "what": "Main web workspace for creating, browsing, previewing, uploading, filtering, and searching bookmarks.",
+      "proof": [
+        {
+          "at": "apps/web/app/dashboard/bookmarks/page.tsx:14",
+          "has": "export default async function BookmarksPage"
+        },
+        {
+          "at": "apps/web/app/dashboard/search/page.tsx:50",
+          "has": "export default function SearchPage"
+        }
+      ]
+    },
+    {
+      "name": "Lists, tags, highlights and feeds screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "apps/web/app/dashboard/lists",
+        "apps/web/app/dashboard/tags",
+        "apps/web/app/dashboard/highlights",
+        "apps/web/app/dashboard/feeds",
+        "apps/web/app/public"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /dashboard/lists",
+        "GET /dashboard/lists/[listId]",
+        "GET /dashboard/tags",
+        "GET /dashboard/tags/[tagId]",
+        "GET /dashboard/highlights",
+        "GET /dashboard/feeds/[feedId]",
+        "GET /public/lists/[listId]"
+      ],
+      "what": "Organization screens for manual/smart/shared lists, public list views, tags, highlights, and RSS feed views.",
+      "proof": [
+        {
+          "at": "apps/web/app/dashboard/lists/page.tsx:17",
+          "has": "export default async function ListsPage"
+        },
+        {
+          "at": "apps/web/app/public/lists/[listId]/page.tsx:1",
+          "has": "import"
+        }
+      ]
+    },
+    {
+      "name": "Reader screen",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "apps/web/app/reader"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /reader/[bookmarkId]"
+      ],
+      "what": "Distraction-free article reader supporting highlighting and reading progress tracking.",
+      "proof": [
+        {
+          "at": "apps/web/app/reader/[bookmarkId]/page.tsx:59",
+          "has": "export default function ReaderViewPage"
+        }
+      ]
+    },
+    {
+      "name": "Settings screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "apps/web/app/settings",
+        "apps/web/components/settings"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /settings",
+        "GET /settings/preferences",
+        "GET /settings/ai",
+        "GET /settings/api-keys",
+        "GET /settings/assets",
+        "GET /settings/backups",
+        "GET /settings/broken-links",
+        "GET /settings/cleanups",
+        "GET /settings/feeds",
+        "GET /settings/import",
+        "GET /settings/import/[sessionId]",
+        "GET /settings/info",
+        "GET /settings/reading",
+        "GET /settings/rules",
+        "GET /settings/stats",
+        "GET /settings/subscription",
+        "GET /settings/webhooks"
+      ],
+      "what": "User settings pages for API keys, AI prompts, RSS feeds, webhooks, rule engine, backups, import/export, broken links, assets, and Stripe billing.",
+      "proof": [
+        {
+          "at": "apps/web/app/settings/page.tsx:8",
+          "has": "export default async function SettingsHomepage"
+        },
+        {
+          "at": "apps/web/components/settings/SubscriptionSettings.tsx:18",
+          "has": "export default function SubscriptionSettings"
+        }
+      ]
+    },
+    {
+      "name": "Admin panel",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "apps/web/app/admin",
+        "apps/web/components/admin"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /admin",
+        "GET /admin/overview",
+        "GET /admin/users",
+        "GET /admin/background_jobs",
+        "GET /admin/admin_tools"
+      ],
+      "what": "Administrator console showing system statistics, user/quota controls, queue diagnostics, maintenance triggers, and GitHub latest-release check.",
+      "proof": [
+        {
+          "at": "apps/web/app/admin/page.tsx:5",
+          "has": "export default async function AdminHomepage"
+        },
+        {
+          "at": "apps/web/app/admin/users/page.tsx:19",
+          "has": "export default async function AdminUsersPage"
+        }
+      ]
+    },
+    {
+      "name": "Web authentication service",
+      "type": "autenticazione",
+      "inside": "Web app",
+      "members": [
+        "apps/web/server/auth.ts",
+        "apps/web/app/api/auth/[...all]/route.tsx",
+        "apps/web/server/api/client.ts",
+        "packages/trpc/auth.ts"
+      ],
+      "routes": [
+        "GET /api/auth/*",
+        "POST /api/auth/*"
+      ],
+      "what": "Better Auth handler and API key authenticator enforcing rate limits, Cloudflare Turnstile checks, generic OIDC login, password hashing, and email notifications.",
+      "proof": [
+        {
+          "at": "apps/web/app/api/auth/[...all]/route.tsx:4",
+          "has": "return auth.handler(request)"
+        },
+        {
+          "at": "apps/web/server/auth.ts:421",
+          "has": "export const auth = betterAuth("
+        }
+      ]
+    },
+    {
+      "name": "Web UI local settings cookie",
+      "type": "entità",
+      "inside": "Web app",
+      "members": [
+        "apps/web/lib/userLocalSettings/userLocalSettings.ts",
+        "store:cookies/user-local-settings"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Browser cookie read and updated through Next.js Server Actions to store layout, grid columns, language, and display toggles.",
+      "proof": [
+        {
+          "at": "apps/web/lib/userLocalSettings/userLocalSettings.ts:12",
+          "has": "export async function getUserLocalSettings"
+        }
+      ]
+    },
+    {
+      "name": "tRPC API",
+      "type": "servizio o API",
+      "inside": "HTTP API",
+      "members": [
+        "packages/api/routes/trpc.ts",
+        "packages/trpc/routers",
+        "packages/trpc/models",
+        "packages/trpc/lib",
+        "packages/trpc/email.ts"
+      ],
+      "routes": [
+        "* /api/trpc/*"
+      ],
+      "what": "Primary typed RPC layer exposing 19 routers (bookmarks, lists, tags, highlights, feeds, webhooks, rules, backups, importSessions, subscriptions, admin, apiKeys, assets, users, invites, prompts, publicBookmarks, config, problemReports).",
+      "proof": [
+        {
+          "at": "packages/api/routes/trpc.ts:15",
+          "has": "endpoint: \"/api/trpc\""
+        },
+        {
+          "at": "packages/trpc/routers/_app.ts:22",
+          "has": "export const appRouter = router("
+        }
+      ]
+    },
+    {
+      "name": "REST API v1",
+      "type": "servizio o API",
+      "inside": "HTTP API",
+      "members": [
+        "packages/api/index.ts",
+        "packages/api/middlewares",
+        "packages/api/routes/bookmarks.ts",
+        "packages/api/routes/lists.ts",
+        "packages/api/routes/tags.ts",
+        "packages/api/routes/highlights.ts",
+        "packages/api/routes/assets.ts",
+        "packages/api/routes/feeds.ts",
+        "packages/api/routes/backups.ts",
+        "packages/api/routes/users.ts",
+        "packages/api/routes/admin.ts",
+        "packages/api/routes/rss.ts",
+        "packages/api/utils"
+      ],
+      "routes": [
+        "GET /api/v1/bookmarks",
+        "POST /api/v1/bookmarks",
+        "GET /api/v1/bookmarks/search",
+        "POST /api/v1/bookmarks/singlefile",
+        "GET /api/v1/lists",
+        "GET /api/v1/tags",
+        "GET /api/v1/highlights",
+        "POST /api/v1/assets",
+        "GET /api/v1/assets/:assetId",
+        "GET /api/v1/feeds",
+        "GET /api/v1/backups",
+        "GET /api/v1/users/me",
+        "PUT /api/v1/admin/users/:userId",
+        "GET /api/v1/rss/lists/:listId"
+      ],
+      "what": "OpenAPI-documented Hono REST API v1 translating HTTP endpoints onto tRPC callers with bearer API key scope enforcement.",
+      "proof": [
+        {
+          "at": "packages/api/index.ts:89",
+          "has": ".route(\"/v1\", v1)"
+        },
+        {
+          "at": "packages/api/routes/bookmarks.ts:56",
+          "has": ".post(\"/\", zValidator(\"json\", zNewBookmarkRequestSchema)"
+        }
+      ]
+    },
+    {
+      "name": "Payment webhooks routes",
+      "type": "servizio o API",
+      "inside": "HTTP API",
+      "members": [
+        "packages/api/routes/webhooks.ts",
+        "packages/trpc/routers/subscriptions.ts",
+        "packages/trpc/lib/revenueCat.ts"
+      ],
+      "routes": [
+        "POST /api/webhooks/stripe",
+        "POST /api/webhooks/revenuecat"
+      ],
+      "what": "Incoming webhook receivers verifying Stripe signatures and RevenueCat bearer tokens to sync subscription entitlements and user quotas.",
+      "proof": [
+        {
+          "at": "packages/api/routes/webhooks.ts:14",
+          "has": ".post(\"/stripe\""
+        },
+        {
+          "at": "packages/api/routes/webhooks.ts:45",
+          "has": ".post(\"/revenuecat\""
+        }
+      ]
+    },
+    {
+      "name": "Bookmark export route",
+      "type": "servizio o API",
+      "inside": "HTTP API",
+      "members": [
+        "apps/web/app/api/bookmarks/export/route.tsx"
+      ],
+      "routes": [
+        "GET /api/bookmarks/export"
+      ],
+      "what": "Authenticated Next.js route handler exporting all user bookmarks and lists as JSON or Netscape HTML.",
+      "proof": [
+        {
+          "at": "apps/web/app/api/bookmarks/export/route.tsx:23",
+          "has": "export async function GET(request: NextRequest)"
+        }
+      ]
+    },
+    {
+      "name": "Health, version, metrics and public routes",
+      "type": "servizio o API",
+      "inside": "HTTP API",
+      "members": [
+        "packages/api/routes/health.ts",
+        "packages/api/routes/version.ts",
+        "packages/api/routes/metrics.ts",
+        "packages/api/routes/public.ts",
+        "packages/api/routes/public/assets.ts",
+        "apps/web/app/.well-known"
+      ],
+      "routes": [
+        "GET /api/health",
+        "GET /api/version",
+        "GET /api/metrics",
+        "GET /api/public/assets/:assetId",
+        "GET /api/assets/:assetId",
+        "GET /.well-known/api-catalog",
+        "GET /.well-known/change-password",
+        "GET /.well-known/security.txt"
+      ],
+      "what": "Operational health/version probes, bearer-protected Prometheus metrics, public asset serving, and well-known discovery endpoints.",
+      "proof": [
+        {
+          "at": "packages/api/routes/health.ts:9",
+          "has": ".get(\"/\""
+        },
+        {
+          "at": "packages/api/routes/metrics.ts:26",
+          "has": "const app = new Hono().get("
+        }
+      ]
+    },
+    {
+      "name": "Link crawler worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/crawlerWorker.ts",
+        "apps/workers/workers/crawler",
+        "apps/workers/workers/utils/browser.ts",
+        "apps/workers/workers/utils/html"
+      ],
+      "what": "Consumes link_crawler_queue and low_priority_crawler_queue to fetch pages via headless Chrome CDP or HTTP, run readability parsing, archive with monolith, capture screenshots/PDFs, and trigger downstream inference, video, and embedding jobs.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/crawlerWorker.ts:118",
+          "has": "export class CrawlerWorker"
+        },
+        {
+          "at": "apps/workers/workers/utils/browser.ts:238",
+          "has": "chromium.connectOverCDP"
+        }
+      ]
+    },
+    {
+      "name": "AI inference worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/inference"
+      ],
+      "what": "Consumes openai_queue to run automatic tagging and summarization through OpenAI-compatible or Ollama models.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/inference/inferenceWorker.ts:82",
+          "has": "export class OpenAiWorker"
+        },
+        {
+          "at": "apps/workers/workers/inference/tagging.ts:273",
+          "has": "inferenceClient.inferFromText"
+        }
+      ]
+    },
+    {
+      "name": "Search indexing worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/searchWorker.ts"
+      ],
+      "what": "Consumes search_indexing_queue to upsert and delete bookmark documents in Meilisearch.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/searchWorker.ts:24",
+          "has": "export class SearchIndexingWorker"
+        }
+      ]
+    },
+    {
+      "name": "Embeddings worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/embeddingsWorker.ts"
+      ],
+      "what": "Consumes embeddings_queue to compute text embeddings via OpenAI or Ollama and index vectors in Meilisearch.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/embeddingsWorker.ts:32",
+          "has": "export class EmbeddingsWorker"
+        },
+        {
+          "at": "apps/workers/workers/embeddingsWorker.ts:484",
+          "has": "embeddingClient.generateEmbeddingFromText"
+        }
+      ]
+    },
+    {
+      "name": "Video download worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/videoWorker.ts",
+        "apps/workers/workers/video"
+      ],
+      "what": "Consumes video_worker_queue to download media from supported sites using yt-dlp locally or via remote sandbox.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/videoWorker.ts:34",
+          "has": "export class VideoWorker"
+        },
+        {
+          "at": "apps/workers/workers/video/localVideoDownloader.ts:72",
+          "has": "execa(\"yt-dlp\""
+        }
+      ]
+    },
+    {
+      "name": "Asset preprocessing worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/assetPreprocessingWorker.ts",
+        "apps/workers/workers/assetPreprocessing",
+        "apps/workers/workers/utils/pdfSubprocess.ts"
+      ],
+      "what": "Consumes asset_preprocessing_queue to extract PDF text/thumbnails and run Tesseract or LLM OCR on images.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/assetPreprocessingWorker.ts:52",
+          "has": "export class AssetPreprocessingWorker"
+        }
+      ]
+    },
+    {
+      "name": "RSS feed refresh schedule",
+      "type": "lavoro a orario",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/feedWorker.ts",
+        "apps/workers/workers/utils/feedParser.ts"
+      ],
+      "what": "Cron-scheduled job enqueueing enabled RSS/Atom feeds onto feed_queue and worker fetching feeds to create bookmarks for new entries.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/feedWorker.ts:60",
+          "has": "export const FeedRefreshingWorker = cron.schedule"
+        },
+        {
+          "at": "apps/workers/workers/feedWorker.ts:115",
+          "has": "export class FeedWorker"
+        }
+      ]
+    },
+    {
+      "name": "Backup schedule and worker",
+      "type": "lavoro a orario",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/backupWorker.ts"
+      ],
+      "what": "Cron-scheduled backup trigger and backup_queue consumer assembling downloadable ZIP archives of user bookmarks and assets.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/backupWorker.ts:41",
+          "has": "export const BackupSchedulingWorker = cron.schedule"
+        },
+        {
+          "at": "apps/workers/workers/backupWorker.ts:118",
+          "has": "export class BackupWorker"
+        }
+      ]
+    },
+    {
+      "name": "Webhook delivery worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/webhookWorker.ts"
+      ],
+      "what": "Consumes webhook_queue to POST bookmark lifecycle events with bearer tokens and retries to user-registered webhook URLs.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/webhookWorker.ts:19",
+          "has": "export class WebhookWorker"
+        },
+        {
+          "at": "apps/workers/workers/webhookWorker.ts:136",
+          "has": "fetchWithProxy(url"
+        }
+      ]
+    },
+    {
+      "name": "Rule engine worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/ruleEngineWorker.ts"
+      ],
+      "what": "Consumes rule_engine_queue to evaluate user automation rules and execute actions (tagging, listing, archiving, favouriting).",
+      "proof": [
+        {
+          "at": "apps/workers/workers/ruleEngineWorker.ts:20",
+          "has": "export class RuleEngineWorker"
+        }
+      ]
+    },
+    {
+      "name": "Admin maintenance worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/adminMaintenanceWorker.ts",
+        "apps/workers/workers/adminMaintenance"
+      ],
+      "what": "Consumes admin_maintenance_queue for orphan asset tidying, HTML content migration, and over-quota bookmark purging.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/adminMaintenanceWorker.ts:17",
+          "has": "export class AdminMaintenanceWorker"
+        }
+      ]
+    },
+    {
+      "name": "Import polling worker",
+      "type": "coda",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/workers/importWorker.ts",
+        "apps/workers/workers/importBatchSelection.ts"
+      ],
+      "what": "Polling loop claiming pending rows from importStagingBookmarks to create bookmarks and enqueue low-priority crawls.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/importWorker.ts:104",
+          "has": "export class ImportWorker"
+        }
+      ]
+    },
+    {
+      "name": "Remote sandbox HTTP server",
+      "type": "servizio o API",
+      "inside": "Background workers",
+      "members": [
+        "apps/workers/server.ts",
+        "apps/workers/metrics.ts",
+        "apps/workers/workers/sandbox"
+      ],
+      "routes": [
+        "GET /health",
+        "GET /metrics",
+        "POST /sandbox/v1/probe-url",
+        "POST /sandbox/v1/fetch-page",
+        "POST /sandbox/v1/fetch-asset",
+        "POST /sandbox/v1/archive-page",
+        "POST /sandbox/v1/download-video",
+        "POST /sandbox/v1/process-pdf",
+        "POST /sandbox/v1/read-image-text"
+      ],
+      "what": "Workers Hono HTTP server serving health/metrics and, under SANDBOX_REMOTE_SERVER_ENABLED=true, isolated bearer-authenticated crawling, video download, PDF parsing, and OCR endpoints.",
+      "proof": [
+        {
+          "at": "apps/workers/server.ts:12",
+          "has": ".get(\"/health\""
+        },
+        {
+          "at": "apps/workers/workers/sandbox/server.ts:244",
+          "has": "export function buildSandboxRoutes"
+        }
+      ]
+    },
+    {
+      "name": "User and auth tables",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "packages/db/schema.ts",
+        "store:sqlite/user",
+        "store:sqlite/account",
+        "store:sqlite/session",
+        "store:sqlite/verificationToken",
+        "store:sqlite/apiKey",
+        "store:sqlite/invite"
+      ],
+      "on": [
+        "Database"
+      ],
+      "what": "SQLite tables holding user profiles, OAuth/password accounts, Better Auth sessions, verification tokens, scoped API keys, and invite tokens.",
+      "proof": [
+        {
+          "at": "packages/db/schema.ts:44",
+          "has": "export const users = sqliteTable(\"user\""
+        },
+        {
+          "at": "packages/db/schema.ts:213",
+          "has": "export const apiKeys = sqliteTable("
+        }
+      ]
+    },
+    {
+      "name": "Bookmark",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "packages/db/schema.ts",
+        "store:sqlite/bookmarks",
+        "store:sqlite/bookmarkLinks",
+        "store:sqlite/bookmarkTexts",
+        "store:sqlite/bookmarkAssets",
+        "store:sqlite/assets",
+        "store:sqlite/highlights",
+        "store:sqlite/userReadingProgress"
+      ],
+      "on": [
+        "Database"
+      ],
+      "what": "SQLite tables storing bookmarks, crawled link metadata/HTML, note texts, asset references, highlights, and reading progress.",
+      "proof": [
+        {
+          "at": "packages/db/schema.ts:236",
+          "has": "export const bookmarks = sqliteTable("
+        },
+        {
+          "at": "packages/db/schema.ts:369",
+          "has": "export const assets = sqliteTable("
+        }
+      ]
+    },
+    {
+      "name": "List and Tag",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "packages/db/schema.ts",
+        "store:sqlite/bookmarkLists",
+        "store:sqlite/bookmarksInLists",
+        "store:sqlite/listCollaborators",
+        "store:sqlite/listInvitations",
+        "store:sqlite/bookmarkTags",
+        "store:sqlite/tagsOnBookmarks"
+      ],
+      "on": [
+        "Database"
+      ],
+      "what": "SQLite tables storing manual/smart lists, bookmark-list memberships, collaborators, list invitations, tags, and bookmark-tag assignments.",
+      "proof": [
+        {
+          "at": "packages/db/schema.ts:561",
+          "has": "export const bookmarkLists = sqliteTable("
+        },
+        {
+          "at": "packages/db/schema.ts:510",
+          "has": "export const bookmarkTags = sqliteTable("
+        }
+      ]
+    },
+    {
+      "name": "Automation and sync records",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "packages/db/schema.ts",
+        "store:sqlite/rssFeeds",
+        "store:sqlite/rssFeedImports",
+        "store:sqlite/webhooks",
+        "store:sqlite/ruleEngineRules",
+        "store:sqlite/ruleEngineActions",
+        "store:sqlite/backups",
+        "store:sqlite/importSessions",
+        "store:sqlite/importSessionBookmarks",
+        "store:sqlite/importStagingBookmarks"
+      ],
+      "on": [
+        "Database"
+      ],
+      "what": "SQLite tables storing RSS feeds, imported entries, user webhooks, automation rules/actions, backup jobs, and bulk import staging sessions.",
+      "proof": [
+        {
+          "at": "packages/db/schema.ts:743",
+          "has": "export const rssFeedsTable = sqliteTable("
+        },
+        {
+          "at": "packages/db/schema.ts:820",
+          "has": "export const backupsTable = sqliteTable("
+        }
+      ]
+    },
+    {
+      "name": "Subscription",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "packages/db/schema.ts",
+        "store:sqlite/subscriptions",
+        "store:sqlite/inAppSubscriptions"
+      ],
+      "on": [
+        "Database"
+      ],
+      "what": "SQLite tables persisting Stripe subscription state and RevenueCat in-app purchase entitlements.",
+      "proof": [
+        {
+          "at": "packages/db/schema.ts:935",
+          "has": "export const subscriptions = sqliteTable("
+        },
+        {
+          "at": "packages/db/schema.ts:983",
+          "has": "export const inAppSubscriptions = sqliteTable("
+        }
+      ]
+    },
+    {
+      "name": "Job queues store",
+      "type": "coda",
+      "inside": "Shared platform and plugins",
+      "members": [
+        "packages/shared-server/src/queues.ts",
+        "packages/plugins/queue-liteque",
+        "packages/plugins/queue-restate"
+      ],
+      "what": "Queue abstraction backed by Liteque SQLite (DATA_DIR/queue.db) by default or Restate durable services when configured.",
+      "proof": [
+        {
+          "at": "packages/shared-server/src/queues.ts:93",
+          "has": "export const LinkCrawlerQueue"
+        },
+        {
+          "at": "packages/plugins/queue-liteque/src/index.ts:66",
+          "has": "queue.db"
+        }
+      ]
+    },
+    {
+      "name": "Asset file store",
+      "type": "filesystem",
+      "inside": "Shared platform and plugins",
+      "members": [
+        "packages/shared-server/src/assetdb.ts",
+        "packages/plugins/assetstore-filesystem",
+        "packages/plugins/assetstore-s3"
+      ],
+      "what": "Binary storage for screenshots, PDFs, uploaded files, monolith archives, videos, and backups on local disk (DATA_DIR/assets) or S3-compatible object storage.",
+      "proof": [
+        {
+          "at": "packages/shared-server/src/assetdb.ts:35",
+          "has": "export async function saveAsset"
+        },
+        {
+          "at": "packages/plugins/assetstore-filesystem/src/index.ts:32",
+          "has": "async saveAsset"
+        }
+      ]
+    },
+    {
+      "name": "Mobile sign-in and setup screens",
+      "type": "schermata",
+      "inside": "Mobile app",
+      "members": [
+        "apps/mobile/app/signin.tsx",
+        "apps/mobile/app/server-address.tsx",
+        "apps/mobile/app/test-connection.tsx"
+      ],
+      "on": [
+        "Android device",
+        "iOS device"
+      ],
+      "what": "Mobile screens for configuring the Karakeep server URL, testing connectivity, and signing in via email/password, OAuth web browser flow, or API key.",
+      "proof": [
+        {
+          "at": "apps/mobile/app/signin.tsx:1",
+          "has": "TextInputInstance"
+        },
+        {
+          "at": "apps/mobile/app/server-address.tsx:1",
+          "has": "import"
+        }
+      ]
+    },
+    {
+      "name": "Mobile dashboard and reader screens",
+      "type": "schermata",
+      "inside": "Mobile app",
+      "members": [
+        "apps/mobile/app/dashboard",
+        "apps/mobile/app/sharing.tsx",
+        "apps/mobile/lib/purchases.ts"
+      ],
+      "on": [
+        "Android device",
+        "iOS device"
+      ],
+      "what": "Mobile tab screens for bookmarks, search, lists, tags, highlights, share-sheet ingestion, reader view, offline settings, and RevenueCat subscription purchase.",
+      "proof": [
+        {
+          "at": "apps/mobile/app/sharing.tsx:119",
+          "has": "api.bookmarks.createBookmark.mutationOptions"
+        },
+        {
+          "at": "apps/mobile/app/dashboard/settings/subscription.tsx:145",
+          "has": "Purchases.restorePurchases"
+        }
+      ]
+    },
+    {
+      "name": "Mobile offline cache",
+      "type": "filesystem",
+      "inside": "Mobile app",
+      "members": [
+        "apps/mobile/lib/offlineCache.ts",
+        "apps/mobile/lib/offlineLibrary.ts",
+        "apps/mobile/lib/offlineSync.ts",
+        "apps/mobile/lib/offlineSyncEngine.ts",
+        "apps/mobile/lib/settings.ts"
+      ],
+      "on": [
+        "Android device",
+        "iOS device"
+      ],
+      "what": "On-device MMKV storage and offline article sync cache holding settings, API credentials, query cache shards, and downloaded offline copies.",
+      "proof": [
+        {
+          "at": "apps/mobile/lib/offlineCache.ts:56",
+          "has": "createMMKV("
+        },
+        {
+          "at": "apps/mobile/lib/offlineSync.ts:388",
+          "has": "synchronizeOfflineCopies"
+        }
+      ]
+    },
+    {
+      "name": "Extension popup screens",
+      "type": "schermata",
+      "inside": "Browser extension",
+      "members": [
+        "apps/browser-extension/index.html",
+        "apps/browser-extension/src/SavePage.tsx",
+        "apps/browser-extension/src/SignInPage.tsx",
+        "apps/browser-extension/src/OptionsPage.tsx",
+        "apps/browser-extension/src/ServerAddressPage.tsx",
+        "apps/browser-extension/src/BookmarkSavedPage.tsx"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Extension popup views for configuring server URL, exchanging credentials for an API key, saving the active tab, and editing tags, lists, and notes.",
+      "proof": [
+        {
+          "at": "apps/browser-extension/src/SavePage.tsx:28",
+          "has": "export default function SavePage"
+        },
+        {
+          "at": "apps/browser-extension/src/SignInPage.tsx:39",
+          "has": "export default function SignInPage"
+        }
+      ]
+    },
+    {
+      "name": "Extension background worker",
+      "type": "funzionalità",
+      "inside": "Browser extension",
+      "members": [
+        "apps/browser-extension/src/background",
+        "apps/browser-extension/src/content-scripts",
+        "apps/browser-extension/src/utils"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "MV3 background service worker handling context menus, keyboard shortcuts, tab badge state, SingleFile DOM capture, chrome.storage.sync settings, and tRPC client requests.",
+      "proof": [
+        {
+          "at": "apps/browser-extension/src/background/background.ts:84",
+          "has": "chrome.contextMenus.create"
+        },
+        {
+          "at": "apps/browser-extension/src/utils/trpc.ts:101",
+          "has": "${address}/api/trpc"
+        }
+      ]
+    },
+    {
+      "name": "CLI local config file",
+      "type": "filesystem",
+      "inside": "CLI",
+      "members": [
+        "apps/cli/src/lib/config.ts"
+      ],
+      "on": [
+        "Developer terminal"
+      ],
+      "what": "JSON config file at $XDG_CONFIG_HOME/karakeep/config.json storing the CLI server URL and API key.",
+      "proof": [
+        {
+          "at": "apps/cli/src/lib/config.ts:32",
+          "has": "path.join(configHome, \"karakeep\", \"config.json\")"
+        }
+      ]
+    },
+    {
+      "name": "CI and release workflows",
+      "type": "altro",
+      "inside": "Deployment and CI",
+      "members": [
+        ".github/workflows"
+      ],
+      "on": [
+        "Github Actions"
+      ],
+      "what": "GitHub Actions workflows running lint, format, typecheck, unit tests, Docker-backed E2E tests, OpenAPI drift check, Docker Bake image publishes, npm releases, Chrome image builds, browser extension zips, and Expo mobile releases.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:1",
+          "has": "name: CI"
+        },
+        {
+          "at": ".github/workflows/docker.yml:44",
+          "has": "docker/bake-action"
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "apps/web/app/signin/page.tsx:8",
+        "apps/browser-extension/src/SavePage.tsx:28",
+        "apps/mobile/app/sharing.tsx:144"
+      ],
+      "what": "Signed-in person saving, searching, reading, organizing, and exporting bookmarks across web, mobile, and browser extension.",
+      "proof": [
+        {
+          "at": "apps/web/components/signin/CredentialsForm.tsx:37",
+          "has": "CredentialsForm"
+        }
+      ]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "apps/web/app/admin/users/page.tsx:19",
+        "packages/api/routes/admin.ts:13"
+      ],
+      "what": "Instance administrator managing users, storage quotas, background maintenance jobs, and instance updates.",
+      "proof": [
+        {
+          "at": "packages/api/middlewares/auth.ts:51",
+          "has": "user.role !== \"admin\""
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "apps/cli/src/index.ts:59",
+        "start-dev.sh:67",
+        ".github/workflows/ci.yml:4"
+      ],
+      "what": "Developer or power user operating the CLI, AI MCP client, local development stack, or pushing commits to trigger CI.",
+      "proof": [
+        {
+          "at": "apps/cli/src/index.ts:60",
+          "has": ".name(\"karakeep\")"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "apps/web/app/layout.tsx:1",
+        "apps/browser-extension/manifest.json:2"
+      ],
+      "what": "Desktop or mobile web browser running the Next.js web app, marketing/docs sites, and the MV3 browser extension.",
+      "proof": [
+        {
+          "at": "apps/browser-extension/manifest.json:2",
+          "has": "\"manifest_version\": 3"
+        }
+      ]
+    },
+    {
+      "name": "Android device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "apps/mobile/app.config.js:52",
+        ".github/workflows/android.yml:40"
+      ],
+      "what": "Android phone or tablet running the Karakeep Expo React Native app and share intent.",
+      "proof": [
+        {
+          "at": "apps/mobile/app.config.js:52",
+          "has": "android: {"
+        }
+      ]
+    },
+    {
+      "name": "iOS device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "apps/mobile/app.config.js:23",
+        ".github/workflows/ios.yml:29"
+      ],
+      "what": "iPhone or iPad running the Karakeep Expo React Native app and iOS share extension.",
+      "proof": [
+        {
+          "at": "apps/mobile/app.config.js:23",
+          "has": "ios: {"
+        }
+      ]
+    },
+    {
+      "name": "Developer terminal",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "apps/cli/package.json:10",
+        "apps/cli/src/index.ts:59"
+      ],
+      "what": "Local terminal shell invoking the Karakeep CLI binary.",
+      "proof": [
+        {
+          "at": "apps/cli/src/index.ts:60",
+          "has": ".name(\"karakeep\")"
+        }
+      ]
+    },
+    {
+      "name": "AI client",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "apps/mcp/src/index.ts:11",
+        "apps/mcp/README.md:1"
+      ],
+      "what": "Host AI assistant process communicating with Karakeep MCP server over stdio.",
+      "proof": [
+        {
+          "at": "apps/mcp/src/index.ts:11",
+          "has": "serveStdio(createMcpServer)"
+        }
+      ]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "embedded relational database engine",
+      "mode": "local file access via better-sqlite3",
+      "evidence": [
+        "packages/db/drizzle.config.ts:12",
+        "packages/db/sqlite.ts:16",
+        "packages/plugins/queue-liteque/src/index.ts:66"
+      ],
+      "what": "Embedded SQLite engine storing both the main application database (db.db) and default Liteque job queue (queue.db).",
+      "proof": [
+        {
+          "at": "packages/db/sqlite.ts:16",
+          "has": "new Database("
+        }
+      ]
+    },
+    {
+      "name": "Meilisearch",
+      "type": "database",
+      "position": "external",
+      "registry": "meilisearch",
+      "family": "provider",
+      "role": "full-text and vector search engine",
+      "mode": "HTTP API calls via meilisearch client",
+      "evidence": [
+        "docker/docker-compose.yml:32",
+        "packages/plugins/search-meilisearch/src/index.ts:2",
+        "packages/plugins/vectorstore-meilisearch/src/index.ts:2"
+      ],
+      "what": "Search engine indexing bookmark text and embedding vectors for keyword and semantic search.",
+      "proof": [
+        {
+          "at": "docker/docker-compose.yml:33",
+          "has": "getmeili/meilisearch"
+        }
+      ]
+    },
+    {
+      "name": "Headless Chrome",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "headless browser for crawling, screenshots and PDFs",
+      "mode": "Chrome DevTools Protocol over HTTP/WebSocket via patchright",
+      "evidence": [
+        "docker/docker-compose.yml:22",
+        "docker/chrome/Dockerfile:1",
+        "apps/workers/workers/utils/browser.ts:238"
+      ],
+      "what": "Dedicated headless Google Chrome / Chromium container exposing CDP on port 9222 for page rendering, screenshots, and PDF capture.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/utils/browser.ts:238",
+          "has": "chromium.connectOverCDP"
+        }
+      ]
+    },
+    {
+      "name": "Openai",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "provider",
+      "role": "LLM inference and embedding provider",
+      "mode": "HTTPS API calls via openai SDK",
+      "evidence": [
+        "packages/shared/inference.ts:2",
+        "packages/shared/config.ts:71"
+      ],
+      "what": "OpenAI or OpenAI-compatible API used for automatic bookmark tagging, summarization, LLM OCR, and text embeddings.",
+      "proof": [
+        {
+          "at": "packages/shared/inference.ts:202",
+          "has": "new OpenAI("
+        }
+      ]
+    },
+    {
+      "name": "Ollama",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "ollama",
+      "family": "provider",
+      "role": "self-hosted LLM inference and embedding provider",
+      "mode": "HTTP API calls via ollama SDK",
+      "evidence": [
+        "packages/shared/inference.ts:1",
+        "packages/shared/config.ts:82"
+      ],
+      "what": "Local or self-hosted Ollama server providing alternative text/vision inference and embeddings.",
+      "proof": [
+        {
+          "at": "packages/shared/inference.ts:470",
+          "has": "new Ollama("
+        }
+      ]
+    },
+    {
+      "name": "Stripe",
+      "type": "gateway",
+      "position": "external",
+      "registry": "stripe",
+      "family": "provider",
+      "role": "web subscription billing processor",
+      "mode": "API calls, browser redirects, and signed webhooks",
+      "evidence": [
+        "packages/trpc/routers/subscriptions.ts:39",
+        "packages/api/routes/webhooks.ts:14"
+      ],
+      "what": "Payment processor handling web Checkout sessions, customer billing portal redirects, subscription sync, and webhook events.",
+      "proof": [
+        {
+          "at": "packages/trpc/routers/subscriptions.ts:546",
+          "has": "stripe.checkout.sessions.create"
+        }
+      ]
+    },
+    {
+      "name": "RevenueCat",
+      "type": "gateway",
+      "position": "external",
+      "registry": "revenuecat",
+      "family": "provider",
+      "role": "mobile in-app subscription provider",
+      "mode": "mobile SDK purchases, REST API queries, and webhooks",
+      "evidence": [
+        "apps/mobile/lib/purchases.ts:3",
+        "packages/trpc/lib/revenueCat.ts:12",
+        "packages/api/routes/webhooks.ts:45"
+      ],
+      "what": "Subscription platform syncing iOS App Store and Google Play in-app entitlements with Karakeep.",
+      "proof": [
+        {
+          "at": "packages/trpc/lib/revenueCat.ts:12",
+          "has": "https://api.revenuecat.com"
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare Turnstile",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "cloudflare.turnstile",
+      "family": "provider",
+      "role": "bot protection on sign-up",
+      "mode": "client widget and server-side siteverify POST",
+      "evidence": [
+        "apps/web/components/signup/SignUpForm.tsx:3",
+        "packages/trpc/lib/turnstile.ts:34"
+      ],
+      "what": "Optional CAPTCHA challenge verified server-side during account registration.",
+      "proof": [
+        {
+          "at": "packages/trpc/lib/turnstile.ts:34",
+          "has": "challenges.cloudflare.com/turnstile/v0/siteverify"
+        }
+      ]
+    },
+    {
+      "name": "Custom OIDC provider",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "optional external OAuth/OIDC identity provider",
+      "mode": "OIDC discovery, browser redirects, and token exchange",
+      "evidence": [
+        "apps/web/server/auth.ts:12",
+        "packages/shared/config.ts:61"
+      ],
+      "what": "Self-configured external OIDC provider connected via Better Auth genericOAuth plugin.",
+      "proof": [
+        {
+          "at": "packages/shared/config.ts:61",
+          "has": "OAUTH_WELLKNOWN_URL"
+        }
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "outgoing transactional e-mail",
+      "mode": "SMTP protocol via nodemailer",
+      "evidence": [
+        "packages/trpc/email.ts:1",
+        "packages/shared/config.ts:222"
+      ],
+      "what": "External SMTP relay delivering email verification links, password reset links, and user problem reports.",
+      "proof": [
+        {
+          "at": "packages/trpc/email.ts:1",
+          "has": "import { createTransport } from \"nodemailer\""
+        }
+      ]
+    },
+    {
+      "name": "AWS S3",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "aws.s3",
+      "family": "provider",
+      "role": "optional S3-compatible asset object storage",
+      "mode": "S3 HTTP API via @aws-sdk/client-s3",
+      "evidence": [
+        "packages/plugins/assetstore-s3/src/index.ts:10",
+        "packages/shared/config.ts:234"
+      ],
+      "what": "Optional AWS S3 or S3-compatible object store (e.g., Garage in tests) storing bookmark binary assets and backups.",
+      "proof": [
+        {
+          "at": "packages/plugins/assetstore-s3/src/index.ts:67",
+          "has": "new PutObjectCommand"
+        }
+      ]
+    },
+    {
+      "name": "Redis",
+      "type": "database",
+      "position": "external",
+      "registry": "redis",
+      "family": "provider",
+      "role": "optional distributed rate-limiting store",
+      "mode": "TCP protocol via node-redis client",
+      "evidence": [
+        "packages/plugins/ratelimit-redis/src/index.ts:2",
+        "packages/shared/config.ts:276"
+      ],
+      "what": "Optional Redis server backing atomic Lua sliding-window rate limits across web instances.",
+      "proof": [
+        {
+          "at": "packages/plugins/ratelimit-redis/src/index.ts:157",
+          "has": "createClient("
+        }
+      ]
+    },
+    {
+      "name": "Restate",
+      "type": "coda",
+      "position": "external",
+      "family": "provider",
+      "role": "optional durable job queue runtime",
+      "mode": "HTTP ingress/admin API and service invocation via @restatedev/restate-sdk",
+      "evidence": [
+        "packages/plugins/queue-restate/src/index.ts:3",
+        "packages/plugins/queue-restate/src/env.ts:13"
+      ],
+      "what": "Optional Restate runtime replacing SQLite Liteque for durable distributed worker queues.",
+      "proof": [
+        {
+          "at": "packages/plugins/queue-restate/src/env.ts:13",
+          "has": "RESTATE_INGRESS_ADDR"
+        }
+      ]
+    },
+    {
+      "name": "OpenTelemetry Collector",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "otel-collector",
+      "family": "provider",
+      "role": "optional distributed tracing and log export sink",
+      "mode": "OTLP HTTP export",
+      "evidence": [
+        "packages/shared-server/src/tracing.ts:73",
+        "packages/shared-server/src/eventLogger.ts:95"
+      ],
+      "what": "External OTLP receiver ingesting OpenTelemetry traces and structured event logs from web and workers.",
+      "proof": [
+        {
+          "at": "packages/shared-server/src/tracing.ts:73",
+          "has": "new OTLPTraceExporter"
+        }
+      ]
+    },
+    {
+      "name": "Sentry",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "sentry",
+      "family": "provider",
+      "role": "mobile crash and error monitoring",
+      "mode": "HTTPS event submission via @sentry/react-native",
+      "evidence": [
+        "apps/mobile/app/_layout.tsx:25",
+        "apps/mobile/app.config.js:118"
+      ],
+      "what": "Error tracking service initialized in the Expo mobile app and uploaded with source maps on release builds.",
+      "proof": [
+        {
+          "at": "apps/mobile/app/_layout.tsx:25",
+          "has": "Sentry.init("
+        }
+      ]
+    },
+    {
+      "name": "Prometheus",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "prometheus",
+      "family": "provider",
+      "role": "metrics scraper",
+      "mode": "HTTP scrape of /api/metrics and worker /metrics with bearer token",
+      "evidence": [
+        "packages/api/routes/metrics.ts:26",
+        "apps/workers/server.ts:16"
+      ],
+      "what": "Monitoring system scraping Prometheus-formatted metrics from the web API and workers server.",
+      "proof": [
+        {
+          "at": "packages/api/routes/metrics.ts:26",
+          "has": "printMetrics"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release metadata API and container registry",
+      "mode": "HTTPS REST reads and GHCR container pushes",
+      "evidence": [
+        "apps/web/components/admin/BasicStats.tsx:11",
+        "apps/web/components/shared/sidebar/SidebarVersion.tsx:30",
+        ".github/workflows/docker.yml:35"
+      ],
+      "what": "GitHub Releases API queried by the web app for update checks and GitHub Container Registry hosting published images.",
+      "proof": [
+        {
+          "at": "apps/web/components/admin/BasicStats.tsx:11",
+          "has": "api.github.com/repos/karakeep-app/karakeep/releases/latest"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD automation runner",
+      "mode": "workflow execution triggered by git pushes, pull requests, tags, and releases",
+      "evidence": [
+        ".github/workflows/ci.yml:20",
+        ".github/workflows/docker.yml:17"
+      ],
+      "what": "CI/CD platform executing lint, typecheck, unit/E2E tests, Docker Bake builds, and npm/mobile/extension publishes.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:20",
+          "has": "runs-on: ubuntu-latest"
+        }
+      ]
+    },
+    {
+      "name": "External web pages and RSS feeds",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "content sources crawled and polled for bookmarks",
+      "mode": "outbound HTTP/HTTPS fetches, headless browser visits, yt-dlp, and monolith",
+      "evidence": [
+        "apps/workers/workers/crawler/localCrawler.ts:225",
+        "apps/workers/workers/feedWorker.ts:203",
+        "apps/workers/workers/video/localVideoDownloader.ts:72"
+      ],
+      "what": "Third-party websites, video platforms, and RSS/Atom feeds fetched by Karakeep workers when saving links or refreshing subscriptions.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/feedWorker.ts:203",
+          "has": "fetchWithProxy(feed.url"
+        }
+      ]
+    },
+    {
+      "name": "User webhook endpoints",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "downstream automation receivers",
+      "mode": "outbound HTTP POST JSON payloads with retries",
+      "evidence": [
+        "apps/workers/workers/webhookWorker.ts:136"
+      ],
+      "what": "External user-configured HTTP endpoints notified when bookmarks are created, edited, crawled, or deleted.",
+      "proof": [
+        {
+          "at": "apps/workers/workers/webhookWorker.ts:136",
+          "has": "fetchWithProxy(url"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Account registration and email verification",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Sign-in and registration screens",
+        "Web authentication service",
+        "Cloudflare Turnstile",
+        "User and auth tables",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Sign-in and registration screens",
+          "data": "name, email, password, and optional Turnstile token",
+          "kind": "attiva",
+          "cite": "apps/web/components/signup/SignUpForm.tsx:123",
+          "has": "signUp("
+        },
+        {
+          "from": "Sign-in and registration screens",
+          "to": "Web authentication service",
+          "data": "POST /api/auth/sign-up/email",
+          "kind": "chiama",
+          "cite": "apps/web/lib/auth/client.ts:125",
+          "has": "authClient.signUp.email"
+        },
+        {
+          "from": "Web authentication service",
+          "to": "Cloudflare Turnstile",
+          "data": "CAPTCHA token for verification when configured",
+          "kind": "chiama",
+          "cite": "apps/web/server/auth.ts:305",
+          "has": "verifyTurnstileToken("
+        },
+        {
+          "from": "Web authentication service",
+          "to": "User and auth tables",
+          "data": "new user, hashed password account, and session row",
+          "kind": "scrive",
+          "cite": "apps/web/server/auth.ts:421",
+          "has": "betterAuth("
+        },
+        {
+          "from": "Web authentication service",
+          "to": "SMTP mail server",
+          "data": "verification email when EMAIL_VERIFICATION_REQUIRED is enabled",
+          "kind": "chiama",
+          "cite": "packages/trpc/email.ts:95",
+          "has": "transporter.sendMail"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Sign-in and registration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Sign-up form submission on /signup"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and auth tables",
+          "kind": "state change",
+          "what": "User account and session persisted in SQLite"
+        },
+        {
+          "node": "SMTP mail server",
+          "kind": "external message",
+          "what": "Verification email sent if required"
+        }
+      ]
+    },
+    {
+      "name": "Sign-in via credentials or OIDC",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Sign-in and registration screens",
+        "Web authentication service",
+        "Custom OIDC provider",
+        "User and auth tables",
+        "Bookmarks dashboard"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Sign-in and registration screens",
+          "data": "email/password or OIDC provider click",
+          "kind": "attiva",
+          "cite": "apps/web/components/signin/SignInProviderButton.tsx:19",
+          "has": "signIn(provider.id"
+        },
+        {
+          "from": "Sign-in and registration screens",
+          "to": "Web authentication service",
+          "data": "sign-in request (/api/auth/sign-in/email or /api/auth/sign-in/social)",
+          "kind": "chiama",
+          "cite": "apps/web/lib/auth/client.ts:97",
+          "has": "authClient.signIn.email"
+        },
+        {
+          "from": "Web authentication service",
+          "to": "Custom OIDC provider",
+          "data": "OIDC authorization redirect and token exchange when using SSO",
+          "kind": "chiama",
+          "cite": "apps/web/server/auth.ts:12",
+          "has": "genericOAuth"
+        },
+        {
+          "from": "User and auth tables",
+          "to": "Web authentication service",
+          "data": "user record and password hash",
+          "kind": "legge",
+          "cite": "apps/web/server/auth.ts:40",
+          "has": "verifyPasswordHash"
+        },
+        {
+          "from": "Web authentication service",
+          "to": "User and auth tables",
+          "data": "new session token row",
+          "kind": "scrive",
+          "cite": "apps/web/server/auth.ts:421",
+          "has": "betterAuth("
+        },
+        {
+          "from": "Web authentication service",
+          "to": "Bookmarks dashboard",
+          "data": "authenticated session cookie and redirect",
+          "kind": "trasferisce",
+          "cite": "apps/web/app/signin/page.tsx:21",
+          "has": "redirect(redirectUrl)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Sign-in and registration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Credentials form or SSO button on /signin"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and auth tables",
+          "kind": "state change",
+          "what": "Session recorded"
+        },
+        {
+          "node": "Bookmarks dashboard",
+          "kind": "shown value",
+          "what": "Authenticated dashboard rendered"
+        }
+      ]
+    },
+    {
+      "name": "API key exchange and bearer authentication",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "User",
+        "Extension popup screens",
+        "Mobile sign-in and setup screens",
+        "tRPC API",
+        "Web authentication service",
+        "User and auth tables"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Extension popup screens",
+          "data": "email and password or existing API key",
+          "kind": "attiva",
+          "cite": "apps/browser-extension/src/SignInPage.tsx:84",
+          "has": "login({"
+        },
+        {
+          "from": "User",
+          "to": "Mobile sign-in and setup screens",
+          "data": "server address and login credentials",
+          "kind": "attiva",
+          "cite": "apps/mobile/app/signin.tsx:13",
+          "has": "useAppSettings"
+        },
+        {
+          "from": "Extension popup screens",
+          "to": "tRPC API",
+          "data": "apiKeys.exchange or apiKeys.validate call",
+          "kind": "chiama",
+          "cite": "apps/browser-extension/src/SignInPage.tsx:51",
+          "has": "api.apiKeys.exchange"
+        },
+        {
+          "from": "Mobile sign-in and setup screens",
+          "to": "tRPC API",
+          "data": "apiKeys.exchange call for mobile API key",
+          "kind": "chiama",
+          "cite": "apps/mobile/app/signin.tsx:17",
+          "has": "useTRPC"
+        },
+        {
+          "from": "tRPC API",
+          "to": "User and auth tables",
+          "data": "hashed scoped API key row",
+          "kind": "scrive",
+          "cite": "packages/trpc/auth.ts:73",
+          "has": ".insert(apiKeys)"
+        },
+        {
+          "from": "User and auth tables",
+          "to": "Web authentication service",
+          "data": "API key hash and scopes for bearer validation",
+          "kind": "legge",
+          "cite": "packages/trpc/auth.ts:118",
+          "has": "apiKeys.findFirst"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Extension popup screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Sign-in form in browser extension"
+        },
+        {
+          "node": "Mobile sign-in and setup screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Sign-in screen in mobile app"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and auth tables",
+          "kind": "state change",
+          "what": "API key created and verified on subsequent requests"
+        }
+      ]
+    },
+    {
+      "name": "Bookmark creation from web, extension, mobile, and CLI",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Developer",
+        "Bookmarks dashboard",
+        "Extension popup screens",
+        "Mobile dashboard and reader screens",
+        "CLI",
+        "tRPC API",
+        "Bookmark",
+        "Job queues store"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Bookmarks dashboard",
+          "data": "URL, note, or uploaded file",
+          "kind": "attiva",
+          "cite": "apps/web/components/dashboard/UploadDropzone.tsx:19",
+          "has": "createBookmark"
+        },
+        {
+          "from": "User",
+          "to": "Extension popup screens",
+          "data": "active browser tab URL and optional SingleFile capture",
+          "kind": "attiva",
+          "cite": "apps/browser-extension/src/SavePage.tsx:156",
+          "has": "createBookmark("
+        },
+        {
+          "from": "User",
+          "to": "Mobile dashboard and reader screens",
+          "data": "shared URL or file via OS share sheet",
+          "kind": "attiva",
+          "cite": "apps/mobile/app/sharing.tsx:119",
+          "has": "api.bookmarks.createBookmark"
+        },
+        {
+          "from": "Developer",
+          "to": "CLI",
+          "data": "karakeep bookmarks add command",
+          "kind": "attiva",
+          "cite": "apps/cli/src/commands/bookmarks.ts:155",
+          "has": ".command(\"add\")"
+        },
+        {
+          "from": "Bookmarks dashboard",
+          "to": "tRPC API",
+          "data": "bookmarks.createBookmark mutation",
+          "kind": "chiama",
+          "cite": "apps/web/components/dashboard/UploadDropzone.tsx:19",
+          "has": "useCreateBookmarkWithPostHook"
+        },
+        {
+          "from": "Extension popup screens",
+          "to": "tRPC API",
+          "data": "bookmarks.createBookmark over /api/trpc",
+          "kind": "chiama",
+          "cite": "apps/browser-extension/src/utils/trpc.ts:101",
+          "has": "/api/trpc"
+        },
+        {
+          "from": "Mobile dashboard and reader screens",
+          "to": "tRPC API",
+          "data": "bookmarks.createBookmark over /api/trpc",
+          "kind": "chiama",
+          "cite": "apps/mobile/app/sharing.tsx:119",
+          "has": "createBookmark.mutationOptions"
+        },
+        {
+          "from": "CLI",
+          "to": "tRPC API",
+          "data": "bookmarks.createBookmark with bearer API key",
+          "kind": "chiama",
+          "cite": "apps/cli/src/commands/bookmarks.ts:197",
+          "has": "api.bookmarks.createBookmark"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Bookmark",
+          "data": "bookmark and link/text/asset rows",
+          "kind": "scrive",
+          "cite": "packages/trpc/routers/bookmarks.ts:365",
+          "has": ".insert(bookmarks)"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Job queues store",
+          "data": "link crawl, search indexing, rule engine, and webhook jobs",
+          "kind": "scrive",
+          "cite": "packages/trpc/routers/bookmarks.ts:509",
+          "has": "LinkCrawlerQueue"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Bookmarks dashboard",
+          "kind": "controllo dell'interfaccia",
+          "what": "New bookmark input or dropzone"
+        },
+        {
+          "node": "Extension popup screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Extension popup save action"
+        },
+        {
+          "node": "Mobile dashboard and reader screens",
+          "kind": "evento del sistema operativo",
+          "what": "Android/iOS share intent"
+        },
+        {
+          "node": "CLI",
+          "kind": "comando",
+          "what": "karakeep bookmarks add"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Bookmark",
+          "kind": "state change",
+          "what": "Bookmark stored in SQLite"
+        },
+        {
+          "node": "Job queues store",
+          "kind": "queued job",
+          "what": "Crawl and indexing jobs enqueued"
+        }
+      ]
+    },
+    {
+      "name": "Link crawling, archiving, and media extraction",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Job queues store",
+        "Link crawler worker",
+        "Video download worker",
+        "Asset preprocessing worker",
+        "Headless Chrome",
+        "External web pages and RSS feeds",
+        "Asset file store",
+        "AWS S3",
+        "Bookmark"
+      ],
+      "arrows": [
+        {
+          "from": "Job queues store",
+          "to": "Link crawler worker",
+          "data": "link crawl job",
+          "kind": "attiva",
+          "cite": "apps/workers/index.ts:41",
+          "has": "CrawlerWorker.build(LinkCrawlerQueue)"
+        },
+        {
+          "from": "Link crawler worker",
+          "to": "Headless Chrome",
+          "data": "CDP navigation, screenshot, and PDF capture",
+          "kind": "chiama",
+          "cite": "apps/workers/workers/utils/browser.ts:238",
+          "has": "connectOverCDP"
+        },
+        {
+          "from": "Link crawler worker",
+          "to": "External web pages and RSS feeds",
+          "data": "HTTP fetch, page load, and monolith full-page archive",
+          "kind": "chiama",
+          "cite": "apps/workers/workers/crawler/localCrawler.ts:171",
+          "has": "\"monolith\""
+        },
+        {
+          "from": "Link crawler worker",
+          "to": "Asset file store",
+          "data": "screenshots, banners, PDFs, and archived HTML",
+          "kind": "scrive",
+          "cite": "packages/shared-server/src/assetdb.ts:35",
+          "has": "export async function saveAsset"
+        },
+        {
+          "from": "Asset file store",
+          "to": "AWS S3",
+          "data": "S3 PutObject upload when S3 asset store is enabled",
+          "kind": "scrive",
+          "cite": "packages/plugins/assetstore-s3/src/index.ts:67",
+          "has": "PutObjectCommand"
+        },
+        {
+          "from": "Link crawler worker",
+          "to": "Bookmark",
+          "data": "extracted metadata, readable HTML, and asset links",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/crawlerWorker.ts:636",
+          "has": ".run()"
+        },
+        {
+          "from": "Link crawler worker",
+          "to": "Job queues store",
+          "data": "AI inference, embeddings, video download, and asset preprocessing jobs",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/crawlerWorker.ts:1194",
+          "has": "VideoWorkerQueue.enqueue"
+        },
+        {
+          "from": "Job queues store",
+          "to": "Video download worker",
+          "data": "video download job",
+          "kind": "attiva",
+          "cite": "apps/workers/index.ts:73",
+          "has": "VideoWorker.build()"
+        },
+        {
+          "from": "Video download worker",
+          "to": "External web pages and RSS feeds",
+          "data": "yt-dlp media fetch",
+          "kind": "chiama",
+          "cite": "apps/workers/workers/video/localVideoDownloader.ts:72",
+          "has": "execa(\"yt-dlp\""
+        },
+        {
+          "from": "Job queues store",
+          "to": "Asset preprocessing worker",
+          "data": "PDF extraction and image OCR job",
+          "kind": "attiva",
+          "cite": "apps/workers/index.ts:86",
+          "has": "AssetPreprocessingWorker.build()"
+        },
+        {
+          "from": "Asset preprocessing worker",
+          "to": "Job queues store",
+          "data": "follow-up inference and embedding jobs",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/assetPreprocessingWorker.ts:486",
+          "has": "EmbeddingsQueue.enqueue"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Link crawler worker",
+          "kind": "messaggio",
+          "what": "Job dequeued from link_crawler_queue or low_priority_crawler_queue"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Bookmark",
+          "kind": "state change",
+          "what": "Crawled title, description, content, and status updated"
+        },
+        {
+          "node": "Asset file store",
+          "kind": "stored file",
+          "what": "Captured media and archive assets persisted"
+        }
+      ]
+    },
+    {
+      "name": "AI auto-tagging, summarization, and semantic embeddings",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Job queues store",
+        "AI inference worker",
+        "Embeddings worker",
+        "Openai",
+        "Ollama",
+        "Bookmark",
+        "List and Tag",
+        "Meilisearch"
+      ],
+      "arrows": [
+        {
+          "from": "Job queues store",
+          "to": "AI inference worker",
+          "data": "tagging or summarization job",
+          "kind": "attiva",
+          "cite": "apps/workers/workers/inference/inferenceWorker.ts:89",
+          "has": "OpenAIQueue"
+        },
+        {
+          "from": "Bookmark",
+          "to": "AI inference worker",
+          "data": "bookmark text or image content",
+          "kind": "legge",
+          "cite": "apps/workers/workers/inference/tagging.ts:273",
+          "has": "inferenceClient.inferFromText"
+        },
+        {
+          "from": "AI inference worker",
+          "to": "Openai",
+          "data": "chat completion prompt for tags or summary",
+          "kind": "chiama",
+          "cite": "packages/shared/inference.ts:202",
+          "has": "new OpenAI("
+        },
+        {
+          "from": "AI inference worker",
+          "to": "Ollama",
+          "data": "local chat inference request when OLLAMA_BASE_URL is set",
+          "kind": "chiama",
+          "cite": "packages/shared/inference.ts:470",
+          "has": "new Ollama("
+        },
+        {
+          "from": "AI inference worker",
+          "to": "List and Tag",
+          "data": "AI-generated tags attached to bookmark",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/inference/tagging.ts:273",
+          "has": "inferFromText"
+        },
+        {
+          "from": "AI inference worker",
+          "to": "Bookmark",
+          "data": "generated summary",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/inference/summarize.ts:163",
+          "has": "inferFromText(summaryPrompt"
+        },
+        {
+          "from": "Job queues store",
+          "to": "Embeddings worker",
+          "data": "embedding generation job",
+          "kind": "attiva",
+          "cite": "apps/workers/index.ts:51",
+          "has": "EmbeddingsWorker.build()"
+        },
+        {
+          "from": "Embeddings worker",
+          "to": "Openai",
+          "data": "text chunks for vector embedding",
+          "kind": "chiama",
+          "cite": "apps/workers/workers/embeddingsWorker.ts:484",
+          "has": "generateEmbeddingFromText"
+        },
+        {
+          "from": "Embeddings worker",
+          "to": "Meilisearch",
+          "data": "bookmark vector embeddings upsert",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/embeddingsWorker.ts:359",
+          "has": "getVectorStoreClient"
+        }
+      ],
+      "entries": [
+        {
+          "node": "AI inference worker",
+          "kind": "messaggio",
+          "what": "Job dequeued from openai_queue"
+        },
+        {
+          "node": "Embeddings worker",
+          "kind": "messaggio",
+          "what": "Job dequeued from embeddings_queue"
+        }
+      ],
+      "effects": [
+        {
+          "node": "List and Tag",
+          "kind": "state change",
+          "what": "AI tags stored"
+        },
+        {
+          "node": "Bookmark",
+          "kind": "state change",
+          "what": "Summary stored"
+        },
+        {
+          "node": "Meilisearch",
+          "kind": "state change",
+          "what": "Vector index updated"
+        }
+      ]
+    },
+    {
+      "name": "Full-text and semantic bookmark search",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "User",
+        "Bookmarks dashboard",
+        "tRPC API",
+        "Job queues store",
+        "Search indexing worker",
+        "Bookmark",
+        "Meilisearch"
+      ],
+      "arrows": [
+        {
+          "from": "Job queues store",
+          "to": "Search indexing worker",
+          "data": "index or delete bookmark job",
+          "kind": "attiva",
+          "cite": "apps/workers/index.ts:62",
+          "has": "SearchIndexingWorker.build()"
+        },
+        {
+          "from": "Bookmark",
+          "to": "Search indexing worker",
+          "data": "bookmark fields and text for indexing",
+          "kind": "legge",
+          "cite": "apps/workers/workers/searchWorker.ts:69",
+          "has": "bookmarks.findFirst"
+        },
+        {
+          "from": "Search indexing worker",
+          "to": "Meilisearch",
+          "data": "indexed bookmark documents or deletions",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/searchWorker.ts:139",
+          "has": "searchClient.deleteDocuments"
+        },
+        {
+          "from": "User",
+          "to": "Bookmarks dashboard",
+          "data": "search query and filters",
+          "kind": "attiva",
+          "cite": "apps/web/app/dashboard/search/page.tsx:6",
+          "has": "useBookmarkSearch"
+        },
+        {
+          "from": "Bookmarks dashboard",
+          "to": "tRPC API",
+          "data": "bookmarks.searchBookmarks query",
+          "kind": "chiama",
+          "cite": "packages/trpc/routers/bookmarks.ts:151",
+          "has": "bookmarks.searchBookmarks.semantic"
+        },
+        {
+          "from": "Meilisearch",
+          "to": "tRPC API",
+          "data": "ranked matching bookmark IDs",
+          "kind": "legge",
+          "cite": "packages/trpc/routers/bookmarks.ts:1101",
+          "has": "getSearchClient()"
+        },
+        {
+          "from": "Bookmark",
+          "to": "tRPC API",
+          "data": "hydrated bookmark records",
+          "kind": "legge",
+          "cite": "packages/trpc/models/bookmarks.ts:431",
+          "has": "static async loadMulti"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Bookmarks dashboard",
+          "data": "paginated search results",
+          "kind": "trasferisce",
+          "cite": "packages/trpc/routers/bookmarks.ts:1150",
+          "has": "getVectorStoreClient()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Bookmarks dashboard",
+          "kind": "controllo dell'interfaccia",
+          "what": "Search bar query on /dashboard/search"
+        },
+        {
+          "node": "Search indexing worker",
+          "kind": "messaggio",
+          "what": "Job dequeued from search_indexing_queue"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Meilisearch",
+          "kind": "state change",
+          "what": "Search index kept in sync"
+        },
+        {
+          "node": "Bookmarks dashboard",
+          "kind": "shown value",
+          "what": "Matching bookmarks rendered"
+        }
+      ]
+    },
+    {
+      "name": "Web subscription checkout and Stripe webhooks",
+      "area": "pagamenti e abbonamenti",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "User",
+        "Settings screens",
+        "tRPC API",
+        "Payment webhooks routes",
+        "Stripe",
+        "Subscription",
+        "User and auth tables"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Settings screens",
+          "data": "click to upgrade plan or open billing portal",
+          "kind": "attiva",
+          "cite": "apps/web/components/settings/SubscriptionSettings.tsx:282",
+          "has": "createCheckoutSession.mutate"
+        },
+        {
+          "from": "Settings screens",
+          "to": "tRPC API",
+          "data": "subscriptions.createCheckoutSession or createPortalSession",
+          "kind": "chiama",
+          "cite": "apps/web/components/settings/SubscriptionSettings.tsx:47",
+          "has": "api.subscriptions.createCheckoutSession"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Stripe",
+          "data": "customer creation and Checkout/Portal session request",
+          "kind": "chiama",
+          "cite": "packages/trpc/routers/subscriptions.ts:546",
+          "has": "stripe.checkout.sessions.create"
+        },
+        {
+          "from": "Stripe",
+          "to": "Payment webhooks routes",
+          "data": "signed subscription lifecycle webhook POST /api/webhooks/stripe",
+          "kind": "chiama",
+          "cite": "packages/api/routes/webhooks.ts:14",
+          "has": ".post(\"/stripe\""
+        },
+        {
+          "from": "Payment webhooks routes",
+          "to": "tRPC API",
+          "data": "subscriptions.handleWebhook verification and sync",
+          "kind": "chiama",
+          "cite": "packages/api/routes/webhooks.ts:23",
+          "has": "handleWebhook"
+        },
+        {
+          "from": "Stripe",
+          "to": "tRPC API",
+          "data": "latest subscription status via stripe.subscriptions.list",
+          "kind": "legge",
+          "cite": "packages/trpc/routers/subscriptions.ts:164",
+          "has": "stripe.subscriptions.list"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Subscription",
+          "data": "upserted Stripe subscription tier and billing period",
+          "kind": "scrive",
+          "cite": "packages/trpc/routers/subscriptions.ts:118",
+          "has": "syncStripeDataToDatabase"
+        },
+        {
+          "from": "tRPC API",
+          "to": "User and auth tables",
+          "data": "updated user bookmark/storage quotas",
+          "kind": "scrive",
+          "cite": "packages/trpc/lib/revenueCat.ts:10",
+          "has": "applyUserTierQuotas"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Upgrade or Manage Billing button on /settings/subscription"
+        },
+        {
+          "node": "Payment webhooks routes",
+          "kind": "rotta",
+          "what": "POST /api/webhooks/stripe"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Subscription",
+          "kind": "state change",
+          "what": "Subscription record synchronized"
+        },
+        {
+          "node": "User and auth tables",
+          "kind": "state change",
+          "what": "Paid or free tier quotas applied"
+        }
+      ]
+    },
+    {
+      "name": "Mobile in-app purchase and RevenueCat webhook sync",
+      "area": "pagamenti e abbonamenti",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "User",
+        "Mobile dashboard and reader screens",
+        "RevenueCat",
+        "Payment webhooks routes",
+        "tRPC API",
+        "Subscription"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Mobile dashboard and reader screens",
+          "data": "in-app subscription purchase or restore",
+          "kind": "attiva",
+          "cite": "apps/mobile/app/dashboard/settings/subscription.tsx:145",
+          "has": "Purchases.restorePurchases"
+        },
+        {
+          "from": "Mobile dashboard and reader screens",
+          "to": "RevenueCat",
+          "data": "identified purchase via react-native-purchases SDK",
+          "kind": "chiama",
+          "cite": "apps/mobile/lib/purchases.ts:3",
+          "has": "react-native-purchases"
+        },
+        {
+          "from": "RevenueCat",
+          "to": "Payment webhooks routes",
+          "data": "bearer-authenticated entitlement event POST /api/webhooks/revenuecat",
+          "kind": "chiama",
+          "cite": "packages/api/routes/webhooks.ts:45",
+          "has": ".post(\"/revenuecat\""
+        },
+        {
+          "from": "Payment webhooks routes",
+          "to": "tRPC API",
+          "data": "subscriptions.handleRevenueCatWebhook",
+          "kind": "chiama",
+          "cite": "packages/api/routes/webhooks.ts:49",
+          "has": "handleRevenueCatWebhook"
+        },
+        {
+          "from": "RevenueCat",
+          "to": "tRPC API",
+          "data": "authoritative customer entitlement state from api.revenuecat.com",
+          "kind": "legge",
+          "cite": "packages/trpc/lib/revenueCat.ts:184",
+          "has": "REVENUECAT_API_ORIGIN"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Subscription",
+          "data": "upserted inAppSubscriptions entitlement row",
+          "kind": "scrive",
+          "cite": "packages/trpc/lib/revenueCat.ts:323",
+          "has": ".insert(inAppSubscriptions)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Mobile dashboard and reader screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Subscription purchase screen in mobile app"
+        },
+        {
+          "node": "Payment webhooks routes",
+          "kind": "rotta",
+          "what": "POST /api/webhooks/revenuecat"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Subscription",
+          "kind": "state change",
+          "what": "In-app entitlement persisted and user quotas updated"
+        }
+      ]
+    },
+    {
+      "name": "Bookmark export and scheduled ZIP backups",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "User",
+        "Settings screens",
+        "Bookmark export route",
+        "tRPC API",
+        "Job queues store",
+        "Backup schedule and worker",
+        "Bookmark",
+        "Automation and sync records",
+        "Asset file store"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Settings screens",
+          "data": "export click or manual backup trigger",
+          "kind": "attiva",
+          "cite": "apps/web/components/settings/BackupSettings.tsx:463",
+          "has": "triggerBackup()"
+        },
+        {
+          "from": "Settings screens",
+          "to": "Bookmark export route",
+          "data": "GET /api/bookmarks/export?format=json|netscape",
+          "kind": "chiama",
+          "cite": "apps/web/components/settings/ImportExport.tsx:67",
+          "has": "/api/bookmarks/export"
+        },
+        {
+          "from": "Bookmark",
+          "to": "Bookmark export route",
+          "data": "all user bookmarks and owned list memberships",
+          "kind": "legge",
+          "cite": "apps/web/app/api/bookmarks/export/route.tsx:38",
+          "has": "caller.bookmarks.getBookmarks"
+        },
+        {
+          "from": "Settings screens",
+          "to": "tRPC API",
+          "data": "backups.triggerBackup mutation",
+          "kind": "chiama",
+          "cite": "apps/web/components/settings/BackupSettings.tsx:445",
+          "has": "api.backups.triggerBackup"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Job queues store",
+          "data": "backup job enqueued on backup_queue",
+          "kind": "scrive",
+          "cite": "packages/trpc/models/backups.ts:68",
+          "has": "BackupQueue.enqueue"
+        },
+        {
+          "from": "Backup schedule and worker",
+          "to": "Job queues store",
+          "data": "scheduled periodic backup jobs",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/backupWorker.ts:91",
+          "has": "BackupQueue.enqueue"
+        },
+        {
+          "from": "Job queues store",
+          "to": "Backup schedule and worker",
+          "data": "backup job execution",
+          "kind": "attiva",
+          "cite": "apps/workers/workers/backupWorker.ts:118",
+          "has": "export class BackupWorker"
+        },
+        {
+          "from": "Backup schedule and worker",
+          "to": "Asset file store",
+          "data": "ZIP backup archive file",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/backupWorker.ts:266",
+          "has": "saveAssetFromFile"
+        },
+        {
+          "from": "Backup schedule and worker",
+          "to": "Automation and sync records",
+          "data": "backup status and asset ID updated",
+          "kind": "scrive",
+          "cite": "packages/db/schema.ts:820",
+          "has": "backupsTable"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Export button or Create Backup button"
+        },
+        {
+          "node": "Backup schedule and worker",
+          "kind": "orario",
+          "what": "node-cron schedule in BackupSchedulingWorker"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Bookmark export route",
+          "kind": "returned value",
+          "what": "Downloadable JSON or Netscape HTML file"
+        },
+        {
+          "node": "Asset file store",
+          "kind": "stored file",
+          "what": "ZIP backup archive stored"
+        }
+      ]
+    },
+    {
+      "name": "Bulk bookmark import session",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "User",
+        "Settings screens",
+        "tRPC API",
+        "Automation and sync records",
+        "Import polling worker",
+        "Bookmark",
+        "Job queues store"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Settings screens",
+          "data": "Pocket, Omnivore, Linkwarden, HTML, or JSON export file",
+          "kind": "attiva",
+          "cite": "apps/web/app/settings/import/page.tsx:1",
+          "has": "import"
+        },
+        {
+          "from": "Settings screens",
+          "to": "tRPC API",
+          "data": "importSessions creation and staged bookmark items",
+          "kind": "chiama",
+          "cite": "packages/trpc/routers/importSessions.ts:55",
+          "has": "export const importSessionsRouter"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Automation and sync records",
+          "data": "importSessions and pending importStagingBookmarks rows",
+          "kind": "scrive",
+          "cite": "packages/trpc/models/importSessions.service.ts:28",
+          "has": "this.repo.create"
+        },
+        {
+          "from": "Automation and sync records",
+          "to": "Import polling worker",
+          "data": "claimed pending staged bookmark batch",
+          "kind": "legge",
+          "cite": "apps/workers/workers/importWorker.ts:211",
+          "has": "importStagingBookmarks"
+        },
+        {
+          "from": "Import polling worker",
+          "to": "Bookmark",
+          "data": "imported bookmarks and list attachments",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/importWorker.ts:232",
+          "has": ".update(importSessions)"
+        },
+        {
+          "from": "Import polling worker",
+          "to": "Job queues store",
+          "data": "low-priority crawl jobs",
+          "kind": "scrive",
+          "cite": "packages/shared-server/src/queues.ts:105",
+          "has": "LowPriorityCrawlerQueue"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Import upload on /settings/import"
+        },
+        {
+          "node": "Import polling worker",
+          "kind": "avvio di un processo",
+          "what": "5-second polling loop in ImportWorker"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Bookmark",
+          "kind": "state change",
+          "what": "Imported bookmarks created and queued for crawling"
+        }
+      ]
+    },
+    {
+      "name": "Mobile offline reading synchronization",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "User",
+        "Mobile dashboard and reader screens",
+        "tRPC API",
+        "Bookmark",
+        "Mobile offline cache"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Mobile dashboard and reader screens",
+          "data": "offline list/article selection or sync refresh",
+          "kind": "attiva",
+          "cite": "apps/mobile/lib/offlineSync.ts:473",
+          "has": "refreshOfflineDownloads"
+        },
+        {
+          "from": "Mobile dashboard and reader screens",
+          "to": "tRPC API",
+          "data": "bookmarks.getBookmarks and bookmarks.getBookmark queries",
+          "kind": "chiama",
+          "cite": "apps/mobile/lib/offlineSync.ts:194",
+          "has": "client.bookmarks.getBookmarks.query"
+        },
+        {
+          "from": "Bookmark",
+          "to": "tRPC API",
+          "data": "bookmark metadata and HTML content",
+          "kind": "legge",
+          "cite": "apps/mobile/lib/offlineSync.ts:396",
+          "has": "client.bookmarks.getBookmark.query"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Mobile offline cache",
+          "data": "synchronized offline article copies and MMKV query shards",
+          "kind": "scrive",
+          "cite": "apps/mobile/lib/offlineSync.ts:388",
+          "has": "synchronizeOfflineCopies"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Mobile dashboard and reader screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Offline sync refresh in mobile app"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mobile offline cache",
+          "kind": "state change",
+          "what": "Bookmarks cached on device for offline reading"
+        }
+      ]
+    },
+    {
+      "name": "Scheduled RSS feed ingestion",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "RSS feed refresh schedule",
+        "Automation and sync records",
+        "Job queues store",
+        "External web pages and RSS feeds",
+        "tRPC API"
+      ],
+      "arrows": [
+        {
+          "from": "Automation and sync records",
+          "to": "RSS feed refresh schedule",
+          "data": "enabled RSS feed subscriptions",
+          "kind": "legge",
+          "cite": "apps/workers/workers/feedWorker.ts:65",
+          "has": "rssFeedsTable.findMany"
+        },
+        {
+          "from": "RSS feed refresh schedule",
+          "to": "Job queues store",
+          "data": "hourly feed fetch jobs on feed_queue",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/feedWorker.ts:94",
+          "has": "FeedQueue.enqueue"
+        },
+        {
+          "from": "Job queues store",
+          "to": "RSS feed refresh schedule",
+          "data": "feed fetch job execution",
+          "kind": "attiva",
+          "cite": "apps/workers/workers/feedWorker.ts:115",
+          "has": "export class FeedWorker"
+        },
+        {
+          "from": "RSS feed refresh schedule",
+          "to": "External web pages and RSS feeds",
+          "data": "HTTP GET of RSS/Atom XML feed",
+          "kind": "chiama",
+          "cite": "apps/workers/workers/feedWorker.ts:203",
+          "has": "fetchWithProxy(feed.url"
+        },
+        {
+          "from": "RSS feed refresh schedule",
+          "to": "tRPC API",
+          "data": "bookmarks.createBookmark for each new feed item",
+          "kind": "chiama",
+          "cite": "apps/workers/workers/feedWorker.ts:304",
+          "has": "trpcClient.bookmarks.createBookmark"
+        },
+        {
+          "from": "RSS feed refresh schedule",
+          "to": "Automation and sync records",
+          "data": "imported feed entry IDs and last-fetch status",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/feedWorker.ts:363",
+          "has": ".insert(rssFeedImportsTable)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "RSS feed refresh schedule",
+          "kind": "orario",
+          "what": "node-cron schedule in FeedRefreshingWorker"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Automation and sync records",
+          "kind": "state change",
+          "what": "Feed sync state recorded and new items imported as bookmarks"
+        }
+      ]
+    },
+    {
+      "name": "Rule engine evaluation and outgoing webhooks",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Job queues store",
+        "Rule engine worker",
+        "Webhook delivery worker",
+        "Automation and sync records",
+        "Bookmark",
+        "User webhook endpoints"
+      ],
+      "arrows": [
+        {
+          "from": "Job queues store",
+          "to": "Rule engine worker",
+          "data": "bookmark event on rule_engine_queue",
+          "kind": "attiva",
+          "cite": "apps/workers/index.ts:96",
+          "has": "RuleEngineWorker.build()"
+        },
+        {
+          "from": "Automation and sync records",
+          "to": "Rule engine worker",
+          "data": "enabled user automation rules",
+          "kind": "legge",
+          "cite": "packages/trpc/lib/ruleEngine.ts:114",
+          "has": "ruleEngineRulesTable.findMany"
+        },
+        {
+          "from": "Rule engine worker",
+          "to": "Bookmark",
+          "data": "rule action mutations (tags, lists, archive, favourite)",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/ruleEngineWorker.ts:20",
+          "has": "export class RuleEngineWorker"
+        },
+        {
+          "from": "Job queues store",
+          "to": "Webhook delivery worker",
+          "data": "webhook event on webhook_queue",
+          "kind": "attiva",
+          "cite": "apps/workers/index.ts:91",
+          "has": "WebhookWorker.build()"
+        },
+        {
+          "from": "Automation and sync records",
+          "to": "Webhook delivery worker",
+          "data": "matching user webhook URLs and tokens",
+          "kind": "legge",
+          "cite": "apps/workers/workers/webhookWorker.ts:76",
+          "has": "webhooksTable.findMany"
+        },
+        {
+          "from": "Bookmark",
+          "to": "Webhook delivery worker",
+          "data": "bookmark payload metadata",
+          "kind": "legge",
+          "cite": "apps/workers/workers/webhookWorker.ts:96",
+          "has": "fetchBookmark(bookmarkId)"
+        },
+        {
+          "from": "Webhook delivery worker",
+          "to": "User webhook endpoints",
+          "data": "HTTP POST JSON event payload",
+          "kind": "chiama",
+          "cite": "apps/workers/workers/webhookWorker.ts:136",
+          "has": "fetchWithProxy(url"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Rule engine worker",
+          "kind": "messaggio",
+          "what": "Job dequeued from rule_engine_queue"
+        },
+        {
+          "node": "Webhook delivery worker",
+          "kind": "messaggio",
+          "what": "Job dequeued from webhook_queue"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Bookmark",
+          "kind": "state change",
+          "what": "Automated rule actions applied"
+        },
+        {
+          "node": "User webhook endpoints",
+          "kind": "external message",
+          "what": "Webhook HTTP POST delivered"
+        }
+      ]
+    },
+    {
+      "name": "AI assistant bookmark operations over MCP",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "AI client",
+        "MCP server",
+        "REST API v1",
+        "tRPC API",
+        "Bookmark"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "AI client",
+          "data": "natural-language prompt to search or manage bookmarks",
+          "kind": "attiva",
+          "cite": "apps/mcp/src/index.ts:11",
+          "has": "serveStdio(createMcpServer)"
+        },
+        {
+          "from": "AI client",
+          "to": "MCP server",
+          "data": "MCP tool call over stdio",
+          "kind": "chiama",
+          "cite": "apps/mcp/src/bookmarks.ts:92",
+          "has": "registerTool("
+        },
+        {
+          "from": "MCP server",
+          "to": "REST API v1",
+          "data": "bearer-authenticated REST v1 request via @karakeep/sdk",
+          "kind": "chiama",
+          "cite": "apps/mcp/src/bookmarks.ts:63",
+          "has": "karakeepClient.GET(\"/bookmarks/search\""
+        },
+        {
+          "from": "REST API v1",
+          "to": "tRPC API",
+          "data": "scoped tRPC procedure invocation",
+          "kind": "chiama",
+          "cite": "packages/api/routes/bookmarks.ts:56",
+          "has": "c.var.api."
+        },
+        {
+          "from": "Bookmark",
+          "to": "tRPC API",
+          "data": "requested bookmarks, lists, tags, or highlights",
+          "kind": "legge",
+          "cite": "packages/trpc/models/bookmarks.ts:431",
+          "has": "loadMulti"
+        },
+        {
+          "from": "MCP server",
+          "to": "AI client",
+          "data": "Markdown/JSON tool result",
+          "kind": "trasferisce",
+          "cite": "apps/mcp/src/shared.ts:75",
+          "has": "turndownService"
+        }
+      ],
+      "entries": [
+        {
+          "node": "MCP server",
+          "kind": "comando",
+          "what": "MCP tool invocation over stdio"
+        }
+      ],
+      "effects": [
+        {
+          "node": "AI client",
+          "kind": "returned value",
+          "what": "Bookmark data or mutation confirmation returned to AI host"
+        }
+      ]
+    },
+    {
+      "name": "Transactional email delivery for password reset and problem reports",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Sign-in and registration screens",
+        "Settings screens",
+        "Web authentication service",
+        "tRPC API",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Sign-in and registration screens",
+          "data": "password reset request email",
+          "kind": "attiva",
+          "cite": "apps/web/lib/auth/client.ts:161",
+          "has": "requestPasswordReset"
+        },
+        {
+          "from": "Sign-in and registration screens",
+          "to": "Web authentication service",
+          "data": "POST /api/auth/request-password-reset",
+          "kind": "chiama",
+          "cite": "apps/web/server/auth.ts:475",
+          "has": "sendPasswordResetEmail"
+        },
+        {
+          "from": "Web authentication service",
+          "to": "SMTP mail server",
+          "data": "password reset email via Nodemailer",
+          "kind": "chiama",
+          "cite": "packages/trpc/email.ts:143",
+          "has": "transporter.sendMail"
+        },
+        {
+          "from": "User",
+          "to": "Settings screens",
+          "data": "problem report message",
+          "kind": "attiva",
+          "cite": "packages/trpc/routers/problemReports.ts:16",
+          "has": "problemReports.submit"
+        },
+        {
+          "from": "Settings screens",
+          "to": "tRPC API",
+          "data": "problemReports.submit mutation",
+          "kind": "chiama",
+          "cite": "packages/trpc/routers/problemReports.ts:12",
+          "has": "problemReportsAppRouter"
+        },
+        {
+          "from": "tRPC API",
+          "to": "SMTP mail server",
+          "data": "problem report email to PROBLEM_REPORTS_EMAIL",
+          "kind": "chiama",
+          "cite": "packages/trpc/email.ts:95",
+          "has": "transporter.sendMail"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Sign-in and registration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Forgot password form on /forgot-password"
+        },
+        {
+          "node": "Settings screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Problem report dialog"
+        }
+      ],
+      "effects": [
+        {
+          "node": "SMTP mail server",
+          "kind": "external message",
+          "what": "Transactional email handed to SMTP relay"
+        }
+      ]
+    },
+    {
+      "name": "Admin user management, maintenance tasks, and update check",
+      "area": "amministrazione",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin panel",
+        "tRPC API",
+        "User and auth tables",
+        "Job queues store",
+        "Admin maintenance worker",
+        "Asset file store",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin panel",
+          "data": "user role/quota edit or maintenance task trigger",
+          "kind": "attiva",
+          "cite": "apps/web/app/admin/users/page.tsx:19",
+          "has": "AdminUsersPage"
+        },
+        {
+          "from": "Admin panel",
+          "to": "tRPC API",
+          "data": "admin.updateUser or maintenance enqueue call",
+          "kind": "chiama",
+          "cite": "packages/trpc/routers/admin.ts:560",
+          "has": "updateUser: adminUsersProcedure"
+        },
+        {
+          "from": "tRPC API",
+          "to": "User and auth tables",
+          "data": "updated role and storage/bookmark quotas",
+          "kind": "scrive",
+          "cite": "packages/trpc/routers/admin.ts:561",
+          "has": "updateUserSchema"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Job queues store",
+          "data": "admin maintenance job (tidyAssets, purgeBookmarksOverQuota, migrateLinkHtmlContent)",
+          "kind": "scrive",
+          "cite": "packages/trpc/routers/admin.ts:472",
+          "has": "AdminMaintenanceQueue.enqueue"
+        },
+        {
+          "from": "Job queues store",
+          "to": "Admin maintenance worker",
+          "data": "maintenance task execution",
+          "kind": "attiva",
+          "cite": "apps/workers/workers/adminMaintenanceWorker.ts:22",
+          "has": "AdminMaintenanceQueue"
+        },
+        {
+          "from": "Admin maintenance worker",
+          "to": "Asset file store",
+          "data": "removal of orphaned assets",
+          "kind": "scrive",
+          "cite": "apps/workers/workers/adminMaintenanceWorker.ts:15",
+          "has": "runTidyAssetsTask"
+        },
+        {
+          "from": "GitHub",
+          "to": "Admin panel",
+          "data": "latest Karakeep release version from GitHub Releases API",
+          "kind": "legge",
+          "cite": "apps/web/components/admin/BasicStats.tsx:18",
+          "has": "fetch(REPO_LATEST_RELEASE_API)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Admin panel",
+          "kind": "controllo dell'interfaccia",
+          "what": "Admin console actions on /admin/*"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and auth tables",
+          "kind": "state change",
+          "what": "User quota/role updated"
+        },
+        {
+          "node": "Asset file store",
+          "kind": "state change",
+          "what": "Orphan assets cleaned up"
+        },
+        {
+          "node": "Admin panel",
+          "kind": "shown value",
+          "what": "Latest release status displayed"
+        }
+      ]
+    },
+    {
+      "name": "CI verification and multi-arch container release",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "CI and release workflows",
+        "Github Actions",
+        "Tests and developer tools",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "CI and release workflows",
+          "data": "git push, pull request, or release tag",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:4",
+          "has": "pull_request:"
+        },
+        {
+          "from": "CI and release workflows",
+          "to": "Github Actions",
+          "data": "workflow jobs for lint, typecheck, unit tests, E2E tests, and Docker Bake builds",
+          "kind": "chiama",
+          "cite": ".github/workflows/ci.yml:199",
+          "has": "run: pnpm test"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Tests and developer tools",
+          "data": "unit and Docker Compose Playwright E2E test execution",
+          "kind": "chiama",
+          "cite": ".github/workflows/ci.yml:192",
+          "has": "playwright install"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "data": "multi-arch web, workers, aio, cli, mcp, and chrome images pushed to ghcr.io",
+          "kind": "scrive",
+          "cite": ".github/workflows/docker.yml:52",
+          "has": "push: true"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CI and release workflows",
+          "kind": "evento del repository",
+          "what": "Push, pull request, or release tag"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tests and developer tools",
+          "kind": "returned value",
+          "what": "CI test and OpenAPI drift check results"
+        },
+        {
+          "node": "GitHub",
+          "kind": "published artifact",
+          "what": "Published multi-arch Docker images in GHCR"
+        }
+      ]
+    },
+    {
+      "name": "Runtime metrics, tracing, error reporting, and sandbox offloading",
+      "area": "esercizio",
+      "types": [
+        "tecnico",
+        "operativo"
+      ],
+      "nodes": [
+        "Prometheus",
+        "Health, version, metrics and public routes",
+        "Remote sandbox HTTP server",
+        "Link crawler worker",
+        "Web app",
+        "OpenTelemetry Collector",
+        "Mobile app",
+        "Sentry"
+      ],
+      "arrows": [
+        {
+          "from": "Prometheus",
+          "to": "Health, version, metrics and public routes",
+          "data": "GET /api/metrics scrape with bearer token",
+          "kind": "chiama",
+          "cite": "packages/api/routes/metrics.ts:26",
+          "has": "printMetrics"
+        },
+        {
+          "from": "Prometheus",
+          "to": "Remote sandbox HTTP server",
+          "data": "GET /metrics scrape from workers HTTP server",
+          "kind": "chiama",
+          "cite": "apps/workers/server.ts:16",
+          "has": "\"/metrics\""
+        },
+        {
+          "from": "Link crawler worker",
+          "to": "Remote sandbox HTTP server",
+          "data": "bearer-authenticated multipart offload of untrusted page crawls, video downloads, PDFs, and OCR",
+          "kind": "chiama",
+          "cite": "apps/workers/workers/sandbox/client.ts:42",
+          "has": "await fetch("
+        },
+        {
+          "from": "Web app",
+          "to": "OpenTelemetry Collector",
+          "data": "OTLP distributed traces and structured event logs",
+          "kind": "scrive",
+          "cite": "apps/web/instrumentation.node.ts:8",
+          "has": "initTracing(\"web\")"
+        },
+        {
+          "from": "Mobile app",
+          "to": "Sentry",
+          "data": "mobile crash reports and exceptions",
+          "kind": "scrive",
+          "cite": "apps/mobile/app/_layout.tsx:25",
+          "has": "Sentry.init("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Health, version, metrics and public routes",
+          "kind": "rotta",
+          "what": "GET /api/metrics"
+        },
+        {
+          "node": "Remote sandbox HTTP server",
+          "kind": "rotta",
+          "what": "GET /metrics and POST /sandbox/v1/*"
+        },
+        {
+          "node": "Web app",
+          "kind": "avvio di un processo",
+          "what": "OpenTelemetry SDK initialization in instrumentation.node.ts"
+        },
+        {
+          "node": "Mobile app",
+          "kind": "avvio di un processo",
+          "what": "Sentry SDK initialization in app/_layout.tsx"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Health, version, metrics and public routes",
+          "kind": "returned value",
+          "what": "Prometheus text exposition returned"
+        },
+        {
+          "node": "Remote sandbox HTTP server",
+          "kind": "returned value",
+          "what": "Metrics or sandbox crawl/parse result returned"
+        },
+        {
+          "node": "OpenTelemetry Collector",
+          "kind": "telemetry",
+          "what": "Traces and event logs exported"
+        },
+        {
+          "node": "Sentry",
+          "kind": "telemetry",
+          "what": "Mobile error events recorded"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": true
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": true
+    },
+    {
+      "name": "amministrazione",
+      "present": true
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/browser-extension",
+      "manifest": "apps/browser-extension/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/cli",
+      "manifest": "apps/cli/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/landing",
+      "manifest": "apps/landing/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/mcp",
+      "manifest": "apps/mcp/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/mobile",
+      "manifest": "apps/mobile/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/web",
+      "manifest": "apps/web/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/workers",
+      "manifest": "apps/workers/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "docs",
+      "manifest": "docs/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/api",
+      "manifest": "packages/api/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/benchmarks",
+      "manifest": "packages/benchmarks/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/db",
+      "manifest": "packages/db/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/e2e_tests",
+      "manifest": "packages/e2e_tests/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/open-api",
+      "manifest": "packages/open-api/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/plugins",
+      "manifest": "packages/plugins/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/sdk",
+      "manifest": "packages/sdk/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/shared",
+      "manifest": "packages/shared/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/shared-react",
+      "manifest": "packages/shared-react/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/shared-server",
+      "manifest": "packages/shared-server/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/trpc",
+      "manifest": "packages/trpc/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "tooling/github",
+      "manifest": "tooling/github/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "tooling/oxlint",
+      "manifest": "tooling/oxlint/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "tooling/tailwind",
+      "manifest": "tooling/tailwind/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "tooling/typescript",
+      "manifest": "tooling/typescript/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "tools/compare-models",
+      "manifest": "tools/compare-models/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "tools/seed-snapshot",
+      "manifest": "tools/seed-snapshot/package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "release-notes, charts, screenshots, snapshots, patches, skills, .agents, .claude, and .husky directories",
+      "why": "Non-runtime documentation, release notes, static assets, pnpm dependency patches, seed tarballs, git hooks, and AI coding assistant skills; not architectural runtime components."
+    },
+    {
+      "what": "chatSessions and chatMessages tables in packages/db/schema.ts (lines 702-742) and CHAT_ENABLED/CHAT_MODEL config flags",
+      "why": "Database schema and config flags exist for bookmark chat, but no active chat HTTP route or tRPC router is mounted in the checked-out commit."
+    },
+    {
+      "what": "Optional Redis rate limiter and Restate queue plugins",
+      "why": "Registered dynamically by packages/shared-server/src/plugins.ts only when REDIS_URL or RESTATE_INGRESS_ADDR is configured; default runtime uses in-memory rate limiting and SQLite Liteque."
+    },
+    {
+      "what": "Helm chart repository referenced by charts/README.md",
+      "why": "Actual Helm chart templates live outside this repository; charts/ only contains a README pointer."
+    }
+  ]
+}

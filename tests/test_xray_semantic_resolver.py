@@ -424,8 +424,10 @@ class SemanticResolverTests(unittest.TestCase):
     def test_cli_reports_candidate_counts_and_source_spans(self):
         source = self.add("core.py", "VALUE = 42\n")
         self.add("main.py", "from core import VALUE\nprint(VALUE)\n")
-        completed = subprocess.run([sys.executable, "-B", str(SCRIPTS / "usage_finder.py"), "VALUE", str(source)],
-                                   cwd=self.root, capture_output=True, text=True, timeout=30)
+        import os
+        completed = subprocess.run([sys.executable, "-B", "-m", "daodan.core.usage_finder", "VALUE", str(source)],
+                                   cwd=self.root, env={**os.environ, "PYTHONPATH": str(SCRIPTS.parents[1])},
+                                   capture_output=True, text=True, timeout=30)
         self.assertEqual(completed.returncode, 0, completed.stderr)
         import json
         result = json.loads(completed.stdout)

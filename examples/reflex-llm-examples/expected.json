@@ -1,0 +1,379 @@
+{
+  "languages": [
+    {"path": "agentic_rag/chat/chat.py", "language": "Python"},
+    {"path": "agentic_rag/rxconfig.py", "language": "Python"},
+    {"path": "rag_app/rag_app/rag_app.py", "language": "Python"},
+    {"path": "browser_use_locally/assets/chakra_color_mode_provider.js", "language": "JavaScript"},
+    {"path": "chat_with_pdf_locally/assets/chakra_color_mode_provider.js", "language": "JavaScript"},
+    {"path": "deepseek_r1_rag/assets/chakra_color_mode_provider.js", "language": "JavaScript"},
+    {"path": ".github/workflows/export.yml", "language": "YAML"},
+    {"path": "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml", "language": "YAML"},
+    {"path": "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml", "language": "YAML"}
+  ],
+  "excluded": [
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "README.md", "why": "documentation"},
+    {"path": "agentic_rag/LICENSE", "why": "documentation"},
+    {"path": "agentic_rag/README.md", "why": "documentation"},
+    {"path": "agentic_rag/db/", "why": "binary"},
+    {"path": "ai_stock_analyst_agent/LICENSE", "why": "documentation"},
+    {"path": "ai_stock_analyst_agent/README.md", "why": "documentation"},
+    {"path": "browser_use_locally/LICENSE", "why": "documentation"},
+    {"path": "browser_use_locally/README.md", "why": "documentation"},
+    {"path": "browser_use_locally/uploaded_files/Attention is all you need.pdf", "why": "binary"},
+    {"path": "chat_with_github/LICENSE", "why": "documentation"},
+    {"path": "chat_with_github/README.md", "why": "documentation"},
+    {"path": "chat_with_pdf_locally/LICENSE", "why": "documentation"},
+    {"path": "chat_with_pdf_locally/README.md", "why": "documentation"},
+    {"path": "chat_with_pdf_locally/uploaded_files/Attention is all you need.pdf", "why": "binary"},
+    {"path": "deepseek_r1_chatui/LICENSE", "why": "documentation"},
+    {"path": "deepseek_r1_chatui/README.md", "why": "documentation"},
+    {"path": "deepseek_r1_chatui/assets/deepseek_logo.png", "why": "binary"},
+    {"path": "deepseek_r1_chatui/assets/favicon.ico", "why": "binary"},
+    {"path": "deepseek_r1_rag/LICENSE", "why": "documentation"},
+    {"path": "deepseek_r1_rag/README.md", "why": "documentation"},
+    {"path": "deepseek_r1_rag/uploaded_files/Attention is all you need.pdf", "why": "binary"},
+    {"path": "multi_modal_ai_agent/.DS_Store", "why": "binary"},
+    {"path": "multi_modal_ai_agent/LICENSE", "why": "documentation"},
+    {"path": "multi_modal_ai_agent/README.md", "why": "documentation"},
+    {"path": "multi_modal_ai_agent/__pycache__/", "why": "generated"},
+    {"path": "multi_modal_ai_agent/multi_modal_agent/__pycache__/", "why": "generated"},
+    {"path": "multi_modal_medical_agent/LICENSE", "why": "documentation"},
+    {"path": "multi_modal_medical_agent/README.md", "why": "documentation"},
+    {"path": "multi_modal_medical_agent/uploaded_files/image (16).png", "why": "binary"},
+    {"path": "news_agent/.DS_Store", "why": "binary"},
+    {"path": "news_agent/LICENSE", "why": "documentation"},
+    {"path": "news_agent/README.md", "why": "documentation"},
+    {"path": "open_deep_researcher/LICENSE", "why": "documentation"},
+    {"path": "open_deep_researcher/README.md", "why": "documentation"},
+    {"path": "rag_app/LICENSE", "why": "documentation"},
+    {"path": "rag_app/assets/favicon.ico", "why": "binary"},
+    {"path": "rag_with_docling/LICENSE", "why": "documentation"},
+    {"path": "rag_with_docling/README.md", "why": "documentation"}
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "agentic_rag",
+      "manifest": "agentic_rag/requirements.txt",
+      "source_roots": ["agentic_rag"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["agentic_rag/rxconfig.py", "agentic_rag/chat/chat.py"],
+        "packages": ["chat"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "ai_stock_analyst_agent",
+      "manifest": "ai_stock_analyst_agent/requirements.txt",
+      "source_roots": ["ai_stock_analyst_agent"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["ai_stock_analyst_agent/rxconfig.py", "ai_stock_analyst_agent/agent/agent.py"],
+        "packages": ["agent"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "browser_use_locally",
+      "manifest": "browser_use_locally/requirements.txt",
+      "source_roots": ["browser_use_locally"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["browser_use_locally/rxconfig.py", "browser_use_locally/browser_agent/browser_agent.py"],
+        "packages": ["browser_agent"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "chat_with_github",
+      "manifest": "chat_with_github/requirements.txt",
+      "source_roots": ["chat_with_github"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["chat_with_github/rxconfig.py", "chat_with_github/chat/chat.py"],
+        "packages": ["chat"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "chat_with_pdf_locally",
+      "manifest": "chat_with_pdf_locally/requirements.txt",
+      "source_roots": ["chat_with_pdf_locally"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["chat_with_pdf_locally/rxconfig.py", "chat_with_pdf_locally/chat/chat.py"],
+        "packages": ["chat"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "deepseek_r1_chatui",
+      "manifest": "deepseek_r1_chatui/requirements.txt",
+      "source_roots": ["deepseek_r1_chatui"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["deepseek_r1_chatui/rxconfig.py", "deepseek_r1_chatui/chat/chat.py"],
+        "packages": ["chat"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "deepseek_r1_rag",
+      "manifest": "deepseek_r1_rag/requirements.txt",
+      "source_roots": ["deepseek_r1_rag"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["deepseek_r1_rag/rxconfig.py", "deepseek_r1_rag/chat/chat.py"],
+        "packages": ["chat"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "multi_modal_ai_agent",
+      "manifest": "multi_modal_ai_agent/requirements.txt",
+      "source_roots": ["multi_modal_ai_agent"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["multi_modal_ai_agent/rxconfig.py", "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py"],
+        "packages": ["multi_modal_agent"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "multi_modal_medical_agent",
+      "manifest": "multi_modal_medical_agent/requirements.txt",
+      "source_roots": ["multi_modal_medical_agent"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["multi_modal_medical_agent/rxconfig.py", "multi_modal_medical_agent/agent/agent.py"],
+        "packages": ["agent"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "news_agent",
+      "manifest": "news_agent/requirements.txt",
+      "source_roots": ["news_agent"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["news_agent/rxconfig.py", "news_agent/news_agent/news_agent.py"],
+        "packages": ["news_agent"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "open_deep_researcher",
+      "manifest": "open_deep_researcher/requirements.txt",
+      "source_roots": ["open_deep_researcher"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["open_deep_researcher/rxconfig.py", "open_deep_researcher/researcher/researcher.py"],
+        "packages": ["researcher"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "rag_app",
+      "manifest": "rag_app/requirements.txt",
+      "source_roots": ["rag_app"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["rag_app/rxconfig.py", "rag_app/rag_app/rag_app.py"],
+        "packages": ["rag_app"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "rag_with_docling",
+      "manifest": "rag_with_docling/requirements.txt",
+      "source_roots": ["rag_with_docling"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["rag_with_docling/rxconfig.py", "rag_with_docling/chat/chat.py"],
+        "packages": ["chat"]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/export.yml#jobs.check-export.steps.setup-uv.python-version"
+    }
+  ],
+  "dependencies": [
+    {"unit": "agentic_rag", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "agno", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "google-generativeai", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "bs4", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "duckduckgo-search", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "qdrant-client", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "pgvector", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "psycopg", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "pypdf", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "sqlalchemy", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+    {"unit": "agentic_rag", "name": "google-genai", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "agentic_rag/requirements.txt"},
+
+    {"unit": "ai_stock_analyst_agent", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "ai_stock_analyst_agent/requirements.txt"},
+    {"unit": "ai_stock_analyst_agent", "name": "agno", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "ai_stock_analyst_agent/requirements.txt"},
+    {"unit": "ai_stock_analyst_agent", "name": "google-generativeai", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "ai_stock_analyst_agent/requirements.txt"},
+    {"unit": "ai_stock_analyst_agent", "name": "duckduckgo-search", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "ai_stock_analyst_agent/requirements.txt"},
+    {"unit": "ai_stock_analyst_agent", "name": "yfinance", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "ai_stock_analyst_agent/requirements.txt"},
+    {"unit": "ai_stock_analyst_agent", "name": "google-genai", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "ai_stock_analyst_agent/requirements.txt"},
+
+    {"unit": "browser_use_locally", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "browser_use_locally/requirements.txt"},
+    {"unit": "browser_use_locally", "name": "browser-use", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "browser_use_locally/requirements.txt"},
+    {"unit": "browser_use_locally", "name": "langchain-ollama", "declared": "==0.2.2", "resolved": null, "scope": "runtime", "declared_in": "browser_use_locally/requirements.txt"},
+    {"unit": "browser_use_locally", "name": "ollama", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "browser_use_locally/requirements.txt"},
+    {"unit": "browser_use_locally", "name": "playwright", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "browser_use_locally/requirements.txt"},
+
+    {"unit": "chat_with_github", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "chat_with_github/requirements.txt"},
+    {"unit": "chat_with_github", "name": "embedchain", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "chat_with_github/requirements.txt"},
+    {"unit": "chat_with_github", "name": "ollama", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "chat_with_github/requirements.txt"},
+
+    {"unit": "chat_with_pdf_locally", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "chat_with_pdf_locally/requirements.txt"},
+    {"unit": "chat_with_pdf_locally", "name": "embedchain", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "chat_with_pdf_locally/requirements.txt"},
+    {"unit": "chat_with_pdf_locally", "name": "ollama", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "chat_with_pdf_locally/requirements.txt"},
+
+    {"unit": "deepseek_r1_chatui", "name": "reflex", "declared": ">=0.7.11", "resolved": null, "scope": "runtime", "declared_in": "deepseek_r1_chatui/requirements.txt"},
+    {"unit": "deepseek_r1_chatui", "name": "langchain", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "deepseek_r1_chatui/requirements.txt"},
+    {"unit": "deepseek_r1_chatui", "name": "ollama", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "deepseek_r1_chatui/requirements.txt"},
+
+    {"unit": "deepseek_r1_rag", "name": "reflex", "declared": ">=0.7.11", "resolved": null, "scope": "runtime", "declared_in": "deepseek_r1_rag/requirements.txt"},
+    {"unit": "deepseek_r1_rag", "name": "ollama", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "deepseek_r1_rag/requirements.txt"},
+    {"unit": "deepseek_r1_rag", "name": "llama_index", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "deepseek_r1_rag/requirements.txt"},
+    {"unit": "deepseek_r1_rag", "name": "llama-index-embeddings-huggingface", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "deepseek_r1_rag/requirements.txt"},
+    {"unit": "deepseek_r1_rag", "name": "llama-index-llms-ollama", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "deepseek_r1_rag/requirements.txt"},
+
+    {"unit": "multi_modal_ai_agent", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "multi_modal_ai_agent/requirements.txt"},
+    {"unit": "multi_modal_ai_agent", "name": "phidata", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "multi_modal_ai_agent/requirements.txt"},
+    {"unit": "multi_modal_ai_agent", "name": "google-generativeai", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "multi_modal_ai_agent/requirements.txt"},
+    {"unit": "multi_modal_ai_agent", "name": "duckduckgo-search", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "multi_modal_ai_agent/requirements.txt"},
+
+    {"unit": "multi_modal_medical_agent", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "multi_modal_medical_agent/requirements.txt"},
+    {"unit": "multi_modal_medical_agent", "name": "agno", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "multi_modal_medical_agent/requirements.txt"},
+    {"unit": "multi_modal_medical_agent", "name": "google-generativeai", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "multi_modal_medical_agent/requirements.txt"},
+    {"unit": "multi_modal_medical_agent", "name": "duckduckgo-search", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "multi_modal_medical_agent/requirements.txt"},
+    {"unit": "multi_modal_medical_agent", "name": "phidata", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "multi_modal_medical_agent/requirements.txt"},
+    {"unit": "multi_modal_medical_agent", "name": "pillow", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "multi_modal_medical_agent/requirements.txt"},
+
+    {"unit": "news_agent", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "news_agent/requirements.txt"},
+    {"unit": "news_agent", "name": "swarm", "declared": "git+https://github.com/openai/swarm.git", "resolved": null, "scope": "runtime", "declared_in": "news_agent/requirements.txt"},
+    {"unit": "news_agent", "name": "duckduckgo-search", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "news_agent/requirements.txt"},
+    {"unit": "news_agent", "name": "dotenv", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "news_agent/requirements.txt"},
+
+    {"unit": "open_deep_researcher", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "open_deep_researcher/requirements.txt"},
+    {"unit": "open_deep_researcher", "name": "google-generativeai", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "open_deep_researcher/requirements.txt"},
+    {"unit": "open_deep_researcher", "name": "aiohttp", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "open_deep_researcher/requirements.txt"},
+
+    {"unit": "rag_app", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "rag_app/requirements.txt"},
+    {"unit": "rag_app", "name": "google-generativeai", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "rag_app/requirements.txt"},
+
+    {"unit": "rag_with_docling", "name": "reflex", "declared": "==0.7.11", "resolved": null, "scope": "runtime", "declared_in": "rag_with_docling/requirements.txt"},
+    {"unit": "rag_with_docling", "name": "agno", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "rag_with_docling/requirements.txt"},
+    {"unit": "rag_with_docling", "name": "llama_index", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "rag_with_docling/requirements.txt"},
+    {"unit": "rag_with_docling", "name": "llama-index-llms-ollama", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "rag_with_docling/requirements.txt"},
+    {"unit": "rag_with_docling", "name": "llama-index-embeddings-huggingface", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "rag_with_docling/requirements.txt"},
+    {"unit": "rag_with_docling", "name": "llama-index-readers-docling", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "rag_with_docling/requirements.txt"}
+  ],
+  "frameworks": [
+    {"name": "Reflex", "unit": "agentic_rag", "evidence": "agentic_rag/rxconfig.py#L4"},
+    {"name": "Agno", "unit": "agentic_rag", "evidence": "agentic_rag/chat/components/chat.py#L10"},
+    {"name": "Reflex", "unit": "ai_stock_analyst_agent", "evidence": "ai_stock_analyst_agent/rxconfig.py#L4"},
+    {"name": "Agno", "unit": "ai_stock_analyst_agent", "evidence": "ai_stock_analyst_agent/agent/agent.py#L7"},
+    {"name": "Reflex", "unit": "browser_use_locally", "evidence": "browser_use_locally/rxconfig.py#L3"},
+    {"name": "Browser Use", "unit": "browser_use_locally", "evidence": "browser_use_locally/browser_agent/browser_agent.py#L3"},
+    {"name": "LangChain", "unit": "browser_use_locally", "evidence": "browser_use_locally/browser_agent/browser_agent.py#L2"},
+    {"name": "Playwright", "unit": "browser_use_locally", "evidence": "browser_use_locally/requirements.txt#L5"},
+    {"name": "Chakra UI", "unit": "browser_use_locally", "evidence": "browser_use_locally/assets/chakra_color_mode_provider.js#L1"},
+    {"name": "Reflex", "unit": "chat_with_github", "evidence": "chat_with_github/rxconfig.py#L4"},
+    {"name": "EmbedChain", "unit": "chat_with_github", "evidence": "chat_with_github/chat/chat.py#L7"},
+    {"name": "Reflex", "unit": "chat_with_pdf_locally", "evidence": "chat_with_pdf_locally/rxconfig.py#L4"},
+    {"name": "EmbedChain", "unit": "chat_with_pdf_locally", "evidence": "chat_with_pdf_locally/chat/components/chat.py#L8"},
+    {"name": "Chakra UI", "unit": "chat_with_pdf_locally", "evidence": "chat_with_pdf_locally/assets/chakra_color_mode_provider.js#L1"},
+    {"name": "Reflex", "unit": "deepseek_r1_chatui", "evidence": "deepseek_r1_chatui/rxconfig.py#L4"},
+    {"name": "LangChain", "unit": "deepseek_r1_chatui", "evidence": "deepseek_r1_chatui/chat/state.py#L5"},
+    {"name": "Reflex", "unit": "deepseek_r1_rag", "evidence": "deepseek_r1_rag/rxconfig.py#L4"},
+    {"name": "LlamaIndex", "unit": "deepseek_r1_rag", "evidence": "deepseek_r1_rag/chat/components/chat.py#L9"},
+    {"name": "Chakra UI", "unit": "deepseek_r1_rag", "evidence": "deepseek_r1_rag/assets/chakra_color_mode_provider.js#L1"},
+    {"name": "Reflex", "unit": "multi_modal_ai_agent", "evidence": "multi_modal_ai_agent/rxconfig.py#L3"},
+    {"name": "Tailwind CSS", "unit": "multi_modal_ai_agent", "evidence": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py#L94"},
+    {"name": "Reflex", "unit": "multi_modal_medical_agent", "evidence": "multi_modal_medical_agent/rxconfig.py#L4"},
+    {"name": "Phidata", "unit": "multi_modal_medical_agent", "evidence": "multi_modal_medical_agent/agent/agent.py#L3"},
+    {"name": "Tailwind CSS", "unit": "multi_modal_medical_agent", "evidence": "multi_modal_medical_agent/agent/agent.py#L138"},
+    {"name": "Reflex", "unit": "news_agent", "evidence": "news_agent/rxconfig.py#L4"},
+    {"name": "OpenAI Swarm", "unit": "news_agent", "evidence": "news_agent/news_agent/news_agent.py#L3"},
+    {"name": "Reflex", "unit": "open_deep_researcher", "evidence": "open_deep_researcher/rxconfig.py#L4"},
+    {"name": "Reflex", "unit": "rag_app", "evidence": "rag_app/rxconfig.py#L3"},
+    {"name": "Reflex", "unit": "rag_with_docling", "evidence": "rag_with_docling/rxconfig.py#L4"},
+    {"name": "LlamaIndex", "unit": "rag_with_docling", "evidence": "rag_with_docling/chat/chat.py#L11"},
+    {"name": "Docling", "unit": "rag_with_docling", "evidence": "rag_with_docling/chat/chat.py#L19"}
+  ],
+  "services": [
+    {"name": "PostgreSQL", "kind": "database", "evidence": "agentic_rag/chat/components/chat.py#L25"},
+    {"name": "ChromaDB", "kind": "database", "evidence": "chat_with_pdf_locally/chat/components/chat.py#L92"},
+    {"name": "Google Gemini", "kind": "llm", "evidence": "agentic_rag/chat/components/chat.py#L37"},
+    {"name": "Ollama", "kind": "llm", "evidence": "deepseek_r1_chatui/chat/state.py#L7"},
+    {"name": "DuckDuckGo", "kind": "search", "evidence": "news_agent/news_agent/news_agent.py#L22"},
+    {"name": "Yahoo Finance", "kind": "api", "evidence": "ai_stock_analyst_agent/agent/agent.py#L91"},
+    {"name": "GitHub", "kind": "api", "evidence": "chat_with_github/chat/chat.py#L90"},
+    {"name": "Hugging Face", "kind": "ml", "evidence": "deepseek_r1_rag/chat/components/chat.py#L93"},
+    {"name": "SerpApi", "kind": "search", "evidence": "open_deep_researcher/researcher/researcher.py#L15"},
+    {"name": "Jina Reader", "kind": "api", "evidence": "open_deep_researcher/researcher/researcher.py#L16"}
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [],
+  "traps": [
+    "13 independent Reflex apps live in top-level folders with no workspace manifest, no pyproject.toml, and no lockfiles; each manifest is a plain requirements.txt with no project name so every unit has name null and is referenced by its root folder",
+    "six apps share app_name='chat' in rxconfig.py (agentic_rag, chat_with_github, chat_with_pdf_locally, deepseek_r1_chatui, deepseek_r1_rag, rag_with_docling) and two share app_name='agent' (ai_stock_analyst_agent, multi_modal_medical_agent)",
+    "most requirements.txt entries have no version pins; only reflex (==0.7.11 or >=0.7.11) and langchain-ollama==0.2.2 specify versions, and agentic_rag declares psycopg with the [binary] extra",
+    "news_agent/requirements.txt declares a direct Git URL dependency git+https://github.com/openai/swarm.git and lists dotenv instead of python-dotenv even though code imports from dotenv import load_dotenv",
+    "several manifests declare packages never imported by the active app: qdrant-client and bs4 in agentic_rag, duckduckgo-search in ai_stock_analyst_agent, phidata and duckduckgo-search in multi_modal_ai_agent, agno in multi_modal_medical_agent and rag_with_docling",
+    "rag_with_docling/chat/chat.py imports pandas directly without declaring pandas in rag_with_docling/requirements.txt; multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py imports agno which is absent from multi_modal_ai_agent/requirements.txt",
+    "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py imports google.generativeai as genai but calls genai.Client(), which belongs to the google-genai SDK rather than google-generativeai",
+    "six apps define a custom rx.Component subclass referencing the npm package react-loading-icons without any package.json in the repository; Reflex installs npm dependencies during compilation",
+    "Python 3.12 is declared only in .github/workflows/export.yml via astral-sh/setup-uv@v6, which discovers all 13 apps dynamically with find . -maxdepth 2 -type f -name rxconfig.py",
+    "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml and deepseek_r1_chatui/.github/workflows/repository_dispatch.yml are nested GitHub workflows that do not run in GitHub Actions from the repository root",
+    "multi_modal_ai_agent commits ignored __pycache__/*.pyc bytecode (including stale .pyc files for deleted modules) and .DS_Store; news_agent commits .DS_Store and a tracked .env file; agentic_rag commits unused binary ChromaDB files under agentic_rag/db/ even though the app uses PostgreSQL with pgvector",
+    "rag_app has no README.md and reads the Gemini key from environment variable KEY instead of GOOGLE_API_KEY",
+    "open_deep_researcher/researcher/researcher.py defines hardcoded placeholder constants GEMINI_API_KEY, SERPAPI_API_KEY, and JINA_API_KEY instead of reading environment variables, contradicting open_deep_researcher/README.md"
+  ],
+  "cases": [
+    "independent-units",
+    "unit-no-name",
+    "no-lockfile",
+    "version-absent",
+    "version-range",
+    "git-dependency",
+    "name-mismatch",
+    "undeclared-imports",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "committed-ignored",
+    "dot-folder-facts",
+    "service-from-config",
+    "saas-service",
+    "framework-from-files",
+    "framework-per-unit"
+  ]
+}

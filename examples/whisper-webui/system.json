@@ -1,0 +1,859 @@
+{
+ "case": "whisper-webui",
+ "root": "whisper-webui-c3bb3b18-git",
+ "scope": "sistema",
+ "commit": "c3bb3b18e959826b28b1192486a8d5b361b6a4e0",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "Whisper-WebUI",
+   "type": "altro",
+   "members": ["."],
+   "what": "The whole system: a Gradio web interface and companion FastAPI REST API for audio/video transcription, VAD, background music separation, speaker diarization, and subtitle translation, plus Colab, Docker, Nginx, and CI tooling.",
+   "proof": [{"at": "app.py:24", "has": "class App:"}, {"at": "backend/main.py:58", "has": "app = FastAPI("}]
+  },
+
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["app.py:114", "notebook/whisper-webui.ipynb:50"],
+   "what": "A person using the Gradio Web UI or Colab notebook to transcribe media, translate subtitles, or separate background music.",
+   "proof": [{"at": "app.py:116", "has": "Upload File here"}]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["Install.sh:1", ".github/workflows/ci.yml:6"],
+   "what": "A person who installs dependencies, runs test suites, builds container images, or configures deployment.",
+   "proof": [{"at": "Install.sh:11", "has": "pip install -r requirements.txt"}]
+  },
+
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["app.py:28", "app.py:348", "backend/main.py:61"],
+   "what": "The web browser rendering the Gradio Web UI and the FastAPI Swagger/ReDoc documentation.",
+   "proof": [{"at": "app.py:348", "has": "'--inbrowser'"}]
+  },
+  {
+   "name": "Microphone",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["app.py:178"],
+   "what": "The audio capture device used on the Mic tab to record speech for transcription.",
+   "proof": [{"at": "app.py:178", "has": "gr.Microphone("}]
+  },
+  {
+   "name": "Host machine",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["Dockerfile:20", "modules/whisper/base_transcription_pipeline.py:510", "app.py:327"],
+   "what": "The local workstation, server, or container host (CPU, NVIDIA CUDA, Intel XPU, or Apple MPS) running Python, FFmpeg, Gradio, Uvicorn, and Nginx.",
+   "proof": [{"at": "modules/whisper/base_transcription_pipeline.py:510", "has": "torch.cuda.is_available()"}, {"at": "Dockerfile:20", "has": "ffmpeg"}]
+  },
+
+  {
+   "name": "API client",
+   "type": "applicazione",
+   "position": "external",
+   "evidence": ["backend/main.py:61", "backend/routers/transcription/router.py:95"],
+   "family": "piattaforma di integrazione",
+   "role": "external client consuming the FastAPI REST API",
+   "mode": "HTTP multipart uploads and task polling requests",
+   "what": "Any external application or script that submits audio jobs to the REST API and polls for task results; only pytest TestClient calls exist in the repository.",
+   "proof": [{"at": "backend/routers/transcription/router.py:95", "has": "@transcription_router.post("}]
+  },
+  {
+   "name": "Hugging Face",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "huggingface",
+   "evidence": ["modules/whisper/faster_whisper_inference.py:142", "modules/whisper/insanely_fast_whisper_inference.py:201", "modules/translation/nllb_inference.py:55", "modules/diarize/diarize_pipeline.py:25"],
+   "family": "provider",
+   "role": "model hub hosting Whisper, NLLB-200, and pyannote diarization weights",
+   "mode": "HTTPS downloads via huggingface_hub, transformers, faster-whisper, and pyannote.audio",
+   "what": "Remote model repository from which Whisper/Faster-Whisper/Insanely-Fast-Whisper, NLLB-200, and gated pyannote diarization models are downloaded on first use.",
+   "proof": [{"at": "modules/whisper/faster_whisper_inference.py:142", "has": "huggingface_hub.snapshot_download("}]
+  },
+  {
+   "name": "Youtube",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "youtube",
+   "evidence": ["modules/utils/youtube_manager.py:1", "modules/utils/youtube_manager.py:11"],
+   "family": "piattaforma di integrazione",
+   "role": "video platform supplying metadata and audio streams for transcription",
+   "mode": "HTTPS requests via pytubefix",
+   "what": "External video service queried for thumbnail, title, description, and audio-only streams on the Youtube tab.",
+   "proof": [{"at": "modules/utils/youtube_manager.py:11", "has": "yt = YouTube(link)"}]
+  },
+  {
+   "name": "DeepL",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "deepl",
+   "evidence": ["modules/translation/deepl_api.py:190", "modules/translation/deepl_api.py:199"],
+   "family": "provider",
+   "role": "cloud translation API for subtitle files",
+   "mode": "HTTPS POST requests with DeepL-Auth-Key header to free or pro endpoint",
+   "what": "External translation API used by the DeepL subtab and translation tests to translate subtitle segments in batches.",
+   "proof": [{"at": "modules/translation/deepl_api.py:190", "has": "https://api.deepl.com/v2/translate"}]
+  },
+  {
+   "name": "SQLite",
+   "type": "database",
+   "position": "external",
+   "registry": "sqlite",
+   "evidence": ["backend/db/db_instance.py:16", "backend/configs/.env.example:2"],
+   "family": "provider",
+   "role": "embedded relational database engine for backend async task persistence",
+   "mode": "local SQLite file via SQLAlchemy and SQLModel (configurable via DB_URL)",
+   "what": "Default database engine storing asynchronous REST API task metadata, progress, and results in backend/records.db.",
+   "proof": [{"at": "backend/db/db_instance.py:16", "has": "sqlite:///backend/records.db"}]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "evidence": ["requirements.txt:15", "tests/test_config.py:11", ".github/workflows/ci.yml:6"],
+   "family": "provider",
+   "role": "source of forked Python packages, test audio fixture, and CI triggers",
+   "mode": "pip VCS installs, raw HTTPS download in tests, and GitHub Actions events",
+   "what": "Hosts forked dependencies (jhj0517-whisper, ultimatevocalremover_api, pyrubberband), the sample jfk.wav fixture downloaded by pytest, and CI/release workflow triggers.",
+   "proof": [{"at": "requirements.txt:15", "has": "git+https://github.com/jhj0517/jhj0517-whisper.git"}]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": ["Dockerfile:14", "requirements.txt:1"],
+   "family": "provider",
+   "role": "package index for Python dependencies and PyTorch CUDA wheels",
+   "mode": "pip installs during local setup, CI runs, and container builds",
+   "what": "Python Package Index (together with the configured PyTorch wheel extra-index-url) supplying runtime and test packages.",
+   "proof": [{"at": "Dockerfile:14", "has": "pip install -U -r requirements.txt"}, {"at": "requirements.txt:1", "has": "https://download.pytorch.org/whl/cu128"}]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "docker-hub",
+   "evidence": ["Dockerfile:1", ".github/workflows/publish-docker.yml:69"],
+   "family": "provider",
+   "role": "base image registry and target container image registry",
+   "mode": "Docker pull at image build and Docker push in release workflow",
+   "what": "Provides the debian:bookworm-slim base image and receives published whisper-webui and whisper-webui-backend images.",
+   "proof": [{"at": "Dockerfile:1", "has": "FROM debian:bookworm-slim AS builder"}, {"at": ".github/workflows/publish-docker.yml:68", "has": "Log in to Docker Hub"}]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [".github/workflows/publish-ghcr.yml:72", ".github/workflows/publish-ghcr.yml:91"],
+   "family": "provider",
+   "role": "container registry publishing Web UI and backend Docker images",
+   "mode": "Docker push to ghcr.io from GitHub Actions",
+   "what": "Container registry at ghcr.io receiving versioned and latest images for both whisper-webui and whisper-webui-backend.",
+   "proof": [{"at": ".github/workflows/publish-ghcr.yml:72", "has": "registry: ghcr.io"}]
+  },
+  {
+   "name": "Google Colab",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": ["notebook/whisper-webui.ipynb:82", "notebook/whisper-webui.ipynb:153"],
+   "family": "provider",
+   "role": "hosted GPU notebook environment for launching Whisper-WebUI",
+   "mode": "Jupyter notebook execution with Gradio --share tunnel",
+   "what": "Cloud notebook runtime executing notebook/whisper-webui.ipynb to install dependencies and launch app.py with Colab options.",
+   "proof": [{"at": "notebook/whisper-webui.ipynb:82", "has": "from google.colab import drive"}]
+  },
+  {
+   "name": "Google Drive",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "google.drive",
+   "evidence": ["notebook/whisper-webui.ipynb:84", "notebook/whisper-webui.ipynb:98"],
+   "family": "piattaforma di integrazione",
+   "role": "cloud storage mounted in Colab for media inputs and symlinked subtitle outputs",
+   "mode": "Colab drive.mount and filesystem symlink",
+   "what": "Optional user Google Drive mounted at /content/drive in the Colab notebook to read local input folders and persist outputs.",
+   "proof": [{"at": "notebook/whisper-webui.ipynb:84", "has": "drive.mount('/content/drive')"}]
+  },
+
+  {
+   "name": "Web UI",
+   "type": "applicazione",
+   "inside": "Whisper-WebUI",
+   "on": ["Browser", "Host machine"],
+   "members": ["app.py", "modules/ui", "configs", "start-webui.sh", "start-webui.bat", "user-start-webui.bat"],
+   "what": "The Gradio browser interface exposing file, YouTube, and microphone transcription, subtitle translation, and BGM separation tabs.",
+   "proof": [{"at": "app.py:28", "has": "gr.Blocks("}]
+  },
+  {
+   "name": "Inference engine",
+   "type": "funzionalità",
+   "inside": "Whisper-WebUI",
+   "on": ["Host machine"],
+   "members": ["modules/whisper", "modules/vad", "modules/diarize", "modules/uvr", "modules/translation", "modules/utils", "models", "outputs"],
+   "what": "Shared Python ML pipelines and media/subtitle utilities used by both the Gradio Web UI and the FastAPI REST API.",
+   "proof": [{"at": "modules/whisper/whisper_factory.py:18", "has": "class WhisperFactory:"}]
+  },
+  {
+   "name": "REST API",
+   "type": "servizio o API",
+   "inside": "Whisper-WebUI",
+   "on": ["Host machine"],
+   "members": ["backend/main.py", "backend/routers", "backend/common", "backend/configs", "backend/cache"],
+   "what": "Companion FastAPI HTTP service running on Uvicorn (port 8000) that queues transcription, VAD, and BGM separation jobs and serves task status and separated audio archives.",
+   "proof": [{"at": "backend/main.py:58", "has": "app = FastAPI("}]
+  },
+  {
+   "name": "Task database",
+   "type": "database",
+   "inside": "Whisper-WebUI",
+   "on": ["SQLite"],
+   "members": ["backend/db"],
+   "what": "Relational database layer (SQLAlchemy and SQLModel) storing queued, in-progress, completed, and failed REST API tasks.",
+   "proof": [{"at": "backend/db/db_instance.py:15", "has": "def init_db():"}]
+  },
+  {
+   "name": "Nginx proxy",
+   "type": "gateway",
+   "inside": "Whisper-WebUI",
+   "on": ["Host machine"],
+   "members": ["backend/nginx"],
+   "what": "Optional Nginx reverse proxy listening on port 80 (up to 4G body size) and forwarding traffic to the FastAPI backend on 127.0.0.1:8000.",
+   "proof": [{"at": "backend/nginx/nginx.conf:15", "has": "proxy_pass http://127.0.0.1:8000;"}]
+  },
+  {
+   "name": "Colab notebook",
+   "type": "applicazione",
+   "inside": "Whisper-WebUI",
+   "on": ["Google Colab"],
+   "members": ["notebook/whisper-webui.ipynb"],
+   "what": "Google Colab Jupyter notebook that clones Whisper-WebUI, installs packages, optionally mounts Google Drive, and launches app.py with --share and --colab.",
+   "proof": [{"at": "notebook/whisper-webui.ipynb:153", "has": "python app.py --share --colab"}]
+  },
+  {
+   "name": "Container setup",
+   "type": "altro",
+   "inside": "Whisper-WebUI",
+   "members": ["Dockerfile", "docker-compose.yaml", "backend/Dockerfile", "backend/docker-compose.yaml", ".dockerignore"],
+   "what": "Multi-stage Debian Dockerfiles and GPU-enabled Docker Compose files for building and running the Web UI and REST API containers.",
+   "proof": [{"at": "Dockerfile:34", "has": "ENTRYPOINT [ \"python\", \"app.py\" ]"}, {"at": "backend/Dockerfile:36", "has": "uvicorn"}]
+  },
+  {
+   "name": "Local install scripts",
+   "type": "altro",
+   "inside": "Whisper-WebUI",
+   "members": ["Install.sh", "Install.bat", "requirements.txt", "backend/requirements-backend.txt"],
+   "what": "Cross-platform virtual environment installers and pip requirements files for local Web UI and backend setup.",
+   "proof": [{"at": "Install.sh:5", "has": "python -m venv venv"}, {"at": "Install.bat:12", "has": "pip install -r requirements.txt"}]
+  },
+  {
+   "name": "CI and release workflows",
+   "type": "altro",
+   "inside": "Whisper-WebUI",
+   "members": [".github/workflows"],
+   "what": "GitHub Actions workflows running Python 3.10-3.12 test matrices, shell script smoke tests, and Docker Hub / GHCR image publication.",
+   "proof": [{"at": ".github/workflows/ci.yml:16", "has": "test:"}, {"at": ".github/workflows/publish-ghcr.yml:1", "has": "Publish to GHCR"}]
+  },
+  {
+   "name": "Test suites",
+   "type": "altro",
+   "inside": "Whisper-WebUI",
+   "members": ["tests", "backend/tests"],
+   "what": "Pytest integration suites exercising Whisper/VAD/UVR/diarization/translation pipelines and FastAPI REST endpoints via TestClient.",
+   "proof": [{"at": "tests/test_transcription.py:95", "has": "def test_transcribe("}, {"at": "backend/tests/test_backend_transcription.py:19", "has": "def test_transcription_endpoint("}]
+  },
+
+  {
+   "name": "File tab",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": ["Browser"],
+   "members": ["app.py::App.launch", "app.py::App.create_pipeline_inputs", "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_file"],
+   "what": "Gradio tab for uploading media files (or specifying a local/Colab folder), configuring transcription/VAD/UVR/diarization options, generating subtitles, and opening the outputs folder.",
+   "proof": [{"at": "app.py:114", "has": "gr.TabItem(_(\"File\"))"}]
+  },
+  {
+   "name": "Youtube tab",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": ["Browser"],
+   "members": ["app.py::App.launch", "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_youtube"],
+   "what": "Gradio tab that previews a YouTube video's thumbnail, title, and description and transcribes its audio into subtitles.",
+   "proof": [{"at": "app.py:148", "has": "gr.TabItem(_(\"Youtube\"))"}]
+  },
+  {
+   "name": "Mic tab",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": ["Browser"],
+   "members": ["app.py::App.launch", "modules/whisper/base_transcription_pipeline.py::BaseTranscriptionPipeline.transcribe_mic"],
+   "what": "Gradio tab capturing audio from the user's microphone and generating subtitle files.",
+   "proof": [{"at": "app.py:176", "has": "gr.TabItem(_(\"Mic\"))"}]
+  },
+  {
+   "name": "T2T Translation tab",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": ["Browser"],
+   "members": ["app.py::App.launch", "modules/ui/htmls.py::NLLB_VRAM_TABLE"],
+   "what": "Gradio tab with DeepL API and NLLB subtabs for translating uploaded subtitle files into another language.",
+   "proof": [{"at": "app.py:197", "has": "gr.TabItem(_(\"T2T Translation\"))"}]
+  },
+  {
+   "name": "BGM Separation tab",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": ["Browser"],
+   "members": ["app.py::App.launch", "modules/uvr/music_separator.py::MusicSeparator.separate_files"],
+   "what": "Gradio tab for separating uploaded audio files into instrumental and vocal tracks with audio preview players and output folder buttons.",
+   "proof": [{"at": "app.py:272", "has": "gr.TabItem(_(\"BGM Separation\"))"}]
+  },
+  {
+   "name": "Web UI authentication",
+   "type": "autenticazione",
+   "inside": "Web UI",
+   "members": ["app.py::App.launch"],
+   "what": "Optional Gradio login gate enabled when --username and --password CLI arguments are both provided at launch.",
+   "proof": [{"at": "app.py:314", "has": "auth=(args.username, args.password)"}]
+  },
+  {
+   "name": "UI localisation",
+   "type": "filesystem",
+   "inside": "Web UI",
+   "members": ["configs/translation.yaml", "app.py::App.__init__", "store:files/translation.yaml"],
+   "what": "YAML translation catalogue (configs/translation.yaml) supplying 14 UI locales to gradio-i18n.",
+   "proof": [{"at": "app.py:44", "has": "load_yaml(I18N_YAML_PATH)"}]
+  },
+  {
+   "name": "Saved default parameters",
+   "type": "filesystem",
+   "inside": "Web UI",
+   "members": ["configs/default_parameters.yaml", "modules/utils/files_manager.py::load_yaml", "modules/utils/files_manager.py::save_yaml", "store:files/default_parameters.yaml"],
+   "what": "YAML file (configs/default_parameters.yaml) read on UI startup and rewritten with the latest parameters after transcription, translation, or BGM separation.",
+   "proof": [{"at": "app.py:45", "has": "load_yaml(DEFAULT_PARAMETERS_CONFIG_PATH)"}]
+  },
+  {
+   "name": "UI shell and launcher",
+   "type": "funzionalità",
+   "inside": "Web UI",
+   "members": ["app.py::App.open_folder", "modules/ui/htmls.py", "modules/utils/cli_manager.py", "modules/utils/constants.py", "start-webui.sh", "start-webui.bat", "user-start-webui.bat"],
+   "what": "CLI argument parser, Gradio CSS/HTML shell, OS folder opener (start), and shell/batch launcher scripts.",
+   "proof": [{"at": "app.py:325", "has": "def open_folder(folder_path: str):"}, {"at": "start-webui.sh:4", "has": "python app.py \"$@\""}]
+  },
+
+  {
+   "name": "Transcription pipeline",
+   "type": "funzionalità",
+   "inside": "Inference engine",
+   "members": ["modules/whisper", "modules/utils/audio_manager.py", "modules/utils/subtitle_manager.py", "modules/utils/files_manager.py", "modules/utils/logger.py", "modules/utils/paths.py"],
+   "what": "Core ASR pipeline supporting faster-whisper, openai/whisper, and insanely-fast-whisper, orchestrating audio validation, optional UVR/VAD/diarization stages, parameter caching, and SRT/WebVTT/TXT/LRC writing.",
+   "proof": [{"at": "modules/whisper/base_transcription_pipeline.py:32", "has": "class BaseTranscriptionPipeline(ABC):"}]
+  },
+  {
+   "name": "YouTube audio loader",
+   "type": "funzionalità",
+   "inside": "Inference engine",
+   "members": ["modules/utils/youtube_manager.py", "store:files/yt_tmp.wav"],
+   "what": "Fetches YouTube video metadata and downloads audio streams via pytubefix, re-encoding through FFmpeg into temporary WAV files.",
+   "proof": [{"at": "modules/utils/youtube_manager.py:15", "has": "def get_ytaudio(ytdata: YouTube):"}]
+  },
+  {
+   "name": "Silero VAD filter",
+   "type": "funzionalità",
+   "inside": "Inference engine",
+   "members": ["modules/vad"],
+   "what": "Voice Activity Detection wrapper over faster-whisper's Silero VAD model that detects speech timestamps, strips silence, and restores original segment timestamps.",
+   "proof": [{"at": "modules/vad/silero_vad.py:15", "has": "class SileroVAD:"}]
+  },
+  {
+   "name": "Speaker diarizer",
+   "type": "funzionalità",
+   "inside": "Inference engine",
+   "members": ["modules/diarize"],
+   "what": "Post-processing speaker diarization stage loading pyannote/speaker-diarization-3.1, resampling audio with FFmpeg, and assigning speaker labels to transcribed segments.",
+   "proof": [{"at": "modules/diarize/diarizer.py:15", "has": "class Diarizer:"}]
+  },
+  {
+   "name": "BGM separator",
+   "type": "funzionalità",
+   "inside": "Inference engine",
+   "members": ["modules/uvr"],
+   "what": "Background music removal stage using ultimatevocalremover_api MDX models to split audio into instrumental and vocal tracks.",
+   "proof": [{"at": "modules/uvr/music_separator.py:28", "has": "class MusicSeparator:"}]
+  },
+  {
+   "name": "Subtitle translators",
+   "type": "funzionalità",
+   "inside": "Inference engine",
+   "members": ["modules/translation"],
+   "what": "Text-to-text subtitle translation engines supporting DeepL cloud API and local Hugging Face Facebook NLLB-200 seq2seq models.",
+   "proof": [{"at": "modules/translation/deepl_api.py:87", "has": "class DeepLAPI:"}, {"at": "modules/translation/nllb_inference.py:9", "has": "class NLLBInference(TranslationBase):"}]
+  },
+  {
+   "name": "Model cache",
+   "type": "filesystem",
+   "inside": "Inference engine",
+   "members": ["models", "modules/utils/paths.py", "store:files/models"],
+   "what": "Directory tree under models/ storing downloaded Whisper, Faster-Whisper, Insanely-Fast-Whisper, NLLB, Diarization, and UVR model files.",
+   "proof": [{"at": "modules/utils/paths.py:4", "has": "MODELS_DIR = os.path.join(WEBUI_DIR, \"models\")"}]
+  },
+  {
+   "name": "Output files",
+   "type": "filesystem",
+   "inside": "Inference engine",
+   "members": ["outputs", "modules/utils/paths.py", "store:files/outputs"],
+   "what": "Directory tree under outputs/ holding generated subtitles, translated subtitles (outputs/translations), and separated audio WAV files (outputs/UVR/instrumental, outputs/UVR/vocals).",
+   "proof": [{"at": "modules/utils/paths.py:14", "has": "OUTPUT_DIR = os.path.join(WEBUI_DIR, \"outputs\")"}]
+  },
+
+  {
+   "name": "API docs redirect",
+   "type": "servizio o API",
+   "inside": "REST API",
+   "members": ["backend/main.py::index"],
+   "routes": ["GET /"],
+   "what": "Root endpoint redirecting browsers and clients to FastAPI's Swagger UI at /docs (with /redoc also available).",
+   "proof": [{"at": "backend/main.py:86", "has": "@app.get(\"/\""}]
+  },
+  {
+   "name": "Transcription endpoint",
+   "type": "servizio o API",
+   "inside": "REST API",
+   "members": ["backend/routers/transcription/router.py", "backend/common/audio.py", "backend/common/models.py"],
+   "routes": ["POST /transcription/"],
+   "what": "Queues uploaded media files for background Faster-Whisper transcription and streams progress and segment JSON back into the task database.",
+   "proof": [{"at": "backend/routers/transcription/router.py:26", "has": "prefix=\"/transcription\""}]
+  },
+  {
+   "name": "VAD endpoint",
+   "type": "servizio o API",
+   "inside": "REST API",
+   "members": ["backend/routers/vad/router.py", "backend/common/audio.py", "backend/common/models.py"],
+   "routes": ["POST /vad/"],
+   "what": "Queues uploaded audio or video files for asynchronous Silero VAD speech segment detection.",
+   "proof": [{"at": "backend/routers/vad/router.py:19", "has": "prefix=\"/vad\""}]
+  },
+  {
+   "name": "BGM separation endpoint",
+   "type": "servizio o API",
+   "inside": "REST API",
+   "members": ["backend/routers/bgm_separation/router.py", "backend/routers/bgm_separation/models.py", "backend/common/audio.py", "backend/common/compresser.py"],
+   "routes": ["POST /bgm-separation/"],
+   "what": "Queues uploaded audio or video files for asynchronous UVR separation, writes WAV tracks into backend/cache/UVR, and records their SHA-256 hashes.",
+   "proof": [{"at": "backend/routers/bgm_separation/router.py:26", "has": "prefix=\"/bgm-separation\""}]
+  },
+  {
+   "name": "Task endpoints",
+   "type": "servizio o API",
+   "inside": "REST API",
+   "members": ["backend/routers/task/router.py", "backend/common/compresser.py", "backend/common/models.py"],
+   "routes": ["GET /task/{identifier}", "GET /task/file/{identifier}"],
+   "what": "Serves task polling status/result JSON and packages separated BGM WAV files into downloadable ZIP archives.",
+   "proof": [{"at": "backend/routers/task/router.py:24", "has": "prefix=\"/task\""}]
+  },
+  {
+   "name": "Cache cleaner",
+   "type": "lavoro a orario",
+   "inside": "REST API",
+   "members": ["backend/main.py::clean_cache_thread", "backend/common/cache_manager.py"],
+   "what": "Background daemon thread started in FastAPI lifespan that wakes every cache.frequency seconds (default 60s) to delete files in backend/cache older than cache.ttl seconds (default 600s).",
+   "proof": [{"at": "backend/main.py:21", "has": "def clean_cache_thread("}, {"at": "backend/common/cache_manager.py:8", "has": "def cleanup_old_files("}]
+  },
+  {
+   "name": "Backend config",
+   "type": "filesystem",
+   "inside": "REST API",
+   "members": ["backend/configs/config.yaml", "backend/configs/.env.example", "backend/common/config_loader.py", "store:files/backend_config.yaml"],
+   "what": "Server configuration YAML (Whisper, UVR, and cache TTL/frequency settings) and dotenv loader reading backend/configs/.env.",
+   "proof": [{"at": "backend/common/config_loader.py:10", "has": "def load_server_config("}]
+  },
+  {
+   "name": "Backend cache",
+   "type": "filesystem",
+   "inside": "REST API",
+   "members": ["backend/cache", "modules/utils/paths.py", "store:files/backend_cache"],
+   "what": "Temporary storage directory (backend/cache) holding separated UVR WAV tracks and generated ZIP download archives until TTL expiry.",
+   "proof": [{"at": "modules/utils/paths.py:22", "has": "BACKEND_CACHE_DIR = os.path.join(BACKEND_DIR_PATH, \"cache\")"}]
+  },
+
+  {
+   "name": "Database file",
+   "type": "filesystem",
+   "inside": "Task database",
+   "members": ["backend/db/db_instance.py::init_db", "store:files/records.db"],
+   "what": "SQLite file at backend/records.db by default unless DB_URL points elsewhere.",
+   "proof": [{"at": "backend/db/db_instance.py:16", "has": "sqlite:///backend/records.db"}]
+  },
+  {
+   "name": "Task",
+   "type": "entità",
+   "inside": "Task database",
+   "on": ["Task database"],
+   "members": ["backend/db/task/models.py::Task", "backend/db/task/dao.py", "store:database/tasks"],
+   "what": "Persisted REST API job record in table tasks holding UUID, status, task type, progress, duration, error, parameters, and result JSON or file hashes.",
+   "proof": [{"at": "backend/db/task/models.py:75", "has": "class Task(SQLModel, table=True):"}]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Web UI authentication",
+   "area": "accesso e identità",
+   "types": ["funzionale"],
+   "nodes": ["User", "Web UI authentication", "File tab"],
+   "arrows": [
+    {"from": "User", "to": "Web UI authentication", "data": "username and password submitted to optional Gradio login form", "kind": "attiva", "cite": "app.py:314", "has": "auth=(args.username, args.password)"},
+    {"from": "Web UI authentication", "to": "File tab", "data": "authenticated session access to Web UI tabs", "kind": "attiva", "cite": "app.py:114", "has": "gr.TabItem(_(\"File\"))"}
+   ],
+   "entries": [{"node": "Web UI authentication", "kind": "controllo dell'interfaccia", "what": "Gradio login form when --username and --password are set"}],
+   "effects": [{"node": "File tab", "what": "the user accesses the Gradio interface"}]
+  },
+  {
+   "name": "File transcription",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "File tab", "Transcription pipeline", "BGM separator", "Silero VAD filter", "Speaker diarizer", "Model cache", "Saved default parameters", "Output files"],
+   "arrows": [
+    {"from": "User", "to": "File tab", "data": "uploaded media files or Colab folder path and pipeline options", "kind": "attiva", "cite": "app.py:134", "has": "GENERATE SUBTITLE FILE"},
+    {"from": "File tab", "to": "Transcription pipeline", "data": "media paths, subtitle format, and pipeline parameters", "kind": "chiama", "cite": "app.py:143", "has": "self.whisper_inf.transcribe_file"},
+    {"from": "Transcription pipeline", "to": "BGM separator", "data": "audio for optional background music removal", "kind": "chiama", "cite": "modules/whisper/base_transcription_pipeline.py:128", "has": "self.music_separator.separate("},
+    {"from": "Transcription pipeline", "to": "Silero VAD filter", "data": "audio for optional silence filtering and timestamp restoration", "kind": "chiama", "cite": "modules/whisper/base_transcription_pipeline.py:161", "has": "self.vad.run("},
+    {"from": "Model cache", "to": "Transcription pipeline", "data": "cached Whisper model weights", "kind": "legge", "cite": "modules/whisper/faster_whisper_inference.py:159", "has": "faster_whisper.WhisperModel("},
+    {"from": "Transcription pipeline", "to": "Speaker diarizer", "data": "original audio and segments for optional speaker labelling", "kind": "chiama", "cite": "modules/whisper/base_transcription_pipeline.py:193", "has": "self.diarizer.run("},
+    {"from": "Transcription pipeline", "to": "Saved default parameters", "data": "latest transcription and filter settings", "kind": "scrive", "cite": "modules/whisper/base_transcription_pipeline.py:202", "has": "self.cache_parameters("},
+    {"from": "Transcription pipeline", "to": "Output files", "data": "generated subtitle file in SRT, WebVTT, TXT, or LRC", "kind": "scrive", "cite": "modules/whisper/base_transcription_pipeline.py:294", "has": "generate_file("},
+    {"from": "Transcription pipeline", "to": "File tab", "data": "subtitle preview text and downloadable file paths", "kind": "trasferisce", "cite": "modules/whisper/base_transcription_pipeline.py:315", "has": "return result_str, result_file_path"}
+   ],
+   "entries": [{"node": "File tab", "kind": "controllo dell'interfaccia", "what": "GENERATE SUBTITLE FILE button"}],
+   "effects": [{"node": "Output files", "what": "subtitle files are written to outputs/"}, {"node": "Saved default parameters", "what": "default_parameters.yaml is updated"}]
+  },
+  {
+   "name": "YouTube video metadata preview",
+   "area": "integrazioni esterne",
+   "types": ["funzionale"],
+   "nodes": ["User", "Youtube tab", "YouTube audio loader", "Youtube"],
+   "arrows": [
+    {"from": "User", "to": "Youtube tab", "data": "YouTube URL typed into textbox", "kind": "attiva", "cite": "app.py:150", "has": "gr.Textbox(label=_(\"Youtube Link\"))"},
+    {"from": "Youtube tab", "to": "YouTube audio loader", "data": "video link on input change", "kind": "chiama", "cite": "app.py:172", "has": "tb_youtubelink.change(get_ytmetas"},
+    {"from": "YouTube audio loader", "to": "Youtube", "data": "metadata lookup via pytubefix", "kind": "chiama", "cite": "modules/utils/youtube_manager.py:11", "has": "yt = YouTube(link)"},
+    {"from": "Youtube", "to": "YouTube audio loader", "data": "thumbnail URL, video title, and description", "kind": "trasferisce", "cite": "modules/utils/youtube_manager.py:12", "has": "yt.thumbnail_url, yt.title, yt.description"},
+    {"from": "YouTube audio loader", "to": "Youtube tab", "data": "preview thumbnail, title, and description", "kind": "trasferisce", "cite": "app.py:173", "has": "outputs=[img_thumbnail, tb_title, tb_description]"}
+   ],
+   "entries": [{"node": "Youtube tab", "kind": "controllo dell'interfaccia", "what": "Youtube Link textbox change event"}],
+   "effects": [{"node": "Youtube tab", "what": "thumbnail, title, and description are shown"}]
+  },
+  {
+   "name": "YouTube transcription",
+   "area": "integrazioni esterne",
+   "types": ["funzionale"],
+   "nodes": ["User", "Youtube tab", "Transcription pipeline", "YouTube audio loader", "Youtube", "Output files"],
+   "arrows": [
+    {"from": "User", "to": "Youtube tab", "data": "YouTube link and subtitle generation click", "kind": "attiva", "cite": "app.py:161", "has": "GENERATE SUBTITLE FILE"},
+    {"from": "Youtube tab", "to": "Transcription pipeline", "data": "YouTube link, format, and pipeline parameters", "kind": "chiama", "cite": "app.py:169", "has": "self.whisper_inf.transcribe_youtube"},
+    {"from": "Transcription pipeline", "to": "YouTube audio loader", "data": "request to fetch and normalize YouTube audio", "kind": "chiama", "cite": "modules/whisper/base_transcription_pipeline.py:420", "has": "audio = get_ytaudio(yt)"},
+    {"from": "YouTube audio loader", "to": "Youtube", "data": "audio-only stream download request", "kind": "chiama", "cite": "modules/utils/youtube_manager.py:19", "has": "get_audio_only().download("},
+    {"from": "Youtube", "to": "YouTube audio loader", "data": "downloaded audio stream converted via FFmpeg", "kind": "trasferisce", "cite": "modules/utils/youtube_manager.py:23", "has": "subprocess.run(["},
+    {"from": "YouTube audio loader", "to": "Transcription pipeline", "data": "temporary WAV file path", "kind": "trasferisce", "cite": "modules/utils/youtube_manager.py:30", "has": "return audio_path"},
+    {"from": "Transcription pipeline", "to": "Output files", "data": "subtitle file named after sanitized video title", "kind": "scrive", "cite": "modules/whisper/base_transcription_pipeline.py:434", "has": "generate_file("},
+    {"from": "Transcription pipeline", "to": "Youtube tab", "data": "subtitle text and downloadable file path", "kind": "trasferisce", "cite": "modules/whisper/base_transcription_pipeline.py:448", "has": "return result_str, file_path"}
+   ],
+   "entries": [{"node": "Youtube tab", "kind": "controllo dell'interfaccia", "what": "GENERATE SUBTITLE FILE button on Youtube tab"}],
+   "effects": [{"node": "Output files", "what": "subtitle file is written and temporary yt_tmp.wav is deleted"}]
+  },
+  {
+   "name": "Microphone transcription",
+   "area": "funzioni principali",
+   "types": ["funzionale", "hardware"],
+   "nodes": ["User", "Microphone", "Mic tab", "Transcription pipeline", "Output files"],
+   "arrows": [
+    {"from": "User", "to": "Microphone", "data": "spoken voice recording", "kind": "attiva", "cite": "app.py:178", "has": "gr.Microphone("},
+    {"from": "Microphone", "to": "Mic tab", "data": "recorded audio filepath", "kind": "trasferisce", "cite": "app.py:178", "has": "type=\"filepath\""},
+    {"from": "User", "to": "Mic tab", "data": "click on Generate Subtitle File", "kind": "attiva", "cite": "app.py:184", "has": "GENERATE SUBTITLE FILE"},
+    {"from": "Mic tab", "to": "Transcription pipeline", "data": "recorded audio path and pipeline parameters", "kind": "chiama", "cite": "app.py:192", "has": "self.whisper_inf.transcribe_mic"},
+    {"from": "Transcription pipeline", "to": "Output files", "data": "generated Mic subtitle file", "kind": "scrive", "cite": "modules/whisper/base_transcription_pipeline.py:368", "has": "generate_file("},
+    {"from": "Transcription pipeline", "to": "Mic tab", "data": "subtitle preview and downloadable file path", "kind": "trasferisce", "cite": "modules/whisper/base_transcription_pipeline.py:378", "has": "return result_str, file_path"}
+   ],
+   "entries": [{"node": "Microphone", "kind": "evento hardware", "what": "microphone audio recording"}, {"node": "Mic tab", "kind": "controllo dell'interfaccia", "what": "GENERATE SUBTITLE FILE button on Mic tab"}],
+   "effects": [{"node": "Output files", "what": "Mic subtitle file is saved in outputs/"}]
+  },
+  {
+   "name": "DeepL subtitle translation",
+   "area": "integrazioni esterne",
+   "types": ["funzionale"],
+   "nodes": ["User", "T2T Translation tab", "Subtitle translators", "Saved default parameters", "DeepL", "Output files"],
+   "arrows": [
+    {"from": "User", "to": "T2T Translation tab", "data": "subtitle files, DeepL API key, languages, and Pro flag", "kind": "attiva", "cite": "app.py:220", "has": "TRANSLATE SUBTITLE FILE"},
+    {"from": "T2T Translation tab", "to": "Subtitle translators", "data": "subtitle paths and DeepL translation options", "kind": "chiama", "cite": "app.py:226", "has": "self.deepl_api.translate_deepl"},
+    {"from": "Subtitle translators", "to": "Saved default parameters", "data": "cached DeepL parameters", "kind": "scrive", "cite": "modules/translation/deepl_api.py:133", "has": "self.cache_parameters("},
+    {"from": "Subtitle translators", "to": "DeepL", "data": "batches of up to 50 subtitle sentences with DeepL-Auth-Key header", "kind": "chiama", "cite": "modules/translation/deepl_api.py:199", "has": "requests.post(url, headers=headers, data=data)"},
+    {"from": "DeepL", "to": "Subtitle translators", "data": "translated text batch JSON", "kind": "trasferisce", "cite": "modules/translation/deepl_api.py:201", "has": "return response[\"translations\"]"},
+    {"from": "Subtitle translators", "to": "Output files", "data": "translated subtitle file in outputs/translations", "kind": "scrive", "cite": "modules/translation/deepl_api.py:156", "has": "generate_file("},
+    {"from": "Subtitle translators", "to": "T2T Translation tab", "data": "translated subtitle preview and file paths", "kind": "trasferisce", "cite": "modules/translation/deepl_api.py:174", "has": "return [gr_str, output_file_paths]"}
+   ],
+   "entries": [{"node": "T2T Translation tab", "kind": "controllo dell'interfaccia", "what": "TRANSLATE SUBTITLE FILE button on DeepL API subtab"}],
+   "effects": [{"node": "Output files", "what": "translated subtitle files are written to outputs/translations/"}]
+  },
+  {
+   "name": "NLLB subtitle translation",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "T2T Translation tab", "Subtitle translators", "Saved default parameters", "Model cache", "Output files"],
+   "arrows": [
+    {"from": "User", "to": "T2T Translation tab", "data": "subtitle files, NLLB model size, languages, and max length", "kind": "attiva", "cite": "app.py:254", "has": "TRANSLATE SUBTITLE FILE"},
+    {"from": "T2T Translation tab", "to": "Subtitle translators", "data": "subtitle paths and NLLB inference parameters", "kind": "chiama", "cite": "app.py:262", "has": "self.nllb_inf.translate_file"},
+    {"from": "Subtitle translators", "to": "Saved default parameters", "data": "cached NLLB parameters", "kind": "scrive", "cite": "modules/translation/translation_base.py:85", "has": "self.cache_parameters("},
+    {"from": "Model cache", "to": "Subtitle translators", "data": "NLLB-200 seq2seq model and tokenizer weights", "kind": "legge", "cite": "modules/translation/nllb_inference.py:55", "has": "AutoModelForSeq2SeqLM.from_pretrained("},
+    {"from": "Subtitle translators", "to": "Output files", "data": "translated subtitle file in outputs/translations", "kind": "scrive", "cite": "modules/translation/translation_base.py:106", "has": "generate_file("},
+    {"from": "Subtitle translators", "to": "T2T Translation tab", "data": "translated subtitle preview and file paths", "kind": "trasferisce", "cite": "modules/translation/translation_base.py:124", "has": "return [gr_str, output_file_paths]"}
+   ],
+   "entries": [{"node": "T2T Translation tab", "kind": "controllo dell'interfaccia", "what": "TRANSLATE SUBTITLE FILE button on NLLB subtab"}],
+   "effects": [{"node": "Output files", "what": "translated subtitle files are saved and NLLB model is offloaded"}]
+  },
+  {
+   "name": "Standalone BGM separation",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "BGM Separation tab", "BGM separator", "Saved default parameters", "Model cache", "Output files"],
+   "arrows": [
+    {"from": "User", "to": "BGM Separation tab", "data": "audio files and UVR model, device, and segment settings", "kind": "attiva", "cite": "app.py:282", "has": "SEPARATE BACKGROUND MUSIC"},
+    {"from": "BGM Separation tab", "to": "BGM separator", "data": "audio paths and separation parameters", "kind": "chiama", "cite": "app.py:291", "has": "separate_files"},
+    {"from": "BGM separator", "to": "Saved default parameters", "data": "cached UVR model size and segment size", "kind": "scrive", "cite": "modules/uvr/music_separator.py:157", "has": "self.cache_parameters("},
+    {"from": "Model cache", "to": "BGM separator", "data": "UVR MDX model weights", "kind": "legge", "cite": "modules/uvr/music_separator.py:70", "has": "self.model = MDX("},
+    {"from": "BGM separator", "to": "Output files", "data": "separated instrumental and vocal WAV files in outputs/UVR", "kind": "scrive", "cite": "modules/uvr/music_separator.py:142", "has": "sf.write(instrumental_output_path"},
+    {"from": "BGM separator", "to": "BGM Separation tab", "data": "paths to instrumental and vocal preview audio files", "kind": "trasferisce", "cite": "modules/uvr/music_separator.py:168", "has": "return file_paths"}
+   ],
+   "entries": [{"node": "BGM Separation tab", "kind": "controllo dell'interfaccia", "what": "SEPARATE BACKGROUND MUSIC button"}],
+   "effects": [{"node": "Output files", "what": "instrumental and vocal WAV files are written under outputs/UVR/"}]
+  },
+  {
+   "name": "Model weight download from Hugging Face",
+   "area": "integrazioni esterne",
+   "types": ["tecnico"],
+   "nodes": ["Transcription pipeline", "Speaker diarizer", "Subtitle translators", "Hugging Face", "Model cache"],
+   "arrows": [
+    {"from": "Transcription pipeline", "to": "Hugging Face", "data": "Whisper model repo snapshot or file download request", "kind": "chiama", "cite": "modules/whisper/faster_whisper_inference.py:142", "has": "huggingface_hub.snapshot_download("},
+    {"from": "Hugging Face", "to": "Transcription pipeline", "data": "Whisper model weights and tokenizer files", "kind": "trasferisce", "cite": "modules/whisper/insanely_fast_whisper_inference.py:201", "has": "hf_hub_download(repo_id=repo_id"},
+    {"from": "Transcription pipeline", "to": "Model cache", "data": "downloaded Whisper model files under models/Whisper", "kind": "scrive", "cite": "modules/whisper/faster_whisper_inference.py:144", "has": "local_dir=os.path.join(self.model_dir, model_size_dirname)"},
+    {"from": "Speaker diarizer", "to": "Hugging Face", "data": "authenticated pyannote/speaker-diarization-3.1 request with HF token", "kind": "chiama", "cite": "modules/diarize/diarize_pipeline.py:25", "has": "Pipeline.from_pretrained("},
+    {"from": "Hugging Face", "to": "Speaker diarizer", "data": "pyannote diarization pipeline weights", "kind": "trasferisce", "cite": "modules/diarize/diarize_pipeline.py:27", "has": "use_auth_token=use_auth_token"},
+    {"from": "Speaker diarizer", "to": "Model cache", "data": "cached pyannote diarization weights under models/Diarization", "kind": "scrive", "cite": "modules/diarize/diarize_pipeline.py:28", "has": "cache_dir=cache_dir"},
+    {"from": "Subtitle translators", "to": "Hugging Face", "data": "NLLB-200 model and tokenizer download request", "kind": "chiama", "cite": "modules/translation/nllb_inference.py:55", "has": "AutoModelForSeq2SeqLM.from_pretrained("},
+    {"from": "Hugging Face", "to": "Subtitle translators", "data": "NLLB-200 seq2seq weights and tokenizer files", "kind": "trasferisce", "cite": "modules/translation/nllb_inference.py:58", "has": "AutoTokenizer.from_pretrained("},
+    {"from": "Subtitle translators", "to": "Model cache", "data": "cached NLLB-200 model and tokenizer files under models/NLLB", "kind": "scrive", "cite": "modules/translation/nllb_inference.py:59", "has": "cache_dir=os.path.join(self.model_dir, \"tokenizers\")"}
+   ],
+   "entries": [
+    {"node": "Transcription pipeline", "kind": "avvio di un processo", "what": "first-time load of an uncached Whisper model"},
+    {"node": "Speaker diarizer", "kind": "avvio di un processo", "what": "first-time load of pyannote diarization model"},
+    {"node": "Subtitle translators", "kind": "avvio di un processo", "what": "first-time load of an uncached NLLB-200 model"}
+   ],
+   "effects": [{"node": "Model cache", "what": "downloaded weights are persisted under models/"}]
+  },
+  {
+   "name": "Web UI startup configuration load",
+   "area": "dati dell'utente",
+   "types": ["tecnico"],
+   "nodes": ["UI localisation", "Saved default parameters", "Web UI", "File tab"],
+   "arrows": [
+    {"from": "UI localisation", "to": "Web UI", "data": "14-language translation catalogue", "kind": "legge", "cite": "app.py:44", "has": "load_yaml(I18N_YAML_PATH)"},
+    {"from": "Saved default parameters", "to": "Web UI", "data": "persisted user defaults for Whisper, VAD, diarization, UVR, and translation", "kind": "legge", "cite": "app.py:45", "has": "load_yaml(DEFAULT_PARAMETERS_CONFIG_PATH)"},
+    {"from": "Web UI", "to": "File tab", "data": "initial form component values", "kind": "trasferisce", "cite": "app.py:50", "has": "self.default_params[\"whisper\"]"}
+   ],
+   "entries": [{"node": "Web UI", "kind": "avvio di un processo", "what": "App.__init__ on python app.py startup"}],
+   "effects": [{"node": "File tab", "what": "UI widgets initialize with localized labels and persisted defaults"}]
+  },
+  {
+   "name": "Local output folder open",
+   "area": "dati dell'utente",
+   "types": ["funzionale"],
+   "nodes": ["User", "File tab", "UI shell and launcher", "Output files"],
+   "arrows": [
+    {"from": "User", "to": "File tab", "data": "click on folder button", "kind": "attiva", "cite": "app.py:138", "has": "btn_openfolder = gr.Button"},
+    {"from": "File tab", "to": "UI shell and launcher", "data": "request to open outputs directory", "kind": "chiama", "cite": "app.py:146", "has": "self.open_folder(\"outputs\")"},
+    {"from": "UI shell and launcher", "to": "Output files", "data": "opens or creates local outputs folder via OS start command", "kind": "usa", "cite": "app.py:327", "has": "os.system(f\"start {folder_path}\")"}
+   ],
+   "entries": [{"node": "File tab", "kind": "controllo dell'interfaccia", "what": "open folder button"}],
+   "effects": [{"node": "Output files", "what": "output directory is opened in the host file manager or created"}]
+  },
+  {
+   "name": "API audio transcription",
+   "area": "funzioni principali",
+   "types": ["funzionale", "operativo"],
+   "nodes": ["API client", "Transcription endpoint", "Task", "Transcription pipeline"],
+   "arrows": [
+    {"from": "API client", "to": "Transcription endpoint", "data": "POST /transcription/ multipart media upload and pipeline query params", "kind": "chiama", "cite": "backend/routers/transcription/router.py:95", "has": "@transcription_router.post("},
+    {"from": "Transcription endpoint", "to": "Task", "data": "new QUEUED transcription task record", "kind": "scrive", "cite": "backend/routers/transcription/router.py:122", "has": "add_task_to_db("},
+    {"from": "Transcription endpoint", "to": "API client", "data": "HTTP 201 QueueResponse with task UUID", "kind": "trasferisce", "cite": "backend/routers/transcription/router.py:138", "has": "return QueueResponse("},
+    {"from": "Transcription endpoint", "to": "Transcription pipeline", "data": "background Faster-Whisper transcription with progress callback", "kind": "chiama", "cite": "backend/routers/transcription/router.py:71", "has": "get_pipeline().run("},
+    {"from": "Transcription pipeline", "to": "Transcription endpoint", "data": "transcribed segments and elapsed time", "kind": "trasferisce", "cite": "backend/routers/transcription/router.py:71", "has": "segments, elapsed_time ="},
+    {"from": "Transcription endpoint", "to": "Task", "data": "progress updates and COMPLETED segments JSON", "kind": "scrive", "cite": "backend/routers/transcription/router.py:81", "has": "update_task_status_in_db("}
+   ],
+   "entries": [{"node": "Transcription endpoint", "kind": "rotta", "what": "POST /transcription/"}],
+   "effects": [{"node": "Task", "what": "transcription result and completion status are persisted in tasks table"}]
+  },
+  {
+   "name": "API voice activity detection",
+   "area": "funzioni principali",
+   "types": ["funzionale", "operativo"],
+   "nodes": ["API client", "VAD endpoint", "Task", "Silero VAD filter"],
+   "arrows": [
+    {"from": "API client", "to": "VAD endpoint", "data": "POST /vad/ multipart media upload and VAD options", "kind": "chiama", "cite": "backend/routers/vad/router.py:64", "has": "@vad_router.post("},
+    {"from": "VAD endpoint", "to": "Task", "data": "new QUEUED VAD task record", "kind": "scrive", "cite": "backend/routers/vad/router.py:89", "has": "add_task_to_db("},
+    {"from": "VAD endpoint", "to": "API client", "data": "HTTP 201 QueueResponse with task UUID", "kind": "trasferisce", "cite": "backend/routers/vad/router.py:99", "has": "return QueueResponse("},
+    {"from": "VAD endpoint", "to": "Silero VAD filter", "data": "background speech chunk detection", "kind": "chiama", "cite": "backend/routers/vad/router.py:44", "has": "get_vad_model().run("},
+    {"from": "Silero VAD filter", "to": "VAD endpoint", "data": "detected speech timestamp chunks", "kind": "trasferisce", "cite": "backend/routers/vad/router.py:44", "has": "audio, speech_chunks ="},
+    {"from": "VAD endpoint", "to": "Task", "data": "COMPLETED task status and speech chunks JSON", "kind": "scrive", "cite": "backend/routers/vad/router.py:50", "has": "update_task_status_in_db("}
+   ],
+   "entries": [{"node": "VAD endpoint", "kind": "rotta", "what": "POST /vad/"}],
+   "effects": [{"node": "Task", "what": "speech chunk timeline is stored in tasks table"}]
+  },
+  {
+   "name": "API BGM separation",
+   "area": "funzioni principali",
+   "types": ["funzionale", "operativo"],
+   "nodes": ["API client", "BGM separation endpoint", "Task", "BGM separator", "Backend cache"],
+   "arrows": [
+    {"from": "API client", "to": "BGM separation endpoint", "data": "POST /bgm-separation/ multipart media upload and UVR params", "kind": "chiama", "cite": "backend/routers/bgm_separation/router.py:85", "has": "@bgm_separation_router.post("},
+    {"from": "BGM separation endpoint", "to": "Task", "data": "new QUEUED BGM separation task record", "kind": "scrive", "cite": "backend/routers/bgm_separation/router.py:102", "has": "add_task_to_db("},
+    {"from": "BGM separation endpoint", "to": "API client", "data": "HTTP 201 QueueResponse with task UUID", "kind": "trasferisce", "cite": "backend/routers/bgm_separation/router.py:117", "has": "return QueueResponse("},
+    {"from": "BGM separation endpoint", "to": "BGM separator", "data": "background UVR separation with save_file=True", "kind": "chiama", "cite": "backend/routers/bgm_separation/router.py:57", "has": "get_bgm_separation_inferencer().separate("},
+    {"from": "BGM separator", "to": "Backend cache", "data": "separated instrumental and vocal WAV files under backend/cache/UVR", "kind": "scrive", "cite": "backend/routers/bgm_separation/router.py:33", "has": "os.path.join(BACKEND_CACHE_DIR, \"UVR\")"},
+    {"from": "BGM separation endpoint", "to": "Task", "data": "COMPLETED task with SHA-256 hashes of separated tracks", "kind": "scrive", "cite": "backend/routers/bgm_separation/router.py:68", "has": "update_task_status_in_db("}
+   ],
+   "entries": [{"node": "BGM separation endpoint", "kind": "rotta", "what": "POST /bgm-separation/"}],
+   "effects": [{"node": "Backend cache", "what": "separated WAV files are cached on disk"}, {"node": "Task", "what": "file hashes are persisted in tasks table"}]
+  },
+  {
+   "name": "API task polling and file download",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "Task endpoints", "Task", "Backend cache"],
+   "arrows": [
+    {"from": "API client", "to": "Task endpoints", "data": "GET /task/{identifier} or GET /task/file/{identifier}", "kind": "chiama", "cite": "backend/routers/task/router.py:27", "has": "@task_router.get("},
+    {"from": "Task", "to": "Task endpoints", "data": "task status, progress, JSON result, or BGM file hashes", "kind": "legge", "cite": "backend/routers/task/router.py:41", "has": "get_task_status_from_db("},
+    {"from": "Backend cache", "to": "Task endpoints", "data": "separated instrumental and vocal WAV files matched by hash", "kind": "legge", "cite": "backend/routers/task/router.py:69", "has": "find_file_by_hash("},
+    {"from": "Task endpoints", "to": "Backend cache", "data": "compressed ZIP archive of separated tracks", "kind": "scrive", "cite": "backend/routers/task/router.py:78", "has": "compress_files("},
+    {"from": "Task endpoints", "to": "API client", "data": "TaskStatusResponse JSON or application/zip FileResponse", "kind": "trasferisce", "cite": "backend/routers/task/router.py:82", "has": "return FileResponse("}
+   ],
+   "entries": [
+    {"node": "Task endpoints", "kind": "rotta", "what": "GET /task/{identifier}"},
+    {"node": "Task endpoints", "kind": "rotta", "what": "GET /task/file/{identifier}"}
+   ],
+   "effects": [{"node": "API client", "what": "client receives task status, transcription/VAD JSON, or BGM ZIP archive"}]
+  },
+  {
+   "name": "API documentation redirect",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API client", "API docs redirect"],
+   "arrows": [
+    {"from": "API client", "to": "API docs redirect", "data": "GET / request", "kind": "chiama", "cite": "backend/main.py:86", "has": "@app.get(\"/\""},
+    {"from": "API docs redirect", "to": "API client", "data": "redirect to /docs Swagger UI", "kind": "trasferisce", "cite": "backend/main.py:92", "has": "return \"/docs\""}
+   ],
+   "entries": [{"node": "API docs redirect", "kind": "rotta", "what": "GET /"}],
+   "effects": [{"node": "API client", "what": "client is redirected to /docs"}]
+  },
+  {
+   "name": "Backend startup and cache expiry",
+   "area": "esercizio",
+   "types": ["operativo", "tecnico"],
+   "nodes": ["Backend config", "REST API", "Database file", "Transcription pipeline", "Silero VAD filter", "BGM separator", "Cache cleaner", "Backend cache"],
+   "arrows": [
+    {"from": "Backend config", "to": "REST API", "data": "server YAML settings and DB_URL from .env", "kind": "legge", "cite": "backend/main.py:37", "has": "load_server_config()"},
+    {"from": "REST API", "to": "Database file", "data": "SQLModel table creation on SQLite records.db", "kind": "scrive", "cite": "backend/db/db_instance.py:18", "has": "SQLModel.metadata.create_all(engine)"},
+    {"from": "REST API", "to": "Transcription pipeline", "data": "preload default Faster-Whisper model", "kind": "chiama", "cite": "backend/main.py:42", "has": "get_pipeline()"},
+    {"from": "REST API", "to": "Silero VAD filter", "data": "preload Silero VAD model", "kind": "chiama", "cite": "backend/main.py:43", "has": "get_vad_model()"},
+    {"from": "REST API", "to": "BGM separator", "data": "preload default UVR model", "kind": "chiama", "cite": "backend/main.py:44", "has": "get_bgm_separation_inferencer()"},
+    {"from": "REST API", "to": "Cache cleaner", "data": "starts daemon cleanup loop with configured TTL and frequency", "kind": "attiva", "cite": "backend/main.py:48", "has": "cache_thread.start()"},
+    {"from": "Cache cleaner", "to": "Backend cache", "data": "deletes cached files older than TTL", "kind": "scrive", "cite": "backend/common/cache_manager.py:18", "has": "os.remove(filepath)"}
+   ],
+   "entries": [
+    {"node": "REST API", "kind": "avvio di un processo", "what": "FastAPI lifespan startup"},
+    {"node": "Cache cleaner", "kind": "orario", "what": "periodic sleep loop every cache.frequency seconds"}
+   ],
+   "effects": [
+    {"node": "Database file", "what": "SQLite schema is initialized"},
+    {"node": "Backend cache", "what": "expired temporary files are removed"}
+   ]
+  },
+  {
+   "name": "Nginx reverse proxy forwarding",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["API client", "Nginx proxy", "REST API"],
+   "arrows": [
+    {"from": "API client", "to": "Nginx proxy", "data": "HTTP requests on port 80 up to 4GB body size", "kind": "chiama", "cite": "backend/nginx/nginx.conf:9", "has": "listen 80;"},
+    {"from": "Nginx proxy", "to": "REST API", "data": "proxied requests to 127.0.0.1:8000 with Host and X-Forwarded headers", "kind": "chiama", "cite": "backend/nginx/nginx.conf:15", "has": "proxy_pass http://127.0.0.1:8000;"}
+   ],
+   "entries": [{"node": "Nginx proxy", "kind": "rotta", "what": "HTTP port 80 location /"}],
+   "effects": [{"node": "REST API", "what": "requests reach Uvicorn backend on port 8000"}]
+  },
+  {
+   "name": "Colab notebook launch with Google Drive",
+   "area": "integrazioni esterne",
+   "types": ["funzionale", "devops"],
+   "nodes": ["User", "Colab notebook", "GitHub", "Google Drive", "Web UI"],
+   "arrows": [
+    {"from": "User", "to": "Colab notebook", "data": "runs install, Drive mount, and launch cells in Google Colab", "kind": "attiva", "cite": "notebook/whisper-webui.ipynb:52", "has": "git clone https://github.com/jhj0517/Whisper-WebUI.git"},
+    {"from": "Colab notebook", "to": "GitHub", "data": "clones repository and installs forked GitHub packages", "kind": "chiama", "cite": "notebook/whisper-webui.ipynb:54", "has": "git+https://github.com/jhj0517/jhj0517-whisper.git"},
+    {"from": "Colab notebook", "to": "Google Drive", "data": "mounts /content/drive and symlinks outputs folder", "kind": "usa", "cite": "notebook/whisper-webui.ipynb:84", "has": "drive.mount('/content/drive')"},
+    {"from": "Colab notebook", "to": "Web UI", "data": "launches app.py with --share and --colab flags", "kind": "attiva", "cite": "notebook/whisper-webui.ipynb:153", "has": "python app.py --share --colab"}
+   ],
+   "entries": [{"node": "Colab notebook", "kind": "comando", "what": "notebook cell execution in Google Colab"}],
+   "effects": [{"node": "Web UI", "what": "public Gradio share UI starts with Google Drive output symlink"}]
+  },
+  {
+   "name": "CI testing and container image publication",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Developer", "GitHub", "CI and release workflows", "PyPI", "Test suites", "Container setup", "Docker Hub", "GitHub Container Registry"],
+   "arrows": [
+    {"from": "Developer", "to": "GitHub", "data": "pushes to master/intel-gpu, opens pull request, or publishes release", "kind": "attiva", "cite": ".github/workflows/ci.yml:6", "has": "push:"},
+    {"from": "GitHub", "to": "CI and release workflows", "data": "triggers CI test matrix and container publish jobs", "kind": "attiva", "cite": ".github/workflows/ci.yml:16", "has": "test:"},
+    {"from": "CI and release workflows", "to": "PyPI", "data": "installs requirements, pytest, pytest-asyncio, and jiwer", "kind": "chiama", "cite": ".github/workflows/ci.yml:39", "has": "pip install -r requirements.txt pytest jiwer"},
+    {"from": "CI and release workflows", "to": "Test suites", "data": "runs pytest on tests/ and backend/tests/ and smoke-tests Install.sh/start-webui.sh", "kind": "attiva", "cite": ".github/workflows/ci.yml:42", "has": "python -m pytest -rs tests"},
+    {"from": "Test suites", "to": "GitHub", "data": "downloads jfk.wav sample fixture for audio tests", "kind": "chiama", "cite": "tests/test_config.py:54", "has": "response = requests.get(url)"},
+    {"from": "CI and release workflows", "to": "Container setup", "data": "builds whisper-webui and whisper-webui-backend Dockerfiles", "kind": "chiama", "cite": ".github/workflows/publish-docker.yml:60", "has": "DOCKERFILE=./Dockerfile"},
+    {"from": "Docker Hub", "to": "Container setup", "data": "debian:bookworm-slim base image layers", "kind": "legge", "cite": "Dockerfile:1", "has": "FROM debian:bookworm-slim AS builder"},
+    {"from": "CI and release workflows", "to": "Docker Hub", "data": "pushes versioned and latest container images", "kind": "scrive", "cite": ".github/workflows/publish-docker.yml:79", "has": "push: true"},
+    {"from": "CI and release workflows", "to": "GitHub Container Registry", "data": "pushes versioned and latest images to ghcr.io", "kind": "scrive", "cite": ".github/workflows/publish-ghcr.yml:91", "has": "docker push ghcr.io/"}
+   ],
+   "entries": [{"node": "CI and release workflows", "kind": "evento del repository", "what": "push, pull_request, release, or workflow_dispatch on GitHub"}],
+   "effects": [
+    {"node": "Test suites", "what": "Web UI, backend, and shell script suites are verified across Python 3.10-3.12"},
+    {"node": "Docker Hub", "what": "container images are published"},
+    {"node": "GitHub Container Registry", "what": "container images are published to ghcr.io"}
+   ]
+  }
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": true},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": true},
+  {"name": "integrazioni esterne", "present": true},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "requirements.txt", "kind": "python-project"},
+  {"path": "backend", "manifest": "backend/requirements-backend.txt", "kind": "python-project"}
+ ],
+ "gaps": [
+  {"what": "README.md, backend/README.md, LICENSE, .gitignore, .github/FUNDING.yml, .github/ISSUE_TEMPLATE, and .github/pull_request_template.md", "why": "documentation and repository metadata, not runtime components"},
+  {"what": "Gradio internal HTTP/WebSocket API endpoints, /gradio_api, and --share tunnel", "why": "generated at runtime by Gradio rather than declared as explicit routes in project code"},
+  {"what": "FastAPI auto-generated /docs, /redoc, and /openapi.json routes", "why": "served automatically by FastAPI (backend/main.py:58) without explicit route handlers"},
+  {"what": "remote URL download branch in backend/common/audio.py:27-32", "why": "read_audio accepts file_url and downloads via httpx, but no router exposes or passes file_url"},
+  {"what": "commented-out DELETE /task/{identifier} and GET /task/all endpoints in backend/routers/task/router.py:96,117", "why": "decorators are commented out so the handlers are never registered on task_router"},
+  {"what": "model download endpoints inside third-party libraries (openai/whisper .pt CDN, UVR MDX model URLs, Silero VAD ONNX assets)", "why": "resolved inside external libraries rather than declared in this repository"},
+  {"what": "backend/configs/.env runtime environment file", "why": "gitignored and absent from the checkout; only backend/configs/.env.example is committed"},
+  {"what": "dead helpers (remove_input_files, format_gradio_files, pad_or_trim, mel_filters, log_mel_spectrogram) and unused DISABLE_FASTER_WHISPER flag in user-start-webui.bat:37", "why": "never reached by any UI or API flow in the checkout"}
+ ]
+}

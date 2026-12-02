@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "benchmarks/codebase-explorer/view_scale.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/codebase-explorer/view_scale.py"
 spec = importlib.util.spec_from_file_location("view_scale", SCRIPT)
 view_scale = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(view_scale)

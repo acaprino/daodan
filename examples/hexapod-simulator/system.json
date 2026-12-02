@@ -1,0 +1,1634 @@
+{
+  "case": "hexapod-simulator",
+  "root": "hexapod-simulator",
+  "scope": "sistema",
+  "commit": "35d83a83880e633ce13489d14ab1b19048332f51",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Hexapod Robot Simulator",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Browser-based 3D hexapod robot simulator built with Plotly Dash and NumPy, supporting forward kinematics, inverse kinematics, uniform leg patterns, and custom robot dimensions.",
+      "proof": [
+        {
+          "at": "texts.py:1",
+          "has": "Mithi's Hexapod Robot Simulator"
+        },
+        {
+          "at": "app.py:6",
+          "has": "dash.Dash(__name__"
+        }
+      ]
+    },
+    {
+      "name": "Web simulator",
+      "type": "applicazione",
+      "inside": "Hexapod Robot Simulator",
+      "members": [
+        "app.py",
+        "index.py",
+        "settings.py",
+        "style_settings.py",
+        "texts.py",
+        "pages",
+        "widgets",
+        "assets",
+        "external_css",
+        "Procfile",
+        "requirements.txt"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "The Plotly Dash web application that renders the four interactive simulator pages, dispatches callbacks, styles the interface, and exposes the WSGI server.",
+      "proof": [
+        {
+          "at": "index.py:56",
+          "has": "app.layout = html.Div("
+        },
+        {
+          "at": "Procfile:1",
+          "has": "web: gunicorn index:server"
+        }
+      ]
+    },
+    {
+      "name": "Kinematics and plotting engine",
+      "type": "funzionalità",
+      "inside": "Hexapod Robot Simulator",
+      "members": [
+        "hexapod"
+      ],
+      "what": "Pure-Python and NumPy domain library computing 3D hexapod geometry, ground-contact stability, inverse kinematics, and Plotly 3D figure updates.",
+      "proof": [
+        {
+          "at": "hexapod/models.py:95",
+          "has": "class VirtualHexapod:"
+        },
+        {
+          "at": "hexapod/plotter.py:9",
+          "has": "class HexapodPlotter:"
+        }
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "Hexapod Robot Simulator",
+      "members": [
+        "tests"
+      ],
+      "what": "Pytest unit tests and fixture cases validating forward kinematics, inverse kinematics, uniform leg patterns, and production flag defaults.",
+      "proof": [
+        {
+          "at": "tests/test_ik.py:33",
+          "has": "def test_sample_ik():"
+        },
+        {
+          "at": "tests/test_kinematics.py:16",
+          "has": "def test_sample_kinematics():"
+        }
+      ]
+    },
+    {
+      "name": "CI and code quality automation",
+      "type": "altro",
+      "inside": "Hexapod Robot Simulator",
+      "members": [
+        ".travis.yml",
+        ".codeclimate.yml",
+        ".flake8",
+        ".pylintrc",
+        "checker"
+      ],
+      "what": "Travis CI build configuration, local bash checker script, and flake8, pylint, and Code Climate quality settings.",
+      "proof": [
+        {
+          "at": ".travis.yml:4",
+          "has": "language: python"
+        },
+        {
+          "at": "checker:3",
+          "has": "python -m pytest"
+        }
+      ]
+    },
+    {
+      "name": "Dash server and router",
+      "type": "servizio o API",
+      "inside": "Web simulator",
+      "members": [
+        "app.py",
+        "index.py",
+        "settings.py",
+        "style_settings.py",
+        "texts.py",
+        "Procfile"
+      ],
+      "routes": [
+        "GET /",
+        "GET /kinematics",
+        "GET /inverse-kinematics",
+        "GET /leg-patterns",
+        "POST /_dash-update-component"
+      ],
+      "what": "Creates the Dash and Flask WSGI server, configures external stylesheets and secret_key, renders shared navigation, and switches pages on URL pathname changes.",
+      "proof": [
+        {
+          "at": "app.py:8",
+          "has": "server = app.server"
+        },
+        {
+          "at": "index.py:82",
+          "has": "def display_page(pathname):"
+        }
+      ]
+    },
+    {
+      "name": "Landing page",
+      "type": "schermata",
+      "inside": "Web simulator",
+      "members": [
+        "pages/page_landing.py"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "what": "Root page (and fallback for unrecognized URLs) displaying an animated hexapod robot preview image.",
+      "proof": [
+        {
+          "at": "pages/page_landing.py:4",
+          "has": "img = html.Img(src=URL_IMG_LANDING"
+        },
+        {
+          "at": "index.py:74",
+          "has": "ROOT_PATH: page_landing.layout"
+        }
+      ]
+    },
+    {
+      "name": "Kinematics page",
+      "type": "schermata",
+      "inside": "Web simulator",
+      "members": [
+        "pages/page_kinematics.py",
+        "pages/shared.py",
+        "pages/helpers.py",
+        "widgets/dimensions_ui.py",
+        "widgets/section_maker.py",
+        "widgets/pose_control"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /kinematics"
+      ],
+      "what": "Forward kinematics screen with 6 robot dimension inputs, 18 individual leg joint controls, stability alert output, and an interactive 3D Plotly graph.",
+      "proof": [
+        {
+          "at": "pages/page_kinematics.py:42",
+          "has": "def update_kinematics_page("
+        },
+        {
+          "at": "index.py:72",
+          "has": "KINEMATICS_PAGE_PATH: page_kinematics.layout"
+        }
+      ]
+    },
+    {
+      "name": "Inverse Kinematics page",
+      "type": "schermata",
+      "inside": "Web simulator",
+      "members": [
+        "pages/page_inverse.py",
+        "pages/shared.py",
+        "pages/helpers.py",
+        "widgets/dimensions_ui.py",
+        "widgets/section_maker.py",
+        "widgets/ik_ui.py"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /inverse-kinematics"
+      ],
+      "what": "Inverse kinematics screen with 6 robot dimension inputs, 8 vertical DAQ sliders for stance, translation, and rotation, a computed joint-angles table, and a 3D Plotly graph.",
+      "proof": [
+        {
+          "at": "pages/page_inverse.py:38",
+          "has": "def update_inverse_page("
+        },
+        {
+          "at": "index.py:71",
+          "has": "IK_PAGE_PATH: page_inverse.layout"
+        }
+      ]
+    },
+    {
+      "name": "Leg Patterns page",
+      "type": "schermata",
+      "inside": "Web simulator",
+      "members": [
+        "pages/page_patterns.py",
+        "pages/shared.py",
+        "pages/helpers.py",
+        "widgets/dimensions_ui.py",
+        "widgets/section_maker.py",
+        "widgets/leg_patterns_ui.py"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /leg-patterns"
+      ],
+      "what": "Uniform leg patterns screen with 6 robot dimension inputs, 3 DAQ sliders for shared alpha, beta, and gamma leg angles, alert output, and a 3D Plotly graph.",
+      "proof": [
+        {
+          "at": "pages/page_patterns.py:35",
+          "has": "def update_patterns_page("
+        },
+        {
+          "at": "index.py:73",
+          "has": "PATTERNS_PAGE_PATH: page_patterns.layout"
+        }
+      ]
+    },
+    {
+      "name": "Browser simulation state",
+      "type": "entità",
+      "inside": "Web simulator",
+      "members": [
+        "store:dash-dom/hexapod-dimensions-values",
+        "store:dash-dom/parameters-kinematics",
+        "store:dash-dom/parameters-inverse",
+        "store:dash-dom/parameters-pattens",
+        "store:dash-graph/figure-and-camera"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "what": "Transient client-side DOM state passed between Dash callbacks: hidden JSON divs for dimensions and page parameters plus the Plotly figure and 3D camera relayoutData.",
+      "proof": [
+        {
+          "at": "pages/shared.py:19",
+          "has": "DIMENSIONS_HIDDEN_SECTION_ID = \"hexapod-dimensions-values\""
+        },
+        {
+          "at": "pages/shared.py:91",
+          "has": "State(graph_id, \"relayoutData\")"
+        }
+      ]
+    },
+    {
+      "name": "Static favicon asset",
+      "type": "filesystem",
+      "inside": "Web simulator",
+      "members": [
+        "assets/favicon.ico"
+      ],
+      "routes": [
+        "GET /assets/favicon.ico"
+      ],
+      "what": "Favicon icon file on disk, automatically discovered and served by Dash from the assets folder.",
+      "proof": [
+        {
+          "at": "app.py:6",
+          "has": "dash.Dash(__name__"
+        }
+      ]
+    },
+    {
+      "name": "External stylesheet sources",
+      "type": "altro",
+      "inside": "Web simulator",
+      "members": [
+        "external_css/dark.css",
+        "external_css/light.css"
+      ],
+      "what": "Source dark and light CSS theme files tracked in this repository whose published copies are served from GitHub Pages.",
+      "proof": [
+        {
+          "at": "external_css/dark.css:6",
+          "has": "fonts.googleapis.com"
+        },
+        {
+          "at": "external_css/light.css:1",
+          "has": "fonts.googleapis.com"
+        }
+      ]
+    },
+    {
+      "name": "Virtual hexapod model",
+      "type": "funzionalità",
+      "inside": "Kinematics and plotting engine",
+      "members": [
+        "hexapod/models.py",
+        "hexapod/linkage.py",
+        "hexapod/points.py",
+        "hexapod/const.py",
+        "hexapod/templates/pose_template.py"
+      ],
+      "what": "3D kinematic model of the hexagonal body and six 3-DOF legs, validating joint limits and computing forward-kinematics transforms and body twisting.",
+      "proof": [
+        {
+          "at": "hexapod/models.py:119",
+          "has": "def update(self, poses, assume_ground_targets=True):"
+        },
+        {
+          "at": "hexapod/linkage.py:68",
+          "has": "class Linkage:"
+        }
+      ]
+    },
+    {
+      "name": "Ground contact solver",
+      "type": "funzionalità",
+      "inside": "Kinematics and plotting engine",
+      "members": [
+        "hexapod/ground_contact_solver"
+      ],
+      "what": "Determines which legs touch the ground plane, checks COG support-polygon stability, and computes the body normal vector and height.",
+      "proof": [
+        {
+          "at": "hexapod/ground_contact_solver/ground_contact_solver.py:37",
+          "has": "def compute_orientation_properties(legs):"
+        },
+        {
+          "at": "hexapod/ground_contact_solver/ground_contact_solver2.py:48",
+          "has": "def compute_orientation_properties(legs):"
+        }
+      ]
+    },
+    {
+      "name": "Inverse kinematics solver",
+      "type": "funzionalità",
+      "inside": "Kinematics and plotting engine",
+      "members": [
+        "hexapod/ik_solver/ik_solver2.py",
+        "hexapod/ik_solver/ik_solver.py",
+        "hexapod/ik_solver/recompute_hexapod.py",
+        "hexapod/ik_solver/helpers.py",
+        "hexapod/ik_solver/shared.py"
+      ],
+      "what": "Solves all 18 leg joint angles for a target body stance, shift, and rotation, and optionally recomputes and realigns the hexapod against ground contacts.",
+      "proof": [
+        {
+          "at": "hexapod/ik_solver/ik_solver2.py:55",
+          "has": "def inverse_kinematics_update(hexapod, ik_parameters):"
+        },
+        {
+          "at": "hexapod/ik_solver/recompute_hexapod.py:15",
+          "has": "def recompute_hexapod(dimensions, ik_parameters, poses):"
+        }
+      ]
+    },
+    {
+      "name": "3D figure plotter",
+      "type": "funzionalità",
+      "inside": "Kinematics and plotting engine",
+      "members": [
+        "hexapod/plotter.py",
+        "hexapod/templates/figure_template.py"
+      ],
+      "what": "Builds and updates the Plotly 3D scene dictionary (body mesh, legs, support polygon, local and global coordinate axes, axis bounds, and camera view).",
+      "proof": [
+        {
+          "at": "hexapod/plotter.py:14",
+          "has": "def update(fig, hexapod):"
+        },
+        {
+          "at": "hexapod/templates/figure_template.py:20",
+          "has": "data = ["
+        }
+      ]
+    },
+    {
+      "name": "Travis CI pipeline",
+      "type": "altro",
+      "inside": "CI and code quality automation",
+      "members": [
+        ".travis.yml"
+      ],
+      "on": [
+        "TravisCI"
+      ],
+      "what": "CI build specification on Python 3.8.1 installing packages, compiling Python files, running flake8, pylint, and pytest under coverage, and uploading to Codecov.",
+      "proof": [
+        {
+          "at": ".travis.yml:16",
+          "has": "coverage run -m pytest"
+        },
+        {
+          "at": ".travis.yml:21",
+          "has": "- codecov"
+        }
+      ]
+    },
+    {
+      "name": "Local checker script",
+      "type": "altro",
+      "inside": "CI and code quality automation",
+      "members": [
+        "checker",
+        ".flake8",
+        ".pylintrc"
+      ],
+      "what": "Local Bash verification script running black, pytest, py_compile, flake8, and pylint with repository linter configs.",
+      "proof": [
+        {
+          "at": "checker:1",
+          "has": "#!/usr/bin/env bash"
+        },
+        {
+          "at": ".flake8:1",
+          "has": "[flake8]"
+        }
+      ]
+    },
+    {
+      "name": "Code Climate config",
+      "type": "altro",
+      "inside": "CI and code quality automation",
+      "members": [
+        ".codeclimate.yml"
+      ],
+      "on": [
+        "Code Climate"
+      ],
+      "what": "Maintainability check thresholds and file exclusions read by Code Climate.",
+      "proof": [
+        {
+          "at": ".codeclimate.yml:1",
+          "has": "version: \"2\""
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "index.py:24",
+        "widgets/dimensions_ui.py:11",
+        "widgets/ik_ui.py:29"
+      ],
+      "what": "Person exploring and controlling the 3D hexapod robot in a web browser.",
+      "proof": [
+        {
+          "at": "index.py:44",
+          "has": "Inverse Kinematics"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:58",
+        "checker:1"
+      ],
+      "what": "Person running the simulator locally, executing the checker script, or pushing code changes.",
+      "proof": [
+        {
+          "at": "README.md:58",
+          "has": "python index.py"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "app.py:6",
+        "index.py:59",
+        "pages/shared.py:48"
+      ],
+      "what": "Web browser rendering the Dash React/Plotly interface, holding transient DOM state, and fetching external stylesheets, fonts, and the landing GIF.",
+      "proof": [
+        {
+          "at": "index.py:59",
+          "has": "dcc.Location(id=\"url\""
+        },
+        {
+          "at": "pages/shared.py:48",
+          "has": "dcc.Graph("
+        }
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "static host of theme stylesheets and landing animation",
+      "mode": "CSS stylesheets and GIF image fetched by the browser",
+      "evidence": [
+        "style_settings.py:3",
+        "style_settings.py:4",
+        "texts.py:5"
+      ],
+      "what": "mithi.github.io serving dark.css, light.css, and the landing page animation v2-hexapod-1.gif.",
+      "proof": [
+        {
+          "at": "style_settings.py:3",
+          "has": "https://mithi.github.io/hexapod-robot-simulator/dark.css"
+        },
+        {
+          "at": "texts.py:5",
+          "has": "https://mithi.github.io/robotics-blog/v2-hexapod-1.gif"
+        }
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "web font host",
+      "mode": "CSS @import fetched by the browser",
+      "evidence": [
+        "external_css/dark.css:6",
+        "external_css/light.css:1"
+      ],
+      "what": "fonts.googleapis.com serving the Libre Franklin typeface imported by both theme stylesheets.",
+      "proof": [
+        {
+          "at": "external_css/dark.css:6",
+          "has": "https://fonts.googleapis.com/css2?family=Libre+Franklin"
+        }
+      ]
+    },
+    {
+      "name": "TravisCI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "travisci",
+      "family": "provider",
+      "role": "continuous integration runner",
+      "mode": "build configuration read on repository pushes",
+      "evidence": [
+        ".travis.yml:4"
+      ],
+      "what": "Continuous integration service executing the Python 3.8.1 build, lint, test, and coverage pipeline.",
+      "proof": [
+        {
+          "at": ".travis.yml:6",
+          "has": "\"3.8.1\""
+        }
+      ]
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "codecov",
+      "family": "provider",
+      "role": "test coverage reporting",
+      "mode": "CLI upload after CI tests succeed",
+      "evidence": [
+        ".travis.yml:10",
+        ".travis.yml:21"
+      ],
+      "what": "Coverage tracking service receiving reports uploaded by the codecov CLI from Travis CI.",
+      "proof": [
+        {
+          "at": ".travis.yml:21",
+          "has": "- codecov"
+        }
+      ]
+    },
+    {
+      "name": "Code Climate",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "codeclimate",
+      "family": "provider",
+      "role": "automated code maintainability analysis",
+      "mode": "configuration file read on repository changes",
+      "evidence": [
+        ".codeclimate.yml:1"
+      ],
+      "what": "Static maintainability service reading complexity and length thresholds from .codeclimate.yml.",
+      "proof": [
+        {
+          "at": ".codeclimate.yml:8",
+          "has": "argument-count:"
+        }
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Python package index",
+      "mode": "pip package installation during CI and setup",
+      "evidence": [
+        ".travis.yml:9",
+        ".travis.yml:10"
+      ],
+      "what": "Package registry from which pip installs requirements.txt dependencies and codecov.",
+      "proof": [
+        {
+          "at": ".travis.yml:9",
+          "has": "pip install -r requirements.txt"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Page navigation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Dash server and router",
+        "Landing page",
+        "Kinematics page",
+        "Inverse Kinematics page",
+        "Leg Patterns page"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Dash server and router",
+          "data": "click on a header or footer navigation link changing the URL pathname",
+          "kind": "attiva",
+          "cite": "index.py:42",
+          "has": "dcc.Link(\"● Leg Patterns\""
+        },
+        {
+          "from": "Dash server and router",
+          "to": "Landing page",
+          "data": "landing layout for / or any unknown path",
+          "kind": "chiama",
+          "cite": "index.py:74",
+          "has": "ROOT_PATH: page_landing.layout"
+        },
+        {
+          "from": "Dash server and router",
+          "to": "Kinematics page",
+          "data": "forward kinematics layout for /kinematics",
+          "kind": "chiama",
+          "cite": "index.py:72",
+          "has": "KINEMATICS_PAGE_PATH: page_kinematics.layout"
+        },
+        {
+          "from": "Dash server and router",
+          "to": "Inverse Kinematics page",
+          "data": "inverse kinematics layout for /inverse-kinematics",
+          "kind": "chiama",
+          "cite": "index.py:71",
+          "has": "IK_PAGE_PATH: page_inverse.layout"
+        },
+        {
+          "from": "Dash server and router",
+          "to": "Leg Patterns page",
+          "data": "leg patterns layout for /leg-patterns",
+          "kind": "chiama",
+          "cite": "index.py:73",
+          "has": "PATTERNS_PAGE_PATH: page_patterns.layout"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Dash server and router",
+          "kind": "controllo dell'interfaccia",
+          "what": "dcc.Link items in div_header and div_footer updating dcc.Location(id='url')"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Landing page",
+          "kind": "shown value",
+          "what": "rendered in page-content on / or fallback"
+        },
+        {
+          "node": "Kinematics page",
+          "kind": "shown value",
+          "what": "rendered in page-content on /kinematics"
+        },
+        {
+          "node": "Inverse Kinematics page",
+          "kind": "shown value",
+          "what": "rendered in page-content on /inverse-kinematics"
+        },
+        {
+          "node": "Leg Patterns page",
+          "kind": "shown value",
+          "what": "rendered in page-content on /leg-patterns"
+        }
+      ]
+    },
+    {
+      "name": "Robot dimensions configuration",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Kinematics page",
+        "Inverse Kinematics page",
+        "Leg Patterns page",
+        "Browser simulation state"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Kinematics page",
+          "data": "numeric changes to front, side, middle, coxia, femur, or tibia",
+          "kind": "attiva",
+          "cite": "widgets/dimensions_ui.py:31",
+          "has": "WIDGET_NAMES = [\"front\", \"side\", \"middle\", \"coxia\", \"femur\", \"tibia\"]"
+        },
+        {
+          "from": "User",
+          "to": "Inverse Kinematics page",
+          "data": "numeric changes to the six robot dimensions",
+          "kind": "attiva",
+          "cite": "pages/shared.py:72",
+          "has": "DIMENSIONS_WIDGETS_SECTION,"
+        },
+        {
+          "from": "User",
+          "to": "Leg Patterns page",
+          "data": "numeric changes to the six robot dimensions",
+          "kind": "attiva",
+          "cite": "pages/shared.py:72",
+          "has": "DIMENSIONS_WIDGETS_SECTION,"
+        },
+        {
+          "from": "Kinematics page",
+          "to": "Browser simulation state",
+          "data": "serialized robot dimensions JSON in hexapod-dimensions-values",
+          "kind": "scrive",
+          "cite": "pages/shared.py:37",
+          "has": "return json.dumps(dimensions)"
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "Browser simulation state",
+          "data": "serialized robot dimensions JSON in hexapod-dimensions-values",
+          "kind": "scrive",
+          "cite": "pages/shared.py:37",
+          "has": "return json.dumps(dimensions)"
+        },
+        {
+          "from": "Leg Patterns page",
+          "to": "Browser simulation state",
+          "data": "serialized robot dimensions JSON in hexapod-dimensions-values",
+          "kind": "scrive",
+          "cite": "pages/shared.py:37",
+          "has": "return json.dumps(dimensions)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Kinematics page",
+          "kind": "controllo dell'interfaccia",
+          "what": "six numeric dimension inputs (widget-dimension-*)"
+        },
+        {
+          "node": "Inverse Kinematics page",
+          "kind": "controllo dell'interfaccia",
+          "what": "six numeric dimension inputs (widget-dimension-*)"
+        },
+        {
+          "node": "Leg Patterns page",
+          "kind": "controllo dell'interfaccia",
+          "what": "six numeric dimension inputs (widget-dimension-*)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser simulation state",
+          "kind": "state change",
+          "what": "hexapod-dimensions-values hidden div updated, triggering the active page's graph callback"
+        }
+      ]
+    },
+    {
+      "name": "Forward kinematics simulation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Kinematics page",
+        "Browser simulation state",
+        "Virtual hexapod model",
+        "Ground contact solver",
+        "3D figure plotter"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Kinematics page",
+          "data": "changes to any of the 18 leg joint angle controls",
+          "kind": "attiva",
+          "cite": "pages/page_kinematics.py:70",
+          "has": "def update_poses("
+        },
+        {
+          "from": "Kinematics page",
+          "to": "Browser simulation state",
+          "data": "serialized 6-leg joint poses JSON in parameters-kinematics",
+          "kind": "scrive",
+          "cite": "pages/page_kinematics.py:79",
+          "has": "return json.dumps({"
+        },
+        {
+          "from": "Browser simulation state",
+          "to": "Kinematics page",
+          "data": "dimensions JSON, poses JSON, previous figure, and 3D camera relayoutData",
+          "kind": "legge",
+          "cite": "pages/page_kinematics.py:42",
+          "has": "def update_kinematics_page(dimensions_json, poses_json, relayout_data, figure):"
+        },
+        {
+          "from": "Kinematics page",
+          "to": "Virtual hexapod model",
+          "data": "dimensions and 18 joint angles with assume_ground_targets=False",
+          "kind": "chiama",
+          "cite": "pages/page_kinematics.py:49",
+          "has": "hexapod.update(poses, assume_ground_targets=False)"
+        },
+        {
+          "from": "Virtual hexapod model",
+          "to": "Ground contact solver",
+          "data": "six updated leg linkages for general ground-contact search",
+          "kind": "chiama",
+          "cite": "hexapod/models.py:138",
+          "has": "gc2.compute_orientation_properties(self.legs)"
+        },
+        {
+          "from": "Kinematics page",
+          "to": "3D figure plotter",
+          "data": "updated hexapod geometry, figure dictionary, and camera view",
+          "kind": "chiama",
+          "cite": "pages/page_kinematics.py:53",
+          "has": "BASE_PLOTTER.update(figure, hexapod)"
+        },
+        {
+          "from": "Kinematics page",
+          "to": "Browser simulation state",
+          "data": "updated Plotly figure dictionary stored on graph-kinematics",
+          "kind": "scrive",
+          "cite": "pages/page_kinematics.py:55",
+          "has": "return figure, \"\""
+        },
+        {
+          "from": "Kinematics page",
+          "to": "User",
+          "data": "rendered 3D hexapod plot or instability/range alert message",
+          "kind": "trasferisce",
+          "cite": "pages/page_kinematics.py:51",
+          "has": "return figure, helpers.make_alert_message(alert)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Kinematics page",
+          "kind": "controllo dell'interfaccia",
+          "what": "18 leg joint inputs (widget-<leg>-<joint>) or dimensions change"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser simulation state",
+          "kind": "state change",
+          "what": "updated parameters-kinematics JSON and graph-kinematics figure"
+        },
+        {
+          "node": "Kinematics page",
+          "kind": "shown value",
+          "what": "updated 3D hexapod scene or alert banner"
+        }
+      ]
+    },
+    {
+      "name": "Inverse kinematics simulation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Inverse Kinematics page",
+        "Browser simulation state",
+        "Virtual hexapod model",
+        "Inverse kinematics solver",
+        "Ground contact solver",
+        "3D figure plotter"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Inverse Kinematics page",
+          "data": "changes to stance, translation, or rotation DAQ sliders",
+          "kind": "attiva",
+          "cite": "pages/page_inverse.py:69",
+          "has": "def update_ik_parameters("
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "Browser simulation state",
+          "data": "serialized IK parameters JSON in parameters-inverse",
+          "kind": "scrive",
+          "cite": "pages/page_inverse.py:73",
+          "has": "return json.dumps("
+        },
+        {
+          "from": "Browser simulation state",
+          "to": "Inverse Kinematics page",
+          "data": "dimensions JSON, IK parameters JSON, previous figure, and 3D camera relayoutData",
+          "kind": "legge",
+          "cite": "pages/page_inverse.py:38",
+          "has": "def update_inverse_page(dimensions_json, ik_parameters_json, relayout_data, figure):"
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "Virtual hexapod model",
+          "data": "robot dimensions to construct initial hexapod",
+          "kind": "chiama",
+          "cite": "pages/page_inverse.py:42",
+          "has": "hexapod = VirtualHexapod(dimensions)"
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "Inverse kinematics solver",
+          "data": "initial hexapod and IK parameters for solving joint angles",
+          "kind": "chiama",
+          "cite": "pages/page_inverse.py:45",
+          "has": "poses, hexapod = inverse_kinematics_update(hexapod, ik_parameters)"
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "Inverse kinematics solver",
+          "data": "dimensions, IK parameters, and solved poses for ground-aligned recomputation when RECOMPUTE_HEXAPOD is true",
+          "kind": "chiama",
+          "cite": "pages/page_inverse.py:51",
+          "has": "hexapod = recompute_hexapod(dimensions, ik_parameters, poses)"
+        },
+        {
+          "from": "Inverse kinematics solver",
+          "to": "Virtual hexapod model",
+          "data": "starting stance, body rotation/translation, and recomputed poses",
+          "kind": "chiama",
+          "cite": "hexapod/ik_solver/ik_solver2.py:124",
+          "has": "self.hexapod.update_stance("
+        },
+        {
+          "from": "Virtual hexapod model",
+          "to": "Ground contact solver",
+          "data": "six leg linkages for assumed ground-contact stability calculation",
+          "kind": "chiama",
+          "cite": "hexapod/models.py:136",
+          "has": "gc.compute_orientation_properties(self.legs)"
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "3D figure plotter",
+          "data": "solved hexapod geometry, figure dictionary, and camera view",
+          "kind": "chiama",
+          "cite": "pages/page_inverse.py:55",
+          "has": "BASE_PLOTTER.update(figure, hexapod)"
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "Browser simulation state",
+          "data": "updated Plotly figure dictionary stored on graph-inverse",
+          "kind": "scrive",
+          "cite": "pages/page_inverse.py:57",
+          "has": "return figure, helpers.make_poses_message(poses)"
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "User",
+          "data": "rendered 3D hexapod plot and 18-angle table, or reachability alert",
+          "kind": "trasferisce",
+          "cite": "pages/page_inverse.py:57",
+          "has": "helpers.make_poses_message(poses)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Inverse Kinematics page",
+          "kind": "controllo dell'interfaccia",
+          "what": "8 vertical DAQ sliders (hip_stance, leg_stance, percent_x/y/z, rot_x/y/z) or dimensions change"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser simulation state",
+          "kind": "state change",
+          "what": "updated parameters-inverse JSON and graph-inverse figure"
+        },
+        {
+          "node": "Inverse Kinematics page",
+          "kind": "shown value",
+          "what": "updated 3D hexapod scene and computed leg joint angles table or error alert"
+        }
+      ]
+    },
+    {
+      "name": "Uniform leg patterns simulation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Leg Patterns page",
+        "Browser simulation state",
+        "Virtual hexapod model",
+        "Ground contact solver",
+        "3D figure plotter"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Leg Patterns page",
+          "data": "changes to shared alpha, beta, or gamma DAQ sliders",
+          "kind": "attiva",
+          "cite": "pages/page_patterns.py:60",
+          "has": "def update_poses_alpha_beta_gamma(alpha, beta, gamma):"
+        },
+        {
+          "from": "Leg Patterns page",
+          "to": "Browser simulation state",
+          "data": "serialized uniform 6-leg pose JSON in parameters-pattens",
+          "kind": "scrive",
+          "cite": "pages/page_patterns.py:61",
+          "has": "return json.dumps(helpers.make_pose(alpha, beta, gamma))"
+        },
+        {
+          "from": "Browser simulation state",
+          "to": "Leg Patterns page",
+          "data": "dimensions JSON, uniform poses JSON, previous figure, and 3D camera relayoutData",
+          "kind": "legge",
+          "cite": "pages/page_patterns.py:35",
+          "has": "def update_patterns_page(dimensions_json, poses_json, relayout_data, figure):"
+        },
+        {
+          "from": "Leg Patterns page",
+          "to": "Virtual hexapod model",
+          "data": "dimensions and uniform poses with default assumed ground contacts",
+          "kind": "chiama",
+          "cite": "pages/page_patterns.py:42",
+          "has": "hexapod.update(poses)"
+        },
+        {
+          "from": "Virtual hexapod model",
+          "to": "Ground contact solver",
+          "data": "six leg linkages for fast assumed ground-contact orientation",
+          "kind": "chiama",
+          "cite": "hexapod/models.py:136",
+          "has": "gc.compute_orientation_properties(self.legs)"
+        },
+        {
+          "from": "Leg Patterns page",
+          "to": "3D figure plotter",
+          "data": "updated hexapod geometry, figure dictionary, and camera view",
+          "kind": "chiama",
+          "cite": "pages/page_patterns.py:46",
+          "has": "BASE_PLOTTER.update(figure, hexapod)"
+        },
+        {
+          "from": "Leg Patterns page",
+          "to": "Browser simulation state",
+          "data": "updated Plotly figure dictionary stored on graph-patterns",
+          "kind": "scrive",
+          "cite": "pages/page_patterns.py:48",
+          "has": "return figure, \"\""
+        },
+        {
+          "from": "Leg Patterns page",
+          "to": "User",
+          "data": "rendered 3D hexapod plot or instability/range alert message",
+          "kind": "trasferisce",
+          "cite": "pages/page_patterns.py:44",
+          "has": "return figure, helpers.make_alert_message(alert)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Leg Patterns page",
+          "kind": "controllo dell'interfaccia",
+          "what": "three DAQ sliders (widget-alpha, widget-beta, widget-gamma) or dimensions change"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser simulation state",
+          "kind": "state change",
+          "what": "updated parameters-pattens JSON and graph-patterns figure"
+        },
+        {
+          "node": "Leg Patterns page",
+          "kind": "shown value",
+          "what": "updated 3D hexapod scene or alert banner"
+        }
+      ]
+    },
+    {
+      "name": "External theme, font, and landing asset loading",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "User",
+        "Browser",
+        "Dash server and router",
+        "Static favicon asset",
+        "Landing page",
+        "Github Pages",
+        "Google Fonts"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Browser",
+          "data": "opening of the simulator web URL",
+          "kind": "attiva",
+          "cite": "index.py:56",
+          "has": "app.layout = html.Div("
+        },
+        {
+          "from": "Browser",
+          "to": "Dash server and router",
+          "data": "HTTP request for Dash HTML shell and static assets",
+          "kind": "chiama",
+          "cite": "app.py:6",
+          "has": "external_stylesheets=EXTERNAL_STYLESHEETS"
+        },
+        {
+          "from": "Static favicon asset",
+          "to": "Dash server and router",
+          "data": "favicon.ico read from assets folder",
+          "kind": "legge",
+          "cite": "app.py:6",
+          "has": "dash.Dash(__name__"
+        },
+        {
+          "from": "Dash server and router",
+          "to": "Browser",
+          "data": "page shell with external stylesheet link and favicon",
+          "kind": "trasferisce",
+          "cite": "style_settings.py:6",
+          "has": "EXTERNAL_STYLESHEETS = [DARK_CSS_PATH]"
+        },
+        {
+          "from": "Dash server and router",
+          "to": "Landing page",
+          "data": "root page layout rendered inside page-content",
+          "kind": "chiama",
+          "cite": "index.py:74",
+          "has": "ROOT_PATH: page_landing.layout"
+        },
+        {
+          "from": "Browser",
+          "to": "Github Pages",
+          "data": "request for dark.css or light.css theme stylesheet",
+          "kind": "usa",
+          "cite": "style_settings.py:3",
+          "has": "DARK_CSS_PATH = \"https://mithi.github.io/hexapod-robot-simulator/dark.css\""
+        },
+        {
+          "from": "Browser",
+          "to": "Google Fonts",
+          "data": "request for Libre Franklin font via CSS @import",
+          "kind": "usa",
+          "cite": "external_css/dark.css:6",
+          "has": "fonts.googleapis.com/css2?family=Libre+Franklin"
+        },
+        {
+          "from": "Landing page",
+          "to": "Github Pages",
+          "data": "request for landing preview animation v2-hexapod-1.gif",
+          "kind": "usa",
+          "cite": "pages/page_landing.py:4",
+          "has": "html.Img(src=URL_IMG_LANDING"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Dash server and router",
+          "kind": "rotta",
+          "what": "GET / initial page load"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "kind": "shown value",
+          "what": "themed Dash interface with Libre Franklin font, favicon, and landing GIF"
+        }
+      ]
+    },
+    {
+      "name": "Stylesheet mirror on GitHub Pages",
+      "area": "integrazioni esterne",
+      "types": [
+        "dati"
+      ],
+      "nodes": [
+        "External stylesheet sources",
+        "Github Pages"
+      ],
+      "arrows": [
+        {
+          "from": "External stylesheet sources",
+          "to": "Github Pages",
+          "data": "dark.css and light.css theme stylesheets published externally to mithi.github.io",
+          "kind": "stessa informazione",
+          "cite": "style_settings.py:3",
+          "has": "https://mithi.github.io/hexapod-robot-simulator/dark.css"
+        }
+      ],
+      "entries": [
+        {
+          "node": "External stylesheet sources",
+          "kind": "cambio di un dato",
+          "what": "edits to external_css/dark.css or external_css/light.css"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Pages",
+          "kind": "state change",
+          "what": "published CSS URLs loaded by Dash pages"
+        }
+      ]
+    },
+    {
+      "name": "Application startup",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Developer",
+        "Dash server and router",
+        "Virtual hexapod model",
+        "3D figure plotter"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Dash server and router",
+          "data": "python index.py or gunicorn index:server startup",
+          "kind": "attiva",
+          "cite": "index.py:93",
+          "has": "app.run_server("
+        },
+        {
+          "from": "Dash server and router",
+          "to": "Virtual hexapod model",
+          "data": "module import building BASE_HEXAPOD in neutral pose",
+          "kind": "chiama",
+          "cite": "hexapod/const.py:33",
+          "has": "BASE_HEXAPOD = VirtualHexapod(BASE_DIMENSIONS)"
+        },
+        {
+          "from": "Virtual hexapod model",
+          "to": "3D figure plotter",
+          "data": "initial neutral hexapod plotted into BASE_FIGURE",
+          "kind": "chiama",
+          "cite": "hexapod/const.py:39",
+          "has": "BASE_PLOTTER.update(BASE_FIGURE, HEXAPOD)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Dash server and router",
+          "kind": "avvio di un processo",
+          "what": "python index.py or gunicorn index:server"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Dash server and router",
+          "kind": "state change",
+          "what": "Dash/Flask HTTP server initialized with BASE_FIGURE and listening for requests"
+        }
+      ]
+    },
+    {
+      "name": "Continuous integration and coverage upload",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "TravisCI",
+        "Travis CI pipeline",
+        "PyPI",
+        "Web simulator",
+        "Kinematics and plotting engine",
+        "Test suite",
+        "Codecov"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "TravisCI",
+          "data": "repository push triggering CI build",
+          "kind": "attiva",
+          "cite": ".travis.yml:4",
+          "has": "language: python"
+        },
+        {
+          "from": "TravisCI",
+          "to": "Travis CI pipeline",
+          "data": "execution of .travis.yml on Python 3.8.1",
+          "kind": "chiama",
+          "cite": ".travis.yml:6",
+          "has": "\"3.8.1\""
+        },
+        {
+          "from": "PyPI",
+          "to": "Travis CI pipeline",
+          "data": "pinned packages from requirements.txt and codecov CLI",
+          "kind": "legge",
+          "cite": ".travis.yml:9",
+          "has": "pip install -r requirements.txt"
+        },
+        {
+          "from": "Travis CI pipeline",
+          "to": "Web simulator",
+          "data": "py_compile, flake8, and pylint checks",
+          "kind": "chiama",
+          "cite": ".travis.yml:13",
+          "has": "flake8 ./*/*.py ./*.py ./*/*/*.py"
+        },
+        {
+          "from": "Travis CI pipeline",
+          "to": "Kinematics and plotting engine",
+          "data": "py_compile, flake8, and pylint checks",
+          "kind": "chiama",
+          "cite": ".travis.yml:14",
+          "has": "pylint ./*.py */*.py */*/*.py"
+        },
+        {
+          "from": "Travis CI pipeline",
+          "to": "Test suite",
+          "data": "coverage run -m pytest execution",
+          "kind": "chiama",
+          "cite": ".travis.yml:16",
+          "has": "coverage run -m pytest"
+        },
+        {
+          "from": "Test suite",
+          "to": "Kinematics and plotting engine",
+          "data": "unit tests of forward kinematics, inverse kinematics, and leg patterns",
+          "kind": "chiama",
+          "cite": "tests/test_ik.py:35",
+          "has": "ik_solver2.inverse_kinematics_update"
+        },
+        {
+          "from": "Test suite",
+          "to": "Web simulator",
+          "data": "deployment settings assertions and pattern pose helper test",
+          "kind": "chiama",
+          "cite": "tests/test_misc.py:11",
+          "has": "def test_deploy_minimum():"
+        },
+        {
+          "from": "Travis CI pipeline",
+          "to": "Codecov",
+          "data": "test coverage report uploaded on success",
+          "kind": "trasferisce",
+          "cite": ".travis.yml:21",
+          "has": "- codecov"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Travis CI pipeline",
+          "kind": "evento del repository",
+          "what": "push or pull request triggering Travis CI"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Codecov",
+          "kind": "state change",
+          "what": "updated coverage report for the commit"
+        }
+      ]
+    },
+    {
+      "name": "Local verification check",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Local checker script",
+        "Web simulator",
+        "Kinematics and plotting engine",
+        "Test suite"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Local checker script",
+          "data": "invocation of ./checker",
+          "kind": "attiva",
+          "cite": "checker:1",
+          "has": "#!/usr/bin/env bash"
+        },
+        {
+          "from": "Local checker script",
+          "to": "Test suite",
+          "data": "python -m pytest execution",
+          "kind": "chiama",
+          "cite": "checker:3",
+          "has": "python -m pytest"
+        },
+        {
+          "from": "Local checker script",
+          "to": "Web simulator",
+          "data": "black formatting, py_compile, flake8, and pylint checks",
+          "kind": "chiama",
+          "cite": "checker:2",
+          "has": "black ."
+        },
+        {
+          "from": "Local checker script",
+          "to": "Kinematics and plotting engine",
+          "data": "black formatting, py_compile, flake8, and pylint checks",
+          "kind": "chiama",
+          "cite": "checker:4",
+          "has": "python -m py_compile"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Local checker script",
+          "kind": "comando",
+          "what": "./checker bash script"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local checker script",
+          "kind": "returned value",
+          "what": "formatted Python files, pytest results, and lint reports"
+        }
+      ]
+    },
+    {
+      "name": "Automated maintainability check",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Code Climate",
+        "Code Climate config",
+        "Web simulator",
+        "Kinematics and plotting engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Code Climate",
+          "data": "repository changes analyzed by Code Climate",
+          "kind": "attiva",
+          "cite": ".codeclimate.yml:1",
+          "has": "version: \"2\""
+        },
+        {
+          "from": "Code Climate config",
+          "to": "Code Climate",
+          "data": "complexity thresholds and excluded file patterns",
+          "kind": "legge",
+          "cite": ".codeclimate.yml:2",
+          "has": "exclude_patterns:"
+        },
+        {
+          "from": "Web simulator",
+          "to": "Code Climate",
+          "data": "Python source files checked for complexity and duplication",
+          "kind": "legge",
+          "cite": ".codeclimate.yml:14",
+          "has": "file-lines:"
+        },
+        {
+          "from": "Kinematics and plotting engine",
+          "to": "Code Climate",
+          "data": "Python source files checked (excluding plotter.py and figure_template.py)",
+          "kind": "legge",
+          "cite": ".codeclimate.yml:3",
+          "has": "- \"hexapod/plotter.py\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Code Climate",
+          "kind": "evento del repository",
+          "what": "repository push analyzed with .codeclimate.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Code Climate",
+          "kind": "state change",
+          "what": "maintainability grade computed for the repository"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "requirements.txt",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "documentation files (README.md, LICENSE, hexapod/ik_solver/README.md, tests/README.md) and .gitignore",
+      "why": "documentation and version-control ignore rules, not runtime components"
+    },
+    {
+      "what": "hexapod/ik_solver/ik_solver.py",
+      "why": "legacy functional inverse kinematics solver imported only by tests/test_ik.py; the web application uses hexapod/ik_solver/ik_solver2.py"
+    },
+    {
+      "what": "widgets/pose_control/generic_daq_slider_ui.py and widgets/pose_control/generic_slider_ui.py",
+      "why": "alternate kinematics control layouts selected only if settings.WHICH_POSE_CONTROL_UI is changed from its default 0 (generic_input_ui.py)"
+    },
+    {
+      "what": "deployment workflow publishing external_css/dark.css and external_css/light.css to GitHub Pages",
+      "why": "style_settings.py loads the stylesheets from mithi.github.io/hexapod-robot-simulator/, and no script or workflow in this repository deploys them"
+    },
+    {
+      "what": "hosting platform executing Procfile (web: gunicorn index:server)",
+      "why": "no file in the repository names the platform that reads Procfile"
+    },
+    {
+      "what": "outbound header and footer links to GitHub (URL_REPO) and Ko-fi (URL_KOFI)",
+      "why": "static browser anchor links opened by the user in a new tab, not runtime service integrations"
+    }
+  ]
+}

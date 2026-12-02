@@ -1,0 +1,1113 @@
+{
+  "case": "jjui",
+  "root": "jjui-1c649b77-git",
+  "scope": "sistema",
+  "commit": "1c649b77f6dd2026951cdfaeeb09d43ce857cff5",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "jjui",
+      "type": "altro",
+      "members": ["."],
+      "what": "Terminal user interface (TUI) for the Jujutsu (jj) version control system, built in Go with Bubble Tea v2, immediate-mode rendering, embedded GopherLua scripting, a Unix-socket askpass backchannel, Nix packaging, and a libghostty PTY end-to-end test suite.",
+      "proof": [
+        {"at": "go.mod:1", "has": "module github.com/idursun/jjui"},
+        {"at": "README.md:3", "has": "# Jujutsu UI"}
+      ]
+    },
+
+    {
+      "name": "TUI application",
+      "type": "applicazione",
+      "inside": "jjui",
+      "members": ["cmd/jjui", "internal"],
+      "on": ["Terminal"],
+      "what": "The interactive Bubble Tea v2 terminal application that renders the Jujutsu revision graph, diff, review annotation, file blame, operation log, and dialogs over the local jj CLI.",
+      "proof": [
+        {"at": "cmd/jjui/main.go:239", "has": "tea.NewProgram(ui.New(appContext)"},
+        {"at": "internal/ui/ui.go:829", "has": "func NewUI("}
+      ]
+    },
+    {
+      "name": "Action catalog generator",
+      "type": "altro",
+      "inside": "jjui",
+      "members": ["cmd/genactions", "internal/ui/actions/generate.go"],
+      "what": "The go:generate tool that parses //jjui:bind annotations on intent types and emits the builtin action catalog, action metadata, and LuaLS type definitions.",
+      "proof": [
+        {"at": "internal/ui/actions/generate.go:3", "has": "//go:generate go run ../../../cmd/genactions"},
+        {"at": "cmd/genactions/main.go:55", "has": "func main()"}
+      ]
+    },
+    {
+      "name": "Unit test harness",
+      "type": "altro",
+      "inside": "jjui",
+      "members": ["test"],
+      "what": "Shared Go test utilities, mock command runner, render helpers, and jj log fixture generator used by unit tests across the root module.",
+      "proof": [
+        {"at": "test/test_command_runner.go:19", "has": "type ExpectedCommand struct"},
+        {"at": "test/testdata/generate.sh:1", "has": "#!/usr/bin/env bash"}
+      ]
+    },
+    {
+      "name": "PTY end-to-end test suite",
+      "type": "altro",
+      "inside": "jjui",
+      "members": ["e2e"],
+      "what": "Separate Go module (github.com/idursun/jjui/e2e) and Docker Compose environment that builds jjui and exercises it inside a libghostty PTY terminal emulator against isolated jj repositories.",
+      "proof": [
+        {"at": "e2e/go.mod:1", "has": "module github.com/idursun/jjui/e2e"},
+        {"at": "e2e/compose.yaml:15", "has": "JJUI_BIN=/tmp/jjui go test -tags=e2e"}
+      ]
+    },
+    {
+      "name": "Nix packaging and dev shell",
+      "type": "altro",
+      "inside": "jjui",
+      "members": ["flake.nix", "flake.lock", "default.nix", "shell.nix", ".envrc", "nix", "Taskfile.yml"],
+      "what": "Nix flake package, overlay, devShell, flake-compat shims, direnv integration, and Taskfile developer tasks.",
+      "proof": [
+        {"at": "flake.nix:9", "has": "flake-parts.lib.mkFlake"},
+        {"at": "Taskfile.yml:4", "has": "run:"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "jjui",
+      "members": [".github"],
+      "what": "GitHub Actions workflows for Go formatting/tests, Nix flake checks, cross-platform binary releases, plus CODEOWNERS and issue templates.",
+      "proof": [
+        {"at": ".github/workflows/go.yml:1", "has": "name: Build & Test"},
+        {"at": ".github/CODEOWNERS:4", "has": "* @idursun"}
+      ]
+    },
+
+    {
+      "name": "CLI entry point",
+      "type": "altro",
+      "inside": "TUI application",
+      "members": ["cmd/jjui"],
+      "what": "Process entry point handling CLI flags (--revset, --period, --limit, --version, --config, --install-lua-types), askpass helper subprocess mode, jj root discovery, config/theme/Lua setup, SIGUSR1 reload watching, and Bubble Tea lifecycle.",
+      "proof": [
+        {"at": "cmd/jjui/main.go:61", "has": "func main()"},
+        {"at": "cmd/jjui/signals_unix.go:17", "has": "signal.Notify(signals, syscall.SIGUSR1)"}
+      ]
+    },
+    {
+      "name": "Root UI shell and dispatcher",
+      "type": "funzionalità",
+      "inside": "TUI application",
+      "members": [
+        "internal/ui/ui.go",
+        "internal/ui/layers.go",
+        "internal/ui/split.go",
+        "internal/ui/appearance.go",
+        "internal/ui/terminal_palette.go",
+        "internal/ui/dispatch",
+        "internal/ui/bindings",
+        "internal/ui/actions",
+        "internal/ui/actionmeta",
+        "internal/ui/actionargs",
+        "internal/ui/intents",
+        "internal/ui/common",
+        "internal/ui/layout",
+        "internal/ui/render",
+        "internal/ui/theme"
+      ],
+      "what": "Root Bubble Tea model and 8ms frame-throttled wrapper owning the view layer stack, scope-based key-to-action-to-intent resolution, immediate-mode DisplayContext rendering, split layout, and terminal appearance sync.",
+      "proof": [
+        {"at": "internal/ui/ui.go:48", "has": "type Model struct"},
+        {"at": "internal/ui/ui.go:798", "has": "tea.Tick(time.Millisecond*8"}
+      ]
+    },
+    {
+      "name": "Revisions graph",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": [
+        "internal/ui/revisions",
+        "internal/ui/graph",
+        "internal/parser",
+        "internal/screen",
+        "internal/ui/operations"
+      ],
+      "on": ["Terminal"],
+      "what": "Primary interactive revision log graph with streaming jj log output, text-object focus (change IDs, bookmarks, tags, workspaces, conflicts), and inline/overlay revision operations (rebase, squash, abandon, absorb, describe, file details, evolog, duplicate, revert, set parents, new between, diff range, bookmark/tag/workspace ops, ace jump, target picker).",
+      "proof": [
+        {"at": "internal/ui/revisions/revisions.go:57", "has": "type Model struct"},
+        {"at": "internal/ui/graph/graph_streamer.go:33", "has": "func NewGraphStreamer("}
+      ]
+    },
+    {
+      "name": "Revset and bookmarks bar",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": ["internal/ui/revset", "internal/ui/common/autocompletion"],
+      "on": ["Terminal"],
+      "what": "Top header bar for editing revsets with autocompletion and toggling the bookmarks/remotes filter strip with Git remote fetch, push, rename, and remove actions.",
+      "proof": [
+        {"at": "internal/ui/revset/revset.go:51", "has": "type Model struct"},
+        {"at": "internal/ui/revset/bookmarks.go:37", "has": "type bookmarksView struct"}
+      ]
+    },
+    {
+      "name": "Preview pane",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": ["internal/ui/preview", "internal/ui/split"],
+      "on": ["Terminal"],
+      "what": "Resizable right or bottom split pane beside Revisions, Op log, or File view that renders debounced jj show, jj diff, jj op show, jj evolog, bookmark, and remote output for the currently highlighted item.",
+      "proof": [
+        {"at": "internal/ui/preview/preview.go:24", "has": "type Model struct"},
+        {"at": "internal/ui/split.go:47", "has": "preview.New(m.context)"}
+      ]
+    },
+    {
+      "name": "Diff view",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": ["internal/ui/diff"],
+      "on": ["Terminal"],
+      "what": "Full-screen scrollable ANSI diff viewer supporting line wrapping and jumping to individual changed files via the target picker.",
+      "proof": [
+        {"at": "internal/ui/diff/diff.go:403", "has": "func NewWithContext("},
+        {"at": "internal/ui/ui.go:635", "has": "case intents.DiffShow:"}
+      ]
+    },
+    {
+      "name": "Code review annotations",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": ["internal/ui/annotation", "internal/ui/syntax"],
+      "on": ["Terminal"],
+      "what": "Full-screen Chroma-highlighted diff and file review screen where the user attaches line-range comments across changed files and copies formatted review feedback to the system clipboard.",
+      "proof": [
+        {"at": "internal/ui/annotation/model.go:50", "has": "type Model struct"},
+        {"at": "internal/ui/annotation/model.go:279", "has": "m.clipboardWriter(text)"}
+      ]
+    },
+    {
+      "name": "File annotation view",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": ["internal/ui/file_view"],
+      "on": ["Terminal"],
+      "what": "Full-screen line-by-line file blame viewer backed by jj file list and jj file annotate, with fuzzy path selection, in-file search, and a revision history navigation stack.",
+      "proof": [
+        {"at": "internal/ui/file_view/file_view.go:87", "has": "type Model struct"},
+        {"at": "internal/ui/file_view/file_view.go:175", "has": "jj.FileAnnotate("}
+      ]
+    },
+    {
+      "name": "Operation log",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": ["internal/ui/oplog"],
+      "on": ["Terminal"],
+      "what": "Full-screen browser of jj op log entries supporting quick search, operation diff display, and jj op restore / jj op revert actions.",
+      "proof": [
+        {"at": "internal/ui/oplog/operation_log.go:42", "has": "type Model struct"},
+        {"at": "internal/ui/oplog/operation_log.go:88", "has": "jj.OpLogLabelled("}
+      ]
+    },
+    {
+      "name": "Dialogs and command prompts",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": [
+        "internal/ui/exec_prompt",
+        "internal/ui/quick_search",
+        "internal/ui/undo",
+        "internal/ui/redo",
+        "internal/ui/help",
+        "internal/ui/choose",
+        "internal/ui/input",
+        "internal/ui/confirmation",
+        "internal/ui/fuzzy_input",
+        "internal/ui/fuzzy_search",
+        "internal/ui/flash",
+        "internal/ui/status"
+      ],
+      "on": ["Terminal"],
+      "what": "Modal dialogs, status bar, flash notifications, command history, help overlay, undo/redo confirmations, quick search input, exec jj/shell prompt, and Lua choose/input prompts.",
+      "proof": [
+        {"at": "internal/ui/exec_prompt/exec_prompt.go:34", "has": "func New(ctx *context.MainContext"},
+        {"at": "internal/ui/undo/undo.go:70", "has": "func NewModel("}
+      ]
+    },
+    {
+      "name": "Askpass password prompt",
+      "type": "schermata",
+      "inside": "TUI application",
+      "members": ["internal/ui/password"],
+      "on": ["Terminal"],
+      "what": "Top-priority TUI credential prompt overlay triggered by the askpass server whenever a jj git/ssh subprocess requests a username, password, or passphrase.",
+      "proof": [
+        {"at": "internal/ui/password/password.go:23", "has": "func New(msg common.TogglePasswordMsg)"},
+        {"at": "internal/ui/ui.go:470", "has": "if m.password != nil"}
+      ]
+    },
+    {
+      "name": "Jujutsu command bridge",
+      "type": "funzionalità",
+      "inside": "TUI application",
+      "members": ["internal/ui/context", "internal/jj", "internal/ui/exec_process"],
+      "what": "Command builder and subprocess execution bridge that invokes jj in immediate, streaming, background (with askpass env), and interactive TTY modes, as well as user $SHELL commands.",
+      "proof": [
+        {"at": "internal/ui/context/command_runner.go:31", "has": "type MainCommandRunner struct"},
+        {"at": "internal/ui/exec_process/exec_process.go:36", "has": "func ExecLine("}
+      ]
+    },
+    {
+      "name": "Askpass backchannel server",
+      "type": "autenticazione",
+      "inside": "TUI application",
+      "members": ["internal/askpass"],
+      "what": "Local Unix domain socket server with peer-credential descendant-PID verification (tailscale/peercred) that intercepts GIT_ASKPASS and SSH_ASKPASS from jj child processes and relays prompts to the TUI.",
+      "proof": [
+        {"at": "internal/askpass/server.go:108", "has": "func (s *Server) StartListening()"},
+        {"at": "internal/askpass/server.go:284", "has": "func ensureConnFromDescendant("}
+      ]
+    },
+    {
+      "name": "Configuration and theme loader",
+      "type": "funzionalità",
+      "inside": "TUI application",
+      "members": ["internal/config"],
+      "what": "Loads embedded defaults, global and repository TOML configs, bindings profiles, custom themes layered with jj config colors, LuaLS type definitions, and persistent prompt history.",
+      "proof": [
+        {"at": "internal/config/config.go:14", "has": "//go:embed default/*.toml default/types.lua"},
+        {"at": "internal/config/loader.go:398", "has": "func ResolveTheme("}
+      ]
+    },
+    {
+      "name": "Lua scripting runtime",
+      "type": "funzionalità",
+      "inside": "TUI application",
+      "members": ["internal/scripting"],
+      "what": "Embedded GopherLua VM that evaluates config.lua setup(config) hooks and executes coroutine-based custom actions with access to UI state, builtin actions, jj, $SHELL, dialogs, and clipboard.",
+      "proof": [
+        {"at": "internal/scripting/config.go:20", "has": "func InitVM("},
+        {"at": "internal/scripting/lua.go:43", "has": "func RunScript("}
+      ]
+    },
+
+    {
+      "name": "Configuration and Lua scripts",
+      "type": "filesystem",
+      "inside": "TUI application",
+      "members": [
+        "internal/config/loader.go::LoadConfigFile",
+        "internal/config/loader.go::LoadRepoConfigFile",
+        "internal/config/loader.go::LoadLuaConfigFile",
+        "internal/config/loader.go::LoadRepoLuaConfigFile",
+        "internal/config/loader.go::SetupLuaTypes"
+      ],
+      "what": "User ($JJUI_CONFIG_DIR or $XDG_CONFIG_HOME/jjui) and repository (.jjui/) config.toml, bindings profiles, config.lua, Lua modules, and generated types.lua/.luarc.json files on disk.",
+      "proof": [
+        {"at": "internal/config/loader.go:213", "has": "os.ReadFile(configFile)"},
+        {"at": "internal/config/loader.go:354", "has": "os.WriteFile(dest, data"}
+      ]
+    },
+    {
+      "name": "Theme files",
+      "type": "filesystem",
+      "inside": "TUI application",
+      "members": ["internal/config/loader.go::LoadTheme"],
+      "what": "User TOML theme files under <configDir>/themes/<name>.toml read at startup, on runtime theme switches, on OS color scheme change, and on SIGUSR1.",
+      "proof": [
+        {"at": "internal/config/loader.go:326", "has": "filepath.Join(filepath.Dir(configFilePath), \"themes\""},
+        {"at": "internal/config/loader.go:328", "has": "os.ReadFile(themeFile)"}
+      ]
+    },
+    {
+      "name": "Prompt history cache",
+      "type": "filesystem",
+      "inside": "TUI application",
+      "members": ["internal/config/history.go::History"],
+      "what": "Per-mode line history files (search, exec_jj, exec_sh) stored under <UserCacheDir>/jjui/history/, read lazily on prompt open and appended on program exit.",
+      "proof": [
+        {"at": "internal/config/history.go:64", "has": "os.ReadFile(h.historyFile())"},
+        {"at": "internal/config/history.go:130", "has": "filepath.Join(cacheDir, \"jjui\", \"history\""}
+      ]
+    },
+    {
+      "name": "Debug log file",
+      "type": "filesystem",
+      "inside": "TUI application",
+      "members": ["cmd/jjui/main.go::run"],
+      "what": "Optional debug.log file created in the working directory when JJUI_DEBUG is set.",
+      "proof": [
+        {"at": "cmd/jjui/main.go:131", "has": "os.Getenv(\"JJUI_DEBUG\")"},
+        {"at": "cmd/jjui/main.go:132", "has": "tea.LogToFile(\"debug.log\""}
+      ]
+    },
+    {
+      "name": "Askpass Unix socket",
+      "type": "filesystem",
+      "inside": "TUI application",
+      "members": ["internal/askpass/server.go::Server"],
+      "what": "Ephemeral Unix domain socket file in $TMPDIR/jjui-askpass-<pid>-<rand>.sock connecting the askpass helper subprocess to the running jjui instance.",
+      "proof": [
+        {"at": "internal/askpass/server.go:36", "has": "filepath.Join(os.TempDir(), name)"},
+        {"at": "internal/askpass/server.go:109", "has": "net.ListenUnix(\"unix\""}
+      ]
+    },
+
+    {
+      "name": "Go CI workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/go.yml"],
+      "on": ["Github Actions"],
+      "what": "Checks go fmt and go mod tidy, then runs go test -v ./... on ubuntu-latest and macos-latest on pushes and pull requests to main.",
+      "proof": [
+        {"at": ".github/workflows/go.yml:19", "has": "go fmt ./..."},
+        {"at": ".github/workflows/go.yml:35", "has": "go test -v ./..."}
+      ]
+    },
+    {
+      "name": "Nix flake check workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/nix.yml"],
+      "on": ["Github Actions"],
+      "what": "Installs Nix and runs nix flake check on ubuntu-latest for pull requests and pushes to main.",
+      "proof": [
+        {"at": ".github/workflows/nix.yml:12", "has": "cachix/install-nix-action"},
+        {"at": ".github/workflows/nix.yml:13", "has": "nix flake check"}
+      ]
+    },
+    {
+      "name": "Release workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/release.yml"],
+      "on": ["Github Actions"],
+      "what": "Cross-compiles jjui binaries for darwin, windows, and linux (amd64 and arm64) and uploads zip archives to GitHub Releases.",
+      "proof": [
+        {"at": ".github/workflows/release.yml:37", "has": "go build -ldflags="},
+        {"at": ".github/workflows/release.yml:40", "has": "softprops/action-gh-release"}
+      ]
+    },
+
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["cmd/jjui/main.go:55", "README.md:5"],
+      "what": "The user operating jjui in a terminal to inspect and modify a Jujutsu repository, or a contributor running tests and releases.",
+      "proof": [
+        {"at": "cmd/jjui/main.go:55", "has": "Usage: jjui [flags] [location]"}
+      ]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["cmd/jjui/main.go:239", "internal/ui/ui.go:820", "internal/ui/appearance.go:79"],
+      "what": "Interactive terminal emulator (TTY or PTY) hosting the Bubble Tea alternate screen, mouse/keyboard input, window title, and OSC 11 / mode 2031 light-dark color scheme queries.",
+      "proof": [
+        {"at": "internal/ui/ui.go:820", "has": "v.AltScreen = true"},
+        {"at": "internal/ui/appearance.go:79", "has": "ansi.SetModeLightDark"}
+      ]
+    },
+    {
+      "name": "Jujutsu CLI (jj)",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "local version control engine",
+      "mode": "local subprocess invocations over pipes and TTY",
+      "evidence": ["cmd/jjui/main.go:119", "internal/ui/context/command_runner.go:38", "internal/ui/context/command_runner.go:58", "internal/ui/context/command_runner.go:88", "internal/ui/context/command_runner.go:146"],
+      "what": "External jj binary executed as a subprocess for every repository query, graph stream, diff, annotation, operation log, revision mutation, and Git sync.",
+      "proof": [
+        {"at": "cmd/jjui/main.go:119", "has": "exec.Command(\"jj\", \"root\""},
+        {"at": "internal/ui/context/command_runner.go:38", "has": "exec.Command(\"jj\", args...)"}
+      ]
+    },
+    {
+      "name": "Jujutsu repository",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": ["cmd/jjui/main.go:119", "internal/config/loader.go:221"],
+      "what": "The local Jujutsu repository working copy and .jj store operated on by jj, which may also hold repo-local .jjui/config.toml and .jjui/config.lua files.",
+      "proof": [
+        {"at": "cmd/jjui/main.go:129", "has": "rootLocation := strings.TrimSpace"},
+        {"at": "internal/config/loader.go:221", "has": "filepath.Join(repoRoot, \".jjui\", \"config.toml\")"}
+      ]
+    },
+    {
+      "name": "External editor and shell",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "interactive command shell and configuration editor",
+      "mode": "local subprocess inheriting TTY stdio",
+      "evidence": ["internal/config/config.go:333", "internal/ui/exec_process/exec_process.go:54", "internal/ui/exec_process/exec_process.go:98"],
+      "what": "The user's $EDITOR/$VISUAL (opened by jjui --config) and $SHELL (executed by the exec-shell prompt and Lua exec_shell).",
+      "proof": [
+        {"at": "internal/config/config.go:333", "has": "exec.Command(editor, configFile)"},
+        {"at": "internal/ui/exec_process/exec_process.go:54", "has": "os.Getenv(\"SHELL\")"}
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["internal/ui/annotation/model.go:101", "internal/scripting/lua.go:317"],
+      "what": "Host OS clipboard written to by Code review annotations and the Lua copy_to_clipboard helper via github.com/atotto/clipboard.",
+      "proof": [
+        {"at": "internal/ui/annotation/model.go:101", "has": "clipboardWriter: clipboard.WriteAll"},
+        {"at": "internal/scripting/lua.go:317", "has": "clipboard.WriteAll(text)"}
+      ]
+    },
+    {
+      "name": "Git and SSH remotes",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "remote Git repositories for fetch and push",
+      "mode": "reached through jj git fetch/push subprocesses with GIT_ASKPASS and SSH_ASKPASS callbacks",
+      "evidence": ["internal/jj/commands.go:372", "internal/jj/commands.go:380", "internal/askpass/server.go:268"],
+      "what": "Configured Git remotes synchronized via jj git fetch and jj git push, whose authentication prompts are relayed through jjui's askpass server.",
+      "proof": [
+        {"at": "internal/jj/commands.go:373", "has": "\"git\", \"fetch\""},
+        {"at": "internal/askpass/server.go:268", "has": "\"GIT_ASKPASS=\""}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI and release workflow runner",
+      "mode": "GitHub Actions YAML workflows triggered by pushes, pull requests, and releases",
+      "evidence": [".github/workflows/go.yml", ".github/workflows/nix.yml", ".github/workflows/release.yml"],
+      "what": "Executes the Go lint/test matrix, Nix flake check, and cross-platform release publishing workflows.",
+      "proof": [
+        {"at": ".github/workflows/go.yml:9", "has": "runs-on: ubuntu-latest"},
+        {"at": ".github/workflows/release.yml:20", "has": "runs-on: ubuntu-22.04"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release artifact host and source host for jj, Ghostty, and Nix inputs",
+      "mode": "HTTPS tarball/git fetches at build time and release asset upload via action-gh-release",
+      "evidence": [".github/workflows/release.yml:40", "e2e/Dockerfile:42", "e2e/Dockerfile:51", "flake.nix:5", "default.nix:8"],
+      "what": "Hosts release zips uploaded by CI, the pinned jj binary and Ghostty sources fetched by e2e/Dockerfile, and Nix flake inputs.",
+      "proof": [
+        {"at": "e2e/Dockerfile:42", "has": "https://github.com/jj-vcs/jj/releases/download"},
+        {"at": "e2e/Dockerfile:51", "has": "https://github.com/ghostty-org/ghostty.git"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container registry for base images",
+      "mode": "Docker image pull during e2e container builds and Nix vendor-hash updates",
+      "evidence": ["e2e/Dockerfile:4", "Taskfile.yml:73"],
+      "what": "Supplies the golang:1.27-trixie base image for e2e tests and nixos/nix:latest for Taskfile's nix:update-vendor-hash task.",
+      "proof": [
+        {"at": "e2e/Dockerfile:4", "has": "FROM golang:1.27-trixie"},
+        {"at": "Taskfile.yml:73", "has": "nixos/nix:latest"}
+      ]
+    },
+    {
+      "name": "Zig downloads",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "source of the pinned Zig compiler tarball",
+      "mode": "HTTPS archive download during e2e Docker image build",
+      "evidence": ["e2e/Dockerfile:28"],
+      "what": "ziglang.org, from which e2e/Dockerfile downloads Zig 0.16.0 to compile libghostty-vt.",
+      "proof": [
+        {"at": "e2e/Dockerfile:28", "has": "https://ziglang.org/download/"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Startup and revision graph streaming",
+      "area": "esercizio",
+      "types": ["tecnico", "funzionale"],
+      "nodes": [
+        "Developer",
+        "CLI entry point",
+        "Jujutsu CLI (jj)",
+        "Jujutsu repository",
+        "Debug log file",
+        "Configuration and Lua scripts",
+        "Theme files",
+        "Configuration and theme loader",
+        "Lua scripting runtime",
+        "Askpass backchannel server",
+        "Askpass Unix socket",
+        "Root UI shell and dispatcher",
+        "Revisions graph",
+        "Jujutsu command bridge",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "CLI entry point", "data": "jjui invocation with optional flags and repository path", "kind": "attiva", "cite": "cmd/jjui/main.go:73", "has": "flag.Parse()"},
+        {"from": "CLI entry point", "to": "Jujutsu CLI (jj)", "data": "jj root --color=always in target location", "kind": "chiama", "cite": "cmd/jjui/main.go:119", "has": "exec.Command(\"jj\", \"root\""},
+        {"from": "Jujutsu repository", "to": "Jujutsu CLI (jj)", "data": "resolved repository root path", "kind": "legge", "cite": "cmd/jjui/main.go:129", "has": "rootLocation := strings.TrimSpace"},
+        {"from": "CLI entry point", "to": "Debug log file", "data": "debug trace lines when JJUI_DEBUG is set", "kind": "scrive", "cite": "cmd/jjui/main.go:132", "has": "tea.LogToFile(\"debug.log\""},
+        {"from": "CLI entry point", "to": "Jujutsu command bridge", "data": "workspace root and jj config list query", "kind": "chiama", "cite": "cmd/jjui/main.go:142", "has": "context.NewAppContext(rootLocation"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj config list --include-defaults", "kind": "chiama", "cite": "internal/ui/context/main_context.go:72", "has": "RunCommandImmediate(jj.ConfigListAll())"},
+        {"from": "Configuration and Lua scripts", "to": "Configuration and theme loader", "data": "global and repo-local config.toml and config.lua contents", "kind": "legge", "cite": "cmd/jjui/main.go:145", "has": "config.LoadConfigFile()"},
+        {"from": "CLI entry point", "to": "Configuration and theme loader", "data": "loaded TOML configuration and theme resolution request", "kind": "chiama", "cite": "cmd/jjui/main.go:216", "has": "config.ResolveTheme("},
+        {"from": "Theme files", "to": "Configuration and theme loader", "data": "configured user theme TOML colors", "kind": "legge", "cite": "internal/config/loader.go:328", "has": "os.ReadFile(themeFile)"},
+        {"from": "CLI entry point", "to": "Lua scripting runtime", "data": "config.lua setup(config) initialization", "kind": "chiama", "cite": "cmd/jjui/main.go:187", "has": "scripting.RunSetup("},
+        {"from": "CLI entry point", "to": "Askpass backchannel server", "data": "listener start when askpass.enabled is true", "kind": "chiama", "cite": "cmd/jjui/main.go:243", "has": "askpassServer.StartListening()"},
+        {"from": "Askpass backchannel server", "to": "Askpass Unix socket", "data": "bound Unix socket file in $TMPDIR", "kind": "scrive", "cite": "internal/askpass/server.go:109", "has": "net.ListenUnix(\"unix\""},
+        {"from": "CLI entry point", "to": "Root UI shell and dispatcher", "data": "Bubble Tea program startup", "kind": "attiva", "cite": "cmd/jjui/main.go:239", "has": "tea.NewProgram(ui.New(appContext)"},
+        {"from": "Root UI shell and dispatcher", "to": "Revisions graph", "data": "initial graph load command", "kind": "chiama", "cite": "internal/ui/ui.go:89", "has": "m.revisions.Init()"},
+        {"from": "Revisions graph", "to": "Jujutsu command bridge", "data": "streaming jj log request with revset and template", "kind": "chiama", "cite": "internal/ui/graph/graph_streamer.go:36", "has": "runner.RunCommandStreaming(ctx, jj.Log("},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj log --color debug subprocess stream", "kind": "chiama", "cite": "internal/ui/context/command_runner.go:58", "has": "exec.CommandContext(ctx, \"jj\", args...)"},
+        {"from": "Jujutsu CLI (jj)", "to": "Revisions graph", "data": "labelled revision graph rows parsed in batches", "kind": "trasferisce", "cite": "internal/ui/graph/graph_streamer.go:96", "has": "parser.ParseRowsStreaming("},
+        {"from": "Root UI shell and dispatcher", "to": "Terminal", "data": "cached ANSI alternate-screen frames rendered at up to 8ms cadence", "kind": "trasferisce", "cite": "internal/ui/ui.go:811", "has": "tea.NewView(w.cachedFrame)"}
+      ],
+      "entries": [
+        {"node": "CLI entry point", "kind": "avvio di un processo", "what": "jjui [flags] [location] started by the user"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "interactive revision graph rendered in alternate screen"},
+        {"node": "Askpass Unix socket", "kind": "state change", "what": "listening askpass socket created on Unix platforms"},
+        {"node": "Debug log file", "kind": "state change", "what": "debug.log opened when JJUI_DEBUG is non-empty"}
+      ]
+    },
+    {
+      "name": "Revision mutations via operations",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Terminal",
+        "Root UI shell and dispatcher",
+        "Revisions graph",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "Jujutsu repository"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Terminal", "data": "key press or mouse click on a revision or text object", "kind": "attiva", "cite": "internal/ui/ui.go:225", "has": "case tea.KeyMsg:"},
+        {"from": "Terminal", "to": "Root UI shell and dispatcher", "data": "Bubble Tea key or mouse event", "kind": "trasferisce", "cite": "internal/ui/ui.go:228", "has": "m.resolver.ResolveKey(msg, scopes)"},
+        {"from": "Root UI shell and dispatcher", "to": "Revisions graph", "data": "resolved operation intent (rebase, squash, abandon, describe, details, bookmark, tag, workspace)", "kind": "chiama", "cite": "internal/ui/ui.go:250", "has": "common.RouteIntent(scopes[start:], result.Intent)"},
+        {"from": "Revisions graph", "to": "Jujutsu command bridge", "data": "jj mutation arguments (e.g. rebase, squash, abandon, split, restore, describe, new, edit)", "kind": "chiama", "cite": "internal/ui/operations/rebase/rebase_operation.go:142", "has": "r.context.RunCommand(jj.Rebase("},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "background or interactive jj mutation subprocess", "kind": "chiama", "cite": "internal/ui/context/command_runner.go:88", "has": "exec.Command(\"jj\", args...)"},
+        {"from": "Jujutsu CLI (jj)", "to": "Jujutsu repository", "data": "updated commits, bookmarks, tags, files, or workspaces", "kind": "scrive", "cite": "internal/ui/operations/squash/squash_operation.go:89", "has": "s.context.RunCommand(args, continuation)"}
+      ],
+      "entries": [
+        {"node": "Revisions graph", "kind": "controllo dell'interfaccia", "what": "key binding or mouse click triggering a revision or file operation"}
+      ],
+      "effects": [
+        {"node": "Jujutsu repository", "kind": "state change", "what": "repository state modified by jj and revision graph refreshed"}
+      ]
+    },
+    {
+      "name": "Revset filtering and bookmarks view",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Revset and bookmarks bar",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "Root UI shell and dispatcher",
+        "Revisions graph"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Revset and bookmarks bar", "data": "revset expression or bookmark filter input", "kind": "attiva", "cite": "internal/ui/ui.go:612", "has": "case intents.Edit:"},
+        {"from": "Revset and bookmarks bar", "to": "Jujutsu command bridge", "data": "revset validation and remote listing queries", "kind": "chiama", "cite": "internal/ui/revset/revset.go:310", "has": "RunCommandImmediate(jj.RevsetValidate(value))"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj log -r <revset> -n 1 and jj git remote list", "kind": "chiama", "cite": "internal/ui/revset/bookmarks.go:218", "has": "RunCommandImmediate(jj.GitRemoteList())"},
+        {"from": "Revset and bookmarks bar", "to": "Root UI shell and dispatcher", "data": "UpdateRevSetMsg with new revset", "kind": "trasferisce", "cite": "internal/ui/ui.go:287", "has": "case common.UpdateRevSetMsg:"},
+        {"from": "Root UI shell and dispatcher", "to": "Revisions graph", "data": "refresh trigger with updated CurrentRevset", "kind": "attiva", "cite": "internal/ui/ui.go:297", "has": "return common.Refresh"}
+      ],
+      "entries": [
+        {"node": "Revset and bookmarks bar", "kind": "controllo dell'interfaccia", "what": "revset editor or bookmarks/remotes filter activation"}
+      ],
+      "effects": [
+        {"node": "Revisions graph", "kind": "shown value", "what": "revision log re-queried and filtered by the active revset"}
+      ]
+    },
+    {
+      "name": "Live selection preview",
+      "area": "funzioni principali",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Developer",
+        "Revisions graph",
+        "Root UI shell and dispatcher",
+        "Preview pane",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Revisions graph", "data": "navigation moving highlight across revisions, files, objects, or operations", "kind": "attiva", "cite": "internal/ui/ui.go:158", "has": "highlighted := m.Selection().Highlighted"},
+        {"from": "Revisions graph", "to": "Root UI shell and dispatcher", "data": "SelectionChangedMsg for newly highlighted item", "kind": "trasferisce", "cite": "internal/ui/ui.go:163", "has": "common.SelectionChanged(highlighted)"},
+        {"from": "Root UI shell and dispatcher", "to": "Preview pane", "data": "selection change and split-pane visibility update", "kind": "chiama", "cite": "internal/ui/split.go:83", "has": "m.splitContainer.ToggleContent(previewContentID)"},
+        {"from": "Preview pane", "to": "Jujutsu command bridge", "data": "debounced templated preview command (jj show, jj diff, jj op show, jj evolog) with terminal width env", "kind": "chiama", "cite": "internal/ui/preview/preview.go:257", "has": "RunCommandImmediateWithEnv(args, env)"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj preview subprocess with DFT_WIDTH/COLUMNS/LINES", "kind": "chiama", "cite": "internal/ui/context/command_runner.go:41", "has": "c.Env = append(os.Environ(), env...)"},
+        {"from": "Jujutsu CLI (jj)", "to": "Preview pane", "data": "ANSI-colored preview text", "kind": "trasferisce", "cite": "internal/ui/preview/preview.go:160", "has": "case updatePreviewContentMsg:"},
+        {"from": "Preview pane", "to": "Terminal", "data": "rendered split viewport beside primary view", "kind": "trasferisce", "cite": "internal/ui/split.go:134", "has": "m.splitContainer.Render(m.displayContext"}
+      ],
+      "entries": [
+        {"node": "Preview pane", "kind": "controllo dell'interfaccia", "what": "preview toggle hotkey or cursor movement while preview is open"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "updated preview output rendered in the split pane"}
+      ]
+    },
+    {
+      "name": "Full-screen diff inspection",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Revisions graph",
+        "Root UI shell and dispatcher",
+        "Diff view",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Revisions graph", "data": "show-diff action on revision, file, or bookmark branch", "kind": "attiva", "cite": "internal/ui/revisions/revisions.go:1454", "has": "args := jj.Diff("},
+        {"from": "Revisions graph", "to": "Jujutsu command bridge", "data": "initial jj diff or jj diff --from/--to query", "kind": "chiama", "cite": "internal/ui/revisions/revisions.go:1459", "has": "RunCommandImmediateWithEnv(args, m.context.DiffEnv())"},
+        {"from": "Revisions graph", "to": "Root UI shell and dispatcher", "data": "DiffShow intent carrying diff output and args", "kind": "trasferisce", "cite": "internal/ui/revisions/revisions.go:1460", "has": "intents.DiffShow{Content:"},
+        {"from": "Root UI shell and dispatcher", "to": "Diff view", "data": "open full-screen diff layer", "kind": "attiva", "cite": "internal/ui/ui.go:640", "has": "m.openScreen(model)"},
+        {"from": "Diff view", "to": "Jujutsu command bridge", "data": "per-file diff and changed-file summary requests", "kind": "chiama", "cite": "internal/ui/diff/diff.go:453", "has": "RunCommandImmediateWithEnv(args, env)"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj diff subprocess execution", "kind": "chiama", "cite": "internal/ui/context/command_runner.go:38", "has": "exec.Command(\"jj\", args...)"},
+        {"from": "Diff view", "to": "Terminal", "data": "scrollable or wrapped ANSI diff lines", "kind": "trasferisce", "cite": "internal/ui/diff/diff.go:69", "has": "dl.AddDraw(box.R, buf.Render()"}
+      ],
+      "entries": [
+        {"node": "Revisions graph", "kind": "controllo dell'interfaccia", "what": "show diff hotkey on a revision, bookmark, file, or oplog entry"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "full-screen diff displayed with optional per-file navigation"}
+      ]
+    },
+    {
+      "name": "Code review annotation and clipboard export",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Revisions graph",
+        "Root UI shell and dispatcher",
+        "Code review annotations",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "System clipboard"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Revisions graph", "data": "open code review annotation action on a revision or bookmark", "kind": "attiva", "cite": "internal/ui/revisions/revisions.go:1472", "has": "intents.AnnotationShow{ChangeID:"},
+        {"from": "Revisions graph", "to": "Root UI shell and dispatcher", "data": "AnnotationShow intent with change ID and optional range base", "kind": "trasferisce", "cite": "internal/ui/ui.go:642", "has": "case intents.AnnotationShow:"},
+        {"from": "Root UI shell and dispatcher", "to": "Code review annotations", "data": "open full-screen annotation review layer", "kind": "attiva", "cite": "internal/ui/ui.go:647", "has": "m.openScreen(model)"},
+        {"from": "Code review annotations", "to": "Jujutsu command bridge", "data": "requests for git-format diff, commit description, and full file contents", "kind": "chiama", "cite": "internal/ui/annotation/loader.go:58", "has": "RunCommandImmediate(diffArgs)"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj diff --git and jj file show invocations", "kind": "chiama", "cite": "internal/ui/annotation/loader.go:95", "has": "RunCommandImmediate(jj.FileShow("},
+        {"from": "Code review annotations", "to": "System clipboard", "data": "formatted line-anchored review comments", "kind": "scrive", "cite": "internal/ui/annotation/model.go:279", "has": "m.clipboardWriter(text)"}
+      ],
+      "entries": [
+        {"node": "Revisions graph", "kind": "controllo dell'interfaccia", "what": "open annotation view hotkey"},
+        {"node": "Code review annotations", "kind": "controllo dell'interfaccia", "what": "copy review comments action"}
+      ],
+      "effects": [
+        {"node": "System clipboard", "kind": "state change", "what": "formatted review comments copied to OS clipboard"}
+      ]
+    },
+    {
+      "name": "File blame inspection",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Root UI shell and dispatcher",
+        "File annotation view",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Root UI shell and dispatcher", "data": "FileViewOpen intent for selected revision and optional file", "kind": "attiva", "cite": "internal/ui/ui.go:620", "has": "case intents.FileViewOpen:"},
+        {"from": "Root UI shell and dispatcher", "to": "File annotation view", "data": "open full-screen file view layer", "kind": "attiva", "cite": "internal/ui/ui.go:631", "has": "m.openScreen(model)"},
+        {"from": "File annotation view", "to": "Jujutsu command bridge", "data": "jj file list and jj file annotate queries", "kind": "chiama", "cite": "internal/ui/file_view/file_view.go:155", "has": "jj.FilesInRevision(m.commit)"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj file annotate --color debug subprocess", "kind": "chiama", "cite": "internal/ui/file_view/file_view.go:175", "has": "jj.FileAnnotate(f.revision, m.path)"},
+        {"from": "Jujutsu CLI (jj)", "to": "File annotation view", "data": "line-by-line blame attribution and source lines", "kind": "trasferisce", "cite": "internal/ui/file_view/file_view.go:181", "has": "parseAnnotation(out)"},
+        {"from": "File annotation view", "to": "Terminal", "data": "syntax-highlighted annotated file lines", "kind": "trasferisce", "cite": "internal/ui/ui.go:446", "has": "m.renderSplit(screen, content)"}
+      ],
+      "entries": [
+        {"node": "Root UI shell and dispatcher", "kind": "controllo dell'interfaccia", "what": "open file annotation view hotkey"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "annotated file blame view shown with revision history navigation"}
+      ]
+    },
+    {
+      "name": "Operation log browsing and undo/redo",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Root UI shell and dispatcher",
+        "Operation log",
+        "Dialogs and command prompts",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "Jujutsu repository"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Root UI shell and dispatcher", "data": "OpLogOpen, Undo, or Redo intent", "kind": "attiva", "cite": "internal/ui/ui.go:590", "has": "case intents.OpLogOpen:"},
+        {"from": "Root UI shell and dispatcher", "to": "Operation log", "data": "open operation log screen", "kind": "attiva", "cite": "internal/ui/ui.go:592", "has": "m.openScreen(model)"},
+        {"from": "Root UI shell and dispatcher", "to": "Dialogs and command prompts", "data": "open undo or redo confirmation dialog", "kind": "attiva", "cite": "internal/ui/ui.go:595", "has": "undo.NewModel(m.context)"},
+        {"from": "Operation log", "to": "Jujutsu command bridge", "data": "jj op log, jj op show, jj op restore, or jj op revert command", "kind": "chiama", "cite": "internal/ui/oplog/operation_log.go:231", "has": "RunCommand(jj.OpRestore(opId)"},
+        {"from": "Dialogs and command prompts", "to": "Jujutsu command bridge", "data": "jj undo or jj redo command after confirmation", "kind": "chiama", "cite": "internal/ui/undo/undo.go:77", "has": "context.RunCommand(jj.Undo()"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "operation log query or rollback subprocess", "kind": "chiama", "cite": "internal/ui/redo/redo.go:77", "has": "context.RunCommand(jj.Redo()"},
+        {"from": "Jujutsu CLI (jj)", "to": "Jujutsu repository", "data": "restored or reverted repository operation state", "kind": "scrive", "cite": "internal/ui/oplog/operation_log.go:242", "has": "RunCommand(jj.OpRevert(opId)"}
+      ],
+      "entries": [
+        {"node": "Operation log", "kind": "controllo dell'interfaccia", "what": "open oplog view and restore/revert an operation"},
+        {"node": "Dialogs and command prompts", "kind": "controllo dell'interfaccia", "what": "undo or redo confirmation dialog"}
+      ],
+      "effects": [
+        {"node": "Jujutsu repository", "kind": "state change", "what": "repository rolled back or restored to selected operation"}
+      ]
+    },
+    {
+      "name": "Git remote synchronization",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Revset and bookmarks bar",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "Git and SSH remotes",
+        "Jujutsu repository"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Revset and bookmarks bar", "data": "fetch or push action on a remote or bookmark", "kind": "attiva", "cite": "internal/ui/revset/bookmarks.go:327", "has": "RunCommand(jj.GitFetch("},
+        {"from": "Revset and bookmarks bar", "to": "Jujutsu command bridge", "data": "jj git fetch, jj git push, or remote rename/remove args", "kind": "chiama", "cite": "internal/ui/revset/bookmarks.go:344", "has": "RunCommand(jj.GitPush("},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj git subprocess with askpass environment", "kind": "chiama", "cite": "internal/ui/context/command_runner.go:88", "has": "exec.Command(\"jj\", args...)"},
+        {"from": "Jujutsu CLI (jj)", "to": "Git and SSH remotes", "data": "Git pack fetch or push over HTTPS or SSH", "kind": "chiama", "cite": "internal/jj/commands.go:381", "has": "\"git\", \"push\""},
+        {"from": "Jujutsu CLI (jj)", "to": "Jujutsu repository", "data": "updated remote-tracking bookmarks and commits", "kind": "scrive", "cite": "internal/jj/commands.go:373", "has": "\"git\", \"fetch\""}
+      ],
+      "entries": [
+        {"node": "Revset and bookmarks bar", "kind": "controllo dell'interfaccia", "what": "Git fetch/push/remote action on the remotes strip or focused bookmark"}
+      ],
+      "effects": [
+        {"node": "Git and SSH remotes", "kind": "state change", "what": "pushed bookmarks or tags updated on remote"},
+        {"node": "Jujutsu repository", "kind": "state change", "what": "fetched commits and remote bookmarks recorded locally"}
+      ]
+    },
+    {
+      "name": "Askpass credential prompt",
+      "area": "accesso e identità",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "Git and SSH remotes",
+        "CLI entry point",
+        "Askpass Unix socket",
+        "Askpass backchannel server",
+        "Root UI shell and dispatcher",
+        "Askpass password prompt",
+        "Developer"
+      ],
+      "arrows": [
+        {"from": "Jujutsu command bridge", "to": "Askpass backchannel server", "data": "subprocess registration returning ephemeral key and askpass env vars", "kind": "chiama", "cite": "internal/ui/context/command_runner.go:83", "has": "a.Askpass.NewSubprocess("},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj command with GIT_ASKPASS, SSH_ASKPASS, JJUI_ASKPASS_ADDR, and JJUI_ASKPASS_KEY", "kind": "chiama", "cite": "internal/askpass/server.go:268", "has": "\"GIT_ASKPASS=\""},
+        {"from": "Jujutsu CLI (jj)", "to": "Git and SSH remotes", "data": "authenticated remote operation triggering credential prompt", "kind": "chiama", "cite": "internal/askpass/server.go:270", "has": "\"SSH_ASKPASS=\""},
+        {"from": "Jujutsu CLI (jj)", "to": "CLI entry point", "data": "re-invocation of jjui binary as GIT_ASKPASS/SSH_ASKPASS helper with prompt argument", "kind": "attiva", "cite": "cmd/jjui/main.go:69", "has": "askpassServer.IsSubprocess()"},
+        {"from": "CLI entry point", "to": "Askpass Unix socket", "data": "ephemeral key and prompt line over Unix socket", "kind": "scrive", "cite": "internal/askpass/server.go:76", "has": "net.Dial(\"unix\", addr)"},
+        {"from": "Askpass Unix socket", "to": "Askpass backchannel server", "data": "peer connection verified as descendant PID via tailscale/peercred", "kind": "legge", "cite": "internal/askpass/server.go:205", "has": "ensureConnFromDescendant(conn, *sub.pid)"},
+        {"from": "Askpass backchannel server", "to": "Root UI shell and dispatcher", "data": "TogglePasswordMsg with sanitized prompt and response channel", "kind": "trasferisce", "cite": "cmd/jjui/main.go:266", "has": "send(common.TogglePasswordMsg{"},
+        {"from": "Root UI shell and dispatcher", "to": "Askpass password prompt", "data": "open credential input overlay", "kind": "attiva", "cite": "internal/ui/ui.go:375", "has": "password.New(msg)"},
+        {"from": "Developer", "to": "Askpass password prompt", "data": "entered username, password, or passphrase", "kind": "attiva", "cite": "internal/ui/password/password.go:58", "has": "m.passwordCh <- []byte"},
+        {"from": "Askpass password prompt", "to": "Askpass backchannel server", "data": "submitted credential bytes", "kind": "trasferisce", "cite": "cmd/jjui/main.go:277", "has": "case pw := <-password:"},
+        {"from": "Askpass backchannel server", "to": "Askpass Unix socket", "data": "credential payload written back to verified askpass peer", "kind": "scrive", "cite": "internal/askpass/server.go:233", "has": "conn.Write(append([]byte{' '}, pass...))"},
+        {"from": "Askpass Unix socket", "to": "CLI entry point", "data": "credential forwarded to stdout for git or ssh", "kind": "legge", "cite": "internal/askpass/server.go:99", "has": "os.Stdout.ReadFrom(conn)"}
+      ],
+      "entries": [
+        {"node": "CLI entry point", "kind": "avvio di un processo", "what": "jjui re-invoked by git or ssh with JJUI_ASKPASS_ADDR set"},
+        {"node": "Askpass password prompt", "kind": "controllo dell'interfaccia", "what": "credential submitted or cancelled in the TUI password overlay"}
+      ],
+      "effects": [
+        {"node": "CLI entry point", "kind": "returned value", "what": "credential printed to stdout of the askpass helper subprocess and cleared from server memory"}
+      ]
+    },
+    {
+      "name": "Custom jj and shell command execution",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Root UI shell and dispatcher",
+        "Dialogs and command prompts",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)",
+        "External editor and shell"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Root UI shell and dispatcher", "data": "ExecJJ or ExecShell prompt intent", "kind": "attiva", "cite": "internal/ui/ui.go:614", "has": "case intents.ExecJJ:"},
+        {"from": "Root UI shell and dispatcher", "to": "Dialogs and command prompts", "data": "open exec prompt with history suggestions", "kind": "attiva", "cite": "internal/ui/ui.go:615", "has": "exec_prompt.New(m.context, common.ExecJJ"},
+        {"from": "Dialogs and command prompts", "to": "Root UI shell and dispatcher", "data": "ExecMsg carrying command line and mode", "kind": "trasferisce", "cite": "internal/ui/exec_prompt/exec_prompt.go:101", "has": "exec_process.ExecMsgFromLine(prompt, input)"},
+        {"from": "Root UI shell and dispatcher", "to": "Jujutsu command bridge", "data": "ExecLine handoff releasing TTY via tea.Exec", "kind": "chiama", "cite": "internal/ui/ui.go:275", "has": "exec_process.ExecLine(m.context, msg)"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "custom templated jj arguments on the live TTY", "kind": "chiama", "cite": "internal/ui/exec_process/exec_process.go:50", "has": "execProgram(\"jj\", args"},
+        {"from": "Jujutsu command bridge", "to": "External editor and shell", "data": "$SHELL -c <line> with context placeholder env vars", "kind": "chiama", "cite": "internal/ui/exec_process/exec_process.go:59", "has": "execProgram(program, args, ctx.Location, replacements"}
+      ],
+      "entries": [
+        {"node": "Dialogs and command prompts", "kind": "controllo dell'interfaccia", "what": "submission of a custom jj or shell command in the exec prompt"}
+      ],
+      "effects": [
+        {"node": "Root UI shell and dispatcher", "kind": "state change", "what": "TTY restored after command completion and revision graph refreshed (reopening prompt on error)"}
+      ]
+    },
+    {
+      "name": "Lua script action execution",
+      "area": "funzioni principali",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Developer",
+        "Root UI shell and dispatcher",
+        "Lua scripting runtime",
+        "Dialogs and command prompts",
+        "Jujutsu command bridge",
+        "System clipboard",
+        "External editor and shell"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Root UI shell and dispatcher", "data": "key bound to a built-in or user-defined Lua action", "kind": "attiva", "cite": "internal/ui/ui.go:240", "has": "if result.LuaScript != \"\""},
+        {"from": "Root UI shell and dispatcher", "to": "Lua scripting runtime", "data": "coroutine script launch and async Bubble Tea message resumption", "kind": "chiama", "cite": "internal/ui/ui.go:670", "has": "scripting.RunScript(m.context, script)"},
+        {"from": "Lua scripting runtime", "to": "Dialogs and command prompts", "data": "choose() or input() dialog requests yielding until user replies", "kind": "chiama", "cite": "internal/scripting/lua.go:379", "has": "choose.ShowOrdered("},
+        {"from": "Lua scripting runtime", "to": "Jujutsu command bridge", "data": "jj(), jj_async(), and jj_interactive() subprocess calls", "kind": "chiama", "cite": "internal/scripting/lua.go:286", "has": "ctx.RunCommandImmediate(args)"},
+        {"from": "Lua scripting runtime", "to": "System clipboard", "data": "text written by copy_to_clipboard()", "kind": "scrive", "cite": "internal/scripting/lua.go:317", "has": "clipboard.WriteAll(text)"},
+        {"from": "Lua scripting runtime", "to": "External editor and shell", "data": "shell command invoked via exec_shell()", "kind": "chiama", "cite": "internal/scripting/lua.go:332", "has": "exec_process.ExecLine(ctx, msg)"}
+      ],
+      "entries": [
+        {"node": "Root UI shell and dispatcher", "kind": "controllo dell'interfaccia", "what": "key binding resolving to a TOML or config.lua Lua action"}
+      ],
+      "effects": [
+        {"node": "Root UI shell and dispatcher", "kind": "state change", "what": "Lua coroutine runs builtin actions, dialogs, jj/shell commands, or clipboard writes in sequence"}
+      ]
+    },
+    {
+      "name": "Configuration editing and LuaLS setup",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "CLI entry point",
+        "Configuration and theme loader",
+        "Configuration and Lua scripts",
+        "External editor and shell"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "CLI entry point", "data": "jjui --config or jjui --install-lua-types invocation", "kind": "attiva", "cite": "cmd/jjui/main.go:88", "has": "case installLuaTypes:"},
+        {"from": "CLI entry point", "to": "Configuration and theme loader", "data": "SetupLuaTypes() or Edit() dispatch", "kind": "chiama", "cite": "cmd/jjui/main.go:102", "has": "return config.Edit()"},
+        {"from": "Configuration and theme loader", "to": "Configuration and Lua scripts", "data": "created config.toml or written types.lua and .luarc.json", "kind": "scrive", "cite": "internal/config/loader.go:388", "has": "os.WriteFile(luaRCPath, content"},
+        {"from": "Configuration and theme loader", "to": "External editor and shell", "data": "$EDITOR/$VISUAL launched on config.toml", "kind": "chiama", "cite": "internal/config/config.go:333", "has": "exec.Command(editor, configFile)"}
+      ],
+      "entries": [
+        {"node": "CLI entry point", "kind": "comando", "what": "jjui --config or jjui --install-lua-types"}
+      ],
+      "effects": [
+        {"node": "Configuration and Lua scripts", "kind": "state change", "what": "config.toml created/edited or types.lua and .luarc.json written in config directory"}
+      ]
+    },
+    {
+      "name": "Prompt history persistence",
+      "area": "dati dell'utente",
+      "types": ["tecnico", "dati"],
+      "nodes": [
+        "Prompt history cache",
+        "Dialogs and command prompts",
+        "CLI entry point",
+        "Configuration and theme loader"
+      ],
+      "arrows": [
+        {"from": "Prompt history cache", "to": "Dialogs and command prompts", "data": "saved search and exec command entries loaded lazily on prompt open", "kind": "legge", "cite": "internal/ui/exec_prompt/exec_prompt.go:45", "has": "m.history().Entries()"},
+        {"from": "Dialogs and command prompts", "to": "Configuration and theme loader", "data": "newly submitted search or exec lines appended in memory", "kind": "scrive", "cite": "internal/ui/quick_search/quick_search.go:75", "has": "m.history().Append(input)"},
+        {"from": "CLI entry point", "to": "Configuration and theme loader", "data": "deferred Histories.Flush() on process exit", "kind": "chiama", "cite": "cmd/jjui/main.go:143", "has": "defer appContext.Histories.Flush()"},
+        {"from": "Configuration and theme loader", "to": "Prompt history cache", "data": "new unique history lines appended to cache files", "kind": "scrive", "cite": "internal/config/history.go:116", "has": "os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY"}
+      ],
+      "entries": [
+        {"node": "Dialogs and command prompts", "kind": "controllo dell'interfaccia", "what": "opening or submitting exec_prompt or quick_search"}
+      ],
+      "effects": [
+        {"node": "Prompt history cache", "kind": "state change", "what": "new entries persisted under <UserCacheDir>/jjui/history/ on exit"}
+      ]
+    },
+    {
+      "name": "Live theme reload and appearance sync",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico", "hardware"],
+      "nodes": [
+        "Terminal",
+        "CLI entry point",
+        "Root UI shell and dispatcher",
+        "Theme files",
+        "Configuration and theme loader"
+      ],
+      "arrows": [
+        {"from": "Terminal", "to": "Root UI shell and dispatcher", "data": "mode 2031 light/dark events or OSC 11 background/palette replies", "kind": "trasferisce", "cite": "internal/ui/appearance.go:55", "has": "case uv.DarkColorSchemeEvent:"},
+        {"from": "CLI entry point", "to": "Root UI shell and dispatcher", "data": "ReloadThemeMsg triggered by Unix SIGUSR1 signal", "kind": "attiva", "cite": "cmd/jjui/signals_unix.go:20", "has": "p.Send(common.ReloadThemeMsg{})"},
+        {"from": "Root UI shell and dispatcher", "to": "Configuration and theme loader", "data": "ResolveTheme request for active dark/light mode", "kind": "chiama", "cite": "internal/ui/appearance.go:162", "has": "config.ResolveTheme("},
+        {"from": "Theme files", "to": "Configuration and theme loader", "data": "re-read user theme TOML colors", "kind": "legge", "cite": "internal/config/loader.go:328", "has": "os.ReadFile(themeFile)"},
+        {"from": "Configuration and theme loader", "to": "Root UI shell and dispatcher", "data": "resolved palette and background_blend update", "kind": "trasferisce", "cite": "internal/ui/appearance.go:173", "has": "theme.DefaultPalette.Update("}
+      ],
+      "entries": [
+        {"node": "CLI entry point", "kind": "evento del sistema operativo", "what": "SIGUSR1 sent to the jjui process on Unix"},
+        {"node": "Terminal", "kind": "evento hardware", "what": "OS light/dark appearance change via DEC mode 2031 or 1s OSC 11 poll"}
+      ],
+      "effects": [
+        {"node": "Root UI shell and dispatcher", "kind": "state change", "what": "DefaultPalette updated and ThemeChangedMsg broadcast to redraw views"}
+      ]
+    },
+    {
+      "name": "Periodic auto-refresh",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Root UI shell and dispatcher",
+        "Revisions graph",
+        "Jujutsu command bridge",
+        "Jujutsu CLI (jj)"
+      ],
+      "arrows": [
+        {"from": "Root UI shell and dispatcher", "to": "Revisions graph", "data": "AutoRefreshMsg emitted on auto_refresh_interval timer", "kind": "attiva", "cite": "internal/ui/ui.go:502", "has": "tea.Tick(time.Duration(interval)*time.Second"},
+        {"from": "Revisions graph", "to": "Jujutsu command bridge", "data": "jj op log --limit 1 id check", "kind": "chiama", "cite": "internal/ui/revisions/revisions.go:720", "has": "RunCommandImmediate(jj.OpLogId(true))"},
+        {"from": "Jujutsu command bridge", "to": "Jujutsu CLI (jj)", "data": "jj op log subprocess snapshotting working copy", "kind": "chiama", "cite": "internal/jj/commands.go:504", "has": "\"op\", \"log\""},
+        {"from": "Jujutsu CLI (jj)", "to": "Revisions graph", "data": "latest operation ID triggering graph reload when changed", "kind": "trasferisce", "cite": "internal/ui/revisions/revisions.go:725", "has": "if msg.id != m.previousOpLogId"}
+      ],
+      "entries": [
+        {"node": "Root UI shell and dispatcher", "kind": "orario", "what": "periodic tick every ui.auto_refresh_interval seconds (or --period flag)"}
+      ],
+      "effects": [
+        {"node": "Revisions graph", "kind": "state change", "what": "revision list reloaded automatically when the latest jj operation ID changed"}
+      ]
+    },
+    {
+      "name": "Action catalog code generation",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Action catalog generator",
+        "Root UI shell and dispatcher",
+        "Configuration and theme loader"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Action catalog generator", "data": "go generate ./... or task generate", "kind": "attiva", "cite": "Taskfile.yml:12", "has": "go generate ./..."},
+        {"from": "Root UI shell and dispatcher", "to": "Action catalog generator", "data": "intent Go types and //jjui:bind directive comments", "kind": "legge", "cite": "cmd/genactions/main.go:73", "has": "collectBindRules("},
+        {"from": "Action catalog generator", "to": "Root UI shell and dispatcher", "data": "generated catalog_gen.go and builtins_gen.go", "kind": "scrive", "cite": "cmd/genactions/main.go:107", "has": "internal/ui/actions/catalog_gen.go"},
+        {"from": "Action catalog generator", "to": "Configuration and theme loader", "data": "generated embedded types.lua definitions", "kind": "scrive", "cite": "cmd/genactions/main.go:132", "has": "internal/config/default/types.lua"}
+      ],
+      "entries": [
+        {"node": "Action catalog generator", "kind": "comando", "what": "go generate ./... (task generate)"}
+      ],
+      "effects": [
+        {"node": "Root UI shell and dispatcher", "kind": "state change", "what": "catalog_gen.go and builtins_gen.go updated"},
+        {"node": "Configuration and theme loader", "kind": "state change", "what": "default/types.lua updated"}
+      ]
+    },
+    {
+      "name": "CI verification and release publishing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "Go CI workflow",
+        "Nix flake check workflow",
+        "Release workflow",
+        "TUI application",
+        "Nix packaging and dev shell",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push to main, pull request, or created GitHub release", "kind": "attiva", "cite": ".github/workflows/go.yml:3", "has": "push:"},
+        {"from": "Github Actions", "to": "Go CI workflow", "data": "lint and cross-OS test jobs", "kind": "attiva", "cite": ".github/workflows/go.yml:25", "has": "platform: [ubuntu-latest, macos-latest]"},
+        {"from": "Go CI workflow", "to": "TUI application", "data": "go fmt, go mod tidy, and go test -v ./...", "kind": "chiama", "cite": ".github/workflows/go.yml:35", "has": "go test -v ./..."},
+        {"from": "Github Actions", "to": "Nix flake check workflow", "data": "Nix build and check job", "kind": "attiva", "cite": ".github/workflows/nix.yml:13", "has": "nix flake check"},
+        {"from": "Nix flake check workflow", "to": "Nix packaging and dev shell", "data": "flake package and check evaluation", "kind": "chiama", "cite": "nix/jjui.nix:16", "has": "checks = {"},
+        {"from": "Github Actions", "to": "Release workflow", "data": "release created event", "kind": "attiva", "cite": ".github/workflows/release.yml:3", "has": "release:"},
+        {"from": "Release workflow", "to": "TUI application", "data": "six-target GOOS/GOARCH go build ./cmd/jjui matrix", "kind": "chiama", "cite": ".github/workflows/release.yml:37", "has": "go build -ldflags="},
+        {"from": "Release workflow", "to": "GitHub", "data": "zipped platform binaries uploaded via action-gh-release", "kind": "scrive", "cite": ".github/workflows/release.yml:40", "has": "softprops/action-gh-release"}
+      ],
+      "entries": [
+        {"node": "Go CI workflow", "kind": "evento del repository", "what": "push or pull request targeting main"},
+        {"node": "Nix flake check workflow", "kind": "evento del repository", "what": "pull request or push to main"},
+        {"node": "Release workflow", "kind": "evento del repository", "what": "GitHub release created"}
+      ],
+      "effects": [
+        {"node": "Go CI workflow", "kind": "returned value", "what": "pass or fail of formatting, tidy, and unit tests on Linux and macOS"},
+        {"node": "GitHub", "kind": "state change", "what": "six platform zip archives attached to the GitHub Release"}
+      ]
+    },
+    {
+      "name": "PTY end-to-end test execution",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Nix packaging and dev shell",
+        "PTY end-to-end test suite",
+        "Docker Hub",
+        "Zig downloads",
+        "GitHub",
+        "CLI entry point",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Nix packaging and dev shell", "data": "task test:e2e command", "kind": "attiva", "cite": "Taskfile.yml:22", "has": "task --dir e2e test"},
+        {"from": "Nix packaging and dev shell", "to": "PTY end-to-end test suite", "data": "docker compose run --rm --build test", "kind": "attiva", "cite": "e2e/Taskfile.yml:7", "has": "docker compose run --rm --build"},
+        {"from": "PTY end-to-end test suite", "to": "Docker Hub", "data": "golang:1.27-trixie base image pull", "kind": "usa", "cite": "e2e/Dockerfile:4", "has": "FROM golang:1.27-trixie"},
+        {"from": "PTY end-to-end test suite", "to": "Zig downloads", "data": "Zig 0.16.0 compiler tarball", "kind": "usa", "cite": "e2e/Dockerfile:28", "has": "https://ziglang.org/download/"},
+        {"from": "PTY end-to-end test suite", "to": "GitHub", "data": "jj v0.47.1 binary release and pinned Ghostty source checkout", "kind": "usa", "cite": "e2e/Dockerfile:42", "has": "https://github.com/jj-vcs/jj/releases/download"},
+        {"from": "PTY end-to-end test suite", "to": "CLI entry point", "data": "go -C /jjui build -o /tmp/jjui ./cmd/jjui and PTY launch via JJUI_BIN", "kind": "attiva", "cite": "e2e/compose.yaml:15", "has": "go -C /jjui build -o /tmp/jjui ./cmd/jjui"},
+        {"from": "PTY end-to-end test suite", "to": "Terminal", "data": "keystrokes sent and styled screen snapshots asserted over libghostty PTY", "kind": "usa", "cite": "e2e/pty.go:62", "has": "pty.StartWithSize(cmd"}
+      ],
+      "entries": [
+        {"node": "PTY end-to-end test suite", "kind": "comando", "what": "task test:e2e (or task test inside e2e/)"}
+      ],
+      "effects": [
+        {"node": "PTY end-to-end test suite", "kind": "returned value", "what": "pass or fail of the 124 PTY tests (123 scenario tests against isolated jj repositories plus 1 PTY terminal-query harness test)"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "go.mod", "kind": "go-module"},
+    {"path": "e2e", "manifest": "e2e/go.mod", "kind": "go-module"}
+  ],
+  "gaps": [
+    {"what": "Root documentation and repository metadata files (README.md, ARCHITECTURE.md, AGENTS.md, CONTRIBUTING.md, SECURITY.md, LICENSE, .editorconfig, .gitignore)", "why": "documentation and editor/VCS metadata, not runtime code"},
+    {"what": "External Git/SSH remote endpoints and credentials", "why": "configured dynamically by the user in their local jj/git configuration outside this repository"},
+    {"what": "User-authored config.toml, bindings profiles, config.lua plugins, and theme TOML files", "why": "loaded at runtime from $JJUI_CONFIG_DIR, $XDG_CONFIG_HOME/jjui, or <repo>/.jjui/ outside this checkout"},
+    {"what": "E2E suite execution in GitHub Actions", "why": "no workflow in .github/workflows/ runs the e2e Docker Compose suite; only Taskfile.yml and e2e/Taskfile.yml declare it"}
+  ]
+}

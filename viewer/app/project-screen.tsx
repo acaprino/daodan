@@ -9,7 +9,7 @@ import { causeOf } from '../src/http.ts';
 import { Fold, Listed } from '../src/listed.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
+  analysisNameOf, canReleaseName, FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
 } from './project.ts';
 import type { Conflict, Field } from './project.ts';
 import { RunName } from './provenance.tsx';
@@ -55,16 +55,23 @@ function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now
   </Dialog>;
 }
 
-// In a node's details: change its name or description, see what disagrees with a change, and its history.
-export function NodeProject({ id, name, description }: { id: string; name: string; description: string }) {
+// In a node's details: change its name or description, see its original analysis name and restore it, see conflicts and history.
+export function NodeProject({ id, name, description, analysisName }: {
+  id: string; name: string; description: string; analysisName?: string | null;
+}) {
   const s = useModel();
   const [editing, setEditing] = useState<Field | null>(null);
   const project = s.project, conflicts = openConflicts(project, id), history = historyOf(project, id);
+  const originalName = analysisNameOf(project, id, name, analysisName);
+  const releasable = canReleaseName(project, id, originalName);
   const ready = project !== null && s.projectBusy === '';
   return <Section title="Modifiche a mano" level={3} icon={<Icon name="rename" />}>
+    {originalName && <DescriptionList aria-label="Nome originale" items={[{ name: 'Nome dell’analisi', value: originalName }]} />}
     <Cluster>
       <Button size="sm" variant="outline" disabled={!ready} onClick={() => setEditing('name')}><Icon name="rename" />Rinomina</Button>
       <Button size="sm" variant="ghost" disabled={!ready} onClick={() => setEditing('description')}>Modifica la descrizione</Button>
+      {releasable && <Button size="sm" variant="ghost" loading={s.projectBusy === 'release'} disabled={!ready}
+        onClick={() => { model.releaseNode(id, 'name'); }}>Torna al nome dell’analisi</Button>}
       {conflicts.length > 0 && <Badge variant="secondary" tone="warning">{conflicts.length === 1 ? 'Un conflitto' : `${conflicts.length} conflitti`}</Badge>}
     </Cluster>
     {!project && muted(s.projectError || recordedText(s.server?.project))}

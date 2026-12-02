@@ -25,7 +25,7 @@ from test_codebase_map_dynamic_javascript import write  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a browser and code: Modal only")
 PLAYWRIGHT = "1.64.1"
-FIXTURE = Path(__file__).resolve().parents[1] / "benchmarks/project-model/explore-fixtures/vite-react"  # a Vite and React app
+FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/project-model/explore-fixtures/vite-react"  # a Vite and React app
 
 SERVER = """const http = require('http');
 const fs = require('fs');
@@ -678,3 +678,154 @@ def test_the_functions_that_ran_between_two_readings_of_webkit_s_blocks(tmp_path
     assert load == [[0, 386], [87, 383]] and press == [[270, 379], [283, 379]]
     assert [270, 379] in second or [283, 379] in second and not any(one in second for one in load)
     assert still == []
+
+
+# --- `T3.B.17`: signal-driven interval recording of server call trees (JavaScript and Python) --------------------
+
+NODE_CALL_SERVER = """const http = require('http');
+const { handleSave, handlePing } = require('./service');
+const page = `<!doctype html><title>calls</title>
+<button onclick="fetch('/api/save', { method: 'POST' })">Save</button>
+<button onclick="fetch('/api/ping')">Ping</button>`;
+http.createServer((req, res) => {
+  if (req.url === '/api/save') { res.end(JSON.stringify({ saved: handleSave('a') })); return; }
+  if (req.url === '/api/ping') { res.end(JSON.stringify({ pong: handlePing() })); return; }
+  res.setHeader('content-type', 'text/html'); res.end(page);
+}).listen(PORT, '127.0.0.1');
+"""
+NODE_CALL_SERVICE = """function persist(value) { return value.toUpperCase(); }
+function handleSave(value) { return persist(value); }
+function handlePing() { return 'pong'; }
+module.exports = { persist, handleSave, handlePing };
+"""
+
+PY_CALL_SERVER = """import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from service import handle_save, handle_ping
+
+PAGE = b'''<!doctype html><title>pycalls</title>
+<button onclick="fetch('/api/save', { method: 'POST' })">Save</button>
+<button onclick="fetch('/api/ping')">Ping</button>'''
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+    def do_GET(self):
+        if self.path == '/api/ping':
+            self.send_response(200); self.end_headers(); self.wfile.write(json.dumps({'pong': handle_ping()}).encode()); return
+        self.send_response(200); self.send_header('content-type', 'text/html'); self.end_headers(); self.wfile.write(PAGE)
+    def do_POST(self):
+        if self.path == '/api/save':
+            self.send_response(200); self.end_headers(); self.wfile.write(json.dumps({'saved': handle_save('a')}).encode()); return
+        self.send_response(404); self.end_headers()
+
+HTTPServer(('127.0.0.1', PORT), Handler).serve_forever()
+"""
+PY_CALL_SERVICE = """def persist(value):
+    return value.upper()
+
+def handle_save(value):
+    return persist(value)
+
+def handle_ping():
+    return 'pong'
+"""
+
+
+def test_server_interval_call_tree_is_recorded_for_a_node_app_and_joined_to_snapshot(tmp_path, browser):
+    """`T3.B.17` (JavaScript): `explore.cjs` signals the Node server before and after each press, keeps each press's
+    requests (method and path) and server sites, joins them onto snapshot references, and builds `calls`."""
+    from daodan.core import observed_entries, snapshot
+    from daodan.core.dynamic import app as dyn_app
+    babel = os.environ.get("DAODAN_TEST_BABEL", "/opt/babel/node_modules/@babel/core")
+    if not Path(babel).exists():
+        pytest.skip("DAODAN_TEST_BABEL not available")
+    port = free_port()
+    project = write(tmp_path / "proj", {"server.js": NODE_CALL_SERVER.replace("PORT", str(port)),
+                                        "service.js": NODE_CALL_SERVICE})
+    out = tmp_path / "out"
+    out.mkdir()
+    app_env = {"NODE_OPTIONS": f"--require {SCRIPTS / 'dynamic/javascript_record.js'}", "DYN_ROOT": str(project),
+               "DYN_BABEL": babel, "DYN_OUT": str(out / "server-0-%p.json"), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
+    done = subprocess.run(["node", str(SCRIPTS / "dynamic/explore.cjs"), str(out), "0", str(project), str(port), "30",
+                           "node server.js"], capture_output=True, text=True, timeout=180,
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), "DAODAN_APP_ENV": json.dumps(app_env)})
+    assert done.returncode == 0, done.stderr[-1500:]
+    found = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+    assert "call_tree_not_recorded" not in {gap["kind"] for gap in found["gaps"]}
+    shown = controls(found, "/")
+    save, ping = shown[("button", "Save")], shown[("button", "Ping")]
+    assert [(r["method"], r["path"]) for r in save["requests"]] == [("POST", "/api/save")]
+    assert any(site["file"] == "service.js" and site["name"] == "persist" for site in save.get("server_sites", ()))
+    assert not any(site["name"] == "persist" for site in ping.get("server_sites", ()))
+    manifest = tmp_path / "run" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    joined_pages = dyn_app._join_control_calls(manifest, found["pages"], "package.json#scripts.start", "node")
+    rows = observed_entries.candidates([{"declared_in": "package.json#scripts.start", "pages": joined_pages}],
+                                       [], {"server.js", "service.js"})
+    save_row = next(row for row in rows if row["label"] == "Save")
+    assert save_row.get("calls"), save_row
+    edges = []
+    def flatten(nodes):
+        for n in nodes:
+            edges.append((n.get("caller_name") or n["caller"], n.get("callee_name") or n["callee"], n["reference_id"]))
+            flatten(n.get("calls") or ())
+    flatten(save_row["calls"])
+    assert any("handleSave" in caller and "persist" in callee and ref for caller, callee, ref in edges), edges
+
+
+def test_server_interval_call_tree_is_recorded_for_a_python_app_and_joined_to_snapshot(tmp_path, browser):
+    """`T3.B.17` (Python): `python_record.py` answers SIGUSR2 per interval and `dynamic.join` places every site on its
+    Python snapshot reference."""
+    from daodan.core import observed_entries, snapshot
+    from daodan.core.dynamic import app as dyn_app
+    port = free_port()
+    project = write(tmp_path / "proj", {"server.py": PY_CALL_SERVER.replace("PORT", str(port)),
+                                        "service.py": PY_CALL_SERVICE})
+    out, site_dir = tmp_path / "out", tmp_path / "py-site"
+    out.mkdir()
+    subprocess.run([sys.executable, str(SCRIPTS / "dynamic/python_record.py"), "site", str(site_dir)], check=True)
+    app_env = {"PYTHONPATH": str(site_dir), "DYN_ROOT": str(project),
+               "DYN_OUT": str(out / "server-0-%p.json"), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
+    done = subprocess.run(["node", str(SCRIPTS / "dynamic/explore.cjs"), str(out), "0", str(project), str(port), "30",
+                           f"{sys.executable} server.py"], capture_output=True, text=True, timeout=180,
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), "DAODAN_APP_ENV": json.dumps(app_env)})
+    assert done.returncode == 0, done.stderr[-1500:]
+    found = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+    assert "call_tree_not_recorded" not in {gap["kind"] for gap in found["gaps"]}
+    shown = controls(found, "/")
+    save, ping = shown[("button", "Save")], shown[("button", "Ping")]
+    assert [(r["method"], r["path"]) for r in save["requests"]] == [("POST", "/api/save")]
+    assert any(site["file"] == "service.py" and site["name"] == "persist" for site in save.get("server_sites", ()))
+    assert not any(site["name"] == "persist" for site in ping.get("server_sites", ()))
+    manifest = tmp_path / "run" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    joined_pages = dyn_app._join_control_calls(manifest, found["pages"], "pyproject.toml#project.scripts.app", "python")
+    rows = observed_entries.candidates([{"declared_in": "pyproject.toml#project.scripts.app", "pages": joined_pages}],
+                                       [], {"server.py", "service.py"})
+    save_row = next(row for row in rows if row["label"] == "Save")
+    assert save_row.get("calls"), save_row
+    edges = []
+    def flatten(nodes):
+        for n in nodes:
+            edges.append((n.get("caller_name") or n["caller"], n.get("callee_name") or n["callee"], n["reference_id"]))
+            flatten(n.get("calls") or ())
+    flatten(save_row["calls"])
+    assert any("handle_save" in caller and "persist" in callee and ref for caller, callee, ref in edges), edges
+
+
+def test_an_unresponsive_recorder_leaves_the_call_tree_not_recorded_gap(tmp_path, browser):
+    """`T3.B.17`: if `DYN_INTERVAL_DIR` is active but no recorder answers SIGUSR2, the app stays up and the gap says so."""
+    port = free_port()
+    project = write(tmp_path / "proj", {"server.js": NODE_CALL_SERVER.replace("PORT", str(port)),
+                                        "service.js": NODE_CALL_SERVICE})
+    out = tmp_path / "out"
+    out.mkdir()
+    app_env = {"DYN_INTERVAL_DIR": str(out / "intervals-0")}  # no recorder preloaded
+    done = subprocess.run(["node", str(SCRIPTS / "dynamic/explore.cjs"), str(out), "0", str(project), str(port), "30",
+                           "node server.js"], capture_output=True, text=True, timeout=180,
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), "DAODAN_APP_ENV": json.dumps(app_env)})
+    assert done.returncode == 0, done.stderr[-1500:]
+    found = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
+    [gap] = [item for item in found["gaps"] if item["kind"] == "call_tree_not_recorded"]
+    assert gap["missed"] > 0 and gap["answered"] == 0

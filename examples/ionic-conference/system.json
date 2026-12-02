@@ -1,0 +1,1363 @@
+{
+  "case": "ionic-conference",
+  "root": "ionic-conference",
+  "scope": "sistema",
+  "commit": "189c41561fdcce7825cef5645797827a89d072d0",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Ionic Conference App",
+      "type": "altro",
+      "members": ["."],
+      "what": "Hybrid Angular, Ionic, and Capacitor demo conference application targeting web browsers (PWA), Android WebView, and iOS WKWebView, together with Vitest unit tests, Playwright E2E tests, and GitHub Actions automation.",
+      "proof": [
+        {"at": "package.json:2", "has": "ionic-angular-conference-app"},
+        {"at": "capacitor.config.ts:4", "has": "io.ionic.conference.angular"}
+      ]
+    },
+
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "Ionic Conference App",
+      "members": [
+        "src",
+        "angular.json",
+        "ionic.config.json",
+        "capacitor.config.ts",
+        "ngsw-config.json",
+        "package.json",
+        "package-lock.json",
+        "tsconfig.json",
+        "tsconfig.app.json",
+        "tsconfig.spec.json"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": [
+        "src/index.html:1",
+        "capacitor.config.ts:6",
+        "android/app/src/main/res/layout/activity_main.xml:9",
+        "ios/App/App/SceneDelegate.swift:11"
+      ],
+      "what": "Single-page Angular 22 and Ionic 9 application built into www and served directly to browsers as a PWA or embedded inside the Capacitor native shells.",
+      "proof": [
+        {"at": "src/main.ts:24", "has": "bootstrapApplication(AppComponent"},
+        {"at": "angular.json:79", "has": "\"base\": \"www\""}
+      ]
+    },
+    {
+      "name": "Android shell",
+      "type": "applicazione",
+      "inside": "Ionic Conference App",
+      "members": ["android"],
+      "on": ["Android device"],
+      "what": "Native Android Capacitor wrapper built with Gradle that hosts the compiled web bundle in a WebView and bridges native plugins.",
+      "proof": [
+        {"at": "android/app/build.gradle:7", "has": "io.ionic.conference.angular"},
+        {"at": "android/app/src/main/java/io/ionic/conference/angular/MainActivity.java:5", "has": "extends BridgeActivity"}
+      ]
+    },
+    {
+      "name": "iOS shell",
+      "type": "applicazione",
+      "inside": "Ionic Conference App",
+      "members": ["ios"],
+      "on": ["iOS device"],
+      "what": "Native iOS Capacitor wrapper built with Xcode and Swift Package Manager that hosts the compiled web bundle in a WKWebView and bridges native plugins.",
+      "proof": [
+        {"at": "ios/App/App/SceneDelegate.swift:11", "has": "CAPBridgeViewController()"},
+        {"at": "ios/App/CapApp-SPM/Package.swift:6", "has": "name: \"CapApp-SPM\""}
+      ]
+    },
+    {
+      "name": "End-to-end tests",
+      "type": "altro",
+      "inside": "Ionic Conference App",
+      "members": ["e2e", "playwright.config.ts", "tsconfig.e2e.json"],
+      "on": ["Browser"],
+      "what": "Playwright browser test suite that starts the Angular dev server on port 4312 and exercises user journeys in Pixel 7 and iPhone 15 Chromium viewports.",
+      "proof": [
+        {"at": "playwright.config.ts:3", "has": "http://localhost:4312"},
+        {"at": "playwright.config.ts:6", "has": "testDir: './e2e'"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Ionic Conference App",
+      "members": [".github", "renovate.json"],
+      "what": "GitHub Actions CI and Capacitor sync workflows, Renovate dependency schedule, and Ionitron issue triage rules.",
+      "proof": [
+        {"at": ".github/workflows/CI.yml:5", "has": "Install Dependencies, Lint, Build and Test"},
+        {"at": ".github/workflows/capacitor-sync.yml:4", "has": "name: Capacitor Sync"}
+      ]
+    },
+
+    {
+      "name": "App shell and side menu",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/index.html",
+        "src/main.ts",
+        "src/global.scss",
+        "src/theme/variables.scss",
+        "src/app/app.scss",
+        "src/app/app.routes.ts",
+        "src/app/app.component.ts",
+        "src/app/app.component.html",
+        "src/app/app.component.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/index.html:27", "capacitor.config.ts:6"],
+      "what": "Root split-pane layout with side navigation menu, dark mode toggle, tutorial launcher, logout trigger, native splash/status bar initialization, and PWA update toast.",
+      "proof": [
+        {"at": "src/app/app.component.ts:67", "has": "export class AppComponent"},
+        {"at": "src/app/app.component.html:2", "has": "ion-split-pane"}
+      ]
+    },
+    {
+      "name": "Tabs navigation",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/tabs-page/routes.ts",
+        "src/app/pages/tabs-page/tabs-page.ts",
+        "src/app/pages/tabs-page/tabs-page.html",
+        "src/app/pages/tabs-page/tabs-page.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/pages/tabs-page/tabs-page.html:1", "capacitor.config.ts:6"],
+      "routes": ["GET /app/tabs"],
+      "what": "Bottom tab bar shell switching between Schedule, Speakers, Map, and About.",
+      "proof": [
+        {"at": "src/app/pages/tabs-page/routes.ts:7", "has": "path: 'tabs'"},
+        {"at": "src/app/pages/tabs-page/tabs-page.html:2", "has": "ion-tab-bar"}
+      ]
+    },
+    {
+      "name": "Tutorial",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/tutorial/tutorial.ts",
+        "src/app/pages/tutorial/tutorial.html",
+        "src/app/pages/tutorial/tutorial.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/app.routes.ts:36", "capacitor.config.ts:6"],
+      "routes": ["GET /tutorial"],
+      "what": "Four-slide onboarding carousel with Skip and Continue buttons that marks the tutorial complete in Preferences and enters the Schedule.",
+      "proof": [
+        {"at": "src/app/pages/tutorial/tutorial.ts:14", "has": "export class TutorialPage"},
+        {"at": "src/app/pages/tutorial/tutorial.html:4", "has": "startApp()"}
+      ]
+    },
+    {
+      "name": "Schedule",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/schedule/schedule.ts",
+        "src/app/pages/schedule/schedule.html",
+        "src/app/pages/schedule/schedule.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/pages/tabs-page/routes.ts:11", "capacitor.config.ts:6"],
+      "routes": ["GET /app/tabs/schedule"],
+      "what": "Conference timeline grouped by time with search bar, All and Favorites segments, sliding favorite actions, track filter button, and demo social share FAB.",
+      "proof": [
+        {"at": "src/app/pages/schedule/schedule.ts:77", "has": "export class SchedulePage"},
+        {"at": "src/app/pages/schedule/schedule.html:13", "has": "<ion-title>Schedule</ion-title>"}
+      ]
+    },
+    {
+      "name": "Filter Sessions",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/schedule-filter/schedule-filter.ts",
+        "src/app/pages/schedule-filter/schedule-filter.html",
+        "src/app/pages/schedule-filter/schedule-filter.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/pages/schedule/schedule.ts:151", "capacitor.config.ts:6"],
+      "what": "Modal sheet opened from Schedule allowing the attendee to toggle, reset, select all, or deselect conference tracks.",
+      "proof": [
+        {"at": "src/app/pages/schedule-filter/schedule-filter.ts:58", "has": "export class ScheduleFilterPage"},
+        {"at": "src/app/pages/schedule-filter/schedule-filter.html:11", "has": "Filter Sessions"}
+      ]
+    },
+    {
+      "name": "Session Detail",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/session-detail/session-detail.ts",
+        "src/app/pages/session-detail/session-detail.html",
+        "src/app/pages/session-detail/session-detail.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/pages/tabs-page/routes.ts:18", "capacitor.config.ts:6"],
+      "routes": [
+        "GET /app/tabs/schedule/session/:sessionId",
+        "GET /app/tabs/speakers/session/:sessionId"
+      ],
+      "what": "Detailed session screen showing title, track badges, description, time, room, favorite toggle, link-copy share sheet, and console-logged placeholder actions.",
+      "proof": [
+        {"at": "src/app/pages/session-detail/session-detail.ts:43", "has": "export class SessionDetailPage"},
+        {"at": "src/app/pages/session-detail/session-detail.ts:60", "has": "paramMap.get('sessionId')"}
+      ]
+    },
+    {
+      "name": "Speakers",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/speaker-list/speaker-list.ts",
+        "src/app/pages/speaker-list/speaker-list.html",
+        "src/app/pages/speaker-list/speaker-list.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/pages/tabs-page/routes.ts:24", "capacitor.config.ts:6"],
+      "routes": ["GET /app/tabs/speakers"],
+      "what": "Grid of conference speaker cards linking to each speaker's profile and scheduled sessions.",
+      "proof": [
+        {"at": "src/app/pages/speaker-list/speaker-list.ts:49", "has": "export class SpeakerListPage"},
+        {"at": "src/app/pages/speaker-list/speaker-list.html:6", "has": "<ion-title>Speakers</ion-title>"}
+      ]
+    },
+    {
+      "name": "Speaker Detail",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/speaker-detail/speaker-detail.ts",
+        "src/app/pages/speaker-detail/speaker-detail.html",
+        "src/app/pages/speaker-detail/speaker-detail.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/pages/tabs-page/routes.ts:35", "capacitor.config.ts:6"],
+      "routes": ["GET /app/tabs/speakers/speaker-details/:speakerId"],
+      "what": "Speaker biography screen with profile photo, contact action sheet (email and phone), share sheet (Twitter link copy), and external social profile chips.",
+      "proof": [
+        {"at": "src/app/pages/speaker-detail/speaker-detail.ts:48", "has": "export class SpeakerDetailPage"},
+        {"at": "src/app/pages/speaker-detail/speaker-detail.ts:69", "has": "paramMap.get('speakerId')"}
+      ]
+    },
+    {
+      "name": "Map",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/map/map.ts",
+        "src/app/pages/map/map.html",
+        "src/app/pages/map/map.scss",
+        "src/app/pages/map/map-dark-style.js"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/pages/tabs-page/routes.ts:41", "capacitor.config.ts:6"],
+      "routes": ["GET /app/tabs/map"],
+      "what": "Interactive Leaflet map displaying Madison conference venue markers with popups over OpenStreetMap tiles.",
+      "proof": [
+        {"at": "src/app/pages/map/map.ts:31", "has": "export class MapPage"},
+        {"at": "src/app/pages/map/map.ts:102", "has": "tile.openstreetmap.org"}
+      ]
+    },
+    {
+      "name": "About",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/about/about.ts",
+        "src/app/pages/about/about.html",
+        "src/app/pages/about/about.scss",
+        "src/app/pages/about-popover/about-popover.ts"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/pages/tabs-page/routes.ts:45", "capacitor.config.ts:6"],
+      "routes": ["GET /app/tabs/about"],
+      "what": "Conference overview screen with city location selector, date popover, demo Wi-Fi credentials, and an options popover linking to Ionic docs, GitHub, and Support.",
+      "proof": [
+        {"at": "src/app/pages/about/about.ts:53", "has": "export class AboutPage"},
+        {"at": "src/app/pages/about-popover/about-popover.ts:28", "has": "export class PopoverPage"}
+      ]
+    },
+    {
+      "name": "Login",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/login/login.ts",
+        "src/app/pages/login/login.html",
+        "src/app/pages/login/login.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/app.routes.ts:24", "capacitor.config.ts:6"],
+      "routes": ["GET /login"],
+      "what": "Client-side demo login screen requiring non-empty username and password inputs without server verification, plus a link to Signup.",
+      "proof": [
+        {"at": "src/app/pages/login/login.ts:39", "has": "export class LoginPage"},
+        {"at": "src/app/pages/login/login.html:7", "has": "<ion-title>Login</ion-title>"}
+      ]
+    },
+    {
+      "name": "Signup",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/signup/signup.ts",
+        "src/app/pages/signup/signup.html",
+        "src/app/pages/signup/signup.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/app.routes.ts:28", "capacitor.config.ts:6"],
+      "routes": ["GET /signup"],
+      "what": "Client-side demo registration screen creating a local session for any non-empty username and password.",
+      "proof": [
+        {"at": "src/app/pages/signup/signup.ts:39", "has": "export class SignupPage"},
+        {"at": "src/app/pages/signup/signup.html:6", "has": "<ion-title>Signup</ion-title>"}
+      ]
+    },
+    {
+      "name": "Account",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/account/account.ts",
+        "src/app/pages/account/account.html",
+        "src/app/pages/account/account.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/app.routes.ts:14", "capacitor.config.ts:6"],
+      "routes": ["GET /account"],
+      "what": "Protected user profile screen displaying the stored username and default Gravatar image, with an alert to change username, a Support link, Logout, and stubbed picture/password actions.",
+      "proof": [
+        {"at": "src/app/pages/account/account.ts:26", "has": "export class AccountPage"},
+        {"at": "src/app/pages/account/account.html:6", "has": "<ion-title>Account</ion-title>"}
+      ]
+    },
+    {
+      "name": "Support",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": [
+        "src/app/pages/support/support.ts",
+        "src/app/pages/support/support.html",
+        "src/app/pages/support/support.scss"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/app.routes.ts:19", "capacitor.config.ts:6"],
+      "routes": ["GET /support"],
+      "what": "Demo support message form that informs the user nothing is sent, resets with a confirmation toast on submit, and asks before leaving with an unsent message.",
+      "proof": [
+        {"at": "src/app/pages/support/support.ts:39", "has": "export class SupportPage"},
+        {"at": "src/app/pages/support/support.html:6", "has": "<ion-title>Support</ion-title>"}
+      ]
+    },
+    {
+      "name": "Conference data service",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": [
+        "src/app/providers/conference.service.ts",
+        "src/app/interfaces/conference.interfaces.ts"
+      ],
+      "what": "Loads and caches assets/data/data.json via HttpClient, links speakers to sessions, filters the daily schedule by query, tracks, and favorites, and provides speakers, tracks, and map data.",
+      "proof": [
+        {"at": "src/app/providers/conference.service.ts:22", "has": "export class ConferenceService"},
+        {"at": "src/app/providers/conference.service.ts:31", "has": "assets/data/data.json"}
+      ]
+    },
+    {
+      "name": "Location service",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": ["src/app/providers/location.service.ts"],
+      "what": "Maps venue coordinates from ConferenceService into an observable BehaviorSubject with a fallback Monona Terrace Convention Center entry on error.",
+      "proof": [
+        {"at": "src/app/providers/location.service.ts:12", "has": "export class LocationService"},
+        {"at": "src/app/providers/location.service.ts:20", "has": "this.conference.load()"}
+      ]
+    },
+    {
+      "name": "User session service",
+      "type": "autenticazione",
+      "inside": "Web app",
+      "members": [
+        "src/app/providers/user.service.ts",
+        "src/app/interfaces/user-options.ts"
+      ],
+      "what": "Persists demo login and username state in Capacitor Preferences, dispatches window user:login/signup/logout events, and stores favorited session names in memory.",
+      "proof": [
+        {"at": "src/app/providers/user.service.ts:7", "has": "export class UserService"},
+        {"at": "src/app/providers/user.service.ts:28", "has": "Preferences.set"}
+      ]
+    },
+    {
+      "name": "Route guards",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": [
+        "src/app/providers/check-tutorial.guard.ts",
+        "src/app/providers/check-logged-in.guard.ts",
+        "src/app/providers/can-deactivate-support.guard.ts"
+      ],
+      "what": "Angular functional route guards that skip the tutorial once seen, redirect unauthenticated visits to /account toward /login, and prompt before leaving Support with unsent text.",
+      "proof": [
+        {"at": "src/app/providers/check-tutorial.guard.ts:7", "has": "checkTutorialGuard"},
+        {"at": "src/app/providers/check-logged-in.guard.ts:7", "has": "checkLoggedInGuard"},
+        {"at": "src/app/providers/can-deactivate-support.guard.ts:7", "has": "canDeactivateSupportPage"}
+      ]
+    },
+    {
+      "name": "Service worker",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": ["ngsw-config.json", "src/manifest.webmanifest"],
+      "what": "Angular PWA service worker configuration and web app manifest that prefetch app shell files and lazily cache assets in production builds.",
+      "proof": [
+        {"at": "src/main.ts:33", "has": "ngsw-worker.js"},
+        {"at": "ngsw-config.json:6", "has": "\"name\": \"app\""}
+      ]
+    },
+    {
+      "name": "Conference catalog",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["src/assets/data/data.json", "src/assets"],
+      "what": "Bundled static conference dataset (schedule, speakers, tracks, map locations) and media images served as runtime assets under /assets.",
+      "proof": [
+        {"at": "angular.json:64", "has": "\"input\": \"src/assets\""},
+        {"at": "src/assets/data/data.json:2", "has": "\"schedule\":"}
+      ]
+    },
+    {
+      "name": "Device preferences store",
+      "type": "database",
+      "inside": "Web app",
+      "members": [
+        "store:capacitor-preferences/hasLoggedIn",
+        "store:capacitor-preferences/username",
+        "store:capacitor-preferences/ion_did_tutorial"
+      ],
+      "on": ["Browser", "Android shell", "iOS shell"],
+      "evidence": ["src/app/providers/user.service.ts:2", "capacitor.config.ts:6"],
+      "what": "Capacitor Preferences key-value store (browser localStorage, Android SharedPreferences, iOS UserDefaults) holding client-side session and onboarding flags.",
+      "proof": [
+        {"at": "src/app/providers/user.service.ts:2", "has": "@capacitor/preferences"},
+        {"at": "src/app/pages/tutorial/tutorial.ts:3", "has": "@capacitor/preferences"}
+      ]
+    },
+    {
+      "name": "User session",
+      "type": "entità",
+      "inside": "Device preferences store",
+      "members": [
+        "store:capacitor-preferences/hasLoggedIn",
+        "store:capacitor-preferences/username"
+      ],
+      "on": ["Device preferences store"],
+      "evidence": ["src/app/providers/user.service.ts:28", "src/app/providers/user.service.ts:52"],
+      "what": "Persisted demo authentication state consisting of the hasLoggedIn flag and username string.",
+      "proof": [
+        {"at": "src/app/providers/user.service.ts:9", "has": "HAS_LOGGED_IN = 'hasLoggedIn'"},
+        {"at": "src/app/providers/user.service.ts:52", "has": "key: 'username'"}
+      ]
+    },
+    {
+      "name": "Tutorial state",
+      "type": "entità",
+      "inside": "Device preferences store",
+      "members": ["store:capacitor-preferences/ion_did_tutorial"],
+      "on": ["Device preferences store"],
+      "evidence": ["src/app/pages/tutorial/tutorial.ts:30", "src/app/providers/check-tutorial.guard.ts:10"],
+      "what": "Persisted boolean string ion_did_tutorial recording whether the attendee has already completed or skipped the onboarding tutorial.",
+      "proof": [
+        {"at": "src/app/pages/tutorial/tutorial.ts:30", "has": "key: 'ion_did_tutorial'"},
+        {"at": "src/app/providers/check-tutorial.guard.ts:10", "has": "key: 'ion_did_tutorial'"}
+      ]
+    },
+    {
+      "name": "Favorite sessions",
+      "type": "entità",
+      "inside": "Web app",
+      "members": [
+        "src/app/providers/user.service.ts::UserService.favorites",
+        "store:memory/favorites"
+      ],
+      "on": ["Web app"],
+      "evidence": ["src/app/providers/user.service.ts:8"],
+      "what": "In-memory list of favorited conference session names held on UserService for the lifetime of the running session (not persisted to Preferences).",
+      "proof": [
+        {"at": "src/app/providers/user.service.ts:8", "has": "favorites: string[] = [];"}
+      ]
+    },
+    {
+      "name": "Unit tests",
+      "type": "altro",
+      "inside": "Web app",
+      "members": [
+        "src/test-setup.ts",
+        "vitest.config.mts",
+        "src/app/app.component.spec.ts",
+        "src/app/pages/account/account.spec.ts",
+        "src/app/pages/login/login.spec.ts",
+        "src/app/pages/schedule/schedule.spec.ts",
+        "src/app/pages/schedule-filter/schedule-filter.spec.ts",
+        "src/app/pages/session-detail/session-detail.spec.ts",
+        "src/app/pages/signup/signup.spec.ts",
+        "src/app/pages/speaker-detail/speaker-detail.spec.ts",
+        "src/app/pages/speaker-list/speaker-list.spec.ts",
+        "src/app/pages/support/support.spec.ts",
+        "src/app/pages/tabs-page/tabs-page.spec.ts",
+        "src/app/pages/tutorial/tutorial.spec.ts",
+        "src/app/providers/can-deactivate-support.guard.spec.ts",
+        "src/app/providers/check-logged-in.guard.spec.ts",
+        "src/app/providers/check-tutorial.guard.spec.ts",
+        "src/app/providers/conference.service.spec.ts",
+        "src/app/providers/location.service.spec.ts",
+        "src/app/providers/user.service.spec.ts"
+      ],
+      "what": "Vitest and jsdom unit test suite verifying components, pages, guards, and services.",
+      "proof": [
+        {"at": "angular.json:124", "has": "@angular/build:unit-test"},
+        {"at": "vitest.config.mts:1", "has": "vitest/config"}
+      ]
+    },
+
+    {
+      "name": "Android WebView host",
+      "type": "schermata",
+      "inside": "Android shell",
+      "members": [
+        "android/app/src/main/java/io/ionic/conference/angular/MainActivity.java",
+        "android/app/src/main/AndroidManifest.xml",
+        "android/app/src/main/res"
+      ],
+      "on": ["Android device"],
+      "what": "Android launcher Activity (MainActivity extending Capacitor BridgeActivity) mounting a full-screen WebView with splash resources and FileProvider.",
+      "proof": [
+        {"at": "android/app/src/main/AndroidManifest.xml:12", "has": "android:name=\".MainActivity\""},
+        {"at": "android/app/src/main/res/layout/activity_main.xml:9", "has": "<WebView"}
+      ]
+    },
+    {
+      "name": "Android Gradle build",
+      "type": "altro",
+      "inside": "Android shell",
+      "members": [
+        "android/build.gradle",
+        "android/settings.gradle",
+        "android/variables.gradle",
+        "android/capacitor.settings.gradle",
+        "android/gradle.properties",
+        "android/gradle",
+        "android/gradlew",
+        "android/gradlew.bat",
+        "android/app/build.gradle",
+        "android/app/capacitor.build.gradle",
+        "android/app/proguard-rules.pro"
+      ],
+      "what": "Gradle 8.14.3 wrapper and build scripts configuring the Android application and linking Capacitor Android plugin subprojects.",
+      "proof": [
+        {"at": "android/build.gradle:10", "has": "com.android.tools.build:gradle:8.13.0"},
+        {"at": "android/gradle/wrapper/gradle-wrapper.properties:3", "has": "gradle-8.14.3-all.zip"}
+      ]
+    },
+    {
+      "name": "Android tests",
+      "type": "altro",
+      "inside": "Android shell",
+      "members": [
+        "android/app/src/test",
+        "android/app/src/androidTest"
+      ],
+      "what": "Capacitor template JUnit unit test and AndroidX Espresso instrumented test inside the Android app module.",
+      "proof": [
+        {"at": "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java:12", "has": "class ExampleUnitTest"},
+        {"at": "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java:17", "has": "class ExampleInstrumentedTest"}
+      ]
+    },
+
+    {
+      "name": "iOS WebView host",
+      "type": "schermata",
+      "inside": "iOS shell",
+      "members": ["ios/App/App"],
+      "on": ["iOS device"],
+      "what": "iOS UIKit host (AppDelegate and SceneDelegate) presenting CAPBridgeViewController with storyboard, launch screen, Info.plist, and image assets.",
+      "proof": [
+        {"at": "ios/App/App/AppDelegate.swift:5", "has": "class AppDelegate"},
+        {"at": "ios/App/App/SceneDelegate.swift:11", "has": "CAPBridgeViewController()"}
+      ]
+    },
+    {
+      "name": "iOS Capacitor Swift package",
+      "type": "altro",
+      "inside": "iOS shell",
+      "members": [
+        "ios/App/CapApp-SPM",
+        "ios/App/App.xcodeproj",
+        "ios/debug.xcconfig"
+      ],
+      "what": "Xcode project and Capacitor-managed local SwiftPM package (CapApp-SPM) linking capacitor-swift-pm and Capacitor plugin packages.",
+      "proof": [
+        {"at": "ios/App/CapApp-SPM/Package.swift:14", "has": "capacitor-swift-pm.git"},
+        {"at": "ios/App/App.xcodeproj/project.pbxproj:97", "has": "CapApp-SPM"}
+      ]
+    },
+
+    {
+      "name": "CI workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/CI.yml"],
+      "on": ["Github Actions"],
+      "what": "Pull-request workflow running ESLint/Stylelint/Prettier/e2e typecheck on Linux, production build and Vitest tests on Windows and macOS, and Playwright E2E tests on Linux.",
+      "proof": [
+        {"at": ".github/workflows/CI.yml:7", "has": "on: [pull_request]"},
+        {"at": ".github/workflows/CI.yml:66", "has": "npm run test:e2e"}
+      ]
+    },
+    {
+      "name": "Capacitor sync workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/capacitor-sync.yml"],
+      "on": ["Github Actions"],
+      "what": "macOS workflow triggered on Renovate Capacitor branches that builds the web app, runs npx cap sync and xcodebuild package resolution, and pushes updated native files.",
+      "proof": [
+        {"at": ".github/workflows/capacitor-sync.yml:38", "has": "npx cap sync"},
+        {"at": ".github/workflows/capacitor-sync.yml:40", "has": "xcodebuild -resolvePackageDependencies"}
+      ]
+    },
+    {
+      "name": "Renovate configuration",
+      "type": "lavoro a orario",
+      "inside": "Repository automation",
+      "members": ["renovate.json"],
+      "on": ["Renovate"],
+      "what": "Scheduled dependency update configuration running weekly on Mondays and monthly on the 1st for Angular while pinning Capacitor packages and ignoring native directories.",
+      "proof": [
+        {"at": "renovate.json:10", "has": "\"schedule\": [\"* 6-10 * * 1\"]"},
+        {"at": "renovate.json:79", "has": "\"rangeStrategy\": \"pin\""}
+      ]
+    },
+    {
+      "name": "Issue bot configuration",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [
+        ".github/ionic-issue-bot.yml",
+        ".github/CODEOWNERS",
+        ".github/CONTRIBUTING.md",
+        ".github/ISSUE_TEMPLATE.md"
+      ],
+      "what": "Ionitron issue triage, auto-close, lock, stale cleanup, and cross-repository routing settings alongside contributor guidelines.",
+      "proof": [
+        {"at": ".github/ionic-issue-bot.yml:1", "has": "triage:"},
+        {"at": ".github/ionic-issue-bot.yml:45", "has": "stale:"}
+      ]
+    },
+
+    {
+      "name": "Conference attendee",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["src/app/pages/schedule/schedule.html:13", "src/app/pages/login/login.html:7"],
+      "what": "Person using the conference app to browse sessions, speakers, and venue map, favorite talks, toggle dark mode, and test local demo login and support forms.",
+      "proof": [
+        {"at": "src/app/pages/tutorial/tutorial.html:18", "has": "ionic conference app"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["README.md:57", "package.json:9"],
+      "what": "Engineer developing, testing, building, and syncing the Angular web app and its Android and iOS Capacitor projects.",
+      "proof": [
+        {"at": "README.md:61", "has": "ionic serve"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["src/index.html:9", "playwright.config.ts:17"],
+      "what": "Desktop or mobile web browser rendering the Angular/Ionic PWA, storing Capacitor Preferences in localStorage, and hosting Playwright E2E runs.",
+      "proof": [
+        {"at": "src/index.html:9", "has": "width=device-width"},
+        {"at": "playwright.config.ts:18", "has": "Pixel 7"}
+      ]
+    },
+    {
+      "name": "Android device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["android/app/src/main/AndroidManifest.xml:18", "android/variables.gradle:2"],
+      "what": "Android phone or tablet (API 24+) running the Capacitor Android WebView application.",
+      "proof": [
+        {"at": "android/variables.gradle:2", "has": "minSdkVersion = 24"}
+      ]
+    },
+    {
+      "name": "iOS device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["ios/App/App/Info.plist:25", "ios/App/CapApp-SPM/Package.swift:7"],
+      "what": "iPhone or iPad (iOS 15+) running the Capacitor iOS WKWebView application.",
+      "proof": [
+        {"at": "ios/App/CapApp-SPM/Package.swift:7", "has": "platforms: [.iOS(.v15)]"}
+      ]
+    },
+    {
+      "name": "OpenStreetMap",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "map tile server",
+      "mode": "HTTPS PNG tile requests issued by Leaflet",
+      "evidence": ["src/app/pages/map/map.ts:102"],
+      "what": "Public OpenStreetMap tile servers supplying map imagery for the conference venue map.",
+      "proof": [
+        {"at": "src/app/pages/map/map.ts:102", "has": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"}
+      ]
+    },
+    {
+      "name": "unpkg",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "CDN for Leaflet marker icon assets",
+      "mode": "HTTPS image requests issued by Leaflet",
+      "evidence": ["src/app/pages/map/map.ts:92", "src/app/pages/map/map.ts:96"],
+      "what": "Public npm CDN serving the Leaflet 1.9.4 default marker icon and shadow PNGs on the Map page.",
+      "proof": [
+        {"at": "src/app/pages/map/map.ts:92", "has": "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png"}
+      ]
+    },
+    {
+      "name": "Gravatar",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gravatar",
+      "family": "provider",
+      "role": "default user avatar image",
+      "mode": "HTTPS image loaded by the Account screen",
+      "evidence": ["src/app/pages/account/account.html:14"],
+      "what": "Gravatar avatar endpoint serving the default 140px mystery-person avatar on the Account page.",
+      "proof": [
+        {"at": "src/app/pages/account/account.html:14", "has": "https://www.gravatar.com/avatar?d=mm&s=140"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI and Capacitor sync workflow runner",
+      "mode": "workflow files executed on pull requests and Renovate branches",
+      "evidence": [".github/workflows/CI.yml", ".github/workflows/capacitor-sync.yml"],
+      "what": "GitHub Actions hosted Ubuntu, Windows, and macOS runners executing lint, build, test, and Capacitor sync jobs.",
+      "proof": [
+        {"at": ".github/workflows/CI.yml:18", "has": "runs-on: ubuntu-latest"},
+        {"at": ".github/workflows/capacitor-sync.yml:22", "has": "runs-on: macOS-latest"}
+      ]
+    },
+    {
+      "name": "Renovate",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "renovate",
+      "family": "provider",
+      "role": "automated dependency updater",
+      "mode": "scheduled pull requests configured by renovate.json",
+      "evidence": ["renovate.json"],
+      "what": "Dependency update bot opening grouped PRs for Ionic, Angular, Capacitor, Leaflet, testing, and linting packages.",
+      "proof": [
+        {"at": "renovate.json:2", "has": "renovate-schema.json"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "Git repository host and SwiftPM package source",
+      "mode": "Git push from workflow and SwiftPM remote fetch",
+      "evidence": ["ios/App/CapApp-SPM/Package.swift:14", ".github/workflows/capacitor-sync.yml:51"],
+      "what": "Hosts this repository and ionic-team/capacitor-swift-pm.git fetched by Swift Package Manager for iOS builds.",
+      "proof": [
+        {"at": "ios/App/CapApp-SPM/Package.swift:14", "has": "https://github.com/ionic-team/capacitor-swift-pm.git"}
+      ]
+    },
+    {
+      "name": "npm",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "npm",
+      "family": "provider",
+      "role": "JavaScript package registry",
+      "mode": "package installation by npm ci and npm install",
+      "evidence": ["package.json", "package-lock.json", ".github/workflows/CI.yml:27"],
+      "what": "Public npm registry supplying Angular, Ionic, Capacitor, Leaflet, Vitest, Playwright, and lint packages.",
+      "proof": [
+        {"at": ".github/workflows/CI.yml:27", "has": "run: npm ci"}
+      ]
+    },
+    {
+      "name": "Google Maven",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Android Gradle plugin and AndroidX artifact repository",
+      "mode": "Gradle dependency resolution",
+      "evidence": ["android/build.gradle:6", "android/build.gradle:22"],
+      "what": "Google Maven repository supplying the Android Gradle Plugin, Google Services plugin, and AndroidX libraries.",
+      "proof": [
+        {"at": "android/build.gradle:6", "has": "google()"}
+      ]
+    },
+    {
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "JVM and JUnit artifact repository",
+      "mode": "Gradle dependency resolution",
+      "evidence": ["android/build.gradle:7", "android/build.gradle:23"],
+      "what": "Maven Central repository supplying JUnit and transitive JVM build dependencies for Android builds.",
+      "proof": [
+        {"at": "android/build.gradle:7", "has": "mavenCentral()"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Onboarding tutorial and initial routing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Route guards", "Tutorial state", "Tutorial", "Schedule"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Route guards", "data": "initial visit to / redirected to /tutorial", "kind": "attiva", "cite": "src/app/app.routes.ts:10", "has": "redirectTo: '/tutorial'"},
+        {"from": "Tutorial state", "to": "Route guards", "data": "ion_did_tutorial completion flag", "kind": "legge", "cite": "src/app/providers/check-tutorial.guard.ts:10", "has": "Preferences.get({ key: 'ion_did_tutorial' })"},
+        {"from": "Route guards", "to": "Schedule", "data": "redirect to /app/tabs/schedule when already completed", "kind": "chiama", "cite": "src/app/providers/check-tutorial.guard.ts:14", "has": "router.navigate(['/app', 'tabs', 'schedule'])"},
+        {"from": "Route guards", "to": "Tutorial", "data": "route match when tutorial has not been seen", "kind": "chiama", "cite": "src/app/app.routes.ts:38", "has": "canMatch: [checkTutorialGuard]"},
+        {"from": "Tutorial state", "to": "Tutorial", "data": "ion_did_tutorial check on view enter", "kind": "legge", "cite": "src/app/pages/tutorial/tutorial.ts:34", "has": "Preferences.get({ key: 'ion_did_tutorial' })"},
+        {"from": "Conference attendee", "to": "Tutorial", "data": "tap on Skip or Continue", "kind": "attiva", "cite": "src/app/pages/tutorial/tutorial.html:4", "has": "startApp()"},
+        {"from": "Tutorial", "to": "Schedule", "data": "navigation to /app/tabs/schedule", "kind": "chiama", "cite": "src/app/pages/tutorial/tutorial.ts:29", "has": "navigateByUrl('/app/tabs/schedule'"},
+        {"from": "Tutorial", "to": "Tutorial state", "data": "ion_did_tutorial = 'true'", "kind": "scrive", "cite": "src/app/pages/tutorial/tutorial.ts:30", "has": "Preferences.set({ key: 'ion_did_tutorial', value: 'true' })"}
+      ],
+      "entries": [
+        {"node": "Route guards", "kind": "rotta", "what": "initial navigation to / redirecting to /tutorial"},
+        {"node": "Tutorial", "kind": "controllo dell'interfaccia", "what": "Skip and Continue buttons"}
+      ],
+      "effects": [
+        {"node": "Tutorial state", "kind": "state change", "what": "ion_did_tutorial persisted as 'true'"},
+        {"node": "Schedule", "kind": "shown value", "what": "Schedule tab opened"}
+      ]
+    },
+    {
+      "name": "Conference schedule browsing and search",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Tabs navigation", "Schedule", "Conference data service", "Conference catalog", "Favorite sessions"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Tabs navigation", "data": "selection of Schedule tab", "kind": "attiva", "cite": "src/app/pages/tabs-page/tabs-page.html:3", "has": "tab=\"schedule\""},
+        {"from": "Tabs navigation", "to": "Schedule", "data": "route activation for /app/tabs/schedule", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:15", "has": "SchedulePage"},
+        {"from": "Schedule", "to": "Conference data service", "data": "day index, search query, excluded tracks, and All/Favorites segment", "kind": "chiama", "cite": "src/app/pages/schedule/schedule.ts:137", "has": "getTimeline(this.dayIndex"},
+        {"from": "Conference catalog", "to": "Conference data service", "data": "assets/data/data.json schedule and speakers", "kind": "legge", "cite": "src/app/providers/conference.service.ts:31", "has": "assets/data/data.json"},
+        {"from": "Favorite sessions", "to": "Conference data service", "data": "favorite match when segment is favorites", "kind": "legge", "cite": "src/app/providers/conference.service.ts:135", "has": "this.user.hasFavorite(session.name)"},
+        {"from": "Conference data service", "to": "Schedule", "data": "sorted and filtered time groups", "kind": "trasferisce", "cite": "src/app/pages/schedule/schedule.ts:145", "has": "this.groups.set([...data.groups])"},
+        {"from": "Schedule", "to": "Conference attendee", "data": "filtered conference session list", "kind": "trasferisce", "cite": "src/app/pages/schedule/schedule.html:72", "has": "{{session.name}}"}
+      ],
+      "entries": [
+        {"node": "Tabs navigation", "kind": "controllo dell'interfaccia", "what": "Schedule tab button"},
+        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "search bar input and All/Favorites segment"}
+      ],
+      "effects": [
+        {"node": "Schedule", "kind": "shown value", "what": "sessions grouped by time or empty state header"}
+      ]
+    },
+    {
+      "name": "Schedule track filtering",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Schedule", "Filter Sessions", "Conference data service", "Conference catalog"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Schedule", "data": "tap on Filter button", "kind": "attiva", "cite": "src/app/pages/schedule/schedule.html:29", "has": "presentFilter()"},
+        {"from": "Schedule", "to": "Filter Sessions", "data": "modal creation with current excluded track names", "kind": "chiama", "cite": "src/app/pages/schedule/schedule.ts:151", "has": "component: ScheduleFilterPage"},
+        {"from": "Filter Sessions", "to": "Conference data service", "data": "request for all conference tracks", "kind": "chiama", "cite": "src/app/pages/schedule-filter/schedule-filter.ts:91", "has": "confService.getTracks()"},
+        {"from": "Conference catalog", "to": "Conference data service", "data": "tracks list from data.json", "kind": "legge", "cite": "src/app/providers/conference.service.ts:151", "has": "data.tracks"},
+        {"from": "Conference data service", "to": "Filter Sessions", "data": "alphabetically sorted track checkboxes", "kind": "trasferisce", "cite": "src/app/pages/schedule-filter/schedule-filter.ts:99", "has": "this.tracks.set(filterTracks)"},
+        {"from": "Conference attendee", "to": "Filter Sessions", "data": "track selections and tap on Done", "kind": "attiva", "cite": "src/app/pages/schedule-filter/schedule-filter.html:14", "has": "applyFilters()"},
+        {"from": "Filter Sessions", "to": "Schedule", "data": "excluded track names returned on modal dismiss", "kind": "trasferisce", "cite": "src/app/pages/schedule-filter/schedule-filter.ts:119", "has": "this.modalCtrl.dismiss(data)"},
+        {"from": "Schedule", "to": "Conference data service", "data": "timeline refresh with updated excluded tracks", "kind": "chiama", "cite": "src/app/pages/schedule/schedule.ts:160", "has": "this.updateSchedule()"}
+      ],
+      "entries": [
+        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "Filter toolbar button"},
+        {"node": "Filter Sessions", "kind": "controllo dell'interfaccia", "what": "track checkboxes and Done button"}
+      ],
+      "effects": [
+        {"node": "Schedule", "kind": "shown value", "what": "schedule filtered to selected tracks"}
+      ]
+    },
+    {
+      "name": "Session detail viewing and favoriting",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Conference attendee", "Schedule", "Session Detail", "Conference data service", "Conference catalog", "User session service", "Favorite sessions"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Schedule", "data": "tap on a session or swipe Favorite/Remove option", "kind": "attiva", "cite": "src/app/pages/schedule/schedule.html:70", "has": "/app/tabs/schedule/session/{{session.id}}"},
+        {"from": "Schedule", "to": "Session Detail", "data": "navigation with sessionId route parameter", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:18", "has": "session/:sessionId"},
+        {"from": "Session Detail", "to": "Conference data service", "data": "request conference data to resolve sessionId", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:58", "has": "this.confService.load()"},
+        {"from": "Conference catalog", "to": "Conference data service", "data": "session metadata from data.json", "kind": "legge", "cite": "src/app/providers/conference.service.ts:31", "has": "assets/data/data.json"},
+        {"from": "Favorite sessions", "to": "User session service", "data": "check whether session name is favorited", "kind": "legge", "cite": "src/app/providers/user.service.ts:13", "has": "this.favorites.indexOf(sessionName)"},
+        {"from": "User session service", "to": "Session Detail", "data": "current favorite flag", "kind": "trasferisce", "cite": "src/app/pages/session-detail/session-detail.ts:67", "has": "this.userService.hasFavorite(session.name)"},
+        {"from": "Conference attendee", "to": "Session Detail", "data": "tap on favorite star icon", "kind": "attiva", "cite": "src/app/pages/session-detail/session-detail.html:7", "has": "toggleFavorite()"},
+        {"from": "Session Detail", "to": "User session service", "data": "add or remove session favorite", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:95", "has": "this.userService.addFavorite(sessionName)"},
+        {"from": "Schedule", "to": "User session service", "data": "add or remove session favorite from sliding item", "kind": "chiama", "cite": "src/app/pages/schedule/schedule.ts:170", "has": "this.user.addFavorite(sessionData.name)"},
+        {"from": "User session service", "to": "Favorite sessions", "data": "in-memory favorites array update", "kind": "scrive", "cite": "src/app/providers/user.service.ts:17", "has": "this.favorites.push(sessionName)"}
+      ],
+      "entries": [
+        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "session list item and sliding Favorite/Remove buttons"},
+        {"node": "Session Detail", "kind": "controllo dell'interfaccia", "what": "favorite star button"}
+      ],
+      "effects": [
+        {"node": "Favorite sessions", "kind": "state change", "what": "session added to or removed from in-memory favorites"},
+        {"node": "Session Detail", "kind": "shown value", "what": "session details and updated star icon"}
+      ]
+    },
+    {
+      "name": "Speaker directory and profile viewing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Tabs navigation", "Speakers", "Speaker Detail", "Conference data service", "Conference catalog"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Tabs navigation", "data": "selection of Speakers tab", "kind": "attiva", "cite": "src/app/pages/tabs-page/tabs-page.html:8", "has": "tab=\"speakers\""},
+        {"from": "Tabs navigation", "to": "Speakers", "data": "route activation for /app/tabs/speakers", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:28", "has": "SpeakerListPage"},
+        {"from": "Speakers", "to": "Conference data service", "data": "request for speakers with linked sessions", "kind": "chiama", "cite": "src/app/pages/speaker-list/speaker-list.ts:55", "has": "this.confData.getSpeakers()"},
+        {"from": "Conference catalog", "to": "Conference data service", "data": "speakers array linked to sessions in data.json", "kind": "legge", "cite": "src/app/providers/conference.service.ts:50", "has": "data.speakers.find"},
+        {"from": "Conference data service", "to": "Speakers", "data": "list of speakers and their sessions", "kind": "trasferisce", "cite": "src/app/pages/speaker-list/speaker-list.ts:56", "has": "this.speakers.set(speakers)"},
+        {"from": "Conference attendee", "to": "Speakers", "data": "tap on speaker header or About link", "kind": "attiva", "cite": "src/app/pages/speaker-list/speaker-list.html:27", "has": "/app/tabs/speakers/speaker-details/{{speaker.id}}"},
+        {"from": "Speakers", "to": "Speaker Detail", "data": "navigation with speakerId route parameter", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:35", "has": "speaker-details/:speakerId"},
+        {"from": "Speaker Detail", "to": "Conference data service", "data": "load conference data to find speakerId", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:68", "has": "this.confService.load()"},
+        {"from": "Speaker Detail", "to": "Conference attendee", "data": "speaker biography, profile image, and social links", "kind": "trasferisce", "cite": "src/app/pages/speaker-detail/speaker-detail.html:33", "has": "speaker()?.about"}
+      ],
+      "entries": [
+        {"node": "Tabs navigation", "kind": "controllo dell'interfaccia", "what": "Speakers tab button"},
+        {"node": "Speakers", "kind": "controllo dell'interfaccia", "what": "speaker card and About links"}
+      ],
+      "effects": [
+        {"node": "Speakers", "kind": "shown value", "what": "grid of speakers and their talks"},
+        {"node": "Speaker Detail", "kind": "shown value", "what": "speaker biography and links"}
+      ]
+    },
+    {
+      "name": "Venue map display with external tiles and marker icons",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "tecnico"],
+      "nodes": ["Conference attendee", "Tabs navigation", "Map", "Location service", "Conference data service", "Conference catalog", "OpenStreetMap", "unpkg"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Tabs navigation", "data": "selection of Map tab", "kind": "attiva", "cite": "src/app/pages/tabs-page/tabs-page.html:13", "has": "tab=\"map\""},
+        {"from": "Tabs navigation", "to": "Map", "data": "route activation for /app/tabs/map", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:42", "has": "MapPage"},
+        {"from": "Map", "to": "Location service", "data": "load venue coordinates", "kind": "chiama", "cite": "src/app/pages/map/map.ts:42", "has": "loadLocations()"},
+        {"from": "Location service", "to": "Conference data service", "data": "request cached conference data", "kind": "chiama", "cite": "src/app/providers/location.service.ts:20", "has": "this.conference.load()"},
+        {"from": "Conference catalog", "to": "Conference data service", "data": "map venue coordinates from data.json", "kind": "legge", "cite": "src/app/providers/conference.service.ts:31", "has": "assets/data/data.json"},
+        {"from": "Location service", "to": "Map", "data": "center coordinate and venue markers", "kind": "trasferisce", "cite": "src/app/pages/map/map.ts:78", "has": "getCenterLocation()"},
+        {"from": "Map", "to": "OpenStreetMap", "data": "HTTPS tile requests for the venue map", "kind": "usa", "cite": "src/app/pages/map/map.ts:102", "has": "tile.openstreetmap.org"},
+        {"from": "Map", "to": "unpkg", "data": "Leaflet marker icon and shadow PNGs", "kind": "usa", "cite": "src/app/pages/map/map.ts:92", "has": "unpkg.com/leaflet@1.9.4"},
+        {"from": "Map", "to": "Conference attendee", "data": "interactive Leaflet map with venue popups", "kind": "trasferisce", "cite": "src/app/pages/map/map.ts:112", "has": "bindPopup"}
+      ],
+      "entries": [
+        {"node": "Tabs navigation", "kind": "controllo dell'interfaccia", "what": "Map tab button"}
+      ],
+      "effects": [
+        {"node": "Map", "kind": "shown value", "what": "Leaflet map centered on Monona Terrace with venue markers"}
+      ]
+    },
+    {
+      "name": "Conference information and about options",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Tabs navigation", "About", "Conference catalog", "Support", "Browser"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Tabs navigation", "data": "selection of About tab", "kind": "attiva", "cite": "src/app/pages/tabs-page/tabs-page.html:18", "has": "tab=\"about\""},
+        {"from": "Tabs navigation", "to": "About", "data": "route activation for /app/tabs/about", "kind": "chiama", "cite": "src/app/pages/tabs-page/routes.ts:49", "has": "AboutPage"},
+        {"from": "Conference catalog", "to": "About", "data": "city banner images under /assets/img/about/", "kind": "legge", "cite": "src/app/pages/about/about.scss:40", "has": "/assets/img/about/madison.jpg"},
+        {"from": "Conference attendee", "to": "About", "data": "location selection, date pick, or options popover tap", "kind": "attiva", "cite": "src/app/pages/about/about.html:8", "has": "presentPopover($event)"},
+        {"from": "About", "to": "Support", "data": "navigation to /support from options popover", "kind": "chiama", "cite": "src/app/pages/about-popover/about-popover.ts:33", "has": "this.router.navigate(['/support'])"},
+        {"from": "About", "to": "Browser", "data": "opening Ionic docs, showcase, or GitHub URL in new window", "kind": "chiama", "cite": "src/app/pages/about-popover/about-popover.ts:38", "has": "window.open(url, '_blank')"}
+      ],
+      "entries": [
+        {"node": "Tabs navigation", "kind": "controllo dell'interfaccia", "what": "About tab button"},
+        {"node": "About", "kind": "controllo dell'interfaccia", "what": "Location select, Date popover, and More options popover"}
+      ],
+      "effects": [
+        {"node": "About", "kind": "shown value", "what": "updated city banner, date, and Wi-Fi year"},
+        {"node": "Support", "kind": "shown value", "what": "Support screen opened when chosen from popover"}
+      ]
+    },
+    {
+      "name": "Local demo sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "App shell and side menu", "Login", "User session service", "User session", "Schedule"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap on Login menu item", "kind": "attiva", "cite": "src/app/app.component.html:43", "has": "routerLink=\"/login\""},
+        {"from": "App shell and side menu", "to": "Login", "data": "navigation to /login", "kind": "chiama", "cite": "src/app/app.routes.ts:25", "has": "LoginPage"},
+        {"from": "Conference attendee", "to": "Login", "data": "username and non-empty password submission", "kind": "attiva", "cite": "src/app/pages/login/login.html:48", "has": "onLogin(loginForm)"},
+        {"from": "Login", "to": "User session service", "data": "username to persist as logged in", "kind": "chiama", "cite": "src/app/pages/login/login.ts:50", "has": "this.user.login(this.login.username)"},
+        {"from": "User session service", "to": "User session", "data": "hasLoggedIn = 'true' and username", "kind": "scrive", "cite": "src/app/providers/user.service.ts:28", "has": "Preferences.set({ key: this.HAS_LOGGED_IN"},
+        {"from": "User session service", "to": "App shell and side menu", "data": "user:login window custom event", "kind": "attiva", "cite": "src/app/providers/user.service.ts:30", "has": "new CustomEvent('user:login')"},
+        {"from": "Login", "to": "Schedule", "data": "redirect to /app/tabs/schedule", "kind": "chiama", "cite": "src/app/pages/login/login.ts:51", "has": "navigateByUrl('/app/tabs/schedule')"}
+      ],
+      "entries": [
+        {"node": "Login", "kind": "controllo dell'interfaccia", "what": "Login form submission"}
+      ],
+      "effects": [
+        {"node": "User session", "kind": "state change", "what": "hasLoggedIn and username persisted in Capacitor Preferences"},
+        {"node": "App shell and side menu", "kind": "shown value", "what": "menu switches to logged-in items"},
+        {"node": "Schedule", "kind": "shown value", "what": "Schedule tab displayed"}
+      ]
+    },
+    {
+      "name": "Local demo registration",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "App shell and side menu", "Signup", "User session service", "User session", "Schedule"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap on Signup menu item", "kind": "attiva", "cite": "src/app/app.component.html:57", "has": "routerLink=\"/signup\""},
+        {"from": "App shell and side menu", "to": "Signup", "data": "navigation to /signup", "kind": "chiama", "cite": "src/app/app.routes.ts:29", "has": "SignupPage"},
+        {"from": "Conference attendee", "to": "Signup", "data": "username and non-empty password submission", "kind": "attiva", "cite": "src/app/pages/signup/signup.html:45", "has": "onSignup(signupForm)"},
+        {"from": "Signup", "to": "User session service", "data": "new demo username", "kind": "chiama", "cite": "src/app/pages/signup/signup.ts:50", "has": "this.userService.signup(this.signup.username)"},
+        {"from": "User session service", "to": "User session", "data": "hasLoggedIn = 'true' and username", "kind": "scrive", "cite": "src/app/providers/user.service.ts:35", "has": "Preferences.set({ key: this.HAS_LOGGED_IN"},
+        {"from": "User session service", "to": "App shell and side menu", "data": "user:signup window custom event", "kind": "attiva", "cite": "src/app/providers/user.service.ts:37", "has": "new CustomEvent('user:signup')"},
+        {"from": "Signup", "to": "Schedule", "data": "redirect to /app/tabs/schedule", "kind": "chiama", "cite": "src/app/pages/signup/signup.ts:51", "has": "navigateByUrl('/app/tabs/schedule')"}
+      ],
+      "entries": [
+        {"node": "Signup", "kind": "controllo dell'interfaccia", "what": "Create button on Signup form"}
+      ],
+      "effects": [
+        {"node": "User session", "kind": "state change", "what": "hasLoggedIn and username persisted in Capacitor Preferences"},
+        {"node": "Schedule", "kind": "shown value", "what": "Schedule tab displayed"}
+      ]
+    },
+    {
+      "name": "Account access guard and profile update",
+      "area": "accesso e identità",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Conference attendee", "Route guards", "User session service", "User session", "Login", "Account", "Gravatar"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Route guards", "data": "navigation to /account", "kind": "attiva", "cite": "src/app/app.routes.ts:16", "has": "canActivate: [checkLoggedInGuard]"},
+        {"from": "Route guards", "to": "User session service", "data": "login state check", "kind": "chiama", "cite": "src/app/providers/check-logged-in.guard.ts:12", "has": "user.isLoggedIn()"},
+        {"from": "User session", "to": "User session service", "data": "hasLoggedIn flag", "kind": "legge", "cite": "src/app/providers/user.service.ts:62", "has": "Preferences.get({ key: this.HAS_LOGGED_IN })"},
+        {"from": "Route guards", "to": "Login", "data": "redirect to /login when logged out", "kind": "chiama", "cite": "src/app/providers/check-logged-in.guard.ts:16", "has": "router.parseUrl('/login')"},
+        {"from": "Route guards", "to": "Account", "data": "route activation when logged in", "kind": "chiama", "cite": "src/app/providers/check-logged-in.guard.ts:13", "has": "return true;"},
+        {"from": "Account", "to": "User session service", "data": "request for stored username", "kind": "chiama", "cite": "src/app/pages/account/account.ts:71", "has": "this.user.getUsername()"},
+        {"from": "User session", "to": "User session service", "data": "stored username value", "kind": "legge", "cite": "src/app/providers/user.service.ts:56", "has": "Preferences.get({ key: 'username' })"},
+        {"from": "Account", "to": "Gravatar", "data": "default avatar image request", "kind": "usa", "cite": "src/app/pages/account/account.html:14", "has": "https://www.gravatar.com/avatar?d=mm&s=140"},
+        {"from": "Conference attendee", "to": "Account", "data": "tap Change Username and submit alert input", "kind": "attiva", "cite": "src/app/pages/account/account.html:25", "has": "changeUsername()"},
+        {"from": "Account", "to": "User session service", "data": "new username", "kind": "chiama", "cite": "src/app/pages/account/account.ts:54", "has": "this.user.setUsername(data.username)"},
+        {"from": "User session service", "to": "User session", "data": "updated username in Preferences", "kind": "scrive", "cite": "src/app/providers/user.service.ts:52", "has": "Preferences.set({ key: 'username', value: username })"}
+      ],
+      "entries": [
+        {"node": "Route guards", "kind": "rotta", "what": "GET /account protected by checkLoggedInGuard"},
+        {"node": "Account", "kind": "controllo dell'interfaccia", "what": "Change Username alert confirmation"}
+      ],
+      "effects": [
+        {"node": "Login", "kind": "shown value", "what": "Login page when unauthenticated"},
+        {"node": "Account", "kind": "shown value", "what": "Account profile with Gravatar image and updated username"},
+        {"node": "User session", "kind": "state change", "what": "username updated in Capacitor Preferences"}
+      ]
+    },
+    {
+      "name": "Sign-out from menu or account",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "App shell and side menu", "Account", "User session service", "User session", "Schedule", "Login"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap Logout in side menu", "kind": "attiva", "cite": "src/app/app.component.html:36", "has": "logout()"},
+        {"from": "App shell and side menu", "to": "User session service", "data": "clear session request", "kind": "chiama", "cite": "src/app/app.component.ts:178", "has": "this.userService.logout()"},
+        {"from": "App shell and side menu", "to": "Schedule", "data": "navigation to /app/tabs/schedule", "kind": "chiama", "cite": "src/app/app.component.ts:179", "has": "navigateByUrl('/app/tabs/schedule')"},
+        {"from": "Conference attendee", "to": "Account", "data": "tap Logout on Account screen", "kind": "attiva", "cite": "src/app/pages/account/account.html:28", "has": "logout()"},
+        {"from": "Account", "to": "User session service", "data": "clear session request", "kind": "chiama", "cite": "src/app/pages/account/account.ts:81", "has": "this.user.logout()"},
+        {"from": "Account", "to": "Login", "data": "navigation to /login", "kind": "chiama", "cite": "src/app/pages/account/account.ts:82", "has": "navigateByUrl('/login')"},
+        {"from": "User session service", "to": "User session", "data": "removal of hasLoggedIn and username keys", "kind": "scrive", "cite": "src/app/providers/user.service.ts:42", "has": "Preferences.remove({ key: this.HAS_LOGGED_IN })"},
+        {"from": "User session service", "to": "App shell and side menu", "data": "user:logout window custom event", "kind": "attiva", "cite": "src/app/providers/user.service.ts:47", "has": "new CustomEvent('user:logout')"}
+      ],
+      "entries": [
+        {"node": "App shell and side menu", "kind": "controllo dell'interfaccia", "what": "side menu Logout item"},
+        {"node": "Account", "kind": "controllo dell'interfaccia", "what": "Account page Logout item"}
+      ],
+      "effects": [
+        {"node": "User session", "kind": "state change", "what": "hasLoggedIn and username removed from Preferences"},
+        {"node": "Schedule", "kind": "shown value", "what": "Schedule shown after menu logout"},
+        {"node": "Login", "kind": "shown value", "what": "Login shown after Account logout"}
+      ]
+    },
+    {
+      "name": "Dark mode theme toggle",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "App shell and side menu", "Browser"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "App shell and side menu", "data": "toggle Dark Mode switch in side menu", "kind": "attiva", "cite": "src/app/app.component.html:66", "has": "toggleDarkMode()"},
+        {"from": "App shell and side menu", "to": "Browser", "data": "ion-palette-dark CSS class on documentElement", "kind": "scrive", "cite": "src/app/app.component.ts:198", "has": "ion-palette-dark"}
+      ],
+      "entries": [
+        {"node": "App shell and side menu", "kind": "controllo dell'interfaccia", "what": "Dark Mode toggle in side menu"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "dark theme class toggled on document root"}
+      ]
+    },
+    {
+      "name": "Tutorial replay from side menu",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "App shell and side menu", "Tutorial state", "Tutorial"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap Show Tutorial in side menu", "kind": "attiva", "cite": "src/app/app.component.html:73", "has": "openTutorial()"},
+        {"from": "Tutorial state", "to": "App shell and side menu", "data": "existing ion_did_tutorial value saved for rollback", "kind": "legge", "cite": "src/app/app.component.ts:184", "has": "Preferences.get({ key: 'ion_did_tutorial' })"},
+        {"from": "App shell and side menu", "to": "Tutorial state", "data": "ion_did_tutorial set to 'false' (or restored if navigation cancels)", "kind": "scrive", "cite": "src/app/app.component.ts:185", "has": "value: 'false'"},
+        {"from": "App shell and side menu", "to": "Tutorial", "data": "navigation to /tutorial", "kind": "chiama", "cite": "src/app/app.component.ts:188", "has": "navigateByUrl('/tutorial')"}
+      ],
+      "entries": [
+        {"node": "App shell and side menu", "kind": "controllo dell'interfaccia", "what": "Show Tutorial menu item"}
+      ],
+      "effects": [
+        {"node": "Tutorial state", "kind": "state change", "what": "ion_did_tutorial reset to 'false'"},
+        {"node": "Tutorial", "kind": "shown value", "what": "onboarding carousel reopened"}
+      ]
+    },
+    {
+      "name": "Support form submission and leave confirmation",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "App shell and side menu", "Support", "Route guards"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "App shell and side menu", "data": "tap Support menu item", "kind": "attiva", "cite": "src/app/app.component.html:29", "has": "routerLink=\"/support\""},
+        {"from": "App shell and side menu", "to": "Support", "data": "navigation to /support", "kind": "chiama", "cite": "src/app/app.routes.ts:20", "has": "SupportPage"},
+        {"from": "Conference attendee", "to": "Support", "data": "support message form submission", "kind": "attiva", "cite": "src/app/pages/support/support.html:16", "has": "submit(submitForm)"},
+        {"from": "Support", "to": "Conference attendee", "data": "demo notice toast and confirmation toast", "kind": "trasferisce", "cite": "src/app/pages/support/support.ts:67", "has": "Your support request has been sent."},
+        {"from": "Support", "to": "Route guards", "data": "deactivate check on navigation away with unsent text", "kind": "chiama", "cite": "src/app/app.routes.ts:21", "has": "canDeactivateSupportPage"},
+        {"from": "Route guards", "to": "Conference attendee", "data": "Leave this page confirmation alert", "kind": "trasferisce", "cite": "src/app/providers/can-deactivate-support.guard.ts:15", "has": "Leave this page?"}
+      ],
+      "entries": [
+        {"node": "Support", "kind": "controllo dell'interfaccia", "what": "Submit button and navigation away from /support"}
+      ],
+      "effects": [
+        {"node": "Support", "kind": "shown value", "what": "form cleared and confirmation toast shown (no network call)"}
+      ]
+    },
+    {
+      "name": "Speaker contact and profile sharing",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Speaker Detail", "Browser"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Speaker Detail", "data": "tap Contact, Share, or social profile chip", "kind": "attiva", "cite": "src/app/pages/speaker-detail/speaker-detail.html:10", "has": "openContact(speaker)"},
+        {"from": "Speaker Detail", "to": "Browser", "data": "mailto:/tel: launch, Twitter clipboard copy, or external social window", "kind": "chiama", "cite": "src/app/pages/speaker-detail/speaker-detail.ts:118", "has": "window.open('mailto:' + speaker.email)"}
+      ],
+      "entries": [
+        {"node": "Speaker Detail", "kind": "controllo dell'interfaccia", "what": "Contact, Share, and social chip controls"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "mailto:/tel:/social link opened or speaker Twitter URL copied to clipboard"}
+      ]
+    },
+    {
+      "name": "Session link sharing",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Session Detail", "Browser"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Session Detail", "data": "tap Share button and Copy Link", "kind": "attiva", "cite": "src/app/pages/session-detail/session-detail.html:14", "has": "shareSession()"},
+        {"from": "Session Detail", "to": "Browser", "data": "current session URL copied to clipboard", "kind": "chiama", "cite": "src/app/pages/session-detail/session-detail.ts:113", "has": "navigator.clipboard.writeText(link)"}
+      ],
+      "entries": [
+        {"node": "Session Detail", "kind": "controllo dell'interfaccia", "what": "Share action sheet Copy Link option"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "current session URL written to clipboard"}
+      ]
+    },
+    {
+      "name": "Simulated social sharing from schedule",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": ["Conference attendee", "Schedule"],
+      "arrows": [
+        {"from": "Conference attendee", "to": "Schedule", "data": "tap social share FAB network button", "kind": "attiva", "cite": "src/app/pages/schedule/schedule.html:98", "has": "openSocial('Vimeo')"},
+        {"from": "Schedule", "to": "Conference attendee", "data": "simulated 1-second Posting loading indicator", "kind": "trasferisce", "cite": "src/app/pages/schedule/schedule.ts:224", "has": "Posting to"}
+      ],
+      "entries": [
+        {"node": "Schedule", "kind": "controllo dell'interfaccia", "what": "Share FAB Vimeo, Instagram, Twitter, and Facebook buttons"}
+      ],
+      "effects": [
+        {"node": "Schedule", "kind": "shown value", "what": "1-second loading indicator with no outbound network request"}
+      ]
+    },
+    {
+      "name": "Hybrid application startup and native splash handoff",
+      "area": "esercizio",
+      "types": ["tecnico", "hardware"],
+      "nodes": ["Android device", "Android WebView host", "iOS device", "iOS WebView host", "App shell and side menu", "User session service", "User session"],
+      "arrows": [
+        {"from": "Android device", "to": "Android WebView host", "data": "launcher MAIN intent", "kind": "attiva", "cite": "android/app/src/main/AndroidManifest.xml:18", "has": "android.intent.action.MAIN"},
+        {"from": "Android WebView host", "to": "App shell and side menu", "data": "Capacitor BridgeActivity loads www bundle in WebView", "kind": "chiama", "cite": "android/app/src/main/java/io/ionic/conference/angular/MainActivity.java:5", "has": "extends BridgeActivity"},
+        {"from": "iOS device", "to": "iOS WebView host", "data": "UIKit window scene launch", "kind": "attiva", "cite": "ios/App/App/SceneDelegate.swift:11", "has": "CAPBridgeViewController()"},
+        {"from": "iOS WebView host", "to": "App shell and side menu", "data": "Capacitor loads www bundle in WKWebView", "kind": "chiama", "cite": "capacitor.config.ts:6", "has": "webDir: 'www'"},
+        {"from": "App shell and side menu", "to": "User session service", "data": "startup login state check", "kind": "chiama", "cite": "src/app/app.component.ts:152", "has": "this.userService.isLoggedIn()"},
+        {"from": "User session", "to": "User session service", "data": "persisted hasLoggedIn flag", "kind": "legge", "cite": "src/app/providers/user.service.ts:62", "has": "Preferences.get({ key: this.HAS_LOGGED_IN })"},
+        {"from": "App shell and side menu", "to": "Android WebView host", "data": "StatusBar.hide and SplashScreen.hide on hybrid platform", "kind": "chiama", "cite": "src/app/app.component.ts:145", "has": "StatusBar.hide()"},
+        {"from": "App shell and side menu", "to": "iOS WebView host", "data": "StatusBar.hide and SplashScreen.hide on hybrid platform", "kind": "chiama", "cite": "src/app/app.component.ts:146", "has": "SplashScreen.hide()"}
+      ],
+      "entries": [
+        {"node": "Android WebView host", "kind": "evento del sistema operativo", "what": "Android LAUNCHER intent on MainActivity"},
+        {"node": "iOS WebView host", "kind": "evento del sistema operativo", "what": "iOS UIScene willConnectTo"}
+      ],
+      "effects": [
+        {"node": "App shell and side menu", "kind": "shown value", "what": "native splash screen and status bar hidden and login menu initialized"}
+      ]
+    },
+    {
+      "name": "Service worker update notification",
+      "area": "esercizio",
+      "types": ["tecnico", "operativo"],
+      "nodes": ["Service worker", "App shell and side menu", "Conference attendee", "Browser"],
+      "arrows": [
+        {"from": "Service worker", "to": "App shell and side menu", "data": "versionUpdates notification from ngsw-worker.js", "kind": "attiva", "cite": "src/app/app.component.ts:121", "has": "this.swUpdate.versionUpdates.subscribe"},
+        {"from": "App shell and side menu", "to": "Conference attendee", "data": "Update available toast with Reload button", "kind": "trasferisce", "cite": "src/app/app.component.ts:123", "has": "Update available!"},
+        {"from": "Conference attendee", "to": "App shell and side menu", "data": "toast dismissal", "kind": "attiva", "cite": "src/app/app.component.ts:136", "has": "onDidDismiss()"},
+        {"from": "App shell and side menu", "to": "Service worker", "data": "activateUpdate call", "kind": "chiama", "cite": "src/app/app.component.ts:137", "has": "this.swUpdate.activateUpdate()"},
+        {"from": "App shell and side menu", "to": "Browser", "data": "page reload", "kind": "chiama", "cite": "src/app/app.component.ts:138", "has": "window.location.reload()"}
+      ],
+      "entries": [
+        {"node": "Service worker", "kind": "messaggio", "what": "SwUpdate.versionUpdates event in production PWA"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "updated service worker activated and page reloaded"}
+      ]
+    },
+    {
+      "name": "Pull-request lint, build, unit, and E2E verification",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Github Actions", "CI workflow", "npm", "Web app", "Unit tests", "End-to-end tests"],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "pull request event", "kind": "attiva", "cite": ".github/workflows/CI.yml:7", "has": "on: [pull_request]"},
+        {"from": "Github Actions", "to": "CI workflow", "data": "dispatch of lint, test, and e2e jobs", "kind": "attiva", "cite": ".github/workflows/CI.yml:15", "has": "lint:"},
+        {"from": "CI workflow", "to": "npm", "data": "npm ci locked dependency install", "kind": "usa", "cite": ".github/workflows/CI.yml:27", "has": "run: npm ci"},
+        {"from": "CI workflow", "to": "Web app", "data": "lint checks and production Angular build", "kind": "chiama", "cite": ".github/workflows/CI.yml:47", "has": "npm run build -- --configuration=production"},
+        {"from": "CI workflow", "to": "Unit tests", "data": "Vitest unit test run on Windows and macOS", "kind": "chiama", "cite": ".github/workflows/CI.yml:49", "has": "run: npm run test:unit"},
+        {"from": "CI workflow", "to": "End-to-end tests", "data": "Playwright Chromium test run on Ubuntu", "kind": "chiama", "cite": ".github/workflows/CI.yml:66", "has": "run: npm run test:e2e"},
+        {"from": "End-to-end tests", "to": "Web app", "data": "production Angular dev server on port 4312 driven by browser tests", "kind": "chiama", "cite": "playwright.config.ts:29", "has": "--port 4312"}
+      ],
+      "entries": [
+        {"node": "CI workflow", "kind": "evento del repository", "what": "pull_request trigger on CI.yml"}
+      ],
+      "effects": [
+        {"node": "CI workflow", "kind": "returned value", "what": "lint, build, unit, and Playwright E2E check status plus HTML report artifact"}
+      ]
+    },
+    {
+      "name": "Automated Capacitor native project sync",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": ["Renovate configuration", "Renovate", "GitHub", "Github Actions", "Capacitor sync workflow", "npm", "Web app", "Android Gradle build", "iOS Capacitor Swift package"],
+      "arrows": [
+        {"from": "Renovate configuration", "to": "Renovate", "data": "weekly schedule and pinned @capacitor/** package rules", "kind": "legge", "cite": "renovate.json:10", "has": "\"schedule\": [\"* 6-10 * * 1\"]"},
+        {"from": "Renovate", "to": "GitHub", "data": "push to renovate/**capacitor** branch", "kind": "scrive", "cite": ".github/workflows/capacitor-sync.yml:9", "has": "renovate/**capacitor**"},
+        {"from": "GitHub", "to": "Github Actions", "data": "branch push trigger", "kind": "attiva", "cite": ".github/workflows/capacitor-sync.yml:7", "has": "push:"},
+        {"from": "Github Actions", "to": "Capacitor sync workflow", "data": "sync job started on macOS-latest", "kind": "attiva", "cite": ".github/workflows/capacitor-sync.yml:22", "has": "runs-on: macOS-latest"},
+        {"from": "Capacitor sync workflow", "to": "npm", "data": "npm ci package installation", "kind": "usa", "cite": ".github/workflows/capacitor-sync.yml:34", "has": "run: npm ci"},
+        {"from": "Capacitor sync workflow", "to": "Web app", "data": "Angular web bundle build", "kind": "chiama", "cite": ".github/workflows/capacitor-sync.yml:36", "has": "run: npm run build"},
+        {"from": "Capacitor sync workflow", "to": "Android Gradle build", "data": "regenerated Android Capacitor settings and plugin references", "kind": "scrive", "cite": ".github/workflows/capacitor-sync.yml:38", "has": "run: npx cap sync"},
+        {"from": "Capacitor sync workflow", "to": "iOS Capacitor Swift package", "data": "regenerated CapApp-SPM and resolved Package.resolved", "kind": "scrive", "cite": ".github/workflows/capacitor-sync.yml:40", "has": "xcodebuild -resolvePackageDependencies"},
+        {"from": "iOS Capacitor Swift package", "to": "GitHub", "data": "fetch capacitor-swift-pm.git exact 8.6.2", "kind": "usa", "cite": "ios/App/CapApp-SPM/Package.swift:14", "has": "capacitor-swift-pm.git"},
+        {"from": "Capacitor sync workflow", "to": "GitHub", "data": "committed android and ios native project updates", "kind": "scrive", "cite": ".github/workflows/capacitor-sync.yml:51", "has": "git push"}
+      ],
+      "entries": [
+        {"node": "Renovate configuration", "kind": "orario", "what": "Monday 6-10am ET Renovate schedule"},
+        {"node": "Capacitor sync workflow", "kind": "evento del repository", "what": "push to renovate/**capacitor** branch"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "synced android/ and ios/ changes pushed to the Renovate branch"}
+      ]
+    },
+    {
+      "name": "Android native build and test",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Android Gradle build", "Google Maven", "Maven Central", "Android WebView host", "Android tests"],
+      "arrows": [
+        {"from": "Developer", "to": "Android Gradle build", "data": "Gradle wrapper build or test invocation", "kind": "attiva", "cite": "android/gradlew:1", "has": "#!/bin/sh"},
+        {"from": "Android Gradle build", "to": "Google Maven", "data": "Android Gradle plugin and AndroidX libraries", "kind": "usa", "cite": "android/build.gradle:6", "has": "google()"},
+        {"from": "Android Gradle build", "to": "Maven Central", "data": "JUnit and JVM dependencies", "kind": "usa", "cite": "android/build.gradle:7", "has": "mavenCentral()"},
+        {"from": "Android Gradle build", "to": "Android WebView host", "data": "compiled Android application package", "kind": "scrive", "cite": "android/app/build.gradle:1", "has": "com.android.application"},
+        {"from": "Android Gradle build", "to": "Android tests", "data": "JUnit and AndroidJUnitRunner test execution", "kind": "chiama", "cite": "android/app/build.gradle:12", "has": "AndroidJUnitRunner"}
+      ],
+      "entries": [
+        {"node": "Android Gradle build", "kind": "comando", "what": "Gradle wrapper invocation in android/"}
+      ],
+      "effects": [
+        {"node": "Android WebView host", "kind": "state change", "what": "Android APK assembled after npx cap sync"},
+        {"node": "Android tests", "kind": "returned value", "what": "unit and instrumented test results"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"},
+    {"path": ".", "manifest": "angular.json", "kind": "angular-project"},
+    {"path": "android", "manifest": "android/build.gradle", "kind": "gradle-project"},
+    {"path": "android/app", "manifest": "android/app/build.gradle", "kind": "gradle-project"},
+    {"path": "ios/App", "manifest": "ios/App/App.xcodeproj/project.pbxproj", "kind": "xcode-target"},
+    {"path": "ios/App/CapApp-SPM", "manifest": "ios/App/CapApp-SPM/Package.swift", "kind": "swift-package"}
+  ],
+  "gaps": [
+    {
+      "what": "Top-level assets/ folder (icon and splash source PNGs) and root tooling/docs files (README.md, LICENSE, .editorconfig, .gitattributes, .gitignore, .nvmrc, .prettierignore, .stylelintrc.yml, eslint.config.js, .vscode/extensions.json)",
+      "why": "Source brand images for Capacitor asset generation, documentation, and editor/linter configuration outside runtime flows (covered by root node '.')."
+    },
+    {
+      "what": "Push notifications claimed in README.md and conditional google-services plugin in android/app/build.gradle",
+      "why": "No push notification plugin or code is installed or invoked in src/; android/app/build.gradle only applies com.google.gms.google-services if an uncommitted google-services.json file is provided."
+    },
+    {
+      "what": "Live Vercel demo host referenced in README.md:11",
+      "why": "No vercel.json or deployment workflow exists in this repository, so deployment configuration lives outside the checkout."
+    },
+    {
+      "what": "Unused files src/app/pages/map/map.html and src/app/pages/map/map-dark-style.js",
+      "why": "MapPage declares an inline template in map.ts and never imports map-dark-style.js, so neither file participates in runtime flows."
+    },
+    {
+      "what": "Capacitor native plugin bridges (@capacitor/app, @capacitor/haptics, @capacitor/keyboard) declared in package.json, android/app/capacitor.build.gradle, and ios/App/CapApp-SPM/Package.swift",
+      "why": "Installed and linked into the native shells by Capacitor but not directly imported by application TypeScript code in src/ (only Preferences, SplashScreen, and StatusBar are imported)."
+    },
+    {
+      "what": "Duplicate Angular service worker registration in src/main.ts",
+      "why": "src/main.ts registers ngsw-worker.js both via ServiceWorkerModule.register and provideServiceWorker."
+    },
+    {
+      "what": "Backend persistence and server authentication",
+      "why": "This is a self-contained demo application with no backend API; login, signup, support submission, and social share buttons are simulated locally."
+    }
+  ]
+}

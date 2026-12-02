@@ -515,7 +515,7 @@ class Snapshot:
         self._context = open_snapshot(self.manifest)
         self.store = store = self._context.__enter__()
         self.connection = store.connection
-        root = (Path(store["root"]) / store["target"]).resolve()
+        root = Path(store["root"]).resolve()
         self.root = root.parent if root.is_file() else root
         self.store_root, self.paths, _ = rx.verify_sources(store)
         self.inventory = rx.inventory_files(self.connection)

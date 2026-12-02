@@ -1,0 +1,277 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "javapoet",
+ "modules": [
+  {
+   "name": "com.squareup:javapoet",
+   "root": ".",
+   "tool": "maven",
+   "manifest": "pom.xml",
+   "lockfile": null,
+   "languages": ["java", "xml", "yaml"],
+   "toolchains": [
+    {"tool": "java", "version": "1.8", "declared_in": "pom.xml:23"},
+    {"tool": "java", "version": "8 (zulu)", "declared_in": ".github/workflows/build.yml:14"}
+   ],
+   "technologies": [
+    "java",
+    "maven",
+    "javax.lang.model",
+    "javax.annotation.processing",
+    "javax.tools",
+    "junit",
+    "truth",
+    "compile-testing",
+    "jimfs",
+    "mockito",
+    "eclipse-ecj",
+    "guava",
+    "jsr305",
+    "error-prone",
+    "checkstyle",
+    "maven-compiler-plugin",
+    "maven-checkstyle-plugin",
+    "maven-jar-plugin",
+    "maven-source-plugin",
+    "maven-javadoc-plugin",
+    "oss-parent",
+    "github-actions",
+    "renovate"
+   ],
+   "build": {
+    "command": "mvn --no-transfer-progress verify source:jar javadoc:jar",
+    "declared_in": ".github/workflows/build.yml:16"
+   },
+   "test": {
+    "command": "mvn --no-transfer-progress verify source:jar javadoc:jar",
+    "declared_in": ".github/workflows/build.yml:16",
+    "runner": "junit",
+    "source": "ci"
+   }
+  }
+ ],
+ "module_edges": [],
+ "externals": [
+  {
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "declared_in": [".github/workflows/build.yml:1"],
+   "used_by": [".github/workflows/build.yml"]
+  },
+  {
+   "registry": "sonatype",
+   "name": "Sonatype Nexus",
+   "type": "servizio o API",
+   "declared_in": ["pom.xml:7", ".github/workflows/settings.xml:4", "RELEASING.md:12"],
+   "used_by": [".github/workflows/build.yml:18", ".github/workflows/settings.xml:4", "RELEASING.md:31"]
+  },
+  {
+   "name": "Maven Central",
+   "type": "servizio o API",
+   "declared_in": ["pom.xml:7", "pom.xml:54", "pom.xml:95"],
+   "used_by": ["pom.xml", ".github/workflows/build.yml:16"]
+  },
+  {
+   "registry": "renovate",
+   "type": "servizio o API",
+   "declared_in": ["renovate.json:1"],
+   "used_by": ["renovate.json"]
+  },
+  {
+   "registry": "github",
+   "type": "servizio o API",
+   "declared_in": ["pom.xml:18", "pom.xml:30", "pom.xml:37"],
+   "used_by": [".github/workflows/build.yml:3", ".github/workflows/build.yml:19"]
+  }
+ ],
+ "entry_points": {
+  "public_api": [
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/JavaFile.java::JavaFile", "at": "src/main/java/com/squareup/javapoet/JavaFile.java:46", "what": "Top-level .java compilation unit builder and emitter (writeTo Appendable/Path/File/Filer, writeToPath, writeToFile, toJavaFileObject)"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/TypeSpec.java::TypeSpec", "at": "src/main/java/com/squareup/javapoet/TypeSpec.java:48", "what": "Class, interface, enum, annotation, and anonymous class declaration model"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/MethodSpec.java::MethodSpec", "at": "src/main/java/com/squareup/javapoet/MethodSpec.java:43", "what": "Method and constructor declaration model, including overriding(ExecutableElement)"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/FieldSpec.java::FieldSpec", "at": "src/main/java/com/squareup/javapoet/FieldSpec.java:32", "what": "Field declaration model with modifiers, annotations, Javadoc, and initializer"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/ParameterSpec.java::ParameterSpec", "at": "src/main/java/com/squareup/javapoet/ParameterSpec.java:34", "what": "Method and constructor parameter model, convertible from VariableElement"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/AnnotationSpec.java::AnnotationSpec", "at": "src/main/java/com/squareup/javapoet/AnnotationSpec.java:44", "what": "Annotation declaration model, convertible from reflection Annotation or AnnotationMirror"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/CodeBlock.java::CodeBlock", "at": "src/main/java/com/squareup/javapoet/CodeBlock.java:65", "what": "Format-string code fragment model ($L, $N, $S, $T, control flow, joining collectors)"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/NameAllocator.java::NameAllocator", "at": "src/main/java/com/squareup/javapoet/NameAllocator.java:81", "what": "Collision-free Java identifier allocator with cloneable scopes"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/TypeName.java::TypeName", "at": "src/main/java/com/squareup/javapoet/TypeName.java:68", "what": "Base Java type identifier (primitives, void, boxing/unboxing, reflection Type and TypeMirror adapters)"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/ClassName.java::ClassName", "at": "src/main/java/com/squareup/javapoet/ClassName.java:33", "what": "Qualified top-level and nested class name identifier"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/ArrayTypeName.java::ArrayTypeName", "at": "src/main/java/com/squareup/javapoet/ArrayTypeName.java:30", "what": "Java array and varargs type identifier"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/ParameterizedTypeName.java::ParameterizedTypeName", "at": "src/main/java/com/squareup/javapoet/ParameterizedTypeName.java:31", "what": "Generic parameterized type identifier"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/TypeVariableName.java::TypeVariableName", "at": "src/main/java/com/squareup/javapoet/TypeVariableName.java:34", "what": "Bounded generic type variable identifier"},
+   {"module": "com.squareup:javapoet", "symbol": "src/main/java/com/squareup/javapoet/WildcardTypeName.java::WildcardTypeName", "at": "src/main/java/com/squareup/javapoet/WildcardTypeName.java:31", "what": "Upper- and lower-bounded wildcard type identifier"}
+  ],
+  "test": [
+   {"module": "com.squareup:javapoet", "at": "src/test/java/ClassNameNoPackageTest.java:26", "symbol": "src/test/java/ClassNameNoPackageTest.java::ClassNameNoPackageTest", "runner": "junit", "tests": 1},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/AbstractTypesTest.java:52", "symbol": "src/test/java/com/squareup/javapoet/AbstractTypesTest.java::AbstractTypesTest", "runner": "junit", "tests": 20, "kind": "abstract base inherited by TypesTest and TypesEclipseTest"},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/AnnotatedTypeNameTest.java:30", "symbol": "src/test/java/com/squareup/javapoet/AnnotatedTypeNameTest.java::AnnotatedTypeNameTest", "runner": "junit", "tests": 22},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/AnnotationSpecTest.java:32", "symbol": "src/test/java/com/squareup/javapoet/AnnotationSpecTest.java::AnnotationSpecTest", "runner": "junit", "tests": 11},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/ClassNameTest.java:34", "symbol": "src/test/java/com/squareup/javapoet/ClassNameTest.java::ClassNameTest", "runner": "junit", "tests": 13},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/CodeBlockTest.java:29", "symbol": "src/test/java/com/squareup/javapoet/CodeBlockTest.java::CodeBlockTest", "runner": "junit", "tests": 36},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/CodeWriterTest.java:9", "symbol": "src/test/java/com/squareup/javapoet/CodeWriterTest.java::CodeWriterTest", "runner": "junit", "tests": 1},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/FieldSpecTest.java:25", "symbol": "src/test/java/com/squareup/javapoet/FieldSpecTest.java::FieldSpecTest", "runner": "junit", "tests": 4},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/FileReadingTest.java:43", "symbol": "src/test/java/com/squareup/javapoet/FileReadingTest.java::FileReadingTest", "runner": "junit", "tests": 5},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/FileWritingTest.java:40", "symbol": "src/test/java/com/squareup/javapoet/FileWritingTest.java::FileWritingTest", "runner": "junit", "tests": 12},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/JavaFileTest.java:38", "symbol": "src/test/java/com/squareup/javapoet/JavaFileTest.java::JavaFileTest", "runner": "junit", "tests": 41, "ignored": 1},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/LineWrapperTest.java:25", "symbol": "src/test/java/com/squareup/javapoet/LineWrapperTest.java::LineWrapperTest", "runner": "junit", "tests": 16},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/MethodSpecTest.java:51", "symbol": "src/test/java/com/squareup/javapoet/MethodSpecTest.java::MethodSpecTest", "runner": "junit", "tests": 28},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/NameAllocatorTest.java:24", "symbol": "src/test/java/com/squareup/javapoet/NameAllocatorTest.java::NameAllocatorTest", "runner": "junit", "tests": 11},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/ParameterSpecTest.java:37", "symbol": "src/test/java/com/squareup/javapoet/ParameterSpecTest.java::ParameterSpecTest", "runner": "junit", "tests": 10},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/TypeNameTest.java:32", "symbol": "src/test/java/com/squareup/javapoet/TypeNameTest.java::TypeNameTest", "runner": "junit", "tests": 14},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/TypesEclipseTest.java:50", "symbol": "src/test/java/com/squareup/javapoet/TypesEclipseTest.java::TypesEclipseTest", "runner": "junit", "tests": 20, "kind": "runs AbstractTypesTest against EclipseCompiler (ECJ)"},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/TypeSpecTest.java:50", "symbol": "src/test/java/com/squareup/javapoet/TypeSpecTest.java::TypeSpecTest", "runner": "junit", "tests": 122},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/TypesTest.java:28", "symbol": "src/test/java/com/squareup/javapoet/TypesTest.java::TypesTest", "runner": "junit", "tests": 20, "kind": "runs AbstractTypesTest against javac via compile-testing CompilationRule"},
+   {"module": "com.squareup:javapoet", "at": "src/test/java/com/squareup/javapoet/UtilTest.java:22", "symbol": "src/test/java/com/squareup/javapoet/UtilTest.java::UtilTest", "runner": "junit", "tests": 2}
+  ],
+  "workflow": [
+   {"module": "com.squareup:javapoet", "at": ".github/workflows/build.yml:3", "what": "GitHub Actions build workflow on push and pull_request (verify, source:jar, javadoc:jar, and master snapshot deploy)"}
+  ]
+ },
+ "routes": [],
+ "external_calls": [
+  {"caller": "pom.xml:6", "to": "Maven Central", "what": "resolves parent POM org.sonatype.oss:oss-parent:7"},
+  {"caller": "pom.xml:53", "to": "Maven Central", "what": "resolves test-scope dependencies (truth, compile-testing, junit, jimfs, mockito-core, ecj)"},
+  {"caller": "pom.xml:93", "to": "Maven Central", "what": "resolves build plugins and plugin dependencies (maven-compiler-plugin, plexus-compiler-javac-errorprone, error_prone_core, maven-checkstyle-plugin, checkstyle, maven-jar-plugin)"},
+  {"caller": ".github/workflows/build.yml:9", "to": "github", "what": "checks out repository via actions/checkout@v4"},
+  {"caller": ".github/workflows/build.yml:16", "to": "Maven Central", "what": "resolves Maven plugins and dependencies during CI verify, source:jar, and javadoc:jar"},
+  {"caller": ".github/workflows/build.yml:18", "to": "sonatype", "what": "deploys snapshot artifacts to sonatype-nexus-snapshots on pushes to square/javapoet master"},
+  {"caller": "RELEASING.md:42", "to": "sonatype", "what": "uploads signed release artifacts to sonatype-nexus-staging via mvn release:prepare release:perform"},
+  {"caller": "RELEASING.md:42", "to": "github", "what": "pushes release commits and SCM tags via mvn release:prepare"},
+  {"caller": "renovate.json:2", "to": "renovate", "what": "configures Renovate dependency update bot with config:base"}
+ ],
+ "stores": {
+  "filesystem/generated-java-source": {
+   "node_type": "filesystem",
+   "kind": "caller-supplied output directory receiving package subdirectories and generated .java source files",
+   "declared_in": [
+    "src/main/java/com/squareup/javapoet/JavaFile.java:130",
+    "src/main/java/com/squareup/javapoet/JavaFile.java:138",
+    "src/main/java/com/squareup/javapoet/JavaFile.java:142"
+   ],
+   "writes": [
+    "src/main/java/com/squareup/javapoet/JavaFile.java::JavaFile.writeToPath",
+    "src/main/java/com/squareup/javapoet/JavaFile.java::JavaFile.writeTo",
+    "src/main/java/com/squareup/javapoet/JavaFile.java::JavaFile.writeToFile"
+   ],
+   "reads": []
+  },
+  "filer/generated-java-source": {
+   "node_type": "filesystem",
+   "kind": "javax.annotation.processing.Filer source output (deletes created JavaFileObject on write error)",
+   "declared_in": [
+    "src/main/java/com/squareup/javapoet/JavaFile.java:164",
+    "src/main/java/com/squareup/javapoet/JavaFile.java:169"
+   ],
+   "writes": [
+    "src/main/java/com/squareup/javapoet/JavaFile.java::JavaFile.writeTo"
+   ],
+   "reads": []
+  }
+ },
+ "config": [
+  {
+   "key": "SONATYPE_DEPLOY_USERNAME",
+   "kind": "environment variable for CI Maven snapshot deployment",
+   "declared_in": [".github/workflows/settings.xml:5"],
+   "reads": [".github/workflows/settings.xml:5"],
+   "note": "Referenced in .github/workflows/settings.xml for sonatype-nexus-snapshots; .github/workflows/build.yml defines no env block binding it."
+  },
+  {
+   "key": "SONATYPE_DEPLOY_PASSWORD",
+   "kind": "secret environment variable for CI Maven snapshot deployment",
+   "declared_in": [".github/workflows/settings.xml:6"],
+   "reads": [".github/workflows/settings.xml:6"],
+   "note": "Referenced via ${env.SONATYPE_DEPLOY_PASSWORD} for sonatype-nexus-snapshots; .github/workflows/build.yml defines no env block binding it."
+  },
+  {
+   "key": "project.build.sourceEncoding",
+   "kind": "Maven build property",
+   "value": "UTF-8",
+   "declared_in": ["pom.xml:21"],
+   "reads": []
+  },
+  {
+   "key": "java.version",
+   "kind": "Maven build property",
+   "value": "1.8",
+   "declared_in": ["pom.xml:23"],
+   "reads": ["pom.xml:101", "pom.xml:102"]
+  },
+  {
+   "key": "junit.version",
+   "kind": "Maven dependency version property",
+   "value": "4.13.2",
+   "declared_in": ["pom.xml:24"],
+   "reads": ["pom.xml:69"]
+  },
+  {
+   "key": "truth.version",
+   "kind": "Maven dependency version property",
+   "value": "1.4.4",
+   "declared_in": ["pom.xml:25"],
+   "reads": ["pom.xml:57"]
+  },
+  {
+   "key": "compile-testing.version",
+   "kind": "Maven dependency version property",
+   "value": "0.21.0",
+   "declared_in": ["pom.xml:26"],
+   "reads": ["pom.xml:63"]
+  },
+  {
+   "key": "compilerId",
+   "kind": "Maven compiler plugin setting",
+   "value": "javac-with-errorprone",
+   "declared_in": ["pom.xml:99"],
+   "reads": ["pom.xml:99"],
+   "note": "Configured with forceJavacCompilerUse=true (pom.xml:100), plexus-compiler-javac-errorprone 2.8.2, and error_prone_core 2.3.1."
+  },
+  {
+   "key": "checkstyle.xml",
+   "kind": "Checkstyle configuration file",
+   "declared_in": ["pom.xml:131", "checkstyle.xml:1"],
+   "reads": ["pom.xml:131"]
+  },
+  {
+   "key": "Automatic-Module-Name",
+   "kind": "JAR manifest entry",
+   "value": "com.squareup.javapoet",
+   "declared_in": ["pom.xml:151"],
+   "reads": []
+  }
+ ],
+ "gaps": [
+  {
+   "class": "library_without_runtime_entry",
+   "what": "JavaPoet is a pure Java library with no main() method, HTTP routes, UI screens, or background workers; all 14 public API classes in src/main/java/com/squareup/javapoet/ are invoked in-process by external host applications or annotation processors."
+  },
+  {
+   "class": "no_lockfile",
+   "what": "Maven pom.xml has no lockfile and inherits org.sonatype.oss:oss-parent:7 from Maven Central (pom.xml:6-10); transitive dependency versions and inherited distributionManagement repository URLs live outside the checkout."
+  },
+  {
+   "class": "build_toolchain_constraint",
+   "what": "pom.xml:94-116 binds maven-compiler-plugin 3.12.1 to javac-with-errorprone using error_prone_core 2.3.1 targeting java.version=1.8 (pom.xml:23); Error Prone 2.3.1 requires a Java 8 JDK (matching CI's Zulu JDK 8 at .github/workflows/build.yml:13-14) and fails on newer JDKs."
+  },
+  {
+   "class": "unversioned_ci_plugins",
+   "what": "CI (.github/workflows/build.yml:16) and RELEASING.md:42 invoke source:jar, javadoc:jar, and release goals whose plugin versions are not pinned in pom.xml."
+  },
+  {
+   "class": "default_package_test",
+   "what": "src/test/java/ClassNameNoPackageTest.java intentionally lives in the unnamed default Java package to test ClassName.get() on packageless classes."
+  },
+  {
+   "class": "grouped_test_entries",
+   "what": "entry_points.test lists the 20 JUnit test classes (19 runnable test classes plus AbstractTypesTest) rather than enumerating all 369 @Test methods declared across src/test/java (389 test cases — 388 executed and 1 @Ignore at JavaFileTest.java:153 — because TypesTest and TypesEclipseTest both inherit AbstractTypesTest's 20 @Test methods)."
+  },
+  {
+   "class": "missing_ci_env_binding",
+   "what": ".github/workflows/settings.xml:5-6 reads ${env.SONATYPE_DEPLOY_USERNAME} and ${env.SONATYPE_DEPLOY_PASSWORD} for the mvn deploy step at .github/workflows/build.yml:18, but build.yml defines no env: block mapping GitHub Actions secrets to those variables."
+  },
+  {
+   "class": "transitive_test_dependency",
+   "what": "FileReadingTest.java:18, MethodSpecTest.java:43, TypesEclipseTest.java:18-19,46-47, and TypeSpecTest.java:18 directly import com.google.common.* (Guava), and ParameterSpecTest.java:21 imports javax.annotation.Nullable (JSR-305); neither is declared directly in pom.xml and both arrive transitively via test dependencies (truth, compile-testing, jimfs)."
+  }
+ ]
+}

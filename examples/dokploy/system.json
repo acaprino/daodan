@@ -1,0 +1,3724 @@
+{
+  "case": "dokploy",
+  "root": "dokploy",
+  "scope": "sistema",
+  "commit": "6e37e1a4d4fb99df7f5d87dc7158f7d4dc54b1b5",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Dokploy",
+      "type": "altro",
+      "members": [
+        "apps",
+        "packages",
+        "scripts",
+        ".github",
+        ".devcontainer",
+        ".vscode",
+        ".claude",
+        "Dockerfile",
+        "Dockerfile.cloud",
+        "Dockerfile.monitoring",
+        "Dockerfile.schedule",
+        "Dockerfile.server",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "biome.json"
+      ],
+      "what": "Self-hosted and cloud PaaS control plane for deploying applications, Docker Compose stacks, databases, backups, monitoring, and remote servers.",
+      "proof": [
+        {
+          "at": "package.json:2",
+          "has": "\"name\": \"dokploy\""
+        },
+        {
+          "at": "pnpm-workspace.yaml:1",
+          "has": "packages:"
+        }
+      ]
+    },
+    {
+      "name": "Web application",
+      "type": "applicazione",
+      "inside": "Dokploy",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/dokploy"
+      ],
+      "what": "Main Next.js control plane, custom HTTP and WebSocket server, tRPC and OpenAPI endpoints, Better Auth routes, self-hosted deployment queue, and lifecycle cron jobs.",
+      "proof": [
+        {
+          "at": "apps/dokploy/package.json:2",
+          "has": "\"name\": \"dokploy\""
+        },
+        {
+          "at": "apps/dokploy/server/server.ts:45",
+          "has": "const app = next("
+        }
+      ]
+    },
+    {
+      "name": "Deployment API",
+      "type": "servizio o API",
+      "inside": "Dokploy",
+      "members": [
+        "apps/api"
+      ],
+      "what": "Hono and Inngest service that queues, executes, cancels, and lists cloud deployment jobs on behalf of the web application.",
+      "proof": [
+        {
+          "at": "apps/api/package.json:2",
+          "has": "\"name\": \"@dokploy/api\""
+        },
+        {
+          "at": "apps/api/src/index.ts:235",
+          "has": "Starting Deployments Server with Inngest"
+        }
+      ]
+    },
+    {
+      "name": "Schedules service",
+      "type": "servizio o API",
+      "inside": "Dokploy",
+      "members": [
+        "apps/schedules"
+      ],
+      "what": "Hono and BullMQ service backed by Redis that schedules and executes recurring database backups, volume backups, custom jobs, and server cleanups in cloud mode.",
+      "proof": [
+        {
+          "at": "apps/schedules/package.json:2",
+          "has": "\"name\": \"@dokploy/schedules\""
+        },
+        {
+          "at": "apps/schedules/src/index.ts:145",
+          "has": "Starting Schedules Server"
+        }
+      ]
+    },
+    {
+      "name": "Monitoring agent",
+      "type": "servizio o API",
+      "inside": "Dokploy",
+      "on": [
+        "Managed host"
+      ],
+      "members": [
+        "apps/monitoring"
+      ],
+      "what": "Go Fiber daemon running on managed hosts that collects host and Docker container metrics into SQLite, serves metrics over HTTP, and posts threshold alerts.",
+      "proof": [
+        {
+          "at": "apps/monitoring/go.mod:1",
+          "has": "module github.com/mauriciogm/dokploy/apps/monitoring"
+        },
+        {
+          "at": "apps/monitoring/main.go:45",
+          "has": "app := fiber.New()"
+        }
+      ]
+    },
+    {
+      "name": "Shared server library",
+      "type": "altro",
+      "inside": "Dokploy",
+      "members": [
+        "packages/server"
+      ],
+      "what": "Workspace package @dokploy/server shared by the web application, deployment API, and schedules service for auth, builds, Docker, Traefik, backups, notifications, and integrations.",
+      "proof": [
+        {
+          "at": "packages/server/package.json:2",
+          "has": "\"name\": \"@dokploy/server\""
+        }
+      ]
+    },
+    {
+      "name": "Primary database",
+      "type": "database",
+      "inside": "Dokploy",
+      "on": [
+        "Postgres"
+      ],
+      "members": [
+        "packages/server/src/db",
+        "apps/dokploy/server/db",
+        "apps/dokploy/drizzle",
+        "apps/dokploy/migration.ts",
+        "apps/dokploy/wait-for-postgres.ts"
+      ],
+      "what": "PostgreSQL database managed via Drizzle ORM with 70 tables holding users, organizations, projects, services, deployments, servers, backups, and integration configs.",
+      "proof": [
+        {
+          "at": "packages/server/src/db/index.ts:20",
+          "has": "drizzle(postgres(dbUrl)"
+        },
+        {
+          "at": "apps/dokploy/server/db/drizzle.config.ts:5",
+          "has": "dialect: \"postgresql\""
+        }
+      ]
+    },
+    {
+      "name": "Monitoring database",
+      "type": "database",
+      "inside": "Dokploy",
+      "on": [
+        "SQLite"
+      ],
+      "members": [
+        "apps/monitoring/database"
+      ],
+      "what": "Local SQLite database file monitoring.db maintained by the monitoring agent for host and container metric time series.",
+      "proof": [
+        {
+          "at": "apps/monitoring/database/db.go:14",
+          "has": "sql.Open(\"sqlite3\", \"./monitoring.db\")"
+        }
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Dokploy",
+      "members": [
+        ".github",
+        ".devcontainer",
+        ".vscode",
+        ".claude",
+        "scripts",
+        "Dockerfile",
+        "Dockerfile.cloud",
+        "Dockerfile.monitoring",
+        "Dockerfile.schedule",
+        "Dockerfile.server"
+      ],
+      "what": "GitHub Actions workflows, five production Dockerfiles, devcontainer, editor settings, and worktree helper scripts.",
+      "proof": [
+        {
+          "at": ".github/workflows/pull-request.yml:1",
+          "has": "name: Pull Request"
+        },
+        {
+          "at": "Dockerfile:2",
+          "has": "FROM node:24.22.1-bookworm-slim"
+        }
+      ]
+    },
+    {
+      "name": "Sign-in and registration screens",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/dokploy/pages/index.tsx",
+        "apps/dokploy/pages/register.tsx",
+        "apps/dokploy/pages/send-reset-password.tsx",
+        "apps/dokploy/pages/reset-password.tsx",
+        "apps/dokploy/pages/invitation.tsx",
+        "apps/dokploy/pages/accept-invitation/[accept-invitation].tsx",
+        "apps/dokploy/pages/ownership-transfer.tsx",
+        "apps/dokploy/components/proprietary/auth",
+        "apps/dokploy/components/proprietary/sso/sign-in-with-sso.tsx"
+      ],
+      "routes": [
+        "GET /",
+        "GET /register",
+        "GET /send-reset-password",
+        "GET /reset-password",
+        "GET /invitation",
+        "GET /accept-invitation/[accept-invitation]",
+        "GET /ownership-transfer"
+      ],
+      "what": "Authentication pages offering email/password login, 2FA, passkeys, GitHub and Google OAuth, enterprise SSO, initial owner registration, invitations, and password reset.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/index.tsx:118",
+          "has": "authClient.signIn.email"
+        },
+        {
+          "at": "apps/dokploy/pages/register.tsx:109",
+          "has": "authClient.signUp.email"
+        }
+      ]
+    },
+    {
+      "name": "Projects and services dashboard",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/dokploy/pages/dashboard/home.tsx",
+        "apps/dokploy/pages/dashboard/projects.tsx",
+        "apps/dokploy/pages/dashboard/overview.tsx",
+        "apps/dokploy/pages/dashboard/deployments.tsx",
+        "apps/dokploy/pages/dashboard/project",
+        "apps/dokploy/pages/dashboard/sandboxes",
+        "apps/dokploy/components/dashboard/projects",
+        "apps/dokploy/components/dashboard/project",
+        "apps/dokploy/components/dashboard/application",
+        "apps/dokploy/components/dashboard/compose",
+        "apps/dokploy/components/dashboard/database",
+        "apps/dokploy/components/dashboard/postgres",
+        "apps/dokploy/components/dashboard/mysql",
+        "apps/dokploy/components/dashboard/mariadb",
+        "apps/dokploy/components/dashboard/mongo",
+        "apps/dokploy/components/dashboard/redis",
+        "apps/dokploy/components/dashboard/libsql",
+        "apps/dokploy/components/dashboard/onboarding"
+      ],
+      "routes": [
+        "GET /dashboard/home",
+        "GET /dashboard/projects",
+        "GET /dashboard/overview",
+        "GET /dashboard/deployments",
+        "GET /dashboard/project/[projectId]/environment/[environmentId]",
+        "GET /dashboard/sandboxes"
+      ],
+      "what": "Core workspace UI for managing projects, environments, applications, Docker Compose stacks, managed databases, sandboxes, deployments, backups, domains, and project export/import.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/dashboard/projects.tsx:11",
+          "has": "<ShowProjects />"
+        },
+        {
+          "at": "apps/dokploy/components/dashboard/application/general/show.tsx:48",
+          "has": "api.application.deploy.useMutation()"
+        }
+      ]
+    },
+    {
+      "name": "Infrastructure and monitoring screens",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/dokploy/pages/dashboard/monitoring.tsx",
+        "apps/dokploy/pages/dashboard/docker.tsx",
+        "apps/dokploy/pages/dashboard/swarm.tsx",
+        "apps/dokploy/pages/dashboard/traefik.tsx",
+        "apps/dokploy/pages/dashboard/networks.tsx",
+        "apps/dokploy/pages/dashboard/requests.tsx",
+        "apps/dokploy/pages/dashboard/schedules.tsx",
+        "apps/dokploy/components/dashboard/monitoring",
+        "apps/dokploy/components/dashboard/docker",
+        "apps/dokploy/components/dashboard/swarm",
+        "apps/dokploy/components/dashboard/file-system",
+        "apps/dokploy/components/dashboard/requests"
+      ],
+      "routes": [
+        "GET /dashboard/monitoring",
+        "GET /dashboard/docker",
+        "GET /dashboard/swarm",
+        "GET /dashboard/traefik",
+        "GET /dashboard/networks",
+        "GET /dashboard/requests",
+        "GET /dashboard/schedules"
+      ],
+      "what": "Operational views showing host and container telemetry, Docker resources, Swarm cluster nodes, Traefik configuration, access logs, and scheduled jobs.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/dashboard/monitoring.tsx:8",
+          "has": "ShowPaidMonitoring"
+        },
+        {
+          "at": "apps/dokploy/components/dashboard/monitoring/paid/servers/show-paid-monitoring.tsx:75",
+          "has": "api.server.getServerMetrics.useQuery"
+        }
+      ]
+    },
+    {
+      "name": "Settings and administration screens",
+      "type": "schermata",
+      "inside": "Web application",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "apps/dokploy/pages/dashboard/settings",
+        "apps/dokploy/pages/swagger.tsx",
+        "apps/dokploy/components/dashboard/settings",
+        "apps/dokploy/components/proprietary/audit-logs",
+        "apps/dokploy/components/proprietary/license-keys",
+        "apps/dokploy/components/proprietary/roles",
+        "apps/dokploy/components/proprietary/sso",
+        "apps/dokploy/components/proprietary/whitelabeling",
+        "apps/dokploy/components/shared"
+      ],
+      "routes": [
+        "GET /dashboard/settings/server",
+        "GET /dashboard/settings/servers",
+        "GET /dashboard/settings/cloud-servers",
+        "GET /dashboard/settings/billing",
+        "GET /dashboard/settings/users",
+        "GET /dashboard/settings/git-providers",
+        "GET /dashboard/settings/destinations",
+        "GET /dashboard/settings/notifications",
+        "GET /dashboard/settings/ai",
+        "GET /dashboard/settings/dns",
+        "GET /dashboard/settings/secrets",
+        "GET /dashboard/settings/logs-and-metrics",
+        "GET /dashboard/settings/sso",
+        "GET /dashboard/settings/license",
+        "GET /dashboard/settings/audit-logs",
+        "GET /swagger"
+      ],
+      "what": "Administrative screens for web server settings, remote and cloud servers, Stripe billing, Git/DNS/Vault/AI/telemetry providers, notifications, users, SSO, licenses, whitelabeling, and Swagger API docs.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/dashboard/settings/billing.tsx:12",
+          "has": "<ShowBilling />"
+        },
+        {
+          "at": "apps/dokploy/pages/dashboard/settings/sso.tsx:39",
+          "has": "<SSOSettings />"
+        }
+      ]
+    },
+    {
+      "name": "Custom HTTP and Next.js server",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/server/server.ts",
+        "apps/dokploy/next.config.mjs",
+        "apps/dokploy/server/utils/http-audit.ts",
+        "apps/dokploy/pages/_app.tsx",
+        "apps/dokploy/pages/_document.tsx",
+        "apps/dokploy/pages/_error.tsx"
+      ],
+      "what": "Custom Node HTTP server booting Next.js, attaching seven WebSocket upgrade handlers, initializing Traefik and cron jobs, and starting the self-hosted deployment worker.",
+      "proof": [
+        {
+          "at": "apps/dokploy/server/server.ts:50",
+          "has": "http.createServer"
+        },
+        {
+          "at": "apps/dokploy/server/server.ts:70",
+          "has": "server.listen(PORT, HOST)"
+        }
+      ]
+    },
+    {
+      "name": "tRPC and OpenAPI endpoints",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/pages/api/trpc/[trpc].ts",
+        "apps/dokploy/pages/api/[...trpc].ts",
+        "apps/dokploy/pages/api/health.ts",
+        "apps/dokploy/pages/api/connect/[token].ts",
+        "apps/dokploy/server/api",
+        "apps/dokploy/utils/api.ts",
+        "apps/dokploy/server/utils/deploy.ts",
+        "apps/dokploy/server/utils/backup.ts",
+        "apps/dokploy/server/utils/stripe.ts",
+        "apps/dokploy/server/utils/billing.ts",
+        "apps/dokploy/server/utils/connect-server.ts"
+      ],
+      "routes": [
+        "GET /api/trpc/[trpc]",
+        "POST /api/trpc/[trpc]",
+        "* /api/[...trpc]",
+        "GET /api/health",
+        "GET /api/connect/[token]",
+        "POST /api/connect/[token]"
+      ],
+      "what": "65 tRPC routers exposed both over tRPC RPC and REST OpenAPI, plus health check and one-shot remote server connect endpoints.",
+      "proof": [
+        {
+          "at": "apps/dokploy/server/api/root.ts:73",
+          "has": "export const appRouter = createTRPCRouter("
+        },
+        {
+          "at": "apps/dokploy/pages/api/[...trpc].ts:76",
+          "has": "createOpenApiNextHandler"
+        }
+      ]
+    },
+    {
+      "name": "Authentication endpoints",
+      "type": "autenticazione",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/pages/api/auth/[...all].ts",
+        "apps/dokploy/lib/auth-client.ts",
+        "apps/dokploy/lib/secure-cookies.ts"
+      ],
+      "routes": [
+        "* /api/auth/[...all]"
+      ],
+      "what": "Next.js catch-all handler delegating Better Auth endpoints (session, sign-in, sign-up, OAuth, SSO, SCIM, passkeys, 2FA, organizations) and the browser auth client.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/api/auth/[...all].ts:9",
+          "has": "toNodeHandler(auth.handler)"
+        },
+        {
+          "at": "apps/dokploy/lib/auth-client.ts:13",
+          "has": "createAuthClient"
+        }
+      ]
+    },
+    {
+      "name": "Deployment and provider webhooks",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/pages/api/deploy",
+        "apps/dokploy/pages/api/providers"
+      ],
+      "routes": [
+        "POST /api/deploy/[refreshToken]",
+        "POST /api/deploy/compose/[refreshToken]",
+        "POST /api/deploy/github",
+        "GET /api/providers/github/setup",
+        "POST /api/providers/github/webhook",
+        "GET /api/providers/gitlab/authorize",
+        "GET /api/providers/gitlab/callback",
+        "GET /api/providers/gitea/authorize",
+        "GET /api/providers/gitea/callback"
+      ],
+      "what": "Webhook and OAuth callback endpoints for GitHub Apps, GitLab, Bitbucket, Gitea, and generic refresh-token deployment triggers.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/api/deploy/github.ts:51",
+          "has": "export default async function handler"
+        },
+        {
+          "at": "apps/dokploy/pages/api/providers/github/setup.ts:57",
+          "has": "POST /app-manifests/{code}/conversions"
+        }
+      ]
+    },
+    {
+      "name": "Stripe webhook endpoint",
+      "type": "gateway",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/pages/api/stripe/webhook.ts",
+        "apps/dokploy/server/utils/stripe-notifications.ts"
+      ],
+      "routes": [
+        "POST /api/stripe/webhook"
+      ],
+      "what": "Signed Stripe webhook receiver updating subscription quantities, cloud server provisioning/suspension, invoices, and payment notifications.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/api/stripe/webhook.ts:65",
+          "has": "stripe.webhooks.constructEvent"
+        }
+      ]
+    },
+    {
+      "name": "Real-time WebSocket endpoints",
+      "type": "servizio o API",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/server/wss"
+      ],
+      "routes": [
+        "GET /drawer-logs",
+        "GET /listen-deployment",
+        "GET /docker-container-logs",
+        "GET /docker-container-terminal",
+        "GET /terminal",
+        "GET /sandbox-exec",
+        "GET /listen-docker-stats-monitoring"
+      ],
+      "what": "Seven authenticated WebSocket upgrade endpoints streaming deployment logs, container logs, SSH/PTY terminals, sandbox shells, and live Docker stats.",
+      "proof": [
+        {
+          "at": "apps/dokploy/server/wss/listen-deployment.ts:31",
+          "has": "pathname === \"/listen-deployment\""
+        },
+        {
+          "at": "apps/dokploy/server/wss/terminal.ts:87",
+          "has": "pathname === \"/terminal\""
+        }
+      ]
+    },
+    {
+      "name": "In-memory deployment queue",
+      "type": "coda",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/server/queues"
+      ],
+      "what": "Per-server FIFO in-memory deployment queue and worker used in self-hosted mode to serialize and execute application, compose, and preview deployments.",
+      "proof": [
+        {
+          "at": "apps/dokploy/server/queues/queueSetup.ts:44",
+          "has": "new InMemoryQueue("
+        },
+        {
+          "at": "apps/dokploy/server/queues/deployments-queue.ts:18",
+          "has": "export const processDeploymentJob"
+        }
+      ]
+    },
+    {
+      "name": "Cloud billing and lifecycle jobs",
+      "type": "lavoro a orario",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/server/utils/cloud-server-billing.ts",
+        "apps/dokploy/server/utils/cloud-server-notifications.ts",
+        "apps/dokploy/server/utils/inactive-accounts.ts",
+        "apps/dokploy/server/utils/onboarding-emails.ts",
+        "apps/dokploy/server/utils/trial-notifications.ts",
+        "apps/dokploy/server/utils/account-deletion.ts"
+      ],
+      "what": "Cloud-mode node-schedule jobs handling cloud server payment reminders, bandwidth monitoring, suspension cleanup, interrupted provisioning recovery, onboarding nudges, and inactive account deactivation.",
+      "proof": [
+        {
+          "at": "apps/dokploy/server/utils/cloud-server-billing.ts:906",
+          "has": "export const initCloudServerCrons"
+        },
+        {
+          "at": "apps/dokploy/server/utils/inactive-accounts.ts:48",
+          "has": "export const initInactiveAccountsJob"
+        }
+      ]
+    },
+    {
+      "name": "Bootstrap and CLI maintenance scripts",
+      "type": "altro",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/setup.ts",
+        "apps/dokploy/reset-password.ts",
+        "apps/dokploy/reset-2fa.ts",
+        "apps/dokploy/transfer-ownership.ts",
+        "apps/dokploy/scripts",
+        "apps/dokploy/esbuild.config.ts"
+      ],
+      "what": "Standalone TypeScript entry points for local/server bootstrap, password and 2FA resets, ownership transfer, auth secret rotation, OpenAPI generation, and esbuild server bundling.",
+      "proof": [
+        {
+          "at": "apps/dokploy/setup.ts:17",
+          "has": "setupDirectories();"
+        },
+        {
+          "at": "apps/dokploy/esbuild.config.ts:24",
+          "has": "server: \"server/server.ts\""
+        }
+      ]
+    },
+    {
+      "name": "Unit and integration test suite",
+      "type": "altro",
+      "inside": "Web application",
+      "members": [
+        "apps/dokploy/__test__"
+      ],
+      "what": "Vitest test suite containing 221 unit/mock *.test.ts files matched by vitest.config.ts (plus 1 *.test.tsx component test file) and 6 real Docker-backed integration test files covering compose, Traefik, backups, deployments, and Vector validation.",
+      "proof": [
+        {
+          "at": "apps/dokploy/__test__/vitest.config.ts:9",
+          "has": "export default defineConfig("
+        }
+      ]
+    },
+    {
+      "name": "Deployment API routes",
+      "type": "servizio o API",
+      "inside": "Deployment API",
+      "members": [
+        "apps/api/src"
+      ],
+      "routes": [
+        "POST /deploy",
+        "POST /cancel-deployment",
+        "GET /jobs",
+        "GET /health",
+        "GET /api/inngest",
+        "POST /api/inngest",
+        "PUT /api/inngest"
+      ],
+      "what": "Hono API protected by X-API-Key that emits Inngest deployment/cancellation events, serves the Inngest deployment function, and queries Inngest job runs.",
+      "proof": [
+        {
+          "at": "apps/api/src/index.ts:121",
+          "has": "app.post(\"/deploy\""
+        },
+        {
+          "at": "apps/api/src/index.ts:227",
+          "has": "\"/api/inngest\""
+        }
+      ]
+    },
+    {
+      "name": "Schedules API routes",
+      "type": "servizio o API",
+      "inside": "Schedules service",
+      "members": [
+        "apps/schedules/src/index.ts",
+        "apps/schedules/src/schema.ts",
+        "apps/schedules/src/logger.ts"
+      ],
+      "routes": [
+        "POST /create-backup",
+        "POST /update-backup",
+        "POST /remove-job",
+        "GET /health"
+      ],
+      "what": "Hono API protected by X-API-Key that registers, updates, and removes repeatable BullMQ cron jobs.",
+      "proof": [
+        {
+          "at": "apps/schedules/src/index.ts:53",
+          "has": "app.post(\"/create-backup\""
+        },
+        {
+          "at": "apps/schedules/src/index.ts:99",
+          "has": "app.post(\"/remove-job\""
+        }
+      ]
+    },
+    {
+      "name": "Backup and schedule workers",
+      "type": "coda",
+      "inside": "Schedules service",
+      "on": [
+        "Redis"
+      ],
+      "members": [
+        "apps/schedules/src/queue.ts",
+        "apps/schedules/src/workers.ts",
+        "apps/schedules/src/utils.ts"
+      ],
+      "what": "BullMQ backupQueue and three concurrent Redis workers restoring scheduled jobs at startup and running database backups, volume backups, custom schedules, and Docker cleanups.",
+      "proof": [
+        {
+          "at": "apps/schedules/src/queue.ts:5",
+          "has": "new Queue(\"backupQueue\""
+        },
+        {
+          "at": "apps/schedules/src/workers.ts:6",
+          "has": "export const firstWorker = new Worker("
+        }
+      ]
+    },
+    {
+      "name": "Metrics API",
+      "type": "servizio o API",
+      "inside": "Monitoring agent",
+      "members": [
+        "apps/monitoring/main.go",
+        "apps/monitoring/middleware/auth.go",
+        "apps/monitoring/config/metrics.go"
+      ],
+      "routes": [
+        "GET /health",
+        "GET /metrics",
+        "GET /metrics/containers"
+      ],
+      "what": "Fiber HTTP server authenticated with a Bearer token from METRICS_CONFIG exposing stored server and container metrics.",
+      "proof": [
+        {
+          "at": "apps/monitoring/main.go:65",
+          "has": "app.Get(\"/metrics\""
+        },
+        {
+          "at": "apps/monitoring/main.go:107",
+          "has": "app.Get(\"/metrics/containers\""
+        }
+      ]
+    },
+    {
+      "name": "Host and container collectors",
+      "type": "lavoro a orario",
+      "inside": "Monitoring agent",
+      "members": [
+        "apps/monitoring/monitoring/monitor.go",
+        "apps/monitoring/containers"
+      ],
+      "what": "Periodic Go tickers sampling host CPU/memory/disk/network via gopsutil and container stats via docker stats, persisting metrics and firing threshold callbacks.",
+      "proof": [
+        {
+          "at": "apps/monitoring/main.go:146",
+          "has": "monitoring.GetServerMetrics()"
+        },
+        {
+          "at": "apps/monitoring/monitoring/monitor.go:187",
+          "has": "func CheckThresholds("
+        }
+      ]
+    },
+    {
+      "name": "Metrics retention cleanup job",
+      "type": "lavoro a orario",
+      "inside": "Monitoring agent",
+      "members": [
+        "apps/monitoring/database/cleanup.go"
+      ],
+      "what": "Cron job powered by robfig/cron that prunes server_metrics and container_metrics rows older than RetentionDays.",
+      "proof": [
+        {
+          "at": "apps/monitoring/database/cleanup.go:34",
+          "has": "func StartMetricsCleanup("
+        }
+      ]
+    },
+    {
+      "name": "Better Auth engine",
+      "type": "autenticazione",
+      "inside": "Shared server library",
+      "members": [
+        "packages/server/src/lib/auth.ts",
+        "packages/server/src/lib/auth-secret.ts",
+        "packages/server/src/lib/access-control.ts",
+        "packages/server/src/lib/encryption.ts",
+        "packages/server/src/lib/encryption-secret.ts",
+        "packages/server/src/auth"
+      ],
+      "what": "Better Auth configuration, request validator (session cookie and x-api-key), OAuth/SSO/SCIM/passkey/2FA plugins, RBAC statements, and secret encryption.",
+      "proof": [
+        {
+          "at": "packages/server/src/lib/auth.ts:227",
+          "has": "betterAuth({"
+        },
+        {
+          "at": "packages/server/src/lib/auth.ts:838",
+          "has": "export const validateRequest"
+        }
+      ]
+    },
+    {
+      "name": "Build and deployment engine",
+      "type": "funzionalità",
+      "inside": "Shared server library",
+      "members": [
+        "packages/server/src/utils/builders",
+        "packages/server/src/utils/docker",
+        "packages/server/src/utils/databases",
+        "packages/server/src/utils/providers",
+        "packages/server/src/utils/traefik",
+        "packages/server/src/utils/sandbox",
+        "packages/server/src/utils/process",
+        "packages/server/src/utils/servers",
+        "packages/server/src/utils/cluster",
+        "packages/server/src/utils/watch-paths",
+        "packages/server/src/services/application.ts",
+        "packages/server/src/services/compose.ts",
+        "packages/server/src/services/domain.ts",
+        "packages/server/src/services/postgres.ts",
+        "packages/server/src/services/mysql.ts",
+        "packages/server/src/services/mariadb.ts",
+        "packages/server/src/services/mongo.ts",
+        "packages/server/src/services/redis.ts",
+        "packages/server/src/services/libsql.ts",
+        "packages/server/src/services/deployment.ts",
+        "packages/server/src/services/preview-deployment.ts",
+        "packages/server/src/services/sandbox.ts"
+      ],
+      "what": "Git checkout, Dockerfile/Nixpacks/Railpack/Buildpacks/Static builds, Docker Swarm and Compose orchestration, managed database provisioning, and Traefik route generation.",
+      "proof": [
+        {
+          "at": "packages/server/src/services/application.ts:178",
+          "has": "export const deployApplication"
+        },
+        {
+          "at": "packages/server/src/utils/builders/index.ts:278",
+          "has": "await docker.createService(settings);"
+        }
+      ]
+    },
+    {
+      "name": "Backup and restore engine",
+      "type": "funzionalità",
+      "inside": "Shared server library",
+      "members": [
+        "packages/server/src/utils/backups",
+        "packages/server/src/utils/restore",
+        "packages/server/src/utils/volume-backups",
+        "packages/server/src/services/backup.ts",
+        "packages/server/src/services/destination.ts",
+        "packages/server/src/services/volume-backups.ts",
+        "packages/server/src/services/project-export-import"
+      ],
+      "what": "Database dump and Docker volume backup/restore pipelines uploading to S3-compatible destinations via rclone, plus encrypted project export and import.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/backups/postgres.ts:19",
+          "has": "export const runPostgresBackup"
+        },
+        {
+          "at": "packages/server/src/services/project-export-import/export.ts:87",
+          "has": "export const exportProject"
+        }
+      ]
+    },
+    {
+      "name": "Notification and email dispatcher",
+      "type": "funzionalità",
+      "inside": "Shared server library",
+      "members": [
+        "packages/server/src/utils/notifications",
+        "packages/server/src/verification",
+        "packages/server/src/emails",
+        "packages/server/src/services/notification.ts"
+      ],
+      "what": "React Email templates and multi-channel notifier dispatching operational and auth messages across SMTP, Resend, Slack, Discord, Telegram, Gotify, ntfy, Mattermost, Lark, Teams, Pushover, and custom webhooks.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/notifications/utils.ts:19",
+          "has": "export const sendEmailNotification"
+        },
+        {
+          "at": "packages/server/src/verification/send-verification-email.tsx:7",
+          "has": "export const sendEmail"
+        }
+      ]
+    },
+    {
+      "name": "Cloud, DNS, Vault, AI and telemetry adapters",
+      "type": "funzionalità",
+      "inside": "Shared server library",
+      "members": [
+        "packages/server/src/utils/digitalocean.ts",
+        "packages/server/src/utils/digitalocean-api.ts",
+        "packages/server/src/services/cloud-server.ts",
+        "packages/server/src/utils/dns",
+        "packages/server/src/services/dns-provider.ts",
+        "packages/server/src/utils/vault",
+        "packages/server/src/services/vault-provider.ts",
+        "packages/server/src/utils/ai",
+        "packages/server/src/services/ai.ts",
+        "packages/server/src/services/logs-and-metrics",
+        "packages/server/src/utils/tracking",
+        "packages/server/src/templates"
+      ],
+      "what": "External integration adapters for DigitalOcean cloud servers, DNS providers, secret vaults, AI model providers, Vector telemetry sinks, PostHog/HubSpot tracking, and Dokploy templates.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/digitalocean.ts:64",
+          "has": "https://api.digitalocean.com"
+        },
+        {
+          "at": "packages/server/src/utils/ai/select-ai-provider.ts:31",
+          "has": "case \"openai\":"
+        }
+      ]
+    },
+    {
+      "name": "Enterprise and scheduled tasks",
+      "type": "lavoro a orario",
+      "inside": "Shared server library",
+      "members": [
+        "packages/server/src/services/proprietary",
+        "packages/server/src/utils/crons",
+        "packages/server/src/utils/schedules",
+        "packages/server/src/utils/startup",
+        "packages/server/src/lib/audit-stream.ts",
+        "packages/server/src/services/settings.ts",
+        "packages/server/src/services/server.ts"
+      ],
+      "what": "Enterprise license validation cron, SSO/SCIM/Forward Auth/whitelabeling/audit-log services, self-hosted scheduled command runner, and startup deployment recovery.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/crons/enterprise.ts:12",
+          "has": "export const initEnterpriseBackupCronJobs"
+        },
+        {
+          "at": "packages/server/src/services/proprietary/audit-log.ts:30",
+          "has": "export const createAuditLog"
+        }
+      ]
+    },
+    {
+      "name": "Host runtime data directory",
+      "type": "filesystem",
+      "inside": "Shared server library",
+      "on": [
+        "Managed host"
+      ],
+      "members": [
+        "packages/server/src/constants/index.ts",
+        "packages/server/src/setup",
+        "packages/server/src/utils/filesystem"
+      ],
+      "what": "Runtime directory tree (/etc/dokploy in production, .docker in development) storing Traefik YAML configs, acme.json, SSH keys, deployment logs, cloned repositories, Vector configs, and backup locks.",
+      "proof": [
+        {
+          "at": "packages/server/src/constants/index.ts:127",
+          "has": "export const paths ="
+        },
+        {
+          "at": "packages/server/src/setup/traefik-setup.ts:590",
+          "has": "export const createDefaultTraefikConfig"
+        }
+      ]
+    },
+    {
+      "name": "User and organization records",
+      "type": "entità",
+      "inside": "Primary database",
+      "on": [
+        "Primary database"
+      ],
+      "members": [
+        "packages/server/src/db/schema/user.ts",
+        "packages/server/src/db/schema/account.ts",
+        "packages/server/src/db/schema/session.ts",
+        "packages/server/src/db/schema/sso.ts",
+        "packages/server/src/db/schema/scim.ts",
+        "packages/server/src/db/schema/ownership-transfer.ts",
+        "packages/server/src/db/schema/audit-log.ts",
+        "store:postgresql/user",
+        "store:postgresql/organization",
+        "store:postgresql/member",
+        "store:postgresql/session",
+        "store:postgresql/apikey"
+      ],
+      "what": "PostgreSQL tables storing user accounts, credentials, sessions, organizations, memberships, API keys, 2FA, SSO/SCIM providers, and audit logs.",
+      "proof": [
+        {
+          "at": "packages/server/src/db/schema/user.ts:32",
+          "has": "pgTable(\"user\""
+        },
+        {
+          "at": "packages/server/src/db/schema/account.ts:60",
+          "has": "pgTable(\"organization\""
+        }
+      ]
+    },
+    {
+      "name": "Project and service records",
+      "type": "entità",
+      "inside": "Primary database",
+      "on": [
+        "Primary database"
+      ],
+      "members": [
+        "packages/server/src/db/schema/project.ts",
+        "packages/server/src/db/schema/environment.ts",
+        "packages/server/src/db/schema/application.ts",
+        "packages/server/src/db/schema/compose.ts",
+        "packages/server/src/db/schema/deployment.ts",
+        "packages/server/src/db/schema/preview-deployments.ts",
+        "packages/server/src/db/schema/domain.ts",
+        "packages/server/src/db/schema/postgres.ts",
+        "packages/server/src/db/schema/mysql.ts",
+        "packages/server/src/db/schema/mariadb.ts",
+        "packages/server/src/db/schema/mongo.ts",
+        "packages/server/src/db/schema/redis.ts",
+        "packages/server/src/db/schema/libsql.ts",
+        "packages/server/src/db/schema/sandbox.ts",
+        "packages/server/src/db/schema/mount.ts",
+        "packages/server/src/db/schema/port.ts",
+        "packages/server/src/db/schema/redirects.ts",
+        "packages/server/src/db/schema/security.ts",
+        "packages/server/src/db/schema/rollbacks.ts",
+        "packages/server/src/db/schema/network.ts",
+        "packages/server/src/db/schema/patch.ts",
+        "packages/server/src/db/schema/tag.ts",
+        "packages/server/src/db/schema/transfer.ts",
+        "store:postgresql/project",
+        "store:postgresql/application",
+        "store:postgresql/compose",
+        "store:postgresql/deployment"
+      ],
+      "what": "PostgreSQL tables for projects, environments, applications, Compose services, managed databases, domains, deployments, preview deployments, rollbacks, and sandboxes.",
+      "proof": [
+        {
+          "at": "packages/server/src/db/schema/project.ts:11",
+          "has": "pgTable(\"project\""
+        },
+        {
+          "at": "packages/server/src/db/schema/application.ts:89",
+          "has": "pgTable(\"application\""
+        }
+      ]
+    },
+    {
+      "name": "Server, backup and integration records",
+      "type": "entità",
+      "inside": "Primary database",
+      "on": [
+        "Primary database"
+      ],
+      "members": [
+        "packages/server/src/db/schema/server.ts",
+        "packages/server/src/db/schema/cloud-server.ts",
+        "packages/server/src/db/schema/backups.ts",
+        "packages/server/src/db/schema/volume-backups.ts",
+        "packages/server/src/db/schema/schedule.ts",
+        "packages/server/src/db/schema/destination.ts",
+        "packages/server/src/db/schema/notification.ts",
+        "packages/server/src/db/schema/git-provider.ts",
+        "packages/server/src/db/schema/github.ts",
+        "packages/server/src/db/schema/gitlab.ts",
+        "packages/server/src/db/schema/bitbucket.ts",
+        "packages/server/src/db/schema/gitea.ts",
+        "packages/server/src/db/schema/registry.ts",
+        "packages/server/src/db/schema/ssh-key.ts",
+        "packages/server/src/db/schema/certificate.ts",
+        "packages/server/src/db/schema/ai.ts",
+        "packages/server/src/db/schema/dns-provider.ts",
+        "packages/server/src/db/schema/vault-provider.ts",
+        "packages/server/src/db/schema/telemetry-provider.ts",
+        "packages/server/src/db/schema/web-server-settings.ts",
+        "packages/server/src/db/schema/forward-auth.ts",
+        "store:postgresql/server",
+        "store:postgresql/backup",
+        "store:postgresql/notification",
+        "store:postgresql/webServerSettings"
+      ],
+      "what": "PostgreSQL tables holding servers, cloud servers, backup schedules, S3 destinations, notification channels, Git/DNS/Vault/AI/telemetry providers, certificates, SSH keys, and instance settings.",
+      "proof": [
+        {
+          "at": "packages/server/src/db/schema/server.ts:32",
+          "has": "pgTable(\"server\""
+        },
+        {
+          "at": "packages/server/src/db/schema/backups.ts:35",
+          "has": "pgTable(\"backup\""
+        }
+      ]
+    },
+    {
+      "name": "Server and container metric records",
+      "type": "entità",
+      "inside": "Monitoring database",
+      "on": [
+        "Monitoring database"
+      ],
+      "members": [
+        "apps/monitoring/database/db.go",
+        "apps/monitoring/database/server.go",
+        "apps/monitoring/database/containers.go",
+        "store:sqlite/server_metrics",
+        "store:sqlite/container_metrics"
+      ],
+      "what": "SQLite tables server_metrics and container_metrics storing periodic CPU, memory, disk, network, and block I/O snapshots.",
+      "proof": [
+        {
+          "at": "apps/monitoring/database/db.go:21",
+          "has": "CREATE TABLE IF NOT EXISTS server_metrics"
+        }
+      ]
+    },
+    {
+      "name": "CI and release workflows",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows"
+      ],
+      "what": "GitHub Actions pipelines running PR builds, Vitest unit/real tests, typechecks, Biome formatting, multi-arch Docker image releases, OpenAPI repo sync, and upgrade integration tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/pull-request.yml:15",
+          "has": "job: [build, test, test:real, typecheck]"
+        },
+        {
+          "at": ".github/workflows/dokploy.yml:1",
+          "has": "name: Dokploy Docker Build"
+        }
+      ]
+    },
+    {
+      "name": "Container image definitions",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [
+        "Dockerfile",
+        "Dockerfile.cloud",
+        "Dockerfile.monitoring",
+        "Dockerfile.schedule",
+        "Dockerfile.server",
+        "apps/dokploy/docker"
+      ],
+      "what": "Five multi-stage Dockerfiles and build scripts packaging the self-hosted panel, cloud panel, deployment API, schedules service, and Go monitoring agent.",
+      "proof": [
+        {
+          "at": "Dockerfile:76",
+          "has": "dist/server.mjs"
+        },
+        {
+          "at": "Dockerfile.monitoring:21",
+          "has": "go build -o main main.go"
+        }
+      ]
+    },
+    {
+      "name": "Operator",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "apps/dokploy/pages/dashboard/projects.tsx:11",
+        "apps/dokploy/components/dashboard/application/general/show.tsx:48"
+      ],
+      "what": "Authenticated user deploying and operating projects, applications, databases, backups, and monitoring in Dokploy.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/index.tsx:118",
+          "has": "authClient.signIn.email"
+        }
+      ]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "apps/dokploy/pages/register.tsx:109",
+        "apps/dokploy/pages/dashboard/settings/billing.tsx:12"
+      ],
+      "what": "Instance or organization owner managing users, billing, cloud servers, SSO, licenses, Traefik, and maintenance CLI commands.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/register.tsx:109",
+          "has": "authClient.signUp.email"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "CONTRIBUTING.md:74",
+        ".github/workflows/pull-request.yml:4"
+      ],
+      "what": "Contributor setting up the monorepo locally, running tests, and opening pull requests.",
+      "proof": [
+        {
+          "at": "CONTRIBUTING.md:74",
+          "has": "pnpm run dokploy:setup"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "apps/dokploy/pages/_app.tsx:28",
+        "apps/dokploy/utils/api.ts:22"
+      ],
+      "what": "Web browser rendering the Next.js dashboard, holding Better Auth session cookies, and opening WebSocket streams.",
+      "proof": [
+        {
+          "at": "apps/dokploy/utils/api.ts:22",
+          "has": "typeof window !== \"undefined\""
+        }
+      ]
+    },
+    {
+      "name": "Managed host",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "packages/server/src/setup/server-setup.ts:570",
+        "apps/monitoring/monitoring/monitor.go:57"
+      ],
+      "what": "Local or remote SSH-managed Linux server running Docker Engine/Swarm, Traefik, Vector, and the Dokploy monitoring agent.",
+      "proof": [
+        {
+          "at": "apps/monitoring/monitoring/monitor.go:57",
+          "has": "/etc/os-release"
+        }
+      ]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "primary relational database server",
+      "mode": "PostgreSQL wire protocol via postgres.js and Drizzle ORM",
+      "evidence": [
+        "packages/server/src/db/index.ts:20",
+        "packages/server/src/setup/postgres-setup.ts:5"
+      ],
+      "what": "PostgreSQL 16 server storing all control-plane state for the web application, deployment API, and schedules service.",
+      "proof": [
+        {
+          "at": "packages/server/src/setup/postgres-setup.ts:5",
+          "has": "\"postgres:16\""
+        }
+      ]
+    },
+    {
+      "name": "Redis",
+      "type": "database",
+      "position": "external",
+      "registry": "redis",
+      "family": "provider",
+      "role": "BullMQ job queue broker for cloud schedules",
+      "mode": "Redis protocol via ioredis and BullMQ",
+      "evidence": [
+        "apps/schedules/src/queue.ts:5",
+        "apps/schedules/src/workers.ts:6"
+      ],
+      "what": "Redis server backing repeatable backup and scheduled command queues in apps/schedules.",
+      "proof": [
+        {
+          "at": "apps/schedules/src/queue.ts:7",
+          "has": "process.env.REDIS_URL"
+        }
+      ]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "embedded time-series database for host monitoring",
+      "mode": "CGO SQLite driver in Go monitoring agent",
+      "evidence": [
+        "apps/monitoring/database/db.go:14",
+        "apps/monitoring/go.mod:8"
+      ],
+      "what": "Embedded SQLite engine used by apps/monitoring to store server and container metrics.",
+      "proof": [
+        {
+          "at": "apps/monitoring/go.mod:8",
+          "has": "github.com/mattn/go-sqlite3"
+        }
+      ]
+    },
+    {
+      "name": "Docker",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker",
+      "family": "provider",
+      "role": "container and Swarm runtime",
+      "mode": "Docker Engine API via dockerode and CLI over local socket or SSH",
+      "evidence": [
+        "packages/server/src/constants/index.ts:88",
+        "packages/server/src/utils/builders/index.ts:278"
+      ],
+      "what": "Docker Engine and Docker Swarm running user applications, Compose stacks, databases, Traefik, monitoring, and Vector agents.",
+      "proof": [
+        {
+          "at": "packages/server/src/constants/index.ts:88",
+          "has": "\"/var/run/docker.sock\""
+        }
+      ]
+    },
+    {
+      "name": "Traefik",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "traefik",
+      "family": "provider",
+      "role": "HTTP/HTTPS reverse proxy and TLS router",
+      "mode": "file provider YAML configs and Docker/Swarm labels",
+      "evidence": [
+        "packages/server/src/setup/traefik-setup.ts:590",
+        "packages/server/src/services/domain.ts:41"
+      ],
+      "what": "Edge reverse proxy deployed by Dokploy to route domain traffic and manage ACME TLS certificates.",
+      "proof": [
+        {
+          "at": "packages/server/src/setup/traefik-setup.ts:489",
+          "has": "/etc/dokploy/traefik/dynamic"
+        }
+      ]
+    },
+    {
+      "name": "Let's Encrypt",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "automated TLS certificate authority",
+      "mode": "ACME HTTP challenge configured in Traefik",
+      "evidence": [
+        "packages/server/src/setup/traefik-setup.ts:516"
+      ],
+      "what": "ACME certificate resolver configured in Traefik static configuration for automatic HTTPS.",
+      "proof": [
+        {
+          "at": "packages/server/src/setup/traefik-setup.ts:516",
+          "has": "letsencrypt:"
+        }
+      ]
+    },
+    {
+      "name": "Inngest",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "inngest",
+      "family": "provider",
+      "role": "durable workflow queue for cloud deployments",
+      "mode": "event SDK calls, REST runs API, and /api/inngest webhook callback",
+      "evidence": [
+        "apps/api/src/index.ts:20",
+        "apps/api/src/service.ts:71"
+      ],
+      "what": "Event-driven queue orchestrating per-server serialized deployment runs in apps/api.",
+      "proof": [
+        {
+          "at": "apps/api/src/index.ts:20",
+          "has": "new Inngest("
+        }
+      ]
+    },
+    {
+      "name": "Stripe",
+      "type": "gateway",
+      "position": "external",
+      "registry": "stripe",
+      "family": "provider",
+      "role": "subscription billing and payment processor",
+      "mode": "Stripe SDK API calls and signed webhooks",
+      "evidence": [
+        "apps/dokploy/server/api/routers/stripe.ts:211",
+        "apps/dokploy/pages/api/stripe/webhook.ts:65"
+      ],
+      "what": "Payment gateway managing Dokploy Cloud plans, server quantity metering, and cloud server subscriptions.",
+      "proof": [
+        {
+          "at": "apps/dokploy/server/api/routers/stripe.ts:211",
+          "has": "stripe.checkout.sessions.create"
+        }
+      ]
+    },
+    {
+      "name": "DigitalOcean",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "digitalocean",
+      "family": "provider",
+      "role": "managed cloud server droplet infrastructure",
+      "mode": "REST API calls via openapi-fetch client",
+      "evidence": [
+        "packages/server/src/utils/digitalocean.ts:64",
+        "packages/server/src/services/cloud-server.ts:414"
+      ],
+      "what": "Cloud infrastructure provider used by Dokploy Cloud to provision, resize, monitor bandwidth of, and delete managed droplets.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/digitalocean.ts:64",
+          "has": "https://api.digitalocean.com"
+        }
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "outgoing transactional and alert email delivery",
+      "mode": "SMTP protocol via Nodemailer",
+      "evidence": [
+        "packages/server/src/verification/send-verification-email.tsx:22",
+        "packages/server/src/utils/notifications/utils.ts:34"
+      ],
+      "what": "Configured SMTP relay delivering verification emails, invitations, password resets, billing notices, and operational alerts.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/notifications/utils.ts:34",
+          "has": "nodemailer.createTransport"
+        }
+      ]
+    },
+    {
+      "name": "Resend",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "resend",
+      "family": "provider",
+      "role": "API-based notification email delivery",
+      "mode": "HTTPS API calls via Resend SDK",
+      "evidence": [
+        "packages/server/src/utils/notifications/utils.ts:62"
+      ],
+      "what": "Email API provider configured per organization for build, backup, restart, and server threshold alerts.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/notifications/utils.ts:62",
+          "has": "new Resend(connection.apiKey)"
+        }
+      ]
+    },
+    {
+      "name": "PostHog",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "posthog",
+      "family": "provider",
+      "role": "cloud product analytics",
+      "mode": "browser SDK and server HTTPS event capture",
+      "evidence": [
+        "packages/server/src/utils/tracking/posthog.ts:7",
+        "apps/dokploy/components/shared/analytics.tsx:3"
+      ],
+      "what": "Analytics service recording cloud sign-ups, billing conversions, and usage events.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/tracking/posthog.ts:7",
+          "has": "https://us.i.posthog.com"
+        }
+      ]
+    },
+    {
+      "name": "HubSpot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "hubspot",
+      "family": "provider",
+      "role": "cloud CRM lead tracking",
+      "mode": "browser script and server REST API calls",
+      "evidence": [
+        "packages/server/src/utils/tracking/hubspot.ts:102",
+        "apps/dokploy/components/shared/analytics.tsx:59"
+      ],
+      "what": "CRM platform receiving cloud user sign-up submissions and lifecycle updates.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/tracking/hubspot.ts:102",
+          "has": "api.hsforms.com"
+        }
+      ]
+    },
+    {
+      "name": "Google Tag Manager",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "cloud marketing tag loader",
+      "mode": "script loaded by browser pages",
+      "evidence": [
+        "apps/dokploy/components/shared/analytics.tsx:52"
+      ],
+      "what": "Browser tag container loaded in cloud mode to emit sign_up and new_subscription dataLayer events.",
+      "proof": [
+        {
+          "at": "apps/dokploy/components/shared/analytics.tsx:52",
+          "has": "googletagmanager.com/gtm.js"
+        }
+      ]
+    },
+    {
+      "name": "Dokploy License API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "enterprise license validation service",
+      "mode": "HTTPS POST validation calls",
+      "evidence": [
+        "packages/server/src/utils/crons/enterprise.ts:10",
+        "packages/server/src/utils/crons/enterprise.ts:47"
+      ],
+      "what": "External licensing server at licenses-api.dokploy.com verifying enterprise keys on activation and every three days.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/crons/enterprise.ts:10",
+          "has": "https://licenses-api.dokploy.com"
+        }
+      ]
+    },
+    {
+      "name": "Dokploy Templates Hub",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "catalog of one-click compose templates",
+      "mode": "HTTPS JSON and file fetches",
+      "evidence": [
+        "packages/server/src/templates/github.ts:58"
+      ],
+      "what": "Template catalog at templates.dokploy.com fetched by the dashboard when deploying prebuilt open-source blueprints.",
+      "proof": [
+        {
+          "at": "packages/server/src/templates/github.ts:58",
+          "has": "https://templates.dokploy.com"
+        }
+      ]
+    },
+    {
+      "name": "Vector",
+      "type": "altro",
+      "position": "external",
+      "registry": "vector",
+      "family": "provider",
+      "role": "host log and metrics forwarding agent",
+      "mode": "Docker Swarm service managed with generated YAML config",
+      "evidence": [
+        "packages/server/src/setup/vector-setup.ts:34",
+        "packages/server/src/setup/vector-setup.ts:631"
+      ],
+      "what": "Vector telemetry collector deployed by Dokploy alongside cAdvisor to ship container logs and metrics to external observability sinks.",
+      "proof": [
+        {
+          "at": "packages/server/src/setup/vector-setup.ts:34",
+          "has": "timberio/vector"
+        }
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container image registry and update feed",
+      "mode": "image pulls, pushes from CI, and tags API checks",
+      "evidence": [
+        "packages/server/src/services/settings.ts:55",
+        ".github/workflows/dokploy.yml:51"
+      ],
+      "what": "Registry hosting dokploy/dokploy, dokploy/monitoring, and base images, also queried by Dokploy for version update checks.",
+      "proof": [
+        {
+          "at": "packages/server/src/services/settings.ts:55",
+          "has": "hub.docker.com/v2/repositories/dokploy/dokploy/tags"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD workflow runner",
+      "mode": "workflow definitions triggered by repository events",
+      "evidence": [
+        ".github/workflows/pull-request.yml:1",
+        ".github/workflows/dokploy.yml:1"
+      ],
+      "what": "Automation platform executing PR builds, tests, Docker multi-arch releases, OpenAPI sync, and upgrade integration tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/pull-request.yml:12",
+          "has": "runs-on: ubuntu-latest"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "piattaforma di integrazione",
+      "role": "source repository host, webhook source, and OAuth provider",
+      "mode": "GitHub App manifest/API calls, webhooks, git clone, and OAuth",
+      "evidence": [
+        "apps/dokploy/pages/api/deploy/github.ts:15",
+        "apps/dokploy/pages/api/providers/github/setup.ts:57",
+        "packages/server/src/lib/auth.ts:298"
+      ],
+      "what": "Git hosting and OAuth identity platform integrated for repository deployments, PR preview deployments, and user sign-in.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/providers/github.ts:14",
+          "has": "https://api.github.com"
+        }
+      ]
+    },
+    {
+      "name": "Gitlab",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gitlab",
+      "family": "piattaforma di integrazione",
+      "role": "source repository host and deployment webhook source",
+      "mode": "OAuth authorization, REST API calls, git clone, and webhooks",
+      "evidence": [
+        "apps/dokploy/pages/api/providers/gitlab/authorize.ts:45",
+        "apps/dokploy/pages/api/providers/gitlab/callback.ts:70"
+      ],
+      "what": "GitLab SaaS or self-hosted instances connected for repository listing, cloning, and push-triggered deployments.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/api/providers/gitlab/callback.ts:70",
+          "has": "/oauth/token"
+        }
+      ]
+    },
+    {
+      "name": "Atlassian Bitbucket",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "atlassian.bitbucket",
+      "family": "piattaforma di integrazione",
+      "role": "source repository host and deployment webhook source",
+      "mode": "REST API calls, git clone, and push webhooks",
+      "evidence": [
+        "packages/server/src/utils/providers/bitbucket.ts:142"
+      ],
+      "what": "Bitbucket repositories integrated for source deployment and refresh-token webhooks.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/providers/bitbucket.ts:142",
+          "has": "api.bitbucket.org"
+        }
+      ]
+    },
+    {
+      "name": "Gitea",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gitea",
+      "family": "piattaforma di integrazione",
+      "role": "self-hosted Git repository provider",
+      "mode": "OAuth authorization, REST API calls, and push webhooks",
+      "evidence": [
+        "apps/dokploy/pages/api/providers/gitea/callback.ts:13"
+      ],
+      "what": "Gitea instances integrated for repository access and automated deployments.",
+      "proof": [
+        {
+          "at": "apps/dokploy/pages/api/providers/gitea/callback.ts:13",
+          "has": "/login/oauth/access_token"
+        }
+      ]
+    },
+    {
+      "name": "Google",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google",
+      "family": "piattaforma di integrazione",
+      "role": "social sign-in identity provider",
+      "mode": "OAuth 2.0 redirects via Better Auth",
+      "evidence": [
+        "packages/server/src/lib/auth.ts:302"
+      ],
+      "what": "Google OAuth social sign-in configured in Better Auth.",
+      "proof": [
+        {
+          "at": "packages/server/src/lib/auth.ts:303",
+          "has": "GOOGLE_CLIENT_ID"
+        }
+      ]
+    },
+    {
+      "name": "AWS S3",
+      "type": "database",
+      "position": "external",
+      "registry": "aws.s3",
+      "family": "piattaforma di integrazione",
+      "role": "object storage destination for backups",
+      "mode": "S3 protocol via rclone CLI",
+      "evidence": [
+        "packages/server/src/utils/backups/postgres.ts:44"
+      ],
+      "what": "AWS S3 and S3-compatible object storage buckets storing database and volume backups.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/backups/postgres.ts:44",
+          "has": ":s3:${destination.bucket}"
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "cloudflare",
+      "family": "piattaforma di integrazione",
+      "role": "DNS zone and record management",
+      "mode": "HTTPS REST API calls",
+      "evidence": [
+        "packages/server/src/utils/dns/cloudflare.ts:17"
+      ],
+      "what": "External DNS provider (alongside Route 53, OVH, Porkbun, and Infomaniak) managed from Dokploy DNS settings.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/dns/cloudflare.ts:17",
+          "has": "https://api.cloudflare.com/client/v4"
+        }
+      ]
+    },
+    {
+      "name": "Openai",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "piattaforma di integrazione",
+      "role": "AI model provider for service and compose generation",
+      "mode": "HTTPS API calls via Vercel AI SDK",
+      "evidence": [
+        "packages/server/src/utils/ai/select-ai-provider.ts:31"
+      ],
+      "what": "AI provider (alongside Anthropic, Azure, Mistral, Cohere, Ollama, Gemini, Perplexity, OpenRouter, and DeepInfra) powering AI deployment suggestions.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/ai/select-ai-provider.ts:32",
+          "has": "createOpenAI("
+        }
+      ]
+    },
+    {
+      "name": "Anthropic",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "anthropic",
+      "family": "piattaforma di integrazione",
+      "role": "AI model provider for service and compose generation",
+      "mode": "HTTPS API calls via Vercel AI SDK",
+      "evidence": [
+        "packages/server/src/utils/ai/select-ai-provider.ts:56"
+      ],
+      "what": "Anthropic Claude API option for Dokploy AI compose and template generation.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/ai/select-ai-provider.ts:57",
+          "has": "createAnthropic("
+        }
+      ]
+    },
+    {
+      "name": "Slack",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "slack",
+      "family": "piattaforma di integrazione",
+      "role": "alert notification channel",
+      "mode": "incoming HTTPS webhook calls",
+      "evidence": [
+        "packages/server/src/utils/notifications/utils.ts:167"
+      ],
+      "what": "Team chat webhook receiving build, backup, cleanup, restart, and server threshold alerts.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/notifications/utils.ts:167",
+          "has": "export const sendSlackNotification"
+        }
+      ]
+    },
+    {
+      "name": "Discord",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "discord",
+      "family": "piattaforma di integrazione",
+      "role": "alert notification channel",
+      "mode": "incoming HTTPS webhook calls",
+      "evidence": [
+        "packages/server/src/utils/notifications/utils.ts:82"
+      ],
+      "what": "Discord webhook destination receiving Dokploy deployment and server alerts.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/notifications/utils.ts:82",
+          "has": "export const sendDiscordNotification"
+        }
+      ]
+    },
+    {
+      "name": "Telegram",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "telegram",
+      "family": "piattaforma di integrazione",
+      "role": "alert notification channel",
+      "mode": "Bot HTTPS API calls",
+      "evidence": [
+        "packages/server/src/utils/notifications/utils.ts:129"
+      ],
+      "what": "Telegram Bot API destination receiving Dokploy operational notifications.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/notifications/utils.ts:138",
+          "has": "https://api.telegram.org/bot"
+        }
+      ]
+    },
+    {
+      "name": "Datadog",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "datadog",
+      "family": "piattaforma di integrazione",
+      "role": "external logs and metrics observability sink",
+      "mode": "Vector sink HTTP push configured by Dokploy",
+      "evidence": [
+        "packages/server/src/services/logs-and-metrics/providers/datadog.ts:30"
+      ],
+      "what": "Observability backend (alongside Better Stack, Elasticsearch, InfluxDB, Grafana Loki, New Relic, Prometheus, Splunk, and AWS CloudWatch) configured as a Vector sink.",
+      "proof": [
+        {
+          "at": "packages/server/src/services/logs-and-metrics/providers/datadog.ts:30",
+          "has": "export const datadogAdapter"
+        }
+      ]
+    },
+    {
+      "name": "Vault",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "hashicorp_vault",
+      "family": "piattaforma di integrazione",
+      "role": "external secret manager",
+      "mode": "HTTPS KV API calls at deploy time",
+      "evidence": [
+        "packages/server/src/utils/vault/hashicorp.ts:36"
+      ],
+      "what": "HashiCorp Vault secret store integrated to inject runtime secrets into services.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/vault/hashicorp.ts:36",
+          "has": "/v1/${encodeURIComponent(config.mount)}/data/"
+        }
+      ]
+    },
+    {
+      "name": "AWS Secrets Manager",
+      "type": "database",
+      "position": "external",
+      "registry": "aws.secretsmanager",
+      "family": "piattaforma di integrazione",
+      "role": "external secret manager",
+      "mode": "AWS SDK API calls",
+      "evidence": [
+        "packages/server/src/utils/vault/aws.ts:47"
+      ],
+      "what": "AWS Secrets Manager (alongside AWS SSM, Azure Key Vault, Doppler, Infisical, Phase, and Scaleway) integrated for service secret injection.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/vault/aws.ts:47",
+          "has": "GetSecretValueCommand"
+        }
+      ]
+    },
+    {
+      "name": "Azure Key Vault",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "azure.keyvault",
+      "family": "piattaforma di integrazione",
+      "role": "external secret manager",
+      "mode": "OAuth token and HTTPS Key Vault API calls",
+      "evidence": [
+        "packages/server/src/utils/vault/azure.ts:16"
+      ],
+      "what": "Microsoft Azure Key Vault integrated to resolve runtime environment secrets.",
+      "proof": [
+        {
+          "at": "packages/server/src/utils/vault/azure.ts:16",
+          "has": "https://vault.azure.net/.default"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "User sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Operator",
+        "Sign-in and registration screens",
+        "Authentication endpoints",
+        "Better Auth engine",
+        "User and organization records",
+        "Projects and services dashboard"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Sign-in and registration screens",
+          "data": "email and password credentials or passkey assertion",
+          "kind": "attiva",
+          "cite": "apps/dokploy/pages/index.tsx:118",
+          "has": "authClient.signIn.email"
+        },
+        {
+          "from": "Sign-in and registration screens",
+          "to": "Authentication endpoints",
+          "data": "sign-in request to /api/auth/*",
+          "kind": "chiama",
+          "cite": "apps/dokploy/lib/auth-client.ts:13",
+          "has": "createAuthClient"
+        },
+        {
+          "from": "Authentication endpoints",
+          "to": "Better Auth engine",
+          "data": "forwarded HTTP auth request",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/auth/[...all].ts:9",
+          "has": "toNodeHandler(auth.handler)"
+        },
+        {
+          "from": "User and organization records",
+          "to": "Better Auth engine",
+          "data": "stored user and password hash",
+          "kind": "legge",
+          "cite": "packages/server/src/lib/auth.ts:228",
+          "has": "drizzleAdapter(db"
+        },
+        {
+          "from": "Better Auth engine",
+          "to": "User and organization records",
+          "data": "new session record and lastSessionAt timestamp",
+          "kind": "scrive",
+          "cite": "packages/server/src/lib/auth.ts:122",
+          "has": "lastSessionAt: new Date()"
+        },
+        {
+          "from": "Sign-in and registration screens",
+          "to": "Projects and services dashboard",
+          "data": "authenticated redirect to dashboard",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/index.tsx:147",
+          "has": "router.push(\"/dashboard/home\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Sign-in and registration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Login form submit and passkey button on /"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and organization records",
+          "kind": "state change",
+          "what": "Session persisted and user activity updated"
+        },
+        {
+          "node": "Projects and services dashboard",
+          "kind": "shown value",
+          "what": "Signed-in dashboard rendered"
+        }
+      ]
+    },
+    {
+      "name": "Account registration and verification",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Sign-in and registration screens",
+        "Authentication endpoints",
+        "Better Auth engine",
+        "User and organization records",
+        "Notification and email dispatcher",
+        "SMTP mail server",
+        "PostHog",
+        "HubSpot"
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Sign-in and registration screens",
+          "data": "name, email, and password",
+          "kind": "attiva",
+          "cite": "apps/dokploy/pages/register.tsx:109",
+          "has": "authClient.signUp.email"
+        },
+        {
+          "from": "Sign-in and registration screens",
+          "to": "Authentication endpoints",
+          "data": "POST /api/auth/sign-up/email",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/auth/[...all].ts:9",
+          "has": "toNodeHandler(auth.handler)"
+        },
+        {
+          "from": "Authentication endpoints",
+          "to": "Better Auth engine",
+          "data": "registration payload",
+          "kind": "chiama",
+          "cite": "packages/server/src/lib/auth.ts:383",
+          "has": "/sign-up/email"
+        },
+        {
+          "from": "Better Auth engine",
+          "to": "User and organization records",
+          "data": "new user, credential account, and initial organization",
+          "kind": "scrive",
+          "cite": "packages/server/src/lib/auth.ts:228",
+          "has": "drizzleAdapter(db"
+        },
+        {
+          "from": "Better Auth engine",
+          "to": "Notification and email dispatcher",
+          "data": "verification email request in cloud mode",
+          "kind": "chiama",
+          "cite": "packages/server/src/lib/auth.ts:414",
+          "has": "await sendVerificationEmail({"
+        },
+        {
+          "from": "Notification and email dispatcher",
+          "to": "SMTP mail server",
+          "data": "verification email message",
+          "kind": "chiama",
+          "cite": "packages/server/src/verification/send-verification-email.tsx:22",
+          "has": "SMTP_SERVER"
+        },
+        {
+          "from": "Better Auth engine",
+          "to": "PostHog",
+          "data": "user signed-up analytics event",
+          "kind": "chiama",
+          "cite": "packages/server/src/lib/auth.ts:585",
+          "has": "void captureEvent({"
+        },
+        {
+          "from": "Better Auth engine",
+          "to": "HubSpot",
+          "data": "lead contact submission",
+          "kind": "chiama",
+          "cite": "packages/server/src/lib/auth.ts:527",
+          "has": "await submitToHubSpot("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Sign-in and registration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Registration form on /register"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and organization records",
+          "kind": "state change",
+          "what": "Owner/user and organization created"
+        },
+        {
+          "node": "SMTP mail server",
+          "kind": "external message",
+          "what": "Verification email sent in cloud mode"
+        }
+      ]
+    },
+    {
+      "name": "Social OAuth sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Operator",
+        "Sign-in and registration screens",
+        "Authentication endpoints",
+        "Better Auth engine",
+        "GitHub",
+        "Google",
+        "User and organization records"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Sign-in and registration screens",
+          "data": "click on GitHub or Google sign-in",
+          "kind": "attiva",
+          "cite": "apps/dokploy/pages/index.tsx:17",
+          "has": "SignInWithGithub"
+        },
+        {
+          "from": "Sign-in and registration screens",
+          "to": "Authentication endpoints",
+          "data": "social OAuth initiation request",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/auth/[...all].ts:9",
+          "has": "toNodeHandler(auth.handler)"
+        },
+        {
+          "from": "Authentication endpoints",
+          "to": "Better Auth engine",
+          "data": "OAuth redirect and callback handling",
+          "kind": "chiama",
+          "cite": "packages/server/src/lib/auth.ts:297",
+          "has": "socialProviders:"
+        },
+        {
+          "from": "Better Auth engine",
+          "to": "GitHub",
+          "data": "OAuth authorization and token exchange",
+          "kind": "chiama",
+          "cite": "packages/server/src/lib/auth.ts:299",
+          "has": "GITHUB_CLIENT_ID"
+        },
+        {
+          "from": "Better Auth engine",
+          "to": "Google",
+          "data": "OAuth authorization and token exchange",
+          "kind": "chiama",
+          "cite": "packages/server/src/lib/auth.ts:303",
+          "has": "GOOGLE_CLIENT_ID"
+        },
+        {
+          "from": "Better Auth engine",
+          "to": "User and organization records",
+          "data": "linked social account and session",
+          "kind": "scrive",
+          "cite": "packages/server/src/lib/auth.ts:287",
+          "has": "accountLinking:"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Sign-in and registration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "GitHub or Google OAuth sign-in button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and organization records",
+          "kind": "state change",
+          "what": "User authenticated and social account linked"
+        }
+      ]
+    },
+    {
+      "name": "Self-hosted application deployment",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Operator",
+        "Projects and services dashboard",
+        "tRPC and OpenAPI endpoints",
+        "In-memory deployment queue",
+        "Build and deployment engine",
+        "Project and service records",
+        "Host runtime data directory",
+        "Docker",
+        "Traefik",
+        "Let's Encrypt"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Projects and services dashboard",
+          "data": "click on Deploy",
+          "kind": "attiva",
+          "cite": "apps/dokploy/components/dashboard/application/general/show.tsx:48",
+          "has": "api.application.deploy.useMutation()"
+        },
+        {
+          "from": "Projects and services dashboard",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "application.deploy mutation with applicationId",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/application.ts:882",
+          "has": "deploy: protectedProcedure"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "In-memory deployment queue",
+          "data": "enqueued DeploymentJob",
+          "kind": "scrive",
+          "cite": "apps/dokploy/server/api/routers/application.ts:254",
+          "has": "await myQueue.add("
+        },
+        {
+          "from": "In-memory deployment queue",
+          "to": "Build and deployment engine",
+          "data": "dequeued deployment job",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/queues/deployments-queue.ts:30",
+          "has": "await deployApplication("
+        },
+        {
+          "from": "Project and service records",
+          "to": "Build and deployment engine",
+          "data": "application configuration, domains, and environment",
+          "kind": "legge",
+          "cite": "packages/server/src/services/application.ts:178",
+          "has": "export const deployApplication"
+        },
+        {
+          "from": "Build and deployment engine",
+          "to": "Host runtime data directory",
+          "data": "source checkout, deployment log file, and Traefik route YAML",
+          "kind": "scrive",
+          "cite": "packages/server/src/services/domain.ts:41",
+          "has": "await manageDomain(application, domain);"
+        },
+        {
+          "from": "Build and deployment engine",
+          "to": "Docker",
+          "data": "image build and Docker Swarm service creation or update",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/builders/index.ts:278",
+          "has": "await docker.createService(settings);"
+        },
+        {
+          "from": "Host runtime data directory",
+          "to": "Traefik",
+          "data": "dynamic routing YAML watched by Traefik",
+          "kind": "legge",
+          "cite": "packages/server/src/setup/traefik-setup.ts:489",
+          "has": "/etc/dokploy/traefik/dynamic"
+        },
+        {
+          "from": "Traefik",
+          "to": "Let's Encrypt",
+          "data": "ACME TLS certificate request",
+          "kind": "chiama",
+          "cite": "packages/server/src/setup/traefik-setup.ts:516",
+          "has": "letsencrypt:"
+        },
+        {
+          "from": "Build and deployment engine",
+          "to": "Project and service records",
+          "data": "applicationStatus updated to done or error",
+          "kind": "scrive",
+          "cite": "packages/server/src/services/application.ts:236",
+          "has": "updateApplicationStatus(applicationId, \"done\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Projects and services dashboard",
+          "kind": "controllo dell'interfaccia",
+          "what": "Deploy button on an application page"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker",
+          "kind": "state change",
+          "what": "Application container built and deployed as a Swarm service"
+        },
+        {
+          "node": "Project and service records",
+          "kind": "state change",
+          "what": "Deployment record and application status saved"
+        }
+      ]
+    },
+    {
+      "name": "Cloud deployment dispatch via Inngest",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "tRPC and OpenAPI endpoints",
+        "Deployment API routes",
+        "Inngest",
+        "Build and deployment engine",
+        "Project and service records",
+        "Docker"
+      ],
+      "arrows": [
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Deployment API routes",
+          "data": "POST /deploy with DeployJob and X-API-Key",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/utils/deploy.ts:11",
+          "has": "${process.env.SERVER_URL}/deploy"
+        },
+        {
+          "from": "Deployment API routes",
+          "to": "Inngest",
+          "data": "deployment/requested event",
+          "kind": "scrive",
+          "cite": "apps/api/src/index.ts:127",
+          "has": "await inngest.send("
+        },
+        {
+          "from": "Inngest",
+          "to": "Deployment API routes",
+          "data": "scheduled invocation to /api/inngest",
+          "kind": "attiva",
+          "cite": "apps/api/src/index.ts:227",
+          "has": "\"/api/inngest\""
+        },
+        {
+          "from": "Deployment API routes",
+          "to": "Build and deployment engine",
+          "data": "deployApplication or deployCompose execution",
+          "kind": "chiama",
+          "cite": "apps/api/src/utils.ts:26",
+          "has": "await deployApplication("
+        },
+        {
+          "from": "Build and deployment engine",
+          "to": "Docker",
+          "data": "remote build and service update",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/builders/index.ts:278",
+          "has": "await docker.createService(settings);"
+        },
+        {
+          "from": "Deployment API routes",
+          "to": "Project and service records",
+          "data": "application or compose status updated",
+          "kind": "scrive",
+          "cite": "apps/api/src/utils.ts:17",
+          "has": "updateApplicationStatus(job.applicationId, \"running\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Deployment API routes",
+          "kind": "rotta",
+          "what": "POST /deploy called by web application in cloud mode"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker",
+          "kind": "state change",
+          "what": "Cloud target server runs updated service"
+        },
+        {
+          "node": "Project and service records",
+          "kind": "state change",
+          "what": "Deployment status updated in PostgreSQL"
+        }
+      ]
+    },
+    {
+      "name": "GitHub webhook deployment",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "GitHub",
+        "Deployment and provider webhooks",
+        "Project and service records",
+        "In-memory deployment queue",
+        "Deployment API routes"
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Deployment and provider webhooks",
+          "data": "signed push or pull_request webhook to /api/deploy/github",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/deploy/github.ts:51",
+          "has": "export default async function handler"
+        },
+        {
+          "from": "Project and service records",
+          "to": "Deployment and provider webhooks",
+          "data": "matching applications, compose stacks, and preview configs",
+          "kind": "legge",
+          "cite": "apps/dokploy/pages/api/deploy/github.ts:142",
+          "has": "await db.query.applications.findMany("
+        },
+        {
+          "from": "Deployment and provider webhooks",
+          "to": "In-memory deployment queue",
+          "data": "enqueued self-hosted deployment job",
+          "kind": "scrive",
+          "cite": "apps/dokploy/pages/api/deploy/github.ts:170",
+          "has": "await myQueue.add("
+        },
+        {
+          "from": "Deployment and provider webhooks",
+          "to": "Deployment API routes",
+          "data": "cloud deployment dispatch request",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/deploy/github.ts:165",
+          "has": "deploy(jobData)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Deployment and provider webhooks",
+          "kind": "rotta",
+          "what": "POST /api/deploy/github triggered by GitHub"
+        }
+      ],
+      "effects": [
+        {
+          "node": "In-memory deployment queue",
+          "kind": "state change",
+          "what": "Deployment queued on self-hosted instance"
+        },
+        {
+          "node": "Deployment API routes",
+          "kind": "state change",
+          "what": "Deployment forwarded to Inngest on cloud"
+        }
+      ]
+    },
+    {
+      "name": "Git provider onboarding",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Operator",
+        "Settings and administration screens",
+        "Deployment and provider webhooks",
+        "GitHub",
+        "Gitlab",
+        "Gitea",
+        "tRPC and OpenAPI endpoints",
+        "Build and deployment engine",
+        "Atlassian Bitbucket",
+        "Server, backup and integration records"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Settings and administration screens",
+          "data": "provider setup action",
+          "kind": "attiva",
+          "cite": "apps/dokploy/pages/dashboard/settings/git-providers.tsx:13",
+          "has": "<ShowGitProviders />"
+        },
+        {
+          "from": "Settings and administration screens",
+          "to": "Deployment and provider webhooks",
+          "data": "OAuth authorize or GitHub App manifest callback",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/providers/gitlab/authorize.ts:45",
+          "has": "/oauth/authorize"
+        },
+        {
+          "from": "Deployment and provider webhooks",
+          "to": "GitHub",
+          "data": "app manifest conversion exchange",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/providers/github/setup.ts:57",
+          "has": "POST /app-manifests/{code}/conversions"
+        },
+        {
+          "from": "Deployment and provider webhooks",
+          "to": "Gitlab",
+          "data": "OAuth authorization code exchange",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/providers/gitlab/callback.ts:70",
+          "has": "/oauth/token"
+        },
+        {
+          "from": "Deployment and provider webhooks",
+          "to": "Gitea",
+          "data": "OAuth authorization code exchange",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/providers/gitea/callback.ts:13",
+          "has": "/login/oauth/access_token"
+        },
+        {
+          "from": "Settings and administration screens",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "Bitbucket provider creation and repository listing request",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/bitbucket.ts:96",
+          "has": "getBitbucketRepositories: protectedProcedure"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Build and deployment engine",
+          "data": "Bitbucket API client call",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/bitbucket.ts:101",
+          "has": "await getBitbucketRepositories(input.bitbucketId)"
+        },
+        {
+          "from": "Build and deployment engine",
+          "to": "Atlassian Bitbucket",
+          "data": "Bitbucket API credential and repository request",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/providers/bitbucket.ts:142",
+          "has": "api.bitbucket.org"
+        },
+        {
+          "from": "Deployment and provider webhooks",
+          "to": "Server, backup and integration records",
+          "data": "persisted Git provider tokens and credentials",
+          "kind": "scrive",
+          "cite": "apps/dokploy/pages/api/providers/github/setup.ts:63",
+          "has": "await createGithub("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings and administration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Add Git provider controls on /dashboard/settings/git-providers"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Server, backup and integration records",
+          "kind": "state change",
+          "what": "Git provider credentials saved in PostgreSQL"
+        }
+      ]
+    },
+    {
+      "name": "Deployment log streaming",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Operator",
+        "Projects and services dashboard",
+        "Real-time WebSocket endpoints",
+        "Host runtime data directory"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Projects and services dashboard",
+          "data": "open deployment log viewer",
+          "kind": "attiva",
+          "cite": "apps/dokploy/components/dashboard/application/deployments/show-deployment.tsx:44",
+          "has": "/listen-deployment?logPath="
+        },
+        {
+          "from": "Projects and services dashboard",
+          "to": "Real-time WebSocket endpoints",
+          "data": "WebSocket upgrade to /listen-deployment",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/wss/listen-deployment.ts:31",
+          "has": "pathname === \"/listen-deployment\""
+        },
+        {
+          "from": "Host runtime data directory",
+          "to": "Real-time WebSocket endpoints",
+          "data": "tailed build and deployment log lines",
+          "kind": "legge",
+          "cite": "apps/dokploy/server/wss/listen-deployment.ts:187",
+          "has": "spawn(\"tail\", [\"-n\", \"+1\", \"-f\", logPath])"
+        },
+        {
+          "from": "Real-time WebSocket endpoints",
+          "to": "Projects and services dashboard",
+          "data": "streamed log output frames",
+          "kind": "trasferisce",
+          "cite": "apps/dokploy/server/wss/listen-deployment.ts:195",
+          "has": "ws.send(data.toString())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Real-time WebSocket endpoints",
+          "kind": "rotta",
+          "what": "WebSocket upgrade on /listen-deployment"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Projects and services dashboard",
+          "kind": "shown value",
+          "what": "Live deployment logs rendered in browser"
+        }
+      ]
+    },
+    {
+      "name": "Scheduled database backup",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Operator",
+        "Projects and services dashboard",
+        "tRPC and OpenAPI endpoints",
+        "Server, backup and integration records",
+        "Schedules API routes",
+        "Backup and schedule workers",
+        "Redis",
+        "Backup and restore engine",
+        "AWS S3"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Projects and services dashboard",
+          "data": "backup schedule, database, and S3 destination",
+          "kind": "attiva",
+          "cite": "apps/dokploy/components/dashboard/database/backups/handle-backup.tsx:224",
+          "has": "api.backup.create.useMutation()"
+        },
+        {
+          "from": "Projects and services dashboard",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "backup.create mutation",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/backup.ts:100",
+          "has": "create: protectedProcedure"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Server, backup and integration records",
+          "data": "new backup schedule record",
+          "kind": "scrive",
+          "cite": "apps/dokploy/server/api/routers/backup.ts:139",
+          "has": "createBackup(input)"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Schedules API routes",
+          "data": "POST /create-backup in cloud mode",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/utils/backup.ts:47",
+          "has": "postJob(\"/create-backup\", job)"
+        },
+        {
+          "from": "Schedules API routes",
+          "to": "Backup and schedule workers",
+          "data": "repeatable backup job definition",
+          "kind": "chiama",
+          "cite": "apps/schedules/src/index.ts:55",
+          "has": "await scheduleJob(data);"
+        },
+        {
+          "from": "Backup and schedule workers",
+          "to": "Redis",
+          "data": "BullMQ repeatable job stored in backupQueue",
+          "kind": "scrive",
+          "cite": "apps/schedules/src/queue.ts:26",
+          "has": "await jobQueue.add(job.backupId"
+        },
+        {
+          "from": "Redis",
+          "to": "Backup and schedule workers",
+          "data": "due backup job popped by worker",
+          "kind": "legge",
+          "cite": "apps/schedules/src/workers.ts:10",
+          "has": "await runJobs(job.data);"
+        },
+        {
+          "from": "Backup and schedule workers",
+          "to": "Backup and restore engine",
+          "data": "database backup execution call",
+          "kind": "chiama",
+          "cite": "apps/schedules/src/utils.ts:54",
+          "has": "await runPostgresBackup(postgres, backup);"
+        },
+        {
+          "from": "Backup and restore engine",
+          "to": "AWS S3",
+          "data": "compressed database dump uploaded via rclone",
+          "kind": "scrive",
+          "cite": "packages/server/src/utils/backups/postgres.ts:44",
+          "has": ":s3:${destination.bucket}"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Projects and services dashboard",
+          "kind": "controllo dell'interfaccia",
+          "what": "Create backup form submit"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Server, backup and integration records",
+          "kind": "state change",
+          "what": "Backup schedule persisted"
+        },
+        {
+          "node": "AWS S3",
+          "kind": "state change",
+          "what": "Database backup archive uploaded to bucket"
+        }
+      ]
+    },
+    {
+      "name": "Encrypted project export",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Operator",
+        "Projects and services dashboard",
+        "tRPC and OpenAPI endpoints",
+        "Backup and restore engine",
+        "Project and service records"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Projects and services dashboard",
+          "data": "export project request and passphrase",
+          "kind": "attiva",
+          "cite": "apps/dokploy/components/dashboard/project/export-import/export-project.tsx:81",
+          "has": "api.projectExportImport.export.useMutation()"
+        },
+        {
+          "from": "Projects and services dashboard",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "projectExportImport.export call",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/project-export-import.ts:49",
+          "has": "await exportProject(db, input);"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Backup and restore engine",
+          "data": "project export parameters",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/project-export-import.ts:49",
+          "has": "await exportProject(db, input);"
+        },
+        {
+          "from": "Project and service records",
+          "to": "Backup and restore engine",
+          "data": "project environments, services, domains, and mounts",
+          "kind": "legge",
+          "cite": "packages/server/src/services/project-export-import/export.ts:91",
+          "has": "loadProjectTree(db, input.projectId)"
+        },
+        {
+          "from": "Backup and restore engine",
+          "to": "Operator",
+          "data": "encrypted project export bundle",
+          "kind": "trasferisce",
+          "cite": "apps/dokploy/server/api/routers/project-export-import.ts:49",
+          "has": "await exportProject(db, input);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Projects and services dashboard",
+          "kind": "controllo dell'interfaccia",
+          "what": "Export project button"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Operator",
+          "kind": "returned value",
+          "what": "Encrypted JSON project bundle downloaded"
+        }
+      ]
+    },
+    {
+      "name": "Stripe subscription checkout and webhook",
+      "area": "pagamenti e abbonamenti",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Administrator",
+        "Settings and administration screens",
+        "tRPC and OpenAPI endpoints",
+        "Stripe",
+        "Stripe webhook endpoint",
+        "User and organization records",
+        "Notification and email dispatcher",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Settings and administration screens",
+          "data": "plan selection and server count",
+          "kind": "attiva",
+          "cite": "apps/dokploy/components/dashboard/settings/billing/show-billing.tsx:104",
+          "has": "createCheckoutSession"
+        },
+        {
+          "from": "Settings and administration screens",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "stripe.createCheckoutSession mutation",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/stripe.ts:149",
+          "has": "createCheckoutSession: adminProcedure"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Stripe",
+          "data": "Checkout Session creation request",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/stripe.ts:211",
+          "has": "stripe.checkout.sessions.create"
+        },
+        {
+          "from": "Stripe",
+          "to": "Stripe webhook endpoint",
+          "data": "signed checkout.session.completed and invoice events",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/stripe/webhook.ts:65",
+          "has": "stripe.webhooks.constructEvent"
+        },
+        {
+          "from": "Stripe webhook endpoint",
+          "to": "User and organization records",
+          "data": "updated Stripe customer, subscription, and server quota",
+          "kind": "scrive",
+          "cite": "apps/dokploy/pages/api/stripe/webhook.ts:100",
+          "has": "case \"checkout.session.completed\":"
+        },
+        {
+          "from": "Stripe webhook endpoint",
+          "to": "Notification and email dispatcher",
+          "data": "invoice or payment failure notification",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/stripe/webhook.ts:334",
+          "has": "sendInvoiceEmail"
+        },
+        {
+          "from": "Notification and email dispatcher",
+          "to": "SMTP mail server",
+          "data": "billing email delivery",
+          "kind": "chiama",
+          "cite": "packages/server/src/verification/send-verification-email.tsx:7",
+          "has": "export const sendEmail"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings and administration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Subscribe button on /dashboard/settings/billing"
+        },
+        {
+          "node": "Stripe webhook endpoint",
+          "kind": "rotta",
+          "what": "POST /api/stripe/webhook from Stripe"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and organization records",
+          "kind": "state change",
+          "what": "Subscription entitlements updated"
+        },
+        {
+          "node": "SMTP mail server",
+          "kind": "external message",
+          "what": "Invoice or failed-payment email sent"
+        }
+      ]
+    },
+    {
+      "name": "Managed cloud server provisioning",
+      "area": "pagamenti e abbonamenti",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Administrator",
+        "Settings and administration screens",
+        "tRPC and OpenAPI endpoints",
+        "Cloud billing and lifecycle jobs",
+        "Stripe",
+        "Stripe webhook endpoint",
+        "Cloud, DNS, Vault, AI and telemetry adapters",
+        "DigitalOcean",
+        "Server, backup and integration records"
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Settings and administration screens",
+          "data": "cloud server plan and region selection",
+          "kind": "attiva",
+          "cite": "apps/dokploy/pages/dashboard/settings/cloud-servers.tsx:9",
+          "has": "<ShowCloudServers />"
+        },
+        {
+          "from": "Settings and administration screens",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "cloudServer checkout request",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/proprietary/cloud-server.ts:41",
+          "has": "export const cloudServerRouter"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Cloud billing and lifecycle jobs",
+          "data": "cloud server Stripe checkout setup",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/utils/cloud-server-billing.ts:98",
+          "has": "export const createCloudServerCheckout"
+        },
+        {
+          "from": "Cloud billing and lifecycle jobs",
+          "to": "Stripe",
+          "data": "cloud server subscription checkout session",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/utils/cloud-server-billing.ts:118",
+          "has": "stripe.checkout.sessions.create({"
+        },
+        {
+          "from": "Stripe",
+          "to": "Stripe webhook endpoint",
+          "data": "cloud_server checkout/subscription event",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/stripe/webhook.ts:90",
+          "has": "handleCloudServerEvent"
+        },
+        {
+          "from": "Stripe webhook endpoint",
+          "to": "Cloud billing and lifecycle jobs",
+          "data": "handleCloudServerEvent dispatch",
+          "kind": "chiama",
+          "cite": "apps/dokploy/pages/api/stripe/webhook.ts:90",
+          "has": "handleCloudServerEvent(stripe, event)"
+        },
+        {
+          "from": "Cloud billing and lifecycle jobs",
+          "to": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "data": "provisionCloudServer trigger",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/utils/cloud-server-billing.ts:333",
+          "has": "void provisionCloudServer({"
+        },
+        {
+          "from": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "to": "DigitalOcean",
+          "data": "droplet creation and SSH key API calls",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/digitalocean.ts:64",
+          "has": "https://api.digitalocean.com"
+        },
+        {
+          "from": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "to": "Server, backup and integration records",
+          "data": "cloud_server and server rows updated with droplet IP",
+          "kind": "scrive",
+          "cite": "packages/server/src/services/cloud-server.ts:517",
+          "has": ".update(server)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings and administration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Order cloud server button on /dashboard/settings/cloud-servers"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DigitalOcean",
+          "kind": "state change",
+          "what": "Managed droplet created"
+        },
+        {
+          "node": "Server, backup and integration records",
+          "kind": "state change",
+          "what": "Provisioned cloud server linked to organization"
+        }
+      ]
+    },
+    {
+      "name": "Server metrics collection and alerting",
+      "area": "comunicazioni",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Managed host",
+        "Host and container collectors",
+        "Server and container metric records",
+        "Metrics retention cleanup job",
+        "tRPC and OpenAPI endpoints",
+        "Notification and email dispatcher",
+        "Slack",
+        "Discord",
+        "Telegram",
+        "Resend",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {
+          "from": "Managed host",
+          "to": "Host and container collectors",
+          "data": "host CPU/memory/disk/network counters and docker stats",
+          "kind": "legge",
+          "cite": "apps/monitoring/main.go:146",
+          "has": "monitoring.GetServerMetrics()"
+        },
+        {
+          "from": "Host and container collectors",
+          "to": "Server and container metric records",
+          "data": "timestamped server and container metrics",
+          "kind": "scrive",
+          "cite": "apps/monitoring/main.go:147",
+          "has": "db.SaveMetric(metrics)"
+        },
+        {
+          "from": "Metrics retention cleanup job",
+          "to": "Server and container metric records",
+          "data": "deletion of expired metrics rows",
+          "kind": "scrive",
+          "cite": "apps/monitoring/database/cleanup.go:16",
+          "has": "DELETE FROM container_metrics"
+        },
+        {
+          "from": "Host and container collectors",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "POST threshold alert callback with server token",
+          "kind": "chiama",
+          "cite": "apps/monitoring/monitoring/monitor.go:191",
+          "has": "callbackURL := cfg.Server.UrlCallback"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Notification and email dispatcher",
+          "data": "validated server threshold alert payload",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/notification.ts:570",
+          "has": "sendServerThresholdNotifications"
+        },
+        {
+          "from": "Notification and email dispatcher",
+          "to": "Slack",
+          "data": "formatted alert message",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/notifications/utils.ts:167",
+          "has": "sendSlackNotification"
+        },
+        {
+          "from": "Notification and email dispatcher",
+          "to": "Discord",
+          "data": "formatted alert webhook",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/notifications/utils.ts:82",
+          "has": "sendDiscordNotification"
+        },
+        {
+          "from": "Notification and email dispatcher",
+          "to": "Telegram",
+          "data": "formatted bot alert message",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/notifications/utils.ts:138",
+          "has": "https://api.telegram.org/bot"
+        },
+        {
+          "from": "Notification and email dispatcher",
+          "to": "Resend",
+          "data": "alert email via Resend API",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/notifications/utils.ts:62",
+          "has": "new Resend(connection.apiKey)"
+        },
+        {
+          "from": "Notification and email dispatcher",
+          "to": "SMTP mail server",
+          "data": "alert email via SMTP",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/notifications/server-threshold.ts:93",
+          "has": "await sendEmailNotification("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Host and container collectors",
+          "kind": "orario",
+          "what": "Periodic refresh ticker in monitoring agent"
+        },
+        {
+          "node": "Metrics retention cleanup job",
+          "kind": "orario",
+          "what": "Scheduled retention cleanup cron in monitoring agent"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Server and container metric records",
+          "kind": "state change",
+          "what": "Recent metrics stored and old rows pruned"
+        },
+        {
+          "node": "Slack",
+          "kind": "external message",
+          "what": "Threshold alert delivered to configured channels"
+        }
+      ]
+    },
+    {
+      "name": "Server metrics inspection",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Operator",
+        "Infrastructure and monitoring screens",
+        "tRPC and OpenAPI endpoints",
+        "Metrics API",
+        "Server and container metric records"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Infrastructure and monitoring screens",
+          "data": "open server or container monitoring view",
+          "kind": "attiva",
+          "cite": "apps/dokploy/components/dashboard/monitoring/paid/servers/show-paid-monitoring.tsx:75",
+          "has": "api.server.getServerMetrics.useQuery"
+        },
+        {
+          "from": "Infrastructure and monitoring screens",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "server.getServerMetrics or user.getContainerMetrics query",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/server.ts:739",
+          "has": "getServerMetrics:"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Metrics API",
+          "data": "authenticated GET /metrics or /metrics/containers request",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/server.ts:750",
+          "has": "${origin}/metrics"
+        },
+        {
+          "from": "Server and container metric records",
+          "to": "Metrics API",
+          "data": "stored server and container metric rows",
+          "kind": "legge",
+          "cite": "apps/monitoring/main.go:84",
+          "has": "db.GetLastNMetrics(n)"
+        },
+        {
+          "from": "Metrics API",
+          "to": "Infrastructure and monitoring screens",
+          "data": "JSON time-series charts returned via tRPC",
+          "kind": "trasferisce",
+          "cite": "apps/monitoring/main.go:95",
+          "has": "return c.JSON(metrics)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Infrastructure and monitoring screens",
+          "kind": "rotta",
+          "what": "GET /dashboard/monitoring"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Infrastructure and monitoring screens",
+          "kind": "shown value",
+          "what": "Live host and container resource charts displayed"
+        }
+      ]
+    },
+    {
+      "name": "External DNS, vault, AI and telemetry integration",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Operator",
+        "Settings and administration screens",
+        "tRPC and OpenAPI endpoints",
+        "Cloud, DNS, Vault, AI and telemetry adapters",
+        "Cloudflare",
+        "Vault",
+        "AWS Secrets Manager",
+        "Azure Key Vault",
+        "Openai",
+        "Anthropic",
+        "Dokploy Templates Hub",
+        "Vector",
+        "Datadog",
+        "Docker"
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Settings and administration screens",
+          "data": "DNS, secret vault, AI, template, or telemetry provider configuration",
+          "kind": "attiva",
+          "cite": "apps/dokploy/pages/dashboard/settings/dns.tsx:11",
+          "has": "<ShowDnsProviders />"
+        },
+        {
+          "from": "Settings and administration screens",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "provider configuration and AI suggest mutations",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/ai.ts:397",
+          "has": "suggest: withPermission(\"ai\", \"read\")"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "data": "adapter dispatch",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/ai.ts:328",
+          "has": "selectAIProvider(aiSettings)"
+        },
+        {
+          "from": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "to": "Cloudflare",
+          "data": "DNS record management API call",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/dns/cloudflare.ts:17",
+          "has": "https://api.cloudflare.com/client/v4"
+        },
+        {
+          "from": "Vault",
+          "to": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "data": "resolved HashiCorp Vault secrets",
+          "kind": "legge",
+          "cite": "packages/server/src/utils/vault/hashicorp.ts:36",
+          "has": "/v1/${encodeURIComponent(config.mount)}/data/"
+        },
+        {
+          "from": "AWS Secrets Manager",
+          "to": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "data": "resolved AWS secret value",
+          "kind": "legge",
+          "cite": "packages/server/src/utils/vault/aws.ts:47",
+          "has": "GetSecretValueCommand"
+        },
+        {
+          "from": "Azure Key Vault",
+          "to": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "data": "resolved Azure secret value",
+          "kind": "legge",
+          "cite": "packages/server/src/utils/vault/azure.ts:16",
+          "has": "https://vault.azure.net/.default"
+        },
+        {
+          "from": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "to": "Openai",
+          "data": "AI service suggestion prompt",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/ai/select-ai-provider.ts:32",
+          "has": "createOpenAI("
+        },
+        {
+          "from": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "to": "Anthropic",
+          "data": "AI service suggestion prompt",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/ai/select-ai-provider.ts:57",
+          "has": "createAnthropic("
+        },
+        {
+          "from": "Dokploy Templates Hub",
+          "to": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "data": "blueprint catalog JSON and compose templates",
+          "kind": "legge",
+          "cite": "packages/server/src/templates/github.ts:58",
+          "has": "https://templates.dokploy.com"
+        },
+        {
+          "from": "Cloud, DNS, Vault, AI and telemetry adapters",
+          "to": "Docker",
+          "data": "reconciled Vector Swarm service configuration",
+          "kind": "chiama",
+          "cite": "packages/server/src/setup/vector-setup.ts:412",
+          "has": "await docker.createService(settings);"
+        },
+        {
+          "from": "Docker",
+          "to": "Vector",
+          "data": "container logs and cAdvisor metrics",
+          "kind": "legge",
+          "cite": "packages/server/src/setup/vector-setup.ts:195",
+          "has": "type: \"docker_logs\""
+        },
+        {
+          "from": "Vector",
+          "to": "Datadog",
+          "data": "forwarded logs and metrics batches",
+          "kind": "trasferisce",
+          "cite": "packages/server/src/services/logs-and-metrics/providers/datadog.ts:30",
+          "has": "export const datadogAdapter"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings and administration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "Provider configuration forms under /dashboard/settings/*"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cloudflare",
+          "kind": "state change",
+          "what": "External DNS records updated"
+        },
+        {
+          "node": "Datadog",
+          "kind": "external message",
+          "what": "Telemetry forwarded by Vector agent"
+        }
+      ]
+    },
+    {
+      "name": "Enterprise license validation and cloud analytics",
+      "area": "amministrazione",
+      "types": [
+        "funzionale",
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "Administrator",
+        "Settings and administration screens",
+        "tRPC and OpenAPI endpoints",
+        "Enterprise and scheduled tasks",
+        "Dokploy License API",
+        "User and organization records",
+        "Google Tag Manager",
+        "Docker Hub"
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Settings and administration screens",
+          "data": "enterprise license key submission",
+          "kind": "attiva",
+          "cite": "apps/dokploy/components/proprietary/license-keys/license-key.tsx:18",
+          "has": "api.licenseKey.activate.useMutation()"
+        },
+        {
+          "from": "Settings and administration screens",
+          "to": "tRPC and OpenAPI endpoints",
+          "data": "licenseKey.activate mutation",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/proprietary/license-key.ts:19",
+          "has": "activate: adminProcedure"
+        },
+        {
+          "from": "tRPC and OpenAPI endpoints",
+          "to": "Enterprise and scheduled tasks",
+          "data": "license validation call",
+          "kind": "chiama",
+          "cite": "apps/dokploy/server/api/routers/proprietary/license-key.ts:104",
+          "has": "validateLicenseKey(currentUser.licenseKey)"
+        },
+        {
+          "from": "Enterprise and scheduled tasks",
+          "to": "Dokploy License API",
+          "data": "POST /licenses/validate on activation and every 3 days",
+          "kind": "chiama",
+          "cite": "packages/server/src/utils/crons/enterprise.ts:47",
+          "has": "${LICENSE_KEY_URL}/licenses/validate"
+        },
+        {
+          "from": "Enterprise and scheduled tasks",
+          "to": "User and organization records",
+          "data": "updated enterprise license validity flag",
+          "kind": "scrive",
+          "cite": "packages/server/src/utils/crons/enterprise.ts:36",
+          "has": "isValidEnterpriseLicense: false"
+        },
+        {
+          "from": "Enterprise and scheduled tasks",
+          "to": "Docker Hub",
+          "data": "GET dokploy/dokploy tags for available updates",
+          "kind": "chiama",
+          "cite": "packages/server/src/services/settings.ts:55",
+          "has": "hub.docker.com/v2/repositories/dokploy/dokploy/tags"
+        },
+        {
+          "from": "Settings and administration screens",
+          "to": "Google Tag Manager",
+          "data": "cloud marketing script load and dataLayer events",
+          "kind": "usa",
+          "cite": "apps/dokploy/components/shared/analytics.tsx:52",
+          "has": "googletagmanager.com/gtm.js"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Settings and administration screens",
+          "kind": "controllo dell'interfaccia",
+          "what": "License activation form on /dashboard/settings/license"
+        },
+        {
+          "node": "Enterprise and scheduled tasks",
+          "kind": "orario",
+          "what": "enterprise-check cron job every 3 days"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User and organization records",
+          "kind": "state change",
+          "what": "Enterprise feature flag synchronized"
+        }
+      ]
+    },
+    {
+      "name": "Local bootstrap and server startup",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Developer",
+        "Bootstrap and CLI maintenance scripts",
+        "Host runtime data directory",
+        "Docker",
+        "Traefik",
+        "Primary database",
+        "Postgres",
+        "Custom HTTP and Next.js server",
+        "In-memory deployment queue"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Bootstrap and CLI maintenance scripts",
+          "data": "pnpm run dokploy:setup command",
+          "kind": "attiva",
+          "cite": "package.json:9",
+          "has": "pnpm --filter=dokploy run setup"
+        },
+        {
+          "from": "Bootstrap and CLI maintenance scripts",
+          "to": "Host runtime data directory",
+          "data": "created .docker or /etc/dokploy directories and Traefik YAML files",
+          "kind": "scrive",
+          "cite": "apps/dokploy/setup.ts:17",
+          "has": "setupDirectories();"
+        },
+        {
+          "from": "Bootstrap and CLI maintenance scripts",
+          "to": "Docker",
+          "data": "Swarm init, overlay network, Traefik container, and Postgres service",
+          "kind": "chiama",
+          "cite": "apps/dokploy/setup.ts:24",
+          "has": "await initializePostgres();"
+        },
+        {
+          "from": "Bootstrap and CLI maintenance scripts",
+          "to": "Traefik",
+          "data": "standalone Traefik startup",
+          "kind": "attiva",
+          "cite": "apps/dokploy/setup.ts:23",
+          "has": "initializeStandaloneTraefik();"
+        },
+        {
+          "from": "Bootstrap and CLI maintenance scripts",
+          "to": "Primary database",
+          "data": "Drizzle SQL migrations applied after setup",
+          "kind": "scrive",
+          "cite": "apps/dokploy/package.json:12",
+          "has": "pnpm run migration:run"
+        },
+        {
+          "from": "Primary database",
+          "to": "Postgres",
+          "data": "DDL schema migration statements",
+          "kind": "scrive",
+          "cite": "apps/dokploy/migration.ts:9",
+          "has": "await migrate(db, { migrationsFolder: \"drizzle\" })"
+        },
+        {
+          "from": "Developer",
+          "to": "Custom HTTP and Next.js server",
+          "data": "pnpm run dokploy:dev or start command",
+          "kind": "attiva",
+          "cite": "apps/dokploy/server/server.ts:70",
+          "has": "server.listen(PORT, HOST)"
+        },
+        {
+          "from": "Custom HTTP and Next.js server",
+          "to": "In-memory deployment queue",
+          "data": "deployment worker start in self-hosted mode",
+          "kind": "attiva",
+          "cite": "apps/dokploy/server/server.ts:98",
+          "has": "await startDeploymentWorker();"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Bootstrap and CLI maintenance scripts",
+          "kind": "comando",
+          "what": "pnpm run dokploy:setup"
+        },
+        {
+          "node": "Custom HTTP and Next.js server",
+          "kind": "avvio di un processo",
+          "what": "apps/dokploy/server/server.ts startup"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Postgres",
+          "kind": "state change",
+          "what": "Database running and migrated"
+        },
+        {
+          "node": "Custom HTTP and Next.js server",
+          "kind": "state change",
+          "what": "HTTP and WebSocket server listening on port 3000"
+        }
+      ]
+    },
+    {
+      "name": "CI verification and container release",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "CI and release workflows",
+        "Unit and integration test suite",
+        "Container image definitions",
+        "Docker Hub",
+        "Github Actions"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "CI and release workflows",
+          "data": "pull request or push to main and canary",
+          "kind": "attiva",
+          "cite": ".github/workflows/pull-request.yml:4",
+          "has": "pull_request:"
+        },
+        {
+          "from": "CI and release workflows",
+          "to": "Github Actions",
+          "data": "matrix jobs for build, test, test:real, typecheck, and Docker releases",
+          "kind": "chiama",
+          "cite": ".github/workflows/pull-request.yml:15",
+          "has": "job: [build, test, test:real, typecheck]"
+        },
+        {
+          "from": "CI and release workflows",
+          "to": "Unit and integration test suite",
+          "data": "pnpm test and pnpm test:real execution",
+          "kind": "attiva",
+          "cite": ".github/workflows/pull-request.yml:53",
+          "has": "pnpm ${{ matrix.job }}"
+        },
+        {
+          "from": "CI and release workflows",
+          "to": "Container image definitions",
+          "data": "multi-arch docker buildx builds for Dokploy, cloud, server, schedule, and monitoring",
+          "kind": "usa",
+          "cite": ".github/workflows/dokploy.yml:51",
+          "has": "docker/build-push-action"
+        },
+        {
+          "from": "CI and release workflows",
+          "to": "Docker Hub",
+          "data": "pushed multi-arch container images and combined manifests",
+          "kind": "scrive",
+          "cite": ".github/workflows/dokploy.yml:125",
+          "has": "docker buildx imagetools create"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CI and release workflows",
+          "kind": "evento del repository",
+          "what": "Pull request or push to main/canary"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "kind": "state change",
+          "what": "Published dokploy/dokploy, dokploy/monitoring, and cloud images"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": true
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": true
+    },
+    {
+      "name": "amministrazione",
+      "present": true
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/dokploy",
+      "manifest": "apps/dokploy/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/api",
+      "manifest": "apps/api/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/schedules",
+      "manifest": "apps/schedules/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/server",
+      "manifest": "packages/server/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/server/src/emails",
+      "manifest": "packages/server/src/emails/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/monitoring",
+      "manifest": "apps/monitoring/go.mod",
+      "kind": "go-module"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation, license, vendored spec, and generated specification files (README.md, CONTRIBUTING.md, GUIDES.md, SECURITY.md, TERMS_AND_CONDITIONS.md, CLAUDE.md, LICENSE.MD, LICENSE_PROPRIETARY.md, openapi.json, api-1.json, .nvmrc, .gitignore, .dockerignore, .worktreeinclude, pnpm-lock.yaml)",
+      "why": "Documentation, legal notices, lockfile, ignore rules, vendored Hostinger API spec (api-1.json), and generated OpenAPI output (openapi.json) rather than runtime source modules."
+    },
+    {
+      "what": "Secondary pluggable external providers not promoted to separate map nodes (AWS Route 53, OVH, Porkbun, Infomaniak DNS; AWS SSM, Doppler, Infisical, Phase, Scaleway Secret Manager; Azure OpenAI, Mistral AI, Cohere, Ollama, Gemini, Perplexity, OpenRouter, DeepInfra; Better Stack, Elasticsearch, InfluxDB, Grafana Loki, New Relic, Prometheus, Splunk, AWS CloudWatch; Gotify, ntfy, Mattermost, Lark, Microsoft Teams, Pushover; Chatwoot widget; Gravatar)",
+      "why": "Grouped under Cloud, DNS, Vault, AI and telemetry adapters and Notification and email dispatcher in the system map to keep the diagram readable; enumerated individually in graph.json."
+    },
+    {
+      "what": "External installer script (https://dokploy.com/install.sh) and downstream repositories synced by CI (Dokploy/website, Dokploy/mcp, Dokploy/cli, Dokploy/sdk)",
+      "why": "Referenced by .github/workflows/dokploy.yml, sync-openapi-docs.yml, and upgrade-integration-test.yml, but their source lives in external repositories outside this checkout."
+    }
+  ]
+}

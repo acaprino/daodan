@@ -68,6 +68,62 @@ def _walk(controls: list[dict]):
         yield from _walk(control.get("revealed") or [])
 
 
+def call_tree(edges: list[dict], roots: tuple[str, ...] = ()) -> list[dict]:
+    """The call tree rooted at the handler (and any server-side entry callers), `caller -> callee` with the snapshot
+    reference (`reference_id`), from the joined call edges of a pressed control (`T3.B.17`). Cycle-safe."""
+    if not edges:
+        return []
+    by_caller: dict[str, list[dict]] = {}
+    seen_edges: set[tuple] = set()
+    callees: set[str] = set()
+    for edge in sorted(edges, key=lambda item: (item.get("file") or "", item.get("line") or 0,
+                                                item.get("reference_id") or 0, item.get("callee") or "")):
+        caller, callee, ref = edge.get("caller"), edge.get("callee"), edge.get("reference_id")
+        if not caller or not callee:
+            continue
+        key = (caller, callee, ref)
+        if key in seen_edges:
+            continue
+        seen_edges.add(key)
+        by_caller.setdefault(caller, []).append(edge)
+        callees.add(callee)
+
+    def build(edge: dict, path: frozenset[str]) -> dict:
+        callee = edge["callee"]
+        children = [] if callee in path else [build(child, path | {callee}) for child in by_caller.get(callee, ())]
+        return {
+            "caller": edge["caller"], "callee": callee,
+            **({"caller_name": edge["caller_name"]} if edge.get("caller_name") else {}),
+            **({"callee_name": edge["callee_name"]} if edge.get("callee_name") else {}),
+            "reference_id": edge.get("reference_id"),
+            "file": edge.get("file"), "line": edge.get("line"),
+            **({"verdict": edge["verdict"]} if edge.get("verdict") else {}),
+            **({"calls": children} if children else {}),
+        }
+
+    ordered_roots = list(dict.fromkeys([
+        *(root for root in roots if root in by_caller),
+        *(caller for caller in by_caller if caller not in callees),
+    ]))
+    visited: set[str] = set()
+
+    def collect(caller: str) -> list[dict]:
+        nodes = [build(edge, frozenset({caller})) for edge in by_caller.get(caller, ())]
+        stack = list(nodes)
+        visited.add(caller)
+        while stack:
+            item = stack.pop()
+            visited.add(item["callee"])
+            stack.extend(item.get("calls") or ())
+        return nodes
+
+    tree = [node for root in ordered_roots for node in collect(root)]
+    for caller in list(by_caller):
+        if caller not in visited:
+            tree.extend(collect(caller))
+    return tree
+
+
 def candidates(apps: list[dict], static: list[dict], files: set[str]) -> list[dict]:
     # a row the static reader lost (an event on a component, a prop given to a child) is no candidate it has: a control
     # of the same name is what recovers it
@@ -83,21 +139,25 @@ def candidates(apps: list[dict], static: list[dict], files: set[str]) -> list[di
                 ran = sorted({(rel, call["line"], call["name"]) for call in control.get("calls", [])
                               if call.get("line") and (rel := _project(call.get("source"), files, folder))})
                 requests = list(dict.fromkeys(f"{item['method']} {_asked(item['url'])}" for item in control.get("requests", [])))
-                if not ran and not requests:
+                joined = control.get("joined") or []
+                if not ran and not requests and not joined:
                     continue  # nothing the press did is seen: not an entry
                 if ((control["name"] or "").strip().lower(), "click") in known:
                     continue  # the static reader has it
                 caught = control.get("handler") or {}
                 place = _project(caught.get("source") or caught.get("url"), files, folder) if caught.get("line") else None
+                tree = call_tree(joined, (control["handler_id"],) if control.get("handler_id") else ())
                 found.append({
                     "status": "candidate", "reader": "observed", "shape": "control", "kind": KIND,
                     "site": _path(page["url"]), "label": control["name"], "event": "click", "role": control["role"],
                     "occurrence": control.get("occurrence", 0), "declared_in": app.get("declared_in"),
                     **({"opened_by": control["opened_by"]} if control.get("opened_by") else {}),
                     "observed_calls": [f"{rel}:{line} {name}" for rel, line, name in ran[:CALLS]], "requests": requests,
+                    **({"calls": tree} if tree else {}),
                     **({"handler": f"{place}:{caught['line']} {caught['name']}", "handler_confidence": "observed",
                         "at": {"file": place, "line": caught["line"], "name": caught["name"],
                                **({"start": caught["start"]} if caught.get("start") else {})}} if place else
+                       {} if tree else
                        {"gap": f"the handler is not isolated: the press ran {len(ran)} project functions and sent "
                                f"{len(requests)} requests, and the coverage does not record which function the click "
                                "called"})})

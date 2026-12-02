@@ -21,7 +21,7 @@ import pytest
 
 from test_codebase_map_container_runner import bound, container, container_runner, manifest_of, entry_points, premap, recorder
 
-BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/sveltekit-routes"
+BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/sveltekit-routes"
 FIXTURE = BENCHMARK / "fixture"
 ANSWERS = json.loads((Path(__file__).parent / "fixtures/premap/sveltekit/answers.json").read_text(encoding="utf-8"))
 SOURCE = "sveltekit@daodan/premap/v3"  # v3: the route's `schema`

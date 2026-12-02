@@ -1,0 +1,1975 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "huginn",
+  "commit": "c769b539642887c6d7b4ac13e474a402d0a925f5",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["mise", "install"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:2",
+      "has": "ruby = \"4.0.10\"",
+      "needs": {
+        "files": [{"name": "mise.toml", "at": "mise.toml:1"}],
+        "tools": [{"name": "mise", "at": "mise.toml:1"}]
+      },
+      "what": "Installs the pinned Ruby 4.0.10 runtime declared in mise.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "huginn",
+      "root": ".",
+      "argv": ["npm", "exec", "--yes", "--package=npm@11.19.1", "--", "npm", "ci"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:80",
+      "has": "npm exec --yes --package=npm@11.19.1 -- npm ci",
+      "needs": {
+        "files": [
+          {"name": "package.json", "at": "package.json:1"},
+          {"name": "package-lock.json", "at": "package-lock.json:1"}
+        ],
+        "tools": [{"name": "npm", "at": ".github/workflows/ci.yml:80"}]
+      },
+      "what": "Installs exact Node.js packages (Font Awesome, Leaflet, vanilla-jsoneditor, esbuild, whatwg-url-without-unicode) in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "huginn",
+      "root": ".",
+      "argv": ["npm", "exec", "--yes", "--package=npm@11.19.1", "--", "npm", "ci", "--omit=dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Dockerfile:54",
+      "also_in": ["docker/single-process/Dockerfile:51"],
+      "has": "npm exec --yes --package=npm@11.19.1 -- npm ci --omit=dev",
+      "needs": {
+        "files": [
+          {"name": "package.json", "at": "package.json:1"},
+          {"name": "package-lock.json", "at": "package-lock.json:1"}
+        ],
+        "tools": [{"name": "npm", "at": "docker/multi-process/Dockerfile:54"}]
+      },
+      "what": "Installs production npm dependencies inside the multi-process and single-process Docker images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "huginn",
+      "root": ".",
+      "argv": ["npm", "install"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:72",
+      "also_in": ["doc/manual/installation.md:291"],
+      "configured_in": "package.json:3",
+      "has": "npm install",
+      "needs": {
+        "files": [{"name": "package.json", "at": "package.json:1"}],
+        "tools": [{"name": "npm", "at": "README.md:72"}]
+      },
+      "what": "Installs Node.js frontend and URL polyfill packages for local development or manual server installs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["cp", ".env.example", ".env"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/views/devise/registrations/new.html.erb:27",
+      "also_in": ["README.md:70"],
+      "has": "cp .env.example .env",
+      "needs": {
+        "files": [{"name": ".env.example", "at": ".env.example:4"}]
+      },
+      "what": "Creates the local .env file from .env.example required by GemfileHelper.load_dotenv unless CI=true or APP_SECRET_TOKEN is set.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/setup"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:1",
+      "has": "#!/usr/bin/env ruby",
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "files": [
+          {"name": "Gemfile", "at": "Gemfile:1"},
+          {"name": ".env", "at": "lib/gemfile_helper.rb:28"}
+        ],
+        "tools": [{"name": "ruby", "at": "mise.toml:2"}]
+      },
+      "what": "Runs the Rails development setup script (installs Bundler and gems, prepares the database, clears logs/tmp, restarts server).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["gem", "install", "bundler", "--conservative"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:17",
+      "inside": "bin/setup",
+      "has": "gem install bundler --conservative",
+      "needs": {
+        "tools": [{"name": "ruby", "at": "mise.toml:2"}]
+      },
+      "what": "Installs Bundler if not already available.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "install"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:18",
+      "also_in": ["docker/scripts/setup_env:160", "docker/test/scripts/test_env:17"],
+      "inside": "bin/setup",
+      "has": "bundle install",
+      "needs": {
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "lib/gemfile_helper.rb:77"},
+          {"name": "DATABASE_ADAPTER", "at": "Gemfile:198"}
+        ],
+        "files": [
+          {"name": "Gemfile", "at": "Gemfile:1"},
+          {"name": "Gemfile.lock", "at": "Gemfile.lock:1"}
+        ],
+        "tools": [
+          {"name": "ruby", "at": "Gemfile:3"},
+          {"name": "bundler", "at": "Gemfile.lock:914"}
+        ]
+      },
+      "what": "Installs Ruby gems declared in Gemfile and Gemfile.lock.",
+      "note": "Gemfile loads vendored dotenv and raises unless .env exists, CI=true, ON_HEROKU=true, or APP_SECRET_TOKEN is set (lib/gemfile_helper.rb:77).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "install"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/renovate_bundle_install_ruby.yml:33",
+      "has": "bundle install",
+      "needs": {
+        "files": [
+          {"name": "Gemfile", "at": "Gemfile:1"},
+          {"name": "Gemfile.lock", "at": "Gemfile.lock:1"}
+        ],
+        "tools": [
+          {"name": "ruby", "at": ".github/workflows/renovate_bundle_install_ruby.yml:29"},
+          {"name": "bundler", "at": "Gemfile.lock:914"}
+        ]
+      },
+      "what": "Installs gems in the Renovate Ruby version update CI workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["APP_SECRET_TOKEN=$APP_SECRET_TOKEN", "DATABASE_ADAPTER=mysql2", "ON_HEROKU=true", "bundle", "install"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Dockerfile:50",
+      "also_in": ["docker/single-process/Dockerfile:47"],
+      "has": "DATABASE_ADAPTER=mysql2 ON_HEROKU=true bundle install",
+      "needs": {
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "docker/multi-process/Dockerfile:50"},
+          {"name": "DATABASE_ADAPTER", "at": "docker/multi-process/Dockerfile:50"},
+          {"name": "ON_HEROKU", "at": "docker/multi-process/Dockerfile:50"},
+          {"name": "ADDITIONAL_GEMS", "at": "docker/multi-process/Dockerfile:43"}
+        ],
+        "files": [
+          {"name": "Gemfile", "at": "docker/multi-process/Dockerfile:37"},
+          {"name": "Gemfile.lock", "at": "docker/multi-process/Dockerfile:37"}
+        ],
+        "tools": [
+          {"name": "ruby", "at": "docker/multi-process/Dockerfile:11"},
+          {"name": "bundler", "at": "docker/multi-process/Dockerfile:47"}
+        ]
+      },
+      "what": "Installs production gems (without development/test) with both mysql2 and pg adapters during Docker image builds.",
+      "note": "The Dockerfile supplies a literal placeholder for APP_SECRET_TOKEN on this line; replaced here with $APP_SECRET_TOKEN.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/rails", "db:prepare"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:26",
+      "inside": "bin/setup",
+      "has": "bin/rails db:prepare",
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "commands": [{"name": "bundle install", "at": "bin/setup:18"}]
+      },
+      "what": "Creates, migrates, and seeds the development database if it does not yet exist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:create", "db:migrate"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:83",
+      "has": "bundle exec rake db:create db:migrate",
+      "before": [
+        {"root": ".", "argv": ["npm", "exec", "--yes", "--package=npm@11.19.1", "--", "npm", "ci"], "declared_in": ".github/workflows/ci.yml:80"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "mysql", "at": ".github/workflows/ci.yml:39"},
+          {"name": "postgres", "at": ".github/workflows/ci.yml:50"}
+        ],
+        "env": [
+          {"name": "DATABASE_ADAPTER", "at": ".github/workflows/ci.yml:33"},
+          {"name": "DATABASE_HOST", "at": ".github/workflows/ci.yml:34"},
+          {"name": "DATABASE_USERNAME", "at": ".github/workflows/ci.yml:35"},
+          {"name": "DATABASE_PASSWORD", "at": ".github/workflows/ci.yml:36"},
+          {"name": "NATIVE_JSON_COLUMNS", "at": ".github/workflows/ci.yml:37"}
+        ],
+        "tools": [
+          {"name": "ruby", "at": ".github/workflows/ci.yml:73"},
+          {"name": "bundler", "at": ".github/workflows/ci.yml:76"}
+        ]
+      },
+      "what": "Creates and migrates the test database in GitHub Actions CI before running RSpec.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:create", "db:migrate"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/test/scripts/test_env:18",
+      "inside": "docker/test/scripts/test_env",
+      "has": "bundle exec rake db:create db:migrate",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "docker/test/scripts/test_env:17"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "mysql", "at": "docker/test/develop.yml:2"},
+          {"name": "postgres", "at": "docker/test/develop.yml:13"}
+        ],
+        "env": [
+          {"name": "RAILS_ENV", "at": "docker/test/scripts/test_env:9"},
+          {"name": "DATABASE_ADAPTER", "at": "docker/test/develop.yml:34"},
+          {"name": "DATABASE_HOST", "at": "docker/test/develop.yml:35"},
+          {"name": "DATABASE_USERNAME", "at": "docker/test/develop.yml:36"},
+          {"name": "DATABASE_PASSWORD", "at": "docker/test/develop.yml:37"},
+          {"name": "TEST_DATABASE_NAME", "at": "docker/test/develop.yml:38"}
+        ]
+      },
+      "what": "Creates and migrates the test database inside the Docker test container before executing specs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:create"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/scripts/foreman.sh:22",
+      "also_in": [".s2i/bin/run:19", "README.md:73"],
+      "inside": "docker/multi-process/scripts/foreman.sh",
+      "has": "bundle exec rake db:create",
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:2"},
+          {"name": "DATABASE_NAME", "at": "config/database.yml:4"},
+          {"name": "DATABASE_USERNAME", "at": "config/database.yml:6"},
+          {"name": "DATABASE_PASSWORD", "at": "config/database.yml:7"},
+          {"name": "DATABASE_HOST", "at": "config/database.yml:8"},
+          {"name": "DATABASE_PORT", "at": "config/database.yml:9"}
+        ],
+        "commands": [{"name": "bundle install", "at": "docker/scripts/setup_env:160"}]
+      },
+      "what": "Creates the configured MySQL or PostgreSQL database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:migrate"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/scripts/foreman.sh:27",
+      "also_in": [".s2i/bin/run:24", "app.json:26", "README.md:73"],
+      "inside": "docker/multi-process/scripts/foreman.sh",
+      "has": "bundle exec rake db:migrate",
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:2"},
+          {"name": "NATIVE_JSON_COLUMNS", "at": "config/application.rb:51"}
+        ],
+        "commands": [{"name": "bundle exec rake db:create", "at": "docker/multi-process/scripts/foreman.sh:22"}]
+      },
+      "what": "Runs ActiveRecord database migrations (including native JSON migrations when NATIVE_JSON_COLUMNS is set).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:seed"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/scripts/foreman.sh:31",
+      "also_in": [".s2i/bin/run:30", "README.md:73"],
+      "inside": "docker/multi-process/scripts/foreman.sh",
+      "has": "bundle exec rake db:seed",
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "SEED_USERNAME", "at": "db/seeds/seeder.rb:13"},
+          {"name": "SEED_EMAIL", "at": "db/seeds/seeder.rb:12"},
+          {"name": "SEED_PASSWORD", "at": "db/seeds/seeder.rb:8"},
+          {"name": "DEFAULT_SCENARIO_FILE", "at": "app/importers/default_scenario_importer.rb:11"}
+        ],
+        "commands": [{"name": "bundle exec rake db:migrate", "at": "docker/multi-process/scripts/foreman.sh:27"}]
+      },
+      "what": "Seeds the initial administrator account and default starter Scenario idempotently if no users exist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:create", "RAILS_ENV=${RAILS_ENV}"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/single-process/scripts/init:18",
+      "inside": "docker/single-process/scripts/init",
+      "has": "bundle exec rake db:create RAILS_ENV=${RAILS_ENV}",
+      "needs": {
+        "services": [{"name": "mysql", "at": "docker/single-process/docker-compose.yml:8"}],
+        "env": [{"name": "RAILS_ENV", "at": "docker/single-process/scripts/init:18"}]
+      },
+      "what": "Creates the database in the single-process web container when DO_NOT_CREATE_DATABASE is unset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:migrate", "RAILS_ENV=${RAILS_ENV}"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/single-process/scripts/init:22",
+      "inside": "docker/single-process/scripts/init",
+      "has": "bundle exec rake db:migrate RAILS_ENV=${RAILS_ENV}",
+      "needs": {
+        "services": [{"name": "mysql", "at": "docker/single-process/docker-compose.yml:8"}],
+        "env": [{"name": "RAILS_ENV", "at": "docker/single-process/scripts/init:22"}]
+      },
+      "what": "Runs schema migrations in the single-process web container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:abort_if_pending_migrations", "RAILS_ENV=${RAILS_ENV}"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/single-process/scripts/init:26",
+      "inside": "docker/single-process/scripts/init",
+      "has": "bundle exec rake db:abort_if_pending_migrations RAILS_ENV=${RAILS_ENV}",
+      "needs": {
+        "services": [{"name": "mysql", "at": "docker/single-process/docker-compose.yml:8"}],
+        "env": [{"name": "RAILS_ENV", "at": "docker/single-process/scripts/init:26"}]
+      },
+      "what": "Polls until the web container finishes database migrations before booting a single-process worker container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:seed", "RAILS_ENV=${RAILS_ENV}"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/single-process/scripts/init:34",
+      "inside": "docker/single-process/scripts/init",
+      "has": "bundle exec rake db:seed RAILS_ENV=${RAILS_ENV}",
+      "needs": {
+        "services": [{"name": "mysql", "at": "docker/single-process/docker-compose.yml:8"}],
+        "env": [
+          {"name": "RAILS_ENV", "at": "docker/single-process/scripts/init:34"},
+          {"name": "SEED_USERNAME", "at": "db/seeds/seeder.rb:13"},
+          {"name": "SEED_EMAIL", "at": "db/seeds/seeder.rb:12"},
+          {"name": "SEED_PASSWORD", "at": "db/seeds/seeder.rb:8"}
+        ]
+      },
+      "what": "Seeds the initial admin user and default Scenario in the single-process web container when DO_NOT_SEED is unset.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["rake", "database_test:ping"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/scripts/foreman.sh:13",
+      "inside": "docker/multi-process/scripts/foreman.sh",
+      "configured_in": "lib/tasks/database_test.rake:3",
+      "has": "rake database_test:ping",
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "DATABASE_INITIAL_CONNECT_MAX_RETRIES", "at": "docker/multi-process/scripts/foreman.sh:10"},
+          {"name": "DATABASE_INITIAL_CONNECT_SLEEP", "at": "docker/multi-process/scripts/foreman.sh:15"}
+        ]
+      },
+      "what": "Verifies database connectivity in a retry loop before creating, migrating, and starting Huginn.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["APP_SECRET_TOKEN=$APP_SECRET_TOKEN", "DATABASE_ADAPTER=mysql2", "ON_HEROKU=true", "bundle", "exec", "bootsnap", "precompile", "--gemfile", "app/", "lib/", "config/"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Dockerfile:56",
+      "also_in": ["docker/single-process/Dockerfile:53"],
+      "has": "bundle exec bootsnap precompile --gemfile app/ lib/ config/",
+      "needs": {
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "docker/multi-process/Dockerfile:56"},
+          {"name": "DATABASE_ADAPTER", "at": "docker/multi-process/Dockerfile:56"},
+          {"name": "ON_HEROKU", "at": "docker/multi-process/Dockerfile:56"}
+        ],
+        "commands": [{"name": "bundle install", "at": "docker/multi-process/Dockerfile:50"}]
+      },
+      "what": "Precompiles Bootsnap Ruby bytecode caches for faster container startup.",
+      "note": "The Dockerfile supplies a literal placeholder for APP_SECRET_TOKEN on this line; replaced here with $APP_SECRET_TOKEN.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["go", "install", "github.com/stripe/smokescreen@${SMOKESCREEN_COMMIT}"],
+      "shell": true,
+      "env": {"CGO_ENABLED": "0"},
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Dockerfile:9",
+      "also_in": ["docker/single-process/Dockerfile:9"],
+      "has": "go install \"github.com/stripe/smokescreen@${SMOKESCREEN_COMMIT}\"",
+      "needs": {
+        "env": [{"name": "SMOKESCREEN_COMMIT", "at": "docker/multi-process/Dockerfile:5"}],
+        "tools": [{"name": "go", "at": "docker/multi-process/Dockerfile:7"}]
+      },
+      "what": "Compiles the static Stripe Smokescreen egress proxy binary bundled into the Docker images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["/scripts/prepare"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Dockerfile:18",
+      "also_in": ["docker/single-process/Dockerfile:18"],
+      "configured_in": "docker/scripts/prepare:1",
+      "has": "/scripts/prepare",
+      "what": "Installs OS build libraries, Graphviz, libmysqlclient, libpq, Node.js LTS, and jq in the Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["/scripts/standalone-packages"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Dockerfile:23",
+      "configured_in": "docker/multi-process/scripts/standalone-packages:1",
+      "has": "/scripts/standalone-packages",
+      "what": "Installs embedded MySQL 8.4 server and supervisord inside the multi-process standalone Docker image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["dot", "-c"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".profile.d/graphviz.sh:7",
+      "inside": ".profile.d/graphviz.sh",
+      "has": "dot -c",
+      "needs": {
+        "tools": [{"name": "graphviz", "at": "Aptfile:1"}]
+      },
+      "what": "Registers Graphviz plugins on Heroku dyno startup after APT buildpack extraction.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["foreman", "export", "runit", "-a", "huginn", "-l", "/home/huginn/huginn/log", "/etc/service"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/production.rake:60",
+      "inside": "lib/tasks/production.rake",
+      "has": "foreman export runit -a huginn -l /home/huginn/huginn/log /etc/service",
+      "needs": {
+        "files": [{"name": "Procfile", "at": "Procfile:6"}],
+        "tools": [
+          {"name": "foreman", "at": "Gemfile:110"},
+          {"name": "runit", "at": "lib/tasks/production.rake:11"}
+        ]
+      },
+      "what": "Exports the Procfile processes as runit services under /etc/service via sudo bundle exec rake production:export.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "builds",
+      "unit": "huginn",
+      "root": ".",
+      "argv": ["esbuild", "--bundle", "--minify", "--format=iife", "--target=es2020", "--outfile=tmp/build/url-polyfill.js", "build/url-polyfill-entry.js"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "esbuild --bundle --minify --format=iife --target=es2020 --outfile=tmp/build/url-polyfill.js build/url-polyfill-entry.js",
+      "needs": {
+        "files": [{"name": "build/url-polyfill-entry.js", "at": "build/url-polyfill-entry.js:1"}],
+        "commands": [{"name": "npm ci", "at": ".github/workflows/ci.yml:80"}]
+      },
+      "what": "Bundles the minified WHATWG URL polyfill into tmp/build/url-polyfill.js for JavaScriptAgent's MiniRacer V8 runtime.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "huginn",
+      "root": ".",
+      "argv": ["npm", "run", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/javascript_agent.rake:4",
+      "inside": "lib/tasks/javascript_agent.rake",
+      "has": "sh \"npm run build\"",
+      "needs": {
+        "files": [{"name": "package.json", "at": "package.json:11"}],
+        "commands": [{"name": "npm ci", "at": ".github/workflows/ci.yml:80"}]
+      },
+      "what": "Runs the package.json esbuild script to produce tmp/build/url-polyfill.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "javascript_agent:build_url_polyfill"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/javascript_agent.rake:3",
+      "has": "task :build_url_polyfill",
+      "needs": {
+        "commands": [{"name": "npm ci", "at": ".github/workflows/ci.yml:80"}]
+      },
+      "what": "Rake bridge task that invokes npm run build and is automatically hooked ahead of assets:precompile and spec.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["APP_SECRET_TOKEN=$APP_SECRET_TOKEN", "DATABASE_ADAPTER=mysql2", "ON_HEROKU=true", "bundle", "exec", "rake", "assets:clean", "assets:precompile"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Dockerfile:57",
+      "also_in": ["docker/single-process/Dockerfile:54"],
+      "has": "bundle exec rake assets:clean assets:precompile",
+      "before": [
+        {"root": ".", "argv": ["npm", "exec", "--yes", "--package=npm@11.19.1", "--", "npm", "ci", "--omit=dev"], "declared_in": "docker/multi-process/Dockerfile:54"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "docker/multi-process/Dockerfile:57"},
+          {"name": "DATABASE_ADAPTER", "at": "docker/multi-process/Dockerfile:57"},
+          {"name": "ON_HEROKU", "at": "docker/multi-process/Dockerfile:57"}
+        ],
+        "commands": [
+          {"name": "bundle install", "at": "docker/multi-process/Dockerfile:50"},
+          {"name": "npm ci --omit=dev", "at": "docker/multi-process/Dockerfile:54"}
+        ]
+      },
+      "what": "Precompiles Sprockets CSS/JS/font assets and triggers javascript_agent:build_url_polyfill during Docker builds.",
+      "note": "The Dockerfile supplies a literal placeholder for APP_SECRET_TOKEN on this line; replaced here with $APP_SECRET_TOKEN.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "assets:precompile", "RAILS_ENV=production"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/manual/installation.md:292",
+      "configured_in": "config/initializers/assets.rb:3",
+      "has": "bundle exec rake assets:precompile RAILS_ENV=production",
+      "before": [
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "doc/manual/installation.md:291"}
+      ],
+      "needs": {
+        "env": [{"name": "RAILS_ENV", "at": "doc/manual/installation.md:292"}],
+        "commands": [
+          {"name": "bundle install", "at": "doc/manual/installation.md:272"},
+          {"name": "npm install", "at": "doc/manual/installation.md:291"}
+        ]
+      },
+      "what": "Precompiles production Sprockets assets and the URL polyfill bundle on a manual server installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": "docker/multi-process",
+      "argv": ["docker", "build", "-t", "ghcr.io/huginn/huginn", "."],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Makefile:2",
+      "has": "docker build -t ghcr.io/huginn/huginn .",
+      "needs": {
+        "files": [{"name": "docker/multi-process/Dockerfile", "at": "docker/multi-process/Dockerfile:11"}],
+        "tools": [{"name": "docker", "at": "docker/multi-process/Makefile:2"}]
+      },
+      "what": "Builds the all-in-one multi-process Huginn Docker image.",
+      "note": "docker/multi-process/Dockerfile copies paths relative to the repository root (docker/scripts/prepare), so docker build needs context '.' from repo root with -f docker/multi-process/Dockerfile (as used in .github/workflows/ci.yml:226 and docker/multi-process/develop.yml:18).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["docker", "build", "--rm=true", "--tag={yourname}/huginn", "-f", "docker/single-process/Dockerfile", "."],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docker/single-process/README.md:141",
+      "configured_in": "docker/single-process/Dockerfile:11",
+      "has": "docker build --rm=true --tag={yourname}/huginn -f docker/single-process/Dockerfile .",
+      "needs": {
+        "files": [{"name": "docker/single-process/Dockerfile", "at": "docker/single-process/Dockerfile:11"}],
+        "tools": [{"name": "docker", "at": "docker/single-process/README.md:141"}]
+      },
+      "what": "Builds the single-process Huginn Docker image from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": "docker/test",
+      "argv": ["docker", "compose", "-f", "develop.yml", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docker/test/README.md:15",
+      "configured_in": "docker/test/develop.yml:27",
+      "has": "docker compose -f develop.yml build",
+      "needs": {
+        "files": [
+          {"name": "docker/test/develop.yml", "at": "docker/test/develop.yml:1"},
+          {"name": "docker/test/Dockerfile", "at": "docker/test/Dockerfile:1"}
+        ],
+        "tools": [{"name": "docker", "at": "docker/test/README.md:15"}]
+      },
+      "what": "Builds the Chrome-enabled Huginn test container images defined in docker/test/develop.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["docker", "build", "-f", "docker/test/Dockerfile", "."],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker/test/Dockerfile:2",
+      "has": "FROM ${HUGINN_IMAGE}",
+      "needs": {
+        "env": [{"name": "HUGINN_IMAGE", "at": "docker/test/Dockerfile:1"}],
+        "tools": [{"name": "docker", "at": "docker/test/Dockerfile:2"}]
+      },
+      "what": "Builds the Huginn test Docker image with Google Chrome and ChromeDriver on top of HUGINN_IMAGE.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "tests",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake"],
+      "runner": "rspec",
+      "scope": "ui",
+      "surface": "web",
+      "port": null,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:86",
+      "has": "bundle exec rake",
+      "before": [
+        {"root": ".", "argv": ["npm", "exec", "--yes", "--package=npm@11.19.1", "--", "npm", "ci"], "declared_in": ".github/workflows/ci.yml:80"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:create", "db:migrate"], "declared_in": ".github/workflows/ci.yml:83"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "mysql", "at": ".github/workflows/ci.yml:39"},
+          {"name": "postgres", "at": ".github/workflows/ci.yml:50"}
+        ],
+        "env": [
+          {"name": "DATABASE_ADAPTER", "at": ".github/workflows/ci.yml:33"},
+          {"name": "DATABASE_HOST", "at": ".github/workflows/ci.yml:34"},
+          {"name": "DATABASE_USERNAME", "at": ".github/workflows/ci.yml:35"},
+          {"name": "DATABASE_PASSWORD", "at": ".github/workflows/ci.yml:36"},
+          {"name": "NATIVE_JSON_COLUMNS", "at": ".github/workflows/ci.yml:37"},
+          {"name": "CI", "at": "spec/rails_helper.rb:6"}
+        ],
+        "tools": [
+          {"name": "ruby", "at": ".github/workflows/ci.yml:73"},
+          {"name": "bundler", "at": ".github/workflows/ci.yml:76"},
+          {"name": "npm", "at": ".github/workflows/ci.yml:80"},
+          {"name": "google-chrome", "at": "spec/capybara_helper.rb:37"}
+        ]
+      },
+      "what": "Runs the full RSpec unit, controller/integration, and Capybara/Selenium headless Chrome feature test suite in CI across MySQL 8.4 and PostgreSQL.",
+      "note": "Default Rake task invokes spec (enhanced with javascript_agent:build_url_polyfill at lib/tasks/javascript_agent.rake:9). Capybara binds an ephemeral localhost port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake"],
+      "runner": "rspec",
+      "scope": "ui",
+      "surface": "web",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/test/Dockerfile:43",
+      "has": "CMD [\"bundle\", \"exec\", \"rake\"]",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "docker/test/scripts/test_env:17"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:create", "db:migrate"], "declared_in": "docker/test/scripts/test_env:18"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "mysql", "at": "docker/test/develop.yml:2"},
+          {"name": "postgres", "at": "docker/test/develop.yml:13"}
+        ],
+        "env": [
+          {"name": "RAILS_ENV", "at": "docker/test/Dockerfile:38"},
+          {"name": "CHROME_BIN", "at": "docker/test/Dockerfile:37"},
+          {"name": "DATABASE_ADAPTER", "at": "docker/test/develop.yml:34"},
+          {"name": "DATABASE_HOST", "at": "docker/test/develop.yml:35"},
+          {"name": "DATABASE_USERNAME", "at": "docker/test/develop.yml:36"},
+          {"name": "DATABASE_PASSWORD", "at": "docker/test/develop.yml:37"},
+          {"name": "TEST_DATABASE_NAME", "at": "docker/test/develop.yml:38"},
+          {"name": "CI", "at": "docker/test/develop.yml:32"}
+        ],
+        "tools": [
+          {"name": "google-chrome", "at": "docker/test/Dockerfile:18"},
+          {"name": "chromedriver", "at": "docker/test/Dockerfile:32"}
+        ]
+      },
+      "what": "Runs the full RSpec and Capybara/Selenium test suite inside the test Docker container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "docker/test",
+      "argv": ["docker", "compose", "-f", "develop.yml", "run", "--rm", "test_mysql"],
+      "runner": "rspec",
+      "scope": "ui",
+      "surface": "web",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docker/test/README.md:20",
+      "configured_in": "docker/test/develop.yml:25",
+      "has": "docker compose -f develop.yml run --rm test_mysql",
+      "before": [
+        {"root": "docker/test", "argv": ["docker", "compose", "-f", "develop.yml", "build"], "declared_in": "docker/test/README.md:15"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "docker/test/develop.yml:2"}],
+        "tools": [{"name": "docker", "at": "docker/test/README.md:20"}]
+      },
+      "what": "Starts the MySQL 8.4 container and runs the full RSpec and Capybara test suite against it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "docker/test",
+      "argv": ["docker", "compose", "-f", "develop.yml", "run", "--rm", "test_postgres"],
+      "runner": "rspec",
+      "scope": "ui",
+      "surface": "web",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docker/test/README.md:26",
+      "configured_in": "docker/test/develop.yml:45",
+      "has": "docker compose -f develop.yml run --rm test_postgres",
+      "before": [
+        {"root": "docker/test", "argv": ["docker", "compose", "-f", "develop.yml", "build"], "declared_in": "docker/test/README.md:15"}
+      ],
+      "needs": {
+        "services": [{"name": "postgres", "at": "docker/test/develop.yml:13"}],
+        "tools": [{"name": "docker", "at": "docker/test/README.md:26"}]
+      },
+      "what": "Starts the PostgreSQL container and runs the full RSpec and Capybara test suite against it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "spec:nofeatures"],
+      "runner": "rspec",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/rspec.rake:4",
+      "has": "RSpec::Core::RakeTask.new(:nofeatures)",
+      "before": [
+        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": "lib/tasks/javascript_agent.rake:4"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:create", "db:migrate"], "declared_in": ".github/workflows/ci.yml:83"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:17"}],
+        "env": [
+          {"name": "RAILS_ENV", "at": "spec/rails_helper.rb:1"},
+          {"name": "RSPEC_TASK", "at": "lib/tasks/rspec.rake:5"},
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:17"},
+          {"name": "TEST_DATABASE_NAME", "at": "config/database.yml:19"}
+        ]
+      },
+      "what": "Runs all non-browser RSpec suites (models, controllers, jobs, concerns, lib, migrations, helpers, requests) without loading Capybara or Chrome.",
+      "note": "Requires tmp/build/url-polyfill.js built beforehand via npm run build because lib/tasks/javascript_agent.rake:8 enhances only assets:precompile and spec, not spec:nofeatures, while spec/models/agents/java_script_agent_spec.rb exercises URL polyfill fetch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bundle", "exec", "rspec"],
+      "runner": "rspec",
+      "scope": "ui",
+      "surface": "web",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:88",
+      "also_in": ["CONTRIBUTING.md:19"],
+      "configured_in": "bin/rspec:8",
+      "has": "bundle exec rspec",
+      "before": [
+        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": "lib/tasks/javascript_agent.rake:4"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:create", "db:migrate"], "declared_in": ".github/workflows/ci.yml:83"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:17"}],
+        "env": [
+          {"name": "RAILS_ENV", "at": "spec/rails_helper.rb:1"},
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:17"},
+          {"name": "USE_HEADED_CHROME", "at": "spec/capybara_helper.rb:40"},
+          {"name": "CHROME_BIN", "at": "spec/capybara_helper.rb:23"}
+        ],
+        "tools": [{"name": "google-chrome", "at": "spec/capybara_helper.rb:37"}]
+      },
+      "what": "Runs all RSpec tests directly including Capybara feature specs.",
+      "note": "Requires tmp/build/url-polyfill.js to be built beforehand via npm run build because javascript_agent:build_url_polyfill only hooks rake spec.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rspec", "spec/lib/container_downloads_spec.rb"],
+      "runner": "rspec",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/container-downloads.yml:48",
+      "has": "bundle exec rspec spec/lib/container_downloads_spec.rb",
+      "needs": {
+        "tools": [
+          {"name": "ruby", "at": ".github/workflows/container-downloads.yml:45"},
+          {"name": "bundler", "at": ".github/workflows/container-downloads.yml:46"}
+        ]
+      },
+      "what": "Runs the standalone unit spec for GHCR and Docker Hub download counter collection in CI.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bundle", "exec", "puma", "-C", "config/puma.rb"],
+      "port": 3000,
+      "port_in": "config/puma.rb:30",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Procfile:6",
+      "also_in": ["docker/single-process/scripts/init:39"],
+      "has": "bundle exec puma -C config/puma.rb",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "README.md:72"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:create"], "declared_in": "docker/multi-process/scripts/foreman.sh:22"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:seed"], "declared_in": "docker/multi-process/scripts/foreman.sh:31"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "config/application.rb:36"},
+          {"name": "PORT", "at": "config/puma.rb:30"},
+          {"name": "IP", "at": "config/puma.rb:30"},
+          {"name": "RAILS_ENV", "at": "config/puma.rb:5"},
+          {"name": "WEB_CONCURRENCY", "at": "config/puma.rb:33"},
+          {"name": "RAILS_MAX_THREADS", "at": "config/puma.rb:24"},
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:2"},
+          {"name": "DATABASE_NAME", "at": "config/database.yml:4"},
+          {"name": "DATABASE_USERNAME", "at": "config/database.yml:6"},
+          {"name": "DATABASE_PASSWORD", "at": "config/database.yml:7"},
+          {"name": "DOMAIN", "at": "config/environments/development.rb:7"}
+        ],
+        "files": [{"name": "config/puma.rb", "at": "config/puma.rb:1"}]
+      },
+      "what": "Starts the Rails web application under Puma (binds 0.0.0.0:3000 by default, or tmp/sockets/puma.sock in production when IP and PORT are blank).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rails", "runner", "bin/threaded.rb"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Procfile:7",
+      "also_in": ["deployment/heroku/puma.rb:3"],
+      "has": "bundle exec rails runner bin/threaded.rb",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "bin/pre_runner_boot.rb:11"},
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:2"},
+          {"name": "SCHEDULER_FREQUENCY", "at": "lib/agent_runner.rb:17"},
+          {"name": "DELAYED_JOB_MAX_RUNTIME", "at": "config/initializers/delayed_job.rb:3"},
+          {"name": "DELAYED_JOB_SLEEP_DELAY", "at": "config/initializers/delayed_job.rb:7"}
+        ],
+        "files": [{"name": "bin/threaded.rb", "at": "bin/threaded.rb:5"}]
+      },
+      "what": "Starts the headless all-in-one threaded AgentRunner worker (HuginnScheduler, DelayedJobWorker, JabberAgent, and LocalFileAgent).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rails", "runner", "bin/agent_runner.rb"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Procfile:11",
+      "also_in": ["Procfile:26", "UPGRADING.md:130"],
+      "has": "bundle exec rails runner bin/agent_runner.rb",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "bin/pre_runner_boot.rb:11"},
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:2"},
+          {"name": "SCHEDULER_FREQUENCY", "at": "lib/agent_runner.rb:17"}
+        ],
+        "files": [{"name": "bin/agent_runner.rb", "at": "bin/agent_runner.rb:9"}]
+      },
+      "what": "Starts the headless AgentRunner process without DelayedJobWorker (runs HuginnScheduler and LongRunnable agents alongside delayed_job_master).",
+      "note": "Commented out in Procfile as the opt-in multi-process worker topology paired with delayed_job_master.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["env", "DELAYED_JOB_WORKERS=2", "bundle", "exec", "bin/delayed_job_master", "-c", "config/delayed_job_master.rb"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Procfile:12",
+      "also_in": ["Procfile:27", "UPGRADING.md:131"],
+      "has": "env DELAYED_JOB_WORKERS=2 bundle exec bin/delayed_job_master -c config/delayed_job_master.rb",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "DELAYED_JOB_WORKERS", "at": "config/delayed_job_master.rb:10"},
+          {"name": "DELAYED_JOB_MAX_MEMORY", "at": "config/delayed_job_master.rb:14"},
+          {"name": "DELAYED_JOB_MAX_RUNTIME", "at": "config/initializers/delayed_job.rb:3"},
+          {"name": "DELAYED_JOB_SLEEP_DELAY", "at": "config/initializers/delayed_job.rb:7"},
+          {"name": "DELAYED_JOB_SHUTDOWN_GRACE", "at": "lib/delayed_job_watchdog/master.rb:46"},
+          {"name": "APP_SECRET_TOKEN", "at": "config/application.rb:36"},
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:2"}
+        ],
+        "files": [{"name": "config/delayed_job_master.rb", "at": "config/delayed_job_master.rb:1"}]
+      },
+      "what": "Starts the headless multi-process Delayed::Master worker supervisor consuming the SQL delayed_jobs queue with memory limits and watchdog supervision.",
+      "note": "Commented out in Procfile as the opt-in multi-process replacement for the in-thread DelayedJobWorker inside bin/threaded.rb.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rails", "runner", "bin/schedule.rb"],
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "bin/pre_runner_boot.rb:11"},
+          {"name": "EVENT_EXPIRATION_CHECK", "at": "lib/huginn_scheduler.rb:124"},
+          {"name": "FAILED_JOBS_TO_KEEP", "at": "lib/huginn_scheduler.rb:190"},
+          {"name": "TIMEZONE", "at": "lib/huginn_scheduler.rb:115"}
+        ]
+      },
+      "rests_on": ["bin/schedule.rb:8", "bin/pre_runner_boot.rb:4", "lib/huginn_scheduler.rb:95"],
+      "why": "bin/schedule.rb runs AgentRunner.new(only: HuginnScheduler).run and requires rails runner per bin/pre_runner_boot.rb:4, though no Procfile line currently invokes it directly.",
+      "what": "Starts a standalone headless HuginnScheduler worker process without DelayedJobWorker or LongRunnable agents.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "script/delayed_job", "run"],
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "config/application.rb:36"},
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:2"}
+        ]
+      },
+      "rests_on": ["script/delayed_job:5", "Gemfile:97"],
+      "why": "script/delayed_job invokes Delayed::Command.new(ARGV).daemonize, whose foreground subcommand in the delayed_job gem is 'run'.",
+      "what": "Starts the legacy headless single-process Delayed::Job worker script in the foreground.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bundle", "exec", "foreman", "start"],
+      "port": 3000,
+      "port_in": "config/puma.rb:30",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/scripts/foreman.sh:35",
+      "also_in": ["README.md:74"],
+      "inside": "docker/multi-process/scripts/foreman.sh",
+      "has": "bundle exec foreman start",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "README.md:72"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:create"], "declared_in": "docker/multi-process/scripts/foreman.sh:22"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:seed"], "declared_in": "docker/multi-process/scripts/foreman.sh:31"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "config/application.rb:36"},
+          {"name": "PORT", "at": "config/puma.rb:30"},
+          {"name": "DATABASE_ADAPTER", "at": "config/database.yml:2"},
+          {"name": "DATABASE_NAME", "at": "config/database.yml:4"},
+          {"name": "DATABASE_USERNAME", "at": "config/database.yml:6"},
+          {"name": "DATABASE_PASSWORD", "at": "config/database.yml:7"}
+        ],
+        "files": [{"name": "Procfile", "at": "Procfile:6"}],
+        "tools": [{"name": "foreman", "at": "Gemfile:110"}]
+      },
+      "what": "Starts the whole Huginn system (Puma web server and Procfile background workers) together via Foreman.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bundle", "exec", "puma", "-C", "./deployment/heroku/puma.rb"],
+      "port": 3000,
+      "port_in": "deployment/heroku/puma.rb:27",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "deployment/heroku/Procfile.heroku:4",
+      "has": "bundle exec puma -C ./deployment/heroku/puma.rb",
+      "before": [
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "app.json:26"}
+      ],
+      "needs": {
+        "services": [{"name": "postgres", "at": "app.json:28"}],
+        "env": [
+          {"name": "PORT", "at": "deployment/heroku/puma.rb:27"},
+          {"name": "RAILS_ENV", "at": "deployment/heroku/puma.rb:2"},
+          {"name": "ON_HEROKU", "at": "app.json:18"},
+          {"name": "APP_SECRET_TOKEN", "at": "app.json:14"},
+          {"name": "DATABASE_URL", "at": "bin/setup_heroku:93"}
+        ],
+        "files": [{"name": "deployment/heroku/puma.rb", "at": "deployment/heroku/puma.rb:1"}]
+      },
+      "what": "Starts the whole Huginn system in one Heroku dyno: Puma web server spawning and supervising bin/threaded.rb as a child process.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [".s2i/bin/run"],
+      "port": 3000,
+      "port_in": "deployment/heroku/puma.rb:27",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".s2i/bin/run:39",
+      "has": "exec bundle exec ${WORKER_CMD}",
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:29"}],
+        "env": [
+          {"name": "WORKER_CMD", "at": ".s2i/bin/run:36"},
+          {"name": "RACK_ENV", "at": ".s2i/bin/run:34"},
+          {"name": "DATABASE_HOST", "at": ".s2i/bin/run:5"},
+          {"name": "DATABASE_PORT", "at": ".s2i/bin/run:11"},
+          {"name": "DO_NOT_CREATE_DATABASE", "at": ".s2i/bin/run:17"},
+          {"name": "DO_NOT_MIGRATE", "at": ".s2i/bin/run:22"},
+          {"name": "DO_NOT_SEED", "at": ".s2i/bin/run:27"}
+        ]
+      },
+      "what": "OpenShift S2I container entrypoint that creates, migrates, and seeds the database then execs WORKER_CMD (defaulting to Heroku single-dyno Puma + threaded worker).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "production:start"],
+      "port": null,
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "doc/manual/installation.md:378",
+      "configured_in": "lib/tasks/production.rake:36",
+      "has": "bundle exec rake production:start",
+      "before": [
+        {"root": ".", "argv": ["foreman", "export", "runit", "-a", "huginn", "-l", "/home/huginn/huginn/log", "/etc/service"], "declared_in": "lib/tasks/production.rake:60"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "runit", "at": "lib/tasks/production.rake:11"},
+          {"name": "nginx", "at": "deployment/nginx/huginn:12"}
+        ]
+      },
+      "what": "Starts all Foreman-exported runit Huginn services (web and workers) on a manual Linux server behind Nginx.",
+      "note": "In production with IP and PORT blank, Puma binds unix://tmp/sockets/puma.sock (config/puma.rb:28) proxied by Nginx on ports 80/443 (deployment/nginx/huginn:18, deployment/nginx/huginn-ssl:35).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["/scripts/init"],
+      "port": 3000,
+      "port_in": "docker/multi-process/Dockerfile:59",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Dockerfile:71",
+      "has": "CMD [\"/scripts/init\"]",
+      "needs": {
+        "env": [
+          {"name": "DO_NOT_RUN_JOBS", "at": "docker/multi-process/scripts/init:14"},
+          {"name": "START_MYSQL", "at": "docker/multi-process/scripts/bootstrap.sh:12"},
+          {"name": "ENABLE_SMOKESCREEN", "at": "docker/multi-process/scripts/bootstrap.sh:6"},
+          {"name": "PORT", "at": "docker/scripts/setup_env:63"}
+        ]
+      },
+      "what": "Multi-process Docker container CMD that prepares /tmp/.env, optionally disables jobs in Procfile, and launches supervisord for embedded MySQL, Smokescreen, and Foreman.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"],
+      "port": 3000,
+      "port_in": "docker/multi-process/Dockerfile:59",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/scripts/init:19",
+      "inside": "docker/multi-process/scripts/init",
+      "has": "exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf",
+      "needs": {
+        "files": [{"name": "docker/multi-process/scripts/supervisord.conf", "at": "docker/multi-process/scripts/supervisord.conf:1"}],
+        "tools": [{"name": "supervisord", "at": "docker/multi-process/scripts/init:19"}]
+      },
+      "what": "Runs supervisord inside the multi-process container to bootstrap optional MySQL and Smokescreen and then start Foreman.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["/scripts/foreman.sh"],
+      "port": 3000,
+      "port_in": "docker/multi-process/Dockerfile:59",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/scripts/foreman.conf:2",
+      "inside": "docker/multi-process/scripts/foreman.conf",
+      "has": "command=/scripts/foreman.sh",
+      "needs": {
+        "env": [
+          {"name": "INTENTIONALLY_SLEEP", "at": "docker/multi-process/scripts/foreman.sh:5"},
+          {"name": "DO_NOT_CREATE_DATABASE", "at": "docker/multi-process/scripts/foreman.sh:21"},
+          {"name": "DO_NOT_MIGRATE", "at": "docker/multi-process/scripts/foreman.sh:26"},
+          {"name": "DO_NOT_SEED", "at": "docker/multi-process/scripts/foreman.sh:30"}
+        ]
+      },
+      "what": "Supervisor program that waits for the database, runs db:create/migrate/seed, and execs bundle exec foreman start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["smokescreen", "--listen-ip", "127.0.0.1", "--listen-port", "4750", "${SMOKESCREEN_OPTS}"],
+      "shell": true,
+      "port": 4750,
+      "port_in": "docker/scripts/smokescreen:7",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/scripts/smokescreen:7",
+      "inside": "docker/scripts/smokescreen",
+      "has": "exec smokescreen --listen-ip 127.0.0.1 --listen-port 4750 ${SMOKESCREEN_OPTS}",
+      "needs": {
+        "env": [
+          {"name": "ENABLE_SMOKESCREEN", "at": "docker/multi-process/scripts/bootstrap.sh:6"},
+          {"name": "START_SMOKESCREEN", "at": "docker/multi-process/scripts/bootstrap.sh:6"},
+          {"name": "SMOKESCREEN_OPTS", "at": "docker/scripts/smokescreen:7"}
+        ],
+        "tools": [{"name": "smokescreen", "at": "docker/multi-process/Dockerfile:20"}]
+      },
+      "what": "Starts the headless Stripe Smokescreen egress proxy on loopback port 4750 inside Docker containers when enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["/usr/local/bin/mysqld_safe", "--init-file=/app/tmp/mysql_init.sql"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/scripts/mysqld.conf:4",
+      "inside": "docker/multi-process/scripts/mysqld.conf",
+      "has": "command=/usr/local/bin/mysqld_safe --init-file=/app/tmp/mysql_init.sql",
+      "needs": {
+        "env": [{"name": "START_MYSQL", "at": "docker/multi-process/scripts/bootstrap.sh:12"}]
+      },
+      "what": "Starts the embedded MySQL 8.4 server under supervisord inside the multi-process container when no external database is configured.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["/scripts/init"],
+      "port": 3000,
+      "port_in": "docker/single-process/Dockerfile:56",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/single-process/Dockerfile:59",
+      "has": "CMD [\"/scripts/init\"]",
+      "needs": {
+        "services": [{"name": "mysql", "at": "docker/single-process/docker-compose.yml:8"}],
+        "env": [
+          {"name": "WORKER_CMD", "at": "docker/single-process/scripts/init:6"},
+          {"name": "ENABLE_SMOKESCREEN", "at": "docker/single-process/scripts/init:12"},
+          {"name": "DO_NOT_CREATE_DATABASE", "at": "docker/single-process/scripts/init:17"},
+          {"name": "DO_NOT_SEED", "at": "docker/single-process/scripts/init:32"},
+          {"name": "RAILS_ENV", "at": "docker/single-process/scripts/init:18"},
+          {"name": "PORT", "at": "docker/scripts/setup_env:63"}
+        ]
+      },
+      "what": "Single-process Docker web container CMD that creates/migrates/seeds the database and execs Puma.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["/scripts/init", "bin/threaded.rb"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/single-process/docker-compose.yml:33",
+      "also_in": ["docker/single-process/postgresql.yml:33", "docker/single-process/develop.yml:37"],
+      "has": "command: /scripts/init bin/threaded.rb",
+      "needs": {
+        "services": [{"name": "mysql", "at": "docker/single-process/docker-compose.yml:8"}]
+      },
+      "what": "Starts the headless threaded AgentRunner worker container in the single-process Docker Compose stacks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rails", "runner", "\"$@\"", "RAILS_ENV=${RAILS_ENV}"],
+      "shell": true,
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/single-process/scripts/init:41",
+      "inside": "docker/single-process/scripts/init",
+      "has": "exec bundle exec rails runner \"$@\" RAILS_ENV=${RAILS_ENV}",
+      "needs": {
+        "env": [
+          {"name": "RAILS_ENV", "at": "docker/single-process/scripts/init:41"},
+          {"name": "WORKER_CMD", "at": "docker/single-process/scripts/init:6"}
+        ],
+        "commands": [{"name": "bundle exec rake db:abort_if_pending_migrations RAILS_ENV=${RAILS_ENV}", "at": "docker/single-process/scripts/init:26"}]
+      },
+      "what": "Executes the requested headless worker script (such as bin/threaded.rb) inside a single-process worker container after migrations finish.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "docker/single-process",
+      "argv": ["docker-compose", "up"],
+      "port": 3000,
+      "port_in": "docker/single-process/docker-compose.yml:20",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docker/single-process/README.md:52",
+      "configured_in": "docker/single-process/docker-compose.yml:16",
+      "has": "docker-compose up",
+      "needs": {
+        "files": [
+          {"name": "docker/single-process/docker-compose.yml", "at": "docker/single-process/docker-compose.yml:1"},
+          {"name": "docker/mysql.env", "at": "docker/single-process/docker-compose.yml:12"}
+        ],
+        "tools": [{"name": "docker", "at": "docker/single-process/README.md:52"}]
+      },
+      "what": "Starts the single-process Huginn web, threaded worker, and MySQL 8.4 containers together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "docker/single-process",
+      "argv": ["docker-compose", "-f", "postgresql.yml", "up"],
+      "port": 3000,
+      "port_in": "docker/single-process/postgresql.yml:20",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docker/single-process/README.md:69",
+      "configured_in": "docker/single-process/postgresql.yml:16",
+      "has": "docker-compose -f postgresql.yml up",
+      "needs": {
+        "files": [
+          {"name": "docker/single-process/postgresql.yml", "at": "docker/single-process/postgresql.yml:1"},
+          {"name": "docker/postgres.env", "at": "docker/single-process/postgresql.yml:12"}
+        ],
+        "tools": [{"name": "docker", "at": "docker/single-process/README.md:69"}]
+      },
+      "what": "Starts the single-process Huginn web, threaded worker, and PostgreSQL 18 containers together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "docker/single-process",
+      "argv": ["docker", "compose", "-f", "develop.yml", "up"],
+      "port": 3000,
+      "port_in": "docker/single-process/develop.yml:22",
+      "surface": "web",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker/single-process/develop.yml:19",
+      "has": "dockerfile: docker/single-process/Dockerfile",
+      "needs": {
+        "files": [
+          {"name": "docker/single-process/develop.yml", "at": "docker/single-process/develop.yml:1"},
+          {"name": "docker/mysql.env", "at": "docker/single-process/develop.yml:12"}
+        ],
+        "tools": [{"name": "docker", "at": "docker/single-process/develop.yml:17"}]
+      },
+      "what": "Builds from local source and starts the single-process web, threaded worker, and MySQL 8.4 containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "docker/multi-process",
+      "argv": ["docker-compose", "-f", "develop.yml", "up"],
+      "port": 3000,
+      "port_in": "docker/multi-process/develop.yml:22",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docker/multi-process/README.md:108",
+      "configured_in": "docker/multi-process/develop.yml:16",
+      "has": "docker-compose -f develop.yml up",
+      "needs": {
+        "files": [
+          {"name": "docker/multi-process/develop.yml", "at": "docker/multi-process/develop.yml:1"},
+          {"name": "docker/mysql.env", "at": "docker/multi-process/develop.yml:12"}
+        ],
+        "tools": [{"name": "docker", "at": "docker/multi-process/README.md:108"}]
+      },
+      "what": "Builds from local source and starts the multi-process Huginn container with an external MySQL 8.4 container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["docker", "run", "-it", "-p", "3000:3000", "ghcr.io/huginn/huginn"],
+      "interactive": true,
+      "port": 3000,
+      "port_in": "README.md:60",
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:60",
+      "also_in": ["doc/docker/install.md:12"],
+      "configured_in": "docker/multi-process/Dockerfile:71",
+      "has": "docker run -it -p 3000:3000 ghcr.io/huginn/huginn",
+      "needs": {
+        "tools": [{"name": "docker", "at": "README.md:60"}]
+      },
+      "what": "Runs the published all-in-one multi-process Huginn image with embedded MySQL and Foreman exposed on port 3000.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bundle", "exec", "rdbg", "-n", "--open", "-c", "--", "bundle", "exec", "puma", "-C", "config/puma.rb"],
+      "env": {"WEB_CONCURRENCY": "0"},
+      "port": 3000,
+      "port_in": "config/puma.rb:30",
+      "surface": "web",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "README.md:72"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:create"], "declared_in": "docker/multi-process/scripts/foreman.sh:22"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "APP_SECRET_TOKEN", "at": "config/application.rb:36"},
+          {"name": "WEB_CONCURRENCY", "at": "config/puma.rb:33"},
+          {"name": "PORT", "at": "config/puma.rb:30"}
+        ],
+        "tools": [{"name": "debug", "at": "Gemfile:147"}]
+      },
+      "rests_on": ["Gemfile:147", "Procfile:6", "config/puma.rb:30", "config/puma.rb:33"],
+      "why": "Gemfile:147 declares Ruby's official debug gem (rdbg); running Puma single-process (WEB_CONCURRENCY=0) under rdbg -n --open -c allows remote debugger attachment without forked worker contention.",
+      "what": "Starts the Rails web server under Ruby's rdbg remote debugger in single-process mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rdbg", "-n", "--open", "-c", "--", "bundle", "exec", "rails", "runner", "bin/threaded.rb"],
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "bin/setup:18"},
+        {"root": ".", "argv": ["bundle", "exec", "rake", "db:migrate"], "declared_in": "docker/multi-process/scripts/foreman.sh:27"}
+      ],
+      "needs": {
+        "services": [{"name": "mysql", "at": "config/database.yml:2"}],
+        "env": [{"name": "APP_SECRET_TOKEN", "at": "bin/pre_runner_boot.rb:11"}],
+        "tools": [{"name": "debug", "at": "Gemfile:147"}]
+      },
+      "rests_on": ["Gemfile:147", "Procfile:7", "bin/threaded.rb:5"],
+      "why": "Gemfile:147 declares Ruby's official debug gem (rdbg); wrapping bin/threaded.rb with rdbg -n --open -c attaches a debugger to the threaded AgentRunner process.",
+      "what": "Starts the headless threaded AgentRunner worker under Ruby's rdbg remote debugger.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {"name": "APP_SECRET_TOKEN", "secret": true, "units": ["."], "used_for": ["starts", "prepares", "builds", "tests", "debug"], "read_in": ["config/application.rb:36", "lib/gemfile_helper.rb:77", "bin/pre_runner_boot.rb:11"], "required": true, "default_in": null, "set_in": [{"where": "template", "at": ".env.example:4", "how": "literal"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}, {"where": "dockerfile", "at": "docker/multi-process/Dockerfile:50", "how": "literal"}, {"where": "dockerfile", "at": "docker/single-process/Dockerfile:47", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:78", "how": "reference"}, {"where": "deployment", "at": "app.json:14", "how": "secret"}], "what": "Rails secret_key_base signing sessions and cookies; also required by GemfileHelper.sanity_check unless .env exists or CI=true."},
+    {"name": "SECRET_KEY_BASE", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "config/application.rb:37", "required": false, "feature": "fallback secret_key_base when APP_SECRET_TOKEN is unset", "default_in": "config/application.rb:39", "set_in": [], "what": "Alternative Rails secret_key_base env var checked after APP_SECRET_TOKEN (dev/test fall back to tmp/local_secret.txt)."},
+    {"name": "RAILS_ENV", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "builds", "tests", "debug"], "read_in": ["config/puma.rb:5", "deployment/heroku/puma.rb:2", "lib/gemfile_helper.rb:4", "spec/rails_helper.rb:1", "docker/single-process/scripts/init:18"], "required": false, "default_in": "config/puma.rb:5", "set_in": [{"where": "template", "at": ".env.example:46", "how": "literal"}, {"where": "dockerfile", "at": "docker/multi-process/Dockerfile:35", "how": "literal"}, {"where": "dockerfile", "at": "docker/single-process/Dockerfile:32", "how": "literal"}, {"where": "dockerfile", "at": "docker/test/Dockerfile:38", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:59", "how": "reference"}, {"where": "script", "at": "docker/test/scripts/test_env:9", "how": "literal"}], "what": "Active Rails environment (development, test, or production)."},
+    {"name": "RACK_ENV", "secret": false, "units": [], "used_for": ["starts"], "read_in": ".s2i/bin/run:34", "required": false, "default_in": ".s2i/bin/run:34", "set_in": [{"where": "script", "at": ".s2i/bin/run:34", "how": "literal"}], "what": "Rack environment exported by the OpenShift S2I run script (defaults to production)."},
+    {"name": "CI", "secret": false, "units": ["."], "used_for": ["tests", "prepares"], "read_in": ["lib/gemfile_helper.rb:77", "config/environments/test.rb:67", "spec/rails_helper.rb:6", "spec/rails_helper.rb:58", "spec/capybara_helper.rb:6"], "required": false, "feature": "CI test behavior (skips .env requirement, enables eager load, LCOV coverage, 60s Capybara timeout)", "default_in": null, "set_in": [{"where": "compose", "at": "docker/test/develop.yml:32", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:52", "how": "literal"}], "what": "Enables CI test mode, LCOV SimpleCov reporting, eager loading, and relaxed .env check."},
+    {"name": "DOMAIN", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/environments/development.rb:7", "config/environments/production.rb:85", "config/environments/test.rb:64", "config/initializers/devise.rb:269", "app/models/agents/data_output_agent.rb:14"], "required": false, "feature": "allowed host, OAuth callback domain, and absolute URLs in emails and Agent descriptions", "default_in": "config/environments/test.rb:64", "set_in": [{"where": "template", "at": ".env.example:9", "how": "literal"}], "what": "Hostname (and optional port) at which Huginn is reachable."},
+    {"name": "PORT", "secret": false, "units": ["."], "used_for": ["starts", "debug"], "read_in": ["config/puma.rb:27", "config/puma.rb:30", "deployment/heroku/puma.rb:27", "docker/scripts/setup_env:63"], "required": false, "default_in": "config/puma.rb:30", "set_in": [{"where": "template", "at": ".env.example:10", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:63", "how": "reference"}], "what": "TCP port Puma listens on (defaults to 3000; blank IP and PORT in production switch to Unix socket)."},
+    {"name": "IP", "secret": false, "units": ["."], "used_for": ["starts", "debug"], "read_in": ["config/puma.rb:27", "config/puma.rb:30", "docker/scripts/setup_env:62"], "required": false, "default_in": "config/puma.rb:30", "set_in": [{"where": "script", "at": "docker/scripts/setup_env:62", "how": "literal"}], "what": "Bind address for Puma TCP listener (defaults to 0.0.0.0)."},
+    {"name": "WEB_CONCURRENCY", "secret": false, "units": ["."], "used_for": ["starts", "debug"], "read_in": "config/puma.rb:33", "required": false, "default_in": "config/puma.rb:33", "set_in": [], "what": "Number of Puma clustered worker processes (defaults to 2; 0 or 1 runs single-process)."},
+    {"name": "RAILS_MAX_THREADS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/puma.rb:24", "required": false, "default_in": "config/puma.rb:24", "set_in": [], "what": "Number of Puma threads per worker (defaults to 1)."},
+    {"name": "PUMA_FORK_WORKER_AFTER_REQUESTS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/puma.rb:38", "required": false, "feature": "Puma experimental fork_worker periodic reforking", "default_in": null, "set_in": [], "what": "Optional request count after which Puma reforks clustered workers."},
+    {"name": "RAILS_LOG_TO_STDOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["config/puma.rb:18", "config/environments/production.rb:28", "config/environments/production.rb:116"], "required": false, "feature": "logging to stdout instead of log files", "default_in": "docker/scripts/setup_env:60", "set_in": [{"where": "script", "at": "docker/scripts/setup_env:60", "how": "literal"}], "what": "Sends Puma and Rails production logs to standard output."},
+    {"name": "RAILS_SERVE_STATIC_FILES", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["config/environments/production.rb:26", "docker/scripts/setup_env:61"], "required": false, "feature": "serving precompiled static assets directly from Rails", "default_in": "docker/scripts/setup_env:61", "set_in": [{"where": "script", "at": "docker/scripts/setup_env:61", "how": "literal"}], "what": "Enables Rails public file server in production when not behind Nginx."},
+    {"name": "ASSET_HOST", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["config/environments/production.rb:78", "config/environments/production.rb:87"], "required": false, "feature": "external CDN asset host", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:13", "how": "literal"}], "what": "Optional CDN host URL for precompiled production assets and mailers."},
+    {"name": "FORCE_SSL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["config/environments/production.rb:61", "config/initializers/devise.rb:270", "app/views/application/_upgrade_warning.html.erb:15"], "required": false, "feature": "HTTPS enforcement and secure OAuth callback scheme", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:49", "how": "literal"}, {"where": "deployment", "at": "app.json:19", "how": "literal"}], "what": "Enforces SSL redirects and HTTPS callback URLs in production when set to true."},
+    {"name": "DATABASE_ADAPTER", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "builds", "tests"], "read_in": ["Gemfile:198", "config/database.yml:2", "config/database.yml:17", "config/database.yml:29", "config/initializers/delayed_job.rb:24"], "required": false, "default_in": "config/database.yml:2", "set_in": [{"where": "template", "at": ".env.example:19", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:33", "how": "variable"}, {"where": "dockerfile", "at": "docker/multi-process/Dockerfile:50", "how": "literal"}, {"where": "dockerfile", "at": "docker/single-process/Dockerfile:47", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:34", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:54", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:44", "how": "literal"}], "what": "ActiveRecord database adapter (mysql2 by default, or postgresql)."},
+    {"name": "DATABASE_ENCODING", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": ["config/database.yml:3", "config/database.yml:18", "config/database.yml:30"], "required": false, "default_in": "config/database.yml:3", "set_in": [{"where": "template", "at": ".env.example:20", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:52", "how": "literal"}], "what": "Character encoding for database connections (utf8 by default in database.yml, utf8mb4 in Docker MySQL)."},
+    {"name": "DATABASE_NAME", "secret": false, "units": ["."], "used_for": ["starts", "prepares"], "read_in": ["config/database.yml:4", "config/database.yml:31"], "required": false, "default_in": "config/database.yml:4", "set_in": [{"where": "template", "at": ".env.example:21", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:58", "how": "reference"}], "what": "Database name for development and production environments."},
+    {"name": "TEST_DATABASE_NAME", "secret": false, "units": ["."], "used_for": ["tests", "prepares"], "read_in": "config/database.yml:19", "required": false, "default_in": "config/database.yml:19", "set_in": [{"where": "compose", "at": "docker/test/develop.yml:38", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:58", "how": "literal"}], "what": "Database name used in the test environment (defaults to huginn_test)."},
+    {"name": "DATABASE_POOL", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/database.yml:5", "config/database.yml:20", "config/database.yml:32"], "required": false, "default_in": "config/database.yml:5", "set_in": [{"where": "template", "at": ".env.example:22", "how": "literal"}], "what": "ActiveRecord connection pool size (defaults to 20 in dev/prod, 5 in test)."},
+    {"name": "DATABASE_USERNAME", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": ["config/database.yml:6", "config/database.yml:21", "config/database.yml:33"], "required": false, "default_in": "config/database.yml:6", "set_in": [{"where": "template", "at": ".env.example:23", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:35", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:36", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:56", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:56", "how": "reference"}], "what": "Database user account (defaults to root)."},
+    {"name": "DATABASE_PASSWORD", "secret": true, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": ["config/database.yml:7", "config/database.yml:22", "config/database.yml:34"], "required": false, "default_in": "config/database.yml:34", "set_in": [{"where": "template", "at": ".env.example:24", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:36", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:37", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:57", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:57", "how": "reference"}], "what": "Database password for ActiveRecord connections."},
+    {"name": "DATABASE_HOST", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": ["config/database.yml:8", "config/database.yml:24", "config/database.yml:35", ".s2i/bin/run:5"], "required": false, "default_in": "config/database.yml:8", "set_in": [{"where": "template", "at": ".env.example:25", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:34", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:35", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:55", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:48", "how": "reference"}], "what": "Database server hostname or IP address."},
+    {"name": "DATABASE_PORT", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": ["config/database.yml:9", "config/database.yml:25", "config/database.yml:36", ".s2i/bin/run:11"], "required": false, "default_in": "config/database.yml:9", "set_in": [{"where": "template", "at": ".env.example:26", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:153", "how": "literal"}], "what": "Database server TCP port."},
+    {"name": "DATABASE_SOCKET", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": ["config/database.yml:10", "config/database.yml:23", "config/database.yml:37"], "required": false, "default_in": "config/database.yml:10", "set_in": [{"where": "template", "at": ".env.example:27", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:136", "how": "literal"}], "what": "Unix domain socket path for local MySQL connections."},
+    {"name": "DATABASE_URL", "secret": true, "units": [], "used_for": ["starts", "prepares"], "read_in": ["docker/scripts/setup_env:14", "bin/setup_heroku:93"], "required": false, "feature": "single-URL database configuration in Docker and Heroku", "default_in": null, "set_in": [], "what": "Full database connection URI parsed by docker/scripts/setup_env and Heroku (may include credentials)."},
+    {"name": "NATIVE_JSON_COLUMNS", "secret": false, "units": ["."], "used_for": ["prepares", "tests", "starts"], "read_in": ["config/application.rb:51", "db/native_json_migrate/20260403000000_change_agents_options_and_events_payload_to_native_json.rb:4"], "required": false, "feature": "native SQL JSON/JSONB columns for agents.options and events.payload", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:36", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:37", "how": "variable"}], "what": "Appends db/native_json_migrate migrations to store Agent options and Event payloads as native JSON columns."},
+    {"name": "ON_HEROKU", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "builds"], "read_in": ["Gemfile:193", "config/environments/production.rb:29", "config/initializers/mysqlpls.rb:4", "lib/gemfile_helper.rb:19", "app/views/devise/registrations/new.html.erb:12"], "required": false, "feature": "Heroku runtime mode (skips dotenv file load, logs to stdout, defaults to pg)", "default_in": null, "set_in": [{"where": "deployment", "at": "app.json:18", "how": "literal"}, {"where": "dockerfile", "at": "docker/multi-process/Dockerfile:50", "how": "literal"}, {"where": "dockerfile", "at": "docker/single-process/Dockerfile:47", "how": "literal"}], "what": "Flags Heroku execution so Gemfile skips .env loading and enables PostgreSQL and stdout logging."},
+    {"name": "PROCFILE_PATH", "secret": false, "units": [], "used_for": ["starts"], "read_in": "app.json:17", "required": false, "feature": "selectable Procfile on Heroku", "default_in": null, "set_in": [{"where": "deployment", "at": "app.json:17", "how": "literal"}], "what": "Path to the Procfile selected by heroku-selectable-procfile buildpack."},
+    {"name": "HEROKU_POSTGRESQL_ROSE_URL", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": ["Gemfile:194", "config/environments/production.rb:30"], "required": false, "feature": "legacy Heroku PostgreSQL detection", "default_in": null, "set_in": [], "what": "Legacy Heroku Postgres URL checked for Heroku environment detection."},
+    {"name": "HEROKU_POSTGRESQL_GOLD_URL", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": ["Gemfile:195", "config/environments/production.rb:31"], "required": false, "feature": "legacy Heroku PostgreSQL detection", "default_in": null, "set_in": [], "what": "Legacy Heroku Postgres URL checked for Heroku environment detection."},
+    {"name": "SEED_USERNAME", "secret": false, "units": ["."], "used_for": ["prepares"], "read_in": "db/seeds/seeder.rb:13", "required": false, "default_in": "db/seeds/seeder.rb:13", "set_in": [{"where": "script", "at": "docker/scripts/setup_env:99", "how": "empty"}], "what": "Username for the initial seeded administrator account (defaults to admin)."},
+    {"name": "SEED_EMAIL", "secret": false, "units": ["."], "used_for": ["prepares"], "read_in": "db/seeds/seeder.rb:12", "required": false, "default_in": "db/seeds/seeder.rb:12", "set_in": [{"where": "script", "at": "docker/scripts/setup_env:97", "how": "empty"}], "what": "Email address for the initial seeded administrator account (defaults to admin@example.com)."},
+    {"name": "SEED_PASSWORD", "secret": true, "units": ["."], "used_for": ["prepares"], "read_in": "db/seeds/seeder.rb:8", "required": false, "default_in": "db/seeds/seeder.rb:10", "set_in": [{"where": "script", "at": "docker/scripts/setup_env:98", "how": "empty"}, {"where": "script", "at": "bin/screenshots:69", "how": "literal"}], "what": "Password for the initial seeded administrator account (randomly generated and printed when unset)."},
+    {"name": "INVITATION_CODE", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "app/models/user.rb:8", "required": false, "default_in": "app/models/user.rb:8", "set_in": [{"where": "template", "at": ".env.example:57", "how": "literal"}, {"where": "deployment", "at": "app.json:20", "how": "secret"}], "what": "Invitation code required to register new accounts on /users/sign_up."},
+    {"name": "SKIP_INVITATION_CODE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/models/user.rb:79", "required": false, "feature": "open user registration without an invitation code", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:60", "how": "literal"}], "what": "Allows self-registration without an invitation code when set to true."},
+    {"name": "REQUIRE_CONFIRMED_EMAIL", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["app/models/user.rb:6", "app/helpers/users_helper.rb:7"], "required": false, "feature": "Devise email confirmation requirement", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:63", "how": "literal"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Enables Devise :confirmable email verification for user accounts when set to true."},
+    {"name": "ALLOW_UNCONFIRMED_ACCESS_FOR", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:114", "required": false, "default_in": "config/initializers/devise.rb:114", "set_in": [{"where": "template", "at": ".env.example:66", "how": "literal"}], "what": "Duration users may sign in before confirming their email (defaults to 2 days)."},
+    {"name": "CONFIRM_WITHIN", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:122", "required": false, "default_in": "config/initializers/devise.rb:122", "set_in": [{"where": "template", "at": ".env.example:69", "how": "literal"}], "what": "Validity window for Devise email confirmation tokens (defaults to 3 days)."},
+    {"name": "MIN_PASSWORD_LENGTH", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:153", "required": false, "default_in": "config/initializers/devise.rb:153", "set_in": [{"where": "template", "at": ".env.example:72", "how": "literal"}], "what": "Minimum password length accepted by Devise."},
+    {"name": "RESET_PASSWORD_WITHIN", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:199", "required": false, "default_in": "config/initializers/devise.rb:199", "set_in": [{"where": "template", "at": ".env.example:75", "how": "literal"}], "what": "Validity window for Devise password reset tokens."},
+    {"name": "LOCK_STRATEGY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:169", "required": false, "default_in": "config/initializers/devise.rb:169", "set_in": [{"where": "template", "at": ".env.example:78", "how": "literal"}], "what": "Devise account locking strategy (defaults to failed_attempts)."},
+    {"name": "MAX_FAILED_LOGIN_ATTEMPTS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:183", "required": false, "default_in": "config/initializers/devise.rb:183", "set_in": [{"where": "template", "at": ".env.example:81", "how": "literal"}], "what": "Failed login attempts before Devise locks an account (defaults to 10)."},
+    {"name": "UNLOCK_STRATEGY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:179", "required": false, "default_in": "config/initializers/devise.rb:179", "set_in": [{"where": "template", "at": ".env.example:84", "how": "literal"}], "what": "Devise account unlock strategy (defaults to both email and time)."},
+    {"name": "UNLOCK_AFTER", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:186", "required": false, "default_in": "config/initializers/devise.rb:186", "set_in": [{"where": "template", "at": ".env.example:87", "how": "literal"}], "what": "Duration after which a locked account unlocks automatically (defaults to 1 hour)."},
+    {"name": "REMEMBER_FOR", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/devise.rb:135", "required": false, "default_in": "config/initializers/devise.rb:135", "set_in": [{"where": "template", "at": ".env.example:90", "how": "literal"}], "what": "Duration for Devise remember-me cookies (defaults to 4 weeks)."},
+    {"name": "IMPORT_DEFAULT_SCENARIO_FOR_ALL_USERS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/importers/default_scenario_importer.rb:4", "required": false, "feature": "automatic default Scenario import for newly registered users", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:93", "how": "literal"}], "what": "Imports data/default_scenario.json automatically when new users sign up when set to true."},
+    {"name": "DEFAULT_SCENARIO_FILE", "secret": false, "units": ["."], "used_for": ["starts", "prepares"], "read_in": "app/importers/default_scenario_importer.rb:11", "required": false, "default_in": "app/importers/default_scenario_importer.rb:11", "set_in": [{"where": "template", "at": ".env.example:97", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:91", "how": "empty"}], "what": "Custom Scenario JSON path imported by db:seed and new user registration (defaults to data/default_scenario.json)."},
+    {"name": "SMTP_DELIVERY_METHOD", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/environments/production.rb:92", "required": false, "default_in": "config/environments/production.rb:92", "set_in": [{"where": "template", "at": ".env.example:117", "how": "literal"}], "what": "ActionMailer delivery method in production (defaults to smtp)."},
+    {"name": "SMTP_DOMAIN", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:4", "required": false, "feature": "outgoing e-mail HELO domain", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:119", "how": "literal"}], "what": "SMTP HELO domain passed to ActionMailer."},
+    {"name": "SMTP_SERVER", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:2", "required": false, "feature": "outgoing e-mail", "default_in": "config/initializers/action_mailer.rb:2", "set_in": [{"where": "template", "at": ".env.example:120", "how": "literal"}], "what": "Hostname of the outgoing SMTP server (defaults to smtp.gmail.com)."},
+    {"name": "SMTP_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:3", "required": false, "feature": "outgoing e-mail", "default_in": "config/initializers/action_mailer.rb:3", "set_in": [{"where": "template", "at": ".env.example:121", "how": "literal"}], "what": "TCP port of the outgoing SMTP server (defaults to 587)."},
+    {"name": "SMTP_ENABLE_STARTTLS_AUTO", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:18", "required": false, "feature": "SMTP STARTTLS encryption", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:122", "how": "literal"}], "what": "Enables STARTTLS on SMTP connections when set to true (unless SMTP_SSL is true)."},
+    {"name": "SMTP_SSL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:16", "required": false, "feature": "implicit TLS for SMTP", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:123", "how": "literal"}], "what": "Enables implicit TLS for SMTP connections when set to true."},
+    {"name": "SMTP_AUTHENTICATION", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:6", "required": false, "feature": "SMTP authentication mode", "default_in": "config/initializers/action_mailer.rb:6", "set_in": [{"where": "template", "at": ".env.example:125", "how": "literal"}], "what": "SMTP authentication method (plain, login, cram_md5, or none)."},
+    {"name": "SMTP_USER_NAME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:7", "required": false, "feature": "SMTP authentication", "default_in": "config/initializers/action_mailer.rb:7", "set_in": [{"where": "template", "at": ".env.example:126", "how": "literal"}], "what": "Username for authenticating to the outgoing SMTP server."},
+    {"name": "SMTP_PASSWORD", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:12", "required": false, "feature": "SMTP authentication", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:127", "how": "literal"}], "what": "Password for authenticating to the outgoing SMTP server."},
+    {"name": "SMTP_OPENSSL_VERIFY_MODE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:21", "required": false, "feature": "custom SMTP TLS verification mode", "default_in": null, "set_in": [{"where": "script", "at": "docker/scripts/setup_env:102", "how": "empty"}], "what": "Optional OpenSSL certificate verification mode for SMTP."},
+    {"name": "SMTP_OPENSSL_CA_PATH", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:22", "required": false, "feature": "custom SMTP CA directory", "default_in": null, "set_in": [{"where": "script", "at": "docker/scripts/setup_env:101", "how": "empty"}], "what": "Optional CA certificate directory for SMTP TLS verification."},
+    {"name": "SMTP_OPENSSL_CA_FILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/action_mailer.rb:23", "required": false, "feature": "custom SMTP CA bundle file", "default_in": null, "set_in": [{"where": "script", "at": "docker/scripts/setup_env:100", "how": "empty"}], "what": "Optional CA certificate file for SMTP TLS verification."},
+    {"name": "SMTP_OPEN_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["config/initializers/action_mailer.rb:25", "lib/network_timeout.rb:58"], "required": false, "default_in": "lib/network_timeout.rb:18", "set_in": [], "what": "Optional SMTP connection open timeout in seconds."},
+    {"name": "SMTP_READ_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["config/initializers/action_mailer.rb:24", "lib/network_timeout.rb:59"], "required": false, "default_in": "lib/network_timeout.rb:93", "set_in": [], "what": "Optional SMTP socket read timeout in seconds."},
+    {"name": "SEND_EMAIL_IN_DEVELOPMENT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/environments/development.rb:77", "required": false, "feature": "real SMTP delivery in development instead of letter_opener_web", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:134", "how": "literal"}], "what": "Switches development ActionMailer from letter_opener_web to SMTP when set to true."},
+    {"name": "EMAIL_FROM_ADDRESS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["app/mailers/system_mailer.rb:2", "config/initializers/devise.rb:16", "app/models/agents/email_agent.rb:28"], "required": false, "default_in": "app/mailers/system_mailer.rb:2", "set_in": [{"where": "template", "at": ".env.example:137", "how": "literal"}], "what": "Default sender address for Devise and SystemMailer emails."},
+    {"name": "AGENT_LOG_LENGTH", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/models/agent_log.rb:30", "required": false, "default_in": "app/models/agent_log.rb:30", "set_in": [{"where": "template", "at": ".env.example:144", "how": "literal"}], "what": "Maximum number of AgentLog entries retained per Agent (defaults to 200)."},
+    {"name": "TWITTER_OAUTH_KEY", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/initializers/devise.rb:245", "app/concerns/twitter_concern.rb:13"], "required": false, "feature": "X (Twitter) OAuth service and Twitter Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:151", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "X/Twitter OAuth consumer key for OmniAuth and Twitter Agents."},
+    {"name": "TWITTER_OAUTH_SECRET", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/initializers/devise.rb:246", "app/concerns/twitter_concern.rb:14"], "required": false, "feature": "X (Twitter) OAuth service and Twitter Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:152", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "X/Twitter OAuth consumer secret for OmniAuth and Twitter Agents."},
+    {"name": "TUMBLR_OAUTH_KEY", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/initializers/devise.rb:251", "app/concerns/tumblr_concern.rb:14"], "required": false, "feature": "Tumblr OAuth service and Tumblr Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:160", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Tumblr OAuth consumer key for OmniAuth and Tumblr Agents."},
+    {"name": "TUMBLR_OAUTH_SECRET", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/initializers/devise.rb:252", "app/concerns/tumblr_concern.rb:18"], "required": false, "feature": "Tumblr OAuth service and Tumblr Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:161", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Tumblr OAuth consumer secret for OmniAuth and Tumblr Agents."},
+    {"name": "DROPBOX_OAUTH_KEY", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": "config/initializers/devise.rb:257", "required": false, "feature": "Dropbox OAuth service and Dropbox Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:163", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Dropbox OAuth 2.0 application key for OmniAuth."},
+    {"name": "DROPBOX_OAUTH_SECRET", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": "config/initializers/devise.rb:258", "required": false, "feature": "Dropbox OAuth service and Dropbox Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:164", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Dropbox OAuth 2.0 application secret for OmniAuth."},
+    {"name": "EVERNOTE_OAUTH_KEY", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": "config/initializers/devise.rb:277", "required": false, "feature": "Evernote OAuth service and EvernoteAgent", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:166", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Evernote OAuth consumer key for OmniAuth."},
+    {"name": "EVERNOTE_OAUTH_SECRET", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": "config/initializers/devise.rb:278", "required": false, "feature": "Evernote OAuth service and EvernoteAgent", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:167", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Evernote OAuth consumer secret for OmniAuth."},
+    {"name": "USE_EVERNOTE_SANDBOX", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["config/initializers/devise.rb:280", "app/concerns/evernote_concern.rb:26"], "required": false, "feature": "Evernote sandbox environment", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:169", "how": "literal"}], "what": "Targets Evernote sandbox instead of production when set to true."},
+    {"name": "GOOGLE_CLIENT_ID", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": "config/initializers/devise.rb:288", "required": false, "feature": "Google OAuth 2.0 service for Gmail IMAP", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:171", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Google OAuth 2.0 client ID for OmniAuth."},
+    {"name": "GOOGLE_CLIENT_SECRET", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": "config/initializers/devise.rb:289", "required": false, "feature": "Google OAuth 2.0 service for Gmail IMAP", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:172", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Google OAuth 2.0 client secret for OmniAuth."},
+    {"name": "THREADS_APP_ID", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/initializers/devise.rb:303", "app/concerns/threads_concern.rb:32"], "required": false, "feature": "Threads OAuth service and Threads Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:174", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Meta Threads OAuth application ID."},
+    {"name": "THREADS_APP_SECRET", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/initializers/devise.rb:304", "app/concerns/threads_concern.rb:33"], "required": false, "feature": "Threads OAuth service and Threads Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:175", "how": "empty"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Meta Threads OAuth application secret."},
+    {"name": "RAINDROP_CLIENT_ID", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/initializers/devise.rb:309", "app/concerns/raindrop_concern.rb:30"], "required": false, "feature": "Raindrop.io OAuth service and Raindrop Agents", "default_in": null, "set_in": [{"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Raindrop.io OAuth 2.0 client ID."},
+    {"name": "RAINDROP_CLIENT_SECRET", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["config/initializers/devise.rb:310", "app/concerns/raindrop_concern.rb:34"], "required": false, "feature": "Raindrop.io OAuth service and Raindrop Agents", "default_in": null, "set_in": [{"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Raindrop.io OAuth 2.0 client secret."},
+    {"name": "OPENAI_API_KEY", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": ["app/concerns/openai_concern.rb:97", "app/concerns/openai_concern.rb:177"], "required": false, "feature": "default API key for OpenAI LLM, Image, Speech, and Video Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:186", "how": "literal"}], "what": "Fallback OpenAI-compatible API key used when an OpenAI Agent does not supply its own api_key."},
+    {"name": "OPENAI_BASE_URL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/concerns/openai_concern.rb:85", "required": false, "feature": "custom OpenAI-compatible endpoint base URL", "default_in": "app/concerns/openai_concern.rb:8", "set_in": [{"where": "template", "at": ".env.example:190", "how": "literal"}], "what": "Optional base URL overriding https://api.openai.com/v1/ for OpenAI Agents."},
+    {"name": "ADDITIONAL_GEMS", "secret": false, "units": ["."], "used_for": ["prepares", "starts", "builds"], "read_in": ["Gemfile:213", "lib/gemfile_helper.rb:49"], "required": false, "feature": "external Huginn Agent and locale gems", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:204", "how": "literal"}, {"where": "dockerfile", "at": "docker/multi-process/Dockerfile:43", "how": "reference"}, {"where": "dockerfile", "at": "docker/single-process/Dockerfile:40", "how": "reference"}], "what": "Comma-separated list of external Agent or translation gems added dynamically to Gemfile."},
+    {"name": "FARADAY_HTTP_BACKEND", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/concerns/web_request_concern.rb:187", "required": false, "default_in": "app/concerns/web_request_concern.rb:187", "set_in": [{"where": "template", "at": ".env.example:219", "how": "literal"}], "what": "HTTP adapter backend used by Faraday (defaults to typhoeus)."},
+    {"name": "GRPC_USE_SYSTEM_ROOTS_OVER_LANGUAGE_CALLBACK", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "config/application.rb:20", "required": false, "default_in": "config/application.rb:20", "set_in": [], "what": "Tells gRPC (used by Google Cloud gems) to trust OS root certificates rather than bundled roots.pem."},
+    {"name": "OUTBOUND_NETWORK_OPEN_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/network_timeout.rb:18", "required": false, "default_in": "lib/network_timeout.rb:18", "set_in": [{"where": "template", "at": ".env.example:228", "how": "literal"}], "what": "Connection open timeout in seconds for outbound Agent HTTP and network calls."},
+    {"name": "OUTBOUND_NETWORK_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/network_timeout.rb:93", "required": false, "default_in": "lib/network_timeout.rb:93", "set_in": [{"where": "template", "at": ".env.example:229", "how": "literal"}], "what": "Overall read/write timeout in seconds for outbound Agent HTTP and network calls."},
+    {"name": "DEFAULT_HTTP_USER_AGENT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/concerns/web_request_concern.rb:203", "required": false, "default_in": "app/concerns/web_request_concern.rb:203", "set_in": [{"where": "template", "at": ".env.example:233", "how": "literal"}], "what": "Default User-Agent header sent by HTTP Agents."},
+    {"name": "ENABLE_INSECURE_AGENTS", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": ["app/models/agents/local_file_agent.rb:12", "app/models/agents/shell_command_agent.rb:9", "lib/google_calendar.rb:74"], "required": false, "feature": "LocalFileAgent, ShellCommandAgent, and local key-file paths in GoogleCalendarPublishAgent", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:237", "how": "literal"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Enables Agents that read/write local files or run host shell commands when set to true."},
+    {"name": "ALLOW_UNRESTRICTED_AGENT_WEB_RESPONSES", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/controllers/web_requests_controller.rb:45", "required": false, "feature": "relaxed CSP and redirects on non-admin Agent web_requests responses", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:242", "how": "literal"}], "what": "Relaxes sandbox CSP and MIME restrictions on non-admin Agent web_requests endpoints when set to true."},
+    {"name": "OUTBOUND_PROXY", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": ["lib/outbound_proxy.rb:21", "docker/scripts/setup_env:142"], "required": false, "feature": "global outbound HTTP(S) egress proxy for all HTTP clients", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:253", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:143", "how": "literal"}], "what": "HTTP(S) proxy URL (which may contain credentials) applied to outbound requests."},
+    {"name": "AGENT_PROXY", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": ["lib/outbound_proxy.rb:25", "docker/scripts/setup_env:130"], "required": false, "feature": "outbound HTTP(S) egress proxy scoped to Agents", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:261", "how": "empty"}, {"where": "script", "at": "docker/scripts/setup_env:131", "how": "literal"}], "what": "HTTP(S) proxy URL (which may contain credentials) used by Agent outbound requests."},
+    {"name": "ENABLE_SMOKESCREEN", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["docker/scripts/setup_env:130", "docker/scripts/setup_env:142", "docker/multi-process/scripts/bootstrap.sh:6", "docker/single-process/scripts/init:12"], "required": false, "feature": "bundled Smokescreen egress proxy for all outbound requests in Docker", "default_in": null, "set_in": [{"where": "script", "at": "docker/scripts/setup_env:92", "how": "empty"}], "what": "Starts the bundled Smokescreen egress proxy on 127.0.0.1:4750 and routes OUTBOUND_PROXY and AGENT_PROXY through it."},
+    {"name": "START_SMOKESCREEN", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["docker/scripts/setup_env:130", "docker/multi-process/scripts/bootstrap.sh:6", "docker/single-process/scripts/init:12"], "required": false, "feature": "bundled Smokescreen egress proxy for AGENT_PROXY in Docker", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:260", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:105", "how": "empty"}], "what": "Starts Smokescreen on 127.0.0.1:4750 and points AGENT_PROXY to it inside Docker containers."},
+    {"name": "SMOKESCREEN_OPTS", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/scripts/smokescreen:7", "required": false, "feature": "extra CLI flags for Smokescreen egress proxy", "default_in": null, "set_in": [{"where": "script", "at": "docker/scripts/setup_env:103", "how": "empty"}], "what": "Additional command-line flags (such as --allow-range) passed to the Smokescreen proxy."},
+    {"name": "SMOKESCREEN_COMMIT", "secret": false, "units": [], "used_for": ["builds", "prepares"], "read_in": ["docker/multi-process/Dockerfile:9", "docker/single-process/Dockerfile:9"], "required": false, "default_in": "docker/multi-process/Dockerfile:5", "set_in": [{"where": "dockerfile", "at": "docker/multi-process/Dockerfile:5", "how": "literal"}, {"where": "dockerfile", "at": "docker/single-process/Dockerfile:5", "how": "literal"}], "what": "Git commit of github.com/stripe/smokescreen installed in the Docker Go build stage."},
+    {"name": "ENABLE_SECOND_PRECISION_SCHEDULE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/models/agents/scheduler_agent.rb:11", "required": false, "feature": "6-field second-precision cron schedules in SchedulerAgent", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:267", "how": "literal"}], "what": "Enables second-precision cron expressions in SchedulerAgent when set to true."},
+    {"name": "SCHEDULER_FREQUENCY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/agent_runner.rb:17", "required": false, "default_in": "lib/agent_runner.rb:17", "set_in": [{"where": "template", "at": ".env.example:272", "how": "literal"}], "what": "Polling interval in seconds for Rufus::Scheduler inside AgentRunner (defaults to 0.3)."},
+    {"name": "EVENT_EXPIRATION_CHECK", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/huginn_scheduler.rb:124", "required": false, "default_in": "lib/huginn_scheduler.rb:124", "set_in": [{"where": "template", "at": ".env.example:276", "how": "literal"}], "what": "Interval between AgentCleanupExpiredJob runs (defaults to 6h)."},
+    {"name": "USE_JQ", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "app/models/agents/jq_agent.rb:13", "required": false, "feature": "JqAgent subprocess execution", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:283", "how": "literal"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Path or binary name of jq enabling JqAgent."},
+    {"name": "USE_GRAPHVIZ_DOT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["app/helpers/dot_helper.rb:28", "bin/screenshots:16"], "required": false, "feature": "local Graphviz SVG diagram rendering instead of Google Chart Tools", "default_in": "docker/scripts/setup_env:47", "set_in": [{"where": "template", "at": ".env.example:288", "how": "literal"}, {"where": "deployment", "at": "app.json:23", "how": "literal"}, {"where": "script", "at": "docker/scripts/setup_env:47", "how": "literal"}], "what": "Path or command name of the Graphviz dot binary used by DotHelper."},
+    {"name": "DIAGRAM_DEFAULT_LAYOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/helpers/dot_helper.rb:176", "required": false, "feature": "default Graphviz layout direction for Agent diagrams", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:294", "how": "literal"}], "what": "Optional default layout direction (e.g. horizontal) for the Agent event flow diagram."},
+    {"name": "TIMEZONE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["config/application.rb:58", "lib/huginn_scheduler.rb:115"], "required": false, "default_in": "config/application.rb:58", "set_in": [{"where": "template", "at": ".env.example:297", "how": "literal"}], "what": "Application and HuginnScheduler timezone (defaults to Pacific Time (US & Canada))."},
+    {"name": "LOCALE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/application.rb:63", "required": false, "default_in": "config/application.rb:63", "set_in": [{"where": "template", "at": ".env.example:301", "how": "literal"}], "what": "Default I18n UI locale (defaults to en)."},
+    {"name": "FAILED_JOBS_TO_KEEP", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/huginn_scheduler.rb:190", "required": false, "default_in": "lib/huginn_scheduler.rb:190", "set_in": [{"where": "template", "at": ".env.example:304", "how": "literal"}, {"where": "env file", "at": "spec/env.test", "how": "literal"}], "what": "Maximum number of failed delayed_jobs rows retained by hourly cleanup (defaults to 100)."},
+    {"name": "DELAYED_JOB_MAX_RUNTIME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/delayed_job.rb:3", "required": false, "default_in": "config/initializers/delayed_job.rb:3", "set_in": [{"where": "template", "at": ".env.example:311", "how": "literal"}], "what": "Maximum runtime in minutes for a Delayed::Job before timeout (defaults to 2)."},
+    {"name": "DELAYED_JOB_SHUTDOWN_GRACE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": ["lib/delayed_job_watchdog/master.rb:46", "lib/delayed_job_watchdog/master.rb:95"], "required": false, "default_in": "lib/delayed_job_watchdog/master.rb:46", "set_in": [{"where": "template", "at": ".env.example:315", "how": "literal"}], "what": "Grace period in seconds before delayed_job_master forcibly terminates a timed-out worker (defaults to 10)."},
+    {"name": "AGENT_EXECUTION_LOCK_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/models/agent.rb:10", "required": false, "default_in": "app/models/agent.rb:10", "set_in": [{"where": "template", "at": ".env.example:320", "how": "literal"}], "what": "Database advisory lock wait timeout in seconds for concurrent Agent execution (defaults to 30)."},
+    {"name": "DELAYED_JOB_SLEEP_DELAY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/initializers/delayed_job.rb:7", "required": false, "default_in": "config/initializers/delayed_job.rb:7", "set_in": [{"where": "template", "at": ".env.example:323", "how": "literal"}], "what": "Polling interval in seconds for Delayed::Worker and delayed_job_master (defaults to 10)."},
+    {"name": "DELAYED_JOB_WORKERS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/delayed_job_master.rb:10", "required": false, "default_in": "config/delayed_job_master.rb:10", "set_in": [{"where": "template", "at": ".env.example:327", "how": "literal"}, {"where": "script", "at": "Procfile:12", "how": "literal"}], "what": "Number of single-threaded worker processes supervised by delayed_job_master (defaults to 1, set to 2 in Procfile)."},
+    {"name": "DELAYED_JOB_MAX_MEMORY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "config/delayed_job_master.rb:14", "required": false, "default_in": "config/delayed_job_master.rb:14", "set_in": [{"where": "template", "at": ".env.example:330", "how": "literal"}], "what": "RSS memory threshold in MiB above which delayed_job_master recycles a worker process (defaults to 512)."},
+    {"name": "SPRING", "secret": false, "units": ["."], "used_for": ["prepares", "tests", "starts"], "read_in": ["Gemfile:162", "bin/spring:13"], "required": false, "feature": "Spring Rails preloader in development", "default_in": null, "set_in": [], "what": "Enables the Spring application preloader gems when set."},
+    {"name": "BUNDLE_GEMFILE", "secret": false, "units": ["."], "used_for": ["starts", "tests", "prepares"], "read_in": "config/boot.rb:1", "required": false, "default_in": "config/boot.rb:1", "set_in": [], "what": "Path to Gemfile used by Bundler (defaults to ./Gemfile)."},
+    {"name": "BACKTRACE", "secret": false, "units": ["."], "used_for": ["starts", "tests", "debug"], "read_in": "config/initializers/backtrace_silencers.rb:8", "required": false, "feature": "unsilenced full Ruby exception backtraces", "default_in": null, "set_in": [], "what": "Disables Rails backtrace silencers when set."},
+    {"name": "COVERAGE", "secret": false, "units": ["."], "used_for": ["tests"], "read_in": "spec/rails_helper.rb:3", "required": false, "feature": "local SimpleCov HTML coverage report", "default_in": null, "set_in": [], "what": "Enables SimpleCov coverage tracking during local RSpec runs."},
+    {"name": "RSPEC_TASK", "secret": false, "units": ["."], "used_for": ["tests"], "read_in": "spec/rails_helper.rb:77", "required": false, "feature": "skipping Capybara initialization in spec:nofeatures", "default_in": null, "set_in": [{"where": "script", "at": "lib/tasks/rspec.rake:5", "how": "literal"}], "what": "Set to spec:nofeatures by lib/tasks/rspec.rake to avoid loading capybara_helper."},
+    {"name": "CHROME_BIN", "secret": false, "units": ["."], "used_for": ["tests"], "read_in": ["spec/capybara_helper.rb:23", "bin/screenshots:28"], "required": false, "feature": "custom Google Chrome binary path for Selenium feature specs", "default_in": null, "set_in": [{"where": "dockerfile", "at": "docker/test/Dockerfile:37", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:33", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:53", "how": "literal"}], "what": "Path to the Chrome executable used by Capybara/Selenium."},
+    {"name": "USE_HEADED_CHROME", "secret": false, "units": ["."], "used_for": ["tests"], "read_in": "spec/capybara_helper.rb:40", "required": false, "feature": "visible non-headless Chrome window during feature specs", "default_in": null, "set_in": [], "what": "Switches Capybara Selenium driver from headless to headed Chrome when set."},
+    {"name": "OUTDATED_DOCKER_REGISTRY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/controllers/application_controller.rb:62", "required": false, "feature": "in-app warning banner for Docker Hub images", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:371", "how": "literal"}], "what": "Displays a UI banner prompting users to migrate from Docker Hub to ghcr.io when set to true."},
+    {"name": "START_MYSQL", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["docker/scripts/setup_env:43", "docker/scripts/setup_env:135", "docker/multi-process/scripts/bootstrap.sh:12"], "required": false, "default_in": "docker/scripts/setup_env:43", "set_in": [{"where": "script", "at": "docker/scripts/setup_env:104", "how": "empty"}], "what": "Starts embedded mysqld inside the multi-process Docker container when no external DB is linked."},
+    {"name": "DO_NOT_RUN_JOBS", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/multi-process/scripts/init:14", "required": false, "feature": "disabling background jobs in the multi-process container", "default_in": null, "set_in": [], "what": "Comments out the jobs process in Procfile before starting Foreman in the multi-process container."},
+    {"name": "DO_NOT_CREATE_DATABASE", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": ["docker/multi-process/scripts/foreman.sh:21", "docker/single-process/scripts/init:17", ".s2i/bin/run:17"], "required": false, "feature": "skipping rake db:create on container startup", "default_in": null, "set_in": [], "what": "Skips bundle exec rake db:create during container boot when non-empty."},
+    {"name": "DO_NOT_MIGRATE", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": ["docker/multi-process/scripts/foreman.sh:26", ".s2i/bin/run:22"], "required": false, "feature": "skipping rake db:migrate on container startup", "default_in": null, "set_in": [], "what": "Skips bundle exec rake db:migrate during multi-process or S2I container boot when non-empty."},
+    {"name": "DO_NOT_SEED", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": ["docker/multi-process/scripts/foreman.sh:30", "docker/single-process/scripts/init:32", ".s2i/bin/run:27"], "required": false, "feature": "skipping rake db:seed on container startup", "default_in": null, "set_in": [], "what": "Skips bundle exec rake db:seed during container boot when non-empty."},
+    {"name": "INTENTIONALLY_SLEEP", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/multi-process/scripts/foreman.sh:5", "required": false, "feature": "startup delay before database connection in multi-process container", "default_in": null, "set_in": [{"where": "compose", "at": "docker/multi-process/develop.yml:25", "how": "literal"}], "what": "Number of seconds to sleep before connecting to the database in docker/multi-process/scripts/foreman.sh."},
+    {"name": "DATABASE_INITIAL_CONNECT_MAX_RETRIES", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/multi-process/scripts/foreman.sh:10", "required": false, "feature": "database ping retry loop before Foreman startup", "default_in": null, "set_in": [], "what": "Maximum number of rake database_test:ping retries in foreman.sh."},
+    {"name": "DATABASE_INITIAL_CONNECT_SLEEP", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/multi-process/scripts/foreman.sh:15", "required": false, "default_in": "docker/multi-process/scripts/foreman.sh:15", "set_in": [], "what": "Seconds between database_test:ping retries (defaults to 5)."},
+    {"name": "WORKER_CMD", "secret": false, "units": [], "used_for": ["starts"], "read_in": ["docker/single-process/scripts/init:6", ".s2i/bin/run:36"], "required": false, "default_in": ".s2i/bin/run:36", "set_in": [], "what": "Worker command passed to single-process init or OpenShift S2I run script."},
+    {"name": "HUGINN_DATABASE_NAME", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:58", "required": false, "feature": "Docker container override for DATABASE_NAME", "default_in": null, "set_in": [{"where": "env file", "at": "docker/mysql.env", "how": "literal"}, {"where": "env file", "at": "docker/postgres.env", "how": "literal"}], "what": "Docker HUGINN_-prefixed override for DATABASE_NAME."},
+    {"name": "HUGINN_DATABASE_USERNAME", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:56", "required": false, "feature": "Docker container override for DATABASE_USERNAME", "default_in": null, "set_in": [{"where": "env file", "at": "docker/mysql.env", "how": "literal"}, {"where": "env file", "at": "docker/postgres.env", "how": "literal"}], "what": "Docker HUGINN_-prefixed override for DATABASE_USERNAME."},
+    {"name": "HUGINN_DATABASE_PASSWORD", "secret": true, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:57", "required": false, "feature": "Docker container override for DATABASE_PASSWORD", "default_in": null, "set_in": [{"where": "env file", "at": "docker/mysql.env", "how": "literal"}, {"where": "env file", "at": "docker/postgres.env", "how": "literal"}], "what": "Docker HUGINN_-prefixed override for DATABASE_PASSWORD."},
+    {"name": "HUGINN_DATABASE_HOST", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:48", "required": false, "feature": "Docker container override for DATABASE_HOST", "default_in": null, "set_in": [], "what": "Docker HUGINN_-prefixed override for DATABASE_HOST."},
+    {"name": "HUGINN_DATABASE_PORT", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:49", "required": false, "feature": "Docker container override for DATABASE_PORT", "default_in": null, "set_in": [], "what": "Docker HUGINN_-prefixed override for DATABASE_PORT."},
+    {"name": "HUGINN_DATABASE_ENCODING", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": ["docker/scripts/setup_env:52", "docker/scripts/setup_env:54"], "required": false, "feature": "Docker container override for DATABASE_ENCODING", "default_in": null, "set_in": [], "what": "Docker HUGINN_-prefixed override for DATABASE_ENCODING."},
+    {"name": "HUGINN_RAILS_ENV", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:59", "required": false, "feature": "Docker container override for RAILS_ENV", "default_in": null, "set_in": [], "what": "Docker HUGINN_-prefixed override for RAILS_ENV."},
+    {"name": "HUGINN_PORT", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/scripts/setup_env:63", "required": false, "feature": "Docker container override for PORT", "default_in": null, "set_in": [], "what": "Docker HUGINN_-prefixed override for PORT."},
+    {"name": "HUGINN_USE_GRAPHVIZ_DOT", "secret": false, "units": [], "used_for": ["starts"], "read_in": "docker/scripts/setup_env:47", "required": false, "feature": "Docker container override for USE_GRAPHVIZ_DOT", "default_in": null, "set_in": [], "what": "Docker HUGINN_-prefixed override for USE_GRAPHVIZ_DOT."},
+    {"name": "MYSQL_PORT_3306_TCP_ADDR", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:34", "required": false, "feature": "linked MySQL container host detection", "default_in": null, "set_in": [{"where": "env file", "at": "docker/mysql.env", "how": "literal"}], "what": "MySQL container host address read by docker/scripts/setup_env."},
+    {"name": "MYSQL_PORT_3306_TCP_PORT", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:37", "required": false, "feature": "linked MySQL container port detection", "default_in": "docker/scripts/setup_env:37", "set_in": [], "what": "MySQL container TCP port read by docker/scripts/setup_env (defaults to 3306)."},
+    {"name": "MYSQL_ROOT_PASSWORD", "secret": true, "units": [], "used_for": ["starts", "tests"], "read_in": ["docker/test/develop.yml:6", ".github/workflows/ci.yml:42"], "required": false, "feature": "MySQL container root password", "default_in": null, "set_in": [{"where": "env file", "at": "docker/mysql.env", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:6", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:42", "how": "literal"}], "what": "Root password configured on MySQL Docker service containers."},
+    {"name": "POSTGRES_PORT_5432_TCP_ADDR", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:38", "required": false, "feature": "linked PostgreSQL container host detection", "default_in": null, "set_in": [{"where": "env file", "at": "docker/postgres.env", "how": "literal"}], "what": "PostgreSQL container host address read by docker/scripts/setup_env."},
+    {"name": "POSTGRES_PORT_5432_TCP_PORT", "secret": false, "units": [], "used_for": ["starts", "prepares"], "read_in": "docker/scripts/setup_env:41", "required": false, "feature": "linked PostgreSQL container port detection", "default_in": "docker/scripts/setup_env:41", "set_in": [], "what": "PostgreSQL container TCP port read by docker/scripts/setup_env (defaults to 5432)."},
+    {"name": "POSTGRES_USER", "secret": false, "units": [], "used_for": ["starts", "tests"], "read_in": ["docker/test/develop.yml:17", ".github/workflows/ci.yml:53"], "required": false, "feature": "PostgreSQL container superuser name", "default_in": null, "set_in": [{"where": "env file", "at": "docker/postgres.env", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:17", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:53", "how": "literal"}], "what": "User configured on PostgreSQL Docker service containers."},
+    {"name": "POSTGRES_PASSWORD", "secret": true, "units": [], "used_for": ["starts", "tests"], "read_in": ["docker/test/develop.yml:18", ".github/workflows/ci.yml:54"], "required": false, "feature": "PostgreSQL container password", "default_in": null, "set_in": [{"where": "env file", "at": "docker/postgres.env", "how": "literal"}, {"where": "compose", "at": "docker/test/develop.yml:18", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:54", "how": "literal"}], "what": "Password configured on PostgreSQL Docker service containers."},
+    {"name": "HUGINN_IMAGE", "secret": false, "units": [], "used_for": ["builds"], "read_in": "docker/test/Dockerfile:2", "required": false, "default_in": "docker/test/Dockerfile:1", "set_in": [{"where": "dockerfile", "at": "docker/test/Dockerfile:1", "how": "literal"}, {"where": "ci", "at": ".github/workflows/ci.yml:416", "how": "variable"}], "what": "Base Huginn single-process Docker image built upon by docker/test/Dockerfile."},
+    {"name": "CAPISTRANO_DEPLOY_SERVER", "secret": false, "units": ["."], "used_for": ["release"], "read_in": "config/deploy/production.rb:1", "required": false, "feature": "Capistrano production deployment target host", "default_in": null, "set_in": [{"where": "template", "at": ".env.example:337", "how": "empty"}], "what": "Target SSH server hostname for Capistrano deployments."},
+    {"name": "CAPISTRANO_DEPLOY_USER", "secret": false, "units": ["."], "used_for": ["release"], "read_in": "config/deploy/production.rb:2", "required": false, "default_in": "config/deploy/production.rb:2", "set_in": [{"where": "template", "at": ".env.example:338", "how": "empty"}], "what": "Target SSH user for Capistrano deployments (defaults to huginn)."},
+    {"name": "CAPISTRANO_DEPLOY_PORT", "secret": false, "units": ["."], "used_for": ["release"], "read_in": "config/deploy/production.rb:3", "required": false, "default_in": "config/deploy/production.rb:3", "set_in": [], "what": "Target SSH port for Capistrano deployments (defaults to 22)."},
+    {"name": "CAPISTRANO_DEPLOY_REPO_URL", "secret": false, "units": ["."], "used_for": ["release"], "read_in": "config/deploy.rb:8", "required": false, "default_in": "config/deploy.rb:8", "set_in": [{"where": "template", "at": ".env.example:339", "how": "empty"}], "what": "Git repository URL deployed by Capistrano."},
+    {"name": "CAPISTRANO_DEPLOY_BRANCH", "secret": false, "units": ["."], "used_for": ["release"], "read_in": "config/deploy.rb:11", "required": false, "default_in": "config/deploy.rb:11", "set_in": [], "what": "Git branch deployed by Capistrano (falls back to BRANCH or master)."},
+    {"name": "BRANCH", "secret": false, "units": ["."], "used_for": ["release"], "read_in": "config/deploy.rb:11", "required": false, "default_in": "config/deploy.rb:11", "set_in": [], "what": "Fallback Git branch variable for Capistrano deployment."},
+    {"name": "VERSION", "secret": false, "units": ["."], "used_for": ["release"], "read_in": "lib/tasks/vendor.rake:15", "required": false, "feature": "explicit dotenv gem version for rake vendor:update_dotenv", "default_in": "lib/tasks/vendor.rake:15", "set_in": [], "what": "Optional version override for updating the vendored dotenv gem."},
+    {"name": "DOCKERHUB_USERNAME", "secret": false, "units": [], "used_for": ["release"], "read_in": [".github/workflows/ci.yml:363", ".github/workflows/docker-tag.yml:140"], "required": false, "feature": "Docker Hub image publishing in GitHub Actions", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:363", "how": "secret"}, {"where": "ci", "at": ".github/workflows/docker-tag.yml:140", "how": "secret"}], "what": "Docker Hub account username stored as a GitHub Actions secret for image release workflows."},
+    {"name": "DOCKERHUB_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/ci.yml:364", ".github/workflows/docker-tag.yml:141"], "required": false, "feature": "Docker Hub image publishing in GitHub Actions", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:364", "how": "secret"}, {"where": "ci", "at": ".github/workflows/docker-tag.yml:141", "how": "secret"}], "what": "Docker Hub access token stored as a GitHub Actions secret for image release workflows."},
+    {"name": "GH_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/ci.yml:158", ".github/workflows/container-downloads.yml:79", ".github/workflows/docker-tag.yml:95", ".github/workflows/actions-lock.yml:26", ".github/workflows/renovate_bundle_install_ruby.yml:38"], "required": false, "feature": "GitHub API and git push automation in CI workflows", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:158", "how": "secret"}, {"where": "ci", "at": ".github/workflows/container-downloads.yml:79", "how": "secret"}, {"where": "ci", "at": ".github/workflows/docker-tag.yml:95", "how": "secret"}], "what": "GitHub token provided by GitHub Actions for publishing stats, badges, deployments, and verifying action lockfiles."}
+  ],
+  "logins": [
+    {
+      "interface": "Web app",
+      "unit": ".",
+      "method": "form",
+      "at": "app/views/devise/sessions/new.html.erb:9",
+      "has": "url: session_path(resource_name)",
+      "checked_at": "app/models/user.rb:43",
+      "account": {
+        "from": "seed",
+        "env": ["SEED_USERNAME", "SEED_EMAIL", "SEED_PASSWORD"],
+        "at": "db/seeds/seeder.rb:12",
+        "user": "admin",
+        "documented_in": "doc/manual/installation.md:372"
+      },
+      "needed_for": [
+        "OAuth service connection",
+        "Agent creation and configuration",
+        "Agent dry run",
+        "Manual agent check and event re-emission",
+        "Agent diagram rendering",
+        "Location event map display",
+        "Scenario export and import",
+        "User credentials export and import",
+        "User account administration and impersonation",
+        "Background job queue administration",
+        "Navigation bar worker status polling"
+      ],
+      "what": "Signs in at /users/sign_in with the seeded administrator account (username defaults to admin; password comes from SEED_PASSWORD or is randomly generated and printed by rake db:seed)."
+    },
+    {
+      "interface": "Web app",
+      "unit": ".",
+      "method": "form",
+      "at": "app/views/devise/sessions/new.html.erb:9",
+      "has": "url: session_path(resource_name)",
+      "checked_at": "app/models/user.rb:43",
+      "account": {
+        "from": "registration",
+        "env": ["INVITATION_CODE", "SKIP_INVITATION_CODE", "REQUIRE_CONFIRMED_EMAIL"],
+        "at": "app/views/devise/registrations/new.html.erb:10"
+      },
+      "needed_for": [
+        "OAuth service connection",
+        "Agent creation and configuration",
+        "Agent dry run",
+        "Manual agent check and event re-emission",
+        "Agent diagram rendering",
+        "Location event map display",
+        "Scenario export and import",
+        "User credentials export and import",
+        "Navigation bar worker status polling"
+      ],
+      "what": "Registers a new standard user at /users/sign_up using INVITATION_CODE (unless SKIP_INVITATION_CODE=true) and signs in via /users/sign_in."
+    },
+    {
+      "interface": "Web app",
+      "unit": ".",
+      "method": "form",
+      "at": "spec/fixtures/users.yml:3",
+      "has": "bob:",
+      "checked_at": "spec/capybara_helper.rb:56",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "spec/fixtures/users.yml:3",
+        "user": "bob"
+      },
+      "needed_for": [
+        "tests of .",
+        "Agent creation and configuration",
+        "Agent dry run",
+        "Scenario export and import"
+      ],
+      "what": "Fixture standard user 'bob' loaded from spec/fixtures/users.yml and authenticated via Warden login_as(users(:bob)) in RSpec and Capybara feature tests."
+    },
+    {
+      "interface": "Web app",
+      "unit": ".",
+      "method": "form",
+      "at": "spec/fixtures/users.yml:9",
+      "has": "jane:",
+      "checked_at": "spec/capybara_helper.rb:56",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "spec/fixtures/users.yml:9",
+        "user": "jane"
+      },
+      "needed_for": [
+        "tests of .",
+        "User account administration and impersonation"
+      ],
+      "what": "Fixture administrator 'jane' (admin: true) loaded from spec/fixtures/users.yml and authenticated via Warden login_as(users(:jane)) in admin feature specs."
+    },
+    {
+      "interface": null,
+      "unit": ".",
+      "method": "token",
+      "at": "config/routes.rb:99",
+      "has": "/users/:user_id/web_requests/:agent_id/:secret",
+      "checked_at": "app/controllers/web_requests_controller.rb:41",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "app/models/agents/webhook_agent.rb:60"
+      },
+      "needed_for": [
+        "Inbound agent web request and webhook"
+      ],
+      "what": "Unauthenticated external HTTP callers authenticate to Agent web_requests, legacy webhooks, and update_location endpoints using a per-Agent secret token configured in the Agent's options JSON."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "huginn",
+      "what": "the root npm unit huginn is not started as a standalone process",
+      "why": "package.json only provides frontend libraries to Sprockets and builds tmp/build/url-polyfill.js with esbuild for the Rails app"
+    },
+    {
+      "class": "no_tests",
+      "unit": "huginn",
+      "what": "no standalone JavaScript test runner or test files for the root npm unit huginn",
+      "why": "package.json declares only the esbuild build script; tmp/build/url-polyfill.js is tested indirectly via RSpec in spec/models/agents/java_script_agent_spec.rb and spec/features/java_script_agent_spec.rb"
+    },
+    {
+      "class": "no_debug",
+      "unit": "huginn",
+      "what": "no debug command for the root npm unit huginn",
+      "why": "the npm unit is a static build-time asset and esbuild polyfill bundle with no runtime server"
+    },
+    {
+      "class": "no_debug",
+      "unit": ".",
+      "what": "no debug command proposed for bin/delayed_job_master",
+      "why": "bin/delayed_job_master forks managed child worker processes with a watchdog supervisor, so attaching a single-process rdbg session directly to the master is not a plain convention"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": ".",
+      "what": "port of the Capybara test web server during RSpec feature specs",
+      "why": "spec/capybara_helper.rb leaves Capybara.server_port unset so Capybara binds an ephemeral localhost port"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": ".",
+      "what": "port of bundle exec rake production:start and embedded mysqld_safe",
+      "why": "production Puma binds unix://tmp/sockets/puma.sock behind Nginx (config/puma.rb:28, deployment/nginx/huginn:13) and embedded mysqld binds /app/tmp/sockets/mysqld.sock (docker/scripts/setup_env:136)"
+    },
+    {
+      "class": "environment_file",
+      "unit": ".",
+      "what": "tracked environment files docker/mysql.env (5 vars), docker/postgres.env (6 vars), and spec/env.test (21 vars)",
+      "why": "tracked files of values: only variable names were extracted, their values were never read"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "literal default or test credentials in config/database.yml:34, docker/multi-process/Dockerfile:50,56,57, docker/single-process/Dockerfile:47,53,54, .github/workflows/ci.yml:36,42,54, docker/test/develop.yml:6,18,37,57, bin/screenshots:69, and default invitation code at app/models/user.rb:8",
+      "why": "placeholders or test credentials written directly in source/CI/compose files; their values were not copied"
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "third-party OAuth app credentials and SaaS API keys for OAuth service connections and external-API Agents",
+      "why": "connecting X, Tumblr, Dropbox, Evernote, Google OAuth, Threads, or Raindrop.io services and running cloud Agents (OpenAI, AWS S3, Slack, Telegram, Twilio, Pirate Weather, Google Calendar/Translate, Jira, AfterShip, etc.) requires external accounts and credentials"
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "Docker release integration specs in huginn/huginn_docker_specs and reusable lockfile-maintenance workflow",
+      "why": ".github/workflows/docker-tag.yml:51 checks out external repo huginn/huginn_docker_specs to run bundle exec rake at line 71, and .github/workflows/lockfile-maintenance.yml:14 calls external workflow knu/lockfile-maintenance-action"
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "maintenance, lint, release, and utility commands: rubocop (Gemfile:158), cap production deploy (doc/manual/capistrano.md:30), bin/setup_heroku (bin/setup_heroku:1), bin/screenshots (bin/screenshots:1), bin/decrypt_backup.rb (bin/decrypt_backup.rb:11), rake icons (lib/tasks/icon.rake:5), rake agents:migrate_jsonpaths (lib/tasks/jsonpath.rake:3), rake stats:containers:collect and stats:containers:record (lib/tasks/stats.rake:6,15), rake vendor:update_dotenv (lib/tasks/vendor.rake:7), rake production:check/stop/force_stop/status/restart (lib/tasks/production.rake:25-50), bundle update --ruby (.github/workflows/renovate_bundle_install_ruby.yml:34), gh actions-lock --verify (.github/workflows/actions-lock.yml:28), and docker buildx imagetools create / build --push (.github/workflows/ci.yml:322,372, .github/workflows/docker-tag.yml:145)",
+      "why": "linting, deployment, release tagging, icon/screenshot generation, data migration, and maintenance tasks outside the five command kinds"
+    }
+  ]
+}

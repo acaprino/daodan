@@ -1,0 +1,1261 @@
+{
+  "case": "saaskit-deno",
+  "root": "saaskit-deno",
+  "scope": "sistema",
+  "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Deno SaaSKit",
+      "type": "altro",
+      "members": ["."],
+      "what": "Open-source Deno SaaS web application template (Deno Hunt) combining a Fresh/Preact web app, Deno KV database, CLI maintenance tasks, test suite, container setup, and GitHub workflows.",
+      "proof": [
+        {"at": "README.md:3", "has": "# Deno SaaSKit"},
+        {"at": "deno.json:10", "has": "\"start\":"}
+      ]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "Deno SaaSKit",
+      "on": ["Browser", "Deno Deploy"],
+      "members": [
+        "main.ts",
+        "dev.ts",
+        "fresh.config.ts",
+        "fresh.gen.ts",
+        "tailwind.config.ts",
+        "routes",
+        "islands",
+        "components",
+        "plugins",
+        "middlewares",
+        "static",
+        "posts",
+        "utils/constants.ts",
+        "utils/display.ts",
+        "utils/github.ts",
+        "utils/http.ts",
+        "utils/posts.ts",
+        "utils/stripe.ts"
+      ],
+      "what": "The Fresh web application serving SSR HTML pages, interactive Preact islands, JSON REST API endpoints, GitHub OAuth session flows, optional Stripe billing, and an Atom feed.",
+      "proof": [
+        {"at": "main.ts:21", "has": "await start(manifest, config);"},
+        {"at": "fresh.config.ts:10", "has": "export default {"}
+      ]
+    },
+    {
+      "name": "Deno KV database",
+      "type": "database",
+      "inside": "Deno SaaSKit",
+      "on": ["Deno Deploy"],
+      "members": ["utils/db.ts"],
+      "what": "Deno KV key-value database storing items, users, sessions, and votes locally, in memory during tests, or via KV Connect / Deno Deploy.",
+      "proof": [
+        {"at": "utils/db.ts:15", "has": "export const kv = await Deno.openKv(path);"},
+        {"at": "deno.json:44", "has": "\"kv\""}
+      ]
+    },
+    {
+      "name": "Operational tasks",
+      "type": "altro",
+      "inside": "Deno SaaSKit",
+      "members": ["tasks"],
+      "what": "CLI maintenance scripts executed with deno task for Stripe product setup, Deno KV seeding/dump/restore/reset/migration, and license header checks.",
+      "proof": [
+        {"at": "deno.json:4", "has": "tasks/init_stripe.ts"},
+        {"at": "deno.json:7", "has": "tasks/db_seed.ts"}
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "Deno SaaSKit",
+      "members": [
+        "e2e_test.ts",
+        "utils/db_test.ts",
+        "utils/display_test.ts",
+        "utils/github_test.ts",
+        "utils/http_test.ts",
+        "utils/posts_test.ts",
+        "utils/stripe_test.ts"
+      ],
+      "what": "Unit tests for utility modules and in-process Fresh HTTP end-to-end tests running against an in-memory Deno KV database with mocked GitHub and Stripe responses.",
+      "proof": [
+        {"at": "deno.json:11", "has": "DENO_KV_PATH=:memory: deno test"},
+        {"at": "e2e_test.ts:48", "has": "const handler = await createHandler(manifest, options);"}
+      ]
+    },
+    {
+      "name": "Container image",
+      "type": "altro",
+      "inside": "Deno SaaSKit",
+      "members": ["Dockerfile", "docker-compose.yml", ".dockerignore"],
+      "what": "Docker image and Compose configuration for building and running the Fresh server on port 8000.",
+      "proof": [
+        {"at": "Dockerfile:1", "has": "FROM denoland/deno"},
+        {"at": "docker-compose.yml:16", "has": "\"8000:8000\""}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Deno SaaSKit",
+      "members": [".github"],
+      "what": "GitHub Actions workflows for CI and Deno Deploy releases, Codecov settings, Dependabot config, and issue templates.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:1", "has": "name: CI"},
+        {"at": ".github/workflows/deploy.yml:1", "has": "name: Deploy"}
+      ]
+    },
+    {
+      "name": "Home page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /"],
+      "members": [
+        "routes/index.tsx",
+        "islands/ItemsList.tsx",
+        "routes/_app.tsx",
+        "components/Header.tsx",
+        "components/Footer.tsx",
+        "components/Head.tsx",
+        "components/Meta.tsx",
+        "components/GitHubAvatarImg.tsx",
+        "utils/constants.ts",
+        "utils/display.ts"
+      ],
+      "what": "Main page displaying the paginated Deno Hunt project feed with upvote controls, global header and footer navigation, and redirect to /welcome if GitHub OAuth is unconfigured.",
+      "proof": [
+        {"at": "routes/index.tsx:15", "has": "const endpoint = \"/api/items\";"},
+        {"at": "islands/ItemsList.tsx:130", "has": "export default function ItemsList"}
+      ]
+    },
+    {
+      "name": "Welcome page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /welcome"],
+      "members": ["routes/welcome.tsx"],
+      "what": "Onboarding screen showing GitHub OAuth setup instructions when GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are not configured.",
+      "proof": [
+        {"at": "routes/welcome.tsx:9", "has": "Welcome to SaaSKit!"},
+        {"at": "routes/welcome.tsx:53", "has": "!isGitHubSetup()"}
+      ]
+    },
+    {
+      "name": "Submit page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /submit", "POST /submit"],
+      "members": ["routes/submit.tsx"],
+      "what": "Project submission screen and POST form handler validating title and URL and creating a new Item for signed-in users.",
+      "proof": [
+        {"at": "routes/submit.tsx:20", "has": "async POST(req, ctx) {"},
+        {"at": "routes/submit.tsx:53", "has": "Share your project"}
+      ]
+    },
+    {
+      "name": "User profile page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /users/:login"],
+      "members": ["routes/users/[login].tsx", "components/PremiumBadge.tsx"],
+      "what": "Public profile screen showing a user's GitHub avatar, premium badge, GitHub profile link, and paginated list of submitted projects.",
+      "proof": [
+        {"at": "routes/users/[login].tsx:42", "has": "const user = await getUser(login);"},
+        {"at": "routes/users/[login].tsx:46", "has": "/api/users/${login}/items"}
+      ]
+    },
+    {
+      "name": "Account page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /account"],
+      "members": ["routes/account/index.tsx"],
+      "what": "Signed-in user account page showing avatar, username, profile link, Free or Premium subscription status, Upgrade/Manage link, and Sign out button.",
+      "proof": [
+        {"at": "routes/account/index.tsx:15", "has": "<Head title=\"Account\""},
+        {"at": "routes/account/index.tsx:60", "has": "href=\"/signout?success_url=/\""}
+      ]
+    },
+    {
+      "name": "Pricing page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /pricing"],
+      "members": ["routes/pricing.tsx"],
+      "what": "Subscription plans screen displaying Free, Stripe-backed Premium, and Enterprise tiers when Stripe is enabled.",
+      "proof": [
+        {"at": "routes/pricing.tsx:166", "has": "stripe.products.list"},
+        {"at": "routes/pricing.tsx:182", "has": ">Pricing</h1>"}
+      ]
+    },
+    {
+      "name": "Dashboard stats page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /dashboard", "GET /dashboard/stats"],
+      "members": [
+        "routes/dashboard/index.tsx",
+        "routes/dashboard/stats.tsx",
+        "islands/Chart.tsx",
+        "components/TabsBar.tsx"
+      ],
+      "what": "Signed-in analytics dashboard tab rendering a client-side multi-series line chart with randomized sample metrics and Fresh Partial tab navigation.",
+      "proof": [
+        {"at": "routes/dashboard/index.tsx:7", "has": "redirect(\"/dashboard/stats\")"},
+        {"at": "routes/dashboard/stats.tsx:47", "has": "<Head title=\"Dashboard\""}
+      ]
+    },
+    {
+      "name": "Dashboard users page",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /dashboard/users"],
+      "members": [
+        "routes/dashboard/users.tsx",
+        "islands/UsersTable.tsx",
+        "components/TabsBar.tsx"
+      ],
+      "what": "Signed-in users directory tab rendering a paginated table fetched from /api/users with subscription badges and randomized sample revenue figures.",
+      "proof": [
+        {"at": "routes/dashboard/users.tsx:9", "has": "const endpoint = \"/api/users\";"},
+        {"at": "islands/UsersTable.tsx:45", "has": "export default function UsersTable"}
+      ]
+    },
+    {
+      "name": "Blog pages",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "routes": ["GET /blog", "GET /blog/:slug"],
+      "members": [
+        "routes/blog/index.tsx",
+        "routes/blog/[slug].tsx",
+        "components/Share.tsx",
+        "utils/posts.ts"
+      ],
+      "what": "Blog index and article screens reading Markdown posts from disk, rendering GitHub Flavored Markdown, and displaying social share links.",
+      "proof": [
+        {"at": "routes/blog/index.tsx:32", "has": "const posts = await getPosts();"},
+        {"at": "routes/blog/[slug].tsx:9", "has": "const post = await getPost(ctx.params.slug);"}
+      ]
+    },
+    {
+      "name": "Error pages",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["routes/_404.tsx", "routes/_500.tsx"],
+      "what": "Custom Fresh 404 Not Found and 500 Server Error HTML pages linking back to the home page.",
+      "proof": [
+        {"at": "routes/_404.tsx:6", "has": "Page not found"},
+        {"at": "routes/_500.tsx:7", "has": "Server error"}
+      ]
+    },
+    {
+      "name": "Fresh server",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "main.ts",
+        "dev.ts",
+        "fresh.config.ts",
+        "fresh.gen.ts",
+        "tailwind.config.ts",
+        "plugins/error_handling.ts",
+        "plugins/security_headers.ts",
+        "middlewares/security_headers.ts"
+      ],
+      "what": "Fresh runtime bootstrap, manifest loader, Tailwind plugin, GA4 analytics plugin, HTTP security headers middleware, and error-handling middleware.",
+      "proof": [
+        {"at": "main.ts:21", "has": "await start(manifest, config);"},
+        {"at": "plugins/error_handling.ts:26", "has": "name: \"error-handling\","},
+        {"at": "middlewares/security_headers.ts:16", "has": "\"Strict-Transport-Security\","}
+      ]
+    },
+    {
+      "name": "Authentication and session",
+      "type": "autenticazione",
+      "inside": "Web app",
+      "routes": ["GET /signin", "GET /callback", "GET /signout"],
+      "members": ["plugins/kv_oauth.ts", "plugins/session.ts", "utils/github.ts"],
+      "what": "GitHub OAuth sign-in, callback, and sign-out routes via deno_kv_oauth, GitHub user profile fetch, Stripe customer provisioning on first login, and session resolution and guard middlewares.",
+      "proof": [
+        {"at": "plugins/kv_oauth.ts:33", "has": "path: \"/signin\","},
+        {"at": "plugins/session.ts:65", "has": "name: \"session\","},
+        {"at": "utils/github.ts:35", "has": "https://api.github.com/user"}
+      ]
+    },
+    {
+      "name": "Billing routes",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "routes": ["GET /account/upgrade", "GET /account/manage", "POST /api/stripe-webhooks"],
+      "members": [
+        "routes/account/upgrade.ts",
+        "routes/account/manage.ts",
+        "routes/api/stripe-webhooks.ts",
+        "utils/stripe.ts"
+      ],
+      "what": "Stripe SDK client and HTTP handlers for Checkout subscription upgrade, Billing Portal redirects, and signed subscription webhook processing.",
+      "proof": [
+        {"at": "routes/account/upgrade.ts:20", "has": "stripe.checkout.sessions.create"},
+        {"at": "routes/account/manage.ts:13", "has": "stripe.billingPortal.sessions.create"},
+        {"at": "routes/api/stripe-webhooks.ts:36", "has": "stripe.webhooks.constructEventAsync"}
+      ]
+    },
+    {
+      "name": "REST API",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "routes": [
+        "GET /api/items",
+        "GET /api/items/:id",
+        "GET /api/users",
+        "GET /api/users/:login",
+        "GET /api/users/:login/items",
+        "GET /api/me/votes",
+        "POST /api/vote"
+      ],
+      "members": [
+        "routes/api/items/index.ts",
+        "routes/api/items/[id].ts",
+        "routes/api/users/index.ts",
+        "routes/api/users/[login]/index.ts",
+        "routes/api/users/[login]/items.ts",
+        "routes/api/me/votes.ts",
+        "routes/api/vote.ts",
+        "utils/http.ts"
+      ],
+      "what": "Cursor-paginated JSON API exposing items, users, per-user items, authenticated user votes, and item voting.",
+      "proof": [
+        {"at": "routes/api/items/index.ts:10", "has": "const iter = listItems({"},
+        {"at": "routes/api/vote.ts:15", "has": "await createVote({"}
+      ]
+    },
+    {
+      "name": "Atom feed route",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "routes": ["GET /feed"],
+      "members": ["routes/feed.ts"],
+      "what": "Syndication endpoint building an Atom 1.0 XML feed from Markdown blog posts using npm:feed.",
+      "proof": [
+        {"at": "routes/feed.ts:40", "has": "const atomFeed = feed.atom1();"}
+      ]
+    },
+    {
+      "name": "Blog posts directory",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": ["posts"],
+      "what": "Folder of YAML-front-matter Markdown blog post files read from disk at runtime by utils/posts.ts.",
+      "proof": [
+        {"at": "utils/posts.ts:40", "has": "Deno.readTextFile(join(\"./posts\""},
+        {"at": "utils/posts.ts:72", "has": "Deno.readDir(\"./posts\")"}
+      ]
+    },
+    {
+      "name": "Static assets",
+      "type": "filesystem",
+      "inside": "Web app",
+      "routes": ["GET /styles.css", "GET /logo.webp", "GET /cover.png", "GET /favicon.ico"],
+      "members": ["static"],
+      "what": "Static Tailwind CSS stylesheet and image files served directly by Fresh from static/.",
+      "proof": [
+        {"at": "routes/_app.tsx:13", "has": "href=\"/styles.css\""},
+        {"at": "components/Header.tsx:32", "has": "src=\"/logo.webp\""}
+      ]
+    },
+    {
+      "name": "Environment file",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": [".example.env"],
+      "what": "Local .env configuration file loaded by Deno --env on start and Stripe initialization; only the .example.env template is tracked in git.",
+      "proof": [
+        {"at": "deno.json:10", "has": "--env dev.ts"},
+        {"at": ".gitignore:1", "has": ".env"}
+      ]
+    },
+    {
+      "name": "Session cookie",
+      "type": "entità",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["plugins/kv_oauth.ts", "plugins/session.ts", "store:cookie/site-session"],
+      "what": "Browser HTTP cookie site-session managed by deno_kv_oauth carrying the authenticated sessionId between requests.",
+      "proof": [
+        {"at": "plugins/session.ts:32", "has": "const sessionId = getSessionId(req);"},
+        {"at": "e2e_test.ts:264", "has": "site-session="}
+      ]
+    },
+    {
+      "name": "Item",
+      "type": "entità",
+      "inside": "Deno KV database",
+      "on": ["Deno KV database"],
+      "members": ["utils/db.ts::Item", "store:deno-kv/items", "store:deno-kv/items_by_user"],
+      "what": "Submitted project record with ULID id, userLogin, title, url, and upvote score stored under items and items_by_user prefixes.",
+      "proof": [
+        {"at": "utils/db.ts:38", "has": "export interface Item {"},
+        {"at": "utils/db.ts:77", "has": "const itemsKey = [\"items\", item.id];"}
+      ]
+    },
+    {
+      "name": "User",
+      "type": "entità",
+      "inside": "Deno KV database",
+      "on": ["Deno KV database"],
+      "members": [
+        "utils/db.ts::User",
+        "store:deno-kv/users",
+        "store:deno-kv/users_by_session",
+        "store:deno-kv/users_by_stripe_customer"
+      ],
+      "what": "Authenticated user account indexed in Deno KV by GitHub login, active sessionId, and optional stripeCustomerId.",
+      "proof": [
+        {"at": "utils/db.ts:231", "has": "export interface User {"},
+        {"at": "utils/db.ts:269", "has": "const usersKey = [\"users\", user.login];"}
+      ]
+    },
+    {
+      "name": "Vote",
+      "type": "entità",
+      "inside": "Deno KV database",
+      "on": ["Deno KV database"],
+      "members": [
+        "utils/db.ts::Vote",
+        "store:deno-kv/items_voted_by_user",
+        "store:deno-kv/users_voted_for_item"
+      ],
+      "what": "Atomic upvote relation between a user and an item indexed under items_voted_by_user and users_voted_for_item.",
+      "proof": [
+        {"at": "utils/db.ts:154", "has": "export interface Vote {"},
+        {"at": "utils/db.ts:183", "has": "\"items_voted_by_user\","}
+      ]
+    },
+    {
+      "name": "Database maintenance tasks",
+      "type": "funzionalità",
+      "inside": "Operational tasks",
+      "members": [
+        "tasks/db_seed.ts",
+        "tasks/db_dump.ts",
+        "tasks/db_restore.ts",
+        "tasks/db_reset.ts",
+        "tasks/db_migrate.ts"
+      ],
+      "what": "Deno CLI tasks for seeding Deno KV from Hacker News stories, dumping JSON backups, restoring from backup files, resetting all entries, and housing database migrations.",
+      "proof": [
+        {"at": "tasks/db_seed.ts:7", "has": "hacker-news.firebaseio.com/v0"},
+        {"at": "tasks/db_dump.ts:19", "has": "kv.list({ prefix: [] })"},
+        {"at": "tasks/db_restore.ts:38", "has": "kv.set(key, value)"}
+      ]
+    },
+    {
+      "name": "Stripe setup task",
+      "type": "funzionalità",
+      "inside": "Operational tasks",
+      "members": ["tasks/init_stripe.ts"],
+      "what": "CLI script creating the Premium recurring product/price and default Billing Portal configuration in Stripe.",
+      "proof": [
+        {"at": "tasks/init_stripe.ts:11", "has": "stripe.products.create"},
+        {"at": "tasks/init_stripe.ts:29", "has": "stripe.billingPortal.configurations.create"}
+      ]
+    },
+    {
+      "name": "License header task",
+      "type": "funzionalità",
+      "inside": "Operational tasks",
+      "members": ["tasks/check_license.ts"],
+      "what": "CLI script checking or inserting MIT copyright headers across repository .ts and .tsx source files.",
+      "proof": [
+        {"at": "tasks/check_license.ts:26", "has": "walk(ROOT"}
+      ]
+    },
+    {
+      "name": "CI workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/ci.yml", ".github/codecov.yml"],
+      "what": "GitHub Actions matrix workflow running typos check, deno task ok (fmt, lint, license check, type check, tests), and Codecov coverage upload.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:32", "has": "run: deno task ok"},
+        {"at": ".github/workflows/ci.yml:35", "has": "codecov/codecov-action@v5"}
+      ]
+    },
+    {
+      "name": "Deploy workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/deploy.yml"],
+      "what": "GitHub Actions workflow building Fresh assets with deno task build and deploying main.ts to Deno Deploy via deployctl.",
+      "proof": [
+        {"at": ".github/workflows/deploy.yml:28", "has": "run: deno task build"},
+        {"at": ".github/workflows/deploy.yml:31", "has": "denoland/deployctl@v1"}
+      ]
+    },
+    {
+      "name": "Dependabot config",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/dependabot.yml"],
+      "what": "Weekly Dependabot configuration for updating GitHub Actions versions.",
+      "proof": [
+        {"at": ".github/dependabot.yml:3", "has": "package-ecosystem: \"github-actions\""}
+      ]
+    },
+    {
+      "name": "Visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["routes/index.tsx:14", "components/Header.tsx:86"],
+      "what": "Unauthenticated person browsing the project feed, user profiles, blog posts, Atom feed, pricing, or starting sign-in.",
+      "proof": [
+        {"at": "components/Header.tsx:86", "has": "href=\"/signin\""}
+      ]
+    },
+    {
+      "name": "Member",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["plugins/session.ts:13", "routes/submit.tsx:21", "routes/account/index.tsx:10"],
+      "what": "Signed-in GitHub user who submits projects, votes on items, accesses the dashboard, and upgrades or manages a subscription.",
+      "proof": [
+        {"at": "routes/account/index.tsx:10", "has": "const { sessionUser } = ctx.state;"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["deno.json:10", "README.md:68"],
+      "what": "Developer or operator running the local server, maintenance CLI tasks, tests, container builds, or pushing commits to GitHub.",
+      "proof": [
+        {"at": "README.md:68", "has": "deno task start"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["routes/_app.tsx:12", "islands/ItemsList.tsx:39"],
+      "what": "Web browser displaying Fresh SSR pages, executing hydrated Preact islands, fetching avatars, and storing session cookies.",
+      "proof": [
+        {"at": "routes/_app.tsx:12", "has": "width=device-width"}
+      ]
+    },
+    {
+      "name": "GitHub OAuth",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "github.oauth",
+      "family": "provider",
+      "role": "OAuth 2.0 identity provider",
+      "mode": "browser authorization redirects and token exchange via deno_kv_oauth",
+      "evidence": ["plugins/kv_oauth.ts:4", "plugins/kv_oauth.ts:34", "e2e_test.ts:236"],
+      "what": "GitHub OAuth authorization and token service used to authenticate users and issue access tokens.",
+      "proof": [
+        {"at": "plugins/kv_oauth.ts:34", "has": "createGitHubOAuthConfig()"},
+        {"at": "e2e_test.ts:236", "has": "https://github.com/login/oauth/authorize"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "authenticated user profile API and avatar image host",
+      "mode": "HTTPS REST call to api.github.com/user and browser image requests to avatars.githubusercontent.com",
+      "evidence": ["utils/github.ts:35", "components/GitHubAvatarImg.tsx:17"],
+      "what": "GitHub REST API for resolving a signed-in user's login and avatar CDN serving user profile images.",
+      "proof": [
+        {"at": "utils/github.ts:35", "has": "https://api.github.com/user"},
+        {"at": "components/GitHubAvatarImg.tsx:17", "has": "avatars.githubusercontent.com"}
+      ]
+    },
+    {
+      "name": "Stripe",
+      "type": "gateway",
+      "position": "external",
+      "registry": "stripe",
+      "family": "provider",
+      "role": "optional subscription billing and payment processor",
+      "mode": "HTTPS SDK calls, Checkout and Billing Portal redirects, and signed webhooks",
+      "evidence": [
+        "utils/stripe.ts:17",
+        "routes/pricing.tsx:166",
+        "routes/account/upgrade.ts:20",
+        "routes/account/manage.ts:13",
+        "routes/api/stripe-webhooks.ts:36",
+        "tasks/init_stripe.ts:11"
+      ],
+      "what": "Stripe billing platform managing customer records, Premium product pricing, Checkout sessions, Billing Portal sessions, and subscription lifecycle webhooks.",
+      "proof": [
+        {"at": "utils/stripe.ts:17", "has": "new Stripe(STRIPE_SECRET_KEY!"},
+        {"at": "routes/api/stripe-webhooks.ts:36", "has": "stripe.webhooks.constructEventAsync"}
+      ]
+    },
+    {
+      "name": "Google Analytics",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google.analytics",
+      "family": "provider",
+      "role": "optional web traffic analytics",
+      "mode": "server-side Measurement Protocol plugin (fresh_ga4) when GA4_MEASUREMENT_ID is set",
+      "evidence": ["fresh.config.ts:8", "fresh.config.ts:12", "README.md:282"],
+      "what": "Google Analytics 4 reporting wired via the Fresh ga4Plugin.",
+      "proof": [
+        {"at": "fresh.config.ts:8", "has": "fresh_ga4@0.0.4/mod.ts"},
+        {"at": "fresh.config.ts:12", "has": "ga4Plugin(),"}
+      ]
+    },
+    {
+      "name": "Hacker News API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "source of sample stories for local database seeding",
+      "mode": "one-off HTTPS JSON requests from tasks/db_seed.ts",
+      "evidence": ["tasks/db_seed.ts:7", "tasks/db_seed.ts:21"],
+      "what": "Public Firebase-hosted Hacker News API queried by deno task db:seed to populate initial items and users.",
+      "proof": [
+        {"at": "tasks/db_seed.ts:7", "has": "https://hacker-news.firebaseio.com/v0"}
+      ]
+    },
+    {
+      "name": "Deno Deploy",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "denodeploy",
+      "family": "provider",
+      "role": "managed serverless hosting and KV runtime",
+      "mode": "deployment upload via denoland/deployctl in GitHub Actions",
+      "evidence": [".github/workflows/deploy.yml:31", "README.md:201"],
+      "what": "Managed Deno runtime platform hosting the production saaskit deployment.",
+      "proof": [
+        {"at": ".github/workflows/deploy.yml:31", "has": "uses: denoland/deployctl@v1"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI and deployment workflow runner",
+      "mode": "workflow YAML files triggered by pushes and pull requests to main",
+      "evidence": [".github/workflows/ci.yml:1", ".github/workflows/deploy.yml:1"],
+      "what": "Executes cross-platform CI verification and Deno Deploy deployment workflows.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:16", "has": "ubuntu-latest"}
+      ]
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "codecov",
+      "family": "provider",
+      "role": "test coverage reporting",
+      "mode": "lcov coverage report upload from CI workflow",
+      "evidence": [".github/workflows/ci.yml:35", ".github/codecov.yml:1"],
+      "what": "Receives coverage/lcov.info reports uploaded by the CI workflow across OS targets.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:35", "has": "uses: codecov/codecov-action@v5"}
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated dependency update pull requests",
+      "mode": "weekly GitHub Actions ecosystem schedule in .github/dependabot.yml",
+      "evidence": [".github/dependabot.yml:3"],
+      "what": "Monitors and proposes weekly updates for GitHub Actions references.",
+      "proof": [
+        {"at": ".github/dependabot.yml:3", "has": "package-ecosystem: \"github-actions\""}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "source of the Deno base container image",
+      "mode": "image pull at container build time",
+      "evidence": ["Dockerfile:1"],
+      "what": "Container registry hosting the denoland/deno base image referenced in Dockerfile.",
+      "proof": [
+        {"at": "Dockerfile:1", "has": "FROM denoland/deno"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "GitHub OAuth sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Visitor",
+        "Home page",
+        "Authentication and session",
+        "GitHub OAuth",
+        "GitHub",
+        "Stripe",
+        "User",
+        "Session cookie"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "Home page", "data": "click on Sign in", "kind": "attiva", "cite": "components/Header.tsx:86", "has": "href=\"/signin\""},
+        {"from": "Home page", "to": "Authentication and session", "data": "sign-in navigation to /signin", "kind": "chiama", "cite": "plugins/kv_oauth.ts:33", "has": "path: \"/signin\""},
+        {"from": "Authentication and session", "to": "GitHub OAuth", "data": "OAuth authorization redirect", "kind": "chiama", "cite": "plugins/kv_oauth.ts:34", "has": "signIn(req, createGitHubOAuthConfig())"},
+        {"from": "GitHub OAuth", "to": "Authentication and session", "data": "OAuth callback with authorization code", "kind": "chiama", "cite": "plugins/kv_oauth.ts:37", "has": "path: \"/callback\""},
+        {"from": "Authentication and session", "to": "GitHub OAuth", "data": "authorization code exchanged for access token", "kind": "chiama", "cite": "plugins/kv_oauth.ts:39", "has": "_internals.handleCallback("},
+        {"from": "Authentication and session", "to": "GitHub", "data": "Bearer access token to fetch authenticated GitHub user", "kind": "chiama", "cite": "utils/github.ts:35", "has": "https://api.github.com/user"},
+        {"from": "User", "to": "Authentication and session", "data": "existing user record lookup by GitHub login", "kind": "legge", "cite": "plugins/kv_oauth.ts:45", "has": "await getUser(githubUser.login)"},
+        {"from": "Authentication and session", "to": "Stripe", "data": "create Stripe customer for new user when Stripe is enabled", "kind": "chiama", "cite": "plugins/kv_oauth.ts:54", "has": "stripe.customers.create()"},
+        {"from": "Authentication and session", "to": "User", "data": "new user creation or sessionId update across KV indexes", "kind": "scrive", "cite": "plugins/kv_oauth.ts:57", "has": "await createUser(user)"},
+        {"from": "Authentication and session", "to": "Session cookie", "data": "site-session cookie set on callback redirect response", "kind": "scrive", "cite": "plugins/kv_oauth.ts:62", "has": "return response;"},
+        {"from": "Authentication and session", "to": "Home page", "data": "post-login redirect response", "kind": "chiama", "cite": "plugins/kv_oauth.ts:62", "has": "return response;"}
+      ],
+      "entries": [
+        {"node": "Home page", "kind": "controllo dell'interfaccia", "what": "Sign in link in the site header (or on Submit page and vote prompt)"},
+        {"node": "Authentication and session", "kind": "rotta", "what": "GET /callback invoked by GitHub OAuth redirect"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "User created or updated with new sessionId in Deno KV"},
+        {"node": "Session cookie", "kind": "state change", "what": "site-session cookie set in browser"},
+        {"node": "Home page", "kind": "shown value", "what": "Signed-in navigation state after redirect"}
+      ]
+    },
+    {
+      "name": "User sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Member", "Account page", "Authentication and session", "Session cookie", "Home page"],
+      "arrows": [
+        {"from": "Member", "to": "Account page", "data": "click on Sign out", "kind": "attiva", "cite": "routes/account/index.tsx:60", "has": "href=\"/signout?success_url=/\""},
+        {"from": "Account page", "to": "Authentication and session", "data": "sign-out request to /signout", "kind": "chiama", "cite": "plugins/kv_oauth.ts:66", "has": "path: \"/signout\""},
+        {"from": "Authentication and session", "to": "Session cookie", "data": "session cookie cleared by deno_kv_oauth signOut", "kind": "scrive", "cite": "plugins/kv_oauth.ts:67", "has": "handler: signOut"},
+        {"from": "Authentication and session", "to": "Home page", "data": "redirect to / via success_url", "kind": "chiama", "cite": "routes/account/index.tsx:60", "has": "success_url=/"}
+      ],
+      "entries": [
+        {"node": "Account page", "kind": "controllo dell'interfaccia", "what": "Sign out button"}
+      ],
+      "effects": [
+        {"node": "Session cookie", "kind": "state change", "what": "Session cleared in browser and OAuth KV store"},
+        {"node": "Home page", "kind": "shown value", "what": "Signed-out home page"}
+      ]
+    },
+    {
+      "name": "Session resolution and access guard",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": ["Visitor", "Fresh server", "Authentication and session", "Session cookie", "User"],
+      "arrows": [
+        {"from": "Visitor", "to": "Fresh server", "data": "HTTP request to any route", "kind": "attiva", "cite": "plugins/session.ts:68", "has": "path: \"/\""},
+        {"from": "Fresh server", "to": "Authentication and session", "data": "dispatch to setSessionState and ensureSignedIn middlewares", "kind": "chiama", "cite": "plugins/session.ts:69", "has": "handler: setSessionState"},
+        {"from": "Session cookie", "to": "Authentication and session", "data": "sessionId from site-session cookie", "kind": "legge", "cite": "plugins/session.ts:32", "has": "getSessionId(req)"},
+        {"from": "User", "to": "Authentication and session", "data": "user lookup by sessionId (eventual then strong consistency)", "kind": "legge", "cite": "plugins/session.ts:34", "has": "getUserBySession(sessionId)"},
+        {"from": "Authentication and session", "to": "Fresh server", "data": "UnauthorizedError when sessionUser is absent on guarded routes", "kind": "chiama", "cite": "plugins/session.ts:19", "has": "throw new UnauthorizedError"},
+        {"from": "Fresh server", "to": "Authentication and session", "data": "redirect to /signin for unauthenticated page routes", "kind": "chiama", "cite": "plugins/error_handling.ts:36", "has": "return redirect(\"/signin\")"},
+        {"from": "Fresh server", "to": "Visitor", "data": "401 Unauthorized text response for guarded /api routes", "kind": "trasferisce", "cite": "plugins/error_handling.ts:51", "has": "return new Response((error as Error).message"}
+      ],
+      "entries": [
+        {"node": "Fresh server", "kind": "rotta", "what": "Middleware pipeline on /, /account, /dashboard, /api/me, and /api/vote"}
+      ],
+      "effects": [
+        {"node": "Authentication and session", "kind": "returned value", "what": "ctx.state.sessionUser populated or 303 redirect to /signin"},
+        {"node": "Fresh server", "kind": "returned value", "what": "401 Unauthorized error response returned on unauthenticated /api/me or /api/vote requests"}
+      ]
+    },
+    {
+      "name": "Initial GitHub OAuth setup check",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Home page", "Authentication and session", "Welcome page"],
+      "arrows": [
+        {"from": "Visitor", "to": "Home page", "data": "opening of /", "kind": "attiva", "cite": "routes/index.tsx:9", "has": "defineRoute<State>"},
+        {"from": "Home page", "to": "Authentication and session", "data": "check whether GitHub OAuth env vars are configured", "kind": "chiama", "cite": "routes/index.tsx:10", "has": "isGitHubSetup()"},
+        {"from": "Home page", "to": "Welcome page", "data": "303 redirect to /welcome when GitHub OAuth is unconfigured", "kind": "chiama", "cite": "routes/index.tsx:11", "has": "return redirect(\"/welcome\");"},
+        {"from": "Welcome page", "to": "Authentication and session", "data": "re-check isGitHubSetup() before showing checklist", "kind": "chiama", "cite": "routes/welcome.tsx:53", "has": "!isGitHubSetup()"},
+        {"from": "Welcome page", "to": "Visitor", "data": "GitHub OAuth setup instructions", "kind": "trasferisce", "cite": "routes/welcome.tsx:9", "has": "Welcome to SaaSKit!"}
+      ],
+      "entries": [
+        {"node": "Home page", "kind": "rotta", "what": "GET / when GitHub OAuth is not configured"},
+        {"node": "Welcome page", "kind": "rotta", "what": "GET /welcome"}
+      ],
+      "effects": [
+        {"node": "Welcome page", "kind": "shown value", "what": "Setup instructions naming GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET"}
+      ]
+    },
+    {
+      "name": "Project feed browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Home page", "REST API", "Item", "Vote", "GitHub", "Static assets"],
+      "arrows": [
+        {"from": "Visitor", "to": "Home page", "data": "opening of /", "kind": "attiva", "cite": "routes/index.tsx:9", "has": "defineRoute<State>"},
+        {"from": "Home page", "to": "Static assets", "data": "request for /styles.css and /logo.webp", "kind": "chiama", "cite": "routes/_app.tsx:13", "has": "href=\"/styles.css\""},
+        {"from": "Home page", "to": "REST API", "data": "paginated GET /api/items fetch (with cursor on Load more)", "kind": "chiama", "cite": "islands/ItemsList.tsx:143", "has": "fetchValues<Item>("},
+        {"from": "Home page", "to": "REST API", "data": "GET /api/me/votes fetch when signed in", "kind": "chiama", "cite": "islands/ItemsList.tsx:12", "has": "const url = \"/api/me/votes\";"},
+        {"from": "Item", "to": "REST API", "data": "reverse-chronological page of 10 items", "kind": "legge", "cite": "routes/api/items/index.ts:10", "has": "listItems({"},
+        {"from": "Vote", "to": "REST API", "data": "list of items voted by current user", "kind": "legge", "cite": "routes/api/me/votes.ts:8", "has": "listItemsVotedByUser("},
+        {"from": "REST API", "to": "Home page", "data": "JSON items, pagination cursor, and voted item IDs", "kind": "trasferisce", "cite": "routes/api/items/index.ts:16", "has": "Response.json({ values, cursor: iter.cursor })"},
+        {"from": "Home page", "to": "GitHub", "data": "author avatar image requests to avatars.githubusercontent.com", "kind": "usa", "cite": "components/GitHubAvatarImg.tsx:17", "has": "avatars.githubusercontent.com"},
+        {"from": "Home page", "to": "Visitor", "data": "rendered project list with scores and links", "kind": "trasferisce", "cite": "islands/ItemsList.tsx:178", "has": "<ItemSummary"}
+      ],
+      "entries": [
+        {"node": "Home page", "kind": "rotta", "what": "GET / and Load more button in ItemsList island"}
+      ],
+      "effects": [
+        {"node": "Home page", "kind": "shown value", "what": "Paginated project list with scores, author avatars, and voted states"}
+      ]
+    },
+    {
+      "name": "Project submission",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Member", "Submit page", "Authentication and session", "Item", "Home page"],
+      "arrows": [
+        {"from": "Member", "to": "Submit page", "data": "title and URL submitted via form", "kind": "attiva", "cite": "routes/submit.tsx:77", "has": "method=\"post\""},
+        {"from": "Submit page", "to": "Authentication and session", "data": "check that sessionUser is signed in", "kind": "chiama", "cite": "routes/submit.tsx:21", "has": "assertSignedIn(ctx);"},
+        {"from": "Submit page", "to": "Item", "data": "new item with ULID written atomically to items and items_by_user", "kind": "scrive", "cite": "routes/submit.tsx:36", "has": "await createItem({"},
+        {"from": "Submit page", "to": "Home page", "data": "redirect to / after creation (or /submit?error on invalid input)", "kind": "chiama", "cite": "routes/submit.tsx:43", "has": "return redirect(\"/\");"}
+      ],
+      "entries": [
+        {"node": "Submit page", "kind": "controllo dell'interfaccia", "what": "Submit form button posting to POST /submit"}
+      ],
+      "effects": [
+        {"node": "Item", "kind": "state change", "what": "New item persisted under items and items_by_user"},
+        {"node": "Home page", "kind": "shown value", "what": "Home feed after redirect"}
+      ]
+    },
+    {
+      "name": "Project upvoting",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Member", "Home page", "REST API", "Item", "User", "Vote"],
+      "arrows": [
+        {"from": "Member", "to": "Home page", "data": "click on upvote button", "kind": "attiva", "cite": "islands/ItemsList.tsx:48", "has": "<button onClick={onClick}"},
+        {"from": "Home page", "to": "REST API", "data": "POST /api/vote?item_id=<id>", "kind": "chiama", "cite": "islands/ItemsList.tsx:39", "has": "fetch(`/api/vote?item_id=${props.item.id}`"},
+        {"from": "Item", "to": "REST API", "data": "current item record verified before increment", "kind": "legge", "cite": "utils/db.ts:176", "has": "kv.getMany<[Item, User]>"},
+        {"from": "User", "to": "REST API", "data": "voter record verified to exist", "kind": "legge", "cite": "utils/db.ts:176", "has": "kv.getMany<[Item, User]>"},
+        {"from": "REST API", "to": "Vote", "data": "vote written atomically to items_voted_by_user and users_voted_for_item", "kind": "scrive", "cite": "utils/db.ts:203", "has": ".set(itemVotedByUserKey, item)"},
+        {"from": "REST API", "to": "Item", "data": "incremented score written to items and items_by_user", "kind": "scrive", "cite": "utils/db.ts:201", "has": ".set(itemKey, item)"},
+        {"from": "REST API", "to": "Home page", "data": "201 Created response triggering UI score increment", "kind": "trasferisce", "cite": "routes/api/vote.ts:20", "has": "STATUS_CODE.Created"}
+      ],
+      "entries": [
+        {"node": "Home page", "kind": "controllo dell'interfaccia", "what": "Upvote triangle button in ItemsList island (also on User profile page)"}
+      ],
+      "effects": [
+        {"node": "Vote", "kind": "state change", "what": "Vote indexes created in Deno KV"},
+        {"node": "Item", "kind": "state change", "what": "Item score incremented by 1"},
+        {"node": "Home page", "kind": "shown value", "what": "Updated score and voted state shown to member"}
+      ]
+    },
+    {
+      "name": "User profile browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "User profile page", "User", "REST API", "Item", "GitHub"],
+      "arrows": [
+        {"from": "Visitor", "to": "User profile page", "data": "opening of /users/:login", "kind": "attiva", "cite": "routes/users/[login].tsx:39", "has": "export default defineRoute<State>("},
+        {"from": "User", "to": "User profile page", "data": "user login and subscription status", "kind": "legge", "cite": "routes/users/[login].tsx:42", "has": "const user = await getUser(login);"},
+        {"from": "User profile page", "to": "REST API", "data": "paginated GET /api/users/:login/items fetch", "kind": "chiama", "cite": "routes/users/[login].tsx:46", "has": "/api/users/${login}/items"},
+        {"from": "User", "to": "REST API", "data": "verification that user exists", "kind": "legge", "cite": "routes/api/users/[login]/items.ts:8", "has": "getUser(ctx.params.login)"},
+        {"from": "Item", "to": "REST API", "data": "items submitted by that user", "kind": "legge", "cite": "routes/api/users/[login]/items.ts:12", "has": "listItemsByUser(ctx.params.login"},
+        {"from": "REST API", "to": "User profile page", "data": "JSON page of user's submitted items", "kind": "trasferisce", "cite": "routes/api/users/[login]/items.ts:17", "has": "Response.json({ values, cursor: iter.cursor })"},
+        {"from": "User profile page", "to": "GitHub", "data": "profile avatar image fetch", "kind": "usa", "cite": "routes/users/[login].tsx:19", "has": "<GitHubAvatarImg"},
+        {"from": "User profile page", "to": "Visitor", "data": "rendered profile card, premium badge, and submitted items", "kind": "trasferisce", "cite": "routes/users/[login].tsx:68", "has": "<UserProfile {...user} />"}
+      ],
+      "entries": [
+        {"node": "User profile page", "kind": "rotta", "what": "GET /users/:login"}
+      ],
+      "effects": [
+        {"node": "User profile page", "kind": "shown value", "what": "User profile with avatar, optional premium badge, and submitted items (or 404 if unknown)"}
+      ]
+    },
+    {
+      "name": "Blog reading",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Blog pages", "Blog posts directory"],
+      "arrows": [
+        {"from": "Visitor", "to": "Blog pages", "data": "request to /blog or /blog/:slug", "kind": "attiva", "cite": "routes/blog/index.tsx:31", "has": "export default defineRoute"},
+        {"from": "Blog posts directory", "to": "Blog pages", "data": "Markdown files with YAML front matter", "kind": "legge", "cite": "utils/posts.ts:40", "has": "Deno.readTextFile(join(\"./posts\""},
+        {"from": "Blog pages", "to": "Visitor", "data": "rendered blog index or GitHub Flavored Markdown article", "kind": "trasferisce", "cite": "routes/blog/[slug].tsx:36", "has": "render(post.content)"}
+      ],
+      "entries": [
+        {"node": "Blog pages", "kind": "rotta", "what": "GET /blog and GET /blog/:slug"}
+      ],
+      "effects": [
+        {"node": "Blog pages", "kind": "shown value", "what": "Blog list or formatted article HTML"}
+      ]
+    },
+    {
+      "name": "Atom feed syndication",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Atom feed route", "Blog posts directory"],
+      "arrows": [
+        {"from": "Visitor", "to": "Atom feed route", "data": "request to /feed", "kind": "attiva", "cite": "routes/feed.ts:10", "has": "export default defineRoute"},
+        {"from": "Blog posts directory", "to": "Atom feed route", "data": "sorted list of blog posts", "kind": "legge", "cite": "routes/feed.ts:26", "has": "const posts = await getPosts();"},
+        {"from": "Atom feed route", "to": "Visitor", "data": "Atom 1.0 XML feed", "kind": "trasferisce", "cite": "routes/feed.ts:43", "has": "application/atom+xml"}
+      ],
+      "entries": [
+        {"node": "Atom feed route", "kind": "rotta", "what": "GET /feed"}
+      ],
+      "effects": [
+        {"node": "Atom feed route", "kind": "returned value", "what": "Atom XML document"}
+      ]
+    },
+    {
+      "name": "Public REST API lookup",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "REST API", "Item", "User"],
+      "arrows": [
+        {"from": "Visitor", "to": "REST API", "data": "HTTP GET to /api/items, /api/items/:id, /api/users, /api/users/:login, or /api/users/:login/items", "kind": "attiva", "cite": "routes/api/items/[id].ts:6", "has": "async GET(_req, ctx) {"},
+        {"from": "Item", "to": "REST API", "data": "single item or paginated items list", "kind": "legge", "cite": "routes/api/items/[id].ts:7", "has": "getItem(ctx.params.id)"},
+        {"from": "User", "to": "REST API", "data": "single user or paginated users list", "kind": "legge", "cite": "routes/api/users/[login]/index.ts:7", "has": "getUser(ctx.params.login)"},
+        {"from": "REST API", "to": "Visitor", "data": "JSON resource payload or 404 Not Found", "kind": "trasferisce", "cite": "routes/api/users/[login]/index.ts:9", "has": "return Response.json(user);"}
+      ],
+      "entries": [
+        {"node": "REST API", "kind": "rotta", "what": "GET /api/items, /api/items/:id, /api/users, /api/users/:login, /api/users/:login/items"}
+      ],
+      "effects": [
+        {"node": "REST API", "kind": "returned value", "what": "JSON payload of items or users, or 404 text error"}
+      ]
+    },
+    {
+      "name": "Pricing plan display",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": ["Visitor", "Pricing page", "Billing routes", "Stripe"],
+      "arrows": [
+        {"from": "Visitor", "to": "Pricing page", "data": "opening of /pricing", "kind": "attiva", "cite": "routes/pricing.tsx:163", "has": "export default defineRoute<State>"},
+        {"from": "Pricing page", "to": "Billing routes", "data": "Stripe client call for active products", "kind": "chiama", "cite": "routes/pricing.tsx:166", "has": "stripe.products.list({"},
+        {"from": "Billing routes", "to": "Stripe", "data": "fetch active products with expanded default_price", "kind": "chiama", "cite": "routes/pricing.tsx:167", "has": "expand: [\"data.default_price\"]"},
+        {"from": "Pricing page", "to": "Visitor", "data": "Free, Premium (with live Stripe price), and Enterprise cards", "kind": "trasferisce", "cite": "routes/pricing.tsx:187", "has": "<PremiumPlanCard"}
+      ],
+      "entries": [
+        {"node": "Pricing page", "kind": "rotta", "what": "GET /pricing"}
+      ],
+      "effects": [
+        {"node": "Pricing page", "kind": "shown value", "what": "Rendered subscription pricing cards (or 404 when Stripe is disabled)"}
+      ]
+    },
+    {
+      "name": "Subscription checkout upgrade",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": ["Member", "Account page", "Pricing page", "Billing routes", "Stripe"],
+      "arrows": [
+        {"from": "Member", "to": "Pricing page", "data": "click Upgrade on Premium plan", "kind": "attiva", "cite": "routes/pricing.tsx:110", "has": "href=\"/account/upgrade\""},
+        {"from": "Member", "to": "Account page", "data": "click Upgrade on Account page", "kind": "attiva", "cite": "routes/account/index.tsx:50", "has": "/account/${action.toLowerCase()}"},
+        {"from": "Pricing page", "to": "Billing routes", "data": "GET /account/upgrade", "kind": "chiama", "cite": "routes/pricing.tsx:110", "has": "href=\"/account/upgrade\""},
+        {"from": "Account page", "to": "Billing routes", "data": "GET /account/upgrade", "kind": "chiama", "cite": "routes/account/upgrade.ts:11", "has": "export default defineRoute<SignedInState>"},
+        {"from": "Billing routes", "to": "Stripe", "data": "create subscription Checkout session for stripeCustomerId and STRIPE_PREMIUM_PLAN_PRICE_ID", "kind": "chiama", "cite": "routes/account/upgrade.ts:20", "has": "stripe.checkout.sessions.create({"},
+        {"from": "Billing routes", "to": "Member", "data": "303 redirect to hosted Stripe Checkout URL", "kind": "trasferisce", "cite": "routes/account/upgrade.ts:33", "has": "return redirect(url);"}
+      ],
+      "entries": [
+        {"node": "Pricing page", "kind": "controllo dell'interfaccia", "what": "Upgrade link on Premium plan card"},
+        {"node": "Account page", "kind": "controllo dell'interfaccia", "what": "Upgrade link on Account page"}
+      ],
+      "effects": [
+        {"node": "Stripe", "kind": "state change", "what": "Checkout session created for customer subscription"},
+        {"node": "Billing routes", "kind": "returned value", "what": "303 redirect to Stripe Checkout"}
+      ]
+    },
+    {
+      "name": "Billing portal access",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": ["Member", "Account page", "Billing routes", "Stripe"],
+      "arrows": [
+        {"from": "Member", "to": "Account page", "data": "opening of /account and click on Manage", "kind": "attiva", "cite": "routes/account/index.tsx:50", "has": "/account/${action.toLowerCase()}"},
+        {"from": "Account page", "to": "Billing routes", "data": "GET /account/manage request", "kind": "chiama", "cite": "routes/account/manage.ts:7", "has": "export default defineRoute<SignedInState>"},
+        {"from": "Billing routes", "to": "Stripe", "data": "create Billing Portal session for stripeCustomerId with /account return_url", "kind": "chiama", "cite": "routes/account/manage.ts:13", "has": "stripe.billingPortal.sessions.create({"},
+        {"from": "Billing routes", "to": "Member", "data": "303 redirect to Stripe Billing Portal URL", "kind": "trasferisce", "cite": "routes/account/manage.ts:17", "has": "return redirect(url);"}
+      ],
+      "entries": [
+        {"node": "Account page", "kind": "controllo dell'interfaccia", "what": "Manage link on Account page (or Pricing page)"}
+      ],
+      "effects": [
+        {"node": "Stripe", "kind": "state change", "what": "Billing Portal session created"},
+        {"node": "Billing routes", "kind": "returned value", "what": "303 redirect to hosted Stripe Billing Portal"}
+      ]
+    },
+    {
+      "name": "Stripe subscription webhook synchronization",
+      "area": "pagamenti e abbonamenti",
+      "types": ["operativo"],
+      "nodes": ["Stripe", "Billing routes", "User"],
+      "arrows": [
+        {"from": "Stripe", "to": "Billing routes", "data": "signed POST /api/stripe-webhooks event (customer.subscription.created or deleted)", "kind": "attiva", "cite": "routes/api/stripe-webhooks.ts:18", "has": "async POST(req) {"},
+        {"from": "User", "to": "Billing routes", "data": "user lookup by Stripe customer ID", "kind": "legge", "cite": "routes/api/stripe-webhooks.ts:52", "has": "getUserByStripeCustomer(customer)"},
+        {"from": "Billing routes", "to": "User", "data": "updated isSubscribed flag (true on created, false on deleted)", "kind": "scrive", "cite": "routes/api/stripe-webhooks.ts:57", "has": "updateUser({ ...user, isSubscribed: true })"},
+        {"from": "Billing routes", "to": "Stripe", "data": "201 Created or 202 Accepted acknowledgement", "kind": "trasferisce", "cite": "routes/api/stripe-webhooks.ts:67", "has": "STATUS_CODE.Accepted"}
+      ],
+      "entries": [
+        {"node": "Billing routes", "kind": "rotta", "what": "POST /api/stripe-webhooks invoked by Stripe"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "User isSubscribed status synchronized across Deno KV indexes"},
+        {"node": "Billing routes", "kind": "returned value", "what": "201, 202, 400, 404, or 500 HTTP response"}
+      ]
+    },
+    {
+      "name": "Stripe catalog initialization",
+      "area": "pagamenti e abbonamenti",
+      "types": ["operativo"],
+      "nodes": ["Developer", "Stripe setup task", "Environment file", "Stripe"],
+      "arrows": [
+        {"from": "Developer", "to": "Stripe setup task", "data": "deno task init:stripe command", "kind": "attiva", "cite": "deno.json:4", "has": "tasks/init_stripe.ts"},
+        {"from": "Environment file", "to": "Stripe setup task", "data": "STRIPE_SECRET_KEY loaded via --env", "kind": "legge", "cite": "utils/stripe.ts:5", "has": "Deno.env.get(\"STRIPE_SECRET_KEY\")"},
+        {"from": "Stripe setup task", "to": "Stripe", "data": "create Premium recurring product ($5/month) and default Billing Portal configuration", "kind": "chiama", "cite": "tasks/init_stripe.ts:11", "has": "stripe.products.create({"},
+        {"from": "Stripe setup task", "to": "Developer", "data": "generated STRIPE_PREMIUM_PLAN_PRICE_ID printed to stdout", "kind": "trasferisce", "cite": "tasks/init_stripe.ts:68", "has": "STRIPE_PREMIUM_PLAN_PRICE_ID"}
+      ],
+      "entries": [
+        {"node": "Stripe setup task", "kind": "comando", "what": "deno task init:stripe"}
+      ],
+      "effects": [
+        {"node": "Stripe", "kind": "state change", "what": "Premium product, recurring price, and Billing Portal config created in Stripe"}
+      ]
+    },
+    {
+      "name": "Dashboard stats and users directory view",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Member", "Dashboard stats page", "Dashboard users page", "REST API", "User", "GitHub"],
+      "arrows": [
+        {"from": "Member", "to": "Dashboard stats page", "data": "opening of /dashboard (redirects to /dashboard/stats)", "kind": "attiva", "cite": "routes/dashboard/index.tsx:7", "has": "redirect(\"/dashboard/stats\")"},
+        {"from": "Dashboard stats page", "to": "Member", "data": "rendered line chart with random sample weekly stats", "kind": "trasferisce", "cite": "routes/dashboard/stats.tsx:62", "has": "<Chart"},
+        {"from": "Dashboard stats page", "to": "Dashboard users page", "data": "Fresh Partial tab switch to /dashboard/users", "kind": "chiama", "cite": "routes/dashboard/stats.tsx:55", "has": "path: \"/dashboard/users\""},
+        {"from": "Dashboard users page", "to": "REST API", "data": "paginated GET /api/users fetch from UsersTable island", "kind": "chiama", "cite": "islands/UsersTable.tsx:54", "has": "fetchValues<User>("},
+        {"from": "User", "to": "REST API", "data": "alphabetical page of 10 users from Deno KV", "kind": "legge", "cite": "routes/api/users/index.ts:9", "has": "listUsers({"},
+        {"from": "REST API", "to": "Dashboard users page", "data": "JSON users array and pagination cursor", "kind": "trasferisce", "cite": "routes/api/users/index.ts:14", "has": "Response.json({ values, cursor: iter.cursor })"},
+        {"from": "Dashboard users page", "to": "GitHub", "data": "user avatar image fetches", "kind": "usa", "cite": "islands/UsersTable.tsx:16", "has": "<GitHubAvatarImg"},
+        {"from": "Dashboard users page", "to": "Member", "data": "rendered users table with subscription badges and random sample revenue", "kind": "trasferisce", "cite": "islands/UsersTable.tsx:83", "has": "<UserTableRow"}
+      ],
+      "entries": [
+        {"node": "Dashboard stats page", "kind": "rotta", "what": "GET /dashboard and GET /dashboard/stats"},
+        {"node": "Dashboard users page", "kind": "rotta", "what": "GET /dashboard/users"}
+      ],
+      "effects": [
+        {"node": "Dashboard stats page", "kind": "shown value", "what": "Sample analytics chart"},
+        {"node": "Dashboard users page", "kind": "shown value", "what": "Paginated table of registered users"}
+      ]
+    },
+    {
+      "name": "Database seeding from Hacker News",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["Developer", "Database maintenance tasks", "Hacker News API", "Item", "User"],
+      "arrows": [
+        {"from": "Developer", "to": "Database maintenance tasks", "data": "deno task db:seed command", "kind": "attiva", "cite": "deno.json:7", "has": "tasks/db_seed.ts"},
+        {"from": "Database maintenance tasks", "to": "Hacker News API", "data": "fetch topstories.json and top 10 item/{id}.json records", "kind": "chiama", "cite": "tasks/db_seed.ts:21", "has": "fetch(API_TOP_STORIES_URL)"},
+        {"from": "Database maintenance tasks", "to": "Item", "data": "seeded items written to items and items_by_user", "kind": "scrive", "cite": "tasks/db_seed.ts:47", "has": "createItem(item)"},
+        {"from": "Database maintenance tasks", "to": "User", "data": "seeded author users written to users, users_by_session, and users_by_stripe_customer", "kind": "scrive", "cite": "tasks/db_seed.ts:54", "has": "createUser({"}
+      ],
+      "entries": [
+        {"node": "Database maintenance tasks", "kind": "comando", "what": "deno task db:seed"}
+      ],
+      "effects": [
+        {"node": "Item", "kind": "state change", "what": "Up to 10 Hacker News items with URLs inserted into Deno KV"},
+        {"node": "User", "kind": "state change", "what": "Distinct story authors created as users in Deno KV"}
+      ]
+    },
+    {
+      "name": "Web traffic analytics reporting",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["Visitor", "Fresh server", "Google Analytics"],
+      "arrows": [
+        {"from": "Visitor", "to": "Fresh server", "data": "HTTP page request", "kind": "attiva", "cite": "fresh.config.ts:12", "has": "ga4Plugin()"},
+        {"from": "Fresh server", "to": "Google Analytics", "data": "server-side GA4 Measurement Protocol hit when GA4_MEASUREMENT_ID is set", "kind": "chiama", "cite": "fresh.config.ts:8", "has": "fresh_ga4@0.0.4/mod.ts"}
+      ],
+      "entries": [
+        {"node": "Fresh server", "kind": "rotta", "what": "Fresh plugin pipeline running ga4Plugin on incoming requests"}
+      ],
+      "effects": [
+        {"node": "Google Analytics", "kind": "state change", "what": "Analytics event recorded when GA4_MEASUREMENT_ID is configured"}
+      ]
+    },
+    {
+      "name": "Server startup",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Developer", "Fresh server", "Environment file", "Deno KV database", "Billing routes"],
+      "arrows": [
+        {"from": "Developer", "to": "Fresh server", "data": "deno task start or deno task preview", "kind": "attiva", "cite": "deno.json:10", "has": "dev.ts"},
+        {"from": "Environment file", "to": "Fresh server", "data": "local environment variables loaded by --env", "kind": "legge", "cite": "deno.json:10", "has": "--env dev.ts"},
+        {"from": "Fresh server", "to": "Deno KV database", "data": "open Deno KV store at DENO_KV_PATH or default location", "kind": "chiama", "cite": "utils/db.ts:15", "has": "Deno.openKv(path)"},
+        {"from": "Fresh server", "to": "Billing routes", "data": "check STRIPE_SECRET_KEY presence and log Stripe enabled state", "kind": "chiama", "cite": "main.ts:15", "has": "isStripeEnabled()"}
+      ],
+      "entries": [
+        {"node": "Fresh server", "kind": "avvio di un processo", "what": "deno task start / deno run -A main.ts"}
+      ],
+      "effects": [
+        {"node": "Fresh server", "kind": "state change", "what": "Fresh HTTP server listening with manifest and plugins"}
+      ]
+    },
+    {
+      "name": "HTTP error page rendering and security headers",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Visitor", "Fresh server", "Error pages"],
+      "arrows": [
+        {"from": "Visitor", "to": "Fresh server", "data": "HTTP request for missing or failing HTML route", "kind": "attiva", "cite": "middlewares/security_headers.ts:4", "has": "export default async"},
+        {"from": "Fresh server", "to": "Error pages", "data": "dispatch to _404 or _500 page on missing route or uncaught error", "kind": "chiama", "cite": "fresh.gen.ts:37", "has": "./routes/_404.tsx"},
+        {"from": "Error pages", "to": "Visitor", "data": "404 or 500 HTML page with security headers (HSTS, Referrer-Policy, X-Content-Type-Options, X-Frame-Options, X-XSS-Protection)", "kind": "trasferisce", "cite": "routes/_500.tsx:7", "has": "Server error"}
+      ],
+      "entries": [
+        {"node": "Fresh server", "kind": "rotta", "what": "Any unmatched or failing non-API route"}
+      ],
+      "effects": [
+        {"node": "Error pages", "kind": "shown value", "what": "Custom 404 or 500 HTML response with security headers"}
+      ]
+    },
+    {
+      "name": "Database backup, restore, and reset",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Developer", "Database maintenance tasks", "Deno KV database"],
+      "arrows": [
+        {"from": "Developer", "to": "Database maintenance tasks", "data": "deno task db:dump, db:restore, or db:reset", "kind": "attiva", "cite": "deno.json:5", "has": "tasks/db_dump.ts"},
+        {"from": "Deno KV database", "to": "Database maintenance tasks", "data": "all KV entries read for JSON export or deletion", "kind": "legge", "cite": "tasks/db_dump.ts:19", "has": "kv.list({ prefix: [] })"},
+        {"from": "Database maintenance tasks", "to": "Deno KV database", "data": "restored entries written or all keys deleted after confirmation", "kind": "scrive", "cite": "tasks/db_restore.ts:38", "has": "kv.set(key, value)"},
+        {"from": "Database maintenance tasks", "to": "Developer", "data": "JSON dump written to stdout", "kind": "trasferisce", "cite": "tasks/db_dump.ts:22", "has": "console.log(JSON.stringify(items"}
+      ],
+      "entries": [
+        {"node": "Database maintenance tasks", "kind": "comando", "what": "deno task db:dump, deno task db:restore <file>, deno task db:reset"}
+      ],
+      "effects": [
+        {"node": "Deno KV database", "kind": "state change", "what": "KV contents exported, restored from JSON file, or cleared"}
+      ]
+    },
+    {
+      "name": "Container image build and run",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Container image", "Docker Hub", "Fresh server"],
+      "arrows": [
+        {"from": "Developer", "to": "Container image", "data": "docker compose up or docker build", "kind": "attiva", "cite": "docker-compose.yml:5", "has": "build: ."},
+        {"from": "Container image", "to": "Docker Hub", "data": "pull denoland/deno base image", "kind": "chiama", "cite": "Dockerfile:1", "has": "FROM denoland/deno"},
+        {"from": "Container image", "to": "Fresh server", "data": "cache main.ts and run deno task start exposing port 8000", "kind": "chiama", "cite": "Dockerfile:8", "has": "CMD [\"task\", \"start\"]"}
+      ],
+      "entries": [
+        {"node": "Container image", "kind": "comando", "what": "docker build / docker compose up"}
+      ],
+      "effects": [
+        {"node": "Fresh server", "kind": "state change", "what": "Containerized Fresh server listening on port 8000"}
+      ]
+    },
+    {
+      "name": "Continuous integration verification",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Github Actions", "CI workflow", "License header task", "Test suite", "Codecov"],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push or pull request to main", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "push:"},
+        {"from": "Github Actions", "to": "CI workflow", "data": "trigger cross-OS CI matrix (ubuntu, windows, macOS)", "kind": "chiama", "cite": ".github/workflows/ci.yml:32", "has": "run: deno task ok"},
+        {"from": "CI workflow", "to": "License header task", "data": "verify MIT copyright headers via deno task check:license --check", "kind": "chiama", "cite": "deno.json:14", "has": "check:license --check"},
+        {"from": "CI workflow", "to": "Test suite", "data": "run unit and e2e tests with coverage on in-memory KV", "kind": "chiama", "cite": "deno.json:11", "has": "deno test -A --parallel --coverage"},
+        {"from": "CI workflow", "to": "Codecov", "data": "upload coverage/lcov.info report", "kind": "chiama", "cite": ".github/workflows/ci.yml:35", "has": "codecov/codecov-action@v5"}
+      ],
+      "entries": [
+        {"node": "CI workflow", "kind": "evento del repository", "what": "push or pull_request targeting main"}
+      ],
+      "effects": [
+        {"node": "Codecov", "kind": "state change", "what": "Test coverage uploaded per OS"}
+      ]
+    },
+    {
+      "name": "Deno Deploy release",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Github Actions", "Deploy workflow", "Deno Deploy"],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push or pull request to main", "kind": "attiva", "cite": ".github/workflows/deploy.yml:3", "has": "push:"},
+        {"from": "Github Actions", "to": "Deploy workflow", "data": "run deno task build with GitHub OAuth secrets in env", "kind": "chiama", "cite": ".github/workflows/deploy.yml:28", "has": "run: deno task build"},
+        {"from": "Deploy workflow", "to": "Deno Deploy", "data": "upload built project with ./main.ts entrypoint to project saaskit", "kind": "chiama", "cite": ".github/workflows/deploy.yml:31", "has": "denoland/deployctl@v1"}
+      ],
+      "entries": [
+        {"node": "Deploy workflow", "kind": "evento del repository", "what": "push or pull_request targeting main"}
+      ],
+      "effects": [
+        {"node": "Deno Deploy", "kind": "state change", "what": "Fresh application deployed to Deno Deploy"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": true},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "deno.json", "kind": "deno-project"}
+  ],
+  "gaps": [
+    {
+      "what": "Dashboard routes have no separate administrator role check",
+      "why": "plugins/session.ts:76 protects /dashboard with ensureSignedIn only, so any signed-in member can view /dashboard/stats and /dashboard/users; stats chart data (routes/dashboard/stats.tsx:25) and user revenue column (islands/UsersTable.tsx:34) are random placeholders."
+    },
+    {
+      "what": "tasks/db_migrate.ts is currently an empty placeholder",
+      "why": "tasks/db_migrate.ts contains only a JSDoc comment with no executable migration code at this commit."
+    },
+    {
+      "what": "deno_kv_oauth internal KV keys and OAuth endpoints live in the external dependency",
+      "why": "deno_kv_oauth@v0.9.1 manages OAuth state/PKCE cookies, site-session cookie parsing, and GitHub authorize/token URLs inside the remote module; only the site-session cookie name appears in e2e_test.ts:264."
+    },
+    {
+      "what": "Google Analytics Measurement Protocol details live inside fresh_ga4@0.0.4",
+      "why": "fresh.config.ts:12 calls ga4Plugin() without arguments; the GA4_MEASUREMENT_ID environment variable is only documented in README.md:282."
+    },
+    {
+      "what": "Static repository documentation and editor/git files (.vscode/settings.json, README.md, CONTRIBUTING.md, LICENSE, .gitignore, .gitattributes)",
+      "why": "Documentation, editor settings, and git metadata do not participate in runtime flows; they remain covered at the root Deno SaaSKit node."
+    },
+    {
+      "what": "Outbound social sharing and community hyperlinks (Facebook, LinkedIn, Reddit, Twitter/X, Discord, GitHub repo, Fresh badge, mailto:andy@deno.com)",
+      "why": "Plain browser anchor links in components/Share.tsx, components/Footer.tsx, and routes/pricing.tsx:153 do not exchange data with external APIs."
+    },
+    {
+      "what": "CI workflow coverage upload references coverage/lcov.info while deno task test runs --coverage without an explicit lcov export step",
+      "why": "deno.json:11 runs deno test -A --parallel --coverage and .github/workflows/ci.yml:38 points Codecov at coverage/lcov.info; whether lcov.info is generated depends on the Deno version in CI."
+    },
+    {
+      "what": "No user self-service data deletion/export or outgoing email/notification flows exist",
+      "why": "No route or task implements account deletion, personal data export, or transactional email/messaging."
+    }
+  ]
+}

@@ -73,17 +73,19 @@ function Missing({ rows }: { rows: GapRow[] }) {
 
 // In the header of the step: what the page shows, the map on its own page, and the graph alone in the window.
 export function GraphTools() {
-  const done = useModelSlice(complete);
+  const done = useModelSlice(complete), hasGraph = useModelSlice(s => Boolean(s.graph && !s.graphError));
+  const whole = useModelSlice(s => s.kept.graphWhole);
   const [{ tab }, choose] = useChosen(STEP, TABS);
+  const onGraph = !done || tab === 'graph';
   return <>
-    {done && <ToggleGroup aria-label="Che cosa mostra" value={tab} onValueChange={next => choose({ tab: next })}>
+    <ToggleGroup aria-label="Che cosa mostra" value={done ? tab : 'graph'} onValueChange={next => choose({ tab: next })}>
       <ToggleGroupItem value="graph">Grafo</ToggleGroupItem>
-      <ToggleGroupItem value="paths">Percorsi</ToggleGroupItem>
-      <ToggleGroupItem value="gaps">Che cosa manca</ToggleGroupItem>
-    </ToggleGroup>}
-    {done && <ListButton />}
-    <ExplorerLink small />
-    <WholeButton />
+      <ToggleGroupItem value="paths" disabled={!done}>Percorsi</ToggleGroupItem>
+      <ToggleGroupItem value="gaps" disabled={!done}>Che cosa manca</ToggleGroupItem>
+    </ToggleGroup>
+    <ListButton disabled={!done || !onGraph || !hasGraph} />
+    <ExplorerLink small disabled={!done} />
+    <WholeButton disabled={!whole && (!onGraph || !hasGraph)} />
   </>;
 }
 

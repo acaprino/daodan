@@ -1,0 +1,1579 @@
+{
+  "case": "bank-of-anthos",
+  "root": "bank-of-anthos-db35fea9-git",
+  "scope": "sistema",
+  "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+  "made": "2026-11-29",
+  "nodes": [
+    {
+      "name": "Bank of Anthos",
+      "type": "altro",
+      "members": ["."],
+      "what": "Simulated online banking web application built from Python and Java microservices, two PostgreSQL databases, an optional VM monolith, and Kubernetes deployment tooling.",
+      "proof": [
+        {"at": "README.md:8", "has": "Bank of Anthos"},
+        {"at": "skaffold.yaml:17", "has": "name: bank-of-anthos"}
+      ]
+    },
+    {
+      "name": "Web frontend",
+      "type": "applicazione",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": ["src/frontend"],
+      "what": "Python Flask web application serving the customer interface and orchestrating backend HTTP calls.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:55", "has": "def create_app():"},
+        {"at": "src/frontend/pyproject.toml:16", "has": "name = \"frontend\""}
+      ]
+    },
+    {
+      "name": "Sign-in screen",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["GET /", "GET /login", "POST /login"],
+      "members": [
+        "src/frontend/templates/login.html",
+        "src/frontend/static/scripts/login.js",
+        "src/frontend/frontend.py::root",
+        "src/frontend/frontend.py::login_page",
+        "src/frontend/frontend.py::login"
+      ],
+      "what": "Web screen where customers sign in with username and password or enter an OAuth 2.0 authorization flow.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:373", "has": "@app.route(\"/login\", methods=['GET'])"},
+        {"at": "src/frontend/templates/login.html:44", "has": "SIGN IN"}
+      ]
+    },
+    {
+      "name": "Sign-up screen",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["GET /signup", "POST /signup"],
+      "members": [
+        "src/frontend/templates/signup.html",
+        "src/frontend/static/scripts/signup.js",
+        "src/frontend/frontend.py::signup_page",
+        "src/frontend/frontend.py::signup"
+      ],
+      "what": "Web screen for registering a new bank customer account and signing in automatically on creation.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:556", "has": "@app.route(\"/signup\", methods=['GET'])"},
+        {"at": "src/frontend/templates/signup.html:30", "has": "Register a new account"}
+      ]
+    },
+    {
+      "name": "Account overview screen",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["GET /home", "POST /payment", "POST /deposit", "POST /logout"],
+      "members": [
+        "src/frontend/templates/index.html",
+        "src/frontend/static/scripts/index.js",
+        "src/frontend/templates/shared/navigation.html",
+        "src/frontend/api_call.py",
+        "src/frontend/traced_thread_pool_executor.py",
+        "src/frontend/frontend.py::home",
+        "src/frontend/frontend.py::payment",
+        "src/frontend/frontend.py::deposit",
+        "src/frontend/frontend.py::logout"
+      ],
+      "what": "Authenticated checking account dashboard showing balance, transaction history, deposit and payment modals, and sign-out.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:96", "has": "@app.route(\"/home\")"},
+        {"at": "src/frontend/templates/index.html:55", "has": "Checking Account"}
+      ]
+    },
+    {
+      "name": "OAuth consent screen",
+      "type": "schermata",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "routes": ["GET /consent", "POST /consent"],
+      "members": [
+        "src/frontend/templates/consent.html",
+        "src/frontend/frontend.py::consent_page",
+        "src/frontend/frontend.py::consent"
+      ],
+      "what": "Web screen asking an authenticated customer to approve or deny a third-party OAuth application's access request.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:479", "has": "@app.route(\"/consent\", methods=['GET'])"},
+        {"at": "src/frontend/templates/consent.html:33", "has": "Do you consent?"}
+      ]
+    },
+    {
+      "name": "Frontend health and metadata routes",
+      "type": "servizio o API",
+      "inside": "Web frontend",
+      "routes": ["GET /version", "GET /ready", "GET /whereami"],
+      "members": [
+        "src/frontend/frontend.py::version",
+        "src/frontend/frontend.py::readiness",
+        "src/frontend/frontend.py::whereami"
+      ],
+      "what": "Operational HTTP endpoints exposing the frontend version, readiness status, and cluster pod location.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:71", "has": "@app.route('/ready', methods=['GET'])"},
+        {"at": "src/frontend/frontend.py:78", "has": "@app.route('/whereami', methods=['GET'])"}
+      ]
+    },
+    {
+      "name": "Session cookies",
+      "type": "entità",
+      "inside": "Web frontend",
+      "on": ["Browser"],
+      "members": [
+        "store:cookies/token",
+        "store:cookies/consented"
+      ],
+      "what": "Browser cookies holding the customer's RS256 JWT token and OAuth consent status.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:469", "has": "resp.set_cookie(app.config['TOKEN_NAME'], token, max_age=max_age)"},
+        {"at": "src/frontend/frontend.py:532", "has": "resp.set_cookie(app.config['CONSENT_COOKIE'], 'true')"}
+      ]
+    },
+    {
+      "name": "User service",
+      "type": "servizio o API",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": ["src/accounts/userservice"],
+      "what": "Python Flask microservice managing user account creation, password verification, and RS256 JWT issuance.",
+      "proof": [
+        {"at": "src/accounts/userservice/userservice.py:42", "has": "def create_app():"},
+        {"at": "src/accounts/userservice/pyproject.toml:16", "has": "name = \"userservice\""}
+      ]
+    },
+    {
+      "name": "User registration API",
+      "type": "servizio o API",
+      "inside": "User service",
+      "routes": ["POST /users"],
+      "members": [
+        "src/accounts/userservice/userservice.py::create_user",
+        "src/accounts/userservice/db.py"
+      ],
+      "what": "HTTP endpoint that validates new user data, hashes passwords with bcrypt, generates a 10-digit account ID, and inserts the user.",
+      "proof": [
+        {"at": "src/accounts/userservice/userservice.py:66", "has": "@app.route('/users', methods=['POST'])"},
+        {"at": "src/accounts/userservice/db.py:55", "has": "def add_user(self, user):"}
+      ]
+    },
+    {
+      "name": "Authentication API",
+      "type": "autenticazione",
+      "inside": "User service",
+      "routes": ["GET /login"],
+      "members": [
+        "src/accounts/userservice/userservice.py::login"
+      ],
+      "what": "HTTP endpoint that checks credentials against bcrypt hashes and returns a signed RS256 JWT.",
+      "proof": [
+        {"at": "src/accounts/userservice/userservice.py:162", "has": "@app.route('/login', methods=['GET'])"},
+        {"at": "src/accounts/userservice/userservice.py:200", "has": "token = jwt.encode(payload, app.config['PRIVATE_KEY'], algorithm='RS256')"}
+      ]
+    },
+    {
+      "name": "User service probes",
+      "type": "servizio o API",
+      "inside": "User service",
+      "routes": ["GET /version", "GET /ready"],
+      "members": [
+        "src/accounts/userservice/userservice.py::version",
+        "src/accounts/userservice/userservice.py::readiness"
+      ],
+      "what": "Operational version and readiness endpoints for the user service.",
+      "proof": [
+        {"at": "src/accounts/userservice/userservice.py:52", "has": "@app.route('/version', methods=['GET'])"},
+        {"at": "src/accounts/userservice/userservice.py:59", "has": "@app.route('/ready', methods=['GET'])"}
+      ]
+    },
+    {
+      "name": "Contacts service",
+      "type": "servizio o API",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": ["src/accounts/contacts"],
+      "what": "Python Flask microservice storing and returning saved internal recipients and external bank accounts per user.",
+      "proof": [
+        {"at": "src/accounts/contacts/contacts.py:42", "has": "def create_app():"},
+        {"at": "src/accounts/contacts/pyproject.toml:16", "has": "name = \"contacts\""}
+      ]
+    },
+    {
+      "name": "Contacts API",
+      "type": "servizio o API",
+      "inside": "Contacts service",
+      "routes": ["GET /contacts/<username>", "POST /contacts/<username>"],
+      "members": [
+        "src/accounts/contacts/contacts.py::get_contacts",
+        "src/accounts/contacts/contacts.py::add_contact",
+        "src/accounts/contacts/db.py"
+      ],
+      "what": "JWT-authenticated endpoints that list and add saved internal and external contacts for a user.",
+      "proof": [
+        {"at": "src/accounts/contacts/contacts.py:64", "has": "@app.route(\"/contacts/<username>\", methods=[\"GET\"])"},
+        {"at": "src/accounts/contacts/contacts.py:93", "has": "@app.route(\"/contacts/<username>\", methods=[\"POST\"])"}
+      ]
+    },
+    {
+      "name": "Contacts service probes",
+      "type": "servizio o API",
+      "inside": "Contacts service",
+      "routes": ["GET /version", "GET /ready"],
+      "members": [
+        "src/accounts/contacts/contacts.py::version",
+        "src/accounts/contacts/contacts.py::ready"
+      ],
+      "what": "Operational version and readiness endpoints for the contacts service.",
+      "proof": [
+        {"at": "src/accounts/contacts/contacts.py:52", "has": "@app.route(\"/version\", methods=[\"GET\"])"},
+        {"at": "src/accounts/contacts/contacts.py:59", "has": "@app.route(\"/ready\", methods=[\"GET\"])"}
+      ]
+    },
+    {
+      "name": "Accounts database",
+      "type": "database",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": [
+        "src/accounts/accounts-db",
+        "kubernetes-manifests/accounts-db.yaml"
+      ],
+      "what": "PostgreSQL 16 database holding customer user profiles and saved contact accounts.",
+      "proof": [
+        {"at": "src/accounts/accounts-db/Dockerfile:15", "has": "FROM postgres:16.15-alpine"},
+        {"at": "kubernetes-manifests/accounts-db.yaml:62", "has": "name: accounts-db"}
+      ]
+    },
+    {
+      "name": "User",
+      "type": "entità",
+      "inside": "Accounts database",
+      "on": ["Accounts database"],
+      "members": [
+        "src/accounts/accounts-db/initdb/0-accounts-schema.sql",
+        "src/accounts/userservice/db.py::UserDb",
+        "store:accounts-db/users"
+      ],
+      "what": "Bank customer account record with account ID, username, bcrypt password hash, and personal details.",
+      "proof": [
+        {"at": "src/accounts/accounts-db/initdb/0-accounts-schema.sql:17", "has": "CREATE TABLE IF NOT EXISTS users ("},
+        {"at": "src/accounts/userservice/db.py:34", "has": "'users',"}
+      ]
+    },
+    {
+      "name": "Contact",
+      "type": "entità",
+      "inside": "Accounts database",
+      "on": ["Accounts database"],
+      "members": [
+        "src/accounts/accounts-db/initdb/0-accounts-schema.sql",
+        "src/accounts/contacts/db.py::ContactsDb",
+        "store:accounts-db/contacts"
+      ],
+      "what": "Saved internal recipient or external bank account linked to a customer username.",
+      "proof": [
+        {"at": "src/accounts/accounts-db/initdb/0-accounts-schema.sql:36", "has": "CREATE TABLE IF NOT EXISTS contacts ("},
+        {"at": "src/accounts/contacts/db.py:34", "has": "\"contacts\","}
+      ]
+    },
+    {
+      "name": "Accounts database seeder",
+      "type": "funzionalità",
+      "inside": "Accounts database",
+      "members": [
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh",
+        "src/accounts/accounts-db/initdb/1-load-testdata.sql"
+      ],
+      "what": "PostgreSQL container init script that inserts demo users and mutual/external contacts when USE_DEMO_DATA is True.",
+      "proof": [
+        {"at": "src/accounts/accounts-db/Dockerfile:18", "has": "COPY initdb/0-accounts-schema.sql initdb/1-load-testdata.sh /docker-entrypoint-initdb.d/"},
+        {"at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:62", "has": "create_accounts() {"}
+      ]
+    },
+    {
+      "name": "Balance reader",
+      "type": "servizio o API",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": ["src/ledger/balancereader"],
+      "what": "Java Spring Boot microservice serving cached account balances computed from the ledger database.",
+      "proof": [
+        {"at": "src/ledger/balancereader/pom.xml:22", "has": "<artifactId>balancereader</artifactId>"},
+        {"at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:39", "has": "public class BalanceReaderApplication"}
+      ]
+    },
+    {
+      "name": "Balance API",
+      "type": "servizio o API",
+      "inside": "Balance reader",
+      "routes": ["GET /balances/{accountId}", "GET /version", "GET /ready", "GET /healthy"],
+      "members": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java"
+      ],
+      "what": "JWT-authenticated balance lookup endpoint plus version, readiness, and liveness probe endpoints.",
+      "proof": [
+        {"at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:147", "has": "@GetMapping(\"/balances/{accountId}\")"},
+        {"at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:127", "has": "@GetMapping(\"/healthy\")"}
+      ]
+    },
+    {
+      "name": "Balance cache",
+      "type": "entità",
+      "inside": "Balance reader",
+      "on": ["Balance reader"],
+      "members": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java",
+        "store:memory/balance-cache"
+      ],
+      "what": "Guava in-memory LoadingCache mapping account IDs to current balances in cents.",
+      "proof": [
+        {"at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:53", "has": "public LoadingCache<String, Long> initializeCache("}
+      ]
+    },
+    {
+      "name": "Balance ledger poller",
+      "type": "lavoro a orario",
+      "inside": "Balance reader",
+      "members": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java"
+      ],
+      "what": "Background thread polling the ledger database every POLL_MS milliseconds and applying new transactions to the balance cache.",
+      "proof": [
+        {"at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:85", "has": "this.backgroundThread = new Thread(new Runnable() {"},
+        {"at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:92", "has": "Thread.sleep(pollMs);"}
+      ]
+    },
+    {
+      "name": "Ledger writer",
+      "type": "servizio o API",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": ["src/ledger/ledgerwriter"],
+      "what": "Java Spring Boot microservice validating and persisting incoming payment and deposit transactions.",
+      "proof": [
+        {"at": "src/ledger/ledgerwriter/pom.xml:22", "has": "<artifactId>ledgerwriter</artifactId>"},
+        {"at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:40", "has": "public class LedgerWriterApplication"}
+      ]
+    },
+    {
+      "name": "Transaction write API",
+      "type": "servizio o API",
+      "inside": "Ledger writer",
+      "routes": ["POST /transactions", "GET /version", "GET /ready"],
+      "members": [
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/TransactionValidator.java"
+      ],
+      "what": "JWT-authenticated endpoint that validates transactions, checks sender balance for internal transfers, deduplicates by UUID, and writes to the ledger.",
+      "proof": [
+        {"at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:132", "has": "@PostMapping(value = \"/transactions\", consumes = \"application/json\")"},
+        {"at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/TransactionValidator.java:63", "has": "public void validateTransaction("}
+      ]
+    },
+    {
+      "name": "Duplicate transaction cache",
+      "type": "entità",
+      "inside": "Ledger writer",
+      "on": ["Ledger writer"],
+      "members": [
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::cache",
+        "store:memory/duplicate-tx-cache"
+      ],
+      "what": "One-hour Guava in-memory cache of processed request UUIDs used to reject duplicate transaction submissions.",
+      "proof": [
+        {"at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:96", "has": "this.cache = CacheBuilder.newBuilder()"}
+      ]
+    },
+    {
+      "name": "Transaction history",
+      "type": "servizio o API",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": ["src/ledger/transactionhistory"],
+      "what": "Java Spring Boot microservice serving cached recent transaction histories for each bank account.",
+      "proof": [
+        {"at": "src/ledger/transactionhistory/pom.xml:22", "has": "<artifactId>transactionhistory</artifactId>"},
+        {"at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:39", "has": "public class TransactionHistoryApplication"}
+      ]
+    },
+    {
+      "name": "Transaction history API",
+      "type": "servizio o API",
+      "inside": "Transaction history",
+      "routes": ["GET /transactions/{accountId}", "GET /version", "GET /ready", "GET /healthy"],
+      "members": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java"
+      ],
+      "what": "JWT-authenticated transaction history endpoint plus version, readiness, and liveness probe endpoints.",
+      "proof": [
+        {"at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:166", "has": "@GetMapping(\"/transactions/{accountId}\")"},
+        {"at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:147", "has": "@GetMapping(\"/healthy\")"}
+      ]
+    },
+    {
+      "name": "Transaction history cache",
+      "type": "entità",
+      "inside": "Transaction history",
+      "on": ["Transaction history"],
+      "members": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java",
+        "store:memory/history-cache"
+      ],
+      "what": "Guava in-memory LoadingCache mapping account IDs to deques of recent transactions up to HISTORY_LIMIT.",
+      "proof": [
+        {"at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:58", "has": "public LoadingCache<String, Deque<Transaction>> initializeCache("}
+      ]
+    },
+    {
+      "name": "History ledger poller",
+      "type": "lavoro a orario",
+      "inside": "Transaction history",
+      "members": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java"
+      ],
+      "what": "Background thread polling the ledger database every POLL_MS milliseconds and prepending new transactions to cached account histories.",
+      "proof": [
+        {"at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java:85", "has": "this.backgroundThread = new Thread(new Runnable() {"},
+        {"at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java:92", "has": "Thread.sleep(pollMs);"}
+      ]
+    },
+    {
+      "name": "Ledger database",
+      "type": "database",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": [
+        "src/ledger/ledger-db",
+        "kubernetes-manifests/ledger-db.yaml"
+      ],
+      "what": "Append-only PostgreSQL 16 ledger database storing all bank transactions.",
+      "proof": [
+        {"at": "src/ledger/ledger-db/Dockerfile:15", "has": "FROM postgres:16.15-alpine"},
+        {"at": "kubernetes-manifests/ledger-db.yaml:63", "has": "name: ledger-db"}
+      ]
+    },
+    {
+      "name": "Transaction",
+      "type": "entità",
+      "inside": "Ledger database",
+      "on": ["Ledger database"],
+      "members": [
+        "src/ledger/ledger-db/initdb/0_init_tables.sql",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/Transaction.java",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/Transaction.java",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/Transaction.java",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/Transaction.java",
+        "store:ledger-db/TRANSACTIONS"
+      ],
+      "what": "Immutable ledger entry recording source account, destination account, routing numbers, amount in cents, and timestamp.",
+      "proof": [
+        {"at": "src/ledger/ledger-db/initdb/0_init_tables.sql:15", "has": "CREATE TABLE TRANSACTIONS ("},
+        {"at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/Transaction.java:39", "has": "@Table(name = \"TRANSACTIONS\")"}
+      ]
+    },
+    {
+      "name": "Ledger database seeder",
+      "type": "funzionalità",
+      "inside": "Ledger database",
+      "members": [
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh"
+      ],
+      "what": "PostgreSQL container init script generating biweekly deposits and random payments for demo accounts when USE_DEMO_DATA is True.",
+      "proof": [
+        {"at": "src/ledger/ledger-db/Dockerfile:21", "has": "COPY initdb/0_init_tables.sql initdb/1_create_transactions.sh /docker-entrypoint-initdb.d/"},
+        {"at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:52", "has": "create_transactions() {"}
+      ]
+    },
+    {
+      "name": "Ledger monolith",
+      "type": "servizio o API",
+      "inside": "Bank of Anthos",
+      "on": ["Google Compute"],
+      "members": ["src/ledgermonolith"],
+      "what": "Alternative monolithic Java Spring Boot deployment combining balance reader, ledger writer, and transaction history on a GCE VM.",
+      "proof": [
+        {"at": "src/ledgermonolith/pom.xml:22", "has": "<artifactId>ledgermonolith</artifactId>"},
+        {"at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:33", "has": "public class LedgerMonolithApplication"}
+      ]
+    },
+    {
+      "name": "Monolith ledger API",
+      "type": "servizio o API",
+      "inside": "Ledger monolith",
+      "routes": ["POST /transactions", "GET /balances/{accountId}", "GET /transactions/{accountId}", "GET /version", "GET /ready", "GET /healthy"],
+      "members": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionValidator.java"
+      ],
+      "what": "Combined REST controller serving transaction submission, balance lookup, transaction history, and health endpoints in one JVM.",
+      "proof": [
+        {"at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:230", "has": "@PostMapping(value = \"/transactions\", consumes = \"application/json\")"},
+        {"at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:321", "has": "@GetMapping(\"/balances/{accountId}\")"}
+      ]
+    },
+    {
+      "name": "Monolith ledger cache",
+      "type": "entità",
+      "inside": "Ledger monolith",
+      "on": ["Ledger monolith"],
+      "members": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/AccountInfo.java",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::ledgerWriterCache",
+        "store:memory/monolith-ledger-cache",
+        "store:memory/monolith-duplicate-tx-cache"
+      ],
+      "what": "Shared Guava LoadingCache storing combined AccountInfo (balance and recent transaction deque) plus one-hour duplicate request UUID cache.",
+      "proof": [
+        {"at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:58", "has": "public LoadingCache<String, AccountInfo> initializeCache("},
+        {"at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:120", "has": "this.ledgerWriterCache = CacheBuilder.newBuilder()"}
+      ]
+    },
+    {
+      "name": "Monolith ledger poller",
+      "type": "lavoro a orario",
+      "inside": "Ledger monolith",
+      "members": [
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java"
+      ],
+      "what": "Background thread polling PostgreSQL every POLL_MS milliseconds and updating the combined monolith ledger cache.",
+      "proof": [
+        {"at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:85", "has": "this.backgroundThread = new Thread(new Runnable() {"}
+      ]
+    },
+    {
+      "name": "Load generator",
+      "type": "altro",
+      "inside": "Bank of Anthos",
+      "on": ["Google Kubernetes"],
+      "members": ["src/loadgenerator"],
+      "what": "Headless Locust client continuously sending simulated signup, login, balance, deposit, payment, and logout requests to the web frontend.",
+      "proof": [
+        {"at": "src/loadgenerator/locustfile.py:210", "has": "class WebsiteUser(HttpUser):"},
+        {"at": "src/loadgenerator/Dockerfile:49", "has": "ENTRYPOINT locust --host=\"http://${FRONTEND_ADDR}\""}
+      ]
+    },
+    {
+      "name": "End-to-end UI tests",
+      "type": "altro",
+      "inside": "Bank of Anthos",
+      "members": [".github/workflows/ui-tests"],
+      "what": "Containerized Cypress browser test suite verifying home page, login, registration, deposit, and payment transfer flows.",
+      "proof": [
+        {"at": ".github/workflows/ui-tests/Dockerfile:12", "has": "FROM cypress/included:13.17.0"},
+        {"at": ".github/workflows/ui-tests/run_for_env.sh:36", "has": "cypress run --reporter json-stream --browser chrome --headed"}
+      ]
+    },
+    {
+      "name": "Delivery pipeline",
+      "type": "altro",
+      "inside": "Bank of Anthos",
+      "members": [
+        "Makefile",
+        "pom.xml",
+        "skaffold.yaml",
+        "skaffold-e2e.yaml",
+        ".github/cloudbuild/ci-pr.yaml",
+        ".github/workflows/make-release.yaml",
+        ".github/workflows/terraform-validate-ci.yaml",
+        "docs/releasing/make-release.sh",
+        "kubernetes-manifests",
+        "src/components",
+        "src/accounts/cloudbuild.yaml",
+        "src/accounts/skaffold.yaml",
+        "src/accounts/components",
+        "src/frontend/cloudbuild.yaml",
+        "src/ledger/cloudbuild.yaml",
+        "src/ledger/skaffold.yaml",
+        "src/ledger/components",
+        "iac"
+      ],
+      "what": "Build, test, release, Kustomize, Skaffold, Cloud Build, and Terraform automation for deploying Bank of Anthos.",
+      "proof": [
+        {"at": "skaffold.yaml:17", "has": "name: bank-of-anthos"},
+        {"at": ".github/cloudbuild/ci-pr.yaml:46", "has": "skaffold build --file-output=/workspace/artifacts.json"}
+      ]
+    },
+    {
+      "name": "JWT key files",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "src/accounts/userservice/userservice.py:240",
+        "src/frontend/frontend.py:674",
+        "src/accounts/contacts/contacts.py:216",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/JWTVerifierGenerator.java:51"
+      ],
+      "what": "Mounted RSA-256 public and private key files read at startup from PUB_KEY_PATH and PRIV_KEY_PATH.",
+      "proof": [
+        {"at": "src/accounts/userservice/userservice.py:240", "has": "open(os.environ.get('PRIV_KEY_PATH'), 'r').read()"},
+        {"at": "src/frontend/frontend.py:674", "has": "open(os.environ.get('PUB_KEY_PATH'), 'r').read()"}
+      ]
+    },
+    {
+      "name": "Bank customer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/frontend/templates/login.html:44",
+        "src/frontend/templates/index.html:55"
+      ],
+      "what": "End user accessing the Bank of Anthos website to register, sign in, inspect balances and transactions, deposit funds, send payments, and grant OAuth consent.",
+      "proof": [
+        {"at": "src/frontend/templates/login.html:44", "has": "SIGN IN"},
+        {"at": "src/frontend/templates/index.html:108", "has": "Send Payment"}
+      ]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/make-release.yaml:18",
+        "Makefile:40"
+      ],
+      "what": "Developer or operator who triggers manual releases, deploys the monolith, or validates Terraform configurations.",
+      "proof": [
+        {"at": ".github/workflows/make-release.yaml:18", "has": "workflow_dispatch:"},
+        {"at": "Makefile:40", "has": "monolith: check-env"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "src/frontend/templates/index.html:17",
+        "src/frontend/templates/login.html:17"
+      ],
+      "what": "Web browser rendering the HTML screens, executing client-side form validation scripts, and storing session cookies.",
+      "proof": [
+        {"at": "src/frontend/templates/index.html:377", "has": "<script src=\"static/scripts/index.js\"></script>"}
+      ]
+    },
+    {
+      "name": "Google Kubernetes",
+      "type": "altro",
+      "position": "external",
+      "registry": "gcp.gke",
+      "family": "provider",
+      "role": "Kubernetes cluster runtime hosting microservices, databases, probes, and ingress",
+      "mode": "Kubernetes deployments, StatefulSets, services, and HTTP probes",
+      "evidence": [
+        "kubernetes-manifests/frontend.yaml:38",
+        "kubernetes-manifests/balance-reader.yaml:93",
+        "Makefile:21"
+      ],
+      "what": "Google Kubernetes Engine (or any Kubernetes cluster) orchestrating the Bank of Anthos workloads and health checks.",
+      "proof": [
+        {"at": "kubernetes-manifests/frontend.yaml:105", "has": "livenessProbe:"},
+        {"at": "Makefile:21", "has": "gcloud container clusters create"}
+      ]
+    },
+    {
+      "name": "Google Compute",
+      "type": "altro",
+      "position": "external",
+      "registry": "gcp.gce",
+      "family": "provider",
+      "role": "virtual machine host for the ledger monolith and instance metadata server",
+      "mode": "GCE VM provisioning and HTTP compute metadata queries",
+      "evidence": [
+        "src/frontend/frontend.py:684",
+        "src/ledgermonolith/scripts/deploy-monolith.sh:60",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:101"
+      ],
+      "what": "Google Compute Engine hosting the ledger monolith VM and providing the metadata.google.internal server queried for cluster, zone, and project metadata.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:684", "has": "metadata_server = os.getenv('METADATA_SERVER', 'metadata.google.internal')"},
+        {"at": "src/ledgermonolith/scripts/deploy-monolith.sh:60", "has": "gcloud compute instances create ledgermonolith-service"}
+      ]
+    },
+    {
+      "name": "Google Stackdriver",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google-stackdriver",
+      "family": "provider",
+      "role": "distributed tracing and metrics telemetry backend",
+      "mode": "OpenTelemetry Cloud Trace exporter and Micrometer Stackdriver metrics push",
+      "evidence": [
+        "src/frontend/frontend.py:729",
+        "src/accounts/userservice/userservice.py:229",
+        "src/accounts/contacts/contacts.py:204",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:83"
+      ],
+      "what": "Google Cloud Trace and Cloud Monitoring (Stackdriver) receiving spans and Micrometer metrics from the Python and Java services.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:729", "has": "cloud_trace_exporter = CloudTraceSpanExporter()"},
+        {"at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:83", "has": "StackdriverMeterRegistry.builder("}
+      ]
+    },
+    {
+      "name": "External OAuth client",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "third-party application or Apigee authorization server requesting customer account access",
+      "mode": "OAuth 2.0 authorization code redirects and HTTP POST token callback",
+      "evidence": [
+        "src/frontend/frontend.py:385",
+        "src/frontend/frontend.py:541",
+        "extras/apigee/README.md:11"
+      ],
+      "what": "External OAuth 2.0 client or Apigee proxy registered via REGISTERED_OAUTH_CLIENT_ID and ALLOWED_OAUTH_REDIRECT_URI.",
+      "proof": [
+        {"at": "src/frontend/frontend.py:541", "has": "callback_response = requests.post(url=redirect_uri,"},
+        {"at": "extras/apigee/README.md:11", "has": "Apigee can act as the"}
+      ]
+    },
+    {
+      "name": "Cloud Build",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.cloudbuild",
+      "family": "provider",
+      "role": "CI/CD build, test, and deployment runner",
+      "mode": "Cloud Build YAML pipelines invoking Skaffold and Cloud Deploy",
+      "evidence": [
+        ".github/cloudbuild/ci-pr.yaml:15",
+        "src/frontend/cloudbuild.yaml:15",
+        "src/accounts/cloudbuild.yaml:15",
+        "src/ledger/cloudbuild.yaml:15"
+      ],
+      "what": "Google Cloud Build executing PR verification, per-service builds, unit tests, and Cloud Deploy releases.",
+      "proof": [
+        {"at": ".github/cloudbuild/ci-pr.yaml:46", "has": "skaffold build --file-output=/workspace/artifacts.json"}
+      ]
+    },
+    {
+      "name": "Cloud Artifact Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.artifactregistry",
+      "family": "provider",
+      "role": "container image registry for Bank of Anthos services",
+      "mode": "Docker and Jib image push during build and pull at deploy",
+      "evidence": [
+        "docs/releasing/make-release.sh:19",
+        "kubernetes-manifests/frontend.yaml:104",
+        "Makefile:30"
+      ],
+      "what": "Google Artifact Registry hosting built container images for all microservices and database images.",
+      "proof": [
+        {"at": "docs/releasing/make-release.sh:19", "has": "us-central1-docker.pkg.dev/bank-of-anthos-ci/bank-of-anthos"}
+      ]
+    },
+    {
+      "name": "Cloud Storage",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gcp.gcs",
+      "family": "provider",
+      "role": "object storage for build caches, monolith artifacts, and UI test screenshots",
+      "mode": "gcloud storage cp commands",
+      "evidence": [
+        ".github/cloudbuild/ci-pr.yaml:40",
+        ".github/workflows/ui-tests/run_for_env.sh:42",
+        "src/ledgermonolith/scripts/build-artifacts.sh:44",
+        "src/ledgermonolith/init/install-script.sh:168"
+      ],
+      "what": "Google Cloud Storage buckets holding Skaffold caches, monolith JAR and init artifacts, and failed Cypress screenshots.",
+      "proof": [
+        {"at": "src/ledgermonolith/scripts/build-artifacts.sh:44", "has": "gcloud storage cp $CWD/../target/ledgermonolith-1.0.jar"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "repository automation for releases and Terraform validation",
+      "mode": "GitHub Actions workflows triggered on dispatch, push, and pull request",
+      "evidence": [
+        ".github/workflows/make-release.yaml:15",
+        ".github/workflows/terraform-validate-ci.yaml:15"
+      ],
+      "what": "GitHub Actions workflows automating release creation and Terraform validation.",
+      "proof": [
+        {"at": ".github/workflows/make-release.yaml:93", "has": "bash ./docs/releasing/make-release.sh"},
+        {"at": ".github/workflows/terraform-validate-ci.yaml:48", "has": "terraform validate"}
+      ]
+    },
+    {
+      "name": "unpkg",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "public CDN serving Bootstrap Material Design and Popper.js assets",
+      "mode": "browser HTTPS stylesheet and script requests",
+      "evidence": [
+        "src/frontend/templates/shared/html_head.html:10",
+        "src/frontend/templates/shared/scripts.html:3"
+      ],
+      "what": "unpkg CDN delivering Bootstrap Material Design CSS/JS and Popper.js to the browser.",
+      "proof": [
+        {"at": "src/frontend/templates/shared/html_head.html:10", "has": "https://unpkg.com/bootstrap-material-design@4.1.1"}
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "public CDN serving Roboto typography and Material Icons",
+      "mode": "browser HTTPS stylesheet requests",
+      "evidence": [
+        "src/frontend/templates/shared/html_head.html:11",
+        "src/frontend/templates/shared/html_head.html:12",
+        "src/frontend/templates/shared/html_head.html:13"
+      ],
+      "what": "Google Fonts service delivering Roboto font styles and Material Icons to the browser.",
+      "proof": [
+        {"at": "src/frontend/templates/shared/html_head.html:12", "has": "https://fonts.googleapis.com/css2?family=Roboto"}
+      ]
+    },
+    {
+      "name": "jQuery CDN",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "public CDN serving the jQuery slim JavaScript library",
+      "mode": "browser HTTPS script request",
+      "evidence": [
+        "src/frontend/templates/shared/scripts.html:2"
+      ],
+      "what": "jQuery CDN delivering jquery-3.2.1.slim.min.js to the browser.",
+      "proof": [
+        {"at": "src/frontend/templates/shared/scripts.html:2", "has": "https://code.jquery.com/jquery-3.2.1.slim.min.js"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Customer registration",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Sign-up screen",
+        "User registration API",
+        "User",
+        "Authentication API",
+        "Session cookies"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Sign-up screen", "data": "registration form fields", "kind": "attiva", "cite": "src/frontend/templates/signup.html:39", "has": "action=\"/signup\""},
+        {"from": "Sign-up screen", "to": "User registration API", "data": "new user form payload", "kind": "chiama", "cite": "src/frontend/frontend.py:587", "has": "requests.post(url=app.config[\"USERSERVICE_URI\"]"},
+        {"from": "User", "to": "User registration API", "data": "username and account ID uniqueness check", "kind": "legge", "cite": "src/accounts/userservice/userservice.py:92", "has": "users_db.get_user(req['username'])"},
+        {"from": "User registration API", "to": "User", "data": "new user row with bcrypt password hash and generated account ID", "kind": "scrive", "cite": "src/accounts/userservice/userservice.py:119", "has": "users_db.add_user(user_data)"},
+        {"from": "Sign-up screen", "to": "Authentication API", "data": "new username and password for automatic sign-in", "kind": "chiama", "cite": "src/frontend/frontend.py:593", "has": "return _login_helper(request.form['username']"},
+        {"from": "User", "to": "Authentication API", "data": "stored user record and password hash", "kind": "legge", "cite": "src/accounts/userservice/userservice.py:181", "has": "user = users_db.get_user(username)"},
+        {"from": "Authentication API", "to": "Sign-up screen", "data": "signed RS256 JWT token", "kind": "trasferisce", "cite": "src/accounts/userservice/userservice.py:202", "has": "return jsonify({'token': token}), 200"},
+        {"from": "Sign-up screen", "to": "Session cookies", "data": "JWT token cookie", "kind": "scrive", "cite": "src/frontend/frontend.py:469", "has": "resp.set_cookie(app.config['TOKEN_NAME'], token, max_age=max_age)"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "submits the sign-up form on /signup"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "scrive", "what": "new customer account stored in accounts-db"},
+        {"node": "Session cookies", "kind": "scrive", "what": "signed JWT token cookie set in browser"}
+      ]
+    },
+    {
+      "name": "Customer sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Sign-in screen",
+        "Authentication API",
+        "User",
+        "Session cookies"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Sign-in screen", "data": "username and password", "kind": "attiva", "cite": "src/frontend/templates/login.html:56", "has": "action=\"/login\""},
+        {"from": "Sign-in screen", "to": "Authentication API", "data": "username and password query parameters", "kind": "chiama", "cite": "src/frontend/frontend.py:445", "has": "requests.get(url=app.config[\"LOGIN_URI\"]"},
+        {"from": "User", "to": "Authentication API", "data": "user profile and bcrypt password hash", "kind": "legge", "cite": "src/accounts/userservice/userservice.py:181", "has": "user = users_db.get_user(username)"},
+        {"from": "Authentication API", "to": "Sign-in screen", "data": "signed RS256 JWT token", "kind": "trasferisce", "cite": "src/accounts/userservice/userservice.py:202", "has": "return jsonify({'token': token}), 200"},
+        {"from": "Sign-in screen", "to": "Session cookies", "data": "JWT token cookie", "kind": "scrive", "cite": "src/frontend/frontend.py:469", "has": "resp.set_cookie(app.config['TOKEN_NAME'], token, max_age=max_age)"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "submits credentials on /login"}
+      ],
+      "effects": [
+        {"node": "Session cookies", "kind": "scrive", "what": "signed JWT token cookie set and customer redirected to /home"}
+      ]
+    },
+    {
+      "name": "Customer sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Account overview screen",
+        "Session cookies"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Account overview screen", "data": "sign-out action", "kind": "attiva", "cite": "src/frontend/templates/shared/navigation.html:27", "has": "action=\"/logout\""},
+        {"from": "Account overview screen", "to": "Session cookies", "data": "deletion of token and consented cookies", "kind": "scrive", "cite": "src/frontend/frontend.py:612", "has": "resp.delete_cookie(app.config['TOKEN_NAME'])"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "clicks Sign out in the navigation bar"}
+      ],
+      "effects": [
+        {"node": "Session cookies", "kind": "scrive", "what": "token and consented cookies cleared and customer redirected to /login"}
+      ]
+    },
+    {
+      "name": "OAuth authorization and consent",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "External OAuth client",
+        "Bank customer",
+        "Sign-in screen",
+        "OAuth consent screen",
+        "Session cookies"
+      ],
+      "arrows": [
+        {"from": "External OAuth client", "to": "Sign-in screen", "data": "OAuth authorization request with response_type=code, client_id, state, and redirect_uri", "kind": "chiama", "cite": "src/frontend/frontend.py:385", "has": "REGISTERED_OAUTH_CLIENT_ID"},
+        {"from": "Sign-in screen", "to": "OAuth consent screen", "data": "authenticated OAuth state and redirect_uri", "kind": "chiama", "cite": "src/frontend/frontend.py:401", "has": "url_for('consent'"},
+        {"from": "Bank customer", "to": "OAuth consent screen", "data": "approval or denial decision", "kind": "attiva", "cite": "src/frontend/templates/consent.html:40", "has": "formaction=\"/consent?consent=true"},
+        {"from": "Session cookies", "to": "OAuth consent screen", "data": "JWT token and prior consent cookie", "kind": "legge", "cite": "src/frontend/frontend.py:489", "has": "token = request.cookies.get(app.config['TOKEN_NAME'])"},
+        {"from": "OAuth consent screen", "to": "Session cookies", "data": "consented=true cookie", "kind": "scrive", "cite": "src/frontend/frontend.py:532", "has": "resp.set_cookie(app.config['CONSENT_COOKIE'], 'true')"},
+        {"from": "OAuth consent screen", "to": "External OAuth client", "data": "OAuth state and customer id_token posted to redirect_uri", "kind": "chiama", "cite": "src/frontend/frontend.py:541", "has": "callback_response = requests.post(url=redirect_uri,"}
+      ],
+      "entries": [
+        {"node": "External OAuth client", "kind": "rotta", "what": "redirects customer to GET /login?response_type=code"},
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "approves or denies access on /consent"}
+      ],
+      "effects": [
+        {"node": "External OAuth client", "kind": "chiama", "what": "receives state and id_token callback or access_denied redirect"},
+        {"node": "Session cookies", "kind": "scrive", "what": "records customer consent cookie"}
+      ]
+    },
+    {
+      "name": "JWT key loading at startup",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": [
+        "JWT key files",
+        "Web frontend",
+        "User service",
+        "Contacts service",
+        "Balance reader",
+        "Ledger writer",
+        "Transaction history",
+        "Ledger monolith"
+      ],
+      "arrows": [
+        {"from": "JWT key files", "to": "Web frontend", "data": "RSA public key", "kind": "legge", "cite": "src/frontend/frontend.py:674", "has": "open(os.environ.get('PUB_KEY_PATH'), 'r').read()"},
+        {"from": "JWT key files", "to": "User service", "data": "RSA private and public keys", "kind": "legge", "cite": "src/accounts/userservice/userservice.py:240", "has": "open(os.environ.get('PRIV_KEY_PATH'), 'r').read()"},
+        {"from": "JWT key files", "to": "Contacts service", "data": "RSA public key", "kind": "legge", "cite": "src/accounts/contacts/contacts.py:216", "has": "open(os.environ.get(\"PUB_KEY_PATH\"), \"r\").read()"},
+        {"from": "JWT key files", "to": "Balance reader", "data": "RSA public key", "kind": "legge", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/JWTVerifierGenerator.java:51", "has": "Files.readAllBytes(Paths.get(publicKeyPath))"},
+        {"from": "JWT key files", "to": "Ledger writer", "data": "RSA public key", "kind": "legge", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/JWTVerifierGenerator.java:51", "has": "Files.readAllBytes(Paths.get(publicKeyPath))"},
+        {"from": "JWT key files", "to": "Transaction history", "data": "RSA public key", "kind": "legge", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/JWTVerifierGenerator.java:50", "has": "Files.readAllBytes(Paths.get(publicKeyPath))"},
+        {"from": "JWT key files", "to": "Ledger monolith", "data": "RSA public key", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/JWTVerifierGenerator.java:51", "has": "Files.readAllBytes(Paths.get(publicKeyPath))"}
+      ],
+      "entries": [
+        {"node": "JWT key files", "kind": "avvio di un processo", "what": "services read mounted RSA keys during startup initialization"}
+      ],
+      "effects": [
+        {"node": "Web frontend", "kind": "usa", "what": "JWT verifier initialized"},
+        {"node": "User service", "kind": "usa", "what": "JWT signer initialized"}
+      ]
+    },
+    {
+      "name": "Account overview display",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Account overview screen",
+        "Session cookies",
+        "Balance API",
+        "Balance cache",
+        "Transaction history API",
+        "Transaction history cache",
+        "Transaction",
+        "Contacts API",
+        "Contact"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Account overview screen", "data": "page request for / or /home", "kind": "attiva", "cite": "src/frontend/frontend.py:96", "has": "@app.route(\"/home\")"},
+        {"from": "Session cookies", "to": "Account overview screen", "data": "JWT token cookie", "kind": "legge", "cite": "src/frontend/frontend.py:101", "has": "token = request.cookies.get(app.config['TOKEN_NAME'])"},
+        {"from": "Account overview screen", "to": "Balance API", "data": "authenticated GET /balances/{accountId}", "kind": "chiama", "cite": "src/frontend/frontend.py:118", "has": "url=f'{app.config[\"BALANCES_URI\"]}/{account_id}'"},
+        {"from": "Transaction", "to": "Balance cache", "data": "account balance sum on cache miss", "kind": "legge", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:62", "has": "dbRepo.findBalance(accountId, localRoutingNum)"},
+        {"from": "Balance cache", "to": "Balance API", "data": "cached account balance", "kind": "legge", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:165", "has": "Long balance = cache.get(accountId);"},
+        {"from": "Account overview screen", "to": "Transaction history API", "data": "authenticated GET /transactions/{accountId}", "kind": "chiama", "cite": "src/frontend/frontend.py:124", "has": "url=f'{app.config[\"HISTORY_URI\"]}/{account_id}'"},
+        {"from": "Transaction", "to": "Transaction history cache", "data": "recent account transactions on cache miss", "kind": "legge", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:70", "has": "dbRepo.findForAccount(accountId,"},
+        {"from": "Transaction history cache", "to": "Transaction history API", "data": "cached transaction deque", "kind": "legge", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:185", "has": "Deque<Transaction> historyList = cache.get(accountId);"},
+        {"from": "Account overview screen", "to": "Contacts API", "data": "authenticated GET /contacts/{username}", "kind": "chiama", "cite": "src/frontend/frontend.py:130", "has": "url=f'{app.config[\"CONTACTS_URI\"]}/{username}'"},
+        {"from": "Contact", "to": "Contacts API", "data": "saved contacts for username", "kind": "legge", "cite": "src/accounts/contacts/contacts.py:83", "has": "contacts_list = contacts_db.get_contacts(username)"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "opens the checking account dashboard on / or /home"}
+      ],
+      "effects": [
+        {"node": "Account overview screen", "kind": "usa", "what": "renders balance, labeled transaction history, and contact dropdowns"}
+      ]
+    },
+    {
+      "name": "Payment to a contact",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Account overview screen",
+        "Session cookies",
+        "Contacts API",
+        "Contact",
+        "Transaction write API",
+        "Duplicate transaction cache",
+        "Balance API",
+        "Balance cache",
+        "Transaction"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Account overview screen", "data": "recipient account, optional contact label, amount, and request UUID", "kind": "attiva", "cite": "src/frontend/templates/index.html:302", "has": "action=\"/payment\""},
+        {"from": "Session cookies", "to": "Account overview screen", "data": "JWT token cookie", "kind": "legge", "cite": "src/frontend/frontend.py:213", "has": "token = request.cookies.get(app.config['TOKEN_NAME'])"},
+        {"from": "Account overview screen", "to": "Contacts API", "data": "new internal contact when label is supplied", "kind": "chiama", "cite": "src/frontend/frontend.py:364", "has": "resp = requests.post(url=url,"},
+        {"from": "Contact", "to": "Contacts API", "data": "existing user contacts for duplicate validation", "kind": "legge", "cite": "src/accounts/contacts/contacts.py:181", "has": "for contact in contacts_db.get_contacts(username):"},
+        {"from": "Contacts API", "to": "Contact", "data": "new internal contact row", "kind": "scrive", "cite": "src/accounts/contacts/contacts.py:134", "has": "contacts_db.add_contact(contact_data)"},
+        {"from": "Account overview screen", "to": "Transaction write API", "data": "authenticated POST /transactions JSON payload", "kind": "chiama", "cite": "src/frontend/frontend.py:334", "has": "resp = requests.post(url=app.config[\"TRANSACTIONS_URI\"]"},
+        {"from": "Duplicate transaction cache", "to": "Transaction write API", "data": "duplicate UUID check", "kind": "legge", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:150", "has": "this.cache.asMap().containsKey(transaction.getRequestUuid())"},
+        {"from": "Transaction write API", "to": "Balance API", "data": "authenticated GET /balances/{fromAcct} to verify funds", "kind": "chiama", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:215", "has": "restTemplate.exchange("},
+        {"from": "Balance cache", "to": "Balance API", "data": "sender available balance", "kind": "legge", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:165", "has": "Long balance = cache.get(accountId);"},
+        {"from": "Transaction write API", "to": "Transaction", "data": "validated internal payment row", "kind": "scrive", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:171", "has": "transactionRepository.save(transaction);"},
+        {"from": "Transaction write API", "to": "Duplicate transaction cache", "data": "processed request UUID and transaction ID", "kind": "scrive", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:172", "has": "this.cache.put(transaction.getRequestUuid(),"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "submits the Send a Payment modal form"}
+      ],
+      "effects": [
+        {"node": "Transaction", "kind": "scrive", "what": "payment recorded in ledger-db TRANSACTIONS table"},
+        {"node": "Contact", "kind": "scrive", "what": "new recipient optionally saved in accounts-db contacts table"},
+        {"node": "Duplicate transaction cache", "kind": "scrive", "what": "request UUID cached for deduplication"}
+      ]
+    },
+    {
+      "name": "External funds deposit",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": [
+        "Bank customer",
+        "Account overview screen",
+        "Session cookies",
+        "Contacts API",
+        "Contact",
+        "Transaction write API",
+        "Duplicate transaction cache",
+        "Transaction"
+      ],
+      "arrows": [
+        {"from": "Bank customer", "to": "Account overview screen", "data": "external account, routing number, optional label, amount, and request UUID", "kind": "attiva", "cite": "src/frontend/templates/index.html:213", "has": "action=\"/deposit\""},
+        {"from": "Session cookies", "to": "Account overview screen", "data": "JWT token cookie", "kind": "legge", "cite": "src/frontend/frontend.py:275", "has": "token = request.cookies.get(app.config['TOKEN_NAME'])"},
+        {"from": "Account overview screen", "to": "Contacts API", "data": "new external account when label is supplied", "kind": "chiama", "cite": "src/frontend/frontend.py:364", "has": "resp = requests.post(url=url,"},
+        {"from": "Contact", "to": "Contacts API", "data": "existing contacts for duplicate validation", "kind": "legge", "cite": "src/accounts/contacts/contacts.py:181", "has": "for contact in contacts_db.get_contacts(username):"},
+        {"from": "Contacts API", "to": "Contact", "data": "new external contact row", "kind": "scrive", "cite": "src/accounts/contacts/contacts.py:134", "has": "contacts_db.add_contact(contact_data)"},
+        {"from": "Account overview screen", "to": "Transaction write API", "data": "authenticated POST /transactions deposit payload", "kind": "chiama", "cite": "src/frontend/frontend.py:334", "has": "resp = requests.post(url=app.config[\"TRANSACTIONS_URI\"]"},
+        {"from": "Duplicate transaction cache", "to": "Transaction write API", "data": "duplicate UUID check", "kind": "legge", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:150", "has": "this.cache.asMap().containsKey(transaction.getRequestUuid())"},
+        {"from": "Transaction write API", "to": "Transaction", "data": "validated external deposit row", "kind": "scrive", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:171", "has": "transactionRepository.save(transaction);"},
+        {"from": "Transaction write API", "to": "Duplicate transaction cache", "data": "processed request UUID and transaction ID", "kind": "scrive", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:172", "has": "this.cache.put(transaction.getRequestUuid(),"}
+      ],
+      "entries": [
+        {"node": "Bank customer", "kind": "controllo dell'interfaccia", "what": "submits the Make a Deposit modal form"}
+      ],
+      "effects": [
+        {"node": "Transaction", "kind": "scrive", "what": "deposit recorded in ledger-db TRANSACTIONS table"},
+        {"node": "Contact", "kind": "scrive", "what": "new external account optionally saved in accounts-db contacts table"},
+        {"node": "Duplicate transaction cache", "kind": "scrive", "what": "request UUID cached for deduplication"}
+      ]
+    },
+    {
+      "name": "Monolith transaction submission",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account overview screen",
+        "Monolith ledger API",
+        "Monolith ledger cache",
+        "Transaction"
+      ],
+      "arrows": [
+        {"from": "Account overview screen", "to": "Monolith ledger API", "data": "authenticated POST /transactions routed via ledgermonolith config", "kind": "chiama", "cite": "src/ledgermonolith/config.yaml:31", "has": "TRANSACTIONS_API_ADDR: \"ledgermonolith-service"},
+        {"from": "Monolith ledger cache", "to": "Monolith ledger API", "data": "duplicate request UUID check", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:248", "has": "this.ledgerWriterCache.asMap().containsKey(transaction.getRequestUuid())"},
+        {"from": "Monolith ledger cache", "to": "Monolith ledger API", "data": "local cached balance for sender funds check", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:302", "has": "AccountInfo info = ledgerReaderCache.get(accountId);"},
+        {"from": "Monolith ledger API", "to": "Transaction", "data": "validated transaction row", "kind": "scrive", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:267", "has": "transactionRepository.save(transaction);"},
+        {"from": "Monolith ledger API", "to": "Monolith ledger cache", "data": "processed request UUID and transaction ID", "kind": "scrive", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:268", "has": "this.ledgerWriterCache.put(transaction.getRequestUuid(),"}
+      ],
+      "entries": [
+        {"node": "Account overview screen", "kind": "rotta", "what": "posts transaction to monolith POST /transactions"}
+      ],
+      "effects": [
+        {"node": "Transaction", "kind": "scrive", "what": "transaction saved to monolith PostgreSQL ledger"},
+        {"node": "Monolith ledger cache", "kind": "scrive", "what": "request UUID cached for deduplication"}
+      ]
+    },
+    {
+      "name": "Monolith balance and history lookup",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account overview screen",
+        "Monolith ledger API",
+        "Monolith ledger cache",
+        "Transaction"
+      ],
+      "arrows": [
+        {"from": "Account overview screen", "to": "Monolith ledger API", "data": "GET /balances/{accountId} and GET /transactions/{accountId} via ledgermonolith config", "kind": "chiama", "cite": "src/ledgermonolith/config.yaml:32", "has": "BALANCES_API_ADDR: \"ledgermonolith-service"},
+        {"from": "Transaction", "to": "Monolith ledger cache", "data": "balance sum and recent account transactions on cache miss", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:70", "has": "Long balance = dbRepo.findBalance(accountId, localRoutingNum);"},
+        {"from": "Monolith ledger cache", "to": "Monolith ledger API", "data": "cached AccountInfo with balance and transaction deque", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:339", "has": "AccountInfo info = ledgerReaderCache.get(accountId);"}
+      ],
+      "entries": [
+        {"node": "Account overview screen", "kind": "rotta", "what": "requests balance and history from monolith endpoints"}
+      ],
+      "effects": [
+        {"node": "Monolith ledger API", "kind": "usa", "what": "returns cached balance and transaction list"}
+      ]
+    },
+    {
+      "name": "Balance cache polling from ledger",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Transaction",
+        "Balance ledger poller",
+        "Balance cache"
+      ],
+      "arrows": [
+        {"from": "Transaction", "to": "Balance ledger poller", "data": "latest transaction ID and new transactions since startingId", "kind": "legge", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:132", "has": "Iterable<Transaction> transactionList = dbRepo.findLatest(startingId);"},
+        {"from": "Balance ledger poller", "to": "Balance cache", "data": "incremental credit and debit balance updates via callback", "kind": "scrive", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:91", "has": "this.cache.put(fromId, prevBalance - amount);"}
+      ],
+      "entries": [
+        {"node": "Balance ledger poller", "kind": "orario", "what": "background thread wakes every POLL_MS milliseconds"}
+      ],
+      "effects": [
+        {"node": "Balance cache", "kind": "scrive", "what": "cached balances updated for affected local accounts"}
+      ]
+    },
+    {
+      "name": "Transaction history cache polling from ledger",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Transaction",
+        "History ledger poller",
+        "Transaction history cache"
+      ],
+      "arrows": [
+        {"from": "Transaction", "to": "History ledger poller", "data": "latest transaction ID and new transactions since startingId", "kind": "legge", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java:132", "has": "Iterable<Transaction> transactionList = dbRepo.findLatest(startingId);"},
+        {"from": "History ledger poller", "to": "Transaction history cache", "data": "new transaction prepended to cached account deque", "kind": "scrive", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:114", "has": "tList.addFirst(transaction);"}
+      ],
+      "entries": [
+        {"node": "History ledger poller", "kind": "orario", "what": "background thread wakes every POLL_MS milliseconds"}
+      ],
+      "effects": [
+        {"node": "Transaction history cache", "kind": "scrive", "what": "cached transaction histories updated and trimmed to HISTORY_LIMIT"}
+      ]
+    },
+    {
+      "name": "Monolith cache polling from ledger",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Transaction",
+        "Monolith ledger poller",
+        "Monolith ledger cache"
+      ],
+      "arrows": [
+        {"from": "Transaction", "to": "Monolith ledger poller", "data": "latest transaction ID and new transactions since startingId", "kind": "legge", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:132", "has": "Iterable<Transaction> transactionList = dbRepo.findLatest(startingId);"},
+        {"from": "Monolith ledger poller", "to": "Monolith ledger cache", "data": "updated AccountInfo with new balance and transaction list", "kind": "scrive", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:178", "has": "this.ledgerReaderCache.put(accountId, info);"}
+      ],
+      "entries": [
+        {"node": "Monolith ledger poller", "kind": "orario", "what": "background thread wakes every POLL_MS milliseconds"}
+      ],
+      "effects": [
+        {"node": "Monolith ledger cache", "kind": "scrive", "what": "combined AccountInfo cache updated for affected local accounts"}
+      ]
+    },
+    {
+      "name": "Accounts database initialization and demo seeding",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Google Kubernetes",
+        "Accounts database seeder",
+        "User",
+        "Contact"
+      ],
+      "arrows": [
+        {"from": "Google Kubernetes", "to": "Accounts database seeder", "data": "PostgreSQL container initialization trigger", "kind": "attiva", "cite": "src/accounts/accounts-db/Dockerfile:18", "has": "/docker-entrypoint-initdb.d/"},
+        {"from": "Accounts database seeder", "to": "User", "data": "users table schema and demo customer rows", "kind": "scrive", "cite": "src/accounts/accounts-db/initdb/1-load-testdata.sh:38", "has": "INSERT INTO users VALUES"},
+        {"from": "Accounts database seeder", "to": "Contact", "data": "contacts table schema and mutual/external demo contacts", "kind": "scrive", "cite": "src/accounts/accounts-db/initdb/1-load-testdata.sh:56", "has": "INSERT INTO contacts VALUES"}
+      ],
+      "entries": [
+        {"node": "Google Kubernetes", "kind": "avvio di un processo", "what": "starts accounts-db container with empty data volume"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "scrive", "what": "demo users testuser, alice, bob, and eve seeded"},
+        {"node": "Contact", "kind": "scrive", "what": "demo contacts and External Bank account seeded"}
+      ]
+    },
+    {
+      "name": "Ledger database initialization and demo seeding",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Google Kubernetes",
+        "Ledger database seeder",
+        "Transaction"
+      ],
+      "arrows": [
+        {"from": "Google Kubernetes", "to": "Ledger database seeder", "data": "PostgreSQL container initialization trigger", "kind": "attiva", "cite": "src/ledger/ledger-db/Dockerfile:21", "has": "/docker-entrypoint-initdb.d/"},
+        {"from": "Ledger database seeder", "to": "Transaction", "data": "append-only TRANSACTIONS schema and generated demo deposits and payments", "kind": "scrive", "cite": "src/ledger/ledger-db/initdb/1_create_transactions.sh:46", "has": "INSERT INTO TRANSACTIONS"}
+      ],
+      "entries": [
+        {"node": "Google Kubernetes", "kind": "avvio di un processo", "what": "starts ledger-db container with empty data volume"}
+      ],
+      "effects": [
+        {"node": "Transaction", "kind": "scrive", "what": "demo transaction history seeded for demo accounts"}
+      ]
+    },
+    {
+      "name": "Service health and readiness probing",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Google Kubernetes",
+        "Frontend health and metadata routes",
+        "User service probes",
+        "Contacts service probes",
+        "Balance API",
+        "Transaction write API",
+        "Transaction history API"
+      ],
+      "arrows": [
+        {"from": "Google Kubernetes", "to": "Frontend health and metadata routes", "data": "HTTP liveness and readiness probe GET /ready", "kind": "chiama", "cite": "kubernetes-manifests/frontend.yaml:107", "has": "path: /ready"},
+        {"from": "Google Kubernetes", "to": "User service probes", "data": "HTTP readiness probe GET /ready", "kind": "chiama", "cite": "kubernetes-manifests/userservice.yaml:91", "has": "path: /ready"},
+        {"from": "Google Kubernetes", "to": "Contacts service probes", "data": "HTTP readiness probe GET /ready", "kind": "chiama", "cite": "kubernetes-manifests/contacts.yaml:84", "has": "path: /ready"},
+        {"from": "Google Kubernetes", "to": "Balance API", "data": "HTTP readiness GET /ready and liveness GET /healthy", "kind": "chiama", "cite": "kubernetes-manifests/balance-reader.yaml:95", "has": "path: /healthy"},
+        {"from": "Google Kubernetes", "to": "Transaction write API", "data": "HTTP startup and readiness probe GET /ready", "kind": "chiama", "cite": "kubernetes-manifests/ledger-writer.yaml:94", "has": "path: /ready"},
+        {"from": "Google Kubernetes", "to": "Transaction history API", "data": "HTTP readiness GET /ready and liveness GET /healthy", "kind": "chiama", "cite": "kubernetes-manifests/transaction-history.yaml:99", "has": "path: /healthy"}
+      ],
+      "entries": [
+        {"node": "Google Kubernetes", "kind": "orario", "what": "kubelet periodically probes each service container"}
+      ],
+      "effects": [
+        {"node": "Google Kubernetes", "kind": "usa", "what": "marks pods ready or restarts unhealthy containers"}
+      ]
+    },
+    {
+      "name": "Distributed trace and metric export",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": [
+        "Web frontend",
+        "User service",
+        "Contacts service",
+        "Balance reader",
+        "Ledger writer",
+        "Transaction history",
+        "Ledger monolith",
+        "Google Stackdriver"
+      ],
+      "arrows": [
+        {"from": "Web frontend", "to": "Google Stackdriver", "data": "OpenTelemetry Cloud Trace spans", "kind": "scrive", "cite": "src/frontend/frontend.py:729", "has": "cloud_trace_exporter = CloudTraceSpanExporter()"},
+        {"from": "User service", "to": "Google Stackdriver", "data": "OpenTelemetry Cloud Trace spans", "kind": "scrive", "cite": "src/accounts/userservice/userservice.py:229", "has": "cloud_trace_exporter = CloudTraceSpanExporter()"},
+        {"from": "Contacts service", "to": "Google Stackdriver", "data": "OpenTelemetry Cloud Trace spans", "kind": "scrive", "cite": "src/accounts/contacts/contacts.py:204", "has": "cloud_trace_exporter = CloudTraceSpanExporter()"},
+        {"from": "Balance reader", "to": "Google Stackdriver", "data": "Micrometer Stackdriver metrics and Spring Cloud GCP traces", "kind": "scrive", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:83", "has": "StackdriverMeterRegistry.builder("},
+        {"from": "Ledger writer", "to": "Google Stackdriver", "data": "Micrometer Stackdriver metrics and Spring Cloud GCP traces", "kind": "scrive", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:90", "has": "StackdriverMeterRegistry.builder("},
+        {"from": "Transaction history", "to": "Google Stackdriver", "data": "Micrometer Stackdriver metrics and Spring Cloud GCP traces", "kind": "scrive", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:83", "has": "StackdriverMeterRegistry.builder("},
+        {"from": "Ledger monolith", "to": "Google Stackdriver", "data": "Spring Cloud GCP traces", "kind": "scrive", "cite": "src/ledgermonolith/src/main/resources/application.properties:19", "has": "spring.sleuth.enabled = ${ENABLE_TRACING}"}
+      ],
+      "entries": [
+        {"node": "Web frontend", "kind": "avvio di un processo", "what": "exports traces when ENABLE_TRACING is true"},
+        {"node": "Balance reader", "kind": "avvio di un processo", "what": "exports metrics when ENABLE_METRICS is not false"}
+      ],
+      "effects": [
+        {"node": "Google Stackdriver", "kind": "scrive", "what": "stores distributed traces and JVM/cache metrics"}
+      ]
+    },
+    {
+      "name": "Cloud instance metadata discovery",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": [
+        "Google Compute",
+        "Web frontend",
+        "Balance reader",
+        "Ledger writer",
+        "Transaction history",
+        "Ledger monolith"
+      ],
+      "arrows": [
+        {"from": "Google Compute", "to": "Web frontend", "data": "GKE cluster name and node zone from metadata.google.internal", "kind": "legge", "cite": "src/frontend/frontend.py:691", "has": "requests.get(metadata_url + 'instance/attributes/cluster-name'"},
+        {"from": "Google Compute", "to": "Balance reader", "data": "GCP project ID, zone, and cluster name via MetadataConfig", "kind": "legge", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:101", "has": "MetadataConfig.getProjectId()"},
+        {"from": "Google Compute", "to": "Ledger writer", "data": "GCP project ID, zone, and cluster name via MetadataConfig", "kind": "legge", "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:107", "has": "MetadataConfig.getProjectId()"},
+        {"from": "Google Compute", "to": "Transaction history", "data": "GCP project ID, zone, and cluster name via MetadataConfig", "kind": "legge", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:101", "has": "MetadataConfig.getProjectId()"},
+        {"from": "Google Compute", "to": "Ledger monolith", "data": "GCS bucket name and env-config custom metadata on VM startup", "kind": "legge", "cite": "src/ledgermonolith/init/install-script.sh:154", "has": "http://metadata/computeMetadata/v1/instance/attributes/gcs-bucket"}
+      ],
+      "entries": [
+        {"node": "Google Compute", "kind": "avvio di un processo", "what": "services query instance metadata server on startup"}
+      ],
+      "effects": [
+        {"node": "Web frontend", "kind": "usa", "what": "displays cluster and zone in footer and /whereami"},
+        {"node": "Balance reader", "kind": "usa", "what": "labels Stackdriver metrics with cluster and location"},
+        {"node": "Ledger monolith", "kind": "usa", "what": "configures GCS artifact bucket and environment config on VM boot"}
+      ]
+    },
+    {
+      "name": "Browser frontend asset loading",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": [
+        "Browser",
+        "unpkg",
+        "Google Fonts",
+        "jQuery CDN"
+      ],
+      "arrows": [
+        {"from": "Browser", "to": "unpkg", "data": "Bootstrap Material Design CSS/JS and Popper.js", "kind": "chiama", "cite": "src/frontend/templates/shared/html_head.html:10", "has": "https://unpkg.com/bootstrap-material-design@4.1.1"},
+        {"from": "Browser", "to": "Google Fonts", "data": "Roboto font and Material Icons stylesheets", "kind": "chiama", "cite": "src/frontend/templates/shared/html_head.html:12", "has": "https://fonts.googleapis.com/css2?family=Roboto"},
+        {"from": "Browser", "to": "jQuery CDN", "data": "jQuery 3.2.1 slim script", "kind": "chiama", "cite": "src/frontend/templates/shared/scripts.html:2", "has": "https://code.jquery.com/jquery-3.2.1.slim.min.js"}
+      ],
+      "entries": [
+        {"node": "Browser", "kind": "avvio di un processo", "what": "loads external stylesheets and scripts declared in HTML templates"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "usa", "what": "renders styled pages and modal scripts"}
+      ]
+    },
+    {
+      "name": "Synthetic load generation",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Load generator",
+        "Sign-in screen",
+        "Sign-up screen",
+        "Account overview screen"
+      ],
+      "arrows": [
+        {"from": "Load generator", "to": "Sign-in screen", "data": "simulated GET /login and POST /login requests", "kind": "chiama", "cite": "src/loadgenerator/locustfile.py:81", "has": "self.client.get(\"/login\""},
+        {"from": "Load generator", "to": "Sign-up screen", "data": "simulated GET /signup and POST /signup requests", "kind": "chiama", "cite": "src/loadgenerator/locustfile.py:49", "has": "locust.client.post(\"/signup\""},
+        {"from": "Load generator", "to": "Account overview screen", "data": "simulated GET /, GET /home, POST /deposit, POST /payment, and POST /logout requests", "kind": "chiama", "cite": "src/loadgenerator/locustfile.py:155", "has": "self.client.post(\"/payment\""}
+      ],
+      "entries": [
+        {"node": "Load generator", "kind": "avvio di un processo", "what": "Locust spawns headless virtual users against FRONTEND_ADDR"}
+      ],
+      "effects": [
+        {"node": "Account overview screen", "kind": "chiama", "what": "continuous synthetic banking traffic exercised across all services"}
+      ]
+    },
+    {
+      "name": "End-to-end UI verification",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Cloud Build",
+        "End-to-end UI tests",
+        "Sign-in screen",
+        "Sign-up screen",
+        "Account overview screen",
+        "Cloud Storage"
+      ],
+      "arrows": [
+        {"from": "Cloud Build", "to": "End-to-end UI tests", "data": "skaffold verify invocation with CYPRESS_baseUrl", "kind": "attiva", "cite": ".github/cloudbuild/ci-pr.yaml:80", "has": "skaffold verify --build-artifacts=/workspace/artifacts.json"},
+        {"from": "End-to-end UI tests", "to": "Sign-in screen", "data": "Cypress login page visits and POST /login requests", "kind": "chiama", "cite": ".github/workflows/ui-tests/cypress/support/commands.js:39", "has": "url: '/login'"},
+        {"from": "End-to-end UI tests", "to": "Sign-up screen", "data": "Cypress /signup registration specs", "kind": "chiama", "cite": ".github/workflows/ui-tests/cypress/support/commands.js:54", "has": "cy.visit('/signup')"},
+        {"from": "End-to-end UI tests", "to": "Account overview screen", "data": "Cypress home, deposit, and transfer specs", "kind": "chiama", "cite": ".github/workflows/ui-tests/cypress/integration/home_page_spec.js:19", "has": "cy.visit('/')"},
+        {"from": "End-to-end UI tests", "to": "Cloud Storage", "data": "failure screenshots uploaded via gcloud storage cp", "kind": "scrive", "cite": ".github/workflows/ui-tests/run_for_env.sh:42", "has": "gcloud storage cp -r /e2e/cypress/screenshots"}
+      ],
+      "entries": [
+        {"node": "Cloud Build", "kind": "comando", "what": "runs skaffold verify against deployed frontend"}
+      ],
+      "effects": [
+        {"node": "Cloud Storage", "kind": "scrive", "what": "stores screenshots on Cypress failure"}
+      ]
+    },
+    {
+      "name": "Pull request build, test, and ephemeral deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Cloud Build",
+        "Delivery pipeline",
+        "Cloud Storage",
+        "Cloud Artifact Registry",
+        "Google Kubernetes"
+      ],
+      "arrows": [
+        {"from": "Cloud Build", "to": "Delivery pipeline", "data": "PR trigger running license check, Skaffold build, unit tests, and deploy", "kind": "attiva", "cite": ".github/cloudbuild/ci-pr.yaml:46", "has": "skaffold build --file-output=/workspace/artifacts.json"},
+        {"from": "Cloud Storage", "to": "Delivery pipeline", "data": "cached Skaffold build layer archive", "kind": "legge", "cite": ".github/cloudbuild/ci-pr.yaml:40", "has": "args: ['storage', 'cp', $_CACHE_URI, '/workspace/cache']"},
+        {"from": "Delivery pipeline", "to": "Cloud Artifact Registry", "data": "built microservice and database images", "kind": "scrive", "cite": ".github/cloudbuild/ci-pr.yaml:46", "has": "--default-repo=$CONTAINER_REGISTRY"},
+        {"from": "Delivery pipeline", "to": "Cloud Storage", "data": "updated Skaffold build cache", "kind": "scrive", "cite": ".github/cloudbuild/ci-pr.yaml:50", "has": "args: ['storage', 'cp', '/workspace/$_CACHE',  $_CACHE_URI]"},
+        {"from": "Delivery pipeline", "to": "Google Kubernetes", "data": "ephemeral PR namespace deployment and teardown", "kind": "chiama", "cite": ".github/cloudbuild/ci-pr.yaml:69", "has": "skaffold deploy --namespace=$NAMESPACE"}
+      ],
+      "entries": [
+        {"node": "Cloud Build", "kind": "evento del repository", "what": "triggers ci-pr.yaml on pull request"}
+      ],
+      "effects": [
+        {"node": "Cloud Artifact Registry", "kind": "scrive", "what": "PR container images pushed"},
+        {"node": "Google Kubernetes", "kind": "chiama", "what": "PR namespace deployed, verified, and deleted"}
+      ]
+    },
+    {
+      "name": "Manual release build and pull request",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Delivery pipeline",
+        "Cloud Artifact Registry"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Github Actions", "data": "workflow_dispatch with release version and repo_prefix", "kind": "attiva", "cite": ".github/workflows/make-release.yaml:18", "has": "workflow_dispatch:"},
+        {"from": "Github Actions", "to": "Delivery pipeline", "data": "execution of docs/releasing/make-release.sh", "kind": "chiama", "cite": ".github/workflows/make-release.yaml:93", "has": "bash ./docs/releasing/make-release.sh"},
+        {"from": "Delivery pipeline", "to": "Cloud Artifact Registry", "data": "tagged release container images built by Skaffold", "kind": "scrive", "cite": "docs/releasing/make-release.sh:81", "has": "skaffold build --file-output=\"artifacts.json\""}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "dispatches Manual Release Builder workflow"}
+      ],
+      "effects": [
+        {"node": "Cloud Artifact Registry", "kind": "scrive", "what": "versioned release images pushed and release manifests committed"}
+      ]
+    },
+    {
+      "name": "Ledger monolith artifact build and VM deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Delivery pipeline",
+        "Cloud Storage",
+        "Google Compute",
+        "Ledger monolith"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Delivery pipeline", "data": "make monolith target with PROJECT_ID and ZONE", "kind": "attiva", "cite": "Makefile:40", "has": "monolith: check-env"},
+        {"from": "Delivery pipeline", "to": "Cloud Storage", "data": "packaged ledgermonolith.jar, init scripts, and ledger-db initdb files", "kind": "scrive", "cite": "src/ledgermonolith/scripts/build-artifacts.sh:44", "has": "gcloud storage cp $CWD/../target/ledgermonolith-1.0.jar"},
+        {"from": "Delivery pipeline", "to": "Google Compute", "data": "GCE VM creation with install-script.sh startup script", "kind": "chiama", "cite": "src/ledgermonolith/scripts/deploy-monolith.sh:60", "has": "gcloud compute instances create ledgermonolith-service"},
+        {"from": "Cloud Storage", "to": "Ledger monolith", "data": "monolith JAR, env config, and database init scripts pulled on VM boot", "kind": "legge", "cite": "src/ledgermonolith/init/install-script.sh:168", "has": "gcloud storage cp --recursive gs://${GCS_PATH}/* ${MONOLITH_DIR}"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "comando", "what": "runs make monolith"}
+      ],
+      "effects": [
+        {"node": "Ledger monolith", "kind": "avvio di un processo", "what": "ledgermonolith systemd service running on GCE VM"}
+      ]
+    },
+    {
+      "name": "Terraform configuration validation",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Maintainer",
+        "Github Actions",
+        "Delivery pipeline"
+      ],
+      "arrows": [
+        {"from": "Maintainer", "to": "Github Actions", "data": "push or pull request touching iac/ Terraform samples", "kind": "attiva", "cite": ".github/workflows/terraform-validate-ci.yaml:21", "has": "'iac/tf-anthos-gke/**'"},
+        {"from": "Github Actions", "to": "Delivery pipeline", "data": "terraform init -backend=false and terraform validate", "kind": "chiama", "cite": ".github/workflows/terraform-validate-ci.yaml:48", "has": "terraform validate"}
+      ],
+      "entries": [
+        {"node": "Maintainer", "kind": "evento del repository", "what": "pushes or opens PR on iac/ Terraform files"}
+      ],
+      "effects": [
+        {"node": "Delivery pipeline", "kind": "usa", "what": "validates both Terraform sample configurations"}
+      ]
+    },
+    {
+      "name": "Transaction data consistency across ledger and caches",
+      "area": "esercizio",
+      "types": ["dati"],
+      "nodes": [
+        "Transaction",
+        "Balance cache",
+        "Transaction history cache",
+        "Monolith ledger cache"
+      ],
+      "arrows": [
+        {"from": "Transaction", "to": "Balance cache", "data": "account balance derived from TRANSACTIONS rows", "kind": "stessa informazione", "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:62", "has": "dbRepo.findBalance(accountId, localRoutingNum)"},
+        {"from": "Transaction", "to": "Transaction history cache", "data": "recent account transactions mirrored from TRANSACTIONS rows", "kind": "stessa informazione", "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:70", "has": "dbRepo.findForAccount(accountId,"},
+        {"from": "Transaction", "to": "Monolith ledger cache", "data": "combined AccountInfo mirrored from TRANSACTIONS rows", "kind": "stessa informazione", "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:70", "has": "Long balance = dbRepo.findBalance(accountId, localRoutingNum);"}
+      ],
+      "entries": [
+        {"node": "Transaction", "kind": "cambio di un dato", "what": "new transaction committed to ledger-db"}
+      ],
+      "effects": [
+        {"node": "Balance cache", "kind": "scrive", "what": "balance cache reflects committed ledger state"},
+        {"node": "Transaction history cache", "kind": "scrive", "what": "history cache reflects committed ledger state"},
+        {"node": "Monolith ledger cache", "kind": "scrive", "what": "monolith cache reflects committed ledger state"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": true},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "pom.xml", "kind": "maven-parent"},
+    {"path": "src/frontend", "manifest": "src/frontend/pyproject.toml", "kind": "python-package"},
+    {"path": "src/accounts/userservice", "manifest": "src/accounts/userservice/pyproject.toml", "kind": "python-package"},
+    {"path": "src/accounts/contacts", "manifest": "src/accounts/contacts/pyproject.toml", "kind": "python-package"},
+    {"path": "src/loadgenerator", "manifest": "src/loadgenerator/pyproject.toml", "kind": "python-package"},
+    {"path": "src/ledger/balancereader", "manifest": "src/ledger/balancereader/pom.xml", "kind": "maven-artifact"},
+    {"path": "src/ledger/ledgerwriter", "manifest": "src/ledger/ledgerwriter/pom.xml", "kind": "maven-artifact"},
+    {"path": "src/ledger/transactionhistory", "manifest": "src/ledger/transactionhistory/pom.xml", "kind": "maven-artifact"},
+    {"path": "src/ledgermonolith", "manifest": "src/ledgermonolith/pom.xml", "kind": "maven-artifact"}
+  ],
+  "gaps": [
+    {
+      "what": "docs/ folder (except docs/releasing/make-release.sh)",
+      "why": "Documentation, architecture diagrams, and guides, not runtime source code."
+    },
+    {
+      "what": "extras/ folder",
+      "why": "Optional deployment add-ons (Cloud SQL, Istio, ASM, Apigee, Prometheus, Postgres HPA, Backup, TLS, Cloud Shell tutorial, and sample JWT secret manifest) not part of the default deployment."
+    },
+    {
+      "what": ".mvn/ folder and .github/ community/bot configs",
+      "why": "Maven wrapper tooling and GitHub repository metadata (CODEOWNERS, issue/PR templates, Renovate, auto-approve, license header lint)."
+    },
+    {
+      "what": "Cloud SQL managed database mode",
+      "why": "Optional production/staging overlay replaces in-cluster PostgreSQL StatefulSets with Google Cloud SQL via cloud-sql-proxy sidecars (src/components/cloud-sql/ and extras/cloudsql/); not active in the default development manifests."
+    },
+    {
+      "what": "Cloud Deploy delivery pipelines",
+      "why": "src/frontend/cloudbuild.yaml, src/accounts/cloudbuild.yaml, and src/ledger/cloudbuild.yaml trigger gcloud deploy releases create, whose target clusters and promotion rules are provisioned by iac/tf-multienv-cicd-anthos-autopilot/ rather than run locally."
+    },
+    {
+      "what": "PGPool Kubernetes operator (extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py)",
+      "why": "Standalone optional Kopf operator under extras/ with no manifest or build wiring in the main system."
+    },
+    {
+      "what": "No database migration tool",
+      "why": "Both accounts-db and ledger-db initialize schemas via one-shot PostgreSQL /docker-entrypoint-initdb.d SQL scripts rather than a migration framework."
+    },
+    {
+      "what": "No password reset, profile editing, or user deletion",
+      "why": "User service only implements POST /users and GET /login; dati dell'utente, comunicazioni, and amministrazione areas are absent."
+    }
+  ]
+}

@@ -1,0 +1,972 @@
+{
+ "case": "javapoet",
+ "root": "javapoet-b9017a95-git",
+ "scope": "sistema",
+ "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "JavaPoet",
+   "type": "altro",
+   "members": ["."],
+   "what": "Java API library for programmatically modeling and generating formatted .java source files, with its JUnit test suite, Maven/Checkstyle build, and CI automation.",
+   "proof": [
+    {"at": "pom.xml:16", "has": "<name>JavaPoet</name>"},
+    {"at": "README.md:4", "has": "`JavaPoet` is a Java API for generating `.java` source files."}
+   ]
+  },
+
+  {
+   "name": "Code generation library",
+   "type": "altro",
+   "inside": "JavaPoet",
+   "members": ["src/main/java/com/squareup/javapoet"],
+   "what": "Zero-dependency Java 8 library (com.squareup:javapoet) providing immutable spec and type models, code block templates, import resolution, and source emitters.",
+   "proof": [
+    {"at": "pom.xml:13", "has": "<artifactId>javapoet</artifactId>"},
+    {"at": "src/main/java/com/squareup/javapoet/JavaFile.java:46", "has": "public final class JavaFile"}
+   ]
+  },
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "JavaPoet",
+   "members": ["src/test/java"],
+   "what": "JUnit 4 test suite verifying spec builders, type mirror conversion under both javac and Eclipse ECJ, line wrapping, import resolution, and file/Filer emission.",
+   "proof": [
+    {"at": "src/test/java/com/squareup/javapoet/JavaFileTest.java:38", "has": "public final class JavaFileTest"},
+    {"at": "src/test/java/com/squareup/javapoet/TypesEclipseTest.java:50", "has": "TypesEclipseTest extends AbstractTypesTest"}
+   ]
+  },
+  {
+   "name": "Maven build",
+   "type": "altro",
+   "inside": "JavaPoet",
+   "members": ["pom.xml", "checkstyle.xml"],
+   "what": "Maven project definition and Checkstyle ruleset configuring Java 1.8 compilation with Error Prone, JUnit testing, style enforcement in verify, and JAR manifest packaging.",
+   "proof": [
+    {"at": "pom.xml:99", "has": "<compilerId>javac-with-errorprone</compilerId>"},
+    {"at": "pom.xml:131", "has": "<configLocation>checkstyle.xml</configLocation>"}
+   ]
+  },
+  {
+   "name": "Repository automation",
+   "type": "altro",
+   "inside": "JavaPoet",
+   "members": [".github/workflows", "renovate.json"],
+   "what": "GitHub Actions CI/snapshot-deploy workflow, Maven snapshot settings, and Renovate dependency update configuration.",
+   "proof": [
+    {"at": ".github/workflows/build.yml:1", "has": "name: build"},
+    {"at": "renovate.json:2", "has": "renovate-schema.json"}
+   ]
+  },
+
+  {
+   "name": "Declaration specs",
+   "type": "funzionalità",
+   "inside": "Code generation library",
+   "members": [
+    "src/main/java/com/squareup/javapoet/TypeSpec.java",
+    "src/main/java/com/squareup/javapoet/MethodSpec.java",
+    "src/main/java/com/squareup/javapoet/FieldSpec.java",
+    "src/main/java/com/squareup/javapoet/ParameterSpec.java",
+    "src/main/java/com/squareup/javapoet/AnnotationSpec.java"
+   ],
+   "what": "Immutable models and fluent builders for Java classes, interfaces, enums, annotations, methods, constructors, fields, parameters, and compiler element overrides.",
+   "proof": [
+    {"at": "src/main/java/com/squareup/javapoet/TypeSpec.java:48", "has": "public final class TypeSpec"},
+    {"at": "src/main/java/com/squareup/javapoet/MethodSpec.java:43", "has": "public final class MethodSpec"}
+   ]
+  },
+  {
+   "name": "Type name model",
+   "type": "funzionalità",
+   "inside": "Code generation library",
+   "members": [
+    "src/main/java/com/squareup/javapoet/TypeName.java",
+    "src/main/java/com/squareup/javapoet/ClassName.java",
+    "src/main/java/com/squareup/javapoet/ArrayTypeName.java",
+    "src/main/java/com/squareup/javapoet/ParameterizedTypeName.java",
+    "src/main/java/com/squareup/javapoet/TypeVariableName.java",
+    "src/main/java/com/squareup/javapoet/WildcardTypeName.java"
+   ],
+   "what": "Immutable identifiers for Java primitive, class, nested, array, parameterized, type variable, and wildcard types, convertible from java.lang.reflect.Type and javax.lang.model.type.TypeMirror.",
+   "proof": [
+    {"at": "src/main/java/com/squareup/javapoet/TypeName.java:68", "has": "public class TypeName"},
+    {"at": "src/main/java/com/squareup/javapoet/ClassName.java:33", "has": "public final class ClassName"}
+   ]
+  },
+  {
+   "name": "Code blocks and naming",
+   "type": "funzionalità",
+   "inside": "Code generation library",
+   "members": [
+    "src/main/java/com/squareup/javapoet/CodeBlock.java",
+    "src/main/java/com/squareup/javapoet/NameAllocator.java"
+   ],
+   "what": "Format-string code fragment builder supporting relative, positional, and named placeholders ($L, $N, $S, $T, control flow, wrapping) plus collision-free Java identifier allocation.",
+   "proof": [
+    {"at": "src/main/java/com/squareup/javapoet/CodeBlock.java:65", "has": "public final class CodeBlock"},
+    {"at": "src/main/java/com/squareup/javapoet/NameAllocator.java:81", "has": "public final class NameAllocator"}
+   ]
+  },
+  {
+   "name": "Java file writer",
+   "type": "funzionalità",
+   "inside": "Code generation library",
+   "members": ["src/main/java/com/squareup/javapoet/JavaFile.java"],
+   "what": "Top-level .java compilation unit builder orchestrating two-pass import collection and source emission to an Appendable, Path, File, annotation processor Filer, or in-memory JavaFileObject.",
+   "proof": [
+    {"at": "src/main/java/com/squareup/javapoet/JavaFile.java:87", "has": "public void writeTo(Appendable out)"},
+    {"at": "src/main/java/com/squareup/javapoet/JavaFile.java:164", "has": "public void writeTo(Filer filer)"}
+   ]
+  },
+  {
+   "name": "Code formatter and import resolver",
+   "type": "funzionalità",
+   "inside": "Code generation library",
+   "members": [
+    "src/main/java/com/squareup/javapoet/CodeWriter.java",
+    "src/main/java/com/squareup/javapoet/LineWrapper.java",
+    "src/main/java/com/squareup/javapoet/Util.java"
+   ],
+   "what": "Package-private emission engine that resolves type imports and static imports, manages indentation and Javadoc/comment prefixes, escapes Java string/char literals, and soft-wraps lines at 100 columns.",
+   "proof": [
+    {"at": "src/main/java/com/squareup/javapoet/CodeWriter.java:44", "has": "final class CodeWriter"},
+    {"at": "src/main/java/com/squareup/javapoet/LineWrapper.java:26", "has": "final class LineWrapper"}
+   ]
+  },
+
+  {
+   "name": "CI build and snapshot deploy workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [".github/workflows/build.yml", ".github/workflows/settings.xml"],
+   "on": ["Github Actions"],
+   "what": "GitHub Actions workflow that verifies and packages JavaPoet on Zulu JDK 8 for every push and pull request and deploys snapshots to Sonatype Nexus on pushes to master.",
+   "proof": [
+    {"at": ".github/workflows/build.yml:16", "has": "mvn --no-transfer-progress verify source:jar javadoc:jar"},
+    {"at": ".github/workflows/settings.xml:4", "has": "<id>sonatype-nexus-snapshots</id>"}
+   ]
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": ["renovate.json"],
+   "what": "Renovate configuration extending config:base for automated dependency update pull requests.",
+   "proof": [
+    {"at": "renovate.json:4", "has": "\"config:base\""}
+   ]
+  },
+
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [".github/CONTRIBUTING.md:9", "RELEASING.md:4"],
+   "what": "The contributor or maintainer who builds, verifies, submits pull requests, and publishes releases of JavaPoet.",
+   "proof": [
+    {"at": ".github/CONTRIBUTING.md:9", "has": "mvn clean verify"},
+    {"at": "RELEASING.md:7", "has": "`mvn-release`"}
+   ]
+  },
+  {
+   "name": "Caller application",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "host JVM program or annotation processor calling JavaPoet",
+   "mode": "in-process Java API calls and javax.annotation.processing.Filer",
+   "evidence": ["README.md:59", "src/main/java/com/squareup/javapoet/JavaFile.java:105", "src/main/java/com/squareup/javapoet/JavaFile.java:164"],
+   "what": "External Java application, build tool, or javac annotation processor that constructs JavaPoet specs and consumes emitted source code.",
+   "proof": [
+    {"at": "README.md:71", "has": "JavaFile javaFile = JavaFile.builder("},
+    {"at": "src/main/java/com/squareup/javapoet/JavaFile.java:164", "has": "public void writeTo(Filer filer)"}
+   ]
+  },
+  {
+   "name": "Generated source files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": ["src/main/java/com/squareup/javapoet/JavaFile.java:138", "src/main/java/com/squareup/javapoet/JavaFile.java:142"],
+   "what": "Caller-supplied output directory on disk where JavaFile creates package subdirectories and writes generated .java source files.",
+   "proof": [
+    {"at": "src/main/java/com/squareup/javapoet/JavaFile.java:138", "has": "Files.createDirectories(outputDirectory)"},
+    {"at": "src/main/java/com/squareup/javapoet/JavaFile.java:142", "has": "Files.newOutputStream(outputPath)"}
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "source repository, pull requests, release tags, and issue tracker",
+   "mode": "Git SCM push, pull requests, and repository events",
+   "evidence": ["pom.xml:18", "pom.xml:30", "pom.xml:37", ".github/workflows/build.yml:19"],
+   "what": "Hosts square/javapoet source code, SCM tags created during releases, issues, and events triggering CI and Renovate.",
+   "proof": [
+    {"at": "pom.xml:31", "has": "scm:git:git://github.com/square/javapoet.git"},
+    {"at": ".github/workflows/build.yml:19", "has": "github.repository == 'square/javapoet'"}
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI build and snapshot deployment runner",
+   "mode": "workflow YAML executed on push and pull_request events",
+   "evidence": [".github/workflows/build.yml:3", ".github/workflows/build.yml:7"],
+   "what": "Runs the ubuntu-latest build job with Azul Zulu JDK 8 on pushes and pull requests.",
+   "proof": [
+    {"at": ".github/workflows/build.yml:7", "has": "runs-on: ubuntu-latest"}
+   ]
+  },
+  {
+   "name": "Maven Central",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "public Maven artifact, parent POM, and plugin repository",
+   "mode": "Maven dependency resolution at build time and release distribution",
+   "evidence": ["pom.xml:7", "pom.xml:54", "pom.xml:95", "README.md:968"],
+   "what": "Supplies org.sonatype.oss:oss-parent:7, test dependencies, and Maven build plugins, and distributes released com.squareup:javapoet JARs.",
+   "proof": [
+    {"at": "pom.xml:8", "has": "<artifactId>oss-parent</artifactId>"},
+    {"at": "README.md:968", "has": "search.maven.org"}
+   ]
+  },
+  {
+   "name": "Sonatype Nexus",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "sonatype",
+   "family": "provider",
+   "role": "Maven snapshot and release staging repository",
+   "mode": "Maven deploy and release plugin uploads with Nexus credentials",
+   "evidence": ["pom.xml:7", ".github/workflows/build.yml:18", ".github/workflows/settings.xml:4", "RELEASING.md:12"],
+   "what": "Receives CI snapshot deployments (sonatype-nexus-snapshots) and manual signed releases (sonatype-nexus-staging) promoted to Maven Central.",
+   "proof": [
+    {"at": ".github/workflows/settings.xml:4", "has": "<id>sonatype-nexus-snapshots</id>"},
+    {"at": "RELEASING.md:31", "has": "<id>sonatype-nexus-staging</id>"}
+   ]
+  },
+  {
+   "name": "Renovate",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "renovate",
+   "family": "provider",
+   "role": "automated dependency update bot",
+   "mode": "repository configuration file read by the bot",
+   "evidence": ["renovate.json"],
+   "what": "Reads renovate.json and pom.xml to open dependency update pull requests on GitHub.",
+   "proof": [
+    {"at": "renovate.json:2", "has": "docs.renovatebot.com"}
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Java source file generation to disk",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Type name model",
+    "Code blocks and naming",
+    "Declaration specs",
+    "Java file writer",
+    "Code formatter and import resolver",
+    "Generated source files"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Type name model",
+     "data": "class, primitive, array, generic, and wildcard type references",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/ClassName.java:218",
+     "has": "public static ClassName get(String packageName"
+    },
+    {
+     "from": "Caller application",
+     "to": "Code blocks and naming",
+     "data": "format strings, placeholder arguments, control flow, and identifier allocations",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/CodeBlock.java:238",
+     "has": "public Builder add(String format, Object... args)"
+    },
+    {
+     "from": "Caller application",
+     "to": "Declaration specs",
+     "data": "type, field, method, parameter, and annotation builder configurations",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:127",
+     "has": "public static Builder classBuilder(String name)"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Type name model",
+     "data": "converted superclass, superinterface, field, parameter, and return TypeName references",
+     "kind": "usa",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:504",
+     "has": "superclass(TypeName.get(superclass))"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Code blocks and naming",
+     "data": "method statements, field initializers, and Javadoc fragments",
+     "kind": "usa",
+     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:525",
+     "has": "code.addStatement(format, args)"
+    },
+    {
+     "from": "Caller application",
+     "to": "Java file writer",
+     "data": "package name, top-level TypeSpec, and target output directory",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:130",
+     "has": "public Path writeToPath(Path directory, Charset charset)"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Code formatter and import resolver",
+     "data": "two-pass emission: pass 1 collects importable types, pass 2 writes formatted Java source",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:89",
+     "has": "CodeWriter importsCollector = new CodeWriter("
+    },
+    {
+     "from": "Java file writer",
+     "to": "Declaration specs",
+     "data": "top-level TypeSpec emission request with active CodeWriter",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:217",
+     "has": "typeSpec.emit(codeWriter, null, Collections.emptySet())"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Code formatter and import resolver",
+     "data": "Javadoc, annotations, modifiers, signatures, and nested member emissions",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:216",
+     "has": "codeWriter.emitJavadoc(javadoc)"
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Declaration specs",
+     "data": "embedded TypeSpec or AnnotationSpec literals passed via $L",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/CodeWriter.java:359",
+     "has": "typeSpec.emit(this, null, Collections.emptySet())"
+    },
+    {
+     "from": "Code blocks and naming",
+     "to": "Code formatter and import resolver",
+     "data": "format parts and arguments expanded during emission",
+     "kind": "legge",
+     "cite": "src/main/java/com/squareup/javapoet/CodeWriter.java:235",
+     "has": "codeBlock.formatParts.listIterator()"
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Type name model",
+     "data": "type references emitted for $T placeholders",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/CodeWriter.java:268",
+     "has": "typeName.emit(this)"
+    },
+    {
+     "from": "Type name model",
+     "to": "Code formatter and import resolver",
+     "data": "import-aware simple or qualified class name resolution",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/ClassName.java:265",
+     "has": "out.lookupName(className)"
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Java file writer",
+     "data": "suggested imports collected during pass 1",
+     "kind": "legge",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:96",
+     "has": "importsCollector.suggestedImports()"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Generated source files",
+     "data": "package subdirectories and encoded .java source file",
+     "kind": "scrive",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:142",
+     "has": "Files.newOutputStream(outputPath)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Declaration specs",
+     "kind": "comando",
+     "what": "TypeSpec, MethodSpec, FieldSpec, ParameterSpec, and AnnotationSpec builders"
+    },
+    {
+     "node": "Java file writer",
+     "kind": "comando",
+     "what": "JavaFile.writeTo(Path|File), writeToPath(Path[, Charset]), or writeToFile(File)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Generated source files",
+     "kind": "state change",
+     "what": "package directories created and <TypeName>.java written in UTF-8 or the requested charset"
+    },
+    {
+     "node": "Java file writer",
+     "kind": "returned value",
+     "what": "written Path or File returned by writeToPath / writeToFile"
+    }
+   ]
+  },
+
+  {
+   "name": "Annotation processor source generation via Filer",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Type name model",
+    "Declaration specs",
+    "Java file writer",
+    "Code formatter and import resolver"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Type name model",
+     "data": "javax.lang.model TypeMirror and TypeElement adapted into TypeName and ClassName",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeName.java:251",
+     "has": "public static TypeName get(TypeMirror mirror)"
+    },
+    {
+     "from": "Caller application",
+     "to": "Declaration specs",
+     "data": "ExecutableElement, VariableElement, AnnotationMirror, and originating elements",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:257",
+     "has": "public static Builder overriding("
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Type name model",
+     "data": "resolved method return, parameter, exception, and annotation types from compiler mirrors",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:265",
+     "has": "TypeName.get(resolvedReturnType)"
+    },
+    {
+     "from": "Caller application",
+     "to": "Java file writer",
+     "data": "JavaFile with originating elements and compiler Filer target",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:164",
+     "has": "public void writeTo(Filer filer)"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Code formatter and import resolver",
+     "data": "two-pass import resolution and formatted emission into the Filer writer",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:172",
+     "has": "writeTo(writer)"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Declaration specs",
+     "data": "top-level TypeSpec emission",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:217",
+     "has": "typeSpec.emit(codeWriter"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Code formatter and import resolver",
+     "data": "formatted declarations and member emissions",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:216",
+     "has": "codeWriter.emitJavadoc(javadoc)"
+    },
+    {
+     "from": "Type name model",
+     "to": "Code formatter and import resolver",
+     "data": "import-aware simple or qualified class name lookup",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/ClassName.java:265",
+     "has": "out.lookupName(className)"
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Java file writer",
+     "data": "suggested imports collected during pass 1",
+     "kind": "legge",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:96",
+     "has": "importsCollector.suggestedImports()"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Caller application",
+     "data": "generated Java source file created via Filer.createSourceFile with originating elements",
+     "kind": "scrive",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:169",
+     "has": "filer.createSourceFile(fileName"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Java file writer",
+     "kind": "comando",
+     "what": "JavaFile.writeTo(Filer) invoked during javac annotation processing"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "state change",
+     "what": "JavaFileObject created and written through the compiler Filer, or deleted on emission error"
+    }
+   ]
+  },
+
+  {
+   "name": "In-memory Java source emission",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Java file writer",
+    "Code formatter and import resolver",
+    "Declaration specs"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Java file writer",
+     "data": "request to stream to an Appendable, format as String, or wrap as JavaFileObject",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:243",
+     "has": "public JavaFileObject toJavaFileObject()"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Code formatter and import resolver",
+     "data": "two-pass import collection and 100-column soft-wrapped source emission",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:99",
+     "has": "CodeWriter codeWriter"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Declaration specs",
+     "data": "top-level TypeSpec emission",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:217",
+     "has": "typeSpec.emit(codeWriter"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Code formatter and import resolver",
+     "data": "formatted type and member declarations",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:222",
+     "has": "codeWriter.emit(\"$L $L\""
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Java file writer",
+     "data": "suggested imports collected during pass 1",
+     "kind": "legge",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:96",
+     "has": "importsCollector.suggestedImports()"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Caller application",
+     "data": "formatted Java source text or SimpleJavaFileObject with UTF-8 InputStream",
+     "kind": "trasferisce",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:248",
+     "has": "new SimpleJavaFileObject(uri, Kind.SOURCE)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Java file writer",
+     "kind": "comando",
+     "what": "JavaFile.writeTo(Appendable), JavaFile.toString(), or JavaFile.toJavaFileObject()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "returned value",
+     "what": "emitted Java source written to caller Appendable or exposed as in-memory JavaFileObject"
+    }
+   ]
+  },
+
+  {
+   "name": "Local Maven verification and checkstyle",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": [
+    "Developer",
+    "Maven build",
+    "Maven Central",
+    "Code generation library",
+    "Test suite"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Maven build",
+     "data": "mvn clean verify command",
+     "kind": "attiva",
+     "cite": ".github/CONTRIBUTING.md:9",
+     "has": "mvn clean verify"
+    },
+    {
+     "from": "Maven build",
+     "to": "Maven Central",
+     "data": "parent oss-parent:7, test dependencies, Error Prone compiler, and Checkstyle plugins",
+     "kind": "usa",
+     "cite": "pom.xml:8",
+     "has": "<artifactId>oss-parent</artifactId>"
+    },
+    {
+     "from": "Maven build",
+     "to": "Code generation library",
+     "data": "Java 1.8 compilation with javac-with-errorprone and JAR packaging",
+     "kind": "attiva",
+     "cite": "pom.xml:99",
+     "has": "<compilerId>javac-with-errorprone</compilerId>"
+    },
+    {
+     "from": "Maven build",
+     "to": "Test suite",
+     "data": "JUnit 4 test run via Maven Surefire",
+     "kind": "attiva",
+     "cite": "pom.xml:68",
+     "has": "<artifactId>junit</artifactId>"
+    },
+    {
+     "from": "Test suite",
+     "to": "Code generation library",
+     "data": "unit, javac/ECJ compiler-integration, and in-memory/temp-directory file tests",
+     "kind": "chiama",
+     "cite": "src/test/java/com/squareup/javapoet/FileWritingTest.java:81",
+     "has": "JavaFile.builder(\"\", type).build().writeTo(fsRoot)"
+    },
+    {
+     "from": "Code generation library",
+     "to": "Maven build",
+     "data": "Java source files checked against checkstyle.xml during the verify phase",
+     "kind": "legge",
+     "cite": "pom.xml:131",
+     "has": "<configLocation>checkstyle.xml</configLocation>"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maven build",
+     "kind": "comando",
+     "what": "mvn clean verify"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Maven build",
+     "kind": "returned value",
+     "what": "compiled classes, packaged JAR with Automatic-Module-Name, JUnit test results, and Checkstyle verdict"
+    }
+   ]
+  },
+
+  {
+   "name": "Continuous integration verification and snapshot deployment",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": [
+    "Developer",
+    "GitHub",
+    "Github Actions",
+    "CI build and snapshot deploy workflow",
+    "Maven build",
+    "Maven Central",
+    "Code generation library",
+    "Test suite",
+    "Sonatype Nexus"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "GitHub",
+     "data": "Git push or pull request",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build.yml:3",
+     "has": "on: [push, pull_request]"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "push or pull_request repository event",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:3",
+     "has": "on: [push, pull_request]"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI build and snapshot deploy workflow",
+     "data": "build job on ubuntu-latest with Azul Zulu JDK 8",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:13",
+     "has": "distribution: 'zulu'"
+    },
+    {
+     "from": "CI build and snapshot deploy workflow",
+     "to": "Maven build",
+     "data": "mvn --no-transfer-progress verify source:jar javadoc:jar",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:16",
+     "has": "mvn --no-transfer-progress verify source:jar javadoc:jar"
+    },
+    {
+     "from": "Maven build",
+     "to": "Maven Central",
+     "data": "parent POM, test dependencies, and build plugins",
+     "kind": "usa",
+     "cite": "pom.xml:96",
+     "has": "maven-compiler-plugin"
+    },
+    {
+     "from": "Maven build",
+     "to": "Code generation library",
+     "data": "Error Prone compilation, Checkstyle verification, and main/source/Javadoc JAR packaging",
+     "kind": "attiva",
+     "cite": "pom.xml:151",
+     "has": "com.squareup.javapoet"
+    },
+    {
+     "from": "Maven build",
+     "to": "Test suite",
+     "data": "JUnit 4 test execution during verify",
+     "kind": "attiva",
+     "cite": "pom.xml:68",
+     "has": "<artifactId>junit</artifactId>"
+    },
+    {
+     "from": "Test suite",
+     "to": "Code generation library",
+     "data": "automated verification of specs, types, code formatting, and file I/O",
+     "kind": "chiama",
+     "cite": "src/test/java/com/squareup/javapoet/JavaFileTest.java:64",
+     "has": "JavaFile.builder(\"com.example.helloworld\", hello)"
+    },
+    {
+     "from": "CI build and snapshot deploy workflow",
+     "to": "Sonatype Nexus",
+     "data": "snapshot artifact upload on pushes to master using .github/workflows/settings.xml",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build.yml:18",
+     "has": "mvn --no-transfer-progress deploy"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI build and snapshot deploy workflow",
+     "kind": "evento del repository",
+     "what": "push or pull_request on GitHub"
+    }
+   ],
+   "effects": [
+    {
+     "node": "CI build and snapshot deploy workflow",
+     "kind": "returned value",
+     "what": "pass or fail status of verify, source:jar, and javadoc:jar"
+    },
+    {
+     "node": "Sonatype Nexus",
+     "kind": "state change",
+     "what": "new SNAPSHOT artifact published to sonatype-nexus-snapshots on pushes to square/javapoet master"
+    }
+   ]
+  },
+
+  {
+   "name": "Maven Central release publication",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": [
+    "Developer",
+    "Maven build",
+    "Code generation library",
+    "GitHub",
+    "Sonatype Nexus",
+    "Maven Central"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Maven build",
+     "data": "mvn-release alias (verify, release:prepare, release:perform) with GPG signing",
+     "kind": "attiva",
+     "cite": "RELEASING.md:42",
+     "has": "mvn release:prepare release:perform"
+    },
+    {
+     "from": "Maven build",
+     "to": "Code generation library",
+     "data": "verified JAR, sources JAR, and Javadoc JAR built for the release version",
+     "kind": "attiva",
+     "cite": "RELEASING.md:42",
+     "has": "mvn clean source:jar javadoc:jar verify"
+    },
+    {
+     "from": "Maven build",
+     "to": "GitHub",
+     "data": "release version commits and SCM tag javapoet-X.Y.Z",
+     "kind": "scrive",
+     "cite": "pom.xml:31",
+     "has": "scm:git:git://github.com/square/javapoet.git"
+    },
+    {
+     "from": "Maven build",
+     "to": "Sonatype Nexus",
+     "data": "signed release artifacts uploaded to sonatype-nexus-staging",
+     "kind": "trasferisce",
+     "cite": "RELEASING.md:31",
+     "has": "sonatype-nexus-staging"
+    },
+    {
+     "from": "Developer",
+     "to": "Sonatype Nexus",
+     "data": "manual promotion of the staged release repository",
+     "kind": "attiva",
+     "cite": "RELEASING.md:12",
+     "has": "Visit Sonatype Nexus and promote the artifact"
+    },
+    {
+     "from": "Sonatype Nexus",
+     "to": "Maven Central",
+     "data": "promoted com.squareup:javapoet release artifacts",
+     "kind": "trasferisce",
+     "cite": "README.md:968",
+     "has": "search.maven.org"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Maven build",
+     "kind": "comando",
+     "what": "mvn-release shell alias documented in RELEASING.md"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "release tag javapoet-X.Y.Z and bumped SNAPSHOT pom.xml pushed"
+    },
+    {
+     "node": "Maven Central",
+     "kind": "state change",
+     "what": "new release of com.squareup:javapoet published"
+    }
+   ]
+  },
+
+  {
+   "name": "Automated dependency updates",
+   "area": "esercizio",
+   "types": ["devops", "operativo"],
+   "nodes": [
+    "Dependency update settings",
+    "Maven build",
+    "Renovate",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update settings",
+     "to": "Renovate",
+     "data": "config:base ruleset",
+     "kind": "legge",
+     "cite": "renovate.json:4",
+     "has": "\"config:base\""
+    },
+    {
+     "from": "Maven build",
+     "to": "Renovate",
+     "data": "declared Maven parent, plugin, and test dependency versions",
+     "kind": "legge",
+     "cite": "pom.xml:53",
+     "has": "<dependencies>"
+    },
+    {
+     "from": "Renovate",
+     "to": "GitHub",
+     "data": "dependency update pull requests",
+     "kind": "scrive",
+     "cite": "renovate.json:2",
+     "has": "renovate-schema.json"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Renovate",
+     "kind": "orario",
+     "what": "periodic Renovate scan configured by renovate.json"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "pull requests proposing updated Maven dependency and plugin versions"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": false},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": false},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "pom.xml", "kind": "maven-module"}
+ ],
+ "gaps": [
+  {
+   "what": "Root documentation and repository metadata files (README.md, CHANGELOG.md, LICENSE.txt, RELEASING.md, .github/CONTRIBUTING.md, .gitignore)",
+   "why": "Documentation and repository metadata rather than runtime or build code; owned only by the root JavaPoet node (.). RELEASING.md documents a manual shell alias rather than an executable script in the repository."
+  },
+  {
+   "what": "Inherited Maven parent POM (org.sonatype.oss:oss-parent:7)",
+   "why": "Declared at pom.xml:6-10 and resolved from Maven Central outside the checkout; distributionManagement URLs for sonatype-nexus-snapshots and sonatype-nexus-staging and unpinned plugin versions (source, javadoc, release) live in that external parent."
+  },
+  {
+   "what": "CI credential binding for Sonatype snapshot deployment",
+   "why": ".github/workflows/build.yml:18 runs mvn deploy with .github/workflows/settings.xml, which reads SONATYPE_DEPLOY_USERNAME and SONATYPE_DEPLOY_PASSWORD (settings.xml:5-6), but build.yml declares no env: block mapping GitHub Actions secrets to those variables."
+  },
+  {
+   "what": "Runtime host context and external integration absence",
+   "why": "JavaPoet is a passive in-process Java library with zero compile-scope dependencies, no UI, no server, and no runtime network calls; callers supply all inputs and output targets (Path, File, Filer, Appendable) at runtime."
+  }
+ ]
+}

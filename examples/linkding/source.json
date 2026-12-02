@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/sissbruecker/linkding",
+  "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
+  "licence": "MIT",
+  "why": "Self-hosted Django bookmark manager with uWSGI, Huey background worker, esbuild/Lit/Turbo frontend assets, SQLite/PostgreSQL storage, and an Astro/Starlight documentation site."
+}

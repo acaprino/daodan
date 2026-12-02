@@ -16,9 +16,8 @@ module so it works without any external dependency.
 
 from __future__ import annotations
 
-from pathlib import Path
-
-from daodan.core.file_formats import SOURCES
+from daodan.formats import SOURCES, detect_language
+from daodan.formats.rules import header as _header_rule
 
 from .base import (
     ClassInfo,
@@ -31,7 +30,14 @@ from .base import (
     ParseResult,
 )
 from .comments import CommentToken
-from .detect import detect as _detect
+
+
+def _core_parser(language: str):
+    from . import _treesitter
+    return _treesitter.get_parser(language)
+
+
+_header_rule.PARSER = _core_parser
 
 __all__ = [
     "LanguageAdapter",
@@ -93,21 +99,11 @@ SUPPORTED_LANGUAGES: tuple[str, ...] = (
 )
 
 
-# File extension to language map, from Daodan's register of file formats (`data/file-formats.json`). An extension
-# more than one language shares (`.sql`, `.ts`, `.h`) is decided on the content (see detect_language). Markup gives
+# File extension to language map, from `daodan.formats` (`daodan/formats/data/file-formats.json`). An extension
+# more than one language shares (`.sql`, `.ts`, `.h`) is decided on the content (`daodan.formats.detect`). Markup gives
 # the rules of its `<style>` blocks; indented Sass is read as the SCSS its indentation implies, and PostCSS sheets
 # are CSS.
 SUPPORTED_EXTENSIONS: dict[str, str] = SOURCES
-
-
-def detect_language(file_path: Path, content: str | None = None) -> str | None:
-    """
-    The language of a file: its extension, then the rules of that extension on its content (`languages.detect`),
-    then the extension's own language. Returns the canonical language identifier, or None if unsupported.
-
-    A `.h` header with text is read from its syntax tree by `detect/rules/header.py` (Objective-C, C++, or C).
-    """
-    return _detect(file_path, content).language
 
 
 def get_adapter(language: str) -> LanguageAdapter:

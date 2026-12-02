@@ -18,7 +18,7 @@ import pytest
 
 from test_codebase_map_container_runner import bound, container, container_runner, manifest_of, entry_points, premap, recorder
 
-BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/react-router-routes/fixture"
+BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/react-router-routes/fixture"
 ANSWERS = json.loads((Path(__file__).parent / "fixtures/premap/react-router/answers.json").read_text(encoding="utf-8"))
 SOURCE = "react-router@daodan/premap/v5"  # v5: the route's `schema`; v4: the module row with its `exports`, bound by the links; v3: the root's and a pathless layout's data functions are rows; v2: an absolute child, the root under `app/`: an older pre-map is stale
 LAST = "nessun ingresso"

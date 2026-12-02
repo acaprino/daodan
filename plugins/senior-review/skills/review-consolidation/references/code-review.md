@@ -12,20 +12,21 @@ Apply a three-tier confidence filter to all findings:
 | **50% - 69%** | **Flag** -- include in report but mark as low-confidence |
 | **>= 70%** | **Report** -- full confidence, include normally |
 
-### 4b. Deduplication
+### 4b. Deduplication (same-file and cross-file)
 
-When multiple agents flag the same issue, merge them:
+When multiple agents flag the same issue, merge them before verification:
 
-1. Compute fingerprint: `normalize(file) + line_bucket(line, +-3) + normalize(title)`
-2. When fingerprints match:
+1. **Same-location merge:** match findings at `normalize(file) + line_bucket(line, +-3)` with the same root cause and trigger. (Same `file:line` with a different cause or trigger stays separate and is tagged co-located.)
+2. **Cross-file merge:** also merge findings in **different files** that share the same root cause and trigger (for example, the same bug or misconfiguration repeated across sibling services or manifests). Keep the primary `file:line` and list all other affected `file:line` locations on the merged finding so adversarial verification checks the root cause once instead of once per copy.
+3. When findings merge:
    - Keep the **highest severity**
    - Keep the **highest confidence** with strongest evidence
-   - **Union** the evidence from all agents
+   - **Union** the evidence, affected `file:line` locations, and agreeing reviewers
    - Weigh the agreement by provenance, per `## Shared-Context Provenance Rule` in the `senior-review:review-quality-gates` skill, instead of just noting which agents flagged it:
      - All agreeing agents report `independent` `premise_provenance`, or their load-bearing premises are disjoint: **corroborated**. Note the agreeing agents; the merge is a likely-real root cause.
      - All agreeing agents share the same `shared-context` premise: **echo**. Note it as `Echo: N agents agreed from the shared premise "[premise text]"`. This raises no confidence and no severity, and it is not evidence the finding is real.
      - Mixed: count only the independent agents toward corroboration.
-3. Record the dedup count, split into corroborated merges and echo merges
+4. Record the dedup count, split into corroborated merges and echo merges
 
 ### 4c. Separate Pre-existing
 
@@ -41,31 +42,30 @@ merely because its evidence line is unchanged or `introduced_by_candidate` is fa
 - Include a score only when the caller requested a defined scoring method and the
   delivered evidence supports it. Otherwise report score as unavailable; do not manufacture one from finding counts.
 
-## Step 4b: Adversarial Verification Panel
+## Step 4b: Adversarial Verification
 
-Preserve the bound roster and run's required verification level. `--fast` and cost guard may omit only additional optional work; missing required checks leave the review incomplete. Verify findings with the panel defined in the `senior-review:review-quality-gates` skill, file `references/verification-panel.md` (resolve it inside that skill's installed directory), section `## Adversarial Verification Panel`. The lenses (premise veto, reachability/correctness, false-positive causes, severity) depend on the roster's `verification` level.
+Run the single adversarial verifier at the bound roster's verification level. `--fast` omits only optional work; the dynamic cost guard bounds verification to **25% of discovery spend** (minimum floor 10 calls) and excludes `Low` unless `--rigorous` is set. Missing required checks on selected findings leave the review incomplete. Verify findings per `senior-review:review-quality-gates`, `references/verification-panel.md`, section `## Adversarial Verification (Single Verifier)`.
 
 ### Selection
 
-- **Default:** the roster's `verification` level from the skill's section `### Selection and Cost Guard`. Under `critical-high` (standard rigor) Critical and High get Lens 0 and Lens 1, and under `critical` (quick) Critical gets Lens 1; both skip the panel below, and the findings left out are `unverified (rigor)`.
-- **Cost guard** (more than 25 surviving findings AND `--rigorous` not set): preserve every required verification; narrow only additional optional findings to Critical/High plus Medium/Low in the 50-75% confidence band or with conflicting reviewer severity. Tag omitted optional findings `unverified (cost-guard)` and note the narrowing.
-- **`--rigorous`:** verify everything above the floor, ignoring the cap.
+- **Rigor scope** (above the 50% confidence floor): `critical` (quick) checks `Critical`; `critical-high` (standard) checks `Critical` and `High`; `all-above-floor` (deep) checks `Critical`, `High`, and `Medium` (`Low` only with `--rigorous`). Findings excluded by rigor are tagged `unverified (rigor)`.
+- **Dynamic cost guard (25% of discovery, no `--rigorous`):** exclude `Low` automatically (`unverified (cost-guard)` under `deep`). Rank eligible findings `Critical` → `High` → `Medium`, highest confidence first (corroborated or conflicting severity breaking ties). Budget = **25% of discovery tokens** (floor: 10 calls; fallback when tokens are unavailable: `max(10, discovery_jobs)` calls). Dispatch `Critical`/`High` first: if remaining `Critical`/`High` exceed the budget, pause and ask in interactive runs (or stop at budget in non-interactive runs). Run `Medium` in batches only while budget remains. Tag every omitted finding `unverified (cost-guard)` and disclose the dynamic budget.
+- **`--rigorous`:** lifts the 25% dynamic budget and includes `Low`, verifying everything above the 50% floor.
 
-The cost-guard threshold is a finding-count proxy (no token budget exists in this substrate).
+### Verifier
 
-### Panel
-
-**Lens 0 first.** For each selected finding whose `premise_provenance` is `shared-context` or `mixed`, **or whose declared premise carries a universal or negative quantifier (`no`, `never`, `cannot`, `always`, `only`) at any provenance**, dispatch lens 0 through the declared `senior-review:premise-auditor` binding (mode 2, inheriting the session model) using the Lens 0 prompt from the skill, with the Codebase Map line resolved to the `.daodan/map/` mirror and the interconnect-map and knowledge-provenance lines omitted, since this command builds neither. A finding declaring no provenance is format-non-compliant. Account for shared material available or read earlier in the worker context, not only the latest prompt. When shared exposure occurred or cannot be excluded, retain Lens 0 eligibility; declare `independent` only when the whole premise was independently derived. `--no-context` cannot rewrite that history or disable Lens 0 for universal/negative claims. Defaulting the other way would send exactly the non-compliant findings Lens 0 exists to catch straight past the veto. Apply the skill's Lens 0 resolution table: a `REFUTED` verdict targeting `PREMISE` discards the finding (`filtered: premise-refuted`) without spawning lenses 1-2; targeting `SUPPORT` on `mixed` provenance strikes the shared leg and restates the finding from the surviving independent evidence before it proceeds; targeting `SUPPORT` on `shared-context` provenance discards it the same way. `UNCERTAIN` and `HOLDS` proceed to lenses 1-2, `UNCERTAIN` tagged `premise-contested`. Findings declared `independent` whose premise carries no such quantifier skip lens 0 entirely and proceed directly to lenses 1-2.
-
-For each finding that reaches this step, dispatch lenses 1 and 2 independently through the declared host isolated-worker binding using the skill's full lens briefs, owned scope, authorization, budget and expected report paths. If the host supplies no isolated binding, declare those lenses unavailable rather than sharing one context. Use the host harness's supported topology, inherit the session model and substitute the finding, diff and full file content. Dispatch lens 3 through that same binding only for findings that survive lenses 1-2, per the skill's gated-lens rule: calibrating a finding about to be discarded is spend for nothing.
+For each selected finding, dispatch **one** fresh `senior-review:isolated-worker` (check `lens: 1`, inheriting the session model) using the Adversarial Verifier prompt in `references/panel-and-critic-prompts.md` Section 2, substituting the finding, hypothesis fields, diff, full file content, and `.daodan/map/` mirror. If the host supplies no isolated binding, declare verification unavailable rather than sharing one context. Dispatch in priority waves (`Critical`/`High` first, then `Medium` batches while budget remains).
 
 ### Survival rule
 
-A finding discarded by Lens 0 never reaches this rule. Otherwise apply the skill's rule: survive on `>= 2` of lenses 1-2 voting REAL; discard (`filtered`, counted) on `>= 2` FALSE_POSITIVE; tie or fewer-than-2-verdicts means survive and mark `contested`. Final severity is the lens-3 vote when confirmed real, else the original.
+- `PREMISE_REFUTED` with a concrete `file:line` counterexample → discard (`filtered: premise-refuted`).
+- `FALSE_POSITIVE` with concrete `file:line` evidence → discard (`filtered`).
+- `REAL` → survives as `verified`, applying the verifier's calibrated `severity_vote`.
+- `UNCERTAIN`, missing/invalid verdict, or `FALSE_POSITIVE`/`PREMISE_REFUTED` without `file:line` → survives as `contested` (fail-open), keeping the reviewer's original severity.
 
-**After the panel completes:**
-- Drop `filtered` findings; apply recalibrated severities; tag `contested`, `premise-contested`, and `unverified (cost-guard)` findings.
-- Add to the report: `Verification: X of Y, Z false positives, W contested, V premise-refuted, U premise-contested`.
+**After verification completes:**
+- Drop `filtered` findings; apply calibrated severities; tag `contested`, `unverified (cost-guard)` and `unverified (rigor)` findings.
+- Add to the report: `Verification: X of Y, Z false positives, W contested, V premise-refuted{cost_guard_note}`.
 
 ## Step 4c: Completeness Critic
 

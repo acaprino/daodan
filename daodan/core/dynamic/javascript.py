@@ -90,7 +90,7 @@ ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://p
 BROWSER_HOSTS = ("cdn.playwright.dev", "playwright.download.prss.microsoft.com", "storage.googleapis.com",
                  "playwright.azureedge.net", "playwright-akamai.azureedge.net", "playwright-verizon.azureedge.net",
                  *ARCHIVES)
-RUNNERS = ("jest", "mocha", "node:test", "npm", "vitest", "turbo", "playwright")  # the pre-map's, run as their script
+from daodan.core.test_runners import JAVASCRIPT_RUNNERS as RUNNERS  # the pre-map's, run as their script
 NOT_OBSERVED = {"bun": "Bun runs the tests on its own engine, JavaScriptCore, where a Node preload and V8's "
                        "inspector do not exist"}
 # Where `playwright test` reads its configuration (the folder it runs in), and a webServer command that runs a .NET

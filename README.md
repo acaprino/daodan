@@ -28,21 +28,20 @@ flowchart LR
   list_files --> read_code --> recognize_stack --> find_modules --> find_entry_points --> link_calls --> run_and_observe --> assemble_graph --> G[(Complete graph)]
 ```
 
-| Id | What it does | Runs project code | In the code today |
-|---|---|---|---|
-| 1. `list_files` | Walks every folder and file: path, size, hash, language | No | `file_inventory.write`, before the pipeline |
-| 2. `read_code` | Reads each file: symbols, imports, references | No | `snapshot.read_project` (with `snapshot.write_reading`), before the pipeline |
-| 3. `recognize_stack` | Names build tools, frameworks, libraries and services | No | Step `RecognizeStack` |
-| 4. `find_modules` | Asks the build tools for modules, build units, packages and test commands | Only inside the container | Step `FindModules` |
-| 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.SOURCES`, bound by `binder.py`), plus `entries.py`, which runs after the pipeline |
-| 6. `link_calls` | Resolves each call to its target | Only inside the container | Step `LinkCalls` |
-| 7. `run_and_observe` | Runs the project's tests and records what they call; starts the app the project declares and presses its controls in a browser | Only inside the container | Step `RunAndObserve` |
-| 8. `assemble_graph` | Joins the graphs and lists what is missing | No | Step `AssembleGraph`: it lists, it does not join yet |
+| Id | What it does | Runs project code | In the code today | Module spec |
+|---|---|---|---|---|
+| 1. `list_files` | Walks every folder and file: path, size, hash, language | No | `file_inventory.write`, before the pipeline | [File Inventory](docs/modules/01-file-inventory.md) · [`daodan.formats`](daodan/formats/README.md) |
+| 2. `read_code` | Reads each file: symbols, imports, references | No | `snapshot.read_project` (with `snapshot.write_reading`), before the pipeline | [Code Reader](docs/modules/02-code-reader.md) |
+| 3. `recognize_stack` | Names build tools, frameworks, libraries and services | No | Step `RecognizeStack` | [Stack Recognition](docs/modules/03-stack-recognition.md) |
+| 4. `find_modules` | Asks the build tools for modules, build units, packages and test commands | Only inside the container | Step `FindModules` | [Module Discovery](docs/modules/04-module-discovery.md) |
+| 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.SOURCES`, bound by `binder.py`), plus `entries.py`, which runs after the pipeline | [Entry Points](docs/modules/05-entry-points.md) |
+| 6. `link_calls` | Resolves each call to its target | Only inside the container | Step `LinkCalls` | [Call Resolution](docs/modules/06-call-resolution.md) |
+| 7. `run_and_observe` | Runs the project's tests and records what they call; starts the app the project declares and presses its controls in a browser | Only inside the container | Step `RunAndObserve` | [Dynamic Observation](docs/modules/07-dynamic-observation.md) |
+| 8. `assemble_graph` | Joins the graphs and lists what is missing | No | Step `AssembleGraph`: it lists, it does not join yet | [Graph Assembly](docs/modules/08-graph-assembly.md) |
 
-The plan is not a step: it is the function `pipeline.plan` (`daodan/core/pipeline/plan.py`).
+The plan is not a step: it is the function `pipeline.plan` (`daodan/core/pipeline/plan.py`), which—together with `CatalogRouter` (`daodan/core/router.py`)—composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Dynamic Planner & Router](docs/modules/dynamic-planner.md)).
 
-After the pipeline the model writes semantic cards and link rules, and flows connect writers, readers and user
-actions. [The process as the code runs it today, what is left to reach the design, its tools and example graphs](docs/plugins/codebase-map.md#pipeline).
+For a progressive, step-by-step walkthrough with a concrete repository trace, read **[How Daodan Works](docs/how-daodan-works.md)** and the **[Module Technical Index](docs/modules/README.md)**. After the pipeline the model writes semantic cards and link rules, and flows connect writers, readers and user actions. [The process as the code runs it today, what is left to reach the design, its tools and example graphs](docs/plugins/codebase-map.md#pipeline).
 
 ## How Daodan identifies the stack
 
@@ -94,15 +93,18 @@ senior-review depends on Codebase Map; Codebase Map stands alone.
    the verification level. The coordinator understands the object and chooses the
    reviewers by reading their mandates; `composition.py` binds the chosen reviewers
    into isolated jobs made of focused role files; each finding declares premise,
-   provenance, trigger and evidence class; a verification panel scaled to the rigor
-   tries to falsify it; the report lists findings, questions for the author and
-   coverage gaps.
+   provenance, trigger and evidence class; one fresh adversarial verifier per
+   finding challenges it (requiring a `file:line` counterexample to discard) within
+   a dynamic cost guard (25% of discovery spend, excluding `Low` unless
+   `--rigorous`, pausing before exceeding budget on `Critical`/`High`); the report
+   lists findings, questions for the author and coverage gaps.
 
 Roles cover one defect class each (authorization, transaction integrity,
 temporal resilience, …) and are composed into larger reviewers in
-`plugins/senior-review/plugin.toml`; the light review and the quick and standard
+`daodan/review/catalog.toml`; the light review and the quick and standard
 automatic rosters use the `code-auditor` composition. Light binding folds
-the required specialists into its single job. See [senior-review](plugins/senior-review/README.md#review-leggera).
+the required specialists into its single job. See [senior-review](plugins/senior-review/README.md)
+for the step-by-step tutorial, verification rules and dynamic cost guard.
 
 ## Install
 
@@ -141,6 +143,7 @@ and the build.
 
 ## Documentation
 
+- **[How Daodan Works (progressive step-by-step guide)](docs/how-daodan-works.md)** · **[Analysis Modules Technical Index](docs/modules/README.md)** · [Container & Egress Firewall](docs/modules/container-and-egress.md) ([`egress_proxy` spec](docs/specs/egress-proxy.md)) · [`daodan.formats` standalone module](daodan/formats/README.md)
 - [The architecture contract (the 8-step pipeline, tools, surfaces and plan)](docs/specs/architettura.md), [the active refactoring plan (T0–T3)](docs/plans/refactoring.md), and [the deferred backlog & retired approaches](docs/backlog.md); the specs and plans before them are in git's history, at commit `614c940`
 - [Codebase Map reference](docs/plugins/codebase-map.md)
 - [Research: context building](docs/research/context-building-research.md) · [Research: prompt design and brevity](docs/research/prompt-engineering-and-brevity.md) · [Security classes in the reviewers](docs/research/2026-11-28-security-audit-skill.md)

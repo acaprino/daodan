@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/linkwarden/linkwarden",
+  "commit": "7edc0198daf4f3647f3070de251fff132346c172",
+  "licence": "AGPL-3.0",
+  "why": "Self-hosted collaborative bookmark manager monorepo (Yarn 4 workspaces): Next.js web app and REST API, Playwright/monolith archival and AI-tagging worker, Expo React Native mobile app, Vite browser extension with Safari Xcode wrapper, Prisma/PostgreSQL, and Meilisearch."
+}

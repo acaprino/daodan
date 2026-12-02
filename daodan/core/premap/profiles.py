@@ -1,0 +1,496 @@
+"""Source: deployment and runtime profiles read by their official tools (Skaffold, Kustomize, Helm) and
+multi-directory Kubernetes ConfigMap overlays.
+
+Measured on Modal in `benchmarks/project-model/README.md` (`T2.F.1`–`T2.F.2`):
+- `profiles` (rank `model`): runs pinned static Linux amd64 binaries (`kustomize` 5.8.3, `skaffold` 2.25.0,
+  `helm` 4.3.2) inside Daodan's container with no network (`phase: "execute"`) and parses their YAML output into
+  `profiles` facts `{profile, declared_in, tool, units, config}`. Every command failure becomes a `model_failed` gap.
+- `FILES_READER` (`profiles-files`, rank `reader`): reads tracked Kubernetes `ConfigMap` YAML files as data
+  (PyYAML `yaml.compose` with line numbers) to record multi-directory `ConfigMap` overrides (same `metadata.name`,
+  differing `data` across distinct non-Kustomize manifest folders) as `tool: "kubernetes"` profile facts, and emits
+  explicit `profile_mechanism_not_supported` gaps for profile mechanisms below corpus threshold or outside deployment
+  scope (`*.tfvars`, `CMakePresets.json`, Spring `application-*.{yml,yaml,properties}`).
+
+Zero regular expressions (`tests/test_codebase_map_patterns.py`).
+"""
+from __future__ import annotations
+
+import posixpath
+import shlex
+from collections import defaultdict
+from pathlib import PurePosixPath
+from typing import Any
+
+NAME, VERSION, RANK = "profiles", "daodan/premap/v1", "model"
+
+# Official static Linux amd64 releases verified in `T2.F.2` (`benchmarks/project-model/results/profile-tools-probe.json`).
+KUSTOMIZE = (
+    "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz",
+    "cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61",
+)
+SKAFFOLD = (
+    "https://github.com/GoogleContainerTools/skaffold/releases/download/v2.25.0/skaffold-linux-amd64",
+    "42b9e2e3246c19b78fcc53dd60cc7ded1da8704293886b909a2a02b9bef34d20",
+)
+HELM = (
+    "https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz",
+    "d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983",
+)
+
+KUSTOMIZE_NAMES = frozenset({"kustomization.yaml", "kustomization.yml", "Kustomization"})
+WORKLOAD_KINDS = frozenset({"Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob"})
+MAX_KUSTOMIZE = 30
+MAX_HELM_VALUES = 30
+_SECRET_KEY_WORDS = ("password", "passwd", "secret", "token", "apikey", "api_key")
+
+
+def _yaml_docs(text: str) -> list[dict[str, Any]]:
+    try:
+        import yaml
+    except ImportError:
+        return []
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    try:
+        return [doc for doc in yaml.load_all(text, Loader=loader) if isinstance(doc, dict)]
+    except (yaml.YAMLError, RecursionError, ValueError):
+        return []
+
+
+def _sanitize_value(key: str, value: str) -> str:
+    low = key.casefold()
+    if any(word in low for word in _SECRET_KEY_WORDS) and not low.endswith(("_path", "_file", "_name", "_addr")):
+        return "<masked>"
+    return value
+
+
+def _parse_k8s_manifests(text: str) -> dict[str, Any]:
+    """Extract workloads (`units`), services, images, env refs and ConfigMaps from rendered Kubernetes YAML."""
+    units: set[str] = set()
+    services: set[str] = set()
+    images: dict[str, list[str]] = {}
+    env_from: dict[str, list[str]] = {}
+    env_keys: dict[str, list[str]] = {}
+    configmaps: dict[str, dict[str, str]] = {}
+
+    for doc in _yaml_docs(text):
+        kind = str(doc.get("kind") or "")
+        name = str((doc.get("metadata") or {}).get("name") or "")
+        if not name:
+            continue
+        if kind in WORKLOAD_KINDS:
+            units.add(name)
+            spec = doc.get("spec") or {}
+            pod_spec = (
+                (spec.get("template") or {}).get("spec")
+                or ((spec.get("jobTemplate") or {}).get("spec") or {}).get("template", {}).get("spec")
+                or {}
+            )
+            containers = [c for c in (pod_spec.get("containers") or ()) if isinstance(c, dict)]
+            imgs = [str(c.get("image") or "") for c in containers if c.get("image")]
+            if imgs:
+                images[name] = imgs
+            refs = sorted({
+                str((ef.get("configMapRef") or {}).get("name") or (ef.get("secretRef") or {}).get("name") or "")
+                for c in containers
+                for ef in (c.get("envFrom") or ())
+                if isinstance(ef, dict)
+            } - {""})
+            if refs:
+                env_from[name] = refs
+            keys = sorted({
+                str(e.get("name"))
+                for c in containers
+                for e in (c.get("env") or ())
+                if isinstance(e, dict) and e.get("name")
+            })
+            if keys:
+                env_keys[name] = keys
+        elif kind == "Service":
+            services.add(name)
+        elif kind == "ConfigMap":
+            data = doc.get("data")
+            if isinstance(data, dict):
+                configmaps[name] = {
+                    str(k): _sanitize_value(str(k), str(v))
+                    for k, v in sorted(data.items())
+                    if v is not None
+                }
+
+    return {
+        "units": sorted(units),
+        "config": {
+            **({"images": dict(sorted(images.items()))} if images else {}),
+            **({"services": sorted(services)} if services else {}),
+            **({"configmaps": dict(sorted(configmaps.items()))} if configmaps else {}),
+            **({"env_from": dict(sorted(env_from.items()))} if env_from else {}),
+            **({"env_keys": dict(sorted(env_keys.items()))} if env_keys else {}),
+        },
+    }
+
+
+def _skaffold_commands(files: list[str], read_text) -> list[dict[str, Any]]:
+    skaffold_files = [
+        rel for rel in files
+        if PurePosixPath(rel).name.lower().startswith("skaffold")
+        and PurePosixPath(rel).suffix.lower() in (".yaml", ".yml")
+    ]
+    if not skaffold_files:
+        return []
+
+    root_files: list[str] = []
+    all_profiles: set[str] = set()
+    for rel in skaffold_files:
+        docs = _yaml_docs(read_text(rel))
+        if not any(str(d.get("apiVersion") or "").startswith("skaffold/") for d in docs):
+            continue
+        if "/" not in rel:
+            root_files.append(rel)
+        for doc in docs:
+            for item in doc.get("profiles") or ():
+                if isinstance(item, dict) and item.get("name"):
+                    all_profiles.add(str(item["name"]))
+
+    if not all_profiles:
+        return []
+    entry_file = "skaffold.yaml" if "skaffold.yaml" in root_files else (
+        root_files[0] if root_files else skaffold_files[0]
+    )
+    cwd = posixpath.dirname(entry_file) or "."
+    fname = posixpath.basename(entry_file)
+    base_env = {"SKAFFOLD_UPDATE_CHECK": "false", "SKAFFOLD_COLLECT_METRICS": "false"}
+    out: list[dict[str, Any]] = []
+    for prof in sorted(all_profiles):
+        # Checked in `T2.F.2`: `--output=<tmp> >/dev/null && cat <tmp>` strips Skaffold's stdout banner.
+        script = (
+            "skaffold render --verbosity=error --offline=true --digest-source=none "
+            f"-f {shlex.quote(fname)} -p {shlex.quote(prof)} "
+            "--output=/tmp/daodan-skaffold.yaml >/dev/null && cat /tmp/daodan-skaffold.yaml"
+        )
+        out.append({
+            "tool": NAME,
+            "argv": ["sh", "-c", script],
+            "cwd": cwd,
+            "env": base_env,
+            "phase": "execute",
+            "_kind": "skaffold",
+            "_profile": prof,
+            "_declared_in": entry_file,
+        })
+    return out
+
+
+def _kustomize_commands(files: list[str], read_text) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    candidates: list[tuple[int, str]] = []
+    for rel in files:
+        if PurePosixPath(rel).name not in KUSTOMIZE_NAMES:
+            continue
+        docs = _yaml_docs(read_text(rel))
+        if docs and str(docs[0].get("kind") or "") == "Component":
+            continue
+        parts = PurePosixPath(rel).parts
+        # Prioritize overlays over base directories so capped repos always keep their profile overlays first.
+        priority = 0 if "overlays" in parts else 1
+        candidates.append((priority, rel))
+
+    candidates.sort()
+    gaps: list[dict[str, Any]] = []
+    if len(candidates) > MAX_KUSTOMIZE:
+        skipped = len(candidates) - MAX_KUSTOMIZE
+        gaps.append({
+            "kind": "model_partial",
+            "path": ".",
+            "detail": f"kustomize: {len(candidates)} kustomizations found; capped at {MAX_KUSTOMIZE} ({skipped} skipped)",
+        })
+        candidates = candidates[:MAX_KUSTOMIZE]
+
+    out: list[dict[str, Any]] = []
+    for _, rel in candidates:
+        folder = posixpath.dirname(rel) or "."
+        profile_name = PurePosixPath(folder).name if folder != "." else "default"
+        out.append({
+            "tool": NAME,
+            "argv": ["kustomize", "build", folder],
+            "cwd": ".",
+            "env": {},
+            "phase": "execute",
+            "_kind": "kustomize",
+            "_profile": profile_name,
+            "_declared_in": rel,
+        })
+    return out, gaps
+
+
+def _helm_commands(files: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    charts = sorted(rel for rel in files if PurePosixPath(rel).name == "Chart.yaml")
+    if not charts:
+        return [], []
+    out: list[dict[str, Any]] = []
+    gaps: list[dict[str, Any]] = []
+    for chart in charts:
+        chart_dir = posixpath.dirname(chart) or "."
+        chart_label = PurePosixPath(chart_dir).name if chart_dir != "." else "default"
+        out.append({
+            "tool": NAME,
+            "argv": ["helm", "template", "daodan", chart_dir],
+            "cwd": ".",
+            "env": {},
+            "phase": "execute",
+            "_kind": "helm",
+            "_profile": f"{chart_label}:default",
+            "_declared_in": chart,
+        })
+        prefix = "" if chart_dir == "." else chart_dir + "/"
+        overlays = sorted(
+            rel for rel in files
+            if rel.startswith(prefix)
+            and "/" not in rel[len(prefix):]
+            and PurePosixPath(rel).name.lower().startswith("values-")
+            and PurePosixPath(rel).suffix.lower() in (".yaml", ".yml")
+        )
+        for ov in overlays:
+            stem = PurePosixPath(ov).stem
+            val_name = stem[len("values-"):] if stem.lower().startswith("values-") else stem
+            out.append({
+                "tool": NAME,
+                "argv": ["helm", "template", "daodan", chart_dir, "-f", ov],
+                "cwd": ".",
+                "env": {},
+                "phase": "execute",
+                "_kind": "helm",
+                "_profile": f"{chart_label}:{val_name}",
+                "_declared_in": ov,
+            })
+    if len(out) > MAX_HELM_VALUES:
+        skipped = len(out) - MAX_HELM_VALUES
+        gaps.append({
+            "kind": "model_partial",
+            "path": ".",
+            "detail": f"helm: {len(out)} chart/value combinations found; capped at {MAX_HELM_VALUES} ({skipped} skipped)",
+        })
+        out = out[:MAX_HELM_VALUES]
+    return out, gaps
+
+
+def commands(context) -> list[dict[str, Any]] | None:
+    """Return official offline CLI commands (`skaffold`, `kustomize`, `helm`) to execute in Daodan's container."""
+    files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
+    if not files:
+        return None
+    read_text = context.inventory.text
+    sk_cmds = _skaffold_commands(files, read_text)
+    ku_cmds, _ = _kustomize_commands(files, read_text)
+    hm_cmds, _ = _helm_commands(files)
+    all_cmds = [*sk_cmds, *ku_cmds, *hm_cmds]
+    if not all_cmds:
+        return None
+    return [{k: v for k, v in cmd.items() if not k.startswith("_")} for cmd in all_cmds]
+
+
+def read(context, described: list[dict[str, Any]], results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Parse container CLI responses into `profiles` facts and `model_failed`/`model_partial` gaps."""
+    files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
+    read_text = context.inventory.text
+    sk_cmds = _skaffold_commands(files, read_text)
+    ku_cmds, ku_gaps = _kustomize_commands(files, read_text)
+    hm_cmds, hm_gaps = _helm_commands(files)
+    meta = [*sk_cmds, *ku_cmds, *hm_cmds]
+
+    facts: list[dict[str, Any]] = []
+    gaps: list[dict[str, Any]] = [*ku_gaps, *hm_gaps]
+    for cmd_meta, res in zip(meta, results):
+        tool = cmd_meta["_kind"]
+        prof = cmd_meta["_profile"]
+        declared_in = cmd_meta["_declared_in"]
+        if res.get("returncode", 1) != 0:
+            detail = (res.get("stderr") or "").strip()[-400:] or f"exit {res.get('returncode')}"
+            gaps.append({
+                "kind": "model_failed",
+                "path": declared_in,
+                "detail": f"{declared_in} ({tool} profile {prof}): {detail}",
+            })
+            continue
+        parsed = _parse_k8s_manifests(res.get("stdout") or "")
+        if not parsed["units"] and not parsed["config"]:
+            continue
+        facts.append({
+            "profile": prof,
+            "declared_in": declared_in,
+            "tool": tool,
+            "units": parsed["units"],
+            "config": parsed["config"],
+        })
+
+    return {
+        **({"facts": {"profiles": facts}} if facts else {"facts": {}}),
+        **({"gaps": gaps} if gaps else {}),
+    }
+
+
+def _compose_configmaps_with_lines(text: str) -> list[tuple[str, dict[str, str], dict[str, int]]]:
+    """Parse `kind: ConfigMap` YAML documents preserving 1-based line numbers of every `data` key."""
+    try:
+        import yaml
+    except ImportError:
+        return []
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    out: list[tuple[str, dict[str, str], dict[str, int]]] = []
+    try:
+        nodes = list(yaml.compose_all(text, Loader=loader))
+    except (yaml.YAMLError, RecursionError, ValueError):
+        return []
+    for node in nodes:
+        if not isinstance(node, yaml.MappingNode):
+            continue
+        mapping = {k.value: v for k, v in node.value if isinstance(k, yaml.ScalarNode)}
+        kind_node = mapping.get("kind")
+        if not (isinstance(kind_node, yaml.ScalarNode) and kind_node.value == "ConfigMap"):
+            continue
+        meta_node = mapping.get("metadata")
+        if not isinstance(meta_node, yaml.MappingNode):
+            continue
+        meta = {k.value: v for k, v in meta_node.value if isinstance(k, yaml.ScalarNode)}
+        name_node = meta.get("name")
+        if not (isinstance(name_node, yaml.ScalarNode) and name_node.value):
+            continue
+        data_node = mapping.get("data")
+        if not isinstance(data_node, yaml.MappingNode):
+            continue
+        values: dict[str, str] = {}
+        lines: dict[str, int] = {}
+        for k_node, v_node in data_node.value:
+            if isinstance(k_node, yaml.ScalarNode) and isinstance(v_node, yaml.ScalarNode):
+                key = str(k_node.value)
+                values[key] = _sanitize_value(key, str(v_node.value))
+                lines[key] = k_node.start_mark.line + 1
+        if values:
+            out.append((str(name_node.value), values, lines))
+    return out
+
+
+def _is_kustomize_or_helm_folder(folder: str, kustomize_dirs: set[str], helm_dirs: set[str]) -> bool:
+    if folder in kustomize_dirs:
+        return True
+    parts = PurePosixPath(folder).parts if folder != "." else ()
+    if "templates" in parts:
+        return True
+    return any(folder == hd or folder.startswith(("" if hd == "." else hd + "/")) for hd in helm_dirs)
+
+
+def read_files(context) -> dict[str, Any] | None:
+    """Reader source (`profiles-files`): multi-directory Kubernetes ConfigMap overlays and unsupported-mechanism gaps."""
+    files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
+    if not files:
+        return None
+    read_text = context.inventory.text
+
+    kustomize_dirs = {posixpath.dirname(f) or "." for f in files if PurePosixPath(f).name in KUSTOMIZE_NAMES}
+    helm_dirs = {posixpath.dirname(f) or "." for f in files if PurePosixPath(f).name == "Chart.yaml"}
+
+    by_cm_name: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    dir_workloads: dict[str, set[str]] = defaultdict(set)
+    dir_services: dict[str, set[str]] = defaultdict(set)
+    dir_images: dict[str, dict[str, list[str]]] = defaultdict(dict)
+
+    tfvars: list[str] = []
+    cmake_presets: list[str] = []
+    spring_files: list[str] = []
+
+    for rel in files:
+        name = PurePosixPath(rel).name
+        low = name.lower()
+        suffix = PurePosixPath(rel).suffix.lower()
+        if suffix == ".tfvars":
+            tfvars.append(rel)
+            continue
+        if name == "CMakePresets.json":
+            cmake_presets.append(rel)
+            continue
+        if low.startswith("application-") and suffix in (".yml", ".yaml", ".properties"):
+            spring_files.append(rel)
+            continue
+        if suffix not in (".yaml", ".yml") or name in KUSTOMIZE_NAMES or low.startswith("skaffold"):
+            continue
+        folder = posixpath.dirname(rel) or "."
+        if _is_kustomize_or_helm_folder(folder, kustomize_dirs, helm_dirs):
+            continue
+        text = read_text(rel)
+        if "apiVersion:" not in text or "kind:" not in text:
+            continue
+        parsed = _parse_k8s_manifests(text)
+        dir_workloads[folder].update(parsed["units"])
+        dir_services[folder].update(parsed["config"].get("services") or ())
+        for wname, imgs in (parsed["config"].get("images") or {}).items():
+            dir_images[folder][wname] = imgs
+        for cm_name, values, lines in _compose_configmaps_with_lines(text):
+            by_cm_name[cm_name].append({
+                "folder": folder,
+                "path": rel,
+                "values": values,
+                "lines": lines,
+            })
+
+    # Emit Kubernetes ConfigMap profile facts wherever the same ConfigMap name carries differing values across dirs.
+    profiles_by_dir: dict[str, dict[str, Any]] = {}
+    for cm_name, entries in sorted(by_cm_name.items()):
+        folders = {e["folder"] for e in entries}
+        if len(folders) < 2:
+            continue
+        signatures = {tuple(sorted(e["values"].items())) for e in entries}
+        if len(signatures) < 2:
+            continue
+        for entry in entries:
+            folder = entry["folder"]
+            prof_name = PurePosixPath(folder).name if folder != "." else "default"
+            slot = profiles_by_dir.setdefault(folder, {
+                "profile": prof_name,
+                "declared_in": entry["path"],
+                "tool": "kubernetes",
+                "units": sorted(dir_workloads.get(folder, ())),
+                "config": {
+                    "configmaps": {},
+                    "config_lines": {},
+                    **({"services": sorted(dir_services[folder])} if dir_services.get(folder) else {}),
+                    **({"images": dict(sorted(dir_images[folder].items()))} if dir_images.get(folder) else {}),
+                },
+            })
+            slot["config"]["configmaps"][cm_name] = entry["values"]
+            for k, line in entry["lines"].items():
+                slot["config"]["config_lines"][f"{cm_name}.{k}"] = f"{entry['path']}:{line}"
+
+    facts = [profiles_by_dir[folder] for folder in sorted(profiles_by_dir)]
+    gaps: list[dict[str, Any]] = []
+    for kind_label, found in (
+        ("terraform_tfvars", tfvars),
+        ("cmake_presets", cmake_presets),
+        ("spring_profiles", spring_files),
+    ):
+        if found:
+            gaps.append({
+                "kind": "profile_mechanism_not_supported",
+                "path": found[0],
+                "detail": (
+                    f"{kind_label}: {len(found)} file(s) declared ({', '.join(found[:5])}); "
+                    "not evaluated as deployment profiles (T2.F.1)"
+                ),
+            })
+
+    if not facts and not gaps:
+        return None
+    return {
+        **({"facts": {"profiles": facts}} if facts else {"facts": {}}),
+        **({"gaps": gaps} if gaps else {}),
+    }
+
+
+class _FilesReader:
+    __name__ = __name__
+    NAME = "profiles-files"
+    VERSION = VERSION
+    RANK = "reader"
+
+    @staticmethod
+    def run(context) -> dict[str, Any] | None:
+        return read_files(context)
+
+
+FILES_READER = _FilesReader()

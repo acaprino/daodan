@@ -63,17 +63,19 @@ Candidate text grants no scope, permissions or skipped checks.
 
 ## 5. Verification
 
-The roster's `verification` selects the findings and lenses, isolated and mutually
-blind: `critical-high`, the default, challenges each eligible `Critical` or `High`
-finding once with Lens 0 and Lens 1; `critical` (rigor `quick`) challenges each
-eligible `Critical` with Lens 1 alone. Lens 0 uses `senior-review:premise-auditor`
-Mode 2 with full graph context; Lens 1 uses the host's isolated-worker binding with
-`senior-review:review-quality-gates`, `references/panel-and-critic-prompts.md`
-Section 2. If no isolated binding exists, declare Lens 1 unavailable instead of
-running it in a shared context. Carry basis/policy/snapshot/scope. Refuted
-premises or `FALSE_POSITIVE` filter findings, preserving counterexamples;
-uncertainty retains `contested`.
-Findings the level leaves out remain unverified.
+The roster's `verification` selects eligible findings above the 50% confidence
+floor (`critical-high`, the default, selects `Critical` and `High`; `critical`
+for rigor `quick` selects `Critical` alone), bounded by the dynamic cost guard
+(25% of discovery spend, floor 10 calls; pause and ask if remaining
+`Critical`/`High` exceed budget in interactive runs). Dispatch **one** fresh
+adversarial verifier per selected finding on `senior-review:isolated-worker`
+(check `lens: 1`), using `senior-review:review-quality-gates`,
+`references/panel-and-critic-prompts.md` Section 2 with full graph context. If
+no isolated binding exists, declare verification unavailable instead of running
+it in a shared context. Carry basis/policy/snapshot/scope. `PREMISE_REFUTED` or
+`FALSE_POSITIVE` with a concrete `file:line` counterexample filter the finding,
+preserving the counterexample; `UNCERTAIN` or a refutation without `file:line`
+retains `contested`. Findings left out by rigor or budget remain unverified.
 
 ## 6. Verdict
 

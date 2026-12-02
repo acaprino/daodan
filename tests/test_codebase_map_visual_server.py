@@ -312,7 +312,9 @@ class LiveTests(unittest.TestCase):
             connection.close()
             return status
 
-        for method, path in (("GET", "/api/runs"), ("GET", "/data/visual.json?run=example"), ("POST", "/api/requests")):
+        for method, path in (("GET", "/api/runs"), ("GET", "/data/visual.json?run=example"),
+                             ("GET", "/api/view?run=example"), ("GET", "/api/flow?run=example"),
+                             ("POST", "/api/requests")):
             with self.subTest(method=method, path=path):
                 self.assertEqual(call(method, path, {}), 403)
                 self.assertEqual(call(method, path, {"X-Daodan-Token": "wrong"}), 403)
@@ -347,11 +349,82 @@ class LiveTests(unittest.TestCase):
 
     def test_a_refused_request_answers_400_with_the_reason(self):
         for path in ("/api/events", "/api/events?run=example&after=x", "/api/events?run=missing",
-                     "/data/visual.json?run=..%2F..", "/data/visual.json"):
+                     "/data/visual.json?run=..%2F..", "/data/visual.json",
+                     "/api/view", "/api/view?run=example&open=not-json", "/api/view?run=example&mode=fade",
+                     "/api/flow", "/api/flow?run=example&id=flow:missing"):
             with self.subTest(path=path):
                 status, value = self.get(path)
                 self.assertEqual(status, 400)
                 self.assertTrue(value["error"])
+
+    def test_view_and_flow_routes_match_app_view_and_refuse_unknown_open_id(self):
+        from urllib.parse import quote
+        from daodan.core import app_view
+        run_dir = self.service.root / "runs" / "example"
+        envelope = visual.build_envelope(run_dir, symbols=False)
+        status, shown = self.get("/api/view?run=example")
+        self.assertEqual(status, 200)
+        expected = app_view.view(envelope, (), app_view.BUILT, lambda p: visual.file_symbols(run_dir, p))
+        self.assertEqual(
+            {k: shown[k] for k in ("grouping", "levels", "open", "nodes", "edges", "files", "unassigned")},
+            {k: expected[k] for k in ("grouping", "levels", "open", "nodes", "edges", "files", "unassigned")},
+        )
+        # Open the top directory and filter by nature through /api/view.
+        group_id = shown["nodes"][0]["id"]
+        open_q = quote(json.dumps([group_id]))
+        nat_q = quote(json.dumps(["codice"]))
+        status, opened = self.get(f"/api/view?run=example&open={open_q}&natures={nat_q}&mode=hide")
+        self.assertEqual(status, 200)
+        expected_open = app_view.view(envelope, (group_id,), app_view.BUILT,
+                                      lambda p: visual.file_symbols(run_dir, p), ["codice"], "hide")
+        self.assertEqual(opened["nodes"], expected_open["nodes"])
+        self.assertEqual(opened["open"], expected_open["open"])
+        self.assertEqual(opened["natures"], ["codice"])
+        self.assertEqual(opened["mode"], "hide")
+        # A refused open id answers 400 with the error ending in the JSON-quoted id.
+        bad_id = "directory:does-not-exist"
+        bad_status, bad = self.get(f"/api/view?run=example&open={quote(json.dumps([bad_id]))}")
+        self.assertEqual(bad_status, 400)
+        self.assertTrue(bad["error"].endswith(json.dumps(bad_id)), bad["error"])
+        # /api/flow without id returns the flow list; with id returns app_view.flow.
+        (self.project / "src/http.py").write_text("def route(method, path):\n    return lambda fn: fn\n", encoding="utf-8")
+        (self.project / "src/db.py").write_text("def put(table, value):\n    return value\n", encoding="utf-8")
+        (self.project / "src/handler.py").write_text(
+            'from http import route\nfrom db import put\n\n@route("POST", "/items")\ndef save_item():\n    return put("items", 1)\n',
+            encoding="utf-8",
+        )
+        self.service.create_run("src", "with-flows", engine=False)
+        self.service.flows("with-flows", rules=[
+            {"callee": "http.py::route", "link": "offre", "decorates": True,
+             "route": {"service": "app", "method": "arg0", "path": "arg1"}},
+            {"callee": "db.py::put", "link": "scrive", "store": "db", "key": "arg0"},
+        ])
+        status, listed = self.get("/api/flow?run=with-flows")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(listed["flows"]), 1)
+        row = listed["flows"][0]
+        self.assertTrue({"ref", "name", "entry", "entry_kind", "complete", "steps"} <= set(row), row)
+        self.assertEqual((row["entry"], row["entry_kind"], row["steps"]), ("symbol:handler.py::save_item", "rotta", 2))
+        flow_run_dir = self.service.root / "runs" / "with-flows"
+        status, detail = self.get(f"/api/flow?run=with-flows&id={quote(row['ref'])}&open={open_q}")
+        self.assertEqual(status, 200)
+        refreshed = visual.build_envelope(flow_run_dir, symbols=False)
+        expected_flow = app_view.flow(refreshed, row["ref"], (group_id,), lambda p: visual.file_symbols(flow_run_dir, p))
+        self.assertEqual(detail, expected_flow)
+
+    def test_export_routes_serve_view_and_flow_from_static_export(self):
+        from daodan.core import app_view
+        run_dir = self.service.root / "runs" / "example"
+        exported = visual.export(run_dir, self.service.root)
+        routes = visual.export_routes(exported)
+        shown = routes["/api/view"]({})
+        expected = app_view.view(visual.build_envelope(run_dir, symbols=False), (), app_view.BUILT,
+                                 lambda _p: {"entities": [], "declarations": {}, "calls": [], "gaps": []})
+        self.assertEqual(
+            {k: shown[k] for k in ("grouping", "levels", "open", "nodes", "edges", "files", "unassigned")},
+            {k: expected[k] for k in ("grouping", "levels", "open", "nodes", "edges", "files", "unassigned")},
+        )
+        self.assertEqual(routes["/api/flow"]({}), {"flows": []})
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 // The path of the analysis: «Repository», the choice of the context, which is no step of the pipeline, and then the steps of the plan
 // in its order; and the foot of the step on the screen: the way back, and the one action that goes on. No list of steps is the app's.
 import { accessible, isPreparing, sameChoice } from './repository.ts';
-import { planOf, planSteps } from './plan.ts';
+import { planOf, planSteps, runningAnalysis } from './plan.ts';
 import type { PathStatus } from './plan.ts';
 import { ctx, isOpenedFile, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -39,7 +39,10 @@ export function footOf(s: Pick<Snapshot, 'kept' | 'server' | 'checked' | 'branch
   const foot = (act: Act, label: string, note: string, wait = ''): Foot =>
     ({ back, label, act, off: wait === 'off', busy: wait === 'off' ? '' : wait, note });
   const then = next ? `Poi: ${next.label}` : 'Poi: i passi dell’analisi';
-  if (at > 0) return next ? foot(next.id, 'Continua', then) : foot('graph', 'Apri il grafo', 'Ultimo passo');
+  if (at > 0) {
+    if (next) return foot(next.id, 'Continua', then);
+    return runningAnalysis(s) ? foot('graph', 'Apri il grafo', 'Analisi in corso.', 'off') : foot('graph', 'Apri il grafo', 'Ultimo passo');
+  }
   // The server starts the analysis as it prepares the branch: the button that asks for it says so.
   if (isPreparing(s) || s.selecting) return foot('select', 'Avvia l’analisi', 'Preparazione in corso.', 'Preparazione…');
   if (s.checking) return foot('verify', 'Verifica accesso', 'Verifica in corso.', 'Verifica…');

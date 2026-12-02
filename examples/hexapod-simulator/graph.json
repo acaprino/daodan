@@ -1,0 +1,1000 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "hexapod-simulator",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "pip",
+      "manifest": "requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "css",
+        "shell",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.8.1",
+          "declared_in": ".travis.yml:6"
+        }
+      ],
+      "technologies": [
+        "python",
+        "dash",
+        "dash-core-components",
+        "dash-html-components",
+        "dash-daq",
+        "dash-renderer",
+        "dash-table",
+        "plotly",
+        "flask",
+        "flask-compress",
+        "werkzeug",
+        "jinja2",
+        "numpy",
+        "gunicorn",
+        "pytest",
+        "coverage",
+        "codecov",
+        "flake8",
+        "pylint",
+        "black",
+        "travisci",
+        "codeclimate",
+        "github-pages",
+        "google-fonts",
+        "bash",
+        "css"
+      ],
+      "start": {
+        "command": "python index.py",
+        "declared_in": "README.md:58",
+        "port": 8050
+      },
+      "test": {
+        "command": "python -m pytest",
+        "declared_in": "checker:3",
+        "runner": "pytest",
+        "source": "project"
+      }
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "url": "https://mithi.github.io",
+      "declared_in": [
+        "style_settings.py:3",
+        "style_settings.py:4",
+        "texts.py:5"
+      ],
+      "used_by": [
+        "app.py:6",
+        "pages/page_landing.py:4"
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "url": "https://fonts.googleapis.com",
+      "declared_in": [
+        "external_css/dark.css:6",
+        "external_css/light.css:1"
+      ],
+      "used_by": [
+        "external_css/dark.css",
+        "external_css/light.css"
+      ]
+    },
+    {
+      "registry": "travisci",
+      "type": "servizio o API",
+      "declared_in": [
+        ".travis.yml:4"
+      ],
+      "used_by": [
+        ".travis.yml"
+      ]
+    },
+    {
+      "registry": "codecov",
+      "type": "servizio o API",
+      "declared_in": [
+        ".travis.yml:10",
+        ".travis.yml:21"
+      ],
+      "used_by": [
+        ".travis.yml"
+      ]
+    },
+    {
+      "registry": "codeclimate",
+      "type": "servizio o API",
+      "declared_in": [
+        ".codeclimate.yml:1"
+      ],
+      "used_by": [
+        ".codeclimate.yml"
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "declared_in": [
+        ".travis.yml:9",
+        ".travis.yml:10"
+      ],
+      "used_by": [
+        ".travis.yml"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/",
+        "literal": "ROOT_PATH",
+        "handler": "index.py::display_page",
+        "at": "index.py:74",
+        "declared_in": "texts.py:10",
+        "kind": "Dash client-side SPA route (and KeyError fallback at index.py:86)"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/kinematics",
+        "literal": "KINEMATICS_PAGE_PATH",
+        "handler": "index.py::display_page",
+        "at": "index.py:72",
+        "declared_in": "texts.py:7",
+        "kind": "Dash client-side SPA route"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/inverse-kinematics",
+        "literal": "IK_PAGE_PATH",
+        "handler": "index.py::display_page",
+        "at": "index.py:71",
+        "declared_in": "texts.py:8",
+        "kind": "Dash client-side SPA route"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/leg-patterns",
+        "literal": "PATTERNS_PAGE_PATH",
+        "handler": "index.py::display_page",
+        "at": "index.py:73",
+        "declared_in": "texts.py:9",
+        "kind": "Dash client-side SPA route"
+      },
+      {
+        "module": ".",
+        "method": "POST",
+        "path": "/_dash-update-component",
+        "literal": "dash.Dash(__name__",
+        "at": "app.py:6",
+        "kind": "Dash callback RPC endpoint registered internally by dash.Dash; dispatches all 8 @app.callback handlers"
+      },
+      {
+        "module": ".",
+        "method": "GET",
+        "path": "/assets/<path:filename>",
+        "literal": "dash.Dash(__name__",
+        "at": "app.py:6",
+        "kind": "Dash static assets endpoint registered internally by dash.Dash; serves assets/favicon.ico"
+      }
+    ],
+    "page": [
+      {
+        "module": ".",
+        "route": "/",
+        "title": "Root",
+        "at": "pages/page_landing.py:6",
+        "rendered_by": "index.py::display_page"
+      },
+      {
+        "module": ".",
+        "route": "/kinematics",
+        "title": "Kinematics",
+        "at": "pages/page_kinematics.py:29",
+        "rendered_by": "index.py::display_page"
+      },
+      {
+        "module": ".",
+        "route": "/inverse-kinematics",
+        "title": "Inverse Kinematics",
+        "at": "pages/page_inverse.py:25",
+        "rendered_by": "index.py::display_page"
+      },
+      {
+        "module": ".",
+        "route": "/leg-patterns",
+        "title": "Leg Patterns",
+        "at": "pages/page_patterns.py:22",
+        "rendered_by": "index.py::display_page"
+      }
+    ],
+    "callback": [
+      {
+        "module": ".",
+        "handler": "index.py::display_page",
+        "at": "index.py:81",
+        "inputs": [
+          "url.pathname"
+        ],
+        "outputs": [
+          "page-content.children"
+        ],
+        "states": []
+      },
+      {
+        "module": ".",
+        "handler": "pages/shared.py::update_dimensions",
+        "at": "pages/shared.py:27",
+        "inputs": [
+          "widget-dimension-front.value",
+          "widget-dimension-side.value",
+          "widget-dimension-middle.value",
+          "widget-dimension-coxia.value",
+          "widget-dimension-femur.value",
+          "widget-dimension-tibia.value"
+        ],
+        "outputs": [
+          "hexapod-dimensions-values.children"
+        ],
+        "states": []
+      },
+      {
+        "module": ".",
+        "handler": "pages/page_kinematics.py::update_poses",
+        "at": "pages/page_kinematics.py:69",
+        "inputs": [
+          "widget-<leg>-<joint>.value (18 inputs)"
+        ],
+        "outputs": [
+          "parameters-kinematics.children"
+        ],
+        "states": []
+      },
+      {
+        "module": ".",
+        "handler": "pages/page_kinematics.py::update_kinematics_page",
+        "at": "pages/page_kinematics.py:41",
+        "inputs": [
+          "hexapod-dimensions-values.children",
+          "parameters-kinematics.children"
+        ],
+        "outputs": [
+          "graph-kinematics.figure",
+          "message-kinematics.children"
+        ],
+        "states": [
+          "graph-kinematics.relayoutData",
+          "graph-kinematics.figure"
+        ]
+      },
+      {
+        "module": ".",
+        "handler": "pages/page_inverse.py::update_ik_parameters",
+        "at": "pages/page_inverse.py:68",
+        "inputs": [
+          "widget-start-hip-stance.value",
+          "widget-start-leg-stance.value",
+          "widget-percent-x.value",
+          "widget-percent-y.value",
+          "widget-percent-z.value",
+          "widget-rot-x.value",
+          "widget-rot-y.value",
+          "widget-rot-z.value"
+        ],
+        "outputs": [
+          "parameters-inverse.children"
+        ],
+        "states": []
+      },
+      {
+        "module": ".",
+        "handler": "pages/page_inverse.py::update_inverse_page",
+        "at": "pages/page_inverse.py:37",
+        "inputs": [
+          "hexapod-dimensions-values.children",
+          "parameters-inverse.children"
+        ],
+        "outputs": [
+          "graph-inverse.figure",
+          "message-inverse.children"
+        ],
+        "states": [
+          "graph-inverse.relayoutData",
+          "graph-inverse.figure"
+        ]
+      },
+      {
+        "module": ".",
+        "handler": "pages/page_patterns.py::update_poses_alpha_beta_gamma",
+        "at": "pages/page_patterns.py:59",
+        "inputs": [
+          "widget-alpha.value",
+          "widget-beta.value",
+          "widget-gamma.value"
+        ],
+        "outputs": [
+          "parameters-pattens.children"
+        ],
+        "states": []
+      },
+      {
+        "module": ".",
+        "handler": "pages/page_patterns.py::update_patterns_page",
+        "at": "pages/page_patterns.py:34",
+        "inputs": [
+          "hexapod-dimensions-values.children",
+          "parameters-pattens.children"
+        ],
+        "outputs": [
+          "graph-patterns.figure",
+          "message-patterns.children"
+        ],
+        "states": [
+          "graph-patterns.relayoutData",
+          "graph-patterns.figure"
+        ]
+      }
+    ],
+    "action": [
+      {
+        "label": "Source Code (header icon)",
+        "in": "index.py",
+        "at": "index.py:26",
+        "does": "opens external GitHub repository URL in a new tab"
+      },
+      {
+        "label": "Buy Mithi coffee (header icon)",
+        "in": "index.py",
+        "at": "index.py:27",
+        "does": "opens external Ko-fi URL in a new tab"
+      },
+      {
+        "label": "Leg Patterns (header dot)",
+        "in": "index.py",
+        "at": "index.py:28",
+        "does": "GET /leg-patterns via dcc.Location"
+      },
+      {
+        "label": "Inverse Kinematics (header dot)",
+        "in": "index.py",
+        "at": "index.py:29",
+        "does": "GET /inverse-kinematics via dcc.Location"
+      },
+      {
+        "label": "Kinematics (header dot)",
+        "in": "index.py",
+        "at": "index.py:30",
+        "does": "GET /kinematics via dcc.Location"
+      },
+      {
+        "label": "Root (header dot)",
+        "in": "index.py",
+        "at": "index.py:31",
+        "does": "GET / via dcc.Location"
+      },
+      {
+        "label": "Source Code (footer)",
+        "in": "index.py",
+        "at": "index.py:38",
+        "does": "opens external GitHub repository URL in a new tab"
+      },
+      {
+        "label": "Buy Mithi coffee (footer)",
+        "in": "index.py",
+        "at": "index.py:40",
+        "does": "opens external Ko-fi URL in a new tab"
+      },
+      {
+        "label": "Leg Patterns (footer)",
+        "in": "index.py",
+        "at": "index.py:42",
+        "does": "GET /leg-patterns via dcc.Location"
+      },
+      {
+        "label": "Inverse Kinematics (footer)",
+        "in": "index.py",
+        "at": "index.py:44",
+        "does": "GET /inverse-kinematics via dcc.Location"
+      },
+      {
+        "label": "Kinematics (footer)",
+        "in": "index.py",
+        "at": "index.py:46",
+        "does": "GET /kinematics via dcc.Location"
+      },
+      {
+        "label": "Root (footer)",
+        "in": "index.py",
+        "at": "index.py:48",
+        "does": "GET / via dcc.Location"
+      },
+      {
+        "label": "Robot dimensions numeric inputs (front, side, middle, coxia, femur, tibia)",
+        "in": "widgets/dimensions_ui.py",
+        "at": "widgets/dimensions_ui.py:35",
+        "does": "invokes pages/shared.py::update_dimensions via Dash callback"
+      },
+      {
+        "label": "18 leg joint angle controls (6 legs x coxia, femur, tibia)",
+        "in": "widgets/pose_control/joint_widget_maker.py",
+        "at": "widgets/pose_control/joint_widget_maker.py:40",
+        "does": "invokes pages/page_kinematics.py::update_poses via Dash callback"
+      },
+      {
+        "label": "8 inverse kinematics vertical DAQ sliders",
+        "in": "widgets/ik_ui.py",
+        "at": "widgets/ik_ui.py:89",
+        "does": "invokes pages/page_inverse.py::update_ik_parameters via Dash callback"
+      },
+      {
+        "label": "3 leg pattern DAQ sliders (alpha, beta, gamma)",
+        "in": "widgets/leg_patterns_ui.py",
+        "at": "widgets/leg_patterns_ui.py:51",
+        "does": "invokes pages/page_patterns.py::update_poses_alpha_beta_gamma via Dash callback"
+      },
+      {
+        "label": "3D Plotly scene camera drag/pan/zoom",
+        "in": "pages/shared.py",
+        "at": "pages/shared.py:48",
+        "does": "updates graph relayoutData preserved across redraws by pages/helpers.py::change_camera_view"
+      }
+    ],
+    "main": [
+      {
+        "module": ".",
+        "at": "index.py:92",
+        "kind": "local Dash development server entrypoint (app.run_server)"
+      },
+      {
+        "module": ".",
+        "at": "Procfile:1",
+        "kind": "WSGI web process entrypoint (gunicorn index:server)"
+      },
+      {
+        "module": ".",
+        "at": "checker:1",
+        "kind": "local Bash formatting, testing, and linting script"
+      }
+    ],
+    "test": [
+      {
+        "module": ".",
+        "symbol": "tests/test_ik.py::test_sample_ik",
+        "at": "tests/test_ik.py:33",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "symbol": "tests/test_ik.py::test_points_ik2_assume_ground_targets",
+        "at": "tests/test_ik.py:41",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "symbol": "tests/test_ik.py::test_points_ik2_dont_assume_ground_targets",
+        "at": "tests/test_ik.py:46",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "symbol": "tests/test_ik.py::test_shared_set_points",
+        "at": "tests/test_ik.py:51",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "symbol": "tests/test_kinematics.py::test_sample_kinematics",
+        "at": "tests/test_kinematics.py:16",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "symbol": "tests/test_patterns.py::test_sample_patterns",
+        "at": "tests/test_patterns.py:7",
+        "runner": "pytest"
+      },
+      {
+        "module": ".",
+        "symbol": "tests/test_misc.py::test_deploy_minimum",
+        "at": "tests/test_misc.py:11",
+        "runner": "pytest"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "index.py:28",
+      "module": ".",
+      "method": "GET",
+      "path": "/leg-patterns",
+      "handler": "index.py::display_page",
+      "kind": "Dash dcc.Link in header"
+    },
+    {
+      "caller": "index.py:29",
+      "module": ".",
+      "method": "GET",
+      "path": "/inverse-kinematics",
+      "handler": "index.py::display_page",
+      "kind": "Dash dcc.Link in header"
+    },
+    {
+      "caller": "index.py:30",
+      "module": ".",
+      "method": "GET",
+      "path": "/kinematics",
+      "handler": "index.py::display_page",
+      "kind": "Dash dcc.Link in header"
+    },
+    {
+      "caller": "index.py:31",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "index.py::display_page",
+      "kind": "Dash dcc.Link in header"
+    },
+    {
+      "caller": "index.py:42",
+      "module": ".",
+      "method": "GET",
+      "path": "/leg-patterns",
+      "handler": "index.py::display_page",
+      "kind": "Dash dcc.Link in footer"
+    },
+    {
+      "caller": "index.py:44",
+      "module": ".",
+      "method": "GET",
+      "path": "/inverse-kinematics",
+      "handler": "index.py::display_page",
+      "kind": "Dash dcc.Link in footer"
+    },
+    {
+      "caller": "index.py:46",
+      "module": ".",
+      "method": "GET",
+      "path": "/kinematics",
+      "handler": "index.py::display_page",
+      "kind": "Dash dcc.Link in footer"
+    },
+    {
+      "caller": "index.py:48",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "index.py::display_page",
+      "kind": "Dash dcc.Link in footer"
+    },
+    {
+      "caller": "index.py:86",
+      "module": ".",
+      "method": "GET",
+      "path": "/",
+      "handler": "index.py::display_page",
+      "kind": "fallback return for unrecognized pathnames"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "app.py:6",
+      "to": "github.pages",
+      "method": "GET",
+      "path": "/hexapod-robot-simulator/dark.css",
+      "what": "dark (or light when DARKMODE is False) theme CSS stylesheet loaded by the browser",
+      "used_by": [
+        "style_settings.py:3",
+        "style_settings.py:4",
+        "style_settings.py:6"
+      ]
+    },
+    {
+      "caller": "pages/page_landing.py:4",
+      "to": "github.pages",
+      "method": "GET",
+      "path": "/robotics-blog/v2-hexapod-1.gif",
+      "what": "animated hexapod preview GIF loaded by the browser on the landing page",
+      "used_by": [
+        "texts.py:5"
+      ]
+    },
+    {
+      "caller": "external_css/dark.css:6",
+      "to": "Google Fonts",
+      "method": "GET",
+      "path": "/css2?family=Libre+Franklin:wght@300&display=swap",
+      "what": "Libre Franklin font stylesheet imported by dark.css in the browser"
+    },
+    {
+      "caller": "external_css/light.css:1",
+      "to": "Google Fonts",
+      "method": "GET",
+      "path": "/css2?family=Libre+Franklin:wght@300&display=swap",
+      "what": "Libre Franklin font stylesheet imported by light.css in the browser"
+    },
+    {
+      "caller": ".travis.yml:9",
+      "to": "PyPI",
+      "what": "installs pinned packages from requirements.txt during Travis CI"
+    },
+    {
+      "caller": ".travis.yml:10",
+      "to": "PyPI",
+      "what": "installs codecov CLI during Travis CI"
+    },
+    {
+      "caller": ".travis.yml:21",
+      "to": "codecov",
+      "what": "uploads pytest coverage report to Codecov after successful Travis CI run"
+    },
+    {
+      "caller": ".codeclimate.yml:1",
+      "to": "codeclimate",
+      "what": "declares maintainability rules and exclusions read by Code Climate"
+    }
+  ],
+  "stores": {
+    "dash-dom/hexapod-dimensions-values": {
+      "node_type": "entità",
+      "kind": "hidden Dash html.Div holding JSON of the 6 hexapod dimensions in browser DOM",
+      "declared_in": [
+        "pages/shared.py:19",
+        "pages/shared.py:20"
+      ],
+      "writes": [
+        "pages/shared.py::update_dimensions"
+      ],
+      "reads": [
+        "pages/page_kinematics.py::update_kinematics_page",
+        "pages/page_inverse.py::update_inverse_page",
+        "pages/page_patterns.py::update_patterns_page"
+      ]
+    },
+    "dash-dom/parameters-kinematics": {
+      "node_type": "entità",
+      "kind": "hidden Dash html.Div holding JSON of 18 leg joint angles in browser DOM",
+      "declared_in": [
+        "pages/page_kinematics.py:23"
+      ],
+      "writes": [
+        "pages/page_kinematics.py::update_poses"
+      ],
+      "reads": [
+        "pages/page_kinematics.py::update_kinematics_page"
+      ]
+    },
+    "dash-dom/parameters-inverse": {
+      "node_type": "entità",
+      "kind": "hidden Dash html.Div holding JSON of 8 inverse kinematics parameters in browser DOM",
+      "declared_in": [
+        "pages/page_inverse.py:19"
+      ],
+      "writes": [
+        "pages/page_inverse.py::update_ik_parameters"
+      ],
+      "reads": [
+        "pages/page_inverse.py::update_inverse_page"
+      ]
+    },
+    "dash-dom/parameters-pattens": {
+      "node_type": "entità",
+      "kind": "hidden Dash html.Div (spelled parameters-pattens in source) holding JSON of uniform leg poses in browser DOM",
+      "declared_in": [
+        "pages/page_patterns.py:16"
+      ],
+      "writes": [
+        "pages/page_patterns.py::update_poses_alpha_beta_gamma"
+      ],
+      "reads": [
+        "pages/page_patterns.py::update_patterns_page"
+      ]
+    },
+    "dash-graph/figure-and-camera": {
+      "node_type": "entità",
+      "kind": "browser Plotly dcc.Graph figure and 3D camera relayoutData passed as Dash callback State",
+      "declared_in": [
+        "pages/shared.py:48",
+        "pages/shared.py:91"
+      ],
+      "writes": [
+        "pages/page_kinematics.py::update_kinematics_page",
+        "pages/page_inverse.py::update_inverse_page",
+        "pages/page_patterns.py::update_patterns_page"
+      ],
+      "reads": [
+        "pages/page_kinematics.py::update_kinematics_page",
+        "pages/page_inverse.py::update_inverse_page",
+        "pages/page_patterns.py::update_patterns_page"
+      ]
+    },
+    "files/favicon": {
+      "node_type": "filesystem",
+      "kind": "assets/favicon.ico read from disk and served automatically by Dash",
+      "declared_in": [
+        "assets/favicon.ico",
+        "app.py:6"
+      ],
+      "writes": [],
+      "reads": [
+        "app.py:6"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "secret_key",
+      "declared_in": [
+        "app.py:9"
+      ],
+      "reads": [
+        "app.py:9"
+      ],
+      "note": "environment variable assigned to Flask server.secret_key with a hardcoded fallback default literal (not copied)"
+    },
+    {
+      "key": "DEBUG_MODE",
+      "kind": "literal constant",
+      "value": false,
+      "declared_in": [
+        "settings.py:34"
+      ],
+      "reads": [
+        "index.py:94",
+        "hexapod/points.py:96",
+        "tests/test_misc.py:12"
+      ]
+    },
+    {
+      "key": "ASSERTION_ENABLED",
+      "kind": "literal constant",
+      "value": false,
+      "declared_in": [
+        "settings.py:35"
+      ],
+      "reads": [
+        "hexapod/ik_solver/ik_solver2.py:256",
+        "hexapod/ik_solver/ik_solver.py:184",
+        "hexapod/ik_solver/recompute_hexapod.py:107",
+        "hexapod/ik_solver/helpers.py:83",
+        "hexapod/ik_solver/helpers.py:101",
+        "tests/test_misc.py:13"
+      ]
+    },
+    {
+      "key": "RECOMPUTE_HEXAPOD",
+      "kind": "literal constant",
+      "value": true,
+      "declared_in": [
+        "settings.py:40"
+      ],
+      "reads": [
+        "pages/page_inverse.py:49",
+        "tests/test_misc.py:17"
+      ]
+    },
+    {
+      "key": "PRINT_IK_LOCAL_LEG",
+      "kind": "literal constant",
+      "value": false,
+      "declared_in": [
+        "settings.py:42"
+      ],
+      "reads": [
+        "hexapod/ik_solver/helpers.py:151",
+        "tests/test_misc.py:14"
+      ]
+    },
+    {
+      "key": "PRINT_IK",
+      "kind": "literal constant",
+      "value": false,
+      "declared_in": [
+        "settings.py:43"
+      ],
+      "reads": [
+        "hexapod/ik_solver/helpers.py:123",
+        "hexapod/ik_solver/recompute_hexapod.py:72",
+        "tests/test_misc.py:15"
+      ]
+    },
+    {
+      "key": "PRINT_MODEL_ON_UPDATE",
+      "kind": "literal constant",
+      "value": false,
+      "declared_in": [
+        "settings.py:44"
+      ],
+      "reads": [
+        "hexapod/models.py:354",
+        "tests/test_misc.py:16"
+      ]
+    },
+    {
+      "key": "WHICH_POSE_CONTROL_UI",
+      "kind": "literal constant",
+      "value": 0,
+      "declared_in": [
+        "settings.py:49"
+      ],
+      "reads": [
+        "pages/page_kinematics.py:10",
+        "pages/page_kinematics.py:12"
+      ],
+      "note": "selects generic_daq_slider_ui (1), generic_slider_ui (2), or generic_input_ui (default 0)"
+    },
+    {
+      "key": "UPDATE_MODE",
+      "kind": "literal constant",
+      "value": "drag",
+      "declared_in": [
+        "settings.py:32"
+      ],
+      "reads": [
+        "widgets/ik_ui.py:44",
+        "widgets/ik_ui.py:65",
+        "widgets/leg_patterns_ui.py:32",
+        "widgets/pose_control/joint_widget_maker.py:67"
+      ]
+    },
+    {
+      "key": "ALPHA_MAX_ANGLE",
+      "kind": "literal constant",
+      "value": 90,
+      "declared_in": [
+        "settings.py:6"
+      ],
+      "reads": [
+        "hexapod/models.py:247",
+        "hexapod/ik_solver/ik_solver2.py:242",
+        "hexapod/ik_solver/ik_solver.py:169",
+        "widgets/leg_patterns_ui.py:50",
+        "widgets/pose_control/joint_widget_maker.py:19"
+      ]
+    },
+    {
+      "key": "BETA_MAX_ANGLE",
+      "kind": "literal constant",
+      "value": 180,
+      "declared_in": [
+        "settings.py:7"
+      ],
+      "reads": [
+        "hexapod/models.py:248",
+        "hexapod/ik_solver/helpers.py:67",
+        "widgets/leg_patterns_ui.py:50",
+        "widgets/pose_control/joint_widget_maker.py:20"
+      ]
+    },
+    {
+      "key": "GAMMA_MAX_ANGLE",
+      "kind": "literal constant",
+      "value": 180,
+      "declared_in": [
+        "settings.py:8"
+      ],
+      "reads": [
+        "hexapod/models.py:249",
+        "hexapod/ik_solver/helpers.py:71",
+        "widgets/leg_patterns_ui.py:50",
+        "widgets/pose_control/joint_widget_maker.py:21"
+      ]
+    },
+    {
+      "key": "BODY_MAX_ANGLE",
+      "kind": "literal constant",
+      "value": 40,
+      "declared_in": [
+        "settings.py:9"
+      ],
+      "reads": [
+        "widgets/ik_ui.py:51"
+      ]
+    },
+    {
+      "key": "LEG_STANCE_MAX_ANGLE",
+      "kind": "literal constant",
+      "value": 90,
+      "declared_in": [
+        "settings.py:16"
+      ],
+      "reads": [
+        "widgets/ik_ui.py:93"
+      ]
+    },
+    {
+      "key": "HIP_STANCE_MAX_ANGLE",
+      "kind": "literal constant",
+      "value": 45,
+      "declared_in": [
+        "settings.py:28"
+      ],
+      "reads": [
+        "widgets/ik_ui.py:90"
+      ]
+    },
+    {
+      "key": "DARKMODE",
+      "kind": "literal constant",
+      "value": true,
+      "declared_in": [
+        "style_settings.py:1"
+      ],
+      "reads": [
+        "style_settings.py:7",
+        "style_settings.py:24",
+        "style_settings.py:41",
+        "style_settings.py:54",
+        "style_settings.py:63",
+        "style_settings.py:89"
+      ]
+    },
+    {
+      "key": "EXTERNAL_STYLESHEETS",
+      "kind": "literal constant",
+      "declared_in": [
+        "style_settings.py:6",
+        "style_settings.py:8"
+      ],
+      "reads": [
+        "app.py:6"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Dash registers HTTP endpoints (/, /_dash-layout, /_dash-dependencies, /_dash-update-component, /assets/<path>) internally inside dash.Dash; page routes are dispatched client-side through dcc.Location(id='url') and index.py::display_page rather than Flask @app.route decorators",
+      "class": "framework_callback"
+    },
+    {
+      "what": "all 8 @app.callback handlers are invoked indirectly by the Dash browser runtime over POST /_dash-update-component and chained through hidden DOM divs (hexapod-dimensions-values, parameters-kinematics, parameters-inverse, parameters-pattens)",
+      "class": "indirect_call"
+    },
+    {
+      "what": "requirements.txt is a flat pip freeze of 30 packages mixing 5 directly imported libraries (dash, dash-core-components, dash-daq, dash-html-components, numpy), 3 CLI tools (gunicorn, flake8, pylint), and 22 transitive or unused packages",
+      "class": "direct_and_transitive_together"
+    },
+    {
+      "what": "pytest, coverage, codecov, and black are run by .travis.yml and checker without being listed in requirements.txt; only codecov is installed separately in .travis.yml:10",
+      "class": "dependency_outside_manifest"
+    },
+    {
+      "what": "hexapod/ik_solver/ik_solver.py is a legacy functional IK solver called only from tests/test_ik.py and not by any Dash page",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "widgets/pose_control/generic_daq_slider_ui.py and widgets/pose_control/generic_slider_ui.py are dead branches under the default settings.WHICH_POSE_CONTROL_UI = 0 (pages/page_kinematics.py:10-15)",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "app.py:9 supplies a hardcoded fallback default literal for os.environ.get('secret_key', ...); the fallback value is not copied",
+      "class": "secret_in_source"
+    },
+    {
+      "what": "external_css/dark.css and external_css/light.css are tracked in the repo while style_settings.py loads their published copies from mithi.github.io; no script or workflow in the repository deploys them to GitHub Pages",
+      "class": "note"
+    },
+    {
+      "what": "pages/page_patterns.py:16 spells the hidden parameter div id 'parameters-pattens' (missing 'r'), matched consistently by its own callback input and output",
+      "class": "note"
+    },
+    {
+      "what": "tests/ tests only the kinematics engine, IK solvers, pattern helper, and settings flags; no test exercises Dash callbacks or browser rendering",
+      "class": "note"
+    }
+  ]
+}

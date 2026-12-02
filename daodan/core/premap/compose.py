@@ -95,7 +95,8 @@ def file_services(path: str, text: str) -> tuple[list[dict], list[dict]]:
     return found, []
 
 
-NAME, VERSION, RANK = "compose", "5.6.1", "model"  # Compose's own command reads its files
+NAME, VERSION, RANK = "compose", "5.6.1", "model"
+COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order  # Compose's own command reads its files
 # Docker Compose's static binary (Apache-2.0), checked by the sha256 its release publishes
 DOWNLOAD = ("https://github.com/docker/compose/releases/download/v5.6.1/docker-compose-linux-x86_64",
             "47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0")
@@ -399,12 +400,54 @@ def scripts(context) -> tuple[list[dict], list[dict]]:
     return found, gaps
 
 
+def _primary_files(context) -> list[str]:
+    """One primary Compose file per folder in `context.inventory.files`, in Compose's own filename order."""
+    files = getattr(getattr(context, "inventory", None), "files", None) or ()
+    chosen: dict[str, str] = {}
+    for rel in files:
+        folder, name = posixpath.dirname(rel), posixpath.basename(rel)
+        if name in COMPOSE_FILES and (folder not in chosen or COMPOSE_FILES.index(name)
+                                      < COMPOSE_FILES.index(posixpath.basename(chosen[folder]))):
+            chosen[folder] = rel
+    return sorted(chosen.values())
+
+
+def _profile_commands(context) -> list[dict]:
+    """One `docker-compose -f <file> --profile <p> config --format json` per profile declared in Compose files."""
+    files = getattr(getattr(context, "inventory", None), "files", None) or ()
+    read_text = getattr(getattr(context, "inventory", None), "text", None)
+    if not files or not callable(read_text):
+        return []
+    out: list[dict] = []
+    for rel in sorted(files):
+        name = posixpath.basename(rel)
+        if not is_compose_file(name):
+            continue
+        services, _ = file_services(rel, read_text(rel))
+        profiles = sorted({p for svc in services for p in (svc.get("profiles") or ()) if p})
+        cwd = posixpath.dirname(rel) or "."
+        for prof in profiles:
+            out.append({
+                "tool": NAME,
+                "argv": ["docker-compose", "-f", name, "--profile", prof, "config", "--format", "json"],
+                "cwd": cwd,
+                "env": {},
+                "phase": "execute",
+            })
+    return out
+
+
 def commands(context):
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
-    return [{"tool": NAME, "argv": ["docker-compose", *given, "config", "--format", "json", *services],
-             "cwd": step["cwd"], "env": {**{key: str(value) for key, value in (step.get("env") or {}).items()}, **env},
-             "phase": "execute"}
-            for step in steps for given, services, _, env in [options(step["argv"])]] or None
+    ci_cmds = [{"tool": NAME, "argv": ["docker-compose", *given, "config", "--format", "json", *services],
+                "cwd": step["cwd"], "env": {**{key: str(value) for key, value in (step.get("env") or {}).items()}, **env},
+                "phase": "execute"}
+               for step in steps for given, services, _, env in [options(step["argv"])]]
+    project_cmds = [{"tool": NAME, "argv": ["docker-compose", "-f", posixpath.basename(rel), "config", "--format", "json"],
+                     "cwd": posixpath.dirname(rel) or ".", "env": {}, "phase": "execute"}
+                    for rel in _primary_files(context)]
+    profile_cmds = _profile_commands(context)
+    return [*ci_cmds, *project_cmds, *profile_cmds] or None
 
 
 def _relative(path: str, root: str) -> str:
@@ -449,9 +492,127 @@ def _service(path: str, name: str, service: dict, root: str, job_env) -> dict:
             **({"dotenv": files} if files else {})}
 
 
+def _tcp_port(ports) -> int | None:
+    """First TCP container port declared in Compose `ports` (`config --format json`), or None."""
+    for item in ports or ():
+        if isinstance(item, dict):
+            if str(item.get("protocol") or "tcp").lower() != "tcp":
+                continue
+            target = item.get("target")
+            if isinstance(target, int) and 1 <= target <= 65535:
+                return target
+            if isinstance(target, str) and target.isdigit() and 1 <= int(target) <= 65535:
+                return int(target)
+        elif isinstance(item, str):
+            head, _, proto = item.partition("/")
+            if proto and proto.lower() != "tcp":
+                continue
+            tail = head.rsplit(":", 1)[-1]
+            if tail.isdigit() and 1 <= int(tail) <= 65535:
+                return int(tail)
+    return None
+
+
+def _build_start(compose_rel: str, folder: str, name: str, raw_service: dict, all_services: dict, root: str) -> dict | None:
+    """A `starts` entry for a Compose service with `build:` (even when no CI step runs Compose): carries its build
+    context, Dockerfile, target, args, runtime env, command/entrypoint, binds and sibling non-build services."""
+    if not isinstance(raw_service.get("build"), dict):
+        return None
+    files: dict[str, str] = {}
+    service = _named(raw_service, files)
+    build = service["build"]
+    ctx_raw = str(build.get("context") or ".")
+    inside = bool(root and (ctx_raw == root or ctx_raw.startswith(root.rstrip("/") + "/")))
+    ctx_rel = _relative(ctx_raw, root)
+    if not inside and not posixpath.isabs(ctx_rel) and folder:
+        ctx_rel = posixpath.normpath(posixpath.join(folder, ctx_rel))
+    else:
+        ctx_rel = posixpath.normpath(ctx_rel)
+    df_raw = str(build.get("dockerfile") or "Dockerfile")
+    df_rel = posixpath.normpath(_relative(df_raw, root)) if posixpath.isabs(df_raw) else posixpath.normpath(
+        posixpath.join(ctx_rel, df_raw))
+    start_root = ctx_rel if (ctx_rel and not posixpath.isabs(ctx_rel) and ctx_rel != ".."
+                             and not ctx_rel.startswith("../")) else (folder or ".")
+    deps: list[str] = []
+    seen_deps: set[str] = {name}
+    queue = list((service.get("depends_on") or {}).keys())
+    if not queue:
+        queue = [other for other, spec in sorted(all_services.items())
+                 if other != name and not isinstance(spec.get("build"), dict) and spec.get("image")
+                 and not spec.get("profiles")]
+    while queue:
+        other = queue.pop(0)
+        if other in seen_deps or other not in all_services:
+            continue
+        seen_deps.add(other)
+        spec = all_services[other]
+        if isinstance(spec.get("build"), dict) or not spec.get("image"):
+            continue
+        deps.append(other)
+        for nested in (spec.get("depends_on") or ()):
+            if nested not in seen_deps:
+                queue.append(nested)
+    siblings = []
+    for other in deps:
+        fact = _service(compose_rel, other, all_services[other], root, None)
+        fact["host"] = other
+        fact["aliases"] = [other]
+        if not fact.get("healthcheck"):
+            fact["wait"] = "ports"
+        siblings.append(fact)
+    env = {key: str(val) for key, val in (service.get("environment") or {}).items() if val is not None}
+    args = {key: str(val) for key, val in (build.get("args") or {}).items() if val is not None}
+    binds = [f"{_relative(item['source'], root)}:{item['target']}" + (":ro" if item.get("read_only") else "")
+             for item in service.get("volumes") or () if item.get("type") == "bind"]
+    image = {
+        "compose_service": name, "compose_file": compose_rel, "dockerfile": df_rel, "context": ctx_rel, "args": args,
+        **({"target": str(build["target"])} if build.get("target") else {}),
+        **({"env": env} if env else {}),
+        **{key: service[key] for key in ("command", "entrypoint") if service.get(key)},
+        **({"binds": binds} if binds else {}),
+        **({"services": siblings} if siblings else {}),
+        **({"dotenv": files} if files else {}),
+    }
+    return {"root": start_root, "mode": "image", "runner": "docker", "argv": None,
+            "declared_in": f"{compose_rel}#services.{name}", "port": _tcp_port(service.get("ports")),
+            "needs_build": False, "image": image}
+
+
+def _profile_fact(compose_rel: str, prof: str, services: dict) -> dict:
+    """One `profiles` fact from `docker-compose -f <file> --profile <p> config --format json`."""
+    images: dict[str, str] = {}
+    env_by_service: dict[str, dict[str, str]] = {}
+    only_in_profile: list[str] = []
+    for name, raw in sorted(services.items()):
+        if not isinstance(raw, dict):
+            continue
+        cleaned = _named(raw, {})
+        if cleaned.get("image"):
+            images[name] = str(cleaned["image"])
+        if prof in (cleaned.get("profiles") or ()):
+            only_in_profile.append(name)
+        raw_env = cleaned.get("environment")
+        if isinstance(raw_env, dict):
+            env_map = {str(k): str(v) for k, v in sorted(raw_env.items()) if v is not None}
+            if env_map:
+                env_by_service[name] = env_map
+    return {
+        "profile": prof,
+        "declared_in": compose_rel,
+        "tool": NAME,
+        "units": sorted(services.keys()),
+        "config": {
+            **({"images": images} if images else {}),
+            **({"only_in_profile": only_in_profile} if only_in_profile else {}),
+            **({"env": env_by_service} if env_by_service else {}),
+        },
+    }
+
+
 def read(context, commands, results):
-    facts, gaps = [], []
-    for step, result in zip(context.stated["compose"], results):
+    steps = (getattr(context, "stated", None) or {}).get("compose") or []
+    facts, starts, profile_facts, gaps, seen_starts = [], [], [], [], set()
+    for step, result in zip(steps, results[:len(steps)]):
         path, said = step["declared_in"], (result.get("stderr") or "").strip()
         if result["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": path,
@@ -466,4 +627,32 @@ def read(context, commands, results):
             if not (no_deps and named and name not in named):
                 fact = _service(path, name, service, result.get("root") or "", step.get("job_env"))
                 facts.append({**fact, "source_path": step["source_path"]} if step.get("source_path") else fact)
-    return {"facts": {"services": facts} if facts else {}, **({"gaps": gaps} if gaps else {})}
+    for command, result in zip(commands[len(steps):], results[len(steps):]):
+        cwd = command.get("cwd") or "."
+        argv = command["argv"]
+        compose_rel = posixpath.normpath(posixpath.join(cwd, argv[2]))
+        folder = posixpath.dirname(compose_rel)
+        said = _named((result.get("stderr") or "").strip(), {})
+        prof = argv[argv.index("--profile") + 1] if "--profile" in argv else None
+        if result["returncode"] != 0:
+            label_p = f" (--profile {prof})" if prof else ""
+            gaps.append({"kind": "model_failed", "path": compose_rel,
+                         "detail": f"{compose_rel}: docker compose config{label_p}: {said[-400:]}"})
+            continue
+        services = (json.loads(result["stdout"]) or {}).get("services") or {}
+        if prof is not None:
+            profile_facts.append(_profile_fact(compose_rel, prof, services))
+            continue
+        for name, service in sorted(services.items()):
+            entry = _build_start(compose_rel, folder, name, service, services, result.get("root") or "")
+            if entry is not None:
+                key = (entry["root"], entry["declared_in"])
+                if key not in seen_starts:
+                    seen_starts.add(key)
+                    starts.append(entry)
+    out_facts = {
+        **({"services": facts} if facts else {}),
+        **({"starts": starts} if starts else {}),
+        **({"profiles": profile_facts} if profile_facts else {}),
+    }
+    return {"facts": out_facts, **({"gaps": gaps} if gaps else {})}

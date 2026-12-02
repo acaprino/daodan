@@ -2121,7 +2121,7 @@ def the_driver():
     share none; its volume's `commit` sends what the test wrote there, and Docker's binaries (the driver's function
     holds the volume at /results, a test does not). The folder is removed afterwards; the binaries stay, as the
     driver keeps them."""
-    sys.path.insert(0, str(HERE.parent / "benchmarks/project-model"))
+    sys.path.insert(0, str(HERE.parent / "tests/fixtures/benchmarks/project-model"))
     import modal_pipeline
     volume, sent = modal_pipeline.volume, set()
     own = f"{modal_pipeline.SCRATCH}/test-{uuid.uuid4().hex[:12]}"
@@ -2339,6 +2339,7 @@ def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_b
              .pip_install("jsonpointer==3.0.0")  # `project_file`, which `egress.load` reads the project's lists from
              .add_local_file(SCRIPTS.parent / "__init__.py", "/repo/daodan/__init__.py")
              .add_local_dir(SCRIPTS, "/repo/daodan/core", ignore=["**/__pycache__"])
+             .add_local_dir(SCRIPTS.parent / "formats", "/repo/daodan/formats", ignore=["**/__pycache__"])
              # `container` and its imports read data registers at import, from `data` beside its folder's parent
              .add_local_dir(SCRIPTS.parent / "data", "/repo/daodan/data", ignore=["marks/**"]))
     with the_driver() as modal_pipeline:
@@ -2372,3 +2373,53 @@ def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_b
         assert (probe["host"], probe["port"], probe["session"]) == (specs[0]["host"], 5432, "ready")
         assert probe["outside"] != "reached"
     assert said["left"] == []
+
+
+def test_env_wins_over_wildcard_example_dotenv_and_user_secret_env_is_masked_never_in_daodan(tmp_path, monkeypatch):
+    """`T3.B.35`: `container.run_in_container` never lets a wildcard `.env.example` clobber `env`, masks `secret_env`
+    under `[user:<VAR>]` in logs/outputs, and `commands` keeps user-written values strictly in `shared_cache_dir`,
+    never inside the project's `.daodan` SQLite file."""
+    from daodan.core import commands, egress, project_file
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / ".env.example").write_text("DATABASE_URL=postgres://placeholder.invalid/wrong\nEXTRA=from-ex\n", encoding="utf-8")
+    for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"]):
+        subprocess.run(["git", *cmd], cwd=proj, check=True)
+    state = tmp_path / "state"
+    (state / "containers").mkdir(parents=True)
+    (state / "images").mkdir()
+    fake = tmp_path / "fake_docker.py"
+    fake.write_text(SERVICES + FAKE_CLI, encoding="utf-8")
+    engine = container.Engine("fake-docker", (sys.executable, str(fake), str(state)))
+    out = tmp_path / "out"
+    script = 'echo "db=$DATABASE_URL extra=$EXTRA tok=$USER_TOK"'
+    with mock.patch.object(container, "volume_registry", return_value=tmp_path / "volumes"), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+        res = container.run_in_container(
+            proj, ["sh", "-c", script], image="fake/runtime:1", out_dir=out, engine=engine,
+            env={"DATABASE_URL": "postgres://localhost:5432/ci"},
+            dotenv_env=[("*", ".env.example")],
+            secret_env={"USER_TOK": "my-private-token-77"},
+        )
+    assert res["state"] == "done", res
+    log_text = (out / "execute.log").read_text(encoding="utf-8")
+    assert "db=postgres://localhost:5432/ci" in log_text
+    assert "extra=from-ex" in log_text
+    assert "tok=[user:USER_TOK]" in log_text
+    assert "my-private-token-77" not in log_text
+
+    # Verify `.daodan` holds only the source id ("user") while the secret stays in shared_cache_dir.
+    daodan_path = tmp_path / "proj.daodan"
+    project_file.ensure(daodan_path)
+    proj_key = str(proj.resolve())
+    with mock.patch.object(egress, "project_file_of", return_value=daodan_path):
+        commands.set_env_values(proj_key, [{"kind": "starts", "root": ".", "runner": None,
+                                            "values": {"USER_TOK": "my-private-token-77"}}])
+        commands.choose(proj_key, [{"kind": "starts", "root": ".", "runner": None, "source": "project",
+                                    "declared_in": "package.json#scripts.dev", "argv": None,
+                                    "env_profile": "ci", "env": {"USER_TOK": "user"}}])
+        kept_choice = commands.chosen(proj_key)
+    assert kept_choice and kept_choice[0]["env"] == {"USER_TOK": "user"}
+    assert b"my-private-token-77" not in daodan_path.read_bytes()
+    assert commands.env_values(proj_key)[commands.env_slot_key("starts", ".")] == {"USER_TOK": "my-private-token-77"}

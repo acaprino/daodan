@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text } from '@acaprino/sigrid/primitives';
 import { Dialog, FormField, Note } from '@acaprino/sigrid/components';
 import type { NoteTone } from '@acaprino/sigrid/components';
-import { engineOptions, hasKey, keyHelp, needsEndpoint, NO_ENGINE } from './engine.ts';
+import { engineDirty, engineLabel, engineOptions, hasKey, keyHelp, needsEndpoint, NO_ENGINE } from './engine.ts';
 import type { Snapshot } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
 
@@ -14,8 +14,10 @@ export function EngineForm() {
   const key = useRef<HTMLInputElement>(null);
   const [removal, setRemoval] = useState<'' | 'asked' | 'confirmed'>('');
   const engine = s.server?.engine, draft = s.engineDraft, endpoint = needsEndpoint(draft?.engine);
+  const dirty = engineDirty(engine, draft);
   const said = s.engineSaid, tone = TONE[s.engineTone];
-  return <Section title="Motore" level={3} icon={<Icon name="ai" />} gap="lg" end={<Badge variant="secondary">{engine?.engine ?? 'Non scelto'}</Badge>}>
+  return <Section title="Motore" level={3} icon={<Icon name="ai" />} gap="lg"
+    end={<Badge variant="secondary" tone={dirty ? 'warning' : engine?.engine ? 'success' : undefined}>{dirty ? 'Modifiche non salvate' : engineLabel(engine?.engine)}</Badge>}>
     <form noValidate onSubmit={event => { event.preventDefault(); model.saveEngine(); }}>
       <Column gap="md">
         <FormField label="Motore">
@@ -35,11 +37,15 @@ export function EngineForm() {
           </FormField>
         </>}
         <Cluster>
-          <Button type="submit" variant="outline" loading={s.engineBusy.includes('save')}><Icon name="check" />Salva</Button>
-          <Button variant="outline" loading={s.engineBusy.includes('probe')} onClick={() => { model.probeEngine(); }}>
+          <Button type="submit" variant="outline" loading={s.engineBusy.includes('save')} disabled={s.engineBusy.includes('forget')}><Icon name="check" />Salva</Button>
+          <Button variant="outline" loading={s.engineBusy.includes('probe')}
+            disabled={!draft?.engine || draft.engine === NO_ENGINE || s.engineBusy.includes('forget')}
+            onClick={() => { model.probeEngine(); }}>
             <Icon name="refresh" />Prova il motore
           </Button>
-          {endpoint && hasKey(engine) && <Button variant="outline" loading={s.engineBusy.includes('forget')} onClick={() => setRemoval('asked')}>
+          {endpoint && hasKey(engine) && <Button variant="outline" loading={s.engineBusy.includes('forget')}
+            disabled={s.engineBusy.includes('save') || s.engineBusy.includes('probe')}
+            onClick={() => setRemoval('asked')}>
             <Icon name="delete" />Rimuovi la chiave
           </Button>}
         </Cluster>

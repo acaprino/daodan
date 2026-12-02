@@ -9,8 +9,8 @@ import os
 import sys
 from pathlib import Path
 
-from daodan.core import file_formats
 from daodan.core.languages import SUPPORTED_EXTENSIONS
+from daodan.formats import detection as format_detection, register as format_register
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -42,11 +42,18 @@ def parser_fingerprint() -> str:
                 "semantic_store.py", "resolution.py", "store_graph.py", "store_graph_metrics.py",
                 "store_consumers.py")]
     helpers += sorted((SCRIPT_DIR / "languages").rglob("*.py"))
-    # Which files are read, and as what: the register and the rules of the content.
-    helpers += [SCRIPT_DIR / "file_formats.py", file_formats.PATH, file_formats.PATH.with_name("language-rules.toml")]
+    # Which files are read, and as what (`daodan.formats`): the register and the rules of the content.
+    formats_dir = SCRIPT_DIR.parent / "formats"
+    helpers += [formats_dir / "__init__.py", formats_dir / "register.py", formats_dir / "detection.py",
+                *sorted((formats_dir / "rules").rglob("*.py")),
+                format_register.PATH, format_detection.RULES_PATH]
     for helper in helpers:
         if helper.is_file():
-            digest.update(Path(os.path.relpath(helper, SCRIPT_DIR)).as_posix().encode("utf-8") + b"\0")
+            try:
+                rel = Path(os.path.relpath(helper, SCRIPT_DIR)).as_posix()
+            except ValueError:  # Windows: monkeypatched file on another drive (e.g. %TEMP% on C:, repo on D:)
+                rel = helper.resolve().as_posix()
+            digest.update(rel.encode("utf-8") + b"\0")
             digest.update(helper.read_bytes())
             digest.update(b"\0")
     versions = {}

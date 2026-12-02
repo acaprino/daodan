@@ -1,0 +1,672 @@
+{
+  "languages": [
+    {
+      "path": "main.go",
+      "language": "Go"
+    },
+    {
+      "path": "api/controller.go",
+      "language": "Go"
+    },
+    {
+      "path": "discord/paths_linux.go",
+      "language": "Go"
+    },
+    {
+      "path": "scripts/winres/main.go",
+      "language": "Go"
+    },
+    {
+      "path": "frontend/src/routes/+page.svelte",
+      "language": "Svelte"
+    },
+    {
+      "path": "frontend/src/routes/+layout.svelte",
+      "language": "Svelte"
+    },
+    {
+      "path": "frontend/src/lib/stores/state.svelte.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "discord/assets/app_index.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "frontend/svelte.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "frontend/src/app.html",
+      "language": "HTML"
+    },
+    {
+      "path": "frontend/src/lib/styles/global.css",
+      "language": "CSS"
+    },
+    {
+      "path": "scripts/build-appimage.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "build/windows/installer/project.nsi",
+      "language": "NSIS"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "frontend/src/lib/wailsjs/",
+      "why": "generated"
+    },
+    {
+      "path": "frontend/package.json.md5",
+      "why": "generated"
+    },
+    {
+      "path": "build/windows/installer/wails_tools.nsh",
+      "why": "generated"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "build/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "why": "documentation"
+    },
+    {
+      "path": "build/appicon.png",
+      "why": "binary"
+    },
+    {
+      "path": "build/darwin/icon.icns",
+      "why": "binary"
+    },
+    {
+      "path": "build/windows/icon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "frontend/src/lib/assets/images/",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "installer",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "main.go",
+          "scripts/winres/main.go"
+        ],
+        "packages": [
+          "installer",
+          "installer/api",
+          "installer/betterdiscord",
+          "installer/discord",
+          "installer/scripts/winres",
+          "installer/types",
+          "installer/utils",
+          "installer/wsl"
+        ],
+        "build_tags": [
+          "darwin",
+          "desktop",
+          "linux",
+          "production",
+          "webkit2_41",
+          "windows"
+        ]
+      }
+    },
+    {
+      "name": "betterdiscord-installer",
+      "kind": "npm-package",
+      "root": "frontend",
+      "manifest": "frontend/package.json",
+      "source_roots": [
+        "frontend/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "frontend/tsconfig.json"
+        ],
+        "paths": {
+          "@assets/*": [
+            "frontend/src/lib/assets/*"
+          ],
+          "@wails/*": [
+            "frontend/src/lib/wailsjs/runtime/*"
+          ],
+          "@api": [
+            "frontend/src/lib/wailsjs/go/api/Controller"
+          ],
+          "@app": [
+            "frontend/src/lib/wailsjs/go/main/App"
+          ],
+          "@models": [
+            "frontend/src/lib/wailsjs/go/models.ts"
+          ]
+        },
+        "entry_files": [
+          "frontend/src/app.html"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.26.0",
+      "declared_in": "go.mod"
+    },
+    {
+      "tool": "bun",
+      "version": "1.3.14",
+      "declared_in": ".github/workflows/ci.yml"
+    },
+    {
+      "tool": "bun",
+      "version": "1.3.14",
+      "declared_in": ".github/workflows/release.yml"
+    },
+    {
+      "tool": "bun",
+      "version": "1.3.14",
+      "declared_in": ".github/workflows/snapshot.yml"
+    },
+    {
+      "tool": "goreleaser",
+      "version": "~> v2",
+      "declared_in": ".github/workflows/ci.yml"
+    },
+    {
+      "tool": "goreleaser",
+      "version": "~> v2",
+      "declared_in": ".github/workflows/release.yml"
+    },
+    {
+      "tool": "goreleaser",
+      "version": "~> v2",
+      "declared_in": ".github/workflows/snapshot.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "installer",
+      "name": "github.com/pkg/browser",
+      "declared": "v0.0.0-20240102092130-5ac0b6a4141c",
+      "resolved": "v0.0.0-20240102092130-5ac0b6a4141c",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "installer",
+      "name": "github.com/shirou/gopsutil/v3",
+      "declared": "v3.24.2",
+      "resolved": "v3.24.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "installer",
+      "name": "github.com/tc-hib/winres",
+      "declared": "v0.3.1",
+      "resolved": "v0.3.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "installer",
+      "name": "github.com/wailsapp/wails/v2",
+      "declared": "v2.11.0",
+      "resolved": "v2.11.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@sveltejs/adapter-static",
+      "declared": "^3.0.10",
+      "resolved": "3.0.10",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@sveltejs/kit",
+      "declared": "^2.52.2",
+      "resolved": "2.53.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@sveltejs/vite-plugin-svelte",
+      "declared": "^6.2.4",
+      "resolved": "6.2.4",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@testing-library/jest-dom",
+      "declared": "^6.9.0",
+      "resolved": "6.9.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@testing-library/svelte",
+      "declared": "^5.2.8",
+      "resolved": "5.3.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@testing-library/user-event",
+      "declared": "^14.6.1",
+      "resolved": "14.6.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@types/bun",
+      "declared": "^1.3.9",
+      "resolved": "1.3.9",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@zerebos/eslint-config",
+      "declared": "^1.0.2",
+      "resolved": "1.0.2",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@zerebos/eslint-config-svelte",
+      "declared": "^1.0.3",
+      "resolved": "1.0.3",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "@zerebos/eslint-config-typescript",
+      "declared": "^1.0.3",
+      "resolved": "1.0.3",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "eslint",
+      "declared": "^10.0.0",
+      "resolved": "10.0.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "focus-visible",
+      "declared": "^5.2.1",
+      "resolved": "5.2.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "globals",
+      "declared": "^17.3.0",
+      "resolved": "17.3.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "jsdom",
+      "declared": "^26.0.0",
+      "resolved": "26.1.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "svelte",
+      "declared": "^5.53.0",
+      "resolved": "5.53.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "svelte-check",
+      "declared": "^4.4.1",
+      "resolved": "4.4.3",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "typescript",
+      "declared": "^5.9.3",
+      "resolved": "5.9.3",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "typescript-eslint",
+      "declared": "^8.56.0",
+      "resolved": "8.56.0",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "vite",
+      "declared": "^7.3.1",
+      "resolved": "7.3.1",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    },
+    {
+      "unit": "betterdiscord-installer",
+      "name": "vitest",
+      "declared": "^3.2.4",
+      "resolved": "3.2.4",
+      "scope": "dev",
+      "declared_in": "frontend/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Wails",
+      "unit": "installer",
+      "evidence": "go.mod#L9"
+    },
+    {
+      "name": "SvelteKit",
+      "unit": "betterdiscord-installer",
+      "evidence": "frontend/svelte.config.js#L1"
+    },
+    {
+      "name": "Svelte",
+      "unit": "betterdiscord-installer",
+      "evidence": "frontend/package.json#L36"
+    },
+    {
+      "name": "Vite",
+      "unit": "betterdiscord-installer",
+      "evidence": "frontend/vite.config.ts#L5"
+    },
+    {
+      "name": "Vitest",
+      "unit": "betterdiscord-installer",
+      "evidence": "frontend/vite.config.ts#L20"
+    }
+  ],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "betterdiscord/download.go#L15"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/ci.yml#L1"
+    },
+    {
+      "name": "BetterDiscord Website",
+      "kind": "cdn",
+      "evidence": "betterdiscord/download.go#L14"
+    },
+    {
+      "name": "Inter Font CDN",
+      "kind": "cdn",
+      "evidence": "frontend/src/lib/styles/global.css#L1"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [
+    {
+      "kind": "ipc-command",
+      "key": "main.App.GetVersion",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "app.go",
+        "frontend/src/lib/components/Titlebar.svelte"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "api.Controller.GetDiscordPath",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/lib/stores/state.svelte.ts"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "api.Controller.BrowseForDiscord",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/setup/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "api.Controller.Install",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "api.Controller.Repair",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "api.Controller.Uninstall",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "ipc-command",
+      "key": "api.Controller.ConfirmAction",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/lib/utils/quit.ts"
+      ]
+    },
+    {
+      "kind": "event",
+      "key": "log",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "event",
+      "key": "success",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "event",
+      "key": "failure",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "event",
+      "key": "reset",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "event",
+      "key": "navigate",
+      "provided_by": [
+        "installer"
+      ],
+      "used_by": [
+        "betterdiscord-installer"
+      ],
+      "evidence": [
+        "api/controller.go",
+        "frontend/src/routes/actions/perform/[action]/+page.svelte"
+      ]
+    },
+    {
+      "kind": "embedded-assets",
+      "key": "frontend/build",
+      "provided_by": [
+        "betterdiscord-installer"
+      ],
+      "used_by": [
+        "installer"
+      ],
+      "evidence": [
+        "main.go",
+        "frontend/svelte.config.js",
+        "wails.json"
+      ]
+    }
+  ],
+  "traps": [
+    "frontend/src/lib/wailsjs/runtime/package.json is a Wails-generated runtime file inside the generated wailsjs/ bindings directory, not an independent npm build unit",
+    "discord/assets/app_package.json is a Go-embedded JSON asset written into Discord's resources/app/ directory during injection, not a project package.json manifest",
+    "frontend/package.json declares all 20 packages (including runtime-bundled focus-visible and svelte) under devDependencies because SvelteKit adapter-static compiles static assets embedded into Go via //go:embed all:frontend/build",
+    "frontend/src/lib/stores/state.svelte.ts uses the Svelte 5 rune module extension .svelte.ts (TypeScript), which naive extension matchers can misclassify",
+    "scripts/winres/main.go is a second Go main package inside the root go-module rather than a separate go.mod, and github.com/tc-hib/winres in go.mod is used only by that Windows build helper",
+    "CLAUDE.md is a Git symlink to AGENTS.md",
+    "No .env files exist; release automation uses GitHub Actions secrets GITHUB_TOKEN and GH_PAT plus RELEASE_OS and GORELEASER_CURRENT_TAG, while the desktop binary reads OS environment variables (GDK_BACKEND, LOCALAPPDATA, PROGRAMDATA, USERNAME, HOME, XDG_CONFIG_HOME, WSL_DISTRO_NAME, WSL_INTEROP)"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/sxyazi/yazi",
+ "commit": "80a63dd5dda6cf69170129dc92aff8f5b2b6401a",
+ "licence": "MIT",
+ "why": "32-crate Rust Cargo workspace implementing the Yazi Ratatui terminal file manager (yazi) alongside its companion CLI and GitHub package manager (ya), embedded Lua 5.5 plugin runtime, async terminal image protocols, SFTP virtual filesystem, and Unix-socket DDS IPC."
+}

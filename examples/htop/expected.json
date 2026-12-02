@@ -1,0 +1,363 @@
+{
+  "languages": [
+    {"path": "htop.c", "language": "C"},
+    {"path": "Action.h", "language": "C"},
+    {"path": "configure.ac", "language": "M4Sugar"},
+    {"path": "m4/ax_check_compile_flag.m4", "language": "M4"},
+    {"path": "Makefile.am", "language": "Makefile"},
+    {"path": "autogen.sh", "language": "Shell"},
+    {"path": "check-pcp-style.sh", "language": "Shell"},
+    {"path": "test_spec.lua", "language": "Lua"},
+    {"path": ".github/workflows/ci.yml", "language": "YAML"},
+    {"path": "htop.1.in", "language": "Roff Manpage"},
+    {"path": "pcp-htop.5.in", "language": "Roff Manpage"},
+    {"path": "htop.desktop", "language": "desktop"},
+    {"path": "pcp/screens/cgroups", "language": "INI"},
+    {"path": ".github/workflows/htoprc", "language": "INI"},
+    {"path": ".editorconfig", "language": "EditorConfig"},
+    {"path": "htop.svg", "language": "SVG"},
+    {"path": "README.md", "language": "Markdown"}
+  ],
+  "excluded": [
+    {"path": "m4/ax_check_compile_flag.m4", "why": "vendored"},
+    {"path": "docs/", "why": "documentation"},
+    {"path": "README.md", "why": "documentation"},
+    {"path": "README", "why": "documentation"},
+    {"path": "AUTHORS", "why": "documentation"},
+    {"path": "COPYING", "why": "documentation"},
+    {"path": "ChangeLog", "why": "documentation"},
+    {"path": "NEWS", "why": "documentation"},
+    {"path": "CODE_OF_CONDUCT.md", "why": "documentation"},
+    {"path": "CONTRIBUTING.md", "why": "documentation"},
+    {"path": "SECURITY.md", "why": "documentation"},
+    {"path": "AGENTS.md", "why": "documentation"},
+    {"path": "CLAUDE.md", "why": "documentation"},
+    {"path": "TESTPLAN", "why": "documentation"},
+    {"path": "netbsd/README.md", "why": "documentation"},
+    {"path": "htop.1.in", "why": "documentation"},
+    {"path": "pcp-htop.5.in", "why": "documentation"},
+    {"path": "htop.png", "why": "binary"},
+    {"path": "htop-logo.png", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "htop",
+      "kind": "make-target",
+      "root": ".",
+      "manifest": "Makefile.am",
+      "source_roots": [
+        ".",
+        "linux",
+        "freebsd",
+        "dragonflybsd",
+        "netbsd",
+        "openbsd",
+        "darwin",
+        "solaris",
+        "generic",
+        "zfs",
+        "unsupported"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "htop.c"
+        ],
+        "include_dirs": [
+          ".",
+          "linux",
+          "freebsd",
+          "dragonflybsd",
+          "netbsd",
+          "openbsd",
+          "darwin",
+          "solaris",
+          "unsupported"
+        ],
+        "build_tags": [
+          "HTOP_LINUX",
+          "HTOP_FREEBSD",
+          "HTOP_DRAGONFLYBSD",
+          "HTOP_NETBSD",
+          "HTOP_OPENBSD",
+          "HTOP_DARWIN",
+          "HTOP_SOLARIS",
+          "HTOP_UNSUPPORTED",
+          "HAVE_LIBNCURSESW",
+          "HAVE_LIBNCURSES",
+          "HAVE_AFFINITY",
+          "HAVE_LIBHWLOC",
+          "HAVE_BACKTRACE_SCREEN",
+          "HAVE_LIBUNWIND_PTRACE",
+          "HAVE_LOCAL_UNWIND",
+          "HAVE_DEMANGLING",
+          "HAVE_LIBCAP",
+          "HAVE_DELAYACCT",
+          "BUILD_WITH_CPU_TEMP",
+          "BUILD_STATIC",
+          "NDEBUG"
+        ]
+      }
+    },
+    {
+      "name": "pcp-htop",
+      "kind": "make-target",
+      "root": ".",
+      "manifest": "Makefile.am",
+      "source_roots": [
+        ".",
+        "pcp",
+        "linux",
+        "zfs",
+        "generic"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "pcp-htop.c"
+        ],
+        "include_dirs": [
+          ".",
+          "pcp"
+        ],
+        "build_tags": [
+          "HTOP_PCP",
+          "HAVE_LIBNCURSESW",
+          "HAVE_LIBNCURSES",
+          "HAVE_AFFINITY",
+          "HAVE_LIBHWLOC",
+          "HAVE_BACKTRACE_SCREEN",
+          "HAVE_LIBUNWIND_PTRACE",
+          "HAVE_LOCAL_UNWIND",
+          "HAVE_DEMANGLING",
+          "BUILD_STATIC",
+          "NDEBUG"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "autoconf",
+      "version": "2.69",
+      "declared_in": "configure.ac#AC_PREREQ"
+    },
+    {
+      "tool": "c",
+      "version": "c99",
+      "declared_in": "configure.ac#AM_CFLAGS"
+    },
+    {
+      "tool": "clang",
+      "version": "22",
+      "declared_in": ".github/workflows/ci.yml#jobs.build-ubuntu-latest-minimal-clang.env.CC"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "htop",
+      "name": "ncursesw",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "configure.ac#curses_pkg_names"
+    },
+    {
+      "unit": "htop",
+      "name": "hwloc",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-hwloc"
+    },
+    {
+      "unit": "htop",
+      "name": "libunwind",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--with-libunwind"
+    },
+    {
+      "unit": "htop",
+      "name": "libunwind-ptrace",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-backtrace"
+    },
+    {
+      "unit": "htop",
+      "name": "libiberty",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-demangling"
+    },
+    {
+      "unit": "htop",
+      "name": "libdemangle",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-demangling"
+    },
+    {
+      "unit": "htop",
+      "name": "libcap",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-capabilities"
+    },
+    {
+      "unit": "htop",
+      "name": "libnl-3.0",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-delayacct"
+    },
+    {
+      "unit": "htop",
+      "name": "libsensors",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-sensors"
+    },
+    {
+      "unit": "htop",
+      "name": "libsystemd",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#AC_CHECK_LIB"
+    },
+    {
+      "unit": "htop",
+      "name": "gpm",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-static"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "ncursesw",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "configure.ac#curses_pkg_names"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "libpcp",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "configure.ac#--enable-pcp"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "hwloc",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-hwloc"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "libunwind",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--with-libunwind"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "libunwind-ptrace",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-backtrace"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "libiberty",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-demangling"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "libdemangle",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-demangling"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "gpm",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-static"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "ncurses",
+      "unit": "htop",
+      "evidence": "configure.ac#L503"
+    },
+    {
+      "name": "ncurses",
+      "unit": "pcp-htop",
+      "evidence": "configure.ac#L503"
+    },
+    {
+      "name": "Performance Co-Pilot",
+      "unit": "pcp-htop",
+      "evidence": "configure.ac#L152"
+    },
+    {
+      "name": "Busted",
+      "unit": "htop",
+      "evidence": "test_spec.lua#L193"
+    }
+  ],
+  "services": [
+    {
+      "name": "Performance Co-Pilot pmcd",
+      "kind": "monitoring",
+      "evidence": "pcp/Platform.c#L374"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "GNU Autotools (autogen.sh and configure) runs shell scripts and compiles C feature probes to generate Makefile, config.h, htop.1, and pcp-htop.5; Daodan runs project build scripts only in a container."
+  },
+  "traps": [
+    "Makefile.am declares two mutually exclusive bin_PROGRAMS (htop vs pcp-htop) controlled by the HTOP_PCP Automake conditional (--enable-pcp), sharing almost all root C sources while selecting one of nine platform directories via $(my_htop_platform).",
+    "Makefile, configure, config.h, htop.1, and pcp-htop.5 do not exist in the git tree; they are generated by ./autogen.sh (autoreconf) and ./configure.",
+    "Include paths depend on the configured platform (-I\"$(top_srcdir)/$(my_htop_platform)\"): eight platform folders and pcp/ each define their own Platform.h and ProcessField.h.",
+    "On Linux, libsensors, libnl-3/libnl-genl-3, and libsystemd are loaded at runtime via dlopen unless --enable-static is enabled, so compile-time headers and runtime shared libraries diverge.",
+    "test_spec.lua is a Lua busted PTY test suite requiring luaposix and rote with no luarocks manifest, is not wired into Makefile.am or CI, and copies ./default.htoprc which is not present in the checkout.",
+    "pcp/columns/*, pcp/meters/*, and pcp/screens/* are extensionless INI-style PCP configuration files checked by check-pcp-style.sh, not source code.",
+    "m4/ax_check_compile_flag.m4 is vendored from GNU Autoconf Archive, README (to README.md) and CLAUDE.md (to AGENTS.md) are symlinks, and htop.1.in / pcp-htop.5.in are Roff manpage templates."
+  ],
+  "cases": [
+    "targets-as-units",
+    "file-in-several-units",
+    "build-variants",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "needs-build",
+    "build-generates-code"
+  ]
+}

@@ -1,3 +1,0 @@
-not applicable: the project's compiler is @astrojs/compiler 2.13.1
-
---- exit 0

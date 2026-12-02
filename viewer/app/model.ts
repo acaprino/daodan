@@ -3,22 +3,25 @@
 import type { Notify } from '@acaprino/imago';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
+import { reconcileProfile } from '../src/profiles.ts';
+import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, isReady, PRESELECTED, removeBody, removedWords, runBody, runOff, runWords, setBody, setWords, workOf,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, PRESELECTED, removeBody, removedWords, runBody,
+  runOff, runWords, setBody, setWords, workOf,
 } from './commands.ts';
-import type { CommandDraft } from './commands.ts';
+import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { isAsking } from './engine.ts';
-import { endName, graphKey, openWithout, rootOf, shownOpen } from './graph.ts';
+import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError, releaseBody } from './project.ts';
 import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
@@ -36,18 +39,21 @@ export function createModel(host: Host) {
   let storageAvailable = stored.available;
   let now: Snapshot = {
     kept: stored.kept, server: null, serverError: '',
-    checked: null, checkedUrl: '', branch: '', checking: false, checkError: '', selecting: false, selectError: '',
+    checked: null, checkedUrl: '', branch: '', checking: false, checkError: '', selecting: false, selectError: '', retrying: false,
     premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '',
-    graph: null, graphError: '', graphLoading: false, groupWanted: false,
+    graph: null, graphError: '', graphLoading: false,
+    flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
+    groupWanted: false,
     engineFromStep: false, pathPage: null, symbols: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
     hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {},
+    commandPicks: {}, envDrafts: {},
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
+  let flowsRun = '', flowsAsked = 0, flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
 
@@ -96,7 +102,7 @@ export function createModel(host: Host) {
     const first = firstStep({ server: found });  // the first step of the plan, once the state has one
     if (c && kept.runId !== c.run_id) {  // what the browser kept belongs to another run
       kept = { ...kept, analysisStage: kept.runId && kept.analysisStage !== REPOSITORY ? first ?? REPOSITORY : kept.analysisStage,
-        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [] };
+        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null };
     }
     if (!c && kept.runId) kept = { ...kept, runId: '' };
     if (now.selecting && !choosing && found.job?.state !== 'preparing') {  // until the choice is answered, a frame is of what was before it
@@ -111,8 +117,16 @@ export function createModel(host: Host) {
     if (kept !== now.kept) patch.kept = kept;
     set(patch);
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
-    if (grown) for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
-    if (linked) unlinkedPage.stale();
+    if (grown) {
+      for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
+      flowsRun = '';
+      flowDetailKey = '';
+    }
+    if (linked) {
+      unlinkedPage.stale();
+      flowsRun = '';
+      flowDetailKey = '';
+    }
     if (recorded && c) reread();
     else if (c && (linked || (grown && drawsGraph()))) loadGraph();
     loadViews();
@@ -137,6 +151,14 @@ export function createModel(host: Host) {
   function loadViews() {  // what the stage on screen draws, read once a run
     const c = ctx(now);
     if (c && graphRun !== graphKey(c.run_id, now.kept) && drawsGraph()) loadGraph();
+    if (c && now.kept.screen === 'graph') {
+      const profileKey = shownProfile(now.kept) ?? '';
+      if (flowsRun !== `${c.run_id} ${profileKey}`) loadFlows();
+      if (now.activeFlowRef !== null) {
+        const wantKey = `${c.run_id} ${now.activeFlowRef} ${JSON.stringify(shownOpen(now.kept))} ${profileKey}`;
+        if (flowDetailKey !== wantKey) loadFlowDetail(now.activeFlowRef);
+      }
+    }
     if (viewingPaths(now) && !now.pathPage) loadPathPage();
     const stage = now.kept.analysisStage;
     if (SHOWS_PREMAP.includes(stage)) premapPage.load();
@@ -155,10 +177,15 @@ export function createModel(host: Host) {
   // Another run is in view, or the same one chosen again: what was read of it goes, and an answer still to come changes nothing.
   function dropRun(): Partial<Snapshot> {
     graphRun = '';
+    flowsRun = '';
+    flowDetailKey = '';
     for (const page of [premapPage, entriesPage, unlinkedPage]) page.drop();
     graphAsked += 1;
+    flowsAsked += 1;
+    flowDetailAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
-      graphLoading: false, symbols: null, project: null, projectError: '', commandPicks: {} };
+      graphLoading: false, flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
+      symbols: null, project: null, projectError: '', commandPicks: {}, envDrafts: {} };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -194,10 +221,11 @@ export function createModel(host: Host) {
     if (!run || now.graphLoading) return;
     const mine = ++graphAsked, wanted = () => mine === graphAsked;
     let open = shownOpen(now.kept), key = graphKey(run, now.kept);
-    const ask = () => {  // a busy server is asked again for the groups that are open by then
+    const ask = () => {  // a busy server is asked again for the groups and natures active by then
       open = shownOpen(now.kept);
       key = graphKey(run, now.kept);
-      return get<Graph>('/api/app/graph' + (open.length ? `?${new URLSearchParams({ open: JSON.stringify(open) })}` : ''));
+      const query = graphQuery(now.kept).toString();
+      return get<Graph>('/api/app/graph' + (query ? `?${query}` : ''));
     };
     // The first grouping is never drawn from an opened graph; on the graph screen the last group to close stays drawn until the answer.
     const left = now.kept.screen !== 'graph' && !open.length && now.graph !== null && now.graph.open.length > 0;
@@ -207,7 +235,9 @@ export function createModel(host: Host) {
       if (!found || !wanted()) return;
       graphRun = key;
       const graphRoot = rootOf(found, now.kept.graphRoot);  // a group just opened keeps the focus inside it
-      set({ graph: found, graphError: '', symbols: null, ...(graphRoot !== now.kept.graphRoot && { kept: { ...now.kept, graphRoot } }) });
+      const graphProfile = reconcileProfile(now.kept.graphProfile, found.profiles);
+      const keptChanged = graphRoot !== now.kept.graphRoot || graphProfile !== now.kept.graphProfile;
+      set({ graph: found, graphError: '', symbols: null, ...(keptChanged && { kept: { ...now.kept, graphRoot, graphProfile } }) });
       loadProject();
     } catch (error) {
       if (!wanted()) return;
@@ -224,6 +254,68 @@ export function createModel(host: Host) {
     }
     if (wanted() && graphRun !== graphKey(run, now.kept)) return loadGraph();  // the groups wanted changed meanwhile
   }
+
+  // Flows of the active run, read from `/api/app/flow` once on the graph screen, and re-projected when open groups or profile change.
+  async function loadFlows(): Promise<void> {
+    const run = ctx(now)?.run_id;
+    const profile = shownProfile(now.kept);
+    const key = `${run ?? ''} ${profile ?? ''}`;
+    if (!run || flowsRun === key) return;
+    const mine = ++flowsAsked, wanted = () => mine === flowsAsked && ctx(now)?.run_id === run;
+    flowsRun = key;
+    const params = new URLSearchParams();
+    if (profile) params.set('profile', profile);
+    const query = params.toString();
+    try {
+      const json = await whenFree(() => get<unknown>('/api/app/flow' + (query ? `?${query}` : '')), () => undefined, wanted);
+      if (json === undefined || !wanted()) return;
+      const list = parseFlowList(json).flows;
+      const still = now.activeFlowRef !== null && list.some(item => item.ref === now.activeFlowRef);
+      set({
+        flows: list,
+        ...(now.activeFlowRef !== null && !still ? { activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null } : {}),
+      });
+    } catch {
+      if (wanted()) set({ flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
+    }
+  }
+
+  async function loadFlowDetail(ref: string): Promise<void> {
+    const run = ctx(now)?.run_id;
+    if (!run) return;
+    const open = shownOpen(now.kept);
+    const profile = shownProfile(now.kept);
+    const key = `${run} ${ref} ${JSON.stringify(open)} ${profile ?? ''}`;
+    const mine = ++flowDetailAsked, wanted = () => mine === flowDetailAsked && now.activeFlowRef === ref && ctx(now)?.run_id === run;
+    flowDetailKey = key;
+    set({ flowLoading: true, ...(now.activeFlow?.flow !== ref ? { activeFlow: null } : {}) });
+    const params = new URLSearchParams({ id: ref });
+    if (open.length) params.set('open', JSON.stringify(open));
+    if (profile) params.set('profile', profile);
+    try {
+      const json = await whenFree(() => get<unknown>(`/api/app/flow?${params}`), sayBusy, wanted);
+      if (json === undefined || !wanted()) return;
+      set({ activeFlow: parseFlowDetail(json), flowLoading: false });
+    } catch (error) {
+      if (!wanted()) return;
+      flowDetailKey = '';
+      set({ activeFlow: null, flowLoading: false });
+      say(causeOf(error), 'error');
+    }
+  }
+
+  function selectFlow(ref: string | null) {
+    if (ref === null) {
+      flowDetailAsked += 1;
+      flowDetailKey = '';
+      set({ activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
+      return;
+    }
+    const same = now.activeFlowRef === ref;
+    set({ activeFlowRef: ref, ...(same ? {} : { activeFlow: null, flowEdge: null }) });
+    if (!same || now.activeFlow === null) loadFlowDetail(ref);
+  }
+  const selectFlowEdge = (flowEdge: string | null) => set({ flowEdge });
 
   // -- the project file: its history and conflicts, and what the person changes by hand ---------------------------------
 
@@ -247,9 +339,15 @@ export function createModel(host: Host) {
   // the graph (`loadGraph`), once; a graph still to come is of the file before, so it is dropped and asked again.
   function reread() {
     graphRun = '';
+    flowsRun = '';
+    flowDetailKey = '';
     graphAsked += 1;
     set({ graphLoading: false });
     loadGraph();
+    if (now.kept.screen === 'graph') {
+      loadFlows();
+      if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
+    }
   }
   // One at a time; what came of it is said, a refusal stays until it is closed. True when the server took it.
   async function projectWork(work: string, path: string, body: unknown, done: string): Promise<boolean> {
@@ -268,6 +366,14 @@ export function createModel(host: Host) {
   }
   async function changeNode(ref: string, field: Field, value: string): Promise<boolean> {
     const ok = await projectWork('edit', '/api/app/project/edit', editBody(now.project, ref, field, value), 'Modifica salvata nel file di progetto.');
+    if (ok) reread();
+    return ok;
+  }
+  async function releaseNode(ref: string, field: Field): Promise<boolean> {
+    const done = field === 'name'
+      ? 'Nome ripristinato a quello dell’analisi.'
+      : 'Descrizione ripristinata a quella dell’analisi.';
+    const ok = await projectWork('release', '/api/app/project/release', releaseBody(now.project, ref, field), done);
     if (ok) reread();
     return ok;
   }
@@ -399,10 +505,13 @@ export function createModel(host: Host) {
 
   // -- where the person looks, and the graph ---------------------------------------------------------------------------
 
-  // What the person chose on a screen: other groups open are another graph.
+  // What the person chose on a screen: other groups open, another nature filter or another profile are another server view.
   function choose(patch: Partial<Kept>) {
     keep(patch);
-    if (patch.graphOpen) loadViews();
+    if (patch.graphOpen || patch.natures || patch.natureMode || 'graphProfile' in patch) {
+      if ('graphProfile' in patch) set({ flowEdge: null });
+      loadViews();
+    }
   }
   function navigate(screen: Place) {
     set({ kept: { ...now.kept, screen }, groupWanted: false, engineFromStep: false });
@@ -421,12 +530,17 @@ export function createModel(host: Host) {
   // A group chosen on the graph screen, which shows its details.
   const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphOpen }, groupWanted: true });
   function openGroup(id: string) {
-    chosen(id, [...new Set([...now.kept.graphOpen, id])]);
+    const nextOpen = [...new Set([...now.kept.graphOpen, id])];
+    // Expanding a `more:` block adds children inside the already-open parent group without changing root or opening an inspector.
+    if (blockGroupOf(id) !== null) set({ kept: { ...now.kept, graphOpen: nextOpen }, flowEdge: null });
+    else set({ kept: { ...now.kept, graphRoot: id, graphOpen: nextOpen }, groupWanted: true, flowEdge: null });
     loadGraph();
+    if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   function closeGroup(id: string) {  // the group closed is chosen again
-    chosen(id, openWithout(now.kept.graphOpen, now.graph, id));
+    set({ kept: { ...now.kept, graphRoot: id, graphOpen: openWithout(now.kept.graphOpen, now.graph, id) }, groupWanted: true, flowEdge: null });
     loadGraph();
+    if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   const toggleGroup = (id: string) => (now.graph?.open.some(group => group.id === id) ? closeGroup : openGroup)(id);  // by what is drawn
   function showNode(graphRoot: string) {  // from another screen: the node and what is next to it
@@ -439,7 +553,7 @@ export function createModel(host: Host) {
     navigate('graph');
   }
   function clearGraphFilters() {
-    keep({ graphSearch: '', graphDepth: 'all', graphDirection: 'both', graphKind: 'all' });
+    choose({ graphSearch: '', graphDepth: 'all', graphDirection: 'both', graphKind: 'all', natures: [], graphProfile: null });
     say('Filtri azzerati: tutti i gruppi del grafo sono visibili.');
   }
 
@@ -564,15 +678,52 @@ export function createModel(host: Host) {
   // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows
   // it, and the picks go. Nothing is sent while the analysis runs.
   const pickCommand = (slot: string, value: string) => set({ commandPicks: { ...now.commandPicks, [slot]: value } });
+  const editEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) =>
+    set({ envDrafts: { ...now.envDrafts, [slot]: update(now.envDrafts[slot] ?? {}) } });
+  const pickEnvProfile = (slot: string, profile: EnvProfile) =>
+    editEnvDraft(slot, current => ({ ...current, profile, vars: {} }));
+  const pickEnvVar = (slot: string, name: string, value: string) =>
+    editEnvDraft(slot, current => ({ ...current, vars: { ...current.vars, [name]: value === ENV_NONE ? null : value } }));
+  const editEnvValue = (slot: string, name: string, value: string) =>
+    editEnvDraft(slot, current => ({
+      ...current,
+      vars: { ...current.vars, [name]: ENV_USER },
+      customValues: { ...current.customValues, [name]: value },
+    }));
+  const addEnvVar = (slot: string, rawName: string, value: string) => {
+    const name = rawName.trim();
+    if (!ENV_NAME_RE.test(name)) return;
+    editEnvDraft(slot, current => ({
+      ...current,
+      added: current.added?.includes(name) ? current.added : [...(current.added ?? []), name],
+      vars: { ...current.vars, [name]: ENV_USER },
+      customValues: { ...current.customValues, [name]: value },
+    }));
+  };
+  const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
+    editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   async function runCommands(preselected: boolean): Promise<void> {
     if (runOff(now.server)) return;
-    const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks));
+    const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts);
     const done = await commandWork(preselected ? 'preselected' : 'run', body, runWords(preselected), '/api/app/run');
-    if (done && preselected) set({ commandPicks: {} });
+    if (done && preselected) set({ commandPicks: {}, envDrafts: {} });
+    else if (done) {
+      // Clear typed custom values from memory once accepted by the server; keep source selections visible.
+      const kept = Object.fromEntries(Object.entries(now.envDrafts).map(([key, draft]) => {
+        const { customValues: _drop, ...rest } = draft;
+        return [key, rest];
+      }));
+      set({ envDrafts: kept });
+    }
   }
 
   // The server's answer to these is its new state.
   const act = (path: string) => post<AppState>(path, {}).then(applyState).catch(error => say(causeOf(error), 'error'));
+  async function analyseAgain(): Promise<void> {
+    if (now.retrying) return;
+    set({ retrying: true });
+    try { await act('/api/app/retry'); } finally { set({ retrying: false }); }
+  }
 
   return {
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
@@ -592,13 +743,15 @@ export function createModel(host: Host) {
     retryPremap() { premapPage.load(); }, retryEntries() { entriesPage.load(); }, retryUnlinked() { unlinkedPage.load(); },
     retryGraph() { graphRun = ''; set({ graphError: '' }); loadGraph(); },
     selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), openGroup, closeGroup, toggleGroup,
+    selectFlow, selectFlowEdge,
     showNode, showFullGraph, clearGraphFilters,
     loadSymbols, retrySymbols: askSymbols,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
-    analyseAgain: () => act('/api/app/retry'), findLinks: () => act('/api/app/link'),
+    analyseAgain, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts,
-    showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand, runCommands,
-    changeNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
+    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, runCommands,
+    changeNode, releaseNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

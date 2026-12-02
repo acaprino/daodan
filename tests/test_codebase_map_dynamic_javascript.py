@@ -297,7 +297,7 @@ def test_fastapi_s_playwright_tests_run_as_before(tmp_path):
 
 
 def test_a_script_that_runs_bun_has_the_bun_the_project_declares(tmp_path):
-    """real-app-full-stack-fastapi: `test` is `bun run --filter frontend test`, and the frontend's `bunx
+    """full-stack-fastapi: `test` is `bun run --filter frontend test`, and the frontend's `bunx
     playwright test`; its workflows set up Bun 1.3.12. The preparation installs that Bun with mise beside the
     stated Node, so the script runs: what Bun's engine runs itself is not recorded, what it starts on Node is."""
     bun = {"tool": "bun", "version": "1.3.12", "declared_in": ".github/workflows/playwright.yml"}
@@ -456,7 +456,7 @@ def test_what_the_copy_of_the_project_left_out_is_a_gap_of_the_run(tmp_path):
 
 
 def test_the_tests_run_on_the_cpus_and_memory_of_the_ci_runner(tmp_path):
-    """mix-real-tududi: Jest starts a worker per CPU it sees but one, and the engine's host showed it 20; workers
+    """tududi: Jest starts a worker per CPU it sees but one, and the engine's host showed it 20; workers
     under the recorder take 2 to 3 GB each, and the 4 GB container killed them (SIGKILL). The tests run as on
     the runner GitHub hosts for the CI (ubuntu-latest: 4 CPUs, 16 GB): the memory, and the first 4 CPUs the
     container may use, the affinity runners count their workers by. That shape is the ceiling: a host with less
@@ -770,7 +770,7 @@ one.exports.run();
 
 
 def test_a_bundle_no_file_holds_runs_recorded_in_the_files_its_inline_map_names(tmp_path, node):
-    """real-app-jhipster-sample: Angular's unit-test builder bundles the sources into chunks (`chunk-*.js`, held
+    """jhipster-sample: Angular's unit-test builder bundles the sources into chunks (`chunk-*.js`, held
     in memory, no file of the project) that Vitest evaluates with their source map inline, whose sources are the
     files as written: a call is a site of the file the map leads to, where the same name is written there, and a
     function the bundle defines is placed in that file."""

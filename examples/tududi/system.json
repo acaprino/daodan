@@ -1,0 +1,2991 @@
+{
+  "case": "tududi",
+  "root": "tududi-71da9d7b-git",
+  "scope": "sistema",
+  "commit": "71da9d7b34dfd1600657e9c5ddf40420206fd263",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "tududi",
+      "type": "altro",
+      "members": ["."],
+      "what": "Full-stack self-hosted and hosted task, project, note, habit, and daily planning system packaged as one npm root with an Express/PostgreSQL backend, React/Webpack PWA frontend, EJS marketing site, CalDAV server, MCP server, and CI/release automation.",
+      "proof": [
+        {"at": "package.json:2", "has": "\"name\": \"tududi\""},
+        {"at": "package.json:3", "has": "\"version\": \"v2.0.0\""}
+      ]
+    },
+
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "tududi",
+      "on": ["Browser"],
+      "members": [
+        "frontend",
+        "public",
+        "webpack.config.js",
+        "tsconfig.json",
+        "tailwind.config.js",
+        "postcss.config.js",
+        "babel.config.js",
+        "jest.config.js"
+      ],
+      "what": "React and TypeScript single-page application bundled by Webpack with a PWA service worker for offline caching, background mutation sync, and Web Push.",
+      "proof": [
+        {"at": "webpack.config.js:34", "has": "entry: './frontend/index.tsx'"},
+        {"at": "frontend/index.tsx:116", "has": "createRoot(container)"}
+      ]
+    },
+    {
+      "name": "Marketing site",
+      "type": "applicazione",
+      "inside": "tududi",
+      "on": ["Browser"],
+      "members": ["backend/modules/landing"],
+      "what": "Server-rendered EJS marketing, Cloud pricing, legal, and contact website served by Express host-switching on TUDUDI_LANDING_HOSTS.",
+      "proof": [
+        {"at": "backend/app.js:291", "has": "landingModule.hostSwitch(config.landing)"},
+        {"at": "backend/modules/landing/routes.js:46", "has": "views', 'landing.ejs'"}
+      ]
+    },
+    {
+      "name": "Backend API",
+      "type": "servizio o API",
+      "inside": "tududi",
+      "members": [
+        "backend/app.js",
+        "backend/config/authConfig.js",
+        "backend/config/config.js",
+        "backend/config/hostedConfig.js",
+        "backend/config/plans.js",
+        "backend/config/quotes.yml",
+        "backend/config/swagger.js",
+        "backend/middleware",
+        "backend/modules/admin",
+        "backend/modules/admin-ai-usage",
+        "backend/modules/ai-assistant",
+        "backend/modules/apprise",
+        "backend/modules/areas",
+        "backend/modules/auth",
+        "backend/modules/backup",
+        "backend/modules/billing",
+        "backend/modules/blog",
+        "backend/modules/caldav",
+        "backend/modules/calendar-feeds",
+        "backend/modules/comments",
+        "backend/modules/daily-plan",
+        "backend/modules/demo",
+        "backend/modules/everyone",
+        "backend/modules/feature-flags",
+        "backend/modules/feedback",
+        "backend/modules/goals",
+        "backend/modules/groups",
+        "backend/modules/habits",
+        "backend/modules/inbox",
+        "backend/modules/mcp/routes.js",
+        "backend/modules/mcp/controller.js",
+        "backend/modules/mcp/httpTransport.js",
+        "backend/modules/mcp/middleware.js",
+        "backend/modules/mcp/index.js",
+        "backend/modules/members",
+        "backend/modules/mfa",
+        "backend/modules/notes",
+        "backend/modules/notifications",
+        "backend/modules/oauth",
+        "backend/modules/oidc",
+        "backend/modules/onboarding",
+        "backend/modules/people",
+        "backend/modules/projects",
+        "backend/modules/push",
+        "backend/modules/quotes",
+        "backend/modules/reports",
+        "backend/modules/search",
+        "backend/modules/shares",
+        "backend/modules/spreadsheets",
+        "backend/modules/tags",
+        "backend/modules/tasks",
+        "backend/modules/telegram",
+        "backend/modules/templates",
+        "backend/modules/url",
+        "backend/modules/users",
+        "backend/modules/views",
+        "backend/modules/webhooks",
+        "backend/services",
+        "backend/shared",
+        "backend/utils",
+        "backend/emails",
+        "backend/cmd",
+        "backend/docs",
+        "backend/scripts",
+        "backend/seeders",
+        "backend/tests",
+        "backend/jest.config.js",
+        "backend/eslint.config.js",
+        "backend/.env.example",
+        "backend/.prettierignore",
+        "backend/.prettierrc.json"
+      ],
+      "what": "Express HTTP server providing versioned REST APIs (/api and /api/v1), CalDAV/WebDAV endpoints, HTTP MCP endpoint, host-switched blog SSR, scheduled cron jobs, and Telegram polling.",
+      "proof": [
+        {"at": "backend/app.js:24", "has": "const app = express();"},
+        {"at": "backend/app.js:673", "has": "app.listen(config.port, config.host"}
+      ]
+    },
+    {
+      "name": "MCP stdio server",
+      "type": "servizio o API",
+      "inside": "tududi",
+      "members": [
+        "backend/modules/mcp/server.js",
+        "backend/modules/mcp/toolRegistry.js",
+        "backend/modules/mcp/tools"
+      ],
+      "what": "Standalone Model Context Protocol server over stdio exposing 65 task, project, note, habit, inbox, goal, tag, area, view, comment, and people tools authenticated by TUDUDI_API_TOKEN.",
+      "proof": [
+        {"at": "backend/modules/mcp/server.js:108", "has": "new StdioServerTransport()"},
+        {"at": "package.json:60", "has": "\"mcp:start\": \"cd backend && node modules/mcp/server.js\""}
+      ]
+    },
+    {
+      "name": "Database",
+      "type": "database",
+      "inside": "tududi",
+      "on": ["Postgres"],
+      "members": [
+        "backend/models",
+        "backend/config/db.js",
+        "backend/config/database.js",
+        "backend/config/database-settings.js",
+        "backend/config/legacySqlite.js",
+        "backend/migrations",
+        ".sequelizerc",
+        "backend/.sequelizerc"
+      ],
+      "what": "PostgreSQL relational schema managed via Sequelize (62 models, 3 tag join tables, and the Sessions table) plus Umzug/sequelize-cli migrations and legacy SQLite upgrade guard.",
+      "proof": [
+        {"at": "backend/config/db.js:31", "has": "dialect: 'postgres'"},
+        {"at": "backend/models/index.js:6", "has": "new Sequelize(dbConfig)"}
+      ]
+    },
+    {
+      "name": "E2E tests",
+      "type": "altro",
+      "inside": "tududi",
+      "members": ["e2e"],
+      "what": "Playwright end-to-end Chromium browser test suite with dedicated PostgreSQL test database reset and local backend/frontend orchestration scripts.",
+      "proof": [
+        {"at": "e2e/playwright.config.ts:9", "has": "export default defineConfig("},
+        {"at": "e2e/bin/run-e2e.sh:127", "has": "npx playwright test --config=e2e/playwright.config.ts"}
+      ]
+    },
+    {
+      "name": "Container and release scripts",
+      "type": "altro",
+      "inside": "tududi",
+      "members": [
+        "Dockerfile",
+        ".dockerignore",
+        "docker-compose.yml",
+        "docker-compose.dev.yml",
+        "scripts",
+        "linguaisync.config.js",
+        ".env.example"
+      ],
+      "what": "Multi-stage Docker image definition, production and development Compose stacks, runtime entrypoint, PostgreSQL backup script, dev launcher, release scripts, and i18n translation sync configuration.",
+      "proof": [
+        {"at": "Dockerfile:7", "has": "FROM --platform=$BUILDPLATFORM node:22-alpine AS builder"},
+        {"at": "docker-compose.yml:27", "has": "image: chrisvel/tududi:latest"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "tududi",
+      "members": [".github"],
+      "what": "GitHub Actions workflows for continuous integration, multi-architecture Docker publishing and releases, and repository contribution/CodeQL settings.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:1", "has": "name: CI"},
+        {"at": ".github/workflows/release.yml:1", "has": "name: Release"}
+      ]
+    },
+
+    {
+      "name": "Sign-in and registration",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Login.tsx",
+        "frontend/components/Register.tsx",
+        "frontend/components/DemoEntry.tsx",
+        "frontend/components/Auth"
+      ],
+      "routes": [
+        "GET /login",
+        "GET /register",
+        "GET /forgot-password",
+        "GET /reset-password",
+        "GET /sign-in-link",
+        "GET /auth/callback/:provider",
+        "GET /demo"
+      ],
+      "what": "Authentication screens for email/password login, TOTP/recovery-code MFA prompt, OIDC SSO buttons and callback, registration with Turnstile CAPTCHA, password reset, member sign-in link redemption, and one-click demo entry.",
+      "proof": [
+        {"at": "frontend/App.tsx:814", "has": "path=\"/login\" element={<Login />}"},
+        {"at": "frontend/App.tsx:816", "has": "path=\"/register\" element={<Register />}"}
+      ]
+    },
+    {
+      "name": "Onboarding welcome",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["frontend/components/Onboarding", "frontend/utils/onboardingService.ts"],
+      "routes": ["GET /welcome"],
+      "what": "First-run starter template picker and embedded YouTube welcome video shown before entering Today.",
+      "proof": [
+        {"at": "frontend/App.tsx:445", "has": "path=\"/welcome\""},
+        {"at": "frontend/components/Onboarding/Welcome.tsx:54", "has": "youtube-nocookie.com/embed"}
+      ]
+    },
+    {
+      "name": "Today and daily plan",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/DailyPlan",
+        "frontend/store/dailyPlanStore.ts",
+        "frontend/utils/dailyPlanService.ts"
+      ],
+      "routes": ["GET /today", "GET /today/plan"],
+      "what": "Daily workspace and Plan My Day interactive prioritization, time-estimation, and wrap-up screens.",
+      "proof": [
+        {"at": "frontend/App.tsx:443", "has": "path=\"/today\" element={<TodayPage />}"},
+        {"at": "frontend/App.tsx:461", "has": "path=\"/today/plan\""}
+      ]
+    },
+    {
+      "name": "Inbox",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Inbox",
+        "frontend/components/Capture",
+        "frontend/utils/inboxService.ts",
+        "frontend/utils/shareTargetService.ts"
+      ],
+      "routes": ["GET /inbox"],
+      "what": "Quick-capture and PWA share-target triage screen converting captured items and attachments into tasks, projects, or notes with NLP text analysis.",
+      "proof": [
+        {"at": "frontend/App.tsx:551", "has": "path=\"/inbox\" element={<InboxItems />}"},
+        {"at": "public/manifest.json:14", "has": "\"action\": \"/inbox\""}
+      ]
+    },
+    {
+      "name": "Tasks and boards",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Tasks.tsx",
+        "frontend/components/Task",
+        "frontend/components/Eisenhower",
+        "frontend/components/Kanban",
+        "frontend/components/Focus",
+        "frontend/components/Spreadsheet",
+        "frontend/utils/tasksService.ts",
+        "frontend/utils/commentsService.ts",
+        "frontend/utils/spreadsheetService.ts"
+      ],
+      "routes": [
+        "GET /tasks",
+        "GET /upcoming",
+        "GET /task/:uid",
+        "GET /task/:uid/details",
+        "GET /boards/eisenhower",
+        "GET /boards/kanban"
+      ],
+      "what": "Task lists, upcoming queue, task detail view with subtasks, relations, comments, attachments, Eisenhower matrix, Kanban board, focus mode, and CSV/Excel import-export.",
+      "proof": [
+        {"at": "frontend/App.tsx:503", "has": "path=\"/tasks\""},
+        {"at": "frontend/App.tsx:532", "has": "path=\"/boards/eisenhower\""}
+      ]
+    },
+    {
+      "name": "Projects and templates",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Projects.tsx",
+        "frontend/components/Project",
+        "frontend/components/Templates",
+        "frontend/utils/projectsService.ts",
+        "frontend/utils/templatesService.ts"
+      ],
+      "routes": [
+        "GET /projects",
+        "GET /projects/completed",
+        "GET /project/:uidSlug",
+        "GET /templates"
+      ],
+      "what": "Project directory, completed project history, project workspace with sharing and attachments, and reusable local or marketplace templates.",
+      "proof": [
+        {"at": "frontend/App.tsx:562", "has": "path=\"/projects\" element={<Projects />}"},
+        {"at": "frontend/App.tsx:561", "has": "path=\"/templates\" element={<Templates />}"}
+      ]
+    },
+    {
+      "name": "Areas, goals, and tags",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Areas.tsx",
+        "frontend/components/Area",
+        "frontend/components/Goals.tsx",
+        "frontend/components/Goal",
+        "frontend/components/Tags.tsx",
+        "frontend/components/Tag",
+        "frontend/components/Views.tsx",
+        "frontend/components/ViewDetail.tsx",
+        "frontend/components/View",
+        "frontend/components/UniversalSearch",
+        "frontend/utils/areasService.ts",
+        "frontend/utils/goalsService.ts",
+        "frontend/utils/tagsService.ts",
+        "frontend/utils/searchService.ts"
+      ],
+      "routes": [
+        "GET /areas",
+        "GET /area/:uidSlug",
+        "GET /goals",
+        "GET /goal/:uidSlug",
+        "GET /tags",
+        "GET /tag/:uidSlug",
+        "GET /views",
+        "GET /views/:uid"
+      ],
+      "what": "Organization screens for Areas, Goals, Tags, saved smart Views, and universal search.",
+      "proof": [
+        {"at": "frontend/App.tsx:571", "has": "path=\"/areas\" element={<Areas />}"},
+        {"at": "frontend/App.tsx:581", "has": "path=\"/goals\" element={<Goals />}"}
+      ]
+    },
+    {
+      "name": "Notes and public notes",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Notes.tsx",
+        "frontend/components/Note",
+        "frontend/components/PublicNote",
+        "frontend/utils/notesService.ts",
+        "frontend/utils/publicNotesService.ts"
+      ],
+      "routes": [
+        "GET /notes",
+        "GET /notes/:uid",
+        "GET /note/:uidSlug",
+        "GET /public/notes/:token"
+      ],
+      "what": "Markdown notes workspace with CodeMirror editor, Mermaid diagrams, wiki backlinks, attachments, and unauthenticated public note reader.",
+      "proof": [
+        {"at": "frontend/App.tsx:595", "has": "path=\"/notes\" element={<Notes />}"},
+        {"at": "frontend/App.tsx:375", "has": "path=\"/public/notes/:token\""}
+      ]
+    },
+    {
+      "name": "Habits",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["frontend/components/Habits", "frontend/utils/habitsService.ts"],
+      "routes": ["GET /habits", "GET /habit/:uid"],
+      "what": "Recurring habit tracker and completion history screen.",
+      "proof": [
+        {"at": "frontend/App.tsx:552", "has": "path=\"/habits\" element={<Habits />}"},
+        {"at": "frontend/App.tsx:558", "has": "path=\"/habit/:uid\""}
+      ]
+    },
+    {
+      "name": "Calendar",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Calendar.tsx",
+        "frontend/components/Calendar",
+        "frontend/components/CalendarFeeds",
+        "frontend/components/CalDAV",
+        "frontend/utils/calendarFeedsService.ts",
+        "frontend/utils/caldavService.ts"
+      ],
+      "routes": ["GET /calendar"],
+      "what": "Calendar view displaying scheduled tasks alongside subscribed external iCal feeds and CalDAV sync settings.",
+      "proof": [
+        {"at": "frontend/App.tsx:601", "has": "path=\"/calendar\" element={<Calendar />}"}
+      ]
+    },
+    {
+      "name": "Insights and reports",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Insights",
+        "frontend/components/Productivity",
+        "frontend/components/AI",
+        "frontend/utils/aiAssistantService.ts",
+        "frontend/utils/taskEventService.ts"
+      ],
+      "routes": [
+        "GET /insights/daily-brief",
+        "GET /insights/productivity",
+        "GET /insights/reports"
+      ],
+      "what": "AI daily brief, productivity analytics, and completion reports screens.",
+      "proof": [
+        {"at": "frontend/App.tsx:540", "has": "path=\"/insights/daily-brief\""},
+        {"at": "frontend/App.tsx:548", "has": "path=\"/insights/reports\""}
+      ]
+    },
+    {
+      "name": "People, groups, and collaboration",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/People",
+        "frontend/components/Everyone",
+        "frontend/components/Groups",
+        "frontend/components/Notifications",
+        "frontend/components/Feedback",
+        "frontend/utils/peopleService.ts",
+        "frontend/utils/everyoneService.ts",
+        "frontend/utils/groupsService.ts",
+        "frontend/utils/membersService.ts",
+        "frontend/utils/sharesService.ts",
+        "frontend/utils/feedbackService.ts"
+      ],
+      "routes": ["GET /people", "GET /person/:uid", "GET /everyone", "GET /groups/:uid"],
+      "what": "People directory, Everyone shared collaborator board, group workspaces, in-app notifications dropdown, and feedback form.",
+      "proof": [
+        {"at": "frontend/App.tsx:642", "has": "path=\"/people\" element={<PeopleList />}"},
+        {"at": "frontend/App.tsx:648", "has": "path=\"/everyone\""}
+      ]
+    },
+    {
+      "name": "Profile and settings",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Profile",
+        "frontend/components/Backup",
+        "frontend/components/Billing",
+        "frontend/components/About.tsx",
+        "frontend/utils/profileService.ts",
+        "frontend/utils/apiKeysService.ts",
+        "frontend/utils/mfaService.ts",
+        "frontend/utils/oidcService.ts",
+        "frontend/utils/backupService.ts",
+        "frontend/utils/billingService.ts",
+        "frontend/utils/paddleCheckout.ts",
+        "frontend/utils/pushService.ts",
+        "frontend/utils/appriseService.ts",
+        "frontend/utils/webhooksService.ts"
+      ],
+      "routes": ["GET /profile", "GET /backup", "GET /subscription/new", "GET /about"],
+      "what": "User profile, appearance, API keys, MFA, OIDC account linking, Telegram, Web Push, Apprise, webhooks, CalDAV, AI assistant settings, backup/restore, and hosted billing/subscription paywall.",
+      "proof": [
+        {"at": "frontend/App.tsx:603", "has": "path=\"/profile\""},
+        {"at": "frontend/App.tsx:618", "has": "path=\"/backup\""},
+        {"at": "frontend/App.tsx:399", "has": "path=\"/subscription/new\""}
+      ]
+    },
+    {
+      "name": "Admin console",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": [
+        "frontend/components/Admin",
+        "frontend/utils/adminBillingService.ts",
+        "frontend/utils/adminAiUsageService.ts",
+        "frontend/utils/adminEmailsService.ts",
+        "frontend/utils/adminOidcConfigService.ts",
+        "frontend/utils/adminWaitlistService.ts"
+      ],
+      "routes": [
+        "GET /admin",
+        "GET /admin/users",
+        "GET /admin/billing",
+        "GET /admin/ai-usage",
+        "GET /admin/feedback",
+        "GET /admin/waitlist"
+      ],
+      "what": "Administrator dashboard for user/member/role management, MFA resets, OIDC configuration, billing overrides, AI usage metrics, feedback review, waitlist exports, and blog settings.",
+      "proof": [
+        {"at": "frontend/App.tsx:681", "has": "path=\"/admin\""},
+        {"at": "frontend/App.tsx:781", "has": "path=\"/admin/users\""}
+      ]
+    },
+    {
+      "name": "Blog",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["frontend/components/Blog", "frontend/utils/blogService.ts"],
+      "routes": ["GET /blog/*"],
+      "what": "Public blog reader built on publicly shared notes, rendered at /blog inside the SPA or at root on TUDUDI_BLOG_HOSTS.",
+      "proof": [
+        {"at": "frontend/App.tsx:387", "has": "path=\"/blog/*\""},
+        {"at": "frontend/index.tsx:121", "has": "isBlogSite ? ("}
+      ]
+    },
+    {
+      "name": "PWA service worker",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["public/sw.js", "public/manifest.json", "frontend/utils/swUtils.ts"],
+      "what": "Browser service worker caching static shell and GET API responses, queuing offline mutations, replaying them on Background Sync, and displaying incoming Web Push notifications.",
+      "proof": [
+        {"at": "frontend/index.tsx:48", "has": "navigator.serviceWorker.register(swUrl)"},
+        {"at": "public/sw.js:353", "has": "self.addEventListener('push'"}
+      ]
+    },
+    {
+      "name": "Offline sync queue",
+      "type": "coda",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["public/sw.js::openQueueDb", "store:indexeddb/tududi-offline"],
+      "what": "Browser IndexedDB object store tududi-sync-queue holding offline API mutations tagged with sessionUserId until Background Sync replays them.",
+      "proof": [
+        {"at": "public/sw.js:6", "has": "const SYNC_QUEUE = 'tududi-sync-queue';"},
+        {"at": "public/sw.js:452", "has": "indexedDB.open('tududi-offline', 1)"}
+      ]
+    },
+    {
+      "name": "Session cookie",
+      "type": "entità",
+      "inside": "Web app",
+      "on": ["Browser"],
+      "members": ["backend/app.js::sessionMiddleware", "store:cookies/connect.sid"],
+      "what": "HTTP-only express-session cookie identifying the authenticated browser session backed by PostgreSQL Sessions.",
+      "proof": [
+        {"at": "backend/app.js:245", "has": "const sessionMiddleware = session({"}
+      ]
+    },
+
+    {
+      "name": "Landing and Cloud pages",
+      "type": "schermata",
+      "inside": "Marketing site",
+      "on": ["Browser"],
+      "members": [
+        "backend/modules/landing/views",
+        "backend/modules/landing/public",
+        "backend/modules/landing/locales",
+        "backend/modules/landing/i18n.js"
+      ],
+      "routes": [
+        "GET /",
+        "GET /cloud",
+        "GET /terms",
+        "GET /privacy",
+        "GET /refunds",
+        "GET /contact"
+      ],
+      "what": "Localized server-rendered EJS marketing homepage, Cloud pricing page, legal documents, and contact form with consent-gated Google Analytics and Dyneteq stats.",
+      "proof": [
+        {"at": "backend/modules/landing/routes.js:433", "has": "router.get(landingPaths,"},
+        {"at": "backend/modules/landing/views/partials/head-assets.ejs:10", "has": "https://dyneteq.com/admin/s.js"}
+      ]
+    },
+    {
+      "name": "Landing routes and stats",
+      "type": "servizio o API",
+      "inside": "Marketing site",
+      "members": [
+        "backend/modules/landing/routes.js",
+        "backend/modules/landing/stats.js",
+        "backend/modules/landing/index.js"
+      ],
+      "routes": [
+        "POST /waitlist",
+        "POST /contact",
+        "GET /robots.txt",
+        "GET /sitemap.xml"
+      ],
+      "what": "Host-switched marketing router handling waitlist captures, contact mail delivery, sitemap/robots generation, and background fetching of GitHub, Docker Hub, and Discord counts.",
+      "proof": [
+        {"at": "backend/modules/landing/routes.js:483", "has": "'/waitlist'"},
+        {"at": "backend/modules/landing/stats.js:34", "has": "https://api.github.com/repos/chrisvel/tududi"}
+      ]
+    },
+
+    {
+      "name": "Auth and identity routes",
+      "type": "autenticazione",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/auth",
+        "backend/modules/mfa",
+        "backend/modules/oidc",
+        "backend/modules/oauth",
+        "backend/modules/demo/routes.js",
+        "backend/middleware/auth.js",
+        "backend/middleware/captcha.js",
+        "backend/middleware/csrf.js",
+        "backend/config/authConfig.js"
+      ],
+      "routes": [
+        "POST /api/login",
+        "POST /api/login/mfa",
+        "POST /api/register",
+        "GET /api/verify-email",
+        "POST /api/forgot-password",
+        "POST /api/reset-password",
+        "POST /api/sign-in-link/redeem",
+        "POST /api/demo/login",
+        "GET /api/oidc/auth/:slug",
+        "GET /api/oidc/callback/:slug",
+        "GET /.well-known/oauth-protected-resource"
+      ],
+      "what": "Session, API key (tt_*), OAuth2 JWT, OIDC SSO, TOTP MFA, Cloudflare Turnstile CAPTCHA, member sign-in link, CSRF, and demo sandbox authentication handlers.",
+      "proof": [
+        {"at": "backend/modules/auth/routes.js:43", "has": "router.post('/login'"},
+        {"at": "backend/middleware/auth.js:32", "has": "const requireAuth = async"}
+      ]
+    },
+    {
+      "name": "Tasks, inbox, and daily plan routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/tasks/routes.js",
+        "backend/modules/tasks/events.js",
+        "backend/modules/tasks/order",
+        "backend/modules/tasks/relations",
+        "backend/modules/tasks/attachments.js",
+        "backend/modules/tasks/repository.js",
+        "backend/modules/tasks/operations",
+        "backend/modules/tasks/queries",
+        "backend/modules/tasks/core",
+        "backend/modules/inbox",
+        "backend/modules/daily-plan",
+        "backend/modules/comments",
+        "backend/modules/habits/routes.js",
+        "backend/modules/habits/controller.js",
+        "backend/modules/habits/service.js",
+        "backend/modules/habits/habitService.js",
+        "backend/modules/habits/habitEngine.js",
+        "backend/modules/onboarding",
+        "backend/modules/quotes",
+        "backend/modules/url"
+      ],
+      "routes": [
+        "GET /api/tasks",
+        "POST /api/task",
+        "PATCH /api/task/:uid",
+        "DELETE /api/task/:uid",
+        "POST /api/inbox",
+        "GET /api/daily-plan",
+        "GET /api/habits",
+        "GET /api/url/title"
+      ],
+      "what": "Core task, subtask, recurrence, inbox capture/NLP analysis, daily plan, habit tracking, comment, onboarding starter, quote, and URL metadata preview API endpoints.",
+      "proof": [
+        {"at": "backend/modules/tasks/routes.js:180", "has": "router.get('/tasks'"},
+        {"at": "backend/modules/inbox/routes.js:11", "has": "router.post('/inbox'"}
+      ]
+    },
+    {
+      "name": "Projects, organization, and notes routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/projects/routes.js",
+        "backend/modules/projects/controller.js",
+        "backend/modules/projects/service.js",
+        "backend/modules/projects/repository.js",
+        "backend/modules/projects/attachmentRoutes.js",
+        "backend/modules/areas",
+        "backend/modules/goals",
+        "backend/modules/tags",
+        "backend/modules/notes",
+        "backend/modules/views",
+        "backend/modules/templates",
+        "backend/modules/search",
+        "backend/modules/reports",
+        "backend/modules/spreadsheets"
+      ],
+      "routes": [
+        "GET /api/projects",
+        "POST /api/project",
+        "GET /api/areas",
+        "GET /api/goals",
+        "GET /api/notes",
+        "GET /api/public/notes/:token",
+        "GET /api/marketplace/templates",
+        "POST /api/imports",
+        "GET /api/export/tasks"
+      ],
+      "what": "API routes for projects, areas, goals, tags, private and public notes, saved views, local and marketplace templates, universal search, reports, and CSV/Excel spreadsheet import and export.",
+      "proof": [
+        {"at": "backend/modules/projects/routes.js:58", "has": "router.get('/projects'"},
+        {"at": "backend/modules/spreadsheets/routes.js:97", "has": "'/imports'"}
+      ]
+    },
+    {
+      "name": "Collaboration and people routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/people",
+        "backend/modules/members",
+        "backend/modules/groups",
+        "backend/modules/shares",
+        "backend/modules/everyone"
+      ],
+      "routes": [
+        "GET /api/people",
+        "POST /api/members",
+        "POST /api/members/:id/sign-in-link",
+        "GET /api/groups",
+        "GET /api/shares",
+        "GET /api/everyone"
+      ],
+      "what": "Workspace collaboration APIs for people contacts, member provisioning and sign-in links, user groups, resource sharing permissions, and the Everyone dashboard.",
+      "proof": [
+        {"at": "backend/modules/members/routes.js:12", "has": "'/members'"},
+        {"at": "backend/modules/everyone/routes.js:8", "has": "router.get('/everyone'"}
+      ]
+    },
+    {
+      "name": "Notifications and messaging routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/notifications",
+        "backend/modules/push",
+        "backend/modules/apprise",
+        "backend/modules/telegram/routes.js",
+        "backend/modules/telegram/controller.js",
+        "backend/modules/telegram/service.js",
+        "backend/modules/telegram/telegramApi.js",
+        "backend/modules/telegram/telegramNotificationService.js",
+        "backend/modules/webhooks"
+      ],
+      "routes": [
+        "GET /api/notifications",
+        "POST /api/push/subscriptions",
+        "PUT /api/apprise/config",
+        "POST /api/telegram/start-polling",
+        "POST /api/webhooks"
+      ],
+      "what": "API routes and outbound dispatchers for in-app notifications, Web Push VAPID subscriptions, Apprise server relay, Telegram bot setup and alerts, and HMAC-signed user webhooks.",
+      "proof": [
+        {"at": "backend/modules/push/routes.js:10", "has": "router.post('/push/subscriptions'"},
+        {"at": "backend/modules/webhooks/routes.js:15", "has": "'/webhooks'"}
+      ]
+    },
+    {
+      "name": "AI assistant routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": ["backend/modules/ai-assistant", "backend/modules/admin-ai-usage"],
+      "routes": [
+        "GET /api/ai-assistant/config",
+        "POST /api/ai-assistant/daily-brief",
+        "POST /api/ai-assistant/task-insights",
+        "POST /api/ai-assistant/project-insights",
+        "GET /api/admin/ai-usage"
+      ],
+      "what": "AI assistant endpoints generating daily briefs, task insights, and project insights via OpenAI-compatible chat completions with usage tracking and SSRF protection.",
+      "proof": [
+        {"at": "backend/modules/ai-assistant/routes.js:11", "has": "'/ai-assistant/daily-brief'"},
+        {"at": "backend/modules/ai-assistant/service.js:254", "has": "client.chat.completions.create"}
+      ]
+    },
+    {
+      "name": "CalDAV and calendar feed routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/caldav/routes.js",
+        "backend/modules/caldav/api",
+        "backend/modules/caldav/webdav",
+        "backend/modules/caldav/protocol",
+        "backend/modules/caldav/icalendar",
+        "backend/modules/caldav/middleware",
+        "backend/modules/caldav/repositories",
+        "backend/modules/caldav/services/safe-request.js",
+        "backend/modules/calendar-feeds"
+      ],
+      "routes": [
+        "ALL /.well-known/caldav",
+        "PROPFIND /caldav/:username/tasks/",
+        "GET /caldav/:username/tasks/:uid",
+        "PUT /caldav/:username/tasks/:uid",
+        "POST /api/caldav/sync/calendars/:id",
+        "GET /api/calendar-feeds/events"
+      ],
+      "what": "CalDAV/WebDAV VTODO server for native calendar clients (Basic and Bearer auth), remote calendar management APIs, and read-only external iCal feed fetcher.",
+      "proof": [
+        {"at": "backend/modules/caldav/routes.js:33", "has": "router.all('/.well-known/caldav'"},
+        {"at": "backend/modules/calendar-feeds/routes.js:8", "has": "router.get('/calendar-feeds/events'"}
+      ]
+    },
+    {
+      "name": "Billing and subscriptions routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/billing",
+        "backend/middleware/entitlements.js",
+        "backend/services/entitlementsService.js",
+        "backend/config/plans.js"
+      ],
+      "routes": [
+        "GET /api/billing",
+        "POST /api/billing/checkout",
+        "POST /api/billing/portal",
+        "POST /api/billing/webhook",
+        "GET /billing/pay"
+      ],
+      "what": "Hosted-mode subscription checkout, plan switching, customer portal, raw-body signed webhook receiver for Stripe, Paddle, and Lemon Squeezy, Paddle payment page, and entitlement gate.",
+      "proof": [
+        {"at": "backend/app.js:182", "has": "billing/webhook"},
+        {"at": "backend/modules/billing/routes.js:20", "has": "router.post('/billing/checkout'"}
+      ]
+    },
+    {
+      "name": "User profile and backup routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/users",
+        "backend/modules/backup",
+        "backend/services/backupService.js",
+        "backend/services/userDataTransfer.js",
+        "backend/services/accountErasureService.js"
+      ],
+      "routes": [
+        "GET /api/profile",
+        "PATCH /api/profile",
+        "DELETE /api/profile",
+        "POST /api/profile/api-keys",
+        "POST /api/backup/export",
+        "POST /api/backup/import"
+      ],
+      "what": "Profile settings, avatar upload, password change, API key issuance/revocation, account erasure, and gzipped JSON user backup export/import endpoints.",
+      "proof": [
+        {"at": "backend/modules/users/routes.js:56", "has": "router.get('/profile'"},
+        {"at": "backend/modules/backup/routes.js:34", "has": "router.post('/backup/export'"}
+      ]
+    },
+    {
+      "name": "Admin, feedback, and blog routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/admin",
+        "backend/modules/feedback",
+        "backend/modules/blog",
+        "backend/modules/feature-flags",
+        "backend/services/waitlistService.js",
+        "backend/services/visitService.js",
+        "backend/services/emailDeliveryService.js"
+      ],
+      "routes": [
+        "GET /api/admin/overview",
+        "GET /api/admin/users",
+        "PUT /api/admin/oidc-config",
+        "GET /api/admin/waitlist",
+        "POST /api/feedback",
+        "GET /api/public/blog",
+        "GET /api/feature-flags"
+      ],
+      "what": "Admin operations, manual user lifecycle emails, OIDC DB settings, waitlist management, feedback inbox, feature flags, visit tracking, and host-switched/API blog publishing.",
+      "proof": [
+        {"at": "backend/modules/admin/routes.js:17", "has": "router.get('/admin/overview'"},
+        {"at": "backend/modules/blog/routes.js:13", "has": "router.get('/public/blog'"}
+      ]
+    },
+    {
+      "name": "MCP HTTP endpoint",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/mcp/routes.js",
+        "backend/modules/mcp/controller.js",
+        "backend/modules/mcp/httpTransport.js",
+        "backend/modules/mcp/middleware.js"
+      ],
+      "routes": [
+        "GET /api/mcp/status",
+        "GET /api/mcp/config",
+        "GET /api/mcp/tools",
+        "POST /api/mcp"
+      ],
+      "what": "Streamable HTTP Model Context Protocol endpoint inside Express authenticated with API key or OAuth2 Bearer JWT.",
+      "proof": [
+        {"at": "backend/modules/mcp/routes.js:22", "has": "'/mcp'"},
+        {"at": "backend/modules/mcp/httpTransport.js:81", "has": "new StreamableHTTPServerTransport"}
+      ]
+    },
+    {
+      "name": "Health and API docs",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/services/healthService.js",
+        "backend/config/swagger.js",
+        "backend/docs/swagger"
+      ],
+      "routes": ["GET /api/health", "GET /api/health/ready", "GET /api-docs"],
+      "what": "Unauthenticated liveness and database/migration readiness probes plus auth-protected Swagger/OpenAPI documentation UI.",
+      "proof": [
+        {"at": "backend/app.js:482", "has": "app.get(`${basePath}/health`"},
+        {"at": "backend/app.js:469", "has": "'/api-docs'"}
+      ]
+    },
+    {
+      "name": "Task scheduler",
+      "type": "lavoro a orario",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/tasks/taskScheduler.js",
+        "backend/modules/tasks/taskReminderService.js",
+        "backend/modules/tasks/dueTaskService.js",
+        "backend/modules/tasks/deferredTaskService.js",
+        "backend/modules/tasks/taskSummaryService.js",
+        "backend/modules/projects/dueProjectService.js",
+        "backend/modules/habits/habitReminderService.js",
+        "backend/services/trialLifecycleService.js",
+        "backend/services/engagementEmailService.js",
+        "backend/services/jobLock.js"
+      ],
+      "what": "Seventeen node-cron jobs guarded by PostgreSQL advisory locks: task and habit reminders, due/deferred task and project checks, Telegram summaries, token/rate-limit/visit cleanup, hosted trial lifecycle and erasure, and webhook delivery/summaries.",
+      "proof": [
+        {"at": "backend/modules/tasks/taskScheduler.js:110", "has": "cron.schedule(cronExpression, jobHandler, jobConfig)"},
+        {"at": "backend/app.js:627", "has": "await taskScheduler.initialize();"}
+      ]
+    },
+    {
+      "name": "CalDAV sync scheduler",
+      "type": "lavoro a orario",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/caldav/services/sync-scheduler.js",
+        "backend/modules/caldav/sync"
+      ],
+      "what": "Scheduled node-cron job (default every 15 minutes) acquiring a PostgreSQL advisory lock to pull and push tasks against remote CalDAV servers.",
+      "proof": [
+        {"at": "backend/modules/caldav/services/sync-scheduler.js:29", "has": "cron.schedule(cronExpression"},
+        {"at": "backend/app.js:631", "has": "await caldavSyncScheduler.initialize();"}
+      ]
+    },
+    {
+      "name": "Telegram poller",
+      "type": "lavoro a orario",
+      "inside": "Backend API",
+      "members": [
+        "backend/modules/telegram/telegramInitializer.js",
+        "backend/modules/telegram/telegramPoller.js"
+      ],
+      "what": "Leader-elected background interval poller reading Telegram getUpdates for configured users and saving incoming messages into Inbox.",
+      "proof": [
+        {"at": "backend/modules/telegram/telegramInitializer.js:26", "has": "tryBecomeLeader('telegram-poller')"},
+        {"at": "backend/modules/telegram/telegramPoller.js:615", "has": "setInterval(async () =>"}
+      ]
+    },
+    {
+      "name": "Demo reset timer",
+      "type": "lavoro a orario",
+      "inside": "Backend API",
+      "members": ["backend/app.js::startServer", "backend/modules/demo/service.js", "backend/modules/demo/seed.js"],
+      "what": "Periodic setInterval job (default every 60 minutes) wiping and re-seeding the public demo account when TUDUDI_DEMO_ENABLED=true.",
+      "proof": [
+        {"at": "backend/app.js:640", "has": "setInterval(() => {"},
+        {"at": "backend/modules/demo/service.js:111", "has": "async function resetDemo("}
+      ]
+    },
+    {
+      "name": "Uploads storage",
+      "type": "filesystem",
+      "inside": "Backend API",
+      "members": [
+        "backend/services/entityAttachments.js",
+        "backend/modules/tasks/attachments.js",
+        "backend/middleware/uploadsAccess.js",
+        "backend/utils/attachment-utils.js",
+        "backend/utils/image-upload.js",
+        "store:files/uploads"
+      ],
+      "routes": ["GET /api/uploads/*"],
+      "what": "On-disk upload directory (TUDUDI_UPLOAD_PATH, default backend/uploads or /app/uploads) storing avatars, project images, and task/inbox/project/note attachments served behind authentication and access control.",
+      "proof": [
+        {"at": "backend/app.js:376", "has": "express.static(config.uploadPath"},
+        {"at": "backend/config/config.js:349", "has": "process.env.TUDUDI_UPLOAD_PATH"}
+      ]
+    },
+    {
+      "name": "Backups storage",
+      "type": "filesystem",
+      "inside": "Backend API",
+      "members": [
+        "backend/services/backupService.js::getBackupsDirectory",
+        "store:files/backups"
+      ],
+      "what": "On-disk directory (TUDUDI_BACKUP_PATH, default backend/backups or /app/backups) holding per-user gzipped JSON backup archives and pg_dump exports.",
+      "proof": [
+        {"at": "backend/config/config.js:354", "has": "process.env.TUDUDI_BACKUP_PATH"},
+        {"at": "backend/services/backupService.js:184", "has": "fs.writeFile(filePath, compressed)"}
+      ]
+    },
+    {
+      "name": "Email delivery service",
+      "type": "funzionalità",
+      "inside": "Backend API",
+      "members": ["backend/services/emailService.js", "backend/emails"],
+      "what": "Localized HTML/text email renderer and Nodemailer SMTP transport sending verification, password reset, member invite, trial lifecycle, engagement, security, and contact messages.",
+      "proof": [
+        {"at": "backend/services/emailService.js:49", "has": "nodemailer.createTransport(transportOptions)"},
+        {"at": "backend/services/emailService.js:108", "has": "transporter.sendMail(mailOptions)"}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/user.js",
+        "backend/models/role.js",
+        "backend/models/account.js",
+        "backend/models/user_mfa.js",
+        "backend/models/user_recovery_code.js",
+        "backend/models/api_token.js",
+        "backend/models/oidc_identity.js",
+        "backend/models/oidc_state_nonce.js",
+        "backend/models/memberSignInLink.js",
+        "backend/models/auth_audit_log.js",
+        "store:database/users",
+        "store:database/roles",
+        "store:database/accounts",
+        "store:database/api_tokens",
+        "store:database/oidc_identities",
+        "store:database/Sessions"
+      ],
+      "what": "User accounts, roles, workspace accounts, MFA secrets and recovery codes, hashed API tokens, OIDC identities and nonces, member sign-in links, auth audit logs, and Express sessions.",
+      "proof": [
+        {"at": "backend/models/user.js:1", "has": "DataTypes"},
+        {"at": "backend/app.js:36", "has": "new SequelizeStore"}
+      ]
+    },
+    {
+      "name": "Task",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/task.js",
+        "backend/models/task_event.js",
+        "backend/models/task_relation.js",
+        "backend/models/task_attachment.js",
+        "backend/models/recurringCompletion.js",
+        "backend/models/comment.js",
+        "backend/models/comment_reaction.js",
+        "backend/models/user_task_order.js",
+        "store:database/tasks",
+        "store:database/task_events",
+        "store:database/task_attachments",
+        "store:database/comments"
+      ],
+      "what": "Tasks, habits, subtasks, recurrence completions, relations, activity events, comments and reactions, manual ordering, and attachment metadata.",
+      "proof": [
+        {"at": "backend/models/index.js:11", "has": "require('./task')(sequelize)"},
+        {"at": "backend/models/index.js:140", "has": "Task.hasMany(TaskEvent"}
+      ]
+    },
+    {
+      "name": "Inbox item",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/inbox_item.js",
+        "backend/models/inbox_item_attachment.js",
+        "store:database/inbox_items",
+        "store:database/inbox_item_attachments"
+      ],
+      "what": "Unprocessed capture items from the web app, PWA share target, MCP, or Telegram polling and their attachment metadata.",
+      "proof": [
+        {"at": "backend/models/index.js:14", "has": "require('./inbox_item')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Project",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/project.js",
+        "backend/models/project_attachment.js",
+        "backend/models/user_project_area.js",
+        "backend/models/user_project_order.js",
+        "store:database/projects",
+        "store:database/project_attachments"
+      ],
+      "what": "Projects, reusable project templates, attachments, and per-user area placement and ordering.",
+      "proof": [
+        {"at": "backend/models/index.js:10", "has": "require('./project')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Area and goal",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/area.js",
+        "backend/models/goal.js",
+        "backend/models/user_area_order.js",
+        "backend/models/user_goal_order.js",
+        "store:database/areas",
+        "store:database/goals"
+      ],
+      "what": "Life/work areas, long-term goals, and per-user display ordering.",
+      "proof": [
+        {"at": "backend/models/index.js:9", "has": "require('./area')(sequelize)"},
+        {"at": "backend/models/index.js:50", "has": "require('./goal')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Note",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/note.js",
+        "backend/models/note_attachment.js",
+        "store:database/notes",
+        "store:database/note_attachments"
+      ],
+      "what": "Markdown notes, public share tokens used by public notes and the blog, and note attachment records.",
+      "proof": [
+        {"at": "backend/models/index.js:13", "has": "require('./note')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Tag and view",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/tag.js",
+        "backend/models/view.js",
+        "store:database/tags",
+        "store:database/tasks_tags",
+        "store:database/notes_tags",
+        "store:database/projects_tags",
+        "store:database/views"
+      ],
+      "what": "User and system tags, many-to-many tag join tables for tasks, notes, and projects, and saved custom views.",
+      "proof": [
+        {"at": "backend/models/index.js:206", "has": "through: 'tasks_tags'"},
+        {"at": "backend/models/index.js:27", "has": "require('./view')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Daily plan",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/daily_plan.js",
+        "backend/models/daily_plan_item.js",
+        "store:database/daily_plans",
+        "store:database/daily_plan_items"
+      ],
+      "what": "Daily plan containers and prioritized task items for each user and date.",
+      "proof": [
+        {"at": "backend/models/index.js:48", "has": "require('./daily_plan')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Person and group",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/person.js",
+        "backend/models/userGroup.js",
+        "backend/models/userGroupMember.js",
+        "backend/models/permission.js",
+        "backend/models/groupShare.js",
+        "backend/models/groupPermission.js",
+        "backend/models/action.js",
+        "store:database/people",
+        "store:database/user_groups",
+        "store:database/permissions"
+      ],
+      "what": "People contacts (including auto-synced self-person rows), user groups, memberships, sharing permissions, and permission audit actions.",
+      "proof": [
+        {"at": "backend/models/index.js:53", "has": "require('./person')(sequelize)"},
+        {"at": "backend/models/index.js:21", "has": "require('./permission')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Notification and webhook",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/notification.js",
+        "backend/models/push_subscription.js",
+        "backend/models/webhook.js",
+        "backend/models/webhook_delivery.js",
+        "backend/models/email_delivery.js",
+        "store:database/notifications",
+        "store:database/push_subscriptions",
+        "store:database/webhooks",
+        "store:database/webhook_deliveries",
+        "store:database/email_deliveries"
+      ],
+      "what": "In-app notifications, browser Web Push subscriptions, user webhook configurations, queued/retried webhook deliveries, and lifecycle email delivery records.",
+      "proof": [
+        {"at": "backend/models/index.js:30", "has": "require('./notification')(sequelize)"},
+        {"at": "backend/models/index.js:66", "has": "require('./webhook')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Calendar and sync state",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/caldav_calendar.js",
+        "backend/models/caldav_remote_calendar.js",
+        "backend/models/caldav_sync_state.js",
+        "backend/models/caldav_occurrence_override.js",
+        "backend/models/calendar_token.js",
+        "backend/models/calendar_feed.js",
+        "store:database/caldav_calendars",
+        "store:database/caldav_remote_calendars",
+        "store:database/caldav_sync_state",
+        "store:database/calendar_feeds"
+      ],
+      "what": "Local and remote CalDAV calendar records, per-task sync ETags/conflicts, recurrence overrides, calendar tokens, and external iCal feed URLs.",
+      "proof": [
+        {"at": "backend/models/index.js:40", "has": "require('./caldav_calendar')(sequelize)"},
+        {"at": "backend/models/index.js:47", "has": "require('./calendar_feed')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Billing and usage",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/billing_account.js",
+        "backend/models/billing_event.js",
+        "backend/models/usage_counter.js",
+        "store:database/billing_accounts",
+        "store:database/billing_events",
+        "store:database/usage_counters"
+      ],
+      "what": "Hosted subscription state, idempotent payment provider webhook events, and monthly AI/resource usage counters.",
+      "proof": [
+        {"at": "backend/models/index.js:58", "has": "require('./billing_account')(sequelize)"},
+        {"at": "backend/models/index.js:63", "has": "require('./usage_counter')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Backup and import job",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/backup.js",
+        "backend/models/import_job.js",
+        "store:database/backups",
+        "store:database/import_jobs"
+      ],
+      "what": "Metadata rows for saved user backup files and staged CSV/Excel spreadsheet import jobs.",
+      "proof": [
+        {"at": "backend/models/index.js:36", "has": "require('./backup')(sequelize)"},
+        {"at": "backend/models/index.js:68", "has": "require('./import_job')(sequelize)"}
+      ]
+    },
+    {
+      "name": "Site and admin record",
+      "type": "entità",
+      "inside": "Database",
+      "on": ["Database"],
+      "members": [
+        "backend/models/setting.js",
+        "backend/models/rate_limit.js",
+        "backend/models/waitlist_subscriber.js",
+        "backend/models/site_visit.js",
+        "backend/models/feedback.js",
+        "store:database/settings",
+        "store:database/rate_limits",
+        "store:database/waitlist_subscribers",
+        "store:database/site_visits",
+        "store:database/feedback"
+      ],
+      "what": "Instance-wide settings (VAPID keys, OIDC DB config, registration toggle, blog root note), persistent rate-limit buckets, waitlist signups, anonymous visit counters, and user feedback.",
+      "proof": [
+        {"at": "backend/models/index.js:29", "has": "require('./setting')(sequelize)"},
+        {"at": "backend/models/index.js:60", "has": "require('./waitlist_subscriber')(sequelize)"}
+      ]
+    },
+
+    {
+      "name": "CI workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/ci.yml"],
+      "what": "GitHub Actions CI pipeline running ESLint, database prepare/migrate verification on PostgreSQL 16, Jest backend tests, and Webpack frontend production build.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:13", "has": "test:"},
+        {"at": ".github/workflows/ci.yml:60", "has": "npm run backend:test"}
+      ]
+    },
+    {
+      "name": "Docker publish workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/docker-publish.yml"],
+      "what": "Multi-platform (linux/amd64 and linux/arm64) Docker image builder and publisher to Docker Hub and GHCR, GitHub Release creator, and Discord announcer.",
+      "proof": [
+        {"at": ".github/workflows/docker-publish.yml:137", "has": "chrisvel/tududi"},
+        {"at": ".github/workflows/docker-publish.yml:211", "has": "ghcr.io/chrisvel/tududi"}
+      ]
+    },
+    {
+      "name": "Release workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/release.yml"],
+      "what": "Manual workflow_dispatch release pipeline cutting a semantic version tag, invoking Docker publish, and dispatching hosted deployment to tududi/ci.",
+      "proof": [
+        {"at": ".github/workflows/release.yml:87", "has": "./scripts/create-version.sh --no-push"},
+        {"at": ".github/workflows/release.yml:130", "has": "repos/tududi/ci/dispatches"}
+      ]
+    },
+
+    {
+      "name": "Account user",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["frontend/components/Login.tsx:363", "frontend/components/Tasks.tsx:388"],
+      "what": "Authenticated person managing tasks, projects, notes, habits, daily plans, backups, and personal integrations.",
+      "proof": [
+        {"at": "frontend/components/Login.tsx:363", "has": "<form onSubmit={handleSubmit}>"}
+      ]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["backend/modules/admin/routes.js:17", "frontend/App.tsx:683"],
+      "what": "Instance administrator managing users, roles, OIDC settings, billing overrides, waitlist, feedback, AI usage, and blog setup.",
+      "proof": [
+        {"at": "frontend/App.tsx:683", "has": "currentUser?.is_admin === true"}
+      ]
+    },
+    {
+      "name": "Visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["backend/modules/landing/routes.js:433", "frontend/components/PublicNote/PublicNotePage.tsx:34"],
+      "what": "Unauthenticated person browsing the marketing site, blog, public notes, or opening the public demo sandbox.",
+      "proof": [
+        {"at": "backend/modules/landing/views/landing.ejs:885", "has": "action=\"/waitlist\""}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["package.json:9", ".github/workflows/release.yml:15"],
+      "what": "Developer or maintainer running local development, tests, database scripts, or cutting releases.",
+      "proof": [
+        {"at": "package.json:9", "has": "scripts/start-all-dev.sh"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["public/index.html:5", "public/sw.js:35", "e2e/playwright.config.ts:25"],
+      "what": "Web browser or installed PWA running the React application, service worker, cookies, localStorage, and IndexedDB.",
+      "proof": [
+        {"at": "public/index.html:5", "has": "width=device-width"},
+        {"at": "e2e/playwright.config.ts:25", "has": "Desktop Chrome"}
+      ]
+    },
+    {
+      "name": "CalDAV client",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["backend/modules/caldav/routes.js:41", "backend/modules/caldav/routes.js:184"],
+      "what": "External CalDAV/VTODO application (such as Tasks.org, DAVx5, or Apple Reminders/accountsd) syncing tasks over WebDAV/CalDAV.",
+      "proof": [
+        {"at": "backend/modules/caldav/routes.js:41", "has": "iOS accountsd probes PROPFIND"}
+      ]
+    },
+    {
+      "name": "MCP client",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["backend/modules/mcp/server.js:26", "backend/modules/mcp/routes.js:20"],
+      "what": "AI assistant host (such as Claude Desktop or a remote OAuth2 MCP client) invoking tududi tools over stdio or Streamable HTTP.",
+      "proof": [
+        {"at": "backend/modules/mcp/server.js:26", "has": "Claude Desktop config"}
+      ]
+    },
+
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "primary relational database and advisory lock coordinator",
+      "mode": "TCP SQL queries through Sequelize and pg",
+      "evidence": ["backend/config/db.js:31", "docker-compose.yml:11", ".github/workflows/ci.yml:18"],
+      "what": "PostgreSQL 16 server hosting all application tables, sessions, rate-limit counters, and job advisory locks.",
+      "proof": [
+        {"at": "docker-compose.yml:11", "has": "image: postgres:16-alpine"},
+        {"at": "backend/config/db.js:31", "has": "dialect: 'postgres'"}
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "outgoing transactional, lifecycle, and contact email",
+      "mode": "SMTP protocol through Nodemailer",
+      "evidence": ["backend/services/emailService.js:49", "backend/config/config.js:82"],
+      "what": "Operator-configured SMTP relay delivering verification, password reset, invite, trial lifecycle, engagement, security, and contact form emails.",
+      "proof": [
+        {"at": "backend/services/emailService.js:49", "has": "nodemailer.createTransport"}
+      ]
+    },
+    {
+      "name": "Telegram",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "telegram",
+      "family": "piattaforma di integrazione",
+      "role": "two-way task capture bot and notification/summary channel",
+      "mode": "HTTPS polling (getUpdates) and sendMessage API calls",
+      "evidence": [
+        "backend/modules/telegram/telegramApi.js:4",
+        "backend/modules/telegram/telegramPoller.js:137",
+        "backend/modules/telegram/service.js:22"
+      ],
+      "what": "Telegram Bot API (api.telegram.org) polled for user messages and called to send notifications and scheduled task summaries.",
+      "proof": [
+        {"at": "backend/modules/telegram/telegramApi.js:4", "has": "https://api.telegram.org/bot"}
+      ]
+    },
+    {
+      "name": "Openai",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "provider",
+      "role": "LLM completions for daily brief, day planning, task/project insights, and dev locale translation",
+      "mode": "HTTPS chat completions via OpenAI SDK (configurable base URL for OpenAI-compatible servers)",
+      "evidence": [
+        "backend/modules/ai-assistant/service.js:4",
+        "backend/modules/ai-assistant/service.js:254",
+        "linguaisync.config.js:8"
+      ],
+      "what": "OpenAI or operator/user-configured OpenAI-compatible LLM API powering AI assistant features and linguaisync translations.",
+      "proof": [
+        {"at": "backend/modules/ai-assistant/service.js:125", "has": "new OpenAI(options)"}
+      ]
+    },
+    {
+      "name": "Stripe",
+      "type": "gateway",
+      "position": "external",
+      "registry": "stripe",
+      "family": "provider",
+      "role": "hosted subscription checkout, customer portal, and billing webhooks",
+      "mode": "Stripe Node SDK API calls and signed HTTPS webhooks",
+      "evidence": [
+        "backend/modules/billing/stripeClient.js:27",
+        "backend/modules/billing/providers/stripe.js:60",
+        "backend/modules/billing/providers/stripe.js:113"
+      ],
+      "what": "Stripe payment gateway used in hosted mode for subscriptions, billing portal, and webhook status sync.",
+      "proof": [
+        {"at": "backend/modules/billing/providers/stripe.js:60", "has": "stripe.checkout.sessions.create"}
+      ]
+    },
+    {
+      "name": "Paddle",
+      "type": "gateway",
+      "position": "external",
+      "registry": "paddle",
+      "family": "provider",
+      "role": "merchant-of-record subscription checkout, overlay widget, and billing webhooks",
+      "mode": "HTTPS API calls, browser Paddle.js overlay, and HMAC-signed webhooks",
+      "evidence": [
+        "backend/modules/billing/providers/paddle.js:19",
+        "backend/modules/billing/payPage.js:32",
+        "frontend/utils/paddleCheckout.ts:11"
+      ],
+      "what": "Paddle Billing API and Paddle.js client checkout used in hosted mode for subscriptions, invoices, and webhooks.",
+      "proof": [
+        {"at": "backend/modules/billing/providers/paddle.js:19", "has": "https://api.paddle.com"},
+        {"at": "frontend/utils/paddleCheckout.ts:11", "has": "https://cdn.paddle.com/paddle/v2/paddle.js"}
+      ]
+    },
+    {
+      "name": "Lemon Squeezy",
+      "type": "gateway",
+      "position": "external",
+      "registry": "lemonsqueezy",
+      "family": "provider",
+      "role": "merchant-of-record subscription checkout, customer portal, and billing webhooks",
+      "mode": "HTTPS JSON:API calls and HMAC-signed webhooks",
+      "evidence": [
+        "backend/modules/billing/providers/lemonsqueezy.js:16",
+        "backend/modules/billing/providers/lemonsqueezy.js:130"
+      ],
+      "what": "Lemon Squeezy billing API used in hosted mode for checkout, subscription management, and webhook updates.",
+      "proof": [
+        {"at": "backend/modules/billing/providers/lemonsqueezy.js:16", "has": "https://api.lemonsqueezy.com/v1"}
+      ]
+    },
+    {
+      "name": "OpenID Connect provider",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "single sign-on identity and OAuth2 access token signing keys",
+      "mode": "browser OIDC redirects, authorization code exchange, discovery, and JWKS fetch",
+      "evidence": [
+        "backend/modules/oidc/service.js:32",
+        "backend/modules/oidc/service.js:121",
+        "backend/modules/oidc/service.js:210"
+      ],
+      "what": "Administrator-configured OpenID Connect identity provider(s) supporting PKCE login, account linking, and Bearer JWT validation.",
+      "proof": [
+        {"at": "backend/modules/oidc/service.js:32", "has": "Issuer.discover(config.issuer)"}
+      ]
+    },
+    {
+      "name": "Cloudflare Turnstile",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "cloudflare.turnstile",
+      "family": "provider",
+      "role": "bot protection CAPTCHA on public authentication forms",
+      "mode": "browser widget script and server HTTPS POST to siteverify",
+      "evidence": [
+        "backend/middleware/captcha.js:15",
+        "frontend/components/Auth/CaptchaWidget.tsx:17"
+      ],
+      "what": "Cloudflare Turnstile widget and server-side token verification protecting registration, password reset, and verification resend.",
+      "proof": [
+        {"at": "backend/middleware/captcha.js:15", "has": "https://challenges.cloudflare.com/turnstile/v0/siteverify"}
+      ]
+    },
+    {
+      "name": "Browser push services",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "delivery of Web Push notifications to browsers (FCM, Apple, Mozilla, Windows)",
+      "mode": "VAPID-authenticated Web Push HTTPS POST via web-push",
+      "evidence": ["backend/modules/push/service.js:22", "backend/modules/push/service.js:189"],
+      "what": "Browser vendor push endpoints (fcm.googleapis.com, push.apple.com, push.services.mozilla.com, notify.windows.com) delivering notifications to the PWA service worker.",
+      "proof": [
+        {"at": "backend/modules/push/service.js:189", "has": "webpush.sendNotification("}
+      ]
+    },
+    {
+      "name": "Apprise server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "user-configured multi-channel notification relay",
+      "mode": "HTTPS POST to /notify/<key> on user-configured apprise-api server",
+      "evidence": ["backend/modules/apprise/service.js:144"],
+      "what": "User-supplied apprise-api instance receiving forwarded tududi notifications.",
+      "proof": [
+        {"at": "backend/modules/apprise/service.js:144", "has": "/notify/${encodeURIComponent(key)}"}
+      ]
+    },
+    {
+      "name": "Remote CalDAV servers",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "two-way remote VTODO/calendar synchronization",
+      "mode": "HTTPS CalDAV REPORT, PUT, and DELETE requests via axios",
+      "evidence": [
+        "backend/modules/caldav/sync/pull-phase.js:97",
+        "backend/modules/caldav/sync/push-phase.js:193"
+      ],
+      "what": "User-configured remote CalDAV servers (e.g. Nextcloud, Radicale, Fastmail) synchronized periodically and on demand.",
+      "proof": [
+        {"at": "backend/modules/caldav/sync/pull-phase.js:98", "has": "method: 'REPORT'"}
+      ]
+    },
+    {
+      "name": "External calendar feeds",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "read-only external iCalendar event sources",
+      "mode": "SSRF-guarded HTTPS GET requests for .ics files",
+      "evidence": ["backend/modules/calendar-feeds/fetcher.js:98"],
+      "what": "User-subscribed public or private iCalendar (.ics/webcal) URLs rendered on the Calendar screen.",
+      "proof": [
+        {"at": "backend/modules/calendar-feeds/fetcher.js:98", "has": "axios.get(currentUrl"}
+      ]
+    },
+    {
+      "name": "User webhook endpoints",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "outbound task event and summary delivery targets",
+      "mode": "HMAC-SHA256 signed HTTPS POST with retry queue",
+      "evidence": ["backend/modules/webhooks/dispatcher.js:153"],
+      "what": "User-configured HTTP webhook receivers (such as Slack, Discord, or custom automation servers) notified on task events and scheduled summaries.",
+      "proof": [
+        {"at": "backend/modules/webhooks/dispatcher.js:153", "has": "return safeRequest({"}
+      ]
+    },
+    {
+      "name": "Templates marketplace",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "remote catalog of installable project templates",
+      "mode": "HTTP GET requests to MARKETPLACE_URL with optional Bearer key",
+      "evidence": ["backend/modules/templates/service.js:496", "backend/modules/templates/service.js:549"],
+      "what": "Optional operator-configured remote template marketplace browsed and installed from the Templates screen.",
+      "proof": [
+        {"at": "backend/modules/templates/service.js:496", "has": "/api/marketplace/templates"}
+      ]
+    },
+    {
+      "name": "Jina Reader",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "jina-reader",
+      "family": "provider",
+      "role": "fallback URL metadata extraction proxy",
+      "mode": "HTTPS GET requests to https://r.jina.ai/<url>",
+      "evidence": ["backend/modules/url/service.js:339"],
+      "what": "r.jina.ai fallback proxy used when direct HTML fetch of a user-pasted URL fails to return title/Open Graph metadata.",
+      "proof": [
+        {"at": "backend/modules/url/service.js:339", "has": "https://r.jina.ai/${normalizedUrl}"}
+      ]
+    },
+    {
+      "name": "Youtube",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "youtube",
+      "family": "provider",
+      "role": "embedded onboarding welcome video and video thumbnail images",
+      "mode": "browser iframe to youtube-nocookie.com and thumbnail URLs on img.youtube.com",
+      "evidence": [
+        "frontend/components/Onboarding/Welcome.tsx:54",
+        "backend/modules/url/service.js:151"
+      ],
+      "what": "YouTube privacy-enhanced embed player shown during onboarding and YouTube thumbnail host used for URL previews.",
+      "proof": [
+        {"at": "frontend/components/Onboarding/Welcome.tsx:54", "has": "youtube-nocookie.com/embed"}
+      ]
+    },
+    {
+      "name": "Google Analytics",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google.analytics",
+      "family": "provider",
+      "role": "consent-gated marketing site analytics",
+      "mode": "browser gtag.js script loaded only after visitor grants consent",
+      "evidence": ["backend/modules/landing/views/partials/head-assets.ejs:26"],
+      "what": "Google Analytics 4 measurement property loaded dynamically on the marketing site when localStorage consent is granted.",
+      "proof": [
+        {"at": "backend/modules/landing/views/partials/head-assets.ejs:26", "has": "www.googletagmanager.com/gtag/js"}
+      ]
+    },
+    {
+      "name": "Dyneteq analytics",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "cookieless page view statistics for marketing and blog hosts",
+      "mode": "deferred browser script from dyneteq.com",
+      "evidence": [
+        "backend/modules/landing/views/partials/head-assets.ejs:10",
+        "backend/modules/blog/hostSwitch.js:20"
+      ],
+      "what": "Cookieless web analytics script loaded on the marketing site and on dedicated blog hosts.",
+      "proof": [
+        {"at": "backend/modules/blog/hostSwitch.js:20", "has": "https://dyneteq.com"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "runner of CI, multi-arch Docker publish, and release workflows",
+      "mode": "workflow files triggered by push, pull request, version tags, and manual dispatch",
+      "evidence": [
+        ".github/workflows/ci.yml:14",
+        ".github/workflows/docker-publish.yml:103",
+        ".github/workflows/release.yml:46"
+      ],
+      "what": "GitHub Actions runners executing tests, multi-platform container builds, GitHub Releases, and deployment dispatch.",
+      "proof": [
+        {"at": ".github/workflows/ci.yml:14", "has": "runs-on: ubuntu-latest"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "Git hosting, GitHub Releases, GHCR container registry, and public repository star stats",
+      "mode": "gh CLI/API calls, Docker pushes to ghcr.io, and HTTPS GET stats fetch",
+      "evidence": [
+        ".github/workflows/docker-publish.yml:199",
+        ".github/workflows/docker-publish.yml:267",
+        "backend/modules/landing/stats.js:34"
+      ],
+      "what": "GitHub platform hosting the source repository, releases, ghcr.io/chrisvel/tududi images, and public repository metadata.",
+      "proof": [
+        {"at": ".github/workflows/docker-publish.yml:199", "has": "registry: ghcr.io"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "base container images, published release images, and public pull count API",
+      "mode": "Docker image pull/push and HTTPS GET stats fetch",
+      "evidence": [
+        "Dockerfile:7",
+        ".github/workflows/docker-publish.yml:137",
+        "backend/modules/landing/stats.js:42"
+      ],
+      "what": "Docker Hub hosting node:22-alpine and postgres:16-alpine base images, chrisvel/tududi release images, and pull-count API.",
+      "proof": [
+        {"at": ".github/workflows/docker-publish.yml:211", "has": "chrisvel/tududi:$VERSION"}
+      ]
+    },
+    {
+      "name": "Discord",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "discord",
+      "family": "piattaforma di integrazione",
+      "role": "release announcement webhook channel and public community member count",
+      "mode": "HTTPS POST to DISCORD_WEBHOOK_URL in publish workflow and HTTPS GET invite count",
+      "evidence": [
+        ".github/workflows/docker-publish.yml:290",
+        "backend/modules/landing/stats.js:52"
+      ],
+      "what": "Discord community server receiving automated release embeds and providing public member counts for the marketing page.",
+      "proof": [
+        {"at": "backend/modules/landing/stats.js:52", "has": "discord.com/api/v10/invites"}
+      ]
+    },
+    {
+      "name": "Hosted deployment repository (tududi/ci)",
+      "type": "altro",
+      "position": "unseen",
+      "where": "Separate GitHub repository tududi/ci triggered via repository_dispatch from .github/workflows/release.yml:130 to deploy released images to app.tududi.com via Kamal",
+      "what": "External deployment repository receiving deploy dispatch events from the Release workflow and rolling out published GHCR images to app.tududi.com.",
+      "proof": [
+        {"at": ".github/workflows/release.yml:130", "has": "gh api repos/tududi/ci/dispatches"},
+        {"at": "Dockerfile:46", "has": "Kamal (the hosted deploy)"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Password sign-in with optional MFA",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Sign-in and registration",
+        "Auth and identity routes",
+        "User",
+        "Session cookie",
+        "Today and daily plan"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Sign-in and registration", "data": "email, password, and optional TOTP or recovery code", "kind": "attiva", "cite": "frontend/components/Login.tsx:363", "has": "onSubmit={handleSubmit}"},
+        {"from": "Sign-in and registration", "to": "Auth and identity routes", "data": "POST /api/login credentials (and POST /api/login/mfa when MFA is enabled)", "kind": "chiama", "cite": "frontend/components/Login.tsx:211", "has": "getApiPath('login')"},
+        {"from": "User", "to": "Auth and identity routes", "data": "password digest, verification flag, and MFA secret", "kind": "legge", "cite": "backend/modules/auth/service.js:284", "has": "User.findOne("},
+        {"from": "Auth and identity routes", "to": "User", "data": "session row and login audit entry", "kind": "scrive", "cite": "backend/modules/auth/controller.js:134", "has": "auditService.logLoginSuccess"},
+        {"from": "Auth and identity routes", "to": "Session cookie", "data": "HTTP-only session identifier cookie", "kind": "scrive", "cite": "backend/app.js:245", "has": "sessionMiddleware = session"},
+        {"from": "Sign-in and registration", "to": "Today and daily plan", "data": "navigation into authenticated workspace", "kind": "chiama", "cite": "frontend/App.tsx:441", "has": "Navigate to=\"/today\""}
+      ],
+      "entries": [
+        {"node": "Sign-in and registration", "kind": "controllo dell'interfaccia", "what": "Login form submit and MFA code submit"}
+      ],
+      "effects": [
+        {"node": "Session cookie", "kind": "state change", "what": "authenticated browser session cookie"},
+        {"node": "User", "kind": "state change", "what": "Sessions and auth_audit_log rows written"},
+        {"node": "Today and daily plan", "kind": "shown value", "what": "Today workspace (or /welcome for new users)"}
+      ]
+    },
+    {
+      "name": "Account registration and email verification",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Visitor",
+        "Sign-in and registration",
+        "Cloudflare Turnstile",
+        "Auth and identity routes",
+        "User",
+        "Email delivery service",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "Sign-in and registration", "data": "email, password, and CAPTCHA completion", "kind": "attiva", "cite": "frontend/components/Register.tsx:374", "has": "onSubmit={handleSubmit}"},
+        {"from": "Sign-in and registration", "to": "Cloudflare Turnstile", "data": "widget challenge execution returning captcha token", "kind": "usa", "cite": "frontend/components/Auth/CaptchaWidget.tsx:17", "has": "challenges.cloudflare.com/turnstile"},
+        {"from": "Sign-in and registration", "to": "Auth and identity routes", "data": "POST /api/register with credentials and captcha_token", "kind": "chiama", "cite": "frontend/components/Register.tsx:109", "has": "fetch('/api/register'"},
+        {"from": "Auth and identity routes", "to": "Cloudflare Turnstile", "data": "server-side CAPTCHA token verification", "kind": "chiama", "cite": "backend/middleware/captcha.js:38", "has": "verifyUrl || VERIFY_URL"},
+        {"from": "Auth and identity routes", "to": "User", "data": "unverified user record and verification token", "kind": "scrive", "cite": "backend/modules/auth/service.js:76", "has": "createUnverifiedUser"},
+        {"from": "Auth and identity routes", "to": "Email delivery service", "data": "verification email with token link", "kind": "chiama", "cite": "backend/modules/auth/service.js:83", "has": "sendVerificationEmail"},
+        {"from": "Email delivery service", "to": "SMTP mail server", "data": "SMTP verification message", "kind": "chiama", "cite": "backend/services/emailService.js:108", "has": "transporter.sendMail"},
+        {"from": "Visitor", "to": "Auth and identity routes", "data": "click on GET /api/verify-email?token=...", "kind": "attiva", "cite": "backend/modules/auth/routes.js:34", "has": "'/verify-email'"}
+      ],
+      "entries": [
+        {"node": "Sign-in and registration", "kind": "controllo dell'interfaccia", "what": "Register form submit"},
+        {"node": "Auth and identity routes", "kind": "rotta", "what": "GET /api/verify-email"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "verified user account created"},
+        {"node": "SMTP mail server", "kind": "emitted event", "what": "verification email sent"}
+      ]
+    },
+    {
+      "name": "OpenID Connect single sign-on",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Sign-in and registration",
+        "Auth and identity routes",
+        "OpenID Connect provider",
+        "User",
+        "Session cookie"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Sign-in and registration", "data": "click on configured SSO provider button", "kind": "attiva", "cite": "frontend/components/Auth/OIDCProviderButtons.tsx:49", "has": "/api/oidc/auth/${slug}"},
+        {"from": "Sign-in and registration", "to": "Auth and identity routes", "data": "GET /api/oidc/auth/:slug", "kind": "chiama", "cite": "backend/modules/oidc/routes.js:12", "has": "'/auth/:slug'"},
+        {"from": "Auth and identity routes", "to": "User", "data": "PKCE state and nonce record", "kind": "scrive", "cite": "backend/modules/oidc/service.js:70", "has": "stateManager.createState"},
+        {"from": "Auth and identity routes", "to": "OpenID Connect provider", "data": "OIDC discovery and browser authorization redirect", "kind": "chiama", "cite": "backend/modules/oidc/controller.js:83", "has": "res.redirect(authUrl)"},
+        {"from": "OpenID Connect provider", "to": "Auth and identity routes", "data": "authorization code and state at GET /api/oidc/callback/:slug", "kind": "chiama", "cite": "backend/modules/oidc/routes.js:14", "has": "'/callback/:slug'"},
+        {"from": "Auth and identity routes", "to": "OpenID Connect provider", "data": "PKCE authorization code exchanged for ID and access tokens", "kind": "chiama", "cite": "backend/modules/oidc/service.js:121", "has": "client.callback("},
+        {"from": "Auth and identity routes", "to": "User", "data": "linked OIDC identity and auto-provisioned user", "kind": "scrive", "cite": "backend/modules/oidc/controller.js:103", "has": "oidcService.handleCallback"},
+        {"from": "Auth and identity routes", "to": "Session cookie", "data": "authenticated session cookie", "kind": "scrive", "cite": "backend/app.js:245", "has": "sessionMiddleware = session"}
+      ],
+      "entries": [
+        {"node": "Sign-in and registration", "kind": "controllo dell'interfaccia", "what": "OIDC provider button"},
+        {"node": "Auth and identity routes", "kind": "rotta", "what": "GET /api/oidc/callback/:slug"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "OIDCIdentity linked and user authenticated"},
+        {"node": "Session cookie", "kind": "state change", "what": "browser session established"}
+      ]
+    },
+    {
+      "name": "Member sign-in link redemption",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Administrator",
+        "Collaboration and people routes",
+        "User",
+        "Account user",
+        "Sign-in and registration",
+        "Auth and identity routes",
+        "Session cookie"
+      ],
+      "arrows": [
+        {"from": "Administrator", "to": "Collaboration and people routes", "data": "POST /api/members/:id/sign-in-link for member without email", "kind": "attiva", "cite": "backend/modules/members/routes.js:31", "has": "'/members/:id/sign-in-link'"},
+        {"from": "Collaboration and people routes", "to": "User", "data": "hashed one-time sign-in link token", "kind": "scrive", "cite": "backend/modules/members/routes.js:33", "has": "membersController.createSignInLink"},
+        {"from": "Account user", "to": "Sign-in and registration", "data": "opens /sign-in-link and confirms sign-in", "kind": "attiva", "cite": "frontend/components/Auth/SignInLink.tsx:51", "has": "redeemSignInLink(token)"},
+        {"from": "Sign-in and registration", "to": "Auth and identity routes", "data": "POST /api/sign-in-link/peek and /redeem with token", "kind": "chiama", "cite": "backend/modules/auth/routes.js:61", "has": "'/sign-in-link/redeem'"},
+        {"from": "User", "to": "Auth and identity routes", "data": "matching unconsumed sign-in link and member record", "kind": "legge", "cite": "backend/modules/auth/controller.js:104", "has": "signInLinkService.consume"},
+        {"from": "Auth and identity routes", "to": "Session cookie", "data": "regenerated member session cookie", "kind": "scrive", "cite": "backend/modules/auth/controller.js:113", "has": "req.session.userId = member.id"}
+      ],
+      "entries": [
+        {"node": "Collaboration and people routes", "kind": "rotta", "what": "POST /api/members/:id/sign-in-link"},
+        {"node": "Sign-in and registration", "kind": "controllo dell'interfaccia", "what": "Sign-in link confirmation button"}
+      ],
+      "effects": [
+        {"node": "Session cookie", "kind": "state change", "what": "fresh browser session for the member"},
+        {"node": "User", "kind": "state change", "what": "sign-in link consumed and audit logged"}
+      ]
+    },
+    {
+      "name": "Public demo sandbox entry",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Visitor",
+        "Sign-in and registration",
+        "Auth and identity routes",
+        "User",
+        "Session cookie",
+        "Today and daily plan"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "Sign-in and registration", "data": "opens /demo", "kind": "attiva", "cite": "frontend/App.tsx:815", "has": "path=\"/demo\" element={<DemoEntry />}"},
+        {"from": "Sign-in and registration", "to": "Auth and identity routes", "data": "POST /api/demo/login", "kind": "chiama", "cite": "frontend/components/DemoEntry.tsx:15", "has": "getApiPath('demo/login')"},
+        {"from": "Auth and identity routes", "to": "User", "data": "ensures seeded non-admin demo user exists", "kind": "scrive", "cite": "backend/modules/demo/routes.js:26", "has": "demoService.ensureDemoUser()"},
+        {"from": "Auth and identity routes", "to": "Session cookie", "data": "session signed into shared demo account", "kind": "scrive", "cite": "backend/modules/demo/routes.js:29", "has": "req.session.userId = user.id"},
+        {"from": "Sign-in and registration", "to": "Today and daily plan", "data": "redirect to /today", "kind": "chiama", "cite": "frontend/components/DemoEntry.tsx:23", "has": "window.location.href = '/today'"}
+      ],
+      "entries": [
+        {"node": "Sign-in and registration", "kind": "rotta", "what": "GET /demo"}
+      ],
+      "effects": [
+        {"node": "Session cookie", "kind": "state change", "what": "demo session established"},
+        {"node": "Today and daily plan", "kind": "shown value", "what": "seeded demo workspace"}
+      ]
+    },
+    {
+      "name": "API key and OAuth2 Bearer authentication",
+      "area": "accesso e identità",
+      "types": ["tecnico"],
+      "nodes": [
+        "Account user",
+        "Profile and settings",
+        "User profile and backup routes",
+        "User",
+        "MCP client",
+        "Auth and identity routes",
+        "OpenID Connect provider"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Profile and settings", "data": "requests a new API key", "kind": "attiva", "cite": "frontend/components/Profile/ProfileSettings.tsx:420", "has": "createApiKey(payload)"},
+        {"from": "Profile and settings", "to": "User profile and backup routes", "data": "POST /api/profile/api-keys", "kind": "chiama", "cite": "backend/modules/users/routes.js:102", "has": "'/profile/api-keys'"},
+        {"from": "User profile and backup routes", "to": "User", "data": "bcrypt-hashed tt_* API token record", "kind": "scrive", "cite": "backend/modules/users/service.js:544", "has": "async createApiKey"},
+        {"from": "MCP client", "to": "Auth and identity routes", "data": "Authorization: Bearer token on API or /api/mcp requests", "kind": "chiama", "cite": "backend/middleware/auth.js:50", "has": "getBearerToken(req)"},
+        {"from": "User", "to": "Auth and identity routes", "data": "valid API token or linked OIDC identity", "kind": "legge", "cite": "backend/middleware/auth.js:57", "has": "findValidTokenByValue"},
+        {"from": "Auth and identity routes", "to": "OpenID Connect provider", "data": "remote JWKS public keys to verify OAuth2 JWT", "kind": "chiama", "cite": "backend/modules/oidc/service.js:210", "has": "createRemoteJWKSet"}
+      ],
+      "entries": [
+        {"node": "User profile and backup routes", "kind": "rotta", "what": "POST /api/profile/api-keys"},
+        {"node": "Auth and identity routes", "kind": "rotta", "what": "any authenticated /api/* request with Bearer token"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "api_tokens row created and last_used_at refreshed"}
+      ]
+    },
+
+    {
+      "name": "Task creation and webhook emission",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Tasks and boards",
+        "Tasks, inbox, and daily plan routes",
+        "Task",
+        "Notifications and messaging routes",
+        "Notification and webhook",
+        "User webhook endpoints"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Tasks and boards", "data": "new task fields, due date, project, and tags", "kind": "attiva", "cite": "frontend/components/Tasks.tsx:388", "has": "createTask(taskData"},
+        {"from": "Tasks and boards", "to": "Tasks, inbox, and daily plan routes", "data": "POST /api/task", "kind": "chiama", "cite": "frontend/utils/tasksService.ts:81", "has": "getApiPath('task')"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Task", "data": "new task row and task creation event", "kind": "scrive", "cite": "backend/modules/tasks/routes.js:516", "has": "taskRepository.create(taskAttributes)"},
+        {"from": "Task", "to": "Notifications and messaging routes", "data": "Task.afterCreate Sequelize webhook hook", "kind": "attiva", "cite": "backend/modules/webhooks/taskEvents.js:147", "has": "Task.addHook('afterCreate', 'webhooks', onCreate)"},
+        {"from": "Notifications and messaging routes", "to": "Notification and webhook", "data": "queued webhook delivery row for subscribed events", "kind": "scrive", "cite": "backend/modules/webhooks/dispatcher.js:114", "has": "WebhookDelivery.create"},
+        {"from": "Notifications and messaging routes", "to": "User webhook endpoints", "data": "HMAC-signed JSON webhook payload", "kind": "chiama", "cite": "backend/modules/webhooks/dispatcher.js:153", "has": "return safeRequest({"}
+      ],
+      "entries": [
+        {"node": "Tasks and boards", "kind": "controllo dell'interfaccia", "what": "Task creation form submit"}
+      ],
+      "effects": [
+        {"node": "Task", "kind": "state change", "what": "task persisted in PostgreSQL"},
+        {"node": "User webhook endpoints", "kind": "emitted event", "what": "task event delivered to subscribed webhooks"}
+      ]
+    },
+    {
+      "name": "Inbox capture and NLP triage",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Inbox",
+        "Tasks, inbox, and daily plan routes",
+        "Inbox item",
+        "Task"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Inbox", "data": "quick text capture or OS share-target payload", "kind": "attiva", "cite": "frontend/utils/inboxService.ts:162", "has": "getApiPath('inbox')"},
+        {"from": "Inbox", "to": "Tasks, inbox, and daily plan routes", "data": "POST /api/inbox and POST /api/inbox/analyze-text", "kind": "chiama", "cite": "frontend/utils/inboxService.ts:43", "has": "getApiPath('inbox/analyze-text')"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Inbox item", "data": "saved inbox item and processed status", "kind": "scrive", "cite": "backend/modules/inbox/repository.js:63", "has": "this.model.create("},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Task", "data": "converted task created from inbox triage", "kind": "scrive", "cite": "backend/modules/tasks/repository.js:53", "has": "this.model.create(taskData"}
+      ],
+      "entries": [
+        {"node": "Inbox", "kind": "controllo dell'interfaccia", "what": "Quick capture input or share_target navigation"}
+      ],
+      "effects": [
+        {"node": "Inbox item", "kind": "state change", "what": "item stored and marked processed"},
+        {"node": "Task", "kind": "state change", "what": "converted task created"}
+      ]
+    },
+    {
+      "name": "Daily planning with AI assistance",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Today and daily plan",
+        "Tasks, inbox, and daily plan routes",
+        "Daily plan",
+        "Task",
+        "Openai",
+        "Billing and usage"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Today and daily plan", "data": "opens Plan My Day and triggers AI ranking or wrap-up", "kind": "attiva", "cite": "frontend/utils/dailyPlanService.ts:156", "has": "daily-plan"},
+        {"from": "Today and daily plan", "to": "Tasks, inbox, and daily plan routes", "data": "GET/PUT /api/daily-plan and AI ranking requests", "kind": "chiama", "cite": "backend/modules/daily-plan/routes.js:8", "has": "router.get('/daily-plan'"},
+        {"from": "Task", "to": "Tasks, inbox, and daily plan routes", "data": "candidate due, overdue, and active tasks", "kind": "legge", "cite": "backend/modules/daily-plan/routes.js:9", "has": "'/daily-plan/candidates'"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Openai", "data": "task context prompt for day plan, duration estimates, or wrap-up", "kind": "chiama", "cite": "backend/modules/daily-plan/ai.js:80", "has": "ai.getOpenAIClient(userId)"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Billing and usage", "data": "incremented monthly AI credit usage counter", "kind": "scrive", "cite": "backend/modules/daily-plan/ai.js:73", "has": "entitlements.consumeUsage(userId, 'ai_requests')"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Daily plan", "data": "ranked daily plan items", "kind": "scrive", "cite": "backend/modules/daily-plan/routes.js:11", "has": "'/daily-plan/ranking'"}
+      ],
+      "entries": [
+        {"node": "Today and daily plan", "kind": "controllo dell'interfaccia", "what": "Plan My Day actions"}
+      ],
+      "effects": [
+        {"node": "Daily plan", "kind": "state change", "what": "daily plan and ranked items saved"},
+        {"node": "Billing and usage", "kind": "state change", "what": "AI usage counter updated"}
+      ]
+    },
+    {
+      "name": "Project, note, and public blog publishing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Projects and templates",
+        "Notes and public notes",
+        "Projects, organization, and notes routes",
+        "Project",
+        "Note",
+        "Visitor",
+        "Blog",
+        "Admin, feedback, and blog routes"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Projects and templates", "data": "creates project or clones template", "kind": "attiva", "cite": "frontend/components/Projects.tsx:404", "has": "createProject(project)"},
+        {"from": "Projects and templates", "to": "Projects, organization, and notes routes", "data": "POST /api/project", "kind": "chiama", "cite": "backend/modules/projects/routes.js:77", "has": "'/project'"},
+        {"from": "Projects, organization, and notes routes", "to": "Project", "data": "project record", "kind": "scrive", "cite": "backend/modules/projects/service.js:612", "has": "projectsRepository.create"},
+        {"from": "Account user", "to": "Notes and public notes", "data": "writes Markdown note and enables public share", "kind": "attiva", "cite": "frontend/components/Notes.tsx:137", "has": "createNote(noteToSave)"},
+        {"from": "Notes and public notes", "to": "Projects, organization, and notes routes", "data": "POST /api/note and POST /api/note/:uid/public-share", "kind": "chiama", "cite": "backend/modules/notes/routes.js:66", "has": "'/note/:uid/public-share'"},
+        {"from": "Projects, organization, and notes routes", "to": "Note", "data": "note content and public share token", "kind": "scrive", "cite": "backend/modules/notes/service.js:203", "has": "notesRepository.createForUser"},
+        {"from": "Visitor", "to": "Notes and public notes", "data": "opens /public/notes/:token", "kind": "attiva", "cite": "frontend/components/PublicNote/PublicNotePage.tsx:34", "has": "fetchPublicNote(token)"},
+        {"from": "Note", "to": "Projects, organization, and notes routes", "data": "publicly shared note fetched by token", "kind": "legge", "cite": "backend/modules/notes/publicSharing.js:46", "has": "notesRepository.findByPublicToken(token)"},
+        {"from": "Visitor", "to": "Blog", "data": "opens /blog or blog host root", "kind": "attiva", "cite": "backend/modules/blog/hostSwitch.js:79", "has": "blogService.page"},
+        {"from": "Blog", "to": "Admin, feedback, and blog routes", "data": "GET /api/public/blog and /api/public/blog/posts/:slug", "kind": "chiama", "cite": "backend/modules/blog/routes.js:13", "has": "router.get('/public/blog'"},
+        {"from": "Note", "to": "Admin, feedback, and blog routes", "data": "public root note and linked wiki post notes", "kind": "legge", "cite": "backend/modules/blog/routes.js:25", "has": "blogService.getPost"}
+      ],
+      "entries": [
+        {"node": "Projects and templates", "kind": "controllo dell'interfaccia", "what": "Create project"},
+        {"node": "Notes and public notes", "kind": "controllo dell'interfaccia", "what": "Create/share note or open public note link"},
+        {"node": "Blog", "kind": "rotta", "what": "GET /blog/* or blog host request"}
+      ],
+      "effects": [
+        {"node": "Project", "kind": "state change", "what": "project persisted"},
+        {"node": "Note", "kind": "state change", "what": "note persisted and optionally shared publicly"},
+        {"node": "Blog", "kind": "shown value", "what": "rendered blog index and posts"}
+      ]
+    },
+    {
+      "name": "Habit tracking and completion logging",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Habits",
+        "Tasks, inbox, and daily plan routes",
+        "Task"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Habits", "data": "views habits and logs completion", "kind": "attiva", "cite": "frontend/components/Habits/Habits.tsx:50", "has": "fetchHabits(true)"},
+        {"from": "Habits", "to": "Tasks, inbox, and daily plan routes", "data": "GET /api/habits and completion log POST", "kind": "chiama", "cite": "backend/modules/habits/service.js:193", "has": "async logCompletion"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Task", "data": "habit task streak and recurring completion row", "kind": "scrive", "cite": "backend/modules/habits/service.js:196", "has": "habitService.logCompletion"}
+      ],
+      "entries": [
+        {"node": "Habits", "kind": "controllo dell'interfaccia", "what": "Log habit completion button"}
+      ],
+      "effects": [
+        {"node": "Task", "kind": "state change", "what": "recurring_completions updated and streak recalculated"}
+      ]
+    },
+    {
+      "name": "Spreadsheet import and task export",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Tasks and boards",
+        "Projects, organization, and notes routes",
+        "Backup and import job",
+        "Task"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Tasks and boards", "data": "uploads CSV/XLSX file or requests task export", "kind": "attiva", "cite": "backend/modules/spreadsheets/routes.js:97", "has": "'/imports'"},
+        {"from": "Tasks and boards", "to": "Projects, organization, and notes routes", "data": "POST /api/imports, /columns, /preview, /commit or GET /api/export/tasks", "kind": "chiama", "cite": "backend/modules/spreadsheets/routes.js:141", "has": "'/imports/:uid/commit'"},
+        {"from": "Projects, organization, and notes routes", "to": "Backup and import job", "data": "staged import job record and column mapping", "kind": "scrive", "cite": "backend/modules/spreadsheets/importService.js:174", "has": "ImportJob.create"},
+        {"from": "Projects, organization, and notes routes", "to": "Task", "data": "bulk-imported tasks (or exported rows read back)", "kind": "scrive", "cite": "backend/modules/spreadsheets/importService.js:391", "has": "Task.create(attrs"}
+      ],
+      "entries": [
+        {"node": "Tasks and boards", "kind": "controllo dell'interfaccia", "what": "Spreadsheet import wizard or export button"}
+      ],
+      "effects": [
+        {"node": "Backup and import job", "kind": "state change", "what": "import job committed or undone"},
+        {"node": "Task", "kind": "state change", "what": "tasks created from spreadsheet"}
+      ]
+    },
+    {
+      "name": "MCP tool execution over HTTP and stdio",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "MCP client",
+        "MCP HTTP endpoint",
+        "MCP stdio server",
+        "User",
+        "Task",
+        "Project",
+        "Note"
+      ],
+      "arrows": [
+        {"from": "MCP client", "to": "MCP HTTP endpoint", "data": "JSON-RPC MCP call over POST /api/mcp with Bearer token", "kind": "chiama", "cite": "backend/modules/mcp/routes.js:22", "has": "'/mcp'"},
+        {"from": "MCP client", "to": "MCP stdio server", "data": "JSON-RPC MCP call over stdin/stdout with TUDUDI_API_TOKEN", "kind": "chiama", "cite": "backend/modules/mcp/server.js:108", "has": "StdioServerTransport"},
+        {"from": "User", "to": "MCP stdio server", "data": "validated API token and user context", "kind": "legge", "cite": "backend/modules/mcp/server.js:31", "has": "findValidTokenByValue"},
+        {"from": "MCP HTTP endpoint", "to": "MCP stdio server", "data": "shared 65-tool registry dispatch", "kind": "chiama", "cite": "backend/modules/mcp/httpTransport.js:78", "has": "registerAllTools"},
+        {"from": "MCP stdio server", "to": "Task", "data": "task, habit, and comment reads and writes", "kind": "scrive", "cite": "backend/modules/mcp/toolRegistry.js:17", "has": "registerTaskTools"},
+        {"from": "MCP stdio server", "to": "Project", "data": "project reads and writes", "kind": "scrive", "cite": "backend/modules/mcp/toolRegistry.js:19", "has": "registerProjectTools"},
+        {"from": "MCP stdio server", "to": "Note", "data": "note reads and writes", "kind": "scrive", "cite": "backend/modules/mcp/toolRegistry.js:25", "has": "registerNoteTools"}
+      ],
+      "entries": [
+        {"node": "MCP HTTP endpoint", "kind": "rotta", "what": "POST /api/mcp"},
+        {"node": "MCP stdio server", "kind": "comando", "what": "npm run mcp:start"}
+      ],
+      "effects": [
+        {"node": "Task", "kind": "state change", "what": "tasks created, updated, or queried for the authenticated user"},
+        {"node": "Project", "kind": "state change", "what": "projects created, updated, or queried"},
+        {"node": "Note", "kind": "state change", "what": "notes created, updated, or queried"}
+      ]
+    },
+    {
+      "name": "Onboarding welcome and starter seeding",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Onboarding welcome",
+        "Youtube",
+        "Tasks, inbox, and daily plan routes",
+        "User",
+        "Project"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Onboarding welcome", "data": "watches welcome video and chooses a starter workspace", "kind": "attiva", "cite": "frontend/components/Onboarding/Welcome.tsx:3", "has": "applyStarter"},
+        {"from": "Onboarding welcome", "to": "Youtube", "data": "embedded welcome video iframe", "kind": "usa", "cite": "frontend/components/Onboarding/Welcome.tsx:54", "has": "youtube-nocookie.com/embed"},
+        {"from": "Onboarding welcome", "to": "Tasks, inbox, and daily plan routes", "data": "POST /api/onboarding/starter", "kind": "chiama", "cite": "frontend/utils/onboardingService.ts:23", "has": "getApiPath('onboarding/starter')"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Project", "data": "starter sample projects and tasks", "kind": "scrive", "cite": "backend/modules/onboarding/service.js:296", "has": "Project.create("},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "User", "data": "onboarded_at timestamp and chosen starter", "kind": "scrive", "cite": "backend/modules/onboarding/service.js:364", "has": "row.onboarded_at = new Date()"}
+      ],
+      "entries": [
+        {"node": "Onboarding welcome", "kind": "controllo dell'interfaccia", "what": "Starter selection confirm"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "user marked onboarded"},
+        {"node": "Project", "kind": "state change", "what": "starter data seeded"}
+      ]
+    },
+
+    {
+      "name": "Hosted subscription checkout and portal",
+      "area": "pagamenti e abbonamenti",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Profile and settings",
+        "Billing and subscriptions routes",
+        "Billing and usage",
+        "Stripe",
+        "Paddle",
+        "Lemon Squeezy"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Profile and settings", "data": "selects Pro or Team plan and billing interval", "kind": "attiva", "cite": "frontend/components/Profile/tabs/BillingTab.tsx:13", "has": "goToCheckout"},
+        {"from": "Profile and settings", "to": "Billing and subscriptions routes", "data": "POST /api/billing/checkout or POST /api/billing/portal", "kind": "chiama", "cite": "frontend/utils/billingService.ts:47", "has": "getApiPath('billing/checkout')"},
+        {"from": "Billing and subscriptions routes", "to": "Stripe", "data": "Stripe Checkout or Billing Portal session creation", "kind": "chiama", "cite": "backend/modules/billing/providers/stripe.js:60", "has": "stripe.checkout.sessions.create"},
+        {"from": "Billing and subscriptions routes", "to": "Paddle", "data": "Paddle transaction creation for Paddle.js overlay", "kind": "chiama", "cite": "backend/modules/billing/providers/paddle.js:179", "has": "api('POST', '/transactions'"},
+        {"from": "Profile and settings", "to": "Paddle", "data": "Paddle.js checkout overlay in browser", "kind": "usa", "cite": "frontend/utils/paddleCheckout.ts:11", "has": "cdn.paddle.com/paddle/v2/paddle.js"},
+        {"from": "Billing and subscriptions routes", "to": "Lemon Squeezy", "data": "Lemon Squeezy checkout creation", "kind": "chiama", "cite": "backend/modules/billing/providers/lemonsqueezy.js:130", "has": "api('POST', '/checkouts'"},
+        {"from": "Billing and subscriptions routes", "to": "Billing and usage", "data": "provider customer ID and subscription status sync", "kind": "scrive", "cite": "backend/modules/billing/service.js:183", "has": "await account.update({"}
+      ],
+      "entries": [
+        {"node": "Profile and settings", "kind": "controllo dell'interfaccia", "what": "Subscribe or Manage billing button"}
+      ],
+      "effects": [
+        {"node": "Billing and usage", "kind": "state change", "what": "billing_accounts updated with checkout/subscription state"}
+      ]
+    },
+    {
+      "name": "Payment provider webhook synchronization",
+      "area": "pagamenti e abbonamenti",
+      "types": ["operativo"],
+      "nodes": [
+        "Stripe",
+        "Paddle",
+        "Lemon Squeezy",
+        "Billing and subscriptions routes",
+        "Billing and usage"
+      ],
+      "arrows": [
+        {"from": "Stripe", "to": "Billing and subscriptions routes", "data": "signed raw-body webhook at POST /api/billing/webhook", "kind": "chiama", "cite": "backend/modules/billing/providers/stripe.js:113", "has": "stripe.webhooks.constructEvent"},
+        {"from": "Paddle", "to": "Billing and subscriptions routes", "data": "HMAC-signed Paddle webhook at POST /api/billing/webhook", "kind": "chiama", "cite": "backend/modules/billing/providers/paddle.js:303", "has": "async function parseWebhook"},
+        {"from": "Lemon Squeezy", "to": "Billing and subscriptions routes", "data": "HMAC-signed Lemon Squeezy webhook at POST /api/billing/webhook", "kind": "chiama", "cite": "backend/modules/billing/providers/lemonsqueezy.js:216", "has": "async function parseWebhook"},
+        {"from": "Billing and subscriptions routes", "to": "Billing and usage", "data": "idempotent billing_events log and updated subscription plan/status", "kind": "scrive", "cite": "backend/modules/billing/controller.js:94", "has": "billingService.handleWebhook"}
+      ],
+      "entries": [
+        {"node": "Billing and subscriptions routes", "kind": "rotta", "what": "POST /api/billing/webhook"}
+      ],
+      "effects": [
+        {"node": "Billing and usage", "kind": "state change", "what": "billing_events recorded and billing_accounts plan/entitlements updated"}
+      ]
+    },
+
+    {
+      "name": "User data backup export and restore",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Account user",
+        "Profile and settings",
+        "User profile and backup routes",
+        "Task",
+        "Project",
+        "Note",
+        "Backups storage",
+        "Backup and import job"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Profile and settings", "data": "triggers backup export or uploads archive for restore", "kind": "attiva", "cite": "frontend/components/Backup/BackupRestore.tsx:6", "has": "createBackup"},
+        {"from": "Profile and settings", "to": "User profile and backup routes", "data": "POST /api/backup/export or POST /api/backup/import", "kind": "chiama", "cite": "frontend/utils/backupService.ts:94", "has": "getApiPath('backup/export')"},
+        {"from": "Task", "to": "User profile and backup routes", "data": "user tasks, habits, and events", "kind": "legge", "cite": "backend/services/userDataTransfer.js:659", "has": "async function exportUserData"},
+        {"from": "Project", "to": "User profile and backup routes", "data": "user projects and areas", "kind": "legge", "cite": "backend/services/userDataTransfer.js:659", "has": "exportUserData"},
+        {"from": "Note", "to": "User profile and backup routes", "data": "user notes and embedded attachment data", "kind": "legge", "cite": "backend/services/userDataTransfer.js:659", "has": "exportUserData"},
+        {"from": "User profile and backup routes", "to": "Backups storage", "data": "gzipped JSON archive written to TUDUDI_BACKUP_PATH", "kind": "scrive", "cite": "backend/services/backupService.js:184", "has": "fs.writeFile(filePath, compressed)"},
+        {"from": "User profile and backup routes", "to": "Backup and import job", "data": "backup metadata row (retaining latest 5)", "kind": "scrive", "cite": "backend/services/backupService.js:234", "has": "if (backups.length > 5)"},
+        {"from": "Backups storage", "to": "User profile and backup routes", "data": "saved gzipped JSON backup read for restore", "kind": "legge", "cite": "backend/services/backupService.js:293", "has": "fs.readFile(filePath)"},
+        {"from": "User profile and backup routes", "to": "Task", "data": "restored tasks, projects, and notes imported from backup", "kind": "scrive", "cite": "backend/services/userDataTransfer.js:1914", "has": "async function importUserData("}
+      ],
+      "entries": [
+        {"node": "Profile and settings", "kind": "controllo dell'interfaccia", "what": "Create backup or Import backup button"}
+      ],
+      "effects": [
+        {"node": "Backups storage", "kind": "state change", "what": "compressed backup file saved on disk"},
+        {"node": "Backup and import job", "kind": "state change", "what": "backups table row created"}
+      ]
+    },
+    {
+      "name": "Account deletion and data erasure",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Profile and settings",
+        "User profile and backup routes",
+        "User",
+        "Uploads storage",
+        "Backups storage"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Profile and settings", "data": "confirms account deletion with password or email", "kind": "attiva", "cite": "frontend/components/Profile/tabs/SecurityTab.tsx:51", "has": "await deleteAccount("},
+        {"from": "Profile and settings", "to": "User profile and backup routes", "data": "DELETE /api/profile", "kind": "chiama", "cite": "frontend/utils/profileService.ts:339", "has": "getApiPath('profile')"},
+        {"from": "User profile and backup routes", "to": "User", "data": "cascading erasure of user row and owned domain rows", "kind": "scrive", "cite": "backend/modules/users/service.js:490", "has": "eraseUserAccount(userId)"},
+        {"from": "User profile and backup routes", "to": "Uploads storage", "data": "deletion of user avatar and attachment files", "kind": "scrive", "cite": "backend/services/accountErasureService.js:274", "has": "filesToDelete.push([config.uploadPath"},
+        {"from": "User profile and backup routes", "to": "Backups storage", "data": "deletion of saved backup files on disk", "kind": "scrive", "cite": "backend/services/accountErasureService.js:286", "has": "filesToDelete.push([backupsDir"}
+      ],
+      "entries": [
+        {"node": "Profile and settings", "kind": "controllo dell'interfaccia", "what": "Delete account confirmation"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "user account and owned records erased"},
+        {"node": "Uploads storage", "kind": "state change", "what": "uploaded files removed"},
+        {"node": "Backups storage", "kind": "state change", "what": "backup archives removed"}
+      ]
+    },
+    {
+      "name": "File attachment upload and protected serving",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Tasks and boards",
+        "Tasks, inbox, and daily plan routes",
+        "Uploads storage",
+        "Task"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Tasks and boards", "data": "selects file to attach to a task, project, note, or inbox item", "kind": "attiva", "cite": "frontend/components/Task/TaskDetails/TaskAttachmentsCard.tsx:16", "has": "taskAttachmentsApi(taskUid)"},
+        {"from": "Tasks and boards", "to": "Tasks, inbox, and daily plan routes", "data": "multipart POST upload to attachment endpoint", "kind": "chiama", "cite": "frontend/utils/attachmentsService.ts:28", "has": "getApiPath('upload/task-attachment')"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Uploads storage", "data": "sanitized file written under TUDUDI_UPLOAD_PATH", "kind": "scrive", "cite": "backend/modules/tasks/attachments.js:41", "has": "path.join(config.uploadPath, 'tasks')"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Task", "data": "attachment metadata row linking file URL to entity", "kind": "scrive", "cite": "backend/modules/tasks/attachments.js:142", "has": "TaskAttachment.create"},
+        {"from": "Uploads storage", "to": "Tasks and boards", "data": "authorized file download via /api/uploads/*", "kind": "legge", "cite": "backend/app.js:375", "has": "uploadsAccessControl"}
+      ],
+      "entries": [
+        {"node": "Tasks and boards", "kind": "controllo dell'interfaccia", "what": "Attachment upload input"}
+      ],
+      "effects": [
+        {"node": "Uploads storage", "kind": "state change", "what": "file stored on disk"},
+        {"node": "Task", "kind": "state change", "what": "attachment metadata saved"}
+      ]
+    },
+    {
+      "name": "User and self-person identity synchronization",
+      "area": "dati dell'utente",
+      "types": ["dati", "tecnico"],
+      "nodes": ["User", "Person and group"],
+      "arrows": [
+        {"from": "User", "to": "Person and group", "data": "name, surname, and email mirrored to linked self-person via Sequelize hooks", "kind": "stessa informazione", "cite": "backend/models/index.js:552", "has": "User.addHook('afterUpdate'"},
+        {"from": "Person and group", "to": "User", "data": "self-person name changes mirrored back to linked user", "kind": "stessa informazione", "cite": "backend/models/index.js:583", "has": "Person.addHook('afterUpdate'"}
+      ],
+      "entries": [
+        {"node": "User", "kind": "cambio di un dato", "what": "User.afterCreate / User.afterUpdate Sequelize hook"},
+        {"node": "Person and group", "kind": "cambio di un dato", "what": "Person.afterUpdate Sequelize hook"}
+      ],
+      "effects": [
+        {"node": "Person and group", "kind": "state change", "what": "self-person record kept in sync with user"},
+        {"node": "User", "kind": "state change", "what": "user name updated from self-person edit"}
+      ]
+    },
+    {
+      "name": "Offline mutation queuing and background sync",
+      "area": "dati dell'utente",
+      "types": ["tecnico", "operativo"],
+      "nodes": [
+        "Web app",
+        "PWA service worker",
+        "Offline sync queue",
+        "Backend API"
+      ],
+      "arrows": [
+        {"from": "Web app", "to": "PWA service worker", "data": "API GET and mutation fetch requests intercepted by service worker", "kind": "chiama", "cite": "public/sw.js:117", "has": "url.pathname.startsWith('/api/')"},
+        {"from": "PWA service worker", "to": "Offline sync queue", "data": "failed offline mutation stored with sessionUserId in IndexedDB", "kind": "scrive", "cite": "public/sw.js:225", "has": "queueRequest(request)"},
+        {"from": "Offline sync queue", "to": "PWA service worker", "data": "queued mutations read on Background Sync event", "kind": "legge", "cite": "public/sw.js:280", "has": "replayQueuedRequests()"},
+        {"from": "PWA service worker", "to": "Backend API", "data": "fresh CSRF token fetch and replayed API mutations", "kind": "chiama", "cite": "public/sw.js:330", "has": "fetch(entry.url"}
+      ],
+      "entries": [
+        {"node": "PWA service worker", "kind": "messaggio", "what": "fetch event while offline and sync event tag tududi-sync"}
+      ],
+      "effects": [
+        {"node": "Offline sync queue", "kind": "state change", "what": "queued mutations persisted offline and cleared after replay"},
+        {"node": "Backend API", "kind": "state change", "what": "deferred mutations applied once online"}
+      ]
+    },
+
+    {
+      "name": "Telegram polling and inbox capture",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Telegram poller",
+        "User",
+        "Telegram",
+        "Inbox item"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Telegram poller", "data": "configured bot tokens and allowed Telegram users", "kind": "legge", "cite": "backend/modules/telegram/telegramInitializer.js:32", "has": "User.findAll("},
+        {"from": "Telegram poller", "to": "Telegram", "data": "HTTPS getUpdates polling requests", "kind": "chiama", "cite": "backend/modules/telegram/telegramPoller.js:215", "has": "createTelegramUrl(token, 'getUpdates'"},
+        {"from": "Telegram poller", "to": "Inbox item", "data": "captured Telegram message saved as inbox item", "kind": "scrive", "cite": "backend/modules/telegram/telegramPoller.js:294", "has": "InboxItem.create"},
+        {"from": "Telegram poller", "to": "Telegram", "data": "confirmation sendMessage reply", "kind": "chiama", "cite": "backend/modules/telegram/telegramPoller.js:249", "has": "createTelegramUrl(token, 'sendMessage')"}
+      ],
+      "entries": [
+        {"node": "Telegram poller", "kind": "orario", "what": "leader-elected setInterval polling loop"}
+      ],
+      "effects": [
+        {"node": "Inbox item", "kind": "state change", "what": "Telegram messages stored in inbox_items"}
+      ]
+    },
+    {
+      "name": "CalDAV client task synchronization",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "CalDAV client",
+        "CalDAV and calendar feed routes",
+        "User",
+        "Task"
+      ],
+      "arrows": [
+        {"from": "CalDAV client", "to": "CalDAV and calendar feed routes", "data": "PROPFIND, REPORT, GET, PUT, and DELETE VTODO requests with Basic or Bearer auth", "kind": "chiama", "cite": "backend/modules/caldav/routes.js:100", "has": "registerMethod('PROPFIND', '/caldav/'"},
+        {"from": "User", "to": "CalDAV and calendar feed routes", "data": "user credentials or API token validated by caldavAuth", "kind": "legge", "cite": "backend/modules/caldav/middleware/caldav-auth.js:85", "has": "findValidTokenByValue"},
+        {"from": "Task", "to": "CalDAV and calendar feed routes", "data": "user tasks serialized to iCalendar VTODO", "kind": "legge", "cite": "backend/modules/caldav/routes.js:200", "has": "taskRepository.findByUser(userId)"},
+        {"from": "CalDAV and calendar feed routes", "to": "Task", "data": "tasks created, updated, or deleted from CalDAV PUT/DELETE", "kind": "scrive", "cite": "backend/modules/caldav/routes.js:228", "has": "'/caldav/:username/tasks/:uid'"}
+      ],
+      "entries": [
+        {"node": "CalDAV and calendar feed routes", "kind": "rotta", "what": "PROPFIND/REPORT/GET/PUT/DELETE /caldav/*"}
+      ],
+      "effects": [
+        {"node": "Task", "kind": "state change", "what": "tasks synced with external CalDAV client"}
+      ]
+    },
+    {
+      "name": "Scheduled remote CalDAV bidirectional sync",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "CalDAV sync scheduler",
+        "Calendar and sync state",
+        "Remote CalDAV servers",
+        "Task"
+      ],
+      "arrows": [
+        {"from": "Calendar and sync state", "to": "CalDAV sync scheduler", "data": "due calendars, remote credentials, and sync ETags", "kind": "legge", "cite": "backend/modules/caldav/services/sync-scheduler.js:44", "has": "CalendarRepository.findDueForSync()"},
+        {"from": "CalDAV sync scheduler", "to": "Remote CalDAV servers", "data": "REPORT pull requests for remote VTODOs", "kind": "chiama", "cite": "backend/modules/caldav/sync/pull-phase.js:98", "has": "method: 'REPORT'"},
+        {"from": "CalDAV sync scheduler", "to": "Remote CalDAV servers", "data": "PUT and DELETE push requests for local task changes", "kind": "chiama", "cite": "backend/modules/caldav/sync/push-phase.js:194", "has": "method: 'PUT'"},
+        {"from": "CalDAV sync scheduler", "to": "Task", "data": "pulled remote task updates", "kind": "scrive", "cite": "backend/modules/caldav/services/sync-scheduler.js:82", "has": "syncEngine.syncCalendar"},
+        {"from": "CalDAV sync scheduler", "to": "Calendar and sync state", "data": "updated sync timestamps, ETags, and conflicts", "kind": "scrive", "cite": "backend/modules/caldav/services/sync-scheduler.js:107", "has": "CalendarRepository.updateSyncStatus"}
+      ],
+      "entries": [
+        {"node": "CalDAV sync scheduler", "kind": "orario", "what": "node-cron schedule every CALDAV_DEFAULT_SYNC_INTERVAL minutes (default 15)"}
+      ],
+      "effects": [
+        {"node": "Task", "kind": "state change", "what": "local tasks updated from remote CalDAV"},
+        {"node": "Calendar and sync state", "kind": "state change", "what": "sync state and ETags updated"}
+      ]
+    },
+    {
+      "name": "External iCal calendar feed aggregation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Calendar",
+        "CalDAV and calendar feed routes",
+        "Calendar and sync state",
+        "External calendar feeds"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Calendar", "data": "opens Calendar view or adds an iCal feed URL", "kind": "attiva", "cite": "frontend/components/Calendar.tsx:139", "has": "fetchCalendarEventsRange"},
+        {"from": "Calendar", "to": "CalDAV and calendar feed routes", "data": "GET /api/calendar-feeds/events", "kind": "chiama", "cite": "backend/modules/calendar-feeds/routes.js:8", "has": "'/calendar-feeds/events'"},
+        {"from": "Calendar and sync state", "to": "CalDAV and calendar feed routes", "data": "saved feed URLs", "kind": "legge", "cite": "backend/modules/calendar-feeds/service.js:189", "has": "CalendarFeed.findAll({"},
+        {"from": "CalDAV and calendar feed routes", "to": "External calendar feeds", "data": "SSRF-guarded HTTPS GET for .ics calendar stream", "kind": "chiama", "cite": "backend/modules/calendar-feeds/fetcher.js:98", "has": "axios.get(currentUrl"}
+      ],
+      "entries": [
+        {"node": "Calendar", "kind": "controllo dell'interfaccia", "what": "Calendar screen load or feed subscription"}
+      ],
+      "effects": [
+        {"node": "Calendar", "kind": "shown value", "what": "external iCal events displayed alongside tasks"}
+      ]
+    },
+    {
+      "name": "AI daily brief and insights generation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Insights and reports",
+        "AI assistant routes",
+        "Task",
+        "Openai",
+        "Billing and usage"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Insights and reports", "data": "requests Daily Brief, task insights, or project insights", "kind": "attiva", "cite": "frontend/utils/aiAssistantService.ts:84", "has": "getApiPath('ai-assistant/daily-brief')"},
+        {"from": "Insights and reports", "to": "AI assistant routes", "data": "POST /api/ai-assistant/daily-brief or insights endpoints", "kind": "chiama", "cite": "backend/modules/ai-assistant/routes.js:11", "has": "'/ai-assistant/daily-brief'"},
+        {"from": "Task", "to": "AI assistant routes", "data": "task metrics, goals, and project context", "kind": "legge", "cite": "backend/modules/ai-assistant/service.js:7", "has": "computeTaskMetrics"},
+        {"from": "AI assistant routes", "to": "Openai", "data": "chat completion prompt", "kind": "chiama", "cite": "backend/modules/ai-assistant/service.js:254", "has": "client.chat.completions.create"},
+        {"from": "AI assistant routes", "to": "Billing and usage", "data": "recorded AI request and token usage", "kind": "scrive", "cite": "backend/modules/ai-assistant/service.js:212", "has": "entitlements.consumeUsage(userId, 'ai_tokens', total)"}
+      ],
+      "entries": [
+        {"node": "Insights and reports", "kind": "controllo dell'interfaccia", "what": "Generate brief or insights button"}
+      ],
+      "effects": [
+        {"node": "Insights and reports", "kind": "shown value", "what": "structured AI brief or insights"},
+        {"node": "Billing and usage", "kind": "state change", "what": "usage_counters updated"}
+      ]
+    },
+    {
+      "name": "Templates marketplace browsing and installation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Projects and templates",
+        "Projects, organization, and notes routes",
+        "Templates marketplace",
+        "Project"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Projects and templates", "data": "switches to Marketplace tab and installs a template", "kind": "attiva", "cite": "frontend/components/Templates/Templates.tsx:228", "has": "key: 'marketplace'"},
+        {"from": "Projects and templates", "to": "Projects, organization, and notes routes", "data": "GET /api/marketplace/templates and POST /install", "kind": "chiama", "cite": "backend/modules/templates/routes.js:164", "has": "'/marketplace/templates'"},
+        {"from": "Projects, organization, and notes routes", "to": "Templates marketplace", "data": "HTTP GET template catalog and install-data", "kind": "chiama", "cite": "backend/modules/templates/service.js:549", "has": "/install-data"},
+        {"from": "Projects, organization, and notes routes", "to": "Project", "data": "installed template project and its tasks", "kind": "scrive", "cite": "backend/modules/templates/service.js:574", "has": "templatesRepository.create"}
+      ],
+      "entries": [
+        {"node": "Projects and templates", "kind": "controllo dell'interfaccia", "what": "Marketplace tab and Install button"}
+      ],
+      "effects": [
+        {"node": "Project", "kind": "state change", "what": "marketplace template saved locally as a template project"}
+      ]
+    },
+    {
+      "name": "URL metadata preview with Jina Reader fallback",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "Account user",
+        "Inbox",
+        "Tasks, inbox, and daily plan routes",
+        "Jina Reader",
+        "Youtube"
+      ],
+      "arrows": [
+        {"from": "Account user", "to": "Inbox", "data": "pastes a URL into quick capture or task", "kind": "attiva", "cite": "frontend/components/Inbox/QuickCaptureInput.tsx:80", "has": "isUrl, extractUrlTitle"},
+        {"from": "Inbox", "to": "Tasks, inbox, and daily plan routes", "data": "GET /api/url/title or POST /api/url/extract-from-text", "kind": "chiama", "cite": "frontend/utils/urlService.ts:16", "has": "getApiPath(`url/title"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Jina Reader", "data": "fallback HTTPS GET to r.jina.ai when direct fetch yields no metadata", "kind": "chiama", "cite": "backend/modules/url/service.js:339", "has": "https://r.jina.ai/"},
+        {"from": "Tasks, inbox, and daily plan routes", "to": "Youtube", "data": "YouTube thumbnail image URL returned for YouTube links", "kind": "usa", "cite": "backend/modules/url/service.js:151", "has": "https://img.youtube.com/vi/"}
+      ],
+      "entries": [
+        {"node": "Tasks, inbox, and daily plan routes", "kind": "rotta", "what": "GET /api/url/title"}
+      ],
+      "effects": [
+        {"node": "Inbox", "kind": "shown value", "what": "page title, description, and preview image"}
+      ]
+    },
+    {
+      "name": "Marketing page rendering, stats refresh, and analytics",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Visitor",
+        "Landing and Cloud pages",
+        "Landing routes and stats",
+        "GitHub",
+        "Docker Hub",
+        "Discord",
+        "Google Analytics",
+        "Dyneteq analytics"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "Landing and Cloud pages", "data": "opens tududi.com or /cloud", "kind": "attiva", "cite": "backend/modules/landing/routes.js:433", "has": "router.get(landingPaths"},
+        {"from": "Landing and Cloud pages", "to": "Landing routes and stats", "data": "reads cached social proof counters", "kind": "chiama", "cite": "backend/modules/landing/routes.js:364", "has": "const stats = getStats();"},
+        {"from": "Landing routes and stats", "to": "GitHub", "data": "background GET stargazers_count from GitHub API", "kind": "chiama", "cite": "backend/modules/landing/stats.js:34", "has": "https://api.github.com/repos/chrisvel/tududi"},
+        {"from": "Landing routes and stats", "to": "Docker Hub", "data": "background GET pull_count from Docker Hub API", "kind": "chiama", "cite": "backend/modules/landing/stats.js:42", "has": "https://hub.docker.com/v2/repositories/chrisvel/tududi/"},
+        {"from": "Landing routes and stats", "to": "Discord", "data": "background GET approximate_member_count from Discord invite API", "kind": "chiama", "cite": "backend/modules/landing/stats.js:52", "has": "discord.com/api/v10/invites"},
+        {"from": "Landing and Cloud pages", "to": "Dyneteq analytics", "data": "cookieless stats script loaded by browser", "kind": "usa", "cite": "backend/modules/landing/views/partials/head-assets.ejs:10", "has": "https://dyneteq.com/admin/s.js"},
+        {"from": "Landing and Cloud pages", "to": "Google Analytics", "data": "gtag.js loaded after visitor grants consent", "kind": "usa", "cite": "backend/modules/landing/views/partials/head-assets.ejs:26", "has": "www.googletagmanager.com/gtag/js"}
+      ],
+      "entries": [
+        {"node": "Landing and Cloud pages", "kind": "rotta", "what": "GET / or /cloud on TUDUDI_LANDING_HOSTS"}
+      ],
+      "effects": [
+        {"node": "Landing and Cloud pages", "kind": "shown value", "what": "localized marketing HTML with community counters"}
+      ]
+    },
+
+    {
+      "name": "Multi-channel notification fan-out",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": [
+        "Task scheduler",
+        "Notification and webhook",
+        "Notifications and messaging routes",
+        "Browser push services",
+        "PWA service worker",
+        "Apprise server",
+        "Telegram",
+        "People, groups, and collaboration"
+      ],
+      "arrows": [
+        {"from": "Task scheduler", "to": "Notification and webhook", "data": "due task, deferred task, project, and habit reminder notifications", "kind": "scrive", "cite": "backend/modules/tasks/taskReminderService.js:54", "has": "Notification.createNotification"},
+        {"from": "Notification and webhook", "to": "Notifications and messaging routes", "data": "fan-out to user-enabled push, Apprise, and Telegram channels", "kind": "chiama", "cite": "backend/models/notification.js:271", "has": "pushService.sendNotification"},
+        {"from": "Notifications and messaging routes", "to": "Browser push services", "data": "VAPID-signed Web Push notification payload", "kind": "chiama", "cite": "backend/modules/push/service.js:189", "has": "webpush.sendNotification("},
+        {"from": "Browser push services", "to": "PWA service worker", "data": "browser push event displayed via showNotification", "kind": "trasferisce", "cite": "public/sw.js:353", "has": "self.addEventListener('push'"},
+        {"from": "Notifications and messaging routes", "to": "Apprise server", "data": "POST /notify/<key> notification message", "kind": "chiama", "cite": "backend/modules/apprise/service.js:144", "has": "/notify/${encodeURIComponent(key)}"},
+        {"from": "Notifications and messaging routes", "to": "Telegram", "data": "sendMessage alert to user chat", "kind": "chiama", "cite": "backend/modules/telegram/telegramNotificationService.js:56", "has": "sendTelegramMessage("},
+        {"from": "People, groups, and collaboration", "to": "Notifications and messaging routes", "data": "GET /api/notifications/unread-count and list polled every 30s", "kind": "chiama", "cite": "frontend/components/Notifications/NotificationsDropdown.tsx:69", "has": "notifications/unread-count"},
+        {"from": "Notification and webhook", "to": "Notifications and messaging routes", "data": "unread count and notification rows", "kind": "legge", "cite": "backend/modules/notifications/repository.js:16", "has": "Notification.getUnreadCount(userId)"}
+      ],
+      "entries": [
+        {"node": "Task scheduler", "kind": "orario", "what": "task_reminders (* * * * *), habit_reminders (*/5), deferred_tasks (*/5), due_tasks (*/15), due_projects (*/15)"}
+      ],
+      "effects": [
+        {"node": "Notification and webhook", "kind": "state change", "what": "in-app notifications persisted"},
+        {"node": "PWA service worker", "kind": "shown value", "what": "system push notification displayed"},
+        {"node": "Apprise server", "kind": "emitted event", "what": "Apprise notification posted"},
+        {"node": "Telegram", "kind": "emitted event", "what": "Telegram alert delivered"}
+      ]
+    },
+    {
+      "name": "Marketing waitlist signup and contact inquiry",
+      "area": "comunicazioni",
+      "types": ["funzionale"],
+      "nodes": [
+        "Visitor",
+        "Landing and Cloud pages",
+        "Landing routes and stats",
+        "Site and admin record",
+        "Email delivery service",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "Landing and Cloud pages", "data": "submits waitlist email or contact message form", "kind": "attiva", "cite": "backend/modules/landing/views/contact.ejs:46", "has": "action=\"/contact\""},
+        {"from": "Landing and Cloud pages", "to": "Landing routes and stats", "data": "POST /waitlist or POST /contact", "kind": "chiama", "cite": "backend/modules/landing/routes.js:607", "has": "'/contact'"},
+        {"from": "Landing routes and stats", "to": "Site and admin record", "data": "waitlist subscriber row", "kind": "scrive", "cite": "backend/modules/landing/routes.js:505", "has": "waitlist.capture"},
+        {"from": "Landing routes and stats", "to": "Email delivery service", "data": "rendered contact inquiry email to operator", "kind": "chiama", "cite": "backend/modules/landing/routes.js:630", "has": "emailService.sendEmail"},
+        {"from": "Email delivery service", "to": "SMTP mail server", "data": "SMTP contact message", "kind": "chiama", "cite": "backend/services/emailService.js:108", "has": "transporter.sendMail"}
+      ],
+      "entries": [
+        {"node": "Landing and Cloud pages", "kind": "controllo dell'interfaccia", "what": "Waitlist form or Contact form submit"}
+      ],
+      "effects": [
+        {"node": "Site and admin record", "kind": "state change", "what": "waitlist_subscribers row stored"},
+        {"node": "SMTP mail server", "kind": "emitted event", "what": "contact inquiry mailed to operator"}
+      ]
+    },
+    {
+      "name": "Scheduled Telegram task summary delivery",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": [
+        "Task scheduler",
+        "User",
+        "Task",
+        "Telegram"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Task scheduler", "data": "users with task_summary_enabled for current schedule frequency", "kind": "legge", "cite": "backend/modules/tasks/taskScheduler.js:129", "has": "User.findAll("},
+        {"from": "Task", "to": "Task scheduler", "data": "due, overdue, and today tasks formatted into summary", "kind": "legge", "cite": "backend/modules/tasks/taskScheduler.js:141", "has": "TaskSummaryService.sendSummaryToUser"},
+        {"from": "Task scheduler", "to": "Telegram", "data": "formatted summary sent via Telegram Bot API", "kind": "chiama", "cite": "backend/modules/tasks/taskSummaryService.js:226", "has": "poller.sendTelegramMessage("}
+      ],
+      "entries": [
+        {"node": "Task scheduler", "kind": "orario", "what": "daily, weekdays, weekly, 1h, 2h, 4h, 8h, 12h cron schedules"}
+      ],
+      "effects": [
+        {"node": "Telegram", "kind": "emitted event", "what": "task summary message sent"}
+      ]
+    },
+
+    {
+      "name": "Admin dashboard, user, and instance configuration",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": [
+        "Administrator",
+        "Admin console",
+        "Admin, feedback, and blog routes",
+        "Billing and subscriptions routes",
+        "AI assistant routes",
+        "User",
+        "Site and admin record",
+        "Billing and usage"
+      ],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin console", "data": "opens admin overview, users, OIDC, billing, waitlist, or AI usage screens", "kind": "attiva", "cite": "frontend/components/Admin/AdminDashboardPage.tsx:77", "has": "getApiPath('admin/overview')"},
+        {"from": "Admin console", "to": "Admin, feedback, and blog routes", "data": "GET/POST/PUT/DELETE /api/admin/*", "kind": "chiama", "cite": "backend/modules/admin/routes.js:17", "has": "router.get('/admin/overview'"},
+        {"from": "Admin console", "to": "Billing and subscriptions routes", "data": "GET/PUT /api/admin/billing/* plan overrides", "kind": "chiama", "cite": "backend/modules/billing/routes.js:27", "has": "'/admin/billing/:userId/override'"},
+        {"from": "Admin console", "to": "AI assistant routes", "data": "GET /api/admin/ai-usage", "kind": "chiama", "cite": "backend/modules/admin-ai-usage/routes.js:17", "has": "router.get('/admin/ai-usage'"},
+        {"from": "Admin, feedback, and blog routes", "to": "User", "data": "user creation, edits, role assignments, and MFA resets", "kind": "scrive", "cite": "backend/modules/admin/routes.js:30", "has": "router.post('/admin/users'"},
+        {"from": "Admin, feedback, and blog routes", "to": "Site and admin record", "data": "registration toggle, encrypted OIDC config, blog root note, and waitlist management", "kind": "scrive", "cite": "backend/modules/admin/routes.js:36", "has": "router.put('/admin/oidc-config'"},
+        {"from": "Billing and subscriptions routes", "to": "Billing and usage", "data": "manual plan override and usage queries", "kind": "scrive", "cite": "backend/modules/billing/routes.js:27", "has": "adminSetOverride"},
+        {"from": "Billing and usage", "to": "AI assistant routes", "data": "aggregated AI credit and request metrics", "kind": "legge", "cite": "backend/modules/admin-ai-usage/repository.js:11", "has": "UsageCounter.sum('count'"}
+      ],
+      "entries": [
+        {"node": "Admin console", "kind": "controllo dell'interfaccia", "what": "Admin console pages"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "user accounts, roles, or MFA updated"},
+        {"node": "Site and admin record", "kind": "state change", "what": "instance settings updated"},
+        {"node": "Billing and usage", "kind": "state change", "what": "admin billing overrides applied"}
+      ]
+    },
+
+    {
+      "name": "Server boot, database preparation, and scheduler startup",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": [
+        "Container and release scripts",
+        "Database",
+        "Postgres",
+        "Backend API",
+        "Task scheduler",
+        "CalDAV sync scheduler",
+        "Telegram poller",
+        "Demo reset timer"
+      ],
+      "arrows": [
+        {"from": "Container and release scripts", "to": "Database", "data": "schema baseline (db-prepare.js) and sequelize-cli migrations under PostgreSQL advisory lock", "kind": "attiva", "cite": "backend/cmd/start.sh:12", "has": "node scripts/with-db-lock.js node scripts/db-prepare.js"},
+        {"from": "Database", "to": "Postgres", "data": "DDL schema sync, migrations, and optional initial admin user", "kind": "scrive", "cite": "backend/cmd/start.sh:21", "has": "sequelize-cli db:migrate"},
+        {"from": "Container and release scripts", "to": "Backend API", "data": "exec node app.js on port 3002", "kind": "attiva", "cite": "backend/cmd/start.sh:37", "has": "exec node app.js"},
+        {"from": "Backend API", "to": "Task scheduler", "data": "starts 17 node-cron jobs", "kind": "attiva", "cite": "backend/app.js:627", "has": "await taskScheduler.initialize();"},
+        {"from": "Backend API", "to": "CalDAV sync scheduler", "data": "starts remote CalDAV sync cron", "kind": "attiva", "cite": "backend/app.js:631", "has": "await caldavSyncScheduler.initialize();"},
+        {"from": "Backend API", "to": "Telegram poller", "data": "starts leader-elected Telegram polling", "kind": "attiva", "cite": "backend/app.js:624", "has": "await initializeTelegramPolling();"},
+        {"from": "Backend API", "to": "Demo reset timer", "data": "starts periodic demo sandbox reset timer when enabled", "kind": "attiva", "cite": "backend/app.js:640", "has": "setInterval(() => {"}
+      ],
+      "entries": [
+        {"node": "Container and release scripts", "kind": "avvio di un processo", "what": "scripts/docker-entrypoint.sh or backend/cmd/start.sh"}
+      ],
+      "effects": [
+        {"node": "Postgres", "kind": "state change", "what": "schema baselined and migrations applied"},
+        {"node": "Backend API", "kind": "state change", "what": "HTTP server listening on port 3002 with schedulers running"}
+      ]
+    },
+    {
+      "name": "Hosted trial lifecycle, cleanup, and webhook retry jobs",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": [
+        "Task scheduler",
+        "Billing and usage",
+        "User",
+        "Site and admin record",
+        "Notification and webhook",
+        "Email delivery service",
+        "SMTP mail server",
+        "User webhook endpoints"
+      ],
+      "arrows": [
+        {"from": "Billing and usage", "to": "Task scheduler", "data": "expiring and unpaid ended trials", "kind": "legge", "cite": "backend/services/trialLifecycleService.js:87", "has": "BillingAccount.findAll"},
+        {"from": "Task scheduler", "to": "Email delivery service", "data": "trial reminders, deletion warnings, and engagement emails", "kind": "chiama", "cite": "backend/services/trialLifecycleService.js:67", "has": "deliver('deletionWarning'"},
+        {"from": "Email delivery service", "to": "SMTP mail server", "data": "lifecycle SMTP messages", "kind": "chiama", "cite": "backend/services/emailService.js:108", "has": "transporter.sendMail"},
+        {"from": "Task scheduler", "to": "User", "data": "erasure of expired unpaid trial accounts and cleanup of expired tokens", "kind": "scrive", "cite": "backend/services/trialLifecycleService.js:144", "has": "eraseUserAccount(user.id)"},
+        {"from": "Task scheduler", "to": "Site and admin record", "data": "pruning of expired rate limits and old site visits", "kind": "scrive", "cite": "backend/modules/tasks/taskScheduler.js:171", "has": "cleanupExpiredRateLimits()"},
+        {"from": "Notification and webhook", "to": "Task scheduler", "data": "pending/retried webhook deliveries", "kind": "legge", "cite": "backend/modules/webhooks/dispatcher.js:268", "has": "WebhookDelivery.findAll"},
+        {"from": "Task scheduler", "to": "User webhook endpoints", "data": "retried webhook events and scheduled webhook summaries", "kind": "chiama", "cite": "backend/modules/tasks/taskScheduler.js:69", "has": "await processDue();"}
+      ],
+      "entries": [
+        {"node": "Task scheduler", "kind": "orario", "what": "account_lifecycle (0 3 * * *), cleanup_tokens (0 2 * * *), webhook_deliveries (* * * * *), webhook_summaries (*/5)"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "expired trials erased and tokens cleaned"},
+        {"node": "SMTP mail server", "kind": "emitted event", "what": "trial/engagement emails delivered"},
+        {"node": "User webhook endpoints", "kind": "emitted event", "what": "queued webhooks and summaries delivered"}
+      ]
+    },
+    {
+      "name": "Periodic demo sandbox reset",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Demo reset timer", "User", "Task", "Project"],
+      "arrows": [
+        {"from": "Demo reset timer", "to": "User", "data": "re-ensures demo account under PostgreSQL job lock", "kind": "scrive", "cite": "backend/modules/demo/service.js:111", "has": "async function resetDemo("},
+        {"from": "Demo reset timer", "to": "Task", "data": "wipes visitor changes and re-seeds demo tasks", "kind": "scrive", "cite": "backend/modules/demo/service.js:145", "has": "seedDemoData(user.id, models)"},
+        {"from": "Demo reset timer", "to": "Project", "data": "re-seeds demo projects", "kind": "scrive", "cite": "backend/modules/demo/service.js:145", "has": "seedDemoData(user.id, models)"}
+      ],
+      "entries": [
+        {"node": "Demo reset timer", "kind": "orario", "what": "setInterval every TUDUDI_DEMO_RESET_MINUTES (default 60)"}
+      ],
+      "effects": [
+        {"node": "Task", "kind": "state change", "what": "demo tasks reset to baseline"},
+        {"node": "Project", "kind": "state change", "what": "demo projects reset to baseline"}
+      ]
+    },
+    {
+      "name": "Continuous integration test and build",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI workflow",
+        "Docker Hub",
+        "Postgres",
+        "Backend API",
+        "Web app"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push or pull request to main", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "pull_request:"},
+        {"from": "Github Actions", "to": "CI workflow", "data": "runs test job on ubuntu-latest with Node 22", "kind": "attiva", "cite": ".github/workflows/ci.yml:13", "has": "test:"},
+        {"from": "CI workflow", "to": "Docker Hub", "data": "pulls postgres:16-alpine service container", "kind": "usa", "cite": ".github/workflows/ci.yml:18", "has": "image: postgres:16-alpine"},
+        {"from": "CI workflow", "to": "Postgres", "data": "runs db-prepare.js and sequelize-cli db:migrate verification", "kind": "scrive", "cite": ".github/workflows/ci.yml:53", "has": "node scripts/db-prepare.js"},
+        {"from": "CI workflow", "to": "Backend API", "data": "runs ESLint and Jest backend test suite", "kind": "attiva", "cite": ".github/workflows/ci.yml:60", "has": "npm run backend:test"},
+        {"from": "CI workflow", "to": "Web app", "data": "runs TypeScript check and Webpack production build", "kind": "attiva", "cite": ".github/workflows/ci.yml:63", "has": "npm run build"}
+      ],
+      "entries": [
+        {"node": "CI workflow", "kind": "evento del repository", "what": "push or pull_request targeting main"}
+      ],
+      "effects": [
+        {"node": "CI workflow", "kind": "returned value", "what": "pass/fail check on lint, migrations, backend tests, and frontend build"}
+      ]
+    },
+    {
+      "name": "Release, multi-arch image publish, and hosted deploy dispatch",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "Release workflow",
+        "Container and release scripts",
+        "Docker publish workflow",
+        "Docker Hub",
+        "GitHub",
+        "Discord",
+        "Hosted deployment repository (tududi/ci)"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "workflow_dispatch with release channel, bump, and deploy flag", "kind": "attiva", "cite": ".github/workflows/release.yml:15", "has": "workflow_dispatch:"},
+        {"from": "Github Actions", "to": "Release workflow", "data": "starts cut, publish, and deploy jobs", "kind": "attiva", "cite": ".github/workflows/release.yml:44", "has": "cut:"},
+        {"from": "Release workflow", "to": "Container and release scripts", "data": "runs version-plan.js and create-version.sh to bump package.json, CHANGELOG.md, and tag", "kind": "attiva", "cite": ".github/workflows/release.yml:87", "has": "./scripts/create-version.sh --no-push"},
+        {"from": "Release workflow", "to": "Docker publish workflow", "data": "reusable workflow_call for tagged version", "kind": "chiama", "cite": ".github/workflows/release.yml:100", "has": "uses: ./.github/workflows/docker-publish.yml"},
+        {"from": "Docker publish workflow", "to": "Docker Hub", "data": "pulls node:22-alpine and pushes multi-arch chrisvel/tududi digests and tags", "kind": "scrive", "cite": ".github/workflows/docker-publish.yml:137", "has": "chrisvel/tududi"},
+        {"from": "Docker publish workflow", "to": "GitHub", "data": "pushes ghcr.io/chrisvel/tududi tags and creates GitHub Release", "kind": "scrive", "cite": ".github/workflows/docker-publish.yml:211", "has": "ghcr.io/chrisvel/tududi"},
+        {"from": "Docker publish workflow", "to": "Discord", "data": "posts release notes embed to Discord webhook", "kind": "chiama", "cite": ".github/workflows/docker-publish.yml:290", "has": "DISCORD_WEBHOOK_URL"},
+        {"from": "Release workflow", "to": "Hosted deployment repository (tududi/ci)", "data": "repository_dispatch event_type=deploy and polls deploy workflow run", "kind": "chiama", "cite": ".github/workflows/release.yml:130", "has": "gh api repos/tududi/ci/dispatches"}
+      ],
+      "entries": [
+        {"node": "Release workflow", "kind": "evento del repository", "what": "workflow_dispatch on Release workflow"},
+        {"node": "Docker publish workflow", "kind": "evento del repository", "what": "push of tag v*"}
+      ],
+      "effects": [
+        {"node": "Docker Hub", "kind": "state change", "what": "multi-arch release image published"},
+        {"node": "GitHub", "kind": "state change", "what": "GHCR image tagged and GitHub Release created"},
+        {"node": "Discord", "kind": "emitted event", "what": "release announcement posted"},
+        {"node": "Hosted deployment repository (tududi/ci)", "kind": "emitted event", "what": "Kamal production deploy triggered"}
+      ]
+    },
+    {
+      "name": "Local end-to-end Playwright browser testing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "E2E tests",
+        "Postgres",
+        "Backend API",
+        "Web app",
+        "Sign-in and registration",
+        "Today and daily plan"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "E2E tests", "data": "runs npm run test:ui", "kind": "attiva", "cite": "package.json:14", "has": "bash e2e/bin/run-e2e.sh"},
+        {"from": "E2E tests", "to": "Postgres", "data": "drops and recreates tududi_e2e database", "kind": "scrive", "cite": "e2e/bin/run-e2e.sh:40", "has": "node e2e/bin/reset-e2e-db.js"},
+        {"from": "E2E tests", "to": "Backend API", "data": "starts Express test server on port 3310 with seeded test account", "kind": "attiva", "cite": "e2e/bin/run-e2e.sh:50", "has": "./cmd/start.sh"},
+        {"from": "E2E tests", "to": "Web app", "data": "starts Webpack dev server on port 4180 proxying to backend", "kind": "attiva", "cite": "e2e/bin/run-e2e.sh:96", "has": "npm run frontend:dev"},
+        {"from": "E2E tests", "to": "Sign-in and registration", "data": "Chromium browser submits test credentials on /login", "kind": "attiva", "cite": "e2e/helpers/testHelpers.ts:15", "has": "appUrl + '/login'"},
+        {"from": "Today and daily plan", "to": "E2E tests", "data": "asserts /today redirect and UI flows", "kind": "legge", "cite": "e2e/helpers/testHelpers.ts:24", "has": "toHaveURL(/\\/today$/)"}
+      ],
+      "entries": [
+        {"node": "E2E tests", "kind": "comando", "what": "npm run test:ui"}
+      ],
+      "effects": [
+        {"node": "E2E tests", "kind": "returned value", "what": "Playwright test pass/fail and tududi_e2e database dropped on exit"}
+      ]
+    },
+    {
+      "name": "PostgreSQL database backup script",
+      "area": "esercizio",
+      "types": ["operativo", "devops"],
+      "nodes": ["Developer", "Container and release scripts", "Postgres", "Backups storage"],
+      "arrows": [
+        {"from": "Developer", "to": "Container and release scripts", "data": "runs scripts/pg-backup.sh (or cron/sidecar)", "kind": "attiva", "cite": "scripts/pg-backup.sh:13", "has": "BACKUP_DIR:-./backups"},
+        {"from": "Postgres", "to": "Container and release scripts", "data": "pg_dump SQL stream", "kind": "legge", "cite": "scripts/pg-backup.sh:31", "has": "pg_dump --no-owner --no-acl"},
+        {"from": "Container and release scripts", "to": "Backups storage", "data": "gzip-compressed .sql.gz dump and retention pruning", "kind": "scrive", "cite": "scripts/pg-backup.sh:32", "has": "mv \"$TMP\" \"$FILE\""}
+      ],
+      "entries": [
+        {"node": "Container and release scripts", "kind": "comando", "what": "./scripts/pg-backup.sh [dest]"}
+      ],
+      "effects": [
+        {"node": "Backups storage", "kind": "state change", "what": "compressed PostgreSQL dump written and older dumps pruned"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": true},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {
+      "what": "Top-level folders docs/ and screenshots/ and root documentation/lint/format files (README.md, CHANGELOG.md, CLAUDE.md, CODE_OF_CONDUCT.md, LICENSE, SECURITY.md, .gitignore, .nojekyll, .prettierrc.json, .prettierignore, eslint.config.mjs, package.json, package-lock.json) have no dedicated runtime node.",
+      "why": "Documentation, binary screenshots, linter/formatter configuration, and package manifest files outside runtime execution (docs/examples/docker-compose.hosted.yml with Caddy is also a documentation example, not a project service)."
+    },
+    {
+      "what": "Google Calendar OAuth credentials (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI) are not modeled as an external service node.",
+      "why": "backend/config/config.js:18-26 loads them into config.credentials.google, but no route or service in this commit reads or calls Google Calendar APIs."
+    },
+    {
+      "what": "The specific hostnames of user-configured OpenID Connect providers, Apprise servers, remote CalDAV servers, external iCal feeds, outbound webhooks, templates marketplace, and custom OpenAI-compatible LLM endpoints are unknown statically.",
+      "why": "Their URLs are provided at runtime via environment variables or user/admin database settings."
+    },
+    {
+      "what": "The hosted Kamal production deployment configuration and infrastructure (Vultr host referenced in legal copy) live outside this repository.",
+      "why": ".github/workflows/release.yml:130 dispatches deploys to the separate repository tududi/ci, which is modeled as an unseen node."
+    },
+    {
+      "what": "Outbound direct HTML fetches in backend/modules/url/service.js can target arbitrary user-supplied public websites.",
+      "why": "Only the fixed fallback proxy Jina Reader (r.jina.ai) and YouTube thumbnail host (img.youtube.com) are modeled as external nodes; arbitrary user-pasted URLs are runtime targets."
+    },
+    {
+      "what": "The npm registry used by Dockerfile and CI during npm install is not modeled as a separate node.",
+      "why": "npm uses its default registry without an explicit registry URL declared in project files."
+    },
+    {
+      "what": "Font Awesome Free assets under backend/modules/landing/public/vendor/fontawesome are vendored locally rather than loaded from an external CDN.",
+      "why": "They are served from /landing-assets/vendor/fontawesome on the same Express server."
+    },
+    {
+      "what": "The 66 PostgreSQL tables are grouped into 14 domain entities inside Database in system.json rather than one node per table.",
+      "why": "Keeps the system map at the conceptual level a human architect draws; all 66 tables and their writers/readers are enumerated in graph.json."
+    }
+  ]
+}

@@ -877,35 +877,77 @@ def key_of(row: dict) -> str | None:
 
 def find(db: sqlite3.Connection, key: str) -> str:
     """The object id of the node or flow active at the head whose identity key is `key`."""
-    found = [row["id"] for row in state(db).values() if row["kind"] in ("node", "flow") and key_of(row) == key]
+    rev = head(db)
+    sql = (
+        "SELECT v.object_id FROM versions AS v JOIN nodes AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
+        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
+        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
+        " UNION ALL "
+        "SELECT v.object_id FROM versions AS v JOIN flows AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
+        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
+        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
+    )
+    found = [object_id for (object_id,) in db.execute(sql, (rev, rev, key, rev, rev, key))]
     if len(found) != 1:
         raise ProjectError(f"nessun nodo o flusso attivo con la chiave {key}")
     return found[0]
 
 
+def analysis_names(db: sqlite3.Connection, rev: int | None = None) -> dict[str, str]:
+    """Object id -> original analysis name (`base_json`) for every object whose `/name` currently holds a manual edit."""
+    rev = head(db) if rev is None else rev
+    return {
+        item["object_id"]: item["base"]["value"]
+        for item in _edits(db, rev)
+        if item["field_path"] == "/name"
+        and item["base"].get("present")
+        and isinstance(item["base"].get("value"), str)
+        and item["base"]["value"]
+    }
+
+
 def applied(envelope: dict, db: sqlite3.Connection) -> dict:
     """A copy of `envelope` with the names and descriptions chosen by hand at the head: an entity or a flow whose
-    object holds a choice takes its name and description and says `manual`, and `conflict` too when one of its
-    choices has an open conflict. The analysis stays as it is: only what the person chose is carried."""
-    rows = state(db)
+    object holds a choice takes its name and description and says `manual`, carries `analysis_name` when `/name` was
+    edited to another value, and says `conflict` too when one of its choices has an open conflict. The analysis stays
+    as it is: only what the person chose is carried."""
+    rev = head(db)
     opened = {item["object_id"] for item in conflicts(db) if item["open"]}
-    chosen = {key_of(row): row for row in rows.values() if row["kind"] in ("node", "flow") and row["provenance"] == "manual"}
+    base_names = analysis_names(db, rev)
+    sql = (
+        "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN nodes AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
+        " UNION ALL "
+        "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN flows AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
+    )
+    chosen: dict[str, tuple[str, str, dict]] = {}
+    for object_id, name, attrs_json in db.execute(sql, (rev, rev, rev, rev)):
+        attrs = json.loads(attrs_json)
+        key = ((attrs or {}).get("identity") or {}).get("key")
+        if key is not None:
+            chosen[key] = (object_id, name, attrs or {})
 
     def marked(item: dict, label: str) -> dict:
         row = chosen.get(item["ref"])
         if row is None:
             return item
-        description = (row["fields"].get("attributes") or {}).get("description")
-        return {**item, label: row["fields"]["name"], "manual": True,
+        object_id, name, attrs = row
+        description = attrs.get("description")
+        base_name = base_names.get(object_id)
+        return {**item, label: name, "manual": True,
+                **({"analysis_name": base_name} if base_name and base_name != name else {}),
                 **({"description": description or ""} if "description" in item or description else {}),
-                **({"conflict": True} if row["id"] in opened else {})}
+                **({"conflict": True} if object_id in opened else {})}
     return {**envelope, "entities": [marked(item, "name") for item in envelope["entities"]],
             "flows": [marked(item, "label") for item in envelope["flows"]]}
 
 
 def history(db: sqlite3.Connection) -> list[dict]:
     """The revisions in order: number, kind, author, date, summary, the versions opened and closed, and the edits
-    (`{object_id, key, field_path, action, base_rev, value}`: who changed what, from which revision)."""
+    (`{object_id, key, field_path, action, base_rev, base, value}`: who changed what, from which revision)."""
     opened = dict(db.execute("SELECT from_rev, count(*) FROM versions GROUP BY from_rev"))
     closed = dict(db.execute("SELECT until_rev, count(*) FROM versions WHERE until_rev IS NOT NULL GROUP BY until_rev"))
     keys = {object_id: json.loads(attributes).get("identity", {}).get("key") for object_id, attributes in db.execute(
@@ -913,10 +955,11 @@ def history(db: sqlite3.Connection) -> list[dict]:
         " UNION ALL SELECT version_id, attributes_json FROM flows) AS t USING (version_id)"
         " WHERE v.object_id IN (SELECT object_id FROM manual_edits) ORDER BY v.version_id")}
     edits: dict[int, list] = {}
-    for rev, object_id, path, action, base_rev, value in db.execute(
-            "SELECT rev, object_id, field_path, action, base_rev, value_json FROM manual_edits ORDER BY edit_id"):
+    for rev, object_id, path, action, base_rev, base, value in db.execute(
+            "SELECT rev, object_id, field_path, action, base_rev, base_json, value_json FROM manual_edits ORDER BY edit_id"):
         edits.setdefault(rev, []).append({"object_id": object_id, "key": keys.get(object_id), "field_path": path,
-                                          "action": action, "base_rev": base_rev, "value": json.loads(value)})
+                                          "action": action, "base_rev": base_rev, "base": json.loads(base),
+                                          "value": json.loads(value)})
     return [{"rev": rev, "kind": kind, "author": author, "created_at": created, "summary": summary,
              "opened": opened.get(rev, 0), "closed": closed.get(rev, 0), "edits": edits.get(rev, [])}
             for rev, kind, author, created, summary in db.execute(

@@ -1,0 +1,4162 @@
+{
+ "case": "codex-monitor",
+ "root": "codex-monitor-dd61b9ab-git",
+ "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
+ "scope": "sistema",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "Codex Monitor",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "The whole system: a cross-platform Tauri 2 desktop and iOS application for orchestrating multiple Codex agents across workspaces, its headless TCP remote daemon and control CLI, its public website, and its CI/release automation.",
+   "proof": [
+    {
+     "at": "src-tauri/tauri.conf.json:3",
+     "has": "\"productName\": \"Codex Monitor\""
+    },
+    {
+     "at": "package.json:2",
+     "has": "\"name\": \"codex-monitor\""
+    },
+    {
+     "at": "src-tauri/Cargo.toml:2",
+     "has": "name = \"codex-monitor\""
+    }
+   ]
+  },
+  {
+   "name": "Web UI",
+   "type": "applicazione",
+   "inside": "Codex Monitor",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "index.html",
+    "src",
+    "public",
+    "package.json",
+    "vite.config.ts",
+    "tsconfig.json",
+    "tsconfig.node.json",
+    ".eslintrc.cjs",
+    ".eslintignore"
+   ],
+   "what": "The React 19 + Vite single-page webview interface rendered inside the Tauri desktop and iOS windows: home dashboard, workspace sidebar, agent chat and composer, git/GitHub diff viewer, file tree, prompts, settings, terminal dock, debug log, and about window.",
+   "proof": [
+    {
+     "at": "index.html:16",
+     "has": "src=\"/src/main.tsx\""
+    },
+    {
+     "at": "src/App.tsx:51",
+     "has": "export default function App()"
+    },
+    {
+     "at": "vite.config.ts:97",
+     "has": "port: 1420"
+    }
+   ]
+  },
+  {
+   "name": "Tauri shell",
+   "type": "applicazione",
+   "inside": "Codex Monitor",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src-tauri/src/main.rs",
+    "src-tauri/src/lib.rs",
+    "src-tauri/build.rs",
+    "src-tauri/Cargo.toml",
+    "src-tauri/Cargo.lock",
+    "src-tauri/tauri.conf.json",
+    "src-tauri/tauri.ios.conf.json",
+    "src-tauri/tauri.linux.conf.json",
+    "src-tauri/tauri.windows.conf.json",
+    "src-tauri/capabilities",
+    "src-tauri/icons",
+    "src-tauri/Info.plist",
+    "src-tauri/Entitlements.plist",
+    "src-tauri/gen/apple",
+    "src-tauri/tests"
+   ],
+   "what": "The native Tauri 2 Rust host and iOS Xcode app wrapper that creates desktop/mobile webview windows, exposes 125 IPC commands, manages local codex app-server processes, Git/GitHub operations, PTY terminals, Whisper voice dictation, OS menus/tray, and remote TCP backend proxying.",
+   "proof": [
+    {
+     "at": "src-tauri/src/main.rs:8",
+     "has": "codex_monitor_lib::run()"
+    },
+    {
+     "at": "src-tauri/src/lib.rs:70",
+     "has": "pub fn run()"
+    },
+    {
+     "at": "src-tauri/gen/apple/Sources/codex-monitor/main.mm:4",
+     "has": "ffi::start_app();"
+    }
+   ]
+  },
+  {
+   "name": "Remote daemon",
+   "type": "servizio o API",
+   "inside": "Codex Monitor",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src-tauri/src/bin/codex_monitor_daemon.rs",
+    "src-tauri/src/bin/codex_monitor_daemon"
+   ],
+   "what": "The headless TCP JSON-RPC server (codex_monitor_daemon, default port 4732) that hosts workspaces, Codex app-server sessions, Git/GitHub operations, and prompts for remote iOS or desktop clients over LAN or Tailscale.",
+   "proof": [
+    {
+     "at": "src-tauri/src/bin/codex_monitor_daemon.rs:1913",
+     "has": "fn main()"
+    },
+    {
+     "at": "src-tauri/src/bin/codex_monitor_daemon.rs:1935",
+     "has": "TcpListener::bind(config.listen)"
+    }
+   ]
+  },
+  {
+   "name": "Daemon CLI",
+   "type": "applicazione",
+   "inside": "Codex Monitor",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs",
+    "src-tauri/src/daemon_binary.rs"
+   ],
+   "what": "The standalone command-line tool (codex_monitor_daemonctl) that starts, stops, inspects, and previews launch commands for the headless remote daemon without opening the desktop GUI.",
+   "proof": [
+    {
+     "at": "src-tauri/src/bin/codex_monitor_daemonctl.rs:74",
+     "has": "fn main()"
+    },
+    {
+     "at": "src-tauri/src/bin/codex_monitor_daemonctl.rs:45",
+     "has": "enum CliCommand"
+    }
+   ]
+  },
+  {
+   "name": "Website",
+   "type": "applicazione",
+   "inside": "Codex Monitor",
+   "on": [
+    "Browser",
+    "GitHub Pages"
+   ],
+   "members": [
+    "docs/index.html",
+    "docs/changelog.html",
+    "docs/styles.css",
+    "docs/CNAME",
+    "docs/assets",
+    "docs/screenshots"
+   ],
+   "what": "The static marketing landing page and dynamic GitHub Releases changelog hosted at www.codexmonitor.app from docs/.",
+   "proof": [
+    {
+     "at": "docs/CNAME:1",
+     "has": "www.codexmonitor.app"
+    },
+    {
+     "at": "docs/index.html:6",
+     "has": "Codex Monitor - Orchestrate Codex agents across your workspaces"
+    }
+   ]
+  },
+  {
+   "name": "CI and release automation",
+   "type": "funzionalità",
+   "inside": "Codex Monitor",
+   "on": [
+    "GitHub Actions"
+   ],
+   "members": [
+    ".github/workflows",
+    "scripts",
+    "flake.nix",
+    "flake.lock",
+    ".testflight.local.env.example"
+   ],
+   "what": "GitHub Actions CI/release workflows, Nix flake packaging, desktop signing/OpenSSL bundling scripts, doctor/icon-sync scripts, and iOS simulator/device/TestFlight build scripts.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:1",
+     "has": "name: CI"
+    },
+    {
+     "at": ".github/workflows/release.yml:1",
+     "has": "name: Release"
+    },
+    {
+     "at": "flake.nix:2",
+     "has": "CodexMonitor Tauri app"
+    }
+   ]
+  },
+  {
+   "name": "Home dashboard",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/home"
+   ],
+   "what": "The landing screen inside the app showing quick workspace actions, latest agent runs across workspaces, local token/time usage charts, and account rate limits.",
+   "proof": [
+    {
+     "at": "src/features/home/components/Home.tsx:35",
+     "has": "export function Home("
+    },
+    {
+     "at": "src/features/home/hooks/useLocalUsage.ts:43",
+     "has": "localUsageSnapshot(30"
+    }
+   ]
+  },
+  {
+   "name": "Workspace home",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/workspaces/components/WorkspaceHome.tsx",
+    "src/features/workspaces/components/WorkspaceHomeHistory.tsx",
+    "src/features/workspaces/components/WorkspaceHomeRunControls.tsx",
+    "src/features/workspaces/components/WorkspaceHomeGitInitBanner.tsx",
+    "src/features/workspaces/hooks/useWorkspaceHome.ts",
+    "src/features/workspaces/hooks/useWorkspaceAgentMd.ts"
+   ],
+   "what": "The per-workspace launch view where the developer starts single or multi-model runs in local or worktree mode, inspects recent workspace runs, initializes Git, and edits the workspace AGENTS.md file.",
+   "proof": [
+    {
+     "at": "src/features/workspaces/hooks/useWorkspaceHome.ts:487",
+     "has": "startThreadForWorkspace(activeWorkspace.id"
+    },
+    {
+     "at": "src/features/workspaces/hooks/useWorkspaceAgentMd.ts:27",
+     "has": "readAgentMd(requestWorkspaceId)"
+    }
+   ]
+  },
+  {
+   "name": "Agent conversation",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/threads",
+    "src/features/messages",
+    "src/features/composer",
+    "src/features/plan",
+    "src/features/collaboration",
+    "src/features/models",
+    "src/features/skills",
+    "src/features/apps",
+    "src/features/dictation",
+    "src/features/shared",
+    "src/features/design-system"
+   ],
+   "what": "The main conversation workspace showing streaming Codex messages, diffs, tool calls, plan view, approval toasts, and the composer with model/effort/access pickers, image attachments, autocomplete, and voice dictation.",
+   "proof": [
+    {
+     "at": "src/features/threads/hooks/useThreadMessaging.ts:251",
+     "has": "sendUserMessageService("
+    },
+    {
+     "at": "src/features/composer/components/Composer.tsx:405",
+     "has": "onSend(trimmed, attachedImages"
+    },
+    {
+     "at": "src/features/dictation/hooks/useDictation.ts:86",
+     "has": "startDictation(preferredLanguage)"
+    }
+   ]
+  },
+  {
+   "name": "Workspace sidebar",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/app/components/Sidebar.tsx",
+    "src/features/app/components/SidebarHeader.tsx",
+    "src/features/app/components/SidebarBottomRail.tsx",
+    "src/features/app/components/SidebarWorkspaceGroups.tsx",
+    "src/features/app/components/OpenAppMenu.tsx",
+    "src/features/app/components/AppModals.tsx",
+    "src/features/app/hooks/useWorkspaceActions.ts",
+    "src/features/workspaces/components"
+   ],
+   "what": "The workspace navigation tree with grouped projects, worktree/clone/Git-URL creation modals, thread lists, external editor launch menu, and account status/switching popover.",
+   "proof": [
+    {
+     "at": "src/features/app/components/Sidebar.tsx:160",
+     "has": "export const Sidebar"
+    },
+    {
+     "at": "src/features/app/hooks/useWorkspaceActions.ts:55",
+     "has": "addWorkspace()"
+    },
+    {
+     "at": "src/features/app/components/OpenAppMenu.tsx:142",
+     "has": "openWorkspaceIn(path"
+    }
+   ]
+  },
+  {
+   "name": "Git and GitHub panel",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/git",
+    "src/features/app/hooks/useGitCommitController.ts"
+   ],
+   "what": "The Git status, staged/unstaged diff viewer, commit/push/pull/sync controls, branch switcher, commit log, and GitHub Issues and Pull Requests inspector with Ask PR thread launch.",
+   "proof": [
+    {
+     "at": "src/features/git/components/GitDiffPanel.tsx:149",
+     "has": "export function GitDiffPanel"
+    },
+    {
+     "at": "src/features/git/hooks/useGitDiffs.ts:51",
+     "has": "getGitDiffs(workspaceId)"
+    },
+    {
+     "at": "src/features/git/hooks/useGitHubPullRequests.ts:37",
+     "has": "getGitHubPullRequests(workspaceId)"
+    }
+   ]
+  },
+  {
+   "name": "File explorer panel",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/files"
+   ],
+   "what": "The searchable workspace file tree with material icons and inline read-only file preview popover.",
+   "proof": [
+    {
+     "at": "src/features/files/components/FileTreePanel.tsx:163",
+     "has": "export function FileTreePanel"
+    },
+    {
+     "at": "src/features/files/components/FileTreePanel.tsx:393",
+     "has": "readWorkspaceFile(workspaceId, previewPath)"
+    }
+   ]
+  },
+  {
+   "name": "Prompt library panel",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/prompts"
+   ],
+   "what": "The panel for browsing, creating, editing, deleting, moving, and invoking global and workspace-scoped Markdown prompt templates.",
+   "proof": [
+    {
+     "at": "src/features/prompts/components/PromptPanel.tsx:73",
+     "has": "export function PromptPanel"
+    },
+    {
+     "at": "src/features/prompts/hooks/useCustomPrompts.ts:56",
+     "has": "getPromptsList(workspaceId)"
+    }
+   ]
+  },
+  {
+   "name": "Terminal dock",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src/features/terminal"
+   ],
+   "what": "The multi-tab xterm.js terminal dock connected to native PTY shell sessions on desktop.",
+   "proof": [
+    {
+     "at": "src/features/terminal/components/TerminalDock.tsx:15",
+     "has": "export function TerminalDock"
+    },
+    {
+     "at": "src/features/terminal/hooks/useTerminalSession.ts:337",
+     "has": "openTerminalSession(activeWorkspace.id"
+    }
+   ]
+  },
+  {
+   "name": "Settings",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/settings"
+   ],
+   "what": "The 13-section settings modal covering projects, environments, display/sound, composer presets, Whisper dictation models, keyboard shortcuts, open-in apps, Git, remote server/Tailscale daemon, multi-agent configs, Codex CLI doctor/update, and feature flags.",
+   "proof": [
+    {
+     "at": "src/features/settings/components/SettingsView.tsx:70",
+     "has": "export function SettingsView("
+    },
+    {
+     "at": "src/features/settings/hooks/useAppSettings.ts:315",
+     "has": "updateAppSettings(normalized)"
+    }
+   ]
+  },
+  {
+   "name": "Mobile server setup",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/mobile"
+   ],
+   "what": "The onboarding modal on mobile that captures the desktop Tailscale daemon host and shared token, saves settings, and validates connectivity.",
+   "proof": [
+    {
+     "at": "src/features/mobile/components/MobileServerSetupWizard.tsx:18",
+     "has": "export function MobileServerSetupWizard"
+    },
+    {
+     "at": "src/features/mobile/hooks/useMobileServerSetup.ts:98",
+     "has": "listWorkspaces()"
+    }
+   ]
+  },
+  {
+   "name": "Debug log panel",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/debug"
+   ],
+   "what": "The diagnostic drawer showing raw Codex app-server events, client requests, errors, and copy/clear controls.",
+   "proof": [
+    {
+     "at": "src/features/debug/components/DebugPanel.tsx:28",
+     "has": "export function DebugPanel"
+    },
+    {
+     "at": "src/features/debug/hooks/useDebugLog.ts:25",
+     "has": "export function useDebugLog()"
+    }
+   ]
+  },
+  {
+   "name": "About window",
+   "type": "schermata",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src/features/about"
+   ],
+   "what": "The secondary Tauri window (label 'about') displaying the Codex Monitor version and links to GitHub and X.",
+   "proof": [
+    {
+     "at": "src/App.tsx:54",
+     "has": "windowLabel === \"about\""
+    },
+    {
+     "at": "src/features/about/components/AboutView.tsx:8",
+     "has": "export function AboutView()"
+    }
+   ]
+  },
+  {
+   "name": "Tauri bridge",
+   "type": "funzionalità",
+   "inside": "Web UI",
+   "members": [
+    "src/services",
+    "src/features/app",
+    "src/features/layout",
+    "src/hooks",
+    "src/utils",
+    "src/styles",
+    "src/types.ts",
+    "src/main.tsx",
+    "src/App.tsx"
+   ],
+   "what": "The typed IPC client (src/services/tauri.ts) invoking all 125 Tauri commands, the Tauri event subscription hub (src/services/events.ts), root shell orchestration, layout controllers, and account-switching bridge.",
+   "proof": [
+    {
+     "at": "src/services/tauri.ts:481",
+     "has": "invoke(\"send_user_message\""
+    },
+    {
+     "at": "src/services/events.ts:89",
+     "has": "createEventHub<AppServerEvent>(\"app-server-event\")"
+    }
+   ]
+  },
+  {
+   "name": "Update manager",
+   "type": "funzionalità",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src/features/update",
+    "src/features/app/hooks/useUpdaterController.ts"
+   ],
+   "what": "Checks for signed Tauri app updates, streams download/install progress in a toast, triggers app relaunch, and fetches GitHub release notes after updating.",
+   "proof": [
+    {
+     "at": "src/features/update/hooks/useUpdater.ts:102",
+     "has": "await check()"
+    },
+    {
+     "at": "src/features/update/utils/postUpdateRelease.ts:100",
+     "has": "await fetch(url"
+    }
+   ]
+  },
+  {
+   "name": "Notifications and audio",
+   "type": "funzionalità",
+   "inside": "Web UI",
+   "members": [
+    "src/features/notifications",
+    "src/utils/notificationSounds.ts",
+    "src/assets"
+   ],
+   "what": "Delivers in-app error toasts, OS notifications for completed or approval-blocked agent turns, and success/error notification sounds.",
+   "proof": [
+    {
+     "at": "src/features/notifications/hooks/useAgentSystemNotifications.ts:58",
+     "has": "sendNotification(title, body"
+    },
+    {
+     "at": "src/features/notifications/hooks/useAgentSoundNotifications.ts:37",
+     "has": "playNotificationSound(url, label"
+    }
+   ]
+  },
+  {
+   "name": "Browser local storage",
+   "type": "database",
+   "inside": "Web UI",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src/features/threads/utils/threadStorage.ts",
+    "src/features/layout/hooks/useResizablePanels.ts",
+    "src/features/app/hooks/useCollapsedGroups.ts",
+    "src/features/app/hooks/useThreadListSortKey.ts",
+    "src/features/composer/hooks/usePromptHistory.ts",
+    "src/features/update/utils/postUpdateRelease.ts",
+    "store:localStorage/codexmonitor.pendingPostUpdateVersion",
+    "store:localStorage/open-workspace-app"
+   ],
+   "what": "Webview localStorage keys holding UI layout sizes, collapsed workspace groups, thread sort order, custom thread names/pins/activity, prompt history, preferred open-in app, and pending post-update version.",
+   "proof": [
+    {
+     "at": "src/features/threads/utils/threadStorage.ts:63",
+     "has": "window.localStorage.setItem"
+    },
+    {
+     "at": "src/features/update/utils/postUpdateRelease.ts:47",
+     "has": "window.localStorage.setItem"
+    }
+   ]
+  },
+  {
+   "name": "Codex IPC and session manager",
+   "type": "servizio o API",
+   "inside": "Tauri shell",
+   "members": [
+    "src-tauri/src/codex",
+    "src-tauri/src/backend",
+    "src-tauri/src/event_sink.rs",
+    "src-tauri/src/rules.rs",
+    "src-tauri/src/shared/codex_core.rs",
+    "src-tauri/src/shared/codex_aux_core.rs",
+    "src-tauri/src/shared/codex_update_core.rs",
+    "src-tauri/src/shared/agents_config_core.rs",
+    "src-tauri/src/shared/config_toml_core.rs",
+    "src-tauri/src/shared/account.rs"
+   ],
+   "what": "Spawns per-workspace codex app-server child processes over JSON-RPC stdio, manages threads, turns, reviews, approvals, OpenAI/ChatGPT login, multi-agent TOML configs, approval prefix rules, and Codex CLI doctor/update.",
+   "proof": [
+    {
+     "at": "src-tauri/src/backend/app_server.rs:763",
+     "has": "vec![\"app-server\".to_string()]"
+    },
+    {
+     "at": "src-tauri/src/codex/mod.rs:339",
+     "has": "pub(crate) async fn send_user_message("
+    },
+    {
+     "at": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    }
+   ]
+  },
+  {
+   "name": "Workspace IPC",
+   "type": "servizio o API",
+   "inside": "Tauri shell",
+   "members": [
+    "src-tauri/src/workspaces",
+    "src-tauri/src/files",
+    "src-tauri/src/shared/files_core.rs",
+    "src-tauri/src/shared/workspaces_core.rs",
+    "src-tauri/src/shared/workspaces_core",
+    "src-tauri/src/shared/worktree_core.rs",
+    "src-tauri/src/shared/workspace_rpc.rs"
+   ],
+   "what": "Handles workspace CRUD, Git URL cloning, worktree and clone agent creation, workspace file tree listing and preview reading, AGENTS.md and global config.toml editing, and launching workspaces in external apps.",
+   "proof": [
+    {
+     "at": "src-tauri/src/workspaces/commands.rs:146",
+     "has": "pub(crate) async fn add_workspace("
+    },
+    {
+     "at": "src-tauri/src/workspaces/commands.rs:241",
+     "has": "pub(crate) async fn add_worktree("
+    },
+    {
+     "at": "src-tauri/src/files/ops.rs:6",
+     "has": "pub(crate) fn read_with_policy("
+    }
+   ]
+  },
+  {
+   "name": "Git and GitHub IPC",
+   "type": "servizio o API",
+   "inside": "Tauri shell",
+   "members": [
+    "src-tauri/src/git",
+    "src-tauri/src/git_utils.rs",
+    "src-tauri/src/shared/git_core.rs",
+    "src-tauri/src/shared/git_rpc.rs",
+    "src-tauri/src/shared/git_ui_core.rs",
+    "src-tauri/src/shared/git_ui_core"
+   ],
+   "what": "Computes Git status, diffs, logs, and branches via libgit2 and git CLI, runs stage/revert/commit/push/pull/fetch/sync operations, and queries GitHub Issues and Pull Requests via the gh CLI.",
+   "proof": [
+    {
+     "at": "src-tauri/src/git/mod.rs:375",
+     "has": "pub(crate) async fn get_git_diffs("
+    },
+    {
+     "at": "src-tauri/src/git/mod.rs:249",
+     "has": "pub(crate) async fn commit_git("
+    },
+    {
+     "at": "src-tauri/src/shared/git_ui_core/github.rs:178",
+     "has": "tokio_command(\"gh\")"
+    }
+   ]
+  },
+  {
+   "name": "Settings and usage IPC",
+   "type": "servizio o API",
+   "inside": "Tauri shell",
+   "members": [
+    "src-tauri/src/settings",
+    "src-tauri/src/shared/settings_core.rs",
+    "src-tauri/src/prompts.rs",
+    "src-tauri/src/shared/prompts_core.rs",
+    "src-tauri/src/local_usage.rs",
+    "src-tauri/src/shared/local_usage_core.rs",
+    "src-tauri/src/state.rs",
+    "src-tauri/src/storage.rs",
+    "src-tauri/src/types.rs"
+   ],
+   "what": "Loads and persists app settings, manages workspace and global Markdown prompts, and scans local Codex session JSONL logs to compute token and agent-time usage snapshots.",
+   "proof": [
+    {
+     "at": "src-tauri/src/settings/mod.rs:21",
+     "has": "pub(crate) async fn update_app_settings("
+    },
+    {
+     "at": "src-tauri/src/prompts.rs:32",
+     "has": "pub(crate) async fn prompts_create("
+    },
+    {
+     "at": "src-tauri/src/local_usage.rs:10",
+     "has": "pub(crate) async fn local_usage_snapshot("
+    }
+   ]
+  },
+  {
+   "name": "Remote backend client",
+   "type": "funzionalità",
+   "inside": "Tauri shell",
+   "members": [
+    "src-tauri/src/remote_backend",
+    "src-tauri/src/tailscale"
+   ],
+   "what": "Proxies IPC calls over a token-authenticated TCP JSON-RPC stream to the remote daemon, forwards live daemon events to the webview, detects Tailscale hostnames, and starts/stops the desktop-managed daemon process.",
+   "proof": [
+    {
+     "at": "src-tauri/src/remote_backend/tcp_transport.rs:15",
+     "has": "TcpStream::connect(host.clone())"
+    },
+    {
+     "at": "src-tauri/src/tailscale/mod.rs:419",
+     "has": "pub(crate) async fn tailscale_status()"
+    },
+    {
+     "at": "src-tauri/src/tailscale/daemon_commands.rs:215",
+     "has": "tokio_command(&daemon_binary)"
+    }
+   ]
+  },
+  {
+   "name": "PTY terminal service",
+   "type": "servizio o API",
+   "inside": "Tauri shell",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src-tauri/src/terminal.rs",
+    "src-tauri/src/terminal_mobile.rs"
+   ],
+   "what": "Spawns interactive OS shell sessions with portable-pty on desktop, forwards terminal input/resize/close commands, and emits terminal-output and terminal-exit events (stubbed on mobile).",
+   "proof": [
+    {
+     "at": "src-tauri/src/terminal.rs:199",
+     "has": "pub(crate) async fn terminal_open("
+    },
+    {
+     "at": "src-tauri/src/terminal.rs:221",
+     "has": "native_pty_system()"
+    }
+   ]
+  },
+  {
+   "name": "Voice dictation service",
+   "type": "servizio o API",
+   "inside": "Tauri shell",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src-tauri/src/dictation"
+   ],
+   "what": "Downloads and SHA-256 verifies Whisper GGML models from Hugging Face, captures desktop microphone audio with cpal, transcribes speech locally via whisper-rs, and emits dictation-download and dictation-event updates (stubbed on mobile).",
+   "proof": [
+    {
+     "at": "src-tauri/src/dictation/real.rs:380",
+     "has": "pub(crate) async fn dictation_download_model("
+    },
+    {
+     "at": "src-tauri/src/dictation/real.rs:740",
+     "has": "pub(crate) async fn dictation_start("
+    },
+    {
+     "at": "src-tauri/src/dictation/real.rs:954",
+     "has": "WhisperContext::new_with_params"
+    }
+   ]
+  },
+  {
+   "name": "Native desktop shell",
+   "type": "funzionalità",
+   "inside": "Tauri shell",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src-tauri/src/menu.rs",
+    "src-tauri/src/menu_mobile.rs",
+    "src-tauri/src/tray.rs",
+    "src-tauri/src/window.rs",
+    "src-tauri/src/notifications.rs",
+    "src-tauri/src/shared/process_core.rs",
+    "src-tauri/src/utils.rs",
+    "src-tauri/src/shared/mod.rs"
+   ],
+   "what": "Builds native application menus and shortcuts, maintains the macOS status-bar tray icon with recent threads and session usage, manages the About window and iOS edge-to-edge webview, and dispatches macOS osascript notification fallbacks.",
+   "proof": [
+    {
+     "at": "src-tauri/src/menu.rs:63",
+     "has": "pub(crate) fn build_menu"
+    },
+    {
+     "at": "src-tauri/src/tray.rs:67",
+     "has": "pub(crate) fn set_tray_recent_threads"
+    },
+    {
+     "at": "src-tauri/src/notifications.rs:28",
+     "has": "pub(crate) async fn send_notification_fallback"
+    }
+   ]
+  },
+  {
+   "name": "App data folder",
+   "type": "filesystem",
+   "inside": "Tauri shell",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC",
+    "iPhone and iPad"
+   ],
+   "members": [
+    "src-tauri/src/state.rs",
+    "src-tauri/src/storage.rs",
+    "src-tauri/src/dictation/real.rs",
+    "src-tauri/src/shared/prompts_core.rs",
+    "src-tauri/src/shared/worktree_core.rs",
+    "store:app_data/workspaces.json",
+    "store:app_data/settings.json",
+    "store:app_data/worktrees",
+    "store:app_data/dictation",
+    "store:app_data/workspaces/prompts"
+   ],
+   "what": "The platform application data directory storing workspaces.json, settings.json, managed Git worktrees, downloaded Whisper GGML models, and workspace-scoped prompt files.",
+   "proof": [
+    {
+     "at": "src-tauri/src/state.rs:52",
+     "has": "data_dir.join(\"workspaces.json\")"
+    },
+    {
+     "at": "src-tauri/src/state.rs:53",
+     "has": "data_dir.join(\"settings.json\")"
+    }
+   ]
+  },
+  {
+   "name": "Codex home folder",
+   "type": "filesystem",
+   "inside": "Tauri shell",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src-tauri/src/codex/home.rs",
+    "src-tauri/src/codex/config.rs",
+    "src-tauri/src/shared/account.rs",
+    "src-tauri/src/shared/agents_config_core.rs",
+    "src-tauri/src/shared/local_usage_core.rs",
+    "src-tauri/src/rules.rs",
+    "store:codex_home/config.toml",
+    "store:codex_home/auth.json",
+    "store:codex_home/agents",
+    "store:codex_home/prompts",
+    "store:codex_home/rules/default.rules",
+    "store:codex_home/sessions"
+   ],
+   "what": "The Codex CLI home directory (~/.codex or CODEX_HOME) holding config.toml, auth.json, global AGENTS.md, managed multi-agent TOML files, global prompts, approval rules/default.rules, and sessions JSONL logs.",
+   "proof": [
+    {
+     "at": "src-tauri/src/codex/home.rs:14",
+     "has": "env::var(\"CODEX_HOME\")"
+    },
+    {
+     "at": "src-tauri/src/shared/account.rs:65",
+     "has": "codex_home.join(\"auth.json\")"
+    },
+    {
+     "at": "src-tauri/src/rules.rs:11",
+     "has": "codex_home.join(RULES_DIR).join(DEFAULT_RULES_FILE)"
+    }
+   ]
+  },
+  {
+   "name": "Local git repositories",
+   "type": "filesystem",
+   "inside": "Tauri shell",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src-tauri/src/workspaces/files.rs",
+    "src-tauri/src/files/ops.rs",
+    "src-tauri/src/shared/git_core.rs",
+    "src-tauri/src/shared/git_ui_core/diff.rs"
+   ],
+   "what": "The developer's local project directories, Git repositories, worktrees, and workspace AGENTS.md files read and modified by the app and Codex agents.",
+   "proof": [
+    {
+     "at": "src-tauri/src/workspaces/files.rs:17",
+     "has": "pub(crate) fn list_workspace_files_inner"
+    },
+    {
+     "at": "src-tauri/src/files/policy.rs:32",
+     "has": "filename: AGENTS_FILENAME"
+    }
+   ]
+  },
+  {
+   "name": "Daemon TCP RPC server",
+   "type": "servizio o API",
+   "inside": "Remote daemon",
+   "on": [
+    "Mac",
+    "Windows PC",
+    "Linux PC"
+   ],
+   "members": [
+    "src-tauri/src/bin/codex_monitor_daemon/transport.rs",
+    "src-tauri/src/bin/codex_monitor_daemon/rpc.rs",
+    "src-tauri/src/bin/codex_monitor_daemon/rpc"
+   ],
+   "what": "Handles newline-delimited JSON-RPC connections over TCP (default 127.0.0.1:4732; 0.0.0.0:4732 when launched via daemonctl/Tailscale), validates the shared auth token, dispatches 104 daemon/workspace/codex/git/prompt RPC methods, and broadcasts live app-server events.",
+   "proof": [
+    {
+     "at": "src-tauri/src/bin/codex_monitor_daemon/transport.rs:59",
+     "has": "if method != \"auth\""
+    },
+    {
+     "at": "src-tauri/src/bin/codex_monitor_daemon/rpc/dispatcher.rs:3",
+     "has": "pub(super) async fn dispatch_rpc_request("
+    }
+   ]
+  },
+  {
+   "name": "Landing page",
+   "type": "schermata",
+   "inside": "Website",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "docs/index.html",
+    "docs/styles.css"
+   ],
+   "what": "The public marketing page presenting Codex Monitor features, screenshots, workflow overview, and GitHub download links.",
+   "proof": [
+    {
+     "at": "docs/index.html:64",
+     "has": "<h1>Monitor your Codex situation.</h1>"
+    }
+   ]
+  },
+  {
+   "name": "Changelog page",
+   "type": "schermata",
+   "inside": "Website",
+   "on": [
+    "Browser"
+   ],
+   "members": [
+    "docs/changelog.html"
+   ],
+   "what": "The public changelog page that fetches and renders GitHub release notes dynamically in the browser.",
+   "proof": [
+    {
+     "at": "docs/changelog.html:102",
+     "has": "https://api.github.com/repos/Dimillian/CodexMonitor/releases"
+    }
+   ]
+  },
+  {
+   "name": "CI pipeline",
+   "type": "funzionalità",
+   "inside": "CI and release automation",
+   "on": [
+    "GitHub Actions"
+   ],
+   "members": [
+    ".github/workflows/ci.yml"
+   ],
+   "what": "Runs ESLint, TypeScript typecheck, Vitest JS tests, cross-platform Rust cargo tests, and cross-platform Tauri debug builds on pushes and pull requests to main.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:45",
+     "has": "run: npm run test"
+    },
+    {
+     "at": ".github/workflows/ci.yml:97",
+     "has": "run: cargo test"
+    }
+   ]
+  },
+  {
+   "name": "Desktop release pipeline",
+   "type": "funzionalità",
+   "inside": "CI and release automation",
+   "on": [
+    "GitHub Actions"
+   ],
+   "members": [
+    ".github/workflows/release.yml",
+    "scripts/macos-fix-openssl.sh"
+   ],
+   "what": "Builds signed macOS, Linux (AppImage/RPM), and Windows (NSIS/MSI) Tauri bundles plus daemon binaries, notarizes the macOS app with Apple, generates latest.json, and publishes the GitHub Release.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:91",
+     "has": "npm run tauri -- build --bundles app"
+    },
+    {
+     "at": ".github/workflows/release.yml:587",
+     "has": "gh release create"
+    }
+   ]
+  },
+  {
+   "name": "iOS build and TestFlight scripts",
+   "type": "funzionalità",
+   "inside": "CI and release automation",
+   "on": [
+    "Mac"
+   ],
+   "members": [
+    "scripts/build_run_ios.sh",
+    "scripts/build_run_ios_device.sh",
+    "scripts/release_testflight_ios.sh",
+    ".testflight.local.env.example"
+   ],
+   "what": "Shell scripts that build, install, and launch the iOS app on Simulator or USB devices and archive, upload, and submit TestFlight builds via the asc CLI.",
+   "proof": [
+    {
+     "at": "scripts/build_run_ios.sh:160",
+     "has": "run tauri -- ios build"
+    },
+    {
+     "at": "scripts/release_testflight_ios.sh:275",
+     "has": "asc builds upload"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "README.md:7",
+    "src/features/home/components/Home.tsx:59"
+   ],
+   "what": "A software developer using Codex Monitor on desktop or iOS to run and monitor Codex agents, inspect diffs, manage workspaces, and run commands.",
+   "proof": [
+    {
+     "at": "README.md:7",
+     "has": "orchestrating multiple Codex agents across local workspaces"
+    }
+   ]
+  },
+  {
+   "name": "Visitor",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "docs/index.html:64",
+    "docs/changelog.html:64"
+   ],
+   "what": "A person visiting the public Codex Monitor website and changelog in a web browser.",
+   "proof": [
+    {
+     "at": "docs/index.html:70",
+     "has": "Get the app"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/release.yml:4",
+    "scripts/release_testflight_ios.sh:37"
+   ],
+   "what": "A repository maintainer triggering CI, dispatching cross-platform desktop releases, or publishing iOS TestFlight builds.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:4",
+     "has": "workflow_dispatch:"
+    }
+   ]
+  },
+  {
+   "name": "Mac",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src-tauri/tauri.conf.json:59",
+    "src-tauri/Info.plist:1",
+    "src-tauri/src/tray.rs:114"
+   ],
+   "what": "macOS computer running the desktop Tauri app (with vibrancy, menu bar, tray icon, microphone, PTY shell, and daemon) and iOS Xcode builds.",
+   "proof": [
+    {
+     "at": "src-tauri/tauri.conf.json:59",
+     "has": "\"macOS\": {"
+    }
+   ]
+  },
+  {
+   "name": "Windows PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src-tauri/tauri.windows.conf.json:1",
+    "package.json:34"
+   ],
+   "what": "Windows computer running the desktop Tauri app (NSIS/MSI bundles, custom window decorations, PowerShell/cmd PTY, and daemon).",
+   "proof": [
+    {
+     "at": "package.json:34",
+     "has": "src-tauri/tauri.windows.conf.json"
+    }
+   ]
+  },
+  {
+   "name": "Linux PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src-tauri/tauri.linux.conf.json:1",
+    "src-tauri/src/lib.rs:71"
+   ],
+   "what": "Linux computer running the desktop Tauri app (AppImage/RPM bundles, WebKitGTK, PTY shell, and daemon).",
+   "proof": [
+    {
+     "at": "src-tauri/src/lib.rs:71",
+     "has": "#[cfg(target_os = \"linux\")]"
+    }
+   ]
+  },
+  {
+   "name": "iPhone and iPad",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "src-tauri/tauri.ios.conf.json:3",
+    "src-tauri/gen/apple/project.yml:4"
+   ],
+   "what": "iOS/iPadOS mobile device running the Tauri iOS app in remote-backend mode connected to a desktop daemon over Tailscale.",
+   "proof": [
+    {
+     "at": "src-tauri/tauri.ios.conf.json:3",
+     "has": "com.dimillian.codexmonitor.ios"
+    }
+   ]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "docs/index.html:1",
+    "src/features/app/hooks/useAccountSwitching.ts:172"
+   ],
+   "what": "Web browser used to view the public website/changelog and complete OpenAI OAuth sign-in or open external GitHub links.",
+   "proof": [
+    {
+     "at": "src/features/app/hooks/useAccountSwitching.ts:172",
+     "has": "openUrl(authUrl)"
+    }
+   ]
+  },
+  {
+   "name": "OpenAI Codex CLI",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "openai",
+   "family": "provider",
+   "role": "AI coding agent runtime, model provider, and ChatGPT/OpenAI account authentication",
+   "mode": "local codex app-server subprocess over JSON-RPC stdio and browser OAuth",
+   "evidence": [
+    "src-tauri/src/backend/app_server.rs:763",
+    "src-tauri/src/shared/account.rs:76",
+    "src-tauri/src/shared/codex_core.rs:681"
+   ],
+   "what": "The external OpenAI Codex CLI (codex app-server) spawned per workspace to run agent threads, stream reasoning/tool events, check account rate limits, and perform OpenAI login.",
+   "proof": [
+    {
+     "at": "src-tauri/src/backend/app_server.rs:763",
+     "has": "\"app-server\""
+    },
+    {
+     "at": "src-tauri/src/shared/account.rs:76",
+     "has": "https://api.openai.com/auth"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "piattaforma di integrazione",
+   "role": "GitHub issues and pull requests integration, desktop updater feed, and release notes host",
+   "mode": "gh CLI subprocesses, Tauri updater HTTPS JSON endpoint, and HTTPS REST API calls",
+   "evidence": [
+    "src-tauri/src/shared/git_ui_core/github.rs:178",
+    "src-tauri/tauri.conf.json:68",
+    "src/features/update/utils/postUpdateRelease.ts:4",
+    "docs/changelog.html:102"
+   ],
+   "what": "GitHub platform queried via gh CLI for repository issues/PRs and via HTTPS API/releases for Tauri app updates and changelog release notes.",
+   "proof": [
+    {
+     "at": "src-tauri/tauri.conf.json:68",
+     "has": "https://github.com/Dimillian/CodexMonitor/releases/latest/download/latest.json"
+    },
+    {
+     "at": "src/features/update/utils/postUpdateRelease.ts:4",
+     "has": "https://api.github.com/repos/Dimillian/CodexMonitor/releases"
+    }
+   ]
+  },
+  {
+   "name": "Hugging Face",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "huggingface",
+   "family": "provider",
+   "role": "download host for Whisper GGML speech-to-text model binaries",
+   "mode": "HTTPS streaming file downloads via reqwest with SHA-256 verification",
+   "evidence": [
+    "src-tauri/src/dictation/real.rs:125",
+    "src-tauri/src/dictation/real.rs:485"
+   ],
+   "what": "Hugging Face model hub hosting ggerganov/whisper.cpp GGML model files downloaded on demand for local voice dictation.",
+   "proof": [
+    {
+     "at": "src-tauri/src/dictation/real.rs:125",
+     "has": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin"
+    }
+   ]
+  },
+  {
+   "name": "Sentry",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "sentry",
+   "family": "provider",
+   "role": "frontend crash reporting and usage metric telemetry",
+   "mode": "HTTPS SDK ingestion via @sentry/react",
+   "evidence": [
+    "src/main.tsx:3",
+    "src/main.tsx:11",
+    "package.json:40"
+   ],
+   "what": "Sentry observability service initialized at Web UI startup to capture unhandled and explicit errors plus usage metrics (app_open, prompt_sent, thread_switched, workspace_added, workspace_switched, agent_created, worktree_agent_created, clone_agent_created).",
+   "proof": [
+    {
+     "at": "src/main.tsx:11",
+     "has": "Sentry.init({"
+    },
+    {
+     "at": "src/main.tsx:17",
+     "has": "Sentry.metrics.count(\"app_open\""
+    }
+   ]
+  },
+  {
+   "name": "Tailscale",
+   "type": "gateway",
+   "position": "external",
+   "registry": "tailscale",
+   "family": "provider",
+   "role": "private mesh tailnet linking mobile or remote clients to the desktop daemon",
+   "mode": "local tailscale CLI status inspection and TCP connections to tailnet host:4732",
+   "evidence": [
+    "src-tauri/src/tailscale/mod.rs:99",
+    "src-tauri/src/remote_backend/tcp_transport.rs:15"
+   ],
+   "what": "Tailscale VPN mesh queried via local CLI for DNS hostnames and used to reach the desktop remote daemon from iOS or another machine.",
+   "proof": [
+    {
+     "at": "src-tauri/src/tailscale/mod.rs:99",
+     "has": "OsString::from(\"tailscale\")"
+    }
+   ]
+  },
+  {
+   "name": "GitHub Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration and cross-platform desktop release builds",
+   "mode": "YAML workflows executed on GitHub-hosted runners",
+   "evidence": [
+    ".github/workflows/ci.yml:1",
+    ".github/workflows/release.yml:1"
+   ],
+   "what": "GitHub Actions CI/CD platform running lint, typecheck, JS/Rust tests, and multi-OS release builds.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:11",
+     "has": "runs-on: ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "GitHub Pages",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.pages",
+   "family": "provider",
+   "role": "static website hosting for www.codexmonitor.app",
+   "mode": "static HTML/CSS/assets published from docs/ with custom domain CNAME",
+   "evidence": [
+    "docs/CNAME:1",
+    "docs/index.html:17"
+   ],
+   "what": "GitHub Pages hosting serving the static marketing site and changelog from docs/.",
+   "proof": [
+    {
+     "at": "docs/index.html:17",
+     "has": "https://dimillian.github.io/CodexMonitor/"
+    }
+   ]
+  },
+  {
+   "name": "App Store Connect",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "app-store",
+   "family": "provider",
+   "role": "iOS TestFlight distribution, beta review submission, and macOS app notarization",
+   "mode": "asc CLI API calls and xcrun notarytool submission",
+   "evidence": [
+    "scripts/release_testflight_ios.sh:275",
+    ".github/workflows/release.yml:112"
+   ],
+   "what": "Apple App Store Connect and notarization service used by the macOS release workflow and the iOS TestFlight script.",
+   "proof": [
+    {
+     "at": "scripts/release_testflight_ios.sh:275",
+     "has": "asc builds upload"
+    },
+    {
+     "at": ".github/workflows/release.yml:112",
+     "has": "xcrun notarytool submit"
+    }
+   ]
+  },
+  {
+   "name": "Google Fonts",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "web typography stylesheets for the public website",
+   "mode": "HTTPS stylesheet link tags in HTML",
+   "evidence": [
+    "docs/index.html:29",
+    "docs/changelog.html:29"
+   ],
+   "what": "Google Fonts CDN delivering DM Sans and Space Grotesk fonts to the public website.",
+   "proof": [
+    {
+     "at": "docs/index.html:29",
+     "has": "https://fonts.googleapis.com/css2"
+    }
+   ]
+  },
+  {
+   "name": "npm and Homebrew",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "package managers invoked in-app to upgrade the installed Codex CLI",
+   "mode": "local npm install -g and brew upgrade subprocesses",
+   "evidence": [
+    "src-tauri/src/shared/codex_update_core.rs:68",
+    "src-tauri/src/shared/codex_update_core.rs:128"
+   ],
+   "what": "External Homebrew and npm package registries called when the user upgrades @openai/codex from Settings.",
+   "proof": [
+    {
+     "at": "src-tauri/src/shared/codex_update_core.rs:191",
+     "has": "run_npm_install_latest(\"@openai/codex\")"
+    },
+    {
+     "at": "src-tauri/src/shared/codex_update_core.rs:68",
+     "has": "tokio_command(\"brew\")"
+    }
+   ]
+  },
+  {
+   "name": "External editors and apps",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "local IDEs, terminals, and file managers launched on a workspace directory",
+   "mode": "local OS open command or direct CLI invocation",
+   "evidence": [
+    "src-tauri/src/shared/workspaces_core/io.rs:252",
+    "src/features/app/components/OpenAppMenu.tsx:142"
+   ],
+   "what": "User-selected local desktop applications (VS Code, Cursor, Zed, Ghostty, Antigravity, Finder, or custom commands) opened on a workspace path.",
+   "proof": [
+    {
+     "at": "src-tauri/src/shared/workspaces_core/io.rs:252",
+     "has": "tokio_command(\"open\")"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Codex account sign-in",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI",
+    "Browser",
+    "Codex home folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks Sign in / Switch account in the workspace sidebar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "what": "Opens the OpenAI OAuth authorization URL returned by codex app-server"
+    },
+    {
+     "node": "Workspace sidebar",
+     "what": "Displays the updated OpenAI/ChatGPT account email and plan type"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "account switch action",
+     "kind": "attiva",
+     "cite": "src/features/app/hooks/useAccountSwitching.ts:145",
+     "has": "handleSwitchAccount"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "workspace id for Codex login",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useAccountSwitching.ts:155",
+     "has": "runCodexLogin(workspaceId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "codex_login IPC command",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:772",
+     "has": "invoke<{ loginId: string; authUrl: string"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "account/login/start JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:681",
+     "has": "\"account/login/start\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Browser",
+     "data": "OpenAI auth URL via opener plugin",
+     "kind": "attiva",
+     "cite": "src/features/app/hooks/useAccountSwitching.ts:172",
+     "has": "openUrl(authUrl)"
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "account/updated notification",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:1069",
+     "has": "emit_app_server_event"
+    },
+    {
+     "from": "Codex home folder",
+     "to": "Codex IPC and session manager",
+     "data": "auth.json JWT email and plan fallback",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/account.rs:65",
+     "has": "codex_home.join(\"auth.json\")"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "account/updated app-server event",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace sidebar",
+     "data": "refreshed account email and rate limits",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useAccountSwitching.ts:129",
+     "has": "method === \"account/updated\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex home folder",
+     "data": "OAuth tokens persisted to ~/.codex/auth.json",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/account.rs:65",
+     "has": "codex_home.join(\"auth.json\")"
+    }
+   ]
+  },
+  {
+   "name": "Remote daemon token authentication",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Mobile server setup",
+    "Tauri bridge",
+    "Settings and usage IPC",
+    "App data folder",
+    "Workspace IPC",
+    "Remote backend client",
+    "Tailscale",
+    "Daemon TCP RPC server"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Enters desktop Tailscale host and remote backend token and taps Connect & test"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App data folder",
+     "what": "Persists remote host and token in settings.json"
+    },
+    {
+     "node": "Daemon TCP RPC server",
+     "what": "Authenticates the TCP client session and returns workspace list"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Mobile server setup",
+     "data": "Tailscale host and shared token",
+     "kind": "attiva",
+     "cite": "src/features/mobile/components/MobileServerSetupWizard.tsx:83",
+     "has": "onClick={onConnectTest}"
+    },
+    {
+     "from": "Mobile server setup",
+     "to": "Tauri bridge",
+     "data": "updated remote backend settings",
+     "kind": "chiama",
+     "cite": "src/features/mobile/hooks/useMobileServerSetup.ts:147",
+     "has": "queueSaveSettings("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Settings and usage IPC",
+     "data": "update_app_settings IPC call",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:872",
+     "has": "export async function updateAppSettings"
+    },
+    {
+     "from": "Settings and usage IPC",
+     "to": "App data folder",
+     "data": "settings.json with remote host and token",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/settings_core.rs:56",
+     "has": "write_settings(settings_path"
+    },
+    {
+     "from": "Mobile server setup",
+     "to": "Tauri bridge",
+     "data": "connectivity check via listWorkspaces",
+     "kind": "chiama",
+     "cite": "src/features/mobile/hooks/useMobileServerSetup.ts:98",
+     "has": "listWorkspaces()"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "list_workspaces IPC call",
+     "kind": "chiama",
+     "cite": "src-tauri/src/lib.rs:196",
+     "has": "workspaces::list_workspaces"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Remote backend client",
+     "data": "remote call forwarding in Remote mode",
+     "kind": "chiama",
+     "cite": "src-tauri/src/remote_backend/mod.rs:115",
+     "has": "pub(crate) async fn call_remote("
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Tailscale",
+     "data": "TCP connection to remote tailnet host:4732",
+     "kind": "chiama",
+     "cite": "src-tauri/src/remote_backend/tcp_transport.rs:15",
+     "has": "TcpStream::connect(host.clone())"
+    },
+    {
+     "from": "Tailscale",
+     "to": "Daemon TCP RPC server",
+     "data": "JSON-RPC auth handshake with shared token",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/remote_backend/mod.rs:219",
+     "has": ".call(\"auth\", json!({ \"token\": token }))"
+    }
+   ]
+  },
+  {
+   "name": "Workspace addition and Codex session connection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Workspace IPC",
+    "App data folder",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Adds a local project folder or clones from Git URL in the sidebar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App data folder",
+     "what": "Saves the new workspace entry to workspaces.json"
+    },
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Runs a per-workspace codex app-server child process"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "selected workspace path or Git URL",
+     "kind": "attiva",
+     "cite": "src/features/app/components/Sidebar.tsx:878",
+     "has": "onAddWorkspace={onAddWorkspace}"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "add workspace or clone URL request",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useWorkspaceActions.ts:55",
+     "has": "addWorkspace()"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "add_workspace / connect_workspace IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:377",
+     "has": "invoke(\"connect_workspace\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "App data folder",
+     "data": "updated workspaces.json list",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/crud_persistence.rs:79",
+     "has": "write_workspaces(storage_path"
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Codex IPC and session manager",
+     "data": "spawn workspace Codex session",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/workspaces_core/connect.rs:94",
+     "has": "spawn_session(entry.clone()"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "codex app-server process spawn over stdio",
+     "kind": "attiva",
+     "cite": "src-tauri/src/backend/app_server.rs:773",
+     "has": "command.spawn()"
+    }
+   ]
+  },
+  {
+   "name": "Worktree and clone workspace creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Local git repositories",
+    "App data folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Submits the New Worktree or New Clone modal from a workspace"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "Creates an isolated Git worktree or cloned repository copy"
+    },
+    {
+     "node": "App data folder",
+     "what": "Stores the worktree directory and persists the child workspace in workspaces.json"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "branch name, worktree name, and setup options",
+     "kind": "attiva",
+     "cite": "src/features/app/components/AppModals.tsx:214",
+     "has": "<WorktreePrompt"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "worktree creation parameters",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:300",
+     "has": "invoke<WorkspaceInfo>(\"add_worktree\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "add_worktree IPC command",
+     "kind": "chiama",
+     "cite": "src-tauri/src/workspaces/commands.rs:241",
+     "has": "pub(crate) async fn add_worktree("
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "git worktree add / clone operation",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:165",
+     "has": "\"worktree\", \"add\""
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "App data folder",
+     "data": "child worktree entry in workspaces.json",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/workspaces_core/worktree.rs:243",
+     "has": "write_workspaces(storage_path"
+    }
+   ]
+  },
+  {
+   "name": "Agent conversation turn and streaming output",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Agent conversation",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sends a prompt (with optional images, model, effort, or steer intent) in the composer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent conversation",
+     "what": "Streams reasoning, tool calls, diffs, and assistant reply into the thread timeline"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "prompt text, images, and model settings",
+     "kind": "attiva",
+     "cite": "src/features/composer/components/Composer.tsx:405",
+     "has": "onSend(trimmed, attachedImages"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "thread turn request",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadMessaging.ts:251",
+     "has": "sendUserMessageService("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "send_user_message IPC call",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:481",
+     "has": "invoke(\"send_user_message\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/start JSON-RPC request over stdin",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:524",
+     "has": "\"turn/start\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "streaming JSON-RPC event lines over stdout",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:801",
+     "has": "lines.next_line().await"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "app-server-event Tauri emission",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "dispatched thread deltas and tool items",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useAppServerEvents.ts:178",
+     "has": "subscribeAppServerEvents("
+    }
+   ]
+  },
+  {
+   "name": "Tool approval response and prefix rule persistence",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "OpenAI Codex CLI",
+    "Codex IPC and session manager",
+    "Tauri bridge",
+    "Agent conversation",
+    "Developer",
+    "Codex home folder"
+   ],
+   "entries": [
+    {
+     "node": "OpenAI Codex CLI",
+     "kind": "messaggio",
+     "what": "Requests user approval for a command execution or file change"
+    },
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Approves, denies, or remembers an allow prefix rule in the approval toast"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Receives the JSON-RPC approval decision to resume or decline the action"
+    },
+    {
+     "node": "Codex home folder",
+     "what": "Appends remembered prefix_rule allow entries to rules/default.rules"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "server approval request event",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:922",
+     "has": "emit_app_server_event"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "app-server-event approval payload",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "queued approval toast prompt",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useAppServerEvents.ts:178",
+     "has": "subscribeAppServerEvents("
+    },
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "approval decision and optional remember command",
+     "kind": "attiva",
+     "cite": "src/features/threads/hooks/useThreadApprovals.ts:38",
+     "has": "const handleApprovalDecision = useCallback("
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "server request response and prefix pattern",
+     "kind": "chiama",
+     "cite": "src/features/threads/hooks/useThreadApprovals.ts:57",
+     "has": "rememberApprovalRule("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "respond_to_server_request and remember_approval_rule IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:532",
+     "has": "invoke(\"respond_to_server_request\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "JSON-RPC approval reply",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/codex/mod.rs:839",
+     "has": "pub(crate) async fn respond_to_server_request("
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Codex home folder",
+     "data": "prefix_rule entry appended to default.rules",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/codex_core.rs:874",
+     "has": "rules::append_prefix_rule(&rules_path"
+    }
+   ]
+  },
+  {
+   "name": "Workspace home run launch and AGENTS.md editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace home",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Local git repositories",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edits AGENTS.md or launches one or more agent runs from the workspace home screen"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local git repositories",
+     "what": "Writes updated workspace AGENTS.md instructions"
+    },
+    {
+     "node": "OpenAI Codex CLI",
+     "what": "Starts new Codex thread(s) with the submitted prompt"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace home",
+     "data": "AGENTS.md edits or multi-instance run prompt",
+     "kind": "attiva",
+     "cite": "src/features/workspaces/hooks/useWorkspaceHome.ts:487",
+     "has": "startThreadForWorkspace(activeWorkspace.id"
+    },
+    {
+     "from": "Workspace home",
+     "to": "Tauri bridge",
+     "data": "read/write AGENTS.md and startThread calls",
+     "kind": "chiama",
+     "cite": "src/features/workspaces/hooks/useWorkspaceAgentMd.ts:62",
+     "has": "writeAgentMd(requestWorkspaceId, content)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "file_read and file_write IPC for AGENTS.md",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:939",
+     "has": "export async function writeAgentMd"
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Workspace IPC",
+     "data": "workspace AGENTS.md content",
+     "kind": "legge",
+     "cite": "src-tauri/src/files/ops.rs:6",
+     "has": "pub(crate) fn read_with_policy("
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "updated AGENTS.md text",
+     "kind": "scrive",
+     "cite": "src-tauri/src/files/ops.rs:20",
+     "has": "pub(crate) fn write_with_policy("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "start_thread IPC command",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:391",
+     "has": "invoke<any>(\"start_thread\""
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "thread/start JSON-RPC call",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:263",
+     "has": "\"thread/start\""
+    }
+   ]
+  },
+  {
+   "name": "Git diff inspection, commit, and push",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Git and GitHub IPC",
+    "Local git repositories"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Views workspace diffs, enters a commit message, and commits or pushes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Git and GitHub panel",
+     "what": "Displays file diffs, status, branches, and commit history"
+    },
+    {
+     "node": "Local git repositories",
+     "what": "Stages, commits, and pushes changes in the Git repository"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "diff inspection and commit/push trigger",
+     "kind": "attiva",
+     "cite": "src/features/git/components/GitDiffPanel.tsx:128",
+     "has": "onCommit?:"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "getGitDiffs, commitGit, and pushGit calls",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useGitCommitController.ts:179",
+     "has": "commitGit(activeWorkspace.id"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "get_git_diffs, commit_git, and push_git IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:661",
+     "has": "invoke(\"commit_git\""
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Git and GitHub IPC",
+     "data": "working tree and staged diffs",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/git_ui_core/diff.rs:465",
+     "has": "pub(super) async fn get_git_diffs_inner("
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Tauri bridge",
+     "data": "file diff list returned from get_git_diffs",
+     "kind": "trasferisce",
+     "cite": "src/services/tauri.ts:616",
+     "has": "return invoke(\"get_git_diffs\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub panel",
+     "data": "rendered file diffs for active workspace",
+     "kind": "trasferisce",
+     "cite": "src/features/git/hooks/useGitDiffs.ts:51",
+     "has": "const diffs = await getGitDiffs(workspaceId);"
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Local git repositories",
+     "data": "git commit and push mutations",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/git_ui_core/commands.rs:471",
+     "has": "pub(super) async fn commit_git_inner("
+    }
+   ]
+  },
+  {
+   "name": "File tree browsing and preview",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "File explorer panel",
+    "Tauri bridge",
+    "Workspace IPC",
+    "Local git repositories"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Searches the workspace file tree and selects a file to preview"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File explorer panel",
+     "what": "Displays the syntax-highlighted preview of the selected file"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "File explorer panel",
+     "data": "file selection in tree",
+     "kind": "attiva",
+     "cite": "src/features/files/components/FileTreePanel.tsx:163",
+     "has": "export function FileTreePanel"
+    },
+    {
+     "from": "File explorer panel",
+     "to": "Tauri bridge",
+     "data": "readWorkspaceFile request",
+     "kind": "chiama",
+     "cite": "src/features/files/components/FileTreePanel.tsx:393",
+     "has": "readWorkspaceFile(workspaceId, previewPath)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "list_workspace_files and read_workspace_file IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:929",
+     "has": "invoke<{ content: string; truncated: boolean }>(\"read_workspace_file\""
+    },
+    {
+     "from": "Local git repositories",
+     "to": "Workspace IPC",
+     "data": "directory walk and bounded UTF-8 file contents",
+     "kind": "legge",
+     "cite": "src-tauri/src/workspaces/files.rs:69",
+     "has": "pub(crate) fn read_workspace_file_inner("
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Local git repositories",
+     "data": "workspace file path open request",
+     "kind": "usa",
+     "cite": "src-tauri/src/workspaces/files.rs:69",
+     "has": "pub(crate) fn read_workspace_file_inner("
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "Tauri bridge",
+     "data": "file path list and UTF-8 preview content",
+     "kind": "trasferisce",
+     "cite": "src/services/tauri.ts:929",
+     "has": "invoke<{ content: string; truncated: boolean }>(\"read_workspace_file\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "File explorer panel",
+     "data": "resolved file preview text",
+     "kind": "trasferisce",
+     "cite": "src/features/files/components/FileTreePanel.tsx:393",
+     "has": "readWorkspaceFile(workspaceId, previewPath)"
+    }
+   ]
+  },
+  {
+   "name": "Custom prompt library authoring",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Prompt library panel",
+    "Tauri bridge",
+    "Settings and usage IPC",
+    "App data folder",
+    "Codex home folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Lists, creates, edits, moves, or deletes a workspace or global custom prompt"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App data folder",
+     "what": "Stores workspace-scoped prompt Markdown files"
+    },
+    {
+     "node": "Codex home folder",
+     "what": "Stores global prompt Markdown files under CODEX_HOME/prompts"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Prompt library panel",
+     "data": "prompt form submission",
+     "kind": "attiva",
+     "cite": "src/features/prompts/components/PromptPanel.tsx:231",
+     "has": "onCreatePrompt({"
+    },
+    {
+     "from": "Prompt library panel",
+     "to": "Tauri bridge",
+     "data": "getPromptsList and createPrompt calls",
+     "kind": "chiama",
+     "cite": "src/features/prompts/hooks/useCustomPrompts.ts:56",
+     "has": "getPromptsList(workspaceId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Settings and usage IPC",
+     "data": "prompts_list and prompts_create IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:819",
+     "has": "invoke<any>(\"prompts_create\""
+    },
+    {
+     "from": "Settings and usage IPC",
+     "to": "App data folder",
+     "data": "workspace prompt Markdown file",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/prompts_core.rs:366",
+     "has": "fs::write(&path, body)"
+    },
+    {
+     "from": "Settings and usage IPC",
+     "to": "Codex home folder",
+     "data": "global prompt Markdown file in CODEX_HOME/prompts",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/prompts_core.rs:38",
+     "has": "home.join(\"prompts\")"
+    }
+   ]
+  },
+  {
+   "name": "Integrated PTY terminal session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Developer",
+    "Terminal dock",
+    "Tauri bridge",
+    "PTY terminal service",
+    "Mac"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens a terminal tab and types shell input"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mac",
+     "what": "Executes interactive shell commands inside a native PTY"
+    },
+    {
+     "node": "Terminal dock",
+     "what": "Renders streaming terminal output in xterm.js"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Terminal dock",
+     "data": "terminal open and keyboard input",
+     "kind": "attiva",
+     "cite": "src/features/terminal/hooks/useTerminalSession.ts:284",
+     "has": "writeTerminalSession(workspace.id"
+    },
+    {
+     "from": "Terminal dock",
+     "to": "Tauri bridge",
+     "data": "openTerminalSession and writeTerminalSession calls",
+     "kind": "chiama",
+     "cite": "src/features/terminal/hooks/useTerminalSession.ts:337",
+     "has": "openTerminalSession(activeWorkspace.id"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "PTY terminal service",
+     "data": "terminal_open and terminal_write IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1013",
+     "has": "export async function openTerminalSession("
+    },
+    {
+     "from": "PTY terminal service",
+     "to": "Mac",
+     "data": "native PTY spawn and stdin bytes",
+     "kind": "usa",
+     "cite": "src-tauri/src/terminal.rs:221",
+     "has": "native_pty_system()"
+    },
+    {
+     "from": "PTY terminal service",
+     "to": "Tauri bridge",
+     "data": "terminal-output and terminal-exit events",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/terminal.rs:128",
+     "has": "event_sink.emit_terminal_output(payload)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Terminal dock",
+     "data": "decoded UTF-8 stream written to xterm.js",
+     "kind": "trasferisce",
+     "cite": "src/features/terminal/hooks/useTerminalSession.ts:206",
+     "has": "subscribeTerminalOutput("
+    }
+   ]
+  },
+  {
+   "name": "Voice dictation capture and Whisper transcription",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "Developer",
+    "Agent conversation",
+    "Tauri bridge",
+    "Voice dictation service",
+    "Mac",
+    "App data folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "evento hardware",
+     "what": "Holds or toggles dictation shortcut to speak into the desktop microphone"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent conversation",
+     "what": "Inserts the locally transcribed text into the composer"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "dictation start/stop trigger",
+     "kind": "attiva",
+     "cite": "src/features/composer/components/Composer.tsx:634",
+     "has": "onToggleDictation={onToggleDictation}"
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "startDictation and stopDictation calls",
+     "kind": "chiama",
+     "cite": "src/features/dictation/hooks/useDictation.ts:86",
+     "has": "startDictation(preferredLanguage)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Voice dictation service",
+     "data": "dictation_start and dictation_stop IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:995",
+     "has": "export async function startDictation("
+    },
+    {
+     "from": "Mac",
+     "to": "Voice dictation service",
+     "data": "microphone PCM audio stream via cpal",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/dictation/real.rs:740",
+     "has": "pub(crate) async fn dictation_start("
+    },
+    {
+     "from": "App data folder",
+     "to": "Voice dictation service",
+     "data": "local Whisper GGML model binary",
+     "kind": "legge",
+     "cite": "src-tauri/src/dictation/real.rs:954",
+     "has": "WhisperContext::new_with_params"
+    },
+    {
+     "from": "Voice dictation service",
+     "to": "Tauri bridge",
+     "data": "dictation-event waveform levels and transcript",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/dictation/real.rs:286",
+     "has": "app.emit(\"dictation-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "transcribed text inserted into composer",
+     "kind": "trasferisce",
+     "cite": "src/features/dictation/hooks/useDictation.ts:34",
+     "has": "subscribeDictationEvents("
+    },
+    {
+     "from": "Voice dictation service",
+     "to": "Mac",
+     "data": "cpal audio input stream request",
+     "kind": "usa",
+     "cite": "src-tauri/src/dictation/real.rs:740",
+     "has": "pub(crate) async fn dictation_start("
+    },
+    {
+     "from": "Voice dictation service",
+     "to": "App data folder",
+     "data": "Whisper model path lookup",
+     "kind": "usa",
+     "cite": "src-tauri/src/dictation/real.rs:954",
+     "has": "WhisperContext::new_with_params"
+    }
+   ]
+  },
+  {
+   "name": "Multi-agent configuration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Settings",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "Codex home folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Creates, updates, or deletes a managed Codex sub-agent in Settings > Agents"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codex home folder",
+     "what": "Updates config.toml multi-agent settings and writes agents/<name>.toml"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "agent name, instructions, model, and concurrency limits",
+     "kind": "attiva",
+     "cite": "src/features/settings/hooks/useSettingsAgentsSection.ts:192",
+     "has": "createAgent(input)"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "getAgentsSettings and createAgent calls",
+     "kind": "chiama",
+     "cite": "src/features/settings/hooks/useSettingsAgentsSection.ts:111",
+     "has": "getAgentsSettings()"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "get_agents_settings and create_agent IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:228",
+     "has": "invoke<AgentsSettings>(\"create_agent\""
+    },
+    {
+     "from": "Codex home folder",
+     "to": "Codex IPC and session manager",
+     "data": "existing CODEX_HOME/config.toml",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/agents_config_core.rs:92",
+     "has": "load_global_config_document(&codex_home)"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Codex home folder",
+     "data": "updated config.toml and agent TOML file",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/agents_config_core.rs:157",
+     "has": "std::fs::write(&target_path, template_content)"
+    }
+   ]
+  },
+  {
+   "name": "Workspace launch in external editor",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Workspace sidebar",
+    "Tauri bridge",
+    "Workspace IPC",
+    "External editors and apps"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Picks an editor, terminal, or Finder from the Open in menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "External editors and apps",
+     "what": "Opens the workspace directory in the selected desktop application"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Workspace sidebar",
+     "data": "chosen open-in target",
+     "kind": "attiva",
+     "cite": "src/features/app/components/OpenAppMenu.tsx:142",
+     "has": "openWorkspaceIn(path"
+    },
+    {
+     "from": "Workspace sidebar",
+     "to": "Tauri bridge",
+     "data": "workspace path and app target",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:352",
+     "has": "export async function openWorkspaceIn("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Workspace IPC",
+     "data": "open_workspace_in IPC command",
+     "kind": "chiama",
+     "cite": "src-tauri/src/workspaces/commands.rs:643",
+     "has": "pub(crate) async fn open_workspace_in("
+    },
+    {
+     "from": "Workspace IPC",
+     "to": "External editors and apps",
+     "data": "OS open or CLI spawn with workspace path",
+     "kind": "attiva",
+     "cite": "src-tauri/src/shared/workspaces_core/io.rs:252",
+     "has": "tokio_command(\"open\")"
+    }
+   ]
+  },
+  {
+   "name": "App settings and UI preference persistence",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Developer",
+    "Settings",
+    "Tauri bridge",
+    "Settings and usage IPC",
+    "App data folder",
+    "Codex home folder",
+    "Browser local storage"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Changes application preferences in Settings or resizes/sorts UI panels"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App data folder",
+     "what": "Persists normalized AppSettings in settings.json"
+    },
+    {
+     "node": "Codex home folder",
+     "what": "Syncs Codex feature flags and personality into $CODEX_HOME/config.toml"
+    },
+    {
+     "node": "Browser local storage",
+     "what": "Persists webview UI state such as panel widths, open-in app, and thread pins"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "preference updates",
+     "kind": "attiva",
+     "cite": "src/features/settings/components/SettingsView.tsx:118",
+     "has": "onUpdateAppSettings,"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "updateAppSettings call",
+     "kind": "chiama",
+     "cite": "src/features/settings/hooks/useAppSettings.ts:315",
+     "has": "updateAppSettings(normalized)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Settings and usage IPC",
+     "data": "update_app_settings IPC call",
+     "kind": "chiama",
+     "cite": "src-tauri/src/settings/mod.rs:21",
+     "has": "pub(crate) async fn update_app_settings("
+    },
+    {
+     "from": "Settings and usage IPC",
+     "to": "Codex home folder",
+     "data": "Codex feature flags and personality in config.toml",
+     "kind": "scrive",
+     "cite": "src-tauri/src/shared/settings_core.rs:51",
+     "has": "codex_config::write_collaboration_modes_enabled("
+    },
+    {
+     "from": "Settings and usage IPC",
+     "to": "App data folder",
+     "data": "serialized settings.json",
+     "kind": "scrive",
+     "cite": "src-tauri/src/storage.rs:173",
+     "has": "pub(crate) fn write_settings("
+    },
+    {
+     "from": "Settings",
+     "to": "Browser local storage",
+     "data": "selected open-in app and UI preferences",
+     "kind": "scrive",
+     "cite": "src/features/settings/hooks/useSettingsOpenAppDrafts.ts:139",
+     "has": "window.localStorage.setItem(OPEN_APP_STORAGE_KEY"
+    }
+   ]
+  },
+  {
+   "name": "Local token usage analytics snapshot",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Developer",
+    "Home dashboard",
+    "Tauri bridge",
+    "Settings and usage IPC",
+    "Codex home folder",
+    "Codex IPC and session manager",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens or refreshes the Home dashboard usage view"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Home dashboard",
+     "what": "Displays 30-day token/time usage charts, cache hit rate, and live Codex account rate limits"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Home dashboard",
+     "data": "usage metric or workspace filter selection",
+     "kind": "attiva",
+     "cite": "src/features/home/components/Home.tsx:78",
+     "has": "onUsageMetricChange={onUsageMetricChange}"
+    },
+    {
+     "from": "Home dashboard",
+     "to": "Tauri bridge",
+     "data": "localUsageSnapshot query",
+     "kind": "chiama",
+     "cite": "src/features/home/hooks/useLocalUsage.ts:43",
+     "has": "localUsageSnapshot(30"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Settings and usage IPC",
+     "data": "local_usage_snapshot IPC call",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:730",
+     "has": "invoke(\"local_usage_snapshot\""
+    },
+    {
+     "from": "Codex home folder",
+     "to": "Settings and usage IPC",
+     "data": "session JSONL token and run logs",
+     "kind": "legge",
+     "cite": "src-tauri/src/shared/local_usage_core.rs:95",
+     "has": "scan_file(&path, &mut daily"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "account_rate_limits IPC call",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:764",
+     "has": "invoke<any>(\"account_rate_limits\""
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "account rate-limit snapshot",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/shared/codex_core.rs:617",
+     "has": "pub(crate) async fn account_rate_limits_core("
+    },
+    {
+     "from": "Settings and usage IPC",
+     "to": "Codex home folder",
+     "data": "sessions directory scan request",
+     "kind": "usa",
+     "cite": "src-tauri/src/shared/local_usage_core.rs:49",
+     "has": "resolve_sessions_roots("
+    },
+    {
+     "from": "Settings and usage IPC",
+     "to": "Tauri bridge",
+     "data": "aggregated LocalUsageSnapshot",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/shared/local_usage_core.rs:56",
+     "has": "Ok(snapshot)"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "OpenAI Codex CLI",
+     "data": "account/rateLimits/read JSON-RPC request",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_core.rs:617",
+     "has": "pub(crate) async fn account_rate_limits_core("
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "account rate-limit response",
+     "kind": "trasferisce",
+     "cite": "src/services/tauri.ts:764",
+     "has": "invoke<any>(\"account_rate_limits\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Home dashboard",
+     "data": "usage charts and rate limits data",
+     "kind": "trasferisce",
+     "cite": "src/features/home/hooks/useLocalUsage.ts:43",
+     "has": "localUsageSnapshot(30"
+    }
+   ]
+  },
+  {
+   "name": "Shared workspace and settings store across desktop and daemon",
+   "area": "dati dell'utente",
+   "types": [
+    "dati",
+    "tecnico"
+   ],
+   "nodes": [
+    "App data folder",
+    "Settings and usage IPC",
+    "Daemon TCP RPC server",
+    "Daemon CLI"
+   ],
+   "entries": [
+    {
+     "node": "App data folder",
+     "kind": "avvio di un processo",
+     "what": "Provides the canonical workspaces.json and settings.json files at process startup"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings and usage IPC",
+     "what": "Loads desktop workspaces and settings into AppState"
+    },
+    {
+     "node": "Daemon TCP RPC server",
+     "what": "Loads the same workspaces.json and settings.json into DaemonState"
+    },
+    {
+     "node": "Daemon CLI",
+     "what": "Reads host and token configuration from settings.json"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "App data folder",
+     "to": "Settings and usage IPC",
+     "data": "workspaces.json and settings.json",
+     "kind": "legge",
+     "cite": "src-tauri/src/state.rs:54",
+     "has": "read_workspaces(&storage_path)"
+    },
+    {
+     "from": "App data folder",
+     "to": "Daemon TCP RPC server",
+     "data": "workspaces.json and settings.json",
+     "kind": "legge",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:173",
+     "has": "read_workspaces(&storage_path)"
+    },
+    {
+     "from": "App data folder",
+     "to": "Daemon CLI",
+     "data": "settings.json listen address and remote token",
+     "kind": "legge",
+     "cite": "src-tauri/src/bin/codex_monitor_daemonctl.rs:91",
+     "has": "load_settings(&data_dir)"
+    },
+    {
+     "from": "Settings and usage IPC",
+     "to": "Daemon TCP RPC server",
+     "data": "shared workspaces.json and settings.json schema",
+     "kind": "stessa informazione",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:87",
+     "has": "use storage::{read_settings, read_workspaces}"
+    }
+   ]
+  },
+  {
+   "name": "GitHub issues and pull requests inspection",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Git and GitHub panel",
+    "Tauri bridge",
+    "Git and GitHub IPC",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Switches the right panel to GitHub Issues or Pull Requests or checks out a PR"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Git and GitHub panel",
+     "what": "Renders open issues, pull requests, PR diffs, and comments from GitHub"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Git and GitHub panel",
+     "data": "GitHub issues/PRs tab selection",
+     "kind": "attiva",
+     "cite": "src/features/git/hooks/useGitHubPullRequests.ts:37",
+     "has": "getGitHubPullRequests(workspaceId)"
+    },
+    {
+     "from": "Git and GitHub panel",
+     "to": "Tauri bridge",
+     "data": "getGitHubIssues and getGitHubPullRequests calls",
+     "kind": "chiama",
+     "cite": "src/features/git/hooks/useGitHubIssues.ts:37",
+     "has": "getGitHubIssues(workspaceId)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub IPC",
+     "data": "get_github_issues / get_github_pull_requests IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:689",
+     "has": "invoke(\"get_github_pull_requests\""
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "GitHub",
+     "data": "gh issue/pr list, diff, view, and checkout commands",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/git_ui_core/github.rs:178",
+     "has": "tokio_command(\"gh\")"
+    },
+    {
+     "from": "GitHub",
+     "to": "Git and GitHub IPC",
+     "data": "JSON issues, pull requests, diffs, and comments",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/shared/git_ui_core/github.rs:262",
+     "has": "serde_json::from_slice(&output.stdout)"
+    },
+    {
+     "from": "Git and GitHub IPC",
+     "to": "Tauri bridge",
+     "data": "parsed GitHub issues and PR payloads",
+     "kind": "trasferisce",
+     "cite": "src/services/tauri.ts:689",
+     "has": "invoke(\"get_github_pull_requests\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Git and GitHub panel",
+     "data": "rendered GitHub issue and PR lists",
+     "kind": "trasferisce",
+     "cite": "src/features/git/hooks/useGitHubPullRequests.ts:37",
+     "has": "getGitHubPullRequests(workspaceId)"
+    }
+   ]
+  },
+  {
+   "name": "Whisper dictation model download",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Settings",
+    "Tauri bridge",
+    "Voice dictation service",
+    "Hugging Face",
+    "App data folder"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks Download model in Settings > Dictation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App data folder",
+     "what": "Saves the SHA-256 verified Whisper GGML binary under dictation/"
+    },
+    {
+     "node": "Settings",
+     "what": "Shows live download progress and ready state"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "selected Whisper model id",
+     "kind": "attiva",
+     "cite": "src/features/dictation/hooks/useDictationModel.ts:57",
+     "has": "downloadDictationModel(modelId)"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "downloadDictationModel call",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:968",
+     "has": "export async function downloadDictationModel("
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Voice dictation service",
+     "data": "dictation_download_model IPC call",
+     "kind": "chiama",
+     "cite": "src-tauri/src/dictation/real.rs:380",
+     "has": "pub(crate) async fn dictation_download_model("
+    },
+    {
+     "from": "Voice dictation service",
+     "to": "Hugging Face",
+     "data": "HTTPS GET for ggml-*.bin model file",
+     "kind": "chiama",
+     "cite": "src-tauri/src/dictation/real.rs:504",
+     "has": "client.get(url).send().await"
+    },
+    {
+     "from": "Voice dictation service",
+     "to": "App data folder",
+     "data": "verified GGML model file on disk",
+     "kind": "scrive",
+     "cite": "src-tauri/src/dictation/real.rs:591",
+     "has": "file.write_all(&chunk).await"
+    },
+    {
+     "from": "Voice dictation service",
+     "to": "Tauri bridge",
+     "data": "dictation-download progress event",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/dictation/real.rs:282",
+     "has": "app.emit(\"dictation-download\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Settings",
+     "data": "updated model download status",
+     "kind": "trasferisce",
+     "cite": "src/services/events.ts:90",
+     "has": "createEventHub<DictationModelStatus>(\"dictation-download\")"
+    },
+    {
+     "from": "Hugging Face",
+     "to": "Voice dictation service",
+     "data": "streamed GGML binary chunks",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/dictation/real.rs:573",
+     "has": "response.chunk().await"
+    }
+   ]
+  },
+  {
+   "name": "Remote Codex orchestration over Tailscale daemon",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "hardware",
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Agent conversation",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "Remote backend client",
+    "Tailscale",
+    "Daemon TCP RPC server",
+    "OpenAI Codex CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sends a prompt from iOS or a remote desktop client in remote backend mode"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent conversation",
+     "what": "Receives live Codex agent output streamed back from the remote desktop daemon"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Agent conversation",
+     "data": "prompt submitted on iOS or remote client",
+     "kind": "attiva",
+     "cite": "src/features/threads/hooks/useThreadMessaging.ts:251",
+     "has": "sendUserMessageService("
+    },
+    {
+     "from": "Agent conversation",
+     "to": "Tauri bridge",
+     "data": "send_user_message invocation",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:481",
+     "has": "invoke(\"send_user_message\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "send_user_message IPC command",
+     "kind": "chiama",
+     "cite": "src-tauri/src/codex/mod.rs:339",
+     "has": "pub(crate) async fn send_user_message("
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Remote backend client",
+     "data": "remote JSON-RPC dispatch when backend_mode is Remote",
+     "kind": "chiama",
+     "cite": "src-tauri/src/remote_backend/mod.rs:115",
+     "has": "pub(crate) async fn call_remote("
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Tailscale",
+     "data": "JSON-RPC send_user_message line over TCP",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/remote_backend/tcp_transport.rs:15",
+     "has": "TcpStream::connect(host.clone())"
+    },
+    {
+     "from": "Tailscale",
+     "to": "Daemon TCP RPC server",
+     "data": "tunneled JSON-RPC request",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon/rpc/codex.rs:159",
+     "has": "\"send_user_message\" =>"
+    },
+    {
+     "from": "Daemon TCP RPC server",
+     "to": "OpenAI Codex CLI",
+     "data": "turn/start JSON-RPC request to desktop codex app-server",
+     "kind": "chiama",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:819",
+     "has": "codex_core::send_user_message_core("
+    },
+    {
+     "from": "Daemon TCP RPC server",
+     "to": "Remote backend client",
+     "data": "broadcast app-server-event notifications over TCP",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon/rpc.rs:158",
+     "has": "pub(super) async fn forward_events("
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Tauri bridge",
+     "data": "re-emitted app-server-event to webview",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/remote_backend/transport.rs:136",
+     "has": "app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "live streaming reply on mobile/remote client",
+     "kind": "trasferisce",
+     "cite": "src/features/app/hooks/useRemoteThreadLiveConnection.ts:335",
+     "has": "subscribeAppServerEvents("
+    },
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Daemon TCP RPC server",
+     "data": "streaming JSON-RPC events via DaemonEventSink",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/bin/codex_monitor_daemon.rs:132",
+     "has": "fn emit_app_server_event(&self, event: AppServerEvent)"
+    }
+   ]
+  },
+  {
+   "name": "Frontend error and app-open telemetry",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Web UI",
+    "Sentry"
+   ],
+   "entries": [
+    {
+     "node": "Web UI",
+     "kind": "avvio di un processo",
+     "what": "Initializes Sentry SDK when the webview boots"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Sentry",
+     "what": "Records usage metrics (app_open, prompt_sent, thread/workspace/agent counts) and unhandled or captured frontend exceptions"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Web UI",
+     "to": "Sentry",
+     "data": "SDK init, usage metrics, and runtime/captured errors",
+     "kind": "trasferisce",
+     "cite": "src/main.tsx:11",
+     "has": "Sentry.init({"
+    }
+   ]
+  },
+  {
+   "name": "Codex CLI upgrade from settings",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Settings",
+    "Tauri bridge",
+    "Codex IPC and session manager",
+    "npm and Homebrew"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks Update Codex in Settings > Codex"
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm and Homebrew",
+     "what": "Upgrades the locally installed Codex CLI via Homebrew or npm global install"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "Codex update trigger",
+     "kind": "attiva",
+     "cite": "src/features/settings/hooks/useSettingsViewOrchestration.ts:200",
+     "has": "onRunCodexUpdate,"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "runCodexUpdate call",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useAppSettingsController.ts:38",
+     "has": "runCodexUpdate(codexBin, codexArgs)"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Codex IPC and session manager",
+     "data": "codex_update IPC command",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:914",
+     "has": "export async function runCodexUpdate("
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "npm and Homebrew",
+     "data": "brew upgrade or npm install -g @openai/codex@latest",
+     "kind": "chiama",
+     "cite": "src-tauri/src/shared/codex_update_core.rs:191",
+     "has": "run_npm_install_latest(\"@openai/codex\")"
+    }
+   ]
+  },
+  {
+   "name": "Agent completion and approval desktop notifications",
+   "area": "comunicazioni",
+   "types": [
+    "operativo",
+    "funzionale"
+   ],
+   "nodes": [
+    "OpenAI Codex CLI",
+    "Codex IPC and session manager",
+    "Tauri bridge",
+    "Notifications and audio",
+    "Native desktop shell",
+    "Mac"
+   ],
+   "entries": [
+    {
+     "node": "OpenAI Codex CLI",
+     "kind": "messaggio",
+     "what": "Emits turn completion, error, or approval-required event"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mac",
+     "what": "Displays a native OS notification (or macOS osascript fallback) and plays an audio chime"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "turn completion or approval-needed JSON-RPC event",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:984",
+     "has": "emit_app_server_event"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "app-server-event notification",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Notifications and audio",
+     "data": "agent completion/approval trigger",
+     "kind": "attiva",
+     "cite": "src/features/notifications/hooks/useAgentSystemNotifications.ts:58",
+     "has": "sendNotification(title, body"
+    },
+    {
+     "from": "Notifications and audio",
+     "to": "Native desktop shell",
+     "data": "Tauri notification plugin or send_notification_fallback IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:1141",
+     "has": "invoke(\"send_notification_fallback\""
+    },
+    {
+     "from": "Native desktop shell",
+     "to": "Mac",
+     "data": "OS notification banner via notification plugin or osascript",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/notifications.rs:38",
+     "has": "Command::new(\"/usr/bin/osascript\")"
+    }
+   ]
+  },
+  {
+   "name": "macOS menu bar, tray sync, and About window",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Tauri bridge",
+    "Native desktop shell",
+    "Developer",
+    "Mac",
+    "Agent conversation",
+    "About window"
+   ],
+   "entries": [
+    {
+     "node": "Tauri bridge",
+     "kind": "cambio di un dato",
+     "what": "Pushes recent threads and session usage labels to the macOS tray"
+    },
+    {
+     "node": "Developer",
+     "kind": "evento del sistema operativo",
+     "what": "Clicks a macOS tray thread entry or native menu item"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Mac",
+     "what": "Updates the macOS status-bar tray menu"
+    },
+    {
+     "node": "Agent conversation",
+     "what": "Focuses the main window and opens the chosen thread or menu action"
+    },
+    {
+     "node": "About window",
+     "what": "Opens the native About Codex Monitor window"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Tauri bridge",
+     "to": "Native desktop shell",
+     "data": "set_tray_recent_threads and set_tray_session_usage IPC",
+     "kind": "chiama",
+     "cite": "src/features/app/hooks/useTrayRecentThreads.ts:105",
+     "has": "setTrayRecentThreads(syncEntries)"
+    },
+    {
+     "from": "Native desktop shell",
+     "to": "Mac",
+     "data": "rebuilt macOS tray menu items",
+     "kind": "scrive",
+     "cite": "src-tauri/src/tray.rs:67",
+     "has": "pub(crate) fn set_tray_recent_threads"
+    },
+    {
+     "from": "Developer",
+     "to": "Mac",
+     "data": "click on tray thread or application menu item",
+     "kind": "attiva",
+     "cite": "src-tauri/src/menu.rs:327",
+     "has": "pub(crate) fn handle_menu_event"
+    },
+    {
+     "from": "Mac",
+     "to": "Native desktop shell",
+     "data": "native menu or tray click callback",
+     "kind": "attiva",
+     "cite": "src-tauri/src/lib.rs:98",
+     "has": ".on_menu_event(menu::handle_menu_event)"
+    },
+    {
+     "from": "Native desktop shell",
+     "to": "Tauri bridge",
+     "data": "tray-open-thread or menu-* event",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/tray.rs:487",
+     "has": "window.emit(TRAY_OPEN_THREAD_EVENT"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Agent conversation",
+     "data": "selected workspace and thread focus",
+     "kind": "attiva",
+     "cite": "src/services/events.ts:95",
+     "has": "createEventHub<TrayOpenThreadPayload>(\"tray-open-thread\")"
+    },
+    {
+     "from": "Native desktop shell",
+     "to": "About window",
+     "data": "WebviewWindowBuilder creation for 'about'",
+     "kind": "attiva",
+     "cite": "src-tauri/src/menu.rs:338",
+     "has": "WebviewWindowBuilder::new(app, \"about\""
+    }
+   ]
+  },
+  {
+   "name": "Desktop app self-update and release notes",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "funzionale"
+   ],
+   "nodes": [
+    "Update manager",
+    "GitHub",
+    "Browser local storage",
+    "Native desktop shell"
+   ],
+   "entries": [
+    {
+     "node": "Update manager",
+     "kind": "avvio di un processo",
+     "what": "Checks for updates on desktop startup or via Check for Updates menu event"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Native desktop shell",
+     "what": "Downloads, installs, and relaunches the updated desktop app"
+    },
+    {
+     "node": "Update manager",
+     "what": "Shows post-update GitHub release notes after relaunch"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Update manager",
+     "to": "GitHub",
+     "data": "Tauri updater check against latest.json and signed artifact download",
+     "kind": "chiama",
+     "cite": "src/features/update/hooks/useUpdater.ts:102",
+     "has": "await check()"
+    },
+    {
+     "from": "Update manager",
+     "to": "Browser local storage",
+     "data": "pending post-update version string",
+     "kind": "scrive",
+     "cite": "src/features/update/utils/postUpdateRelease.ts:47",
+     "has": "STORAGE_KEY_PENDING_POST_UPDATE_VERSION"
+    },
+    {
+     "from": "Update manager",
+     "to": "Native desktop shell",
+     "data": "process plugin relaunch after install",
+     "kind": "attiva",
+     "cite": "src/features/update/hooks/useUpdater.ts:194",
+     "has": "await relaunch()"
+    },
+    {
+     "from": "Browser local storage",
+     "to": "Update manager",
+     "data": "pending post-update version on next launch",
+     "kind": "legge",
+     "cite": "src/features/update/utils/postUpdateRelease.ts:61",
+     "has": "window.localStorage.getItem(STORAGE_KEY_PENDING_POST_UPDATE_VERSION)"
+    },
+    {
+     "from": "Update manager",
+     "to": "GitHub",
+     "data": "HTTPS GET /repos/Dimillian/CodexMonitor/releases/tags/<v>",
+     "kind": "chiama",
+     "cite": "src/features/update/utils/postUpdateRelease.ts:100",
+     "has": "await fetch(url"
+    },
+    {
+     "from": "GitHub",
+     "to": "Update manager",
+     "data": "updater manifest, signed installer, and release notes JSON",
+     "kind": "trasferisce",
+     "cite": "src/features/update/utils/postUpdateRelease.ts:111",
+     "has": "await response.json()"
+    }
+   ]
+  },
+  {
+   "name": "Desktop managed daemon and headless CLI lifecycle",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Settings",
+    "Tauri bridge",
+    "Remote backend client",
+    "Tailscale",
+    "Daemon TCP RPC server",
+    "Daemon CLI"
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Detects Tailscale and starts or stops the mobile access daemon in Settings > Server"
+    },
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Runs codex_monitor_daemonctl start|stop|status from a terminal"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Daemon TCP RPC server",
+     "what": "Starts, reports status, or shuts down cleanly on TCP port 4732"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Settings",
+     "data": "Detect Tailscale or Start/Stop daemon click",
+     "kind": "attiva",
+     "cite": "src/features/settings/hooks/useSettingsServerSection.ts:614",
+     "has": "runTcpDaemonAction(\"start\", tailscaleDaemonStart)"
+    },
+    {
+     "from": "Settings",
+     "to": "Tauri bridge",
+     "data": "tailscaleStatus and tailscaleDaemonStart/Stop calls",
+     "kind": "chiama",
+     "cite": "src/features/settings/hooks/useSettingsServerSection.ts:546",
+     "has": "fetchTailscaleStatus()"
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Remote backend client",
+     "data": "tailscale_status and tailscale_daemon_start/stop IPC",
+     "kind": "chiama",
+     "cite": "src/services/tauri.ts:885",
+     "has": "invoke<TcpDaemonStatus>(\"tailscale_daemon_start\")"
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Tailscale",
+     "data": "local tailscale status --json CLI check",
+     "kind": "chiama",
+     "cite": "src-tauri/src/tailscale/mod.rs:419",
+     "has": "pub(crate) async fn tailscale_status()"
+    },
+    {
+     "from": "Remote backend client",
+     "to": "Daemon TCP RPC server",
+     "data": "spawns codex_monitor_daemon child or sends daemon_shutdown RPC",
+     "kind": "attiva",
+     "cite": "src-tauri/src/tailscale/daemon_commands.rs:215",
+     "has": "tokio_command(&daemon_binary)"
+    },
+    {
+     "from": "Developer",
+     "to": "Daemon CLI",
+     "data": "codex_monitor_daemonctl start|stop|status command",
+     "kind": "attiva",
+     "cite": "src-tauri/src/bin/codex_monitor_daemonctl.rs:134",
+     "has": "daemon_start("
+    },
+    {
+     "from": "Daemon CLI",
+     "to": "Daemon TCP RPC server",
+     "data": "spawns daemon binary or probes/shuts down over TCP RPC",
+     "kind": "chiama",
+     "cite": "src-tauri/src/bin/codex_monitor_daemonctl.rs:1098",
+     "has": "Command::new(daemon_binary)"
+    },
+    {
+     "from": "Tailscale",
+     "to": "Remote backend client",
+     "data": "tailnet DNS name and status JSON",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/tailscale/mod.rs:419",
+     "has": "pub(crate) async fn tailscale_status()"
+    }
+   ]
+  },
+  {
+   "name": "App-server debug event inspection",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "OpenAI Codex CLI",
+    "Codex IPC and session manager",
+    "Tauri bridge",
+    "Debug log panel"
+   ],
+   "entries": [
+    {
+     "node": "OpenAI Codex CLI",
+     "kind": "messaggio",
+     "what": "Emits raw JSON-RPC events or parse errors"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Debug log panel",
+     "what": "Logs timestamped entries for inspection and clipboard export"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "OpenAI Codex CLI",
+     "to": "Codex IPC and session manager",
+     "data": "raw app-server stdout events and parse errors",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/backend/app_server.rs:815",
+     "has": "emit_app_server_event"
+    },
+    {
+     "from": "Codex IPC and session manager",
+     "to": "Tauri bridge",
+     "data": "app-server-event payload",
+     "kind": "trasferisce",
+     "cite": "src-tauri/src/event_sink.rs:18",
+     "has": "self.app.emit(\"app-server-event\""
+    },
+    {
+     "from": "Tauri bridge",
+     "to": "Debug log panel",
+     "data": "structured DebugEntry records",
+     "kind": "scrive",
+     "cite": "src/features/debug/hooks/useDebugLog.ts:48",
+     "has": "addDebugEntry = useCallback"
+    }
+   ]
+  },
+  {
+   "name": "Public website and dynamic changelog",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Visitor",
+    "Landing page",
+    "Changelog page",
+    "Google Fonts",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Visitor",
+     "kind": "rotta",
+     "what": "Opens www.codexmonitor.app or changelog.html in a browser"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Landing page",
+     "what": "Displays product overview and download links"
+    },
+    {
+     "node": "Changelog page",
+     "what": "Renders published GitHub release cards"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Visitor",
+     "to": "Landing page",
+     "data": "HTTP request for index.html",
+     "kind": "attiva",
+     "cite": "docs/index.html:64",
+     "has": "<h1>Monitor your Codex situation.</h1>"
+    },
+    {
+     "from": "Landing page",
+     "to": "Google Fonts",
+     "data": "CSS font stylesheet request",
+     "kind": "usa",
+     "cite": "docs/index.html:29",
+     "has": "https://fonts.googleapis.com/css2"
+    },
+    {
+     "from": "Visitor",
+     "to": "Changelog page",
+     "data": "navigation to changelog.html",
+     "kind": "attiva",
+     "cite": "docs/index.html:49",
+     "has": "href=\"changelog.html\""
+    },
+    {
+     "from": "Changelog page",
+     "to": "GitHub",
+     "data": "fetch of published releases JSON",
+     "kind": "chiama",
+     "cite": "docs/changelog.html:255",
+     "has": "fetch(apiUrl)"
+    },
+    {
+     "from": "Google Fonts",
+     "to": "Landing page",
+     "data": "DM Sans and Space Grotesk CSS",
+     "kind": "trasferisce",
+     "cite": "docs/index.html:30",
+     "has": "rel=\"stylesheet\""
+    },
+    {
+     "from": "GitHub",
+     "to": "Changelog page",
+     "data": "published releases JSON array",
+     "kind": "trasferisce",
+     "cite": "docs/changelog.html:262",
+     "has": ".then((releases) => {"
+    }
+   ]
+  },
+  {
+   "name": "Continuous integration checks and builds",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "CI pipeline",
+    "Web UI",
+    "Tauri shell"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Pushes or opens a pull request targeting main"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web UI",
+     "what": "Verified by ESLint, tsc typecheck, and Vitest test suite"
+    },
+    {
+     "node": "Tauri shell",
+     "what": "Verified by macOS/Linux/Windows cargo test and Tauri debug build"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "CI pipeline",
+     "data": "push or pull_request event on main",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "CI pipeline",
+     "to": "Web UI",
+     "data": "npm ci, lint, typecheck, and vitest test runs",
+     "kind": "usa",
+     "cite": ".github/workflows/ci.yml:45",
+     "has": "run: npm run test"
+    },
+    {
+     "from": "CI pipeline",
+     "to": "Tauri shell",
+     "data": "cargo test and tauri build --debug --no-bundle",
+     "kind": "usa",
+     "cite": ".github/workflows/ci.yml:97",
+     "has": "run: cargo test"
+    }
+   ]
+  },
+  {
+   "name": "Cross-platform desktop release and notarization",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Desktop release pipeline",
+    "Tauri shell",
+    "Remote daemon",
+    "Daemon CLI",
+    "App Store Connect",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Manually dispatches the Release workflow on GitHub Actions"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "Notarizes the signed macOS app bundle"
+    },
+    {
+     "node": "GitHub",
+     "what": "Publishes signed macOS/Linux/Windows installers, updater signatures, and latest.json"
+    },
+    {
+     "node": "Tauri shell",
+     "what": "Built into signed macOS .app, Linux AppImage/RPM, and Windows NSIS/MSI bundles"
+    },
+    {
+     "node": "Remote daemon",
+     "what": "Compiled into release codex_monitor_daemon binary"
+    },
+    {
+     "node": "Daemon CLI",
+     "what": "Compiled into release codex_monitor_daemonctl binary"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Desktop release pipeline",
+     "data": "workflow_dispatch trigger",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Desktop release pipeline",
+     "to": "Tauri shell",
+     "data": "signed Tauri bundles for macOS, Linux, and Windows",
+     "kind": "usa",
+     "cite": ".github/workflows/release.yml:91",
+     "has": "npm run tauri -- build --bundles app"
+    },
+    {
+     "from": "Desktop release pipeline",
+     "to": "Remote daemon",
+     "data": "release build of codex_monitor_daemon binary",
+     "kind": "usa",
+     "cite": ".github/workflows/release.yml:97",
+     "has": "cargo build --release --bin codex_monitor_daemon"
+    },
+    {
+     "from": "Desktop release pipeline",
+     "to": "Daemon CLI",
+     "data": "release build of codex_monitor_daemonctl binary",
+     "kind": "usa",
+     "cite": ".github/workflows/release.yml:97",
+     "has": "--bin codex_monitor_daemonctl"
+    },
+    {
+     "from": "Desktop release pipeline",
+     "to": "App Store Connect",
+     "data": "macOS zip archive notarization via xcrun notarytool",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:112",
+     "has": "xcrun notarytool submit CodexMonitor.zip"
+    },
+    {
+     "from": "Desktop release pipeline",
+     "to": "GitHub",
+     "data": "GitHub release with platform bundles and latest.json",
+     "kind": "scrive",
+     "cite": ".github/workflows/release.yml:587",
+     "has": "gh release create"
+    }
+   ]
+  },
+  {
+   "name": "iOS archive and TestFlight release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "iOS build and TestFlight scripts",
+    "Tauri shell",
+    "App Store Connect"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs scripts/release_testflight_ios.sh on macOS"
+    }
+   ],
+   "effects": [
+    {
+     "node": "App Store Connect",
+     "what": "Uploads the signed iOS IPA, assigns export compliance and TestFlight group, and submits for external beta review"
+    },
+    {
+     "node": "Tauri shell",
+     "what": "Archived and exported into a signed iOS .ipa bundle"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "iOS build and TestFlight scripts",
+     "data": "CLI options and .testflight.local.env metadata",
+     "kind": "attiva",
+     "cite": "scripts/release_testflight_ios.sh:12",
+     "has": ". \"$ENV_FILE\""
+    },
+    {
+     "from": "iOS build and TestFlight scripts",
+     "to": "Tauri shell",
+     "data": "tauri ios build archive and IPA export",
+     "kind": "usa",
+     "cite": "scripts/release_testflight_ios.sh:265",
+     "has": "run tauri -- ios build --target"
+    },
+    {
+     "from": "iOS build and TestFlight scripts",
+     "to": "App Store Connect",
+     "data": "IPA upload, compliance declaration, and TestFlight review submission via asc",
+     "kind": "chiama",
+     "cite": "scripts/release_testflight_ios.sh:275",
+     "has": "asc builds upload"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": true
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": true
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "src-tauri",
+   "manifest": "src-tauri/Cargo.toml",
+   "kind": "cargo-crate"
+  },
+  {
+   "path": "src-tauri/gen/apple",
+   "manifest": "src-tauri/gen/apple/codex-monitor.xcodeproj/project.pbxproj",
+   "kind": "xcode-target"
+  }
+ ],
+ "gaps": [
+  {
+   "what": ".codex/ directory",
+   "why": "generated and documentation: contains autogenerated Codex environment manifest (.codex/environments/environment.toml) and agent skill markdown documentation (.codex/skills/)"
+  },
+  {
+   "what": ".vscode/extensions.json",
+   "why": "tooling: editor extension recommendations for VS Code"
+  },
+  {
+   "what": "docs/*.md, README.md, AGENTS.md, REMOTE_BACKEND_POC.md, LICENSE, and .github/FUNDING.yml",
+   "why": "documentation and repository metadata rather than runtime code"
+  },
+  {
+   "what": "tokio-tungstenite dependency in src-tauri/Cargo.toml:34",
+   "why": "declared in Cargo.toml with no WebSocket transport call sites in src-tauri/src; remote backend uses raw newline-delimited TCP JSON-RPC"
+  },
+  {
+   "what": "Android mobile target declared in src-tauri/capabilities/default.json:31 and Android launcher icons under src-tauri/icons/android/",
+   "why": "no src-tauri/gen/android project or Android build scripts exist in the repository; only iOS is scaffolded"
+  }
+ ]
+}

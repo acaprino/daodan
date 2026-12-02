@@ -1,0 +1,1013 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "postal",
+  "commit": "7cd8bf8f2def2bca6cb857b41cb5ec39cd855dfc",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["docker", "compose", "run", "postal", "sh", "-c", "bundle exec rspec"],
+      "shell": true,
+      "runner": "rspec",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:58",
+      "has": "docker compose run postal sh -c 'bundle exec rspec'",
+      "before": [
+        {"root": ".", "argv": ["docker", "compose", "pull"], "declared_in": ".github/workflows/ci.yml:55"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "docker-compose.yml:22"}],
+        "env": [{"name": "POSTAL_IMAGE", "at": ".github/workflows/ci.yml:60"}],
+        "tools": [{"name": "docker", "at": ".github/workflows/ci.yml:58"}]
+      },
+      "what": "Runs the full RSpec test suite inside the CI Docker Compose stack against MariaDB.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rspec"],
+      "runner": "rspec",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:58",
+      "has": "bundle exec rspec",
+      "inside": ".github/workflows/ci.yml",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "MAIN_DB_HOST", "at": "docker-compose.yml:11"},
+          {"name": "MESSAGE_DB_HOST", "at": "docker-compose.yml:13"},
+          {"name": "RAILS_ENVIRONMENT", "at": "docker-compose.yml:16"},
+          {"name": "POSTAL_SIGNING_KEY_PATH", "at": "docker-compose.yml:10"}
+        ],
+        "tools": [{"name": "ruby", "at": ".ruby-version:1"}, {"name": "bundler", "at": "Gemfile.lock:498"}]
+      },
+      "what": "Executes all 58 RSpec model, library, sender, worker, SMTP, view, request, and Legacy API specs against MariaDB.",
+      "note": "spec/rails_helper.rb:23 runs ActiveRecord::Migration.maintain_test_schema! and FactoryBot.lint against the configured test MariaDB server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/rspec"],
+      "runner": "rspec",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/rspec:27",
+      "has": "Gem.bin_path(\"rspec-core\", \"rspec\")",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "POSTAL_CONFIG_FILE_PATH", "at": "spec/rails_helper.rb:3"},
+          {"name": "MAIN_DB_HOST", "at": "lib/postal/config_schema.rb:154"},
+          {"name": "MESSAGE_DB_HOST", "at": "lib/postal/config_schema.rb:190"}
+        ],
+        "files": [{"name": "config/postal/postal.test.yml", "at": "spec/rails_helper.rb:3"}],
+        "tools": [{"name": "ruby", "at": ".ruby-version:1"}, {"name": "bundler", "at": "Gemfile.lock:498"}]
+      },
+      "what": "Runs the RSpec test suite locally through the Bundler binstub.",
+      "note": "Requires a running MariaDB/MySQL server configured via config/postal/postal.test.yml, .env.test, or environment variables.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["gem", "install", "bundler", "-v", "2.7.2", "--no-doc"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:37",
+      "has": "gem install bundler -v 2.7.2 --no-doc",
+      "needs": {"tools": [{"name": "ruby", "at": "Dockerfile:1"}]},
+      "what": "Installs the pinned Bundler 2.7.2 version in the container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["gem", "install", "bundler", "--conservative"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:20",
+      "has": "gem install bundler --conservative",
+      "also_in": ["bin/update:20"],
+      "inside": "bin/setup",
+      "needs": {"tools": [{"name": "ruby", "at": ".ruby-version:1"}]},
+      "what": "Ensures Bundler is installed during local setup or update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "install"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:42",
+      "has": "RUN bundle install",
+      "also_in": ["bin/setup:21", "bin/update:21", "CONTRIBUTING.md:22"],
+      "needs": {
+        "files": [{"name": "Gemfile", "at": "Dockerfile:41"}, {"name": "Gemfile.lock", "at": "Dockerfile:41"}],
+        "tools": [{"name": "ruby", "at": ".ruby-version:1"}, {"name": "bundler", "at": "Gemfile.lock:498"}]
+      },
+      "what": "Installs all Ruby gem dependencies from Gemfile and Gemfile.lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["gem", "install", "foreman"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/dev:6",
+      "has": "gem install foreman",
+      "inside": "bin/dev",
+      "needs": {"tools": [{"name": "ruby", "at": ".ruby-version:1"}]},
+      "what": "Installs Foreman when missing before launching Procfile.dev processes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["setcap", "cap_net_bind_service=+ep", "/usr/local/bin/ruby"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:24",
+      "has": "setcap 'cap_net_bind_service=+ep' /usr/local/bin/ruby",
+      "needs": {"tools": [{"name": "libcap2-bin", "at": "Dockerfile:17"}]},
+      "what": "Grants the Ruby binary capability to bind privileged SMTP port 25 as the non-root postal user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/postal", "initialize"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:26",
+      "has": "initialize)",
+      "also_in": ["CONTRIBUTING.md:51"],
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "MAIN_DB_HOST", "at": "lib/postal/config_schema.rb:154"},
+          {"name": "MAIN_DB_USERNAME", "at": "lib/postal/config_schema.rb:164"},
+          {"name": "MAIN_DB_DATABASE", "at": "lib/postal/config_schema.rb:173"}
+        ],
+        "commands": [{"name": "bundle install", "at": "Dockerfile:42"}]
+      },
+      "what": "Creates the main MariaDB database and loads or migrates the Postal schema.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "db:create", "postal:update"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:28",
+      "has": "bundle exec rake db:create postal:update",
+      "inside": "bin/postal",
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "commands": [{"name": "bundle install", "at": "Dockerfile:42"}]
+      },
+      "what": "Underlying rake command run by bin/postal initialize to create the database and load or migrate its schema.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/postal", "upgrade"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:31",
+      "has": "upgrade)",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "commands": [{"name": "bundle install", "at": "Dockerfile:42"}]
+      },
+      "what": "Upgrades the main database schema and migrates all per-server MessageDB databases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/postal", "update"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:35",
+      "has": "update)",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "commands": [{"name": "bundle install", "at": "Dockerfile:42"}]
+      },
+      "what": "Upgrades the main database schema and migrates all per-server MessageDB databases via the documented bin/postal update subcommand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "postal:update"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:32",
+      "has": "bundle exec rake postal:update",
+      "also_in": ["bin/postal:36"],
+      "inside": "bin/postal",
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "commands": [{"name": "bundle install", "at": "Dockerfile:42"}]
+      },
+      "what": "Runs db:schema:load when schema_migrations is empty or db:migrate (plus postal:migrate_message_databases) otherwise.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "postal:migrate_message_databases"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "lib/tasks/postal.rake:5",
+      "has": "task migrate_message_databases: :environment",
+      "needs": {
+        "services": [{"name": "mariadb", "at": "lib/postal/message_db/connection_pool.rb:65"}],
+        "env": [
+          {"name": "MESSAGE_DB_HOST", "at": "lib/postal/config_schema.rb:190"},
+          {"name": "MESSAGE_DB_USERNAME", "at": "lib/postal/config_schema.rb:200"}
+        ]
+      },
+      "what": "Applies pending MessageDB migrations to every mail server database.",
+      "note": "Automatically invoked after db:migrate via Rake::Task[\"db:migrate\"].enhance at lib/tasks/postal.rake:43.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/setup"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:1",
+      "has": "#!/usr/bin/env ruby",
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "tools": [{"name": "ruby", "at": ".ruby-version:1"}]
+      },
+      "what": "Rails setup script installing Bundler/gems, running bin/rails db:setup, clearing logs/tmp, and restarting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/rails", "db:setup"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/setup:29",
+      "has": "bin/rails db:setup",
+      "inside": "bin/setup",
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "commands": [{"name": "bundle install", "at": "bin/setup:21"}]
+      },
+      "what": "Creates the database, loads db/schema.rb, and runs db/seeds.rb.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/update"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/update:1",
+      "has": "#!/usr/bin/env ruby",
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "tools": [{"name": "ruby", "at": ".ruby-version:1"}]
+      },
+      "what": "Rails update script installing Bundler/gems, running bin/rails db:migrate, clearing logs/tmp, and restarting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/rails", "db:migrate"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/update:24",
+      "has": "bin/rails db:migrate",
+      "inside": "bin/update",
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "commands": [{"name": "bundle install", "at": "bin/update:21"}]
+      },
+      "what": "Applies pending ActiveRecord migrations and enhanced MessageDB migrations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/postal", "make-user"],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:47",
+      "has": "make-user)",
+      "also_in": ["CONTRIBUTING.md:52"],
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "commands": [{"name": "bin/postal initialize", "at": "bin/postal:26"}]
+      },
+      "what": "Interactively creates an initial verified global administrator account for the web UI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "ruby", "script/make_user.rb"],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:48",
+      "has": "bundle exec ruby script/make_user.rb",
+      "inside": "bin/postal",
+      "needs": {"services": [{"name": "mariadb", "at": "config/database.yml:2"}]},
+      "what": "Underlying interactive HighLine script run by bin/postal make-user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["openssl", "genrsa", "-out", "config/postal/signing.key", "2048"],
+      "from_docs": true,
+      "configured_in": "lib/postal/config_schema.rb:71",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:32",
+      "has": "openssl genrsa -out config/postal/signing.key 2048",
+      "needs": {"tools": [{"name": "openssl", "at": "CONTRIBUTING.md:32"}]},
+      "what": "Generates the 2048-bit RSA private signing key required for webhook signatures, JWKS, and return-path DKIM.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "ruby", "script/generate_tls_certificate.rb"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["script/generate_tls_certificate.rb:6", "lib/postal/config_schema.rb:296", "lib/postal/config_schema.rb:302"],
+      "why": "script/generate_tls_certificate.rb generates a local SMTP TLS key and self-signed certificate at smtp_server.tls_private_key_path and tls_certificate_path, but no wrapper script invokes it.",
+      "needs": {
+        "env": [
+          {"name": "SMTP_SERVER_TLS_CERTIFICATE_PATH", "at": "lib/postal/config_schema.rb:296"},
+          {"name": "SMTP_SERVER_TLS_PRIVATE_KEY_PATH", "at": "lib/postal/config_schema.rb:302"}
+        ],
+        "commands": [{"name": "bundle install", "at": "Dockerfile:42"}]
+      },
+      "what": "Generates a self-signed TLS private key and certificate for local SMTP STARTTLS testing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["docker", "compose", "pull"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:55",
+      "has": "docker compose pull",
+      "needs": {
+        "env": [{"name": "POSTAL_IMAGE", "at": ".github/workflows/ci.yml:57"}],
+        "tools": [{"name": "docker", "at": ".github/workflows/ci.yml:55"}]
+      },
+      "what": "Pulls the CI-built Postal image and MariaDB image defined in docker-compose.yml before running RSpec.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "rake", "assets:precompile"],
+      "env": {"RAILS_GROUPS": "assets"},
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:67",
+      "has": "RAILS_GROUPS=assets bundle exec rake assets:precompile",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"}
+      ],
+      "needs": {
+        "env": [{"name": "RAILS_GROUPS", "at": "Dockerfile:67"}],
+        "commands": [{"name": "bundle install", "at": "Dockerfile:42"}],
+        "tools": [{"name": "nodejs", "at": "Dockerfile:20"}]
+      },
+      "what": "Compiles CoffeeScript, SCSS, jQuery, Turbolinks, and static image/font assets with Sprockets and Uglifier.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["docker", "build", "."],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:65",
+      "has": "FROM base AS full",
+      "needs": {"tools": [{"name": "docker", "at": "Dockerfile:1"}]},
+      "what": "Builds the full production container image including precompiled Sprockets assets (built in CI via docker/build-push-action target: full).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["docker", "build", "--target", "ci", "."],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:62",
+      "has": "FROM base AS ci",
+      "needs": {"tools": [{"name": "docker", "at": "Dockerfile:1"}]},
+      "what": "Builds the lightweight CI container target skipping asset precompilation (built in CI via docker/build-push-action target: ci).",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web application",
+      "root": ".",
+      "argv": ["bin/postal", "web-server"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:14",
+      "has": "web-server)",
+      "port": 5000,
+      "port_in": "lib/postal/config_schema.rb:117",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "MAIN_DB_HOST", "at": "lib/postal/config_schema.rb:154"},
+          {"name": "MESSAGE_DB_HOST", "at": "lib/postal/config_schema.rb:190"},
+          {"name": "POSTAL_WEB_HOSTNAME", "at": "lib/postal/config_schema.rb:14"},
+          {"name": "PORT", "at": "config/puma.rb:8"},
+          {"name": "BIND_ADDRESS", "at": "config/puma.rb:7"}
+        ],
+        "commands": [{"name": "bundle install", "at": "Dockerfile:42"}, {"name": "bin/postal initialize", "at": "bin/postal:26"}]
+      },
+      "what": "Starts the Puma Rails web UI, Legacy HTTP API, tracking middleware, and JWKS endpoint via bin/postal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web application",
+      "root": ".",
+      "argv": ["bundle", "exec", "puma", "-C", "config/puma.rb"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:15",
+      "has": "bundle exec puma -C config/puma.rb",
+      "inside": "bin/postal",
+      "port": 5000,
+      "port_in": "lib/postal/config_schema.rb:117",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "env": [{"name": "PORT", "at": "config/puma.rb:8"}, {"name": "BIND_ADDRESS", "at": "config/puma.rb:7"}],
+        "files": [{"name": "config/puma.rb", "at": "bin/postal:15"}]
+      },
+      "what": "Underlying Puma server command starting the web application on default 127.0.0.1:5000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web application",
+      "root": ".",
+      "argv": ["unset", "PORT;", "bundle", "exec", "puma", "-C", "config/puma.rb"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Procfile.dev:1",
+      "has": "web: unset PORT; bundle exec puma -C config/puma.rb",
+      "port": 5000,
+      "port_in": "lib/postal/config_schema.rb:117",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "files": [{"name": "config/puma.rb", "at": "Procfile.dev:1"}]
+      },
+      "what": "Procfile.dev web process clearing Foreman PORT so Puma listens on web_server.default_port (5000).",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/postal", "smtp-server"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:18",
+      "has": "smtp-server)",
+      "port": 25,
+      "port_in": "lib/postal/config_schema.rb:273",
+      "ports": [
+        {"service": "smtp-server", "port": 25, "port_in": "lib/postal/config_schema.rb:273"},
+        {"service": "smtp-health-server", "port": 9091, "port_in": "lib/postal/config_schema.rb:283"}
+      ],
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "PORT", "at": "app/lib/smtp_server/server.rb:74"},
+          {"name": "BIND_ADDRESS", "at": "app/lib/smtp_server/server.rb:73"},
+          {"name": "HEALTH_SERVER_PORT", "at": "app/util/health_server.rb:55"},
+          {"name": "SMTP_SERVER_DEFAULT_PORT", "at": "lib/postal/config_schema.rb:271"}
+        ]
+      },
+      "what": "Starts the NIO4R SMTP server daemon (default port 25) and its embedded WEBrick health/metrics server (default port 9091).",
+      "note": "Binding port 25 on Linux requires cap_net_bind_service (Dockerfile:24) or overriding PORT/SMTP_SERVER_DEFAULT_PORT.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "ruby", "script/smtp_server.rb"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:19",
+      "has": "bundle exec ruby script/smtp_server.rb",
+      "inside": "bin/postal",
+      "port": 25,
+      "port_in": "lib/postal/config_schema.rb:273",
+      "ports": [
+        {"service": "smtp-server", "port": 25, "port_in": "lib/postal/config_schema.rb:273"},
+        {"service": "smtp-health-server", "port": 9091, "port_in": "lib/postal/config_schema.rb:283"}
+      ],
+      "needs": {"services": [{"name": "mariadb", "at": "config/database.yml:2"}]},
+      "what": "Underlying Ruby command launched by bin/postal smtp-server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["unset", "PORT;", "bundle", "exec", "ruby", "script/smtp_server.rb"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Procfile.dev:3",
+      "has": "smtp: unset PORT; bundle exec ruby script/smtp_server.rb",
+      "port": 25,
+      "port_in": "lib/postal/config_schema.rb:273",
+      "ports": [
+        {"service": "smtp-server", "port": 25, "port_in": "lib/postal/config_schema.rb:273"},
+        {"service": "smtp-health-server", "port": 9091, "port_in": "lib/postal/config_schema.rb:283"}
+      ],
+      "needs": {"services": [{"name": "mariadb", "at": "config/database.yml:2"}]},
+      "what": "Procfile.dev SMTP server process clearing Foreman PORT so it binds smtp_server.default_port (25).",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bin/postal", "worker"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:22",
+      "has": "worker)",
+      "port": 9090,
+      "port_in": "lib/postal/config_schema.rb:134",
+      "ports": [{"service": "worker-health-server", "port": 9090, "port_in": "lib/postal/config_schema.rb:134"}],
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "env": [
+          {"name": "WORKER_THREADS", "at": "lib/postal/config_schema.rb:142"},
+          {"name": "HEALTH_SERVER_PORT", "at": "app/util/health_server.rb:55"},
+          {"name": "POSTAL_SIGNING_KEY_PATH", "at": "lib/postal/config_schema.rb:69"}
+        ]
+      },
+      "what": "Starts the multi-threaded background worker processing queued messages, webhooks, and all nine DB-locked scheduled tasks, plus its health/metrics server on port 9090.",
+      "note": "Postal runs all scheduled maintenance tasks inside Worker::Process (app/lib/worker/process.rb:35); there is no separate cron daemon.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["bundle", "exec", "ruby", "script/worker.rb"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/postal:23",
+      "has": "bundle exec ruby script/worker.rb",
+      "also_in": ["Procfile.dev:2"],
+      "inside": "bin/postal",
+      "port": 9090,
+      "port_in": "lib/postal/config_schema.rb:134",
+      "ports": [{"service": "worker-health-server", "port": 9090, "port_in": "lib/postal/config_schema.rb:134"}],
+      "needs": {"services": [{"name": "mariadb", "at": "config/database.yml:2"}]},
+      "what": "Underlying Ruby command launched by bin/postal worker and Procfile.dev worker.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web application",
+      "root": ".",
+      "argv": ["bin/dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/dev:1",
+      "has": "#!/usr/bin/env bash",
+      "also_in": ["CONTRIBUTING.md:43"],
+      "port": 5000,
+      "port_in": "lib/postal/config_schema.rb:117",
+      "surface": "web",
+      "ports": [
+        {"service": "web", "port": 5000, "port_in": "lib/postal/config_schema.rb:117"},
+        {"service": "smtp", "port": 25, "port_in": "lib/postal/config_schema.rb:273"},
+        {"service": "worker-health", "port": 9090, "port_in": "lib/postal/config_schema.rb:134"},
+        {"service": "smtp-health", "port": 9091, "port_in": "lib/postal/config_schema.rb:283"}
+      ],
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["openssl", "genrsa", "-out", "config/postal/signing.key", "2048"], "declared_in": "CONTRIBUTING.md:32"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"},
+        {"root": ".", "argv": ["bin/postal", "make-user"], "declared_in": "bin/postal:47"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "files": [{"name": "Procfile.dev", "at": "bin/dev:9"}],
+        "tools": [{"name": "ruby", "at": ".ruby-version:1"}, {"name": "foreman", "at": "bin/dev:9"}]
+      },
+      "what": "Starts the web server, background worker (with scheduled tasks), and SMTP server together via Foreman.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web application",
+      "root": ".",
+      "argv": ["foreman", "start", "-f", "Procfile.dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/dev:9",
+      "has": "foreman start -f Procfile.dev",
+      "inside": "bin/dev",
+      "port": 5000,
+      "port_in": "lib/postal/config_schema.rb:117",
+      "surface": "web",
+      "ports": [
+        {"service": "web", "port": 5000, "port_in": "lib/postal/config_schema.rb:117"},
+        {"service": "smtp", "port": 25, "port_in": "lib/postal/config_schema.rb:273"},
+        {"service": "worker-health", "port": 9090, "port_in": "lib/postal/config_schema.rb:134"},
+        {"service": "smtp-health", "port": 9091, "port_in": "lib/postal/config_schema.rb:283"}
+      ],
+      "before": [
+        {"root": ".", "argv": ["gem", "install", "foreman"], "declared_in": "bin/dev:6"},
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "files": [{"name": "Procfile.dev", "at": "bin/dev:9"}],
+        "tools": [{"name": "foreman", "at": "bin/dev:9"}]
+      },
+      "what": "Foreman command inside bin/dev launching web, worker, and smtp processes from Procfile.dev.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Web application",
+      "root": ".",
+      "argv": ["rdbg", "--open", "--port", "12345", "-c", "--", "bundle", "exec", "puma", "-C", "config/puma.rb"],
+      "source": "proposal",
+      "grade": "proposto",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["bundle", "install"], "declared_in": "Dockerfile:42"},
+        {"root": ".", "argv": ["bin/postal", "initialize"], "declared_in": "bin/postal:26"}
+      ],
+      "needs": {
+        "services": [{"name": "mariadb", "at": "config/database.yml:2"}],
+        "tools": [{"name": "ruby", "at": ".ruby-version:1"}]
+      },
+      "rests_on": ["bin/postal:15", "config/puma.rb:9", ".ruby-version:1"],
+      "why": "No debugger command is declared in the repository; rdbg (bundled with Ruby 3.4) is Ruby's standard attach convention wrapping the Puma web server start.",
+      "what": "Starts the Puma web server under Ruby's rdbg remote debugger on port 12345.",
+      "note": "The debug gem is bundled with Ruby 3.4 but not declared in Gemfile; ensure it is available in the environment when attaching.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {"name": "POSTAL_CONFIG_FILE_PATH", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests", "debug"], "read_in": ["lib/postal/config.rb:31", "spec/rails_helper.rb:3"], "required": false, "default_in": "lib/postal/config.rb:31", "set_in": [{"where": "dockerfile", "at": "Dockerfile:55", "how": "literal"}], "what": "Path to the Postal YAML configuration file (defaults to config/postal/postal.yml, or config/postal/postal.test.yml in specs)."},
+    {"name": "SILENCE_POSTAL_CONFIG_MESSAGES", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config.rb:43", "required": false, "default_in": "lib/postal/config.rb:43", "set_in": [], "what": "Suppresses startup warnings about configuration file location and legacy format when set to true."},
+    {"name": "PORT", "secret": false, "units": ["."], "used_for": ["starts", "debug"], "read_in": ["config/puma.rb:8", "app/lib/smtp_server/server.rb:74"], "required": false, "default_in": "lib/postal/config_schema.rb:117", "set_in": [], "what": "Overrides the listening TCP port for Puma web server (default 5000) or SMTP server (default 25); explicitly unset by Procfile.dev."},
+    {"name": "BIND_ADDRESS", "secret": false, "units": ["."], "used_for": ["starts", "debug"], "read_in": ["config/puma.rb:7", "app/lib/smtp_server/server.rb:73"], "required": false, "default_in": "lib/postal/config_schema.rb:122", "set_in": [], "what": "Overrides the bind IP address for Puma web server (default 127.0.0.1) or SMTP server (default ::)."},
+    {"name": "HEALTH_SERVER_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/util/health_server.rb:55", "required": false, "default_in": "lib/postal/config_schema.rb:134", "set_in": [], "what": "Overrides the WEBrick health/metrics HTTP server port (defaults to 9090 for worker and 9091 for SMTP server)."},
+    {"name": "HEALTH_SERVER_BIND_ADDRESS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "app/util/health_server.rb:56", "required": false, "default_in": "lib/postal/config_schema.rb:139", "set_in": [], "what": "Overrides the bind IP address of the embedded WEBrick health/metrics server (default 127.0.0.1)."},
+    {"name": "RAILS_ENV", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests", "builds", "debug"], "read_in": "config/boot.rb:9", "required": false, "default_in": "config/boot.rb:9", "set_in": [], "what": "Rails environment name, overwritten at boot by config/boot.rb from Postal::Config.rails.environment (RAILS_ENVIRONMENT)."},
+    {"name": "RAILS_GROUPS", "secret": false, "units": ["."], "used_for": ["builds"], "read_in": "Dockerfile:67", "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "Dockerfile:67", "how": "literal"}], "what": "Bundler/Rails gem groups loaded during rake assets:precompile (set to assets in Dockerfile full target)."},
+    {"name": "ANNOTATERB_SKIP_ON_DB_TASKS", "secret": false, "units": ["."], "used_for": ["prepares"], "read_in": "lib/tasks/annotate_rb.rake:6", "required": false, "feature": "skip automatic AnnotateRb model annotations on db tasks in development", "default_in": null, "set_in": [], "what": "When set to any value in development, skips loading AnnotateRb rake tasks."},
+    {"name": "BUNDLE_GEMFILE", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests", "builds"], "read_in": ["config/boot.rb:3", "bin/rspec:11", "bin/bundle:41"], "required": false, "default_in": "config/boot.rb:3", "set_in": [], "what": "Path to the Bundler Gemfile (defaults to Gemfile at the repository root)."},
+    {"name": "BUNDLER_VERSION", "secret": false, "units": ["."], "used_for": ["prepares", "tests"], "read_in": "bin/bundle:21", "required": false, "default_in": "Gemfile.lock:498", "set_in": [], "what": "Overrides the Bundler version selected by bin/bundle (defaults to BUNDLED WITH 2.7.2 in Gemfile.lock)."},
+    {"name": "DEBUG", "secret": false, "units": [], "used_for": ["starts", "tests"], "read_in": "docker/wait-for.sh:2", "required": false, "feature": "shell trace output in container entrypoint", "default_in": null, "set_in": [], "what": "Enables set -x tracing in docker/wait-for.sh when non-empty."},
+    {"name": "WAIT_FOR_TARGETS", "secret": false, "units": [], "used_for": ["starts", "tests"], "read_in": "docker/wait-for.sh:49", "required": false, "feature": "container entrypoint TCP/HTTP readiness waiting", "default_in": null, "set_in": [{"where": "compose", "at": "docker-compose.yml:19", "how": "literal"}], "what": "Newline- or whitespace-separated host:port or HTTP URLs that docker/wait-for.sh polls before exec."},
+    {"name": "WAIT_FOR_TIMEOUT", "secret": false, "units": [], "used_for": ["starts", "tests"], "read_in": "docker/wait-for.sh:53", "required": false, "default_in": "docker/wait-for.sh:25", "set_in": [{"where": "compose", "at": "docker-compose.yml:18", "how": "literal"}], "what": "Seconds to wait per target in docker/wait-for.sh before failing (default 30, compose sets 90)."},
+    {"name": "POSTAL_IMAGE", "secret": false, "units": [], "used_for": ["tests"], "read_in": "docker-compose.yml:3", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:57", "how": "variable"}, {"where": "ci", "at": ".github/workflows/ci.yml:60", "how": "variable"}], "what": "Container image reference run by docker-compose.yml for the postal service in CI tests."},
+    {"name": "RAILS_LOG_ENABLED", "secret": false, "units": [], "used_for": ["tests"], "read_in": "docker-compose.yml:17", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "docker-compose.yml:17", "how": "literal"}], "what": "Environment variable set in docker-compose.yml (note: ConfigSchema reads LOGGING_RAILS_LOG_ENABLED)."},
+    {"name": "MARIADB_DATABASE", "secret": false, "units": [], "used_for": ["tests"], "read_in": "docker-compose.yml:26", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "docker-compose.yml:26", "how": "literal"}], "what": "Initial database name created by the MariaDB container in docker-compose.yml."},
+    {"name": "MARIADB_ALLOW_EMPTY_PASSWORD", "secret": false, "units": [], "used_for": ["tests"], "read_in": "docker-compose.yml:27", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "docker-compose.yml:27", "how": "literal"}], "what": "Allows passwordless MariaDB startup for the CI test container."},
+    {"name": "MARIADB_ALLOW_EMPTY_ROOT_PASSWORD", "secret": false, "units": [], "used_for": ["tests"], "read_in": "docker-compose.yml:28", "required": false, "default_in": null, "set_in": [{"where": "compose", "at": "docker-compose.yml:28", "how": "literal"}], "what": "Allows passwordless MariaDB root login for the CI test container."},
+    {"name": "VERSION", "secret": false, "units": ["."], "used_for": ["builds", "release"], "read_in": "Dockerfile:49", "required": false, "default_in": "lib/postal/config.rb:176", "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:108", "how": "variable"}, {"where": "ci", "at": ".github/workflows/ci.yml:135", "how": "variable"}], "what": "Docker build argument written into the VERSION file inside the container image."},
+    {"name": "BRANCH", "secret": false, "units": ["."], "used_for": ["builds", "release"], "read_in": "Dockerfile:50", "required": false, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:109", "how": "variable"}], "what": "Docker build argument written into the BRANCH file inside branch release images."},
+
+    {"name": "POSTAL_WEB_HOSTNAME", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:14", "required": false, "default_in": "lib/postal/config_schema.rb:16", "set_in": [{"where": "template", "at": "config/examples/development.yml:8", "how": "literal"}], "what": "Hostname that the Postal web interface runs on (also added to Rails config.hosts)."},
+    {"name": "POSTAL_WEB_PROTOCOL", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:19", "required": false, "default_in": "lib/postal/config_schema.rb:21", "set_in": [{"where": "template", "at": "config/examples/development.yml:9", "how": "literal"}], "what": "HTTP protocol (http or https) used for Postal web interface URLs and OIDC redirect URI."},
+    {"name": "POSTAL_SMTP_HOSTNAME", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:24", "required": false, "default_in": "lib/postal/config_schema.rb:26", "set_in": [{"where": "template", "at": "config/examples/development.yml:10", "how": "literal"}], "what": "Hostname advertised by the Postal SMTP server in 220/HELO greetings and Received headers."},
+    {"name": "POSTAL_USE_IP_POOLS", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:29", "required": false, "feature": "outbound IP pool selection", "default_in": "lib/postal/config_schema.rb:31", "set_in": [], "what": "Enables IP pools UI and per-message outbound IP allocation."},
+    {"name": "POSTAL_DEFAULT_MAXIMUM_DELIVERY_ATTEMPTS", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:34", "required": false, "default_in": "lib/postal/config_schema.rb:36", "set_in": [], "what": "Maximum number of delivery attempts before hard-failing a queued message."},
+    {"name": "POSTAL_DEFAULT_MAXIMUM_HOLD_EXPIRY_DAYS", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:39", "required": false, "default_in": "lib/postal/config_schema.rb:41", "set_in": [], "what": "Days to hold a message before ExpireHeldMessagesScheduledTask cancels the hold."},
+    {"name": "POSTAL_DEFAULT_SUPPRESSION_LIST_AUTOMATIC_REMOVAL_DAYS", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:44", "required": false, "default_in": "lib/postal/config_schema.rb:46", "set_in": [], "what": "Days an address stays on a server suppression list before automatic pruning."},
+    {"name": "POSTAL_DEFAULT_SPAM_THRESHOLD", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:49", "required": false, "default_in": "lib/postal/config_schema.rb:51", "set_in": [], "what": "Default score threshold at which a message is marked as spam."},
+    {"name": "POSTAL_DEFAULT_SPAM_FAILURE_THRESHOLD", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:54", "required": false, "default_in": "lib/postal/config_schema.rb:56", "set_in": [], "what": "Default score threshold at which a message hard-fails as spam."},
+    {"name": "POSTAL_USE_LOCAL_NS_FOR_DOMAIN_VERIFICATION", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:59", "required": false, "default_in": "lib/postal/config_schema.rb:61", "set_in": [], "what": "Uses local nameservers instead of authoritative domain nameservers for domain DNS checks."},
+    {"name": "POSTAL_USE_RESENT_SENDER_HEADER", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:64", "required": false, "default_in": "lib/postal/config_schema.rb:66", "set_in": [], "what": "Prepends a Resent-Sender header to outgoing emails."},
+    {"name": "POSTAL_SIGNING_KEY_PATH", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:69", "required": false, "default_in": "lib/postal/config_schema.rb:71", "set_in": [{"where": "compose", "at": "docker-compose.yml:10", "how": "literal"}], "what": "Filesystem path to the RSA private key used to sign webhooks, HTTP endpoint payloads, and JWKS."},
+    {"name": "POSTAL_SMTP_RELAYS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:75", "required": false, "feature": "outbound SMTP relay routing", "default_in": null, "set_in": [], "what": "List of smtp://host:port relay URIs used instead of direct MX delivery."},
+    {"name": "POSTAL_TRUSTED_PROXIES", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:89", "required": false, "feature": "trusted reverse-proxy IP forwarding", "default_in": null, "set_in": [], "what": "Additional proxy IP/CIDR addresses trusted by Rack::Request.ip_filter."},
+    {"name": "POSTAL_ALLOWED_REQUEST_DESTINATIONS", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:95", "required": false, "feature": "SSRF allowlist for private webhook/HTTP endpoint destinations", "default_in": null, "set_in": [], "what": "Hostnames or IP/CIDR ranges allowlisted past AddressGuard private-IP SSRF blocking."},
+    {"name": "POSTAL_QUEUED_MESSAGE_LOCK_STALE_DAYS", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:103", "required": false, "default_in": "lib/postal/config_schema.rb:105", "set_in": [], "what": "Days after which a locked queued_message is treated as stale and deleted by TidyQueuedMessagesTask."},
+    {"name": "POSTAL_BATCH_QUEUED_MESSAGES", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:108", "required": false, "default_in": "lib/postal/config_schema.rb:110", "set_in": [], "what": "Enables batch dequeuing of queued messages sharing the same batch_key."},
+
+    {"name": "WEB_SERVER_DEFAULT_PORT", "secret": false, "units": ["."], "used_for": ["starts", "debug"], "read_in": "lib/postal/config_schema.rb:115", "required": false, "default_in": "lib/postal/config_schema.rb:117", "set_in": [], "what": "Default Puma web server port (5000) when PORT is unset."},
+    {"name": "WEB_SERVER_DEFAULT_BIND_ADDRESS", "secret": false, "units": ["."], "used_for": ["starts", "debug"], "read_in": "lib/postal/config_schema.rb:120", "required": false, "default_in": "lib/postal/config_schema.rb:122", "set_in": [], "what": "Default Puma web server bind address (127.0.0.1) when BIND_ADDRESS is unset."},
+    {"name": "WEB_SERVER_MAX_THREADS", "secret": false, "units": ["."], "used_for": ["starts", "debug"], "read_in": "lib/postal/config_schema.rb:125", "required": false, "default_in": "lib/postal/config_schema.rb:127", "set_in": [], "what": "Maximum Puma thread count (default 5)."},
+
+    {"name": "WORKER_DEFAULT_HEALTH_SERVER_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:132", "required": false, "default_in": "lib/postal/config_schema.rb:134", "set_in": [], "what": "Default port (9090) for the worker embedded WEBrick health and Prometheus metrics server."},
+    {"name": "WORKER_DEFAULT_HEALTH_SERVER_BIND_ADDRESS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:137", "required": false, "default_in": "lib/postal/config_schema.rb:139", "set_in": [], "what": "Default bind address (127.0.0.1) for the worker health server."},
+    {"name": "WORKER_THREADS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:142", "required": false, "default_in": "lib/postal/config_schema.rb:144", "set_in": [], "what": "Number of concurrent job threads per worker process (default 2)."},
+    {"name": "WORKER_MINIMUM_PRIORITY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:147", "required": false, "default_in": "lib/postal/config_schema.rb:149", "set_in": [], "what": "Lowest server priority that this worker process will dequeue messages for (default 0)."},
+
+    {"name": "MAIN_DB_HOST", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:154", "required": false, "default_in": "lib/postal/config_schema.rb:156", "set_in": [{"where": "compose", "at": "docker-compose.yml:11", "how": "literal"}, {"where": "template", "at": "config/examples/development.yml:13", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:8", "how": "literal"}], "what": "Hostname for the main MariaDB/MySQL database server."},
+    {"name": "MAIN_DB_PORT", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:159", "required": false, "default_in": "lib/postal/config_schema.rb:161", "set_in": [], "what": "TCP port for the main MariaDB/MySQL database server (default 3306)."},
+    {"name": "MAIN_DB_USERNAME", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:164", "required": false, "default_in": "lib/postal/config_schema.rb:166", "set_in": [{"where": "compose", "at": "docker-compose.yml:12", "how": "literal"}, {"where": "template", "at": "config/examples/development.yml:14", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:9", "how": "literal"}], "what": "Username for the main MariaDB/MySQL database server."},
+    {"name": "MAIN_DB_PASSWORD", "secret": true, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:169", "required": false, "feature": "password-authenticated main MariaDB connection", "default_in": null, "set_in": [{"where": "template", "at": "config/examples/development.yml:15", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:10", "how": "literal"}], "what": "Password for the main MariaDB/MySQL database server."},
+    {"name": "MAIN_DB_DATABASE", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:173", "required": false, "default_in": "lib/postal/config_schema.rb:175", "set_in": [{"where": "template", "at": "config/examples/development.yml:16", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:11", "how": "literal"}], "what": "Database name for the main Postal schema (default postal)."},
+    {"name": "MAIN_DB_POOL_SIZE", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:178", "required": false, "default_in": "lib/postal/config_schema.rb:180", "set_in": [], "what": "ActiveRecord connection pool size for the main database (default 5)."},
+    {"name": "MAIN_DB_ENCODING", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:183", "required": false, "default_in": "lib/postal/config_schema.rb:185", "set_in": [], "what": "Character encoding for the main MariaDB connection (default utf8mb4)."},
+
+    {"name": "MESSAGE_DB_HOST", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:190", "required": false, "default_in": "lib/postal/config_schema.rb:192", "set_in": [{"where": "compose", "at": "docker-compose.yml:13", "how": "literal"}, {"where": "template", "at": "config/examples/development.yml:19", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:14", "how": "literal"}], "what": "Hostname for the MariaDB/MySQL server storing per-server MessageDB schemas."},
+    {"name": "MESSAGE_DB_PORT", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:195", "required": false, "default_in": "lib/postal/config_schema.rb:197", "set_in": [], "what": "TCP port for the MessageDB MariaDB server (default 3306)."},
+    {"name": "MESSAGE_DB_USERNAME", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:200", "required": false, "default_in": "lib/postal/config_schema.rb:202", "set_in": [{"where": "compose", "at": "docker-compose.yml:14", "how": "literal"}, {"where": "template", "at": "config/examples/development.yml:20", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:15", "how": "literal"}], "what": "Username with CREATE/DROP DATABASE privileges for per-server MessageDB schemas."},
+    {"name": "MESSAGE_DB_PASSWORD", "secret": true, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:205", "required": false, "feature": "password-authenticated MessageDB MariaDB connection", "default_in": null, "set_in": [{"where": "template", "at": "config/examples/development.yml:21", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:16", "how": "literal"}], "what": "Password for the MessageDB MariaDB server."},
+    {"name": "MESSAGE_DB_ENCODING", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:209", "required": false, "default_in": "lib/postal/config_schema.rb:211", "set_in": [], "what": "Character encoding for MessageDB connections (default utf8mb4)."},
+    {"name": "MESSAGE_DB_DATABASE_NAME_PREFIX", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests"], "read_in": "lib/postal/config_schema.rb:214", "required": false, "default_in": "lib/postal/config_schema.rb:216", "set_in": [], "what": "Prefix prepended to per-server database names (<prefix>-server-<id>)."},
+
+    {"name": "LOGGING_RAILS_LOG_ENABLED", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:221", "required": false, "default_in": "lib/postal/config_schema.rb:223", "set_in": [{"where": "template", "at": "config/examples/development.yml:25", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:21", "how": "literal"}], "what": "Enables the default Rails logger instead of redirecting it to /dev/null."},
+    {"name": "LOGGING_SENTRY_DSN", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:226", "required": false, "feature": "Sentry exception reporting", "default_in": null, "set_in": [], "what": "Sentry DSN used by config/initializers/sentry.rb to report exceptions."},
+    {"name": "LOGGING_ENABLED", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:230", "required": false, "default_in": "lib/postal/config_schema.rb:232", "set_in": [{"where": "compose", "at": "docker-compose.yml:15", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:20", "how": "literal"}], "what": "Enables Postal Klogger output to stdout."},
+    {"name": "LOGGING_LEVEL", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:235", "required": false, "default_in": "lib/postal/config_schema.rb:237", "set_in": [], "what": "Minimum log level for Postal.logger (debug, info, warn, error, fatal)."},
+    {"name": "LOGGING_HIGHLIGHTING_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:248", "required": false, "default_in": "lib/postal/config_schema.rb:250", "set_in": [{"where": "template", "at": "config/examples/development.yml:26", "how": "literal"}], "what": "Enables ANSI syntax highlighting on Klogger stdout lines."},
+
+    {"name": "GELF_HOST", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:255", "required": false, "feature": "Graylog GELF log forwarding", "default_in": null, "set_in": [], "what": "Graylog/GELF host to send structured logs to."},
+    {"name": "GELF_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:259", "required": false, "feature": "Graylog GELF log forwarding", "default_in": "lib/postal/config_schema.rb:261", "set_in": [], "what": "Graylog/GELF UDP port (default 12201)."},
+    {"name": "GELF_FACILITY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:264", "required": false, "feature": "Graylog GELF log forwarding", "default_in": "lib/postal/config_schema.rb:266", "set_in": [], "what": "Facility label attached to GELF log payloads (default postal)."},
+
+    {"name": "SMTP_SERVER_DEFAULT_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:271", "required": false, "default_in": "lib/postal/config_schema.rb:273", "set_in": [], "what": "Default TCP port (25) for the SMTP server when PORT is unset."},
+    {"name": "SMTP_SERVER_DEFAULT_BIND_ADDRESS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:276", "required": false, "default_in": "lib/postal/config_schema.rb:278", "set_in": [], "what": "Default bind address (::) for the SMTP server when BIND_ADDRESS is unset."},
+    {"name": "SMTP_SERVER_DEFAULT_HEALTH_SERVER_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:281", "required": false, "default_in": "lib/postal/config_schema.rb:283", "set_in": [], "what": "Default port (9091) for the SMTP server health and Prometheus metrics endpoint."},
+    {"name": "SMTP_SERVER_DEFAULT_HEALTH_SERVER_BIND_ADDRESS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:286", "required": false, "default_in": "lib/postal/config_schema.rb:288", "set_in": [], "what": "Default bind address (127.0.0.1) for the SMTP server health endpoint."},
+    {"name": "SMTP_SERVER_TLS_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:291", "required": false, "feature": "SMTP server STARTTLS", "default_in": "lib/postal/config_schema.rb:293", "set_in": [], "what": "Enables STARTTLS advertisement and TLS upgrades on the SMTP server."},
+    {"name": "SMTP_SERVER_TLS_CERTIFICATE_PATH", "secret": false, "units": ["."], "used_for": ["starts", "prepares"], "read_in": "lib/postal/config_schema.rb:296", "required": false, "feature": "SMTP server STARTTLS", "default_in": "lib/postal/config_schema.rb:298", "set_in": [], "what": "Path to the PEM certificate chain used by the SMTP server for STARTTLS."},
+    {"name": "SMTP_SERVER_TLS_PRIVATE_KEY_PATH", "secret": false, "units": ["."], "used_for": ["starts", "prepares"], "read_in": "lib/postal/config_schema.rb:302", "required": false, "feature": "SMTP server STARTTLS", "default_in": "lib/postal/config_schema.rb:304", "set_in": [], "what": "Path to the private key used by the SMTP server for STARTTLS."},
+    {"name": "SMTP_SERVER_TLS_CIPHERS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:308", "required": false, "feature": "SMTP server STARTTLS", "default_in": null, "set_in": [], "what": "Optional OpenSSL cipher suite override for the SMTP server."},
+    {"name": "SMTP_SERVER_SSL_VERSION", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:312", "required": false, "default_in": "lib/postal/config_schema.rb:314", "set_in": [], "what": "SSL/TLS version string passed to OpenSSL::SSL::SSLContext for SMTP server."},
+    {"name": "SMTP_SERVER_PROXY_PROTOCOL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:317", "required": false, "feature": "HAProxy PROXY protocol v1 on SMTP listener", "default_in": "lib/postal/config_schema.rb:319", "set_in": [], "what": "Expects PROXY protocol v1 client headers on incoming SMTP connections."},
+    {"name": "SMTP_SERVER_LOG_CONNECTIONS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:322", "required": false, "default_in": "lib/postal/config_schema.rb:324", "set_in": [], "what": "Logs opened SMTP connections at debug level."},
+    {"name": "SMTP_SERVER_MAX_MESSAGE_SIZE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:327", "required": false, "default_in": "lib/postal/config_schema.rb:329", "set_in": [], "what": "Maximum SMTP message size accepted in megabytes (default 14)."},
+    {"name": "SMTP_SERVER_LOG_IP_ADDRESS_EXCLUSION_MATCHER", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:332", "required": false, "default_in": null, "set_in": [], "what": "Regular expression matching client IPs excluded from SMTP server debug logging."},
+
+    {"name": "DNS_MX_RECORDS", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:338", "required": false, "default_in": "lib/postal/config_schema.rb:341", "set_in": [], "what": "Expected MX record hostnames checked during domain DNS verification."},
+    {"name": "DNS_SPF_INCLUDE", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:344", "required": false, "default_in": "lib/postal/config_schema.rb:346", "set_in": [], "what": "SPF include target required in domain SPF TXT records."},
+    {"name": "DNS_RETURN_PATH_DOMAIN", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:349", "required": false, "default_in": "lib/postal/config_schema.rb:351", "set_in": [], "what": "Return-path hostname used for outgoing MAIL FROM and incoming bounce routing."},
+    {"name": "DNS_ROUTE_DOMAIN", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:354", "required": false, "default_in": "lib/postal/config_schema.rb:356", "set_in": [], "what": "Domain hosting direct route token forwarding addresses."},
+    {"name": "DNS_TRACK_DOMAIN", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:359", "required": false, "default_in": "lib/postal/config_schema.rb:361", "set_in": [], "what": "CNAME target that customer click/open tracking domains must point to."},
+    {"name": "DNS_HELO_HOSTNAME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:364", "required": false, "default_in": null, "set_in": [], "what": "Optional HELO/EHLO hostname used when connecting to remote SMTP servers."},
+    {"name": "DNS_DKIM_IDENTIFIER", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:368", "required": false, "default_in": "lib/postal/config_schema.rb:370", "set_in": [], "what": "Selector prefix used for generated DKIM DNS records (default postal)."},
+    {"name": "DNS_DKIM_KEY_SIZE", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:373", "required": false, "default_in": "lib/postal/config_schema.rb:377", "set_in": [], "what": "RSA key size in bits (1024, 2048, 3072, or 4096) for domain DKIM keys."},
+    {"name": "DNS_DOMAIN_VERIFY_PREFIX", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:387", "required": false, "default_in": "lib/postal/config_schema.rb:389", "set_in": [], "what": "Prefix expected in domain ownership verification TXT records."},
+    {"name": "DNS_CUSTOM_RETURN_PATH_PREFIX", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:392", "required": false, "default_in": "lib/postal/config_schema.rb:394", "set_in": [], "what": "Subdomain prefix (default psrp) for custom return-path CNAME records."},
+    {"name": "DNS_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:397", "required": false, "default_in": "lib/postal/config_schema.rb:399", "set_in": [], "what": "Timeout in seconds for DNS lookups via Resolv::DNS (default 5)."},
+    {"name": "DNS_RESOLV_CONF_PATH", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:402", "required": false, "default_in": "lib/postal/config_schema.rb:404", "set_in": [], "what": "Path to resolv.conf read by DNSResolver.local (default /etc/resolv.conf)."},
+
+    {"name": "SMTP_HOST", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:409", "required": false, "default_in": "lib/postal/config_schema.rb:411", "set_in": [], "what": "SMTP host used by ActionMailer for application-level emails."},
+    {"name": "SMTP_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:414", "required": false, "default_in": "lib/postal/config_schema.rb:416", "set_in": [], "what": "SMTP port used by ActionMailer for application-level emails (default 25)."},
+    {"name": "SMTP_USERNAME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:419", "required": false, "feature": "authenticated application SMTP delivery", "default_in": null, "set_in": [], "what": "Username for authenticating to the application SMTP server."},
+    {"name": "SMTP_PASSWORD", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:423", "required": false, "feature": "authenticated application SMTP delivery", "default_in": null, "set_in": [], "what": "Password for authenticating to the application SMTP server."},
+    {"name": "SMTP_AUTHENTICATION_TYPE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:427", "required": false, "default_in": "lib/postal/config_schema.rb:429", "set_in": [], "what": "SMTP authentication method for ActionMailer (default login)."},
+    {"name": "SMTP_ENABLE_STARTTLS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:432", "required": false, "default_in": "lib/postal/config_schema.rb:434", "set_in": [], "what": "Requires STARTTLS when connecting to the application SMTP server."},
+    {"name": "SMTP_ENABLE_STARTTLS_AUTO", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:437", "required": false, "default_in": "lib/postal/config_schema.rb:439", "set_in": [], "what": "Automatically enables STARTTLS for ActionMailer when supported."},
+    {"name": "SMTP_OPENSSL_VERIFY_MODE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:442", "required": false, "default_in": "lib/postal/config_schema.rb:444", "set_in": [], "what": "OpenSSL TLS certificate verification mode for ActionMailer SMTP (default peer)."},
+    {"name": "SMTP_FROM_NAME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:447", "required": false, "default_in": "lib/postal/config_schema.rb:449", "set_in": [], "what": "Display name used in the From header of application emails (default Postal)."},
+    {"name": "SMTP_FROM_ADDRESS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:452", "required": false, "default_in": "lib/postal/config_schema.rb:454", "set_in": [], "what": "Email address used in the From header of application emails."},
+
+    {"name": "RAILS_ENVIRONMENT", "secret": false, "units": ["."], "used_for": ["starts", "prepares", "tests", "builds"], "read_in": "lib/postal/config_schema.rb:459", "required": false, "default_in": "lib/postal/config_schema.rb:461", "set_in": [{"where": "compose", "at": "docker-compose.yml:16", "how": "literal"}, {"where": "template", "at": "config/examples/development.yml:29", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:24", "how": "literal"}], "what": "Rails environment loaded by config/boot.rb and config/puma.rb (default production)."},
+    {"name": "RAILS_SECRET_KEY", "secret": true, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:464", "required": false, "feature": "persistent cookie/session signing across restarts", "default_in": null, "set_in": [{"where": "template", "at": "config/examples/development.yml:30", "how": "literal"}, {"where": "template", "at": "config/examples/test.yml:25", "how": "literal"}], "what": "Secret key base signing Rails cookies and sessions; falls back to a random per-process key at config/initializers/secret_key.rb:7."},
+
+    {"name": "RSPAMD_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:470", "required": false, "feature": "Rspamd message spam inspection", "default_in": "lib/postal/config_schema.rb:472", "set_in": [], "what": "Enables Rspamd spam scanning in MessageInspector."},
+    {"name": "RSPAMD_HOST", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:475", "required": false, "feature": "Rspamd message spam inspection", "default_in": "lib/postal/config_schema.rb:477", "set_in": [], "what": "Hostname of the Rspamd HTTP service."},
+    {"name": "RSPAMD_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:480", "required": false, "feature": "Rspamd message spam inspection", "default_in": "lib/postal/config_schema.rb:482", "set_in": [], "what": "TCP port of the Rspamd HTTP service (default 11334)."},
+    {"name": "RSPAMD_SSL", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:485", "required": false, "feature": "Rspamd message spam inspection", "default_in": "lib/postal/config_schema.rb:487", "set_in": [], "what": "Enables HTTPS when connecting to Rspamd."},
+    {"name": "RSPAMD_PASSWORD", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:490", "required": false, "feature": "Rspamd message spam inspection", "default_in": null, "set_in": [], "what": "Password header sent to Rspamd /checkv2."},
+    {"name": "RSPAMD_FLAGS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:494", "required": false, "feature": "Rspamd message spam inspection", "default_in": null, "set_in": [], "what": "Optional Flags header passed to Rspamd /checkv2."},
+
+    {"name": "SPAMD_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:500", "required": false, "feature": "SpamAssassin message spam inspection", "default_in": "lib/postal/config_schema.rb:502", "set_in": [], "what": "Enables SpamAssassin spamd scanning when Rspamd is disabled."},
+    {"name": "SPAMD_HOST", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:505", "required": false, "feature": "SpamAssassin message spam inspection", "default_in": "lib/postal/config_schema.rb:507", "set_in": [], "what": "Hostname of the SpamAssassin spamd daemon."},
+    {"name": "SPAMD_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:510", "required": false, "feature": "SpamAssassin message spam inspection", "default_in": "lib/postal/config_schema.rb:512", "set_in": [], "what": "TCP port of the SpamAssassin spamd daemon (default 783)."},
+
+    {"name": "CLAMAV_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:517", "required": false, "feature": "ClamAV antivirus message inspection", "default_in": "lib/postal/config_schema.rb:519", "set_in": [], "what": "Enables ClamAV antivirus scanning in MessageInspector."},
+    {"name": "CLAMAV_HOST", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:522", "required": false, "feature": "ClamAV antivirus message inspection", "default_in": "lib/postal/config_schema.rb:524", "set_in": [], "what": "Hostname of the ClamAV daemon."},
+    {"name": "CLAMAV_PORT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:527", "required": false, "feature": "ClamAV antivirus message inspection", "default_in": "lib/postal/config_schema.rb:529", "set_in": [], "what": "TCP port of the ClamAV daemon (default 2000)."},
+
+    {"name": "SMTP_CLIENT_OPEN_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:534", "required": false, "default_in": "lib/postal/config_schema.rb:536", "set_in": [], "what": "TCP open timeout in seconds for outbound SMTP connections (default 30)."},
+    {"name": "SMTP_CLIENT_READ_TIMEOUT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:539", "required": false, "default_in": "lib/postal/config_schema.rb:541", "set_in": [], "what": "Socket read timeout in seconds for outbound SMTP connections (default 30)."},
+
+    {"name": "MIGRATION_WAITER_ENABLED", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:546", "required": false, "feature": "startup waiting for pending DB migrations", "default_in": "lib/postal/config_schema.rb:548", "set_in": [], "what": "Blocks process startup in config/initializers/_wait_for_migrations.rb until zero ActiveRecord migrations are pending."},
+    {"name": "MIGRATION_WAITER_ATTEMPTS", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:551", "required": false, "feature": "startup waiting for pending DB migrations", "default_in": "lib/postal/config_schema.rb:553", "set_in": [], "what": "Maximum MigrationWaiter polling attempts before exiting (default 120)."},
+    {"name": "MIGRATION_WAITER_SLEEP_TIME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:556", "required": false, "feature": "startup waiting for pending DB migrations", "default_in": "lib/postal/config_schema.rb:558", "set_in": [], "what": "Seconds between MigrationWaiter checks (default 2)."},
+
+    {"name": "OIDC_ENABLED", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:563", "required": false, "feature": "OpenID Connect web sign-in", "default_in": "lib/postal/config_schema.rb:565", "set_in": [], "what": "Enables OpenID Connect gem loading, OmniAuth middleware, and /auth/oidc/callback."},
+    {"name": "OIDC_LOCAL_AUTHENTICATION_ENABLED", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:568", "required": false, "feature": "OpenID Connect web sign-in", "default_in": "lib/postal/config_schema.rb:570", "set_in": [], "what": "Allows local email/password sign-in alongside OIDC when true (default true)."},
+    {"name": "OIDC_NAME", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:573", "required": false, "feature": "OpenID Connect web sign-in", "default_in": "lib/postal/config_schema.rb:575", "set_in": [], "what": "Display label of the OIDC provider button on the login screen."},
+    {"name": "OIDC_ISSUER", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:578", "required": false, "feature": "OpenID Connect web sign-in", "default_in": null, "set_in": [], "what": "OIDC issuer URL configured for OmniAuth and matched on User#oidc_issuer."},
+    {"name": "OIDC_IDENTIFIER", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:582", "required": false, "feature": "OpenID Connect web sign-in", "default_in": null, "set_in": [], "what": "OIDC OAuth client ID."},
+    {"name": "OIDC_SECRET", "secret": true, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:586", "required": false, "feature": "OpenID Connect web sign-in", "default_in": null, "set_in": [], "what": "OIDC OAuth client secret."},
+    {"name": "OIDC_SCOPES", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:590", "required": false, "feature": "OpenID Connect web sign-in", "default_in": "lib/postal/config_schema.rb:593", "set_in": [], "what": "OIDC scopes requested during authorization (default openid, email)."},
+    {"name": "OIDC_UID_FIELD", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:596", "required": false, "feature": "OpenID Connect web sign-in", "default_in": "lib/postal/config_schema.rb:598", "set_in": [], "what": "OIDC claim name used as the unique user identifier (default sub)."},
+    {"name": "OIDC_EMAIL_ADDRESS_FIELD", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:601", "required": false, "feature": "OpenID Connect web sign-in", "default_in": "lib/postal/config_schema.rb:603", "set_in": [], "what": "OIDC claim name holding the user's email address (default email)."},
+    {"name": "OIDC_NAME_FIELD", "secret": false, "units": ["."], "used_for": ["starts", "tests"], "read_in": "lib/postal/config_schema.rb:606", "required": false, "feature": "OpenID Connect web sign-in", "default_in": "lib/postal/config_schema.rb:608", "set_in": [], "what": "OIDC claim name holding the user's display name (default name)."},
+    {"name": "OIDC_DISCOVERY", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:611", "required": false, "feature": "OpenID Connect web sign-in", "default_in": "lib/postal/config_schema.rb:613", "set_in": [], "what": "Enables OIDC .well-known/openid-configuration endpoint discovery (default true)."},
+    {"name": "OIDC_AUTHORIZATION_ENDPOINT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:616", "required": false, "feature": "OpenID Connect web sign-in", "default_in": null, "set_in": [], "what": "Manual OIDC authorization endpoint URL when OIDC_DISCOVERY is false."},
+    {"name": "OIDC_TOKEN_ENDPOINT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:620", "required": false, "feature": "OpenID Connect web sign-in", "default_in": null, "set_in": [], "what": "Manual OIDC token endpoint URL when OIDC_DISCOVERY is false."},
+    {"name": "OIDC_USERINFO_ENDPOINT", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:624", "required": false, "feature": "OpenID Connect web sign-in", "default_in": null, "set_in": [], "what": "Manual OIDC userinfo endpoint URL when OIDC_DISCOVERY is false."},
+    {"name": "OIDC_JWKS_URI", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "lib/postal/config_schema.rb:628", "required": false, "feature": "OpenID Connect web sign-in", "default_in": null, "set_in": [], "what": "Manual OIDC JWKS URI when OIDC_DISCOVERY is false."}
+  ],
+  "logins": [
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "form",
+      "at": "app/views/sessions/new.html.haml:7",
+      "has": "form_tag login_path",
+      "checked_at": "app/models/concerns/has_authentication.rb:20",
+      "account": {"from": "seed", "env": [], "at": "script/make_user.rb:11", "documented_in": "CONTRIBUTING.md:52"},
+      "needed_for": [
+        "Local web sign-in",
+        "Web session persistence and sign-out",
+        "Web UI test message dispatch and queue inspection",
+        "Domain ownership verification and DNS checks",
+        "Mail server creation and MessageDB provisioning",
+        "Global user creation via CLI and admin UI",
+        "IP pool and routing administration",
+        "User profile update and raw message download"
+      ],
+      "what": "Local web login with email address and bcrypt password using an administrator account created interactively via bin/postal make-user."
+    },
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "form",
+      "at": "app/views/sessions/new.html.haml:7",
+      "has": "form_tag login_path",
+      "checked_at": "app/models/concerns/has_authentication.rb:20",
+      "account": {"from": "fixture", "env": [], "at": "spec/factories/user_factory.rb:31", "user": "user1@example.com"},
+      "needed_for": ["tests of .", "Local web sign-in"],
+      "what": "Local web login used by RSpec request specs via the FactoryBot :user factory."
+    },
+    {
+      "interface": "Web application",
+      "unit": ".",
+      "method": "external provider",
+      "external": "OpenID Connect provider",
+      "at": "app/views/sessions/new.html.haml:12",
+      "has": "\"/auth/oidc\"",
+      "checked_at": "app/controllers/sessions_controller.rb:76",
+      "account": {"from": "external", "env": ["OIDC_ENABLED", "OIDC_ISSUER", "OIDC_IDENTIFIER", "OIDC_SECRET"], "at": "config/initializers/omniauth.rb:17"},
+      "needed_for": ["OpenID Connect web sign-in"],
+      "what": "Optional OpenID Connect sign-in via OmniAuth matching an existing Postal user by oidc_uid or email address."
+    },
+    {
+      "interface": null,
+      "unit": ".",
+      "method": "api key",
+      "at": "app/controllers/legacy_api/base_controller.rb:74",
+      "has": "X-Server-API-Key",
+      "checked_at": "app/controllers/legacy_api/base_controller.rb:81",
+      "account": {"from": "fixture", "env": [], "at": "spec/factories/credential_factory.rb:20"},
+      "needed_for": ["Outgoing message submission via Legacy HTTP API", "Web UI test message dispatch and queue inspection", "tests of ."],
+      "what": "Per-server API credential key passed in the X-Server-API-Key HTTP header (created via Web UI in local runs or FactoryBot in specs)."
+    },
+    {
+      "interface": null,
+      "unit": ".",
+      "method": "api key",
+      "at": "app/lib/smtp_server/client.rb:98",
+      "has": "AUTH PLAIN",
+      "checked_at": "app/lib/smtp_server/client.rb:234",
+      "account": {"from": "fixture", "env": [], "at": "spec/factories/credential_factory.rb:20"},
+      "needed_for": ["Outgoing message submission via SMTP", "tests of ."],
+      "what": "Per-server SMTP credential key authenticating outgoing SMTP sessions via AUTH PLAIN, AUTH LOGIN, AUTH CRAM-MD5, or SMTP-IP allowlisting."
+    }
+  ],
+  "gaps": [
+    {"class": "no_ui_tests", "unit": ".", "what": "the web UI has no browser-driven end-to-end tests", "why": "spec/ contains only RSpec unit, model, view, worker, SMTP, and request/API specs with no Capybara, Playwright, or Selenium suite"},
+    {"class": "no_debug", "unit": ".", "what": "no debug configuration is declared for the SMTP server or background worker", "why": "no debugger or IDE launch file exists in the repository; rdbg is proposed only for the Puma web server, while the NIO4R SMTP daemon and multi-threaded worker have no declared attach configuration"},
+    {"class": "other_kind", "unit": ".", "what": "bin/postal console (bin/postal:39), bin/postal default-dkim-record (bin/postal:43), bin/postal test-app-smtp (bin/postal:51), bin/postal version (bin/postal:55), rake postal:generate_config_docs (lib/tasks/postal.rake:13), rake postal:generate_helm_env_vars (lib/tasks/postal.rake:25), rubocop (.rubocop.yml:1), annotaterb (lib/tasks/annotate_rb.rake:6), script/insert-bounce.rb, script/queue_size.rb, script/send_html_email.rb, bin/rails log:clear tmp:clear & bin/rails restart (bin/setup:32,35), CI release-please/release-branch/publish-image (.github/workflows/ci.yml:6,62,111), and .github/workflows/close.yml", "why": "interactive console, operational diagnostics, doc/Helm generators, linting, schema annotation, maintenance scripts, and CI release/issue workflows are outside the five command kinds"},
+    {"class": "secret_in_source", "unit": ".", "what": "tracked RSA key file docker/ci-config/signing.key mounted by docker-compose.yml:8", "why": "secret key file excluded from inspection and citation per security policy"},
+    {"class": "secret_in_source", "unit": ".", "what": "example passwords and Rails secret keys in config/examples/development.yml (lines 15, 21, 30), config/examples/test.yml (lines 10, 16, 25), and spec/examples/full_legacy_config_file.yml (lines 33, 42, 90, 96, 103)", "why": "example and fixture config files contain literal credential strings that were masked and not read"},
+    {"class": "secret_in_source", "unit": ".", "what": "test user password literals in spec/factories/user_factory.rb:34 and request specs", "why": "hardcoded test credentials used for RSpec authentication tests; values were not copied"},
+    {"class": "no_test_account", "unit": ".", "what": "no non-interactive default web UI account is seeded by db/seeds.rb", "why": "db/seeds.rb is empty; local exploration of the web UI requires running the interactive bin/postal make-user command first"},
+    {"class": "external_account_required", "unit": ".", "what": "optional external integrations (OIDC provider, Sentry, Graylog, application SMTP relay, Rspamd with password, GHCR CI login) require external service accounts or credentials", "why": "these integrations are disabled by default and need external credentials to test end-to-end"},
+    {"class": "outside_repository", "unit": ".", "what": "production multi-service Docker Compose deployment and HTTPS/tracking reverse proxy configuration", "why": "config/examples/development.yml:3 refers to https://github.com/postalserver/install for production deployment; docker-compose.yml in this repo is only the CI test stack"},
+    {"class": "not_established", "unit": ".", "what": "contents of gitignored .env, .env.test, config/postal/postal.yml, and config/postal/postal.test.yml", "why": "loaded at runtime by lib/postal/config.rb:40,49 and spec/rails_helper.rb:3,6 but absent from the repository checkout"}
+  ]
+}

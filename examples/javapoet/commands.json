@@ -1,0 +1,171 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "javapoet",
+ "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
+ "made": "2026-12-01",
+ "commands": [
+  {
+   "kind": "tests",
+   "unit": "com.squareup:javapoet",
+   "root": ".",
+   "argv": ["mvn", "--no-transfer-progress", "verify", "source:jar", "javadoc:jar"],
+   "runner": "junit",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/build.yml:16",
+   "has": "mvn --no-transfer-progress verify source:jar javadoc:jar",
+   "needs": {
+    "tools": [
+     {"name": "java", "at": ".github/workflows/build.yml:14"},
+     {"name": "maven", "at": ".github/workflows/build.yml:16"}
+    ],
+    "files": [
+     {"name": "pom.xml", "at": "pom.xml:1"},
+     {"name": "checkstyle.xml", "at": "pom.xml:131"}
+    ]
+   },
+   "what": "Compiles JavaPoet, runs the full JUnit 4 test suite and Checkstyle check in verify, and builds the sources and Javadoc JARs.",
+   "note": "CI runs on Zulu JDK 8 (.github/workflows/build.yml:13-14); JDK 8 is required because Error Prone 2.3.1 (pom.xml:113) fails on newer JDKs. Maven resolves parent oss-parent:7, plugins, and test dependencies automatically from Maven Central.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "com.squareup:javapoet",
+   "root": ".",
+   "argv": ["mvn", "clean", "verify"],
+   "runner": "junit",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": ".github/CONTRIBUTING.md:9",
+   "has": "mvn clean verify",
+   "configured_in": "pom.xml:136",
+   "needs": {
+    "tools": [
+     {"name": "java", "at": "pom.xml:23"},
+     {"name": "maven", "at": "pom.xml:3"}
+    ],
+    "files": [
+     {"name": "pom.xml", "at": "pom.xml:1"},
+     {"name": "checkstyle.xml", "at": "pom.xml:131"}
+    ]
+   },
+   "what": "Cleans target output, compiles with Error Prone, runs the JUnit 4 test suite, packages the JAR, and runs Checkstyle verification.",
+   "note": "Requires JDK 8 because Error Prone 2.3.1 (pom.xml:113) fails on newer JDKs; Checkstyle is bound to the verify phase in pom.xml:136-139.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "com.squareup:javapoet",
+   "root": ".",
+   "argv": ["mvn", "--no-transfer-progress", "verify", "source:jar", "javadoc:jar"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/build.yml:16",
+   "has": "mvn --no-transfer-progress verify source:jar javadoc:jar",
+   "needs": {
+    "tools": [
+     {"name": "java", "at": ".github/workflows/build.yml:14"},
+     {"name": "maven", "at": ".github/workflows/build.yml:16"}
+    ],
+    "files": [
+     {"name": "pom.xml", "at": "pom.xml:1"},
+     {"name": "checkstyle.xml", "at": "pom.xml:131"}
+    ]
+   },
+   "what": "Compiles Java 1.8 bytecode with Error Prone, verifies tests and Checkstyle, and builds the main JAR, sources JAR, and Javadoc JAR.",
+   "note": "CI runs on Zulu JDK 8 (.github/workflows/build.yml:13-14); JDK 8 is required by Error Prone 2.3.1 (pom.xml:113). Maven downloads parent POM, plugins, and test dependencies automatically from Maven Central.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "com.squareup:javapoet",
+   "root": ".",
+   "argv": ["mvn", "clean", "verify"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": ".github/CONTRIBUTING.md:9",
+   "has": "mvn clean verify",
+   "configured_in": "pom.xml:96",
+   "needs": {
+    "tools": [
+     {"name": "java", "at": "pom.xml:23"},
+     {"name": "maven", "at": "pom.xml:3"}
+    ],
+    "files": [
+     {"name": "pom.xml", "at": "pom.xml:1"},
+     {"name": "checkstyle.xml", "at": "pom.xml:131"}
+    ]
+   },
+   "what": "Cleans target output, compiles Java 1.8 bytecode with Error Prone, runs tests, packages the JAR with Automatic-Module-Name, and runs Checkstyle.",
+   "note": "Requires JDK 8 because Error Prone 2.3.1 (pom.xml:113) fails on newer JDKs.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "SONATYPE_DEPLOY_USERNAME",
+   "secret": false,
+   "units": ["com.squareup:javapoet"],
+   "used_for": ["release"],
+   "read_in": ".github/workflows/settings.xml:5",
+   "required": true,
+   "default_in": null,
+   "set_in": [],
+   "what": "Sonatype Nexus username used by Maven snapshot deployment via .github/workflows/settings.xml."
+  },
+  {
+   "name": "SONATYPE_DEPLOY_PASSWORD",
+   "secret": true,
+   "units": ["com.squareup:javapoet"],
+   "used_for": ["release"],
+   "read_in": ".github/workflows/settings.xml:6",
+   "required": true,
+   "default_in": null,
+   "set_in": [],
+   "what": "Sonatype Nexus password used by Maven snapshot deployment via .github/workflows/settings.xml."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "not_started",
+   "unit": "com.squareup:javapoet",
+   "what": "com.squareup:javapoet is a Java library with no executable entry point, server, or UI",
+   "why": "src/main/java contains only library classes for generating .java source files; no main() method, CLI, or runtime service exists."
+  },
+  {
+   "class": "no_debug",
+   "unit": "com.squareup:javapoet",
+   "what": "no debug command declared for com.squareup:javapoet",
+   "why": "No IDE launch configuration or Maven Surefire debug script is declared, and the module is a library that is not started directly."
+  },
+  {
+   "class": "no_login",
+   "unit": "com.squareup:javapoet",
+   "what": "the system has no user or client login",
+   "why": "JavaPoet is an in-process Java code-generation library with no UI, HTTP server, or authentication layer."
+  },
+  {
+   "class": "other_kind",
+   "unit": "com.squareup:javapoet",
+   "what": "CI snapshot deploy `mvn --no-transfer-progress deploy --settings=\".github/workflows/settings.xml\" -Dmaven.test.skip=true` (.github/workflows/build.yml:18), documented release alias `mvn clean source:jar javadoc:jar verify && mvn clean release:clean && mvn release:prepare release:perform` (RELEASING.md:42), and Checkstyle lint goal `checkstyle` bound to verify (pom.xml:136-139)",
+   "why": "Artifact deployment, release automation, and style linting are outside the five command kinds (tests, starts, builds, prepares, debug)."
+  },
+  {
+   "class": "outside_repository",
+   "unit": "com.squareup:javapoet",
+   "what": "parent POM org.sonatype.oss:oss-parent:7 (pom.xml:6-10) and maintainer release credentials (~/.m2/settings.xml and GPG key in RELEASING.md:11,25-36)",
+   "why": "Inherited Maven repository URLs (sonatype-nexus-snapshots, sonatype-nexus-staging) and unpinned plugin versions (source, javadoc, release) live in oss-parent on Maven Central, while release credentials live outside the repository."
+  },
+  {
+   "class": "not_established",
+   "unit": "com.squareup:javapoet",
+   "what": "how SONATYPE_DEPLOY_USERNAME and SONATYPE_DEPLOY_PASSWORD are provided to the CI deploy step (.github/workflows/build.yml:18)",
+   "why": ".github/workflows/settings.xml:5-6 reads both variables, but .github/workflows/build.yml declares no env: block mapping GitHub Actions secrets to them."
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/square/javapoet.git",
+ "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
+ "licence": "Apache-2.0",
+ "why": "Single-module Java 8 Maven library with zero compile dependencies, parent POM inheritance, property-driven test dependency versions, Error Prone compiler and Checkstyle build plugins, no runtime entry point or lockfile, and CI snapshot deployment via Maven settings."
+}

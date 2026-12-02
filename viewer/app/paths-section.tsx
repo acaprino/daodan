@@ -18,7 +18,7 @@ function Paging({ page }: { page: PathPage }) {
   const { range, previous, next } = paging(page);
   return <Cluster>
     <Text variant="note">{range}</Text>
-    {previous && <Button variant="outline" size="sm" onClick={turn(model.previousPaths)}>{previous}</Button>}
+    {previous && <Button variant="outline" size="sm" onClick={turn(model.previousPaths)}><Icon name="back" />{previous}</Button>}
     {next && <Button variant="outline" size="sm" onClick={turn(model.nextPaths)}>{next}</Button>}
   </Cluster>;
 }
@@ -87,7 +87,7 @@ export function Paths() {
   return <Section id={SECTION} tabIndex={-1} title="Percorsi per ingresso" level={3} icon={<Icon name="branch" />} gap="md">
     <Cluster>{listing === 'entries'  // in the body: beside the title it would cut it where the stage is narrow
       ? <Button variant="outline" size="sm" onClick={turn(() => model.openPaths(ORPHAN_WRITES))}>Scritture senza ingresso</Button>
-      : <Button variant="outline" size="sm" onClick={turn(model.listPaths)}>Torna agli ingressi</Button>}</Cluster>
+      : <Button variant="outline" size="sm" onClick={turn(model.listPaths)}><Icon name="back" />Torna agli ingressi</Button>}</Cluster>
     {page?.error ? <Failed title="Percorsi non disponibili." cause={page.error} retry={turn(model.retryPaths)} />
       : page?.result ? <Listing page={page} result={page.result} />
       : <Loading label="Lettura dei percorsi…" />}

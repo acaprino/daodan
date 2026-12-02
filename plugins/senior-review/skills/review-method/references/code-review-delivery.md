@@ -15,6 +15,10 @@ Cross-reference the findings with the project's `CLAUDE.md` (already read in Ste
 Save the finalized native report and apply that reference's optional human-view
 hook once before delivery. Its presentation contract belongs to
 `senior-review:review-consolidation`; do not ask a worker to generate HTML.
+If `.team-review/guard.json` was activated in Step 1, include any Secretlint-flagged
+paths (path and rule ID only, never secret values) or Secretlint gap in the report's
+coverage/gaps section, and close the guard (`daodan review_guard close --guard .team-review/guard.json`)
+before Step 7 so an authorized Fix Loop can edit project files.
 
 ## Step 6: Auto-Comment on PR (if --auto-comment)
 

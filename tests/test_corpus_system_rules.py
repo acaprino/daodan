@@ -14,31 +14,31 @@ from daodan.core import technologies  # noqa: E402
 from daodan.core.premap import renovate  # noqa: E402
 from test_codebase_map_stack_recognition import package_signs, recognized  # noqa: E402
 
-BENCH = CORE.parents[1] / "benchmarks/project-model"
+BENCH = CORE.parents[1] / "tests/fixtures/benchmarks/project-model"
 
 
 @pytest.mark.parametrize(("fixture", "ecosystem", "labels"), [
-    ("real-stack-atuin", "crates", {
+    ("atuin", "crates", {
         "ratatui": "ratatui", "ratatui-core": "ratatui", "sqlx": "sqlx-rust", "rstest": "rstest",
         "proptest": "proptest", "wiremock": "wiremock-rs", "minijinja": "minijinja",
         "prost": "protobuf", "prost-types": "protobuf", "tonic": "grpc",
     }),
-    ("real-app-hoppscotch", "crates", {"clap": "clap", "tempfile": "tempfile-rust", "windows-sys": "windows-rs"}),
-    ("real-stack-lldap", "crates", {"juniper": "juniper", "sea-orm": "sea-orm", "graphql_client": "graphql-client-rust",
+    ("hoppscotch", "crates", {"clap": "clap", "tempfile": "tempfile-rust", "windows-sys": "windows-rs"}),
+    ("lldap", "crates", {"juniper": "juniper", "sea-orm": "sea-orm", "graphql_client": "graphql-client-rust",
                                     "mockall": "mockall", "yew": "yew"}),
-    ("real-stack-localsend", "crates", {"hyper": "hyper-rust", "flutter_rust_bridge": "flutter-rust-bridge"}),
-    ("real-stack-localsend", "pub", {"flutter_rust_bridge": "flutter-rust-bridge", "test": "dart-test",
+    ("localsend", "crates", {"hyper": "hyper-rust", "flutter_rust_bridge": "flutter-rust-bridge"}),
+    ("localsend", "pub", {"flutter_rust_bridge": "flutter-rust-bridge", "test": "dart-test",
                                     "refena_flutter": "refena", "dart_mappable": "dart-mappable",
                                     "dart_mappable_builder": "dart-mappable", "routerino": "routerino"}),
     ("mix-poly-firebase", "crates", {"serde_json": "serde-json", "tauri-build": "tauri"}),
-    ("real-app-memos", "go", {"github.com/stretchr/testify": "testify", "connectrpc.com/connect": "connectrpc",
+    ("memos", "go", {"github.com/stretchr/testify": "testify", "connectrpc.com/connect": "connectrpc",
                              "github.com/grpc-ecosystem/grpc-gateway/v2": "grpc-gateway",
                              "github.com/testcontainers/testcontainers-go/modules/postgres": "testcontainers"}),
-    ("real-stack-fiber-go-template", "go", {"github.com/gofiber/fiber/v2": "fiber", "github.com/jmoiron/sqlx": "sqlx-go"}),
-    ("real-stack-gin-vue-admin", "go", {"github.com/qiniu/qmgo": "qmgo", "github.com/casbin/casbin/v3": "casbin"}),
-    ("real-stack-opengist", "go", {"github.com/urfave/cli/v2": "urfave-cli"}),
-    ("real-stack-owncast", "go", {"github.com/oapi-codegen/oapi-codegen/v2": "oapi-codegen", "github.com/sqlc-dev/sqlc": "sqlc"}),
-    ("real-stack-hexpm", "hex", {"ecto": "ecto", "ecto_sql": "ecto", "oban": "oban", "broadway": "broadway",
+    ("fiber-go-template", "go", {"github.com/gofiber/fiber/v2": "fiber", "github.com/jmoiron/sqlx": "sqlx-go"}),
+    ("gin-vue-admin", "go", {"github.com/qiniu/qmgo": "qmgo", "github.com/casbin/casbin/v3": "casbin"}),
+    ("opengist", "go", {"github.com/urfave/cli/v2": "urfave-cli"}),
+    ("owncast", "go", {"github.com/oapi-codegen/oapi-codegen/v2": "oapi-codegen", "github.com/sqlc-dev/sqlc": "sqlc"}),
+    ("hexpm", "hex", {"ecto": "ecto", "ecto_sql": "ecto", "oban": "oban", "broadway": "broadway",
                                  "esbuild": "esbuild", "tailwind": "tailwind"}),
 ])
 def test_packages_have_their_native_identity_and_source_in_the_archive(real_stack, tmp_path, fixture, ecosystem, labels):

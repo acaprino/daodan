@@ -1,0 +1,3744 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  Daodan · Pipeline di analisi (Grafica Sigrid + Imago · Scala nitida 1:1)
+  Design System:
+    - @acaprino/sigrid 6.21.13 (DESIGN.md, docs/patterns.md, AppShell frame="sheet")
+    - @acaprino/imago preset (imago/docs/design-file.md, imago/lib/preset.js)
+    - Exact Balanced Daodan tokens via sigrid.themeTokens(shellTheme(DAODAN), scheme, null, SHELL_TONE)
+    - Official Daodan mark (imago/icons/daodan/icon.svg) & Sigrid 24x24 MynaUI glyphs
+  Network: Zero external requests (100% offline self-contained HTML)
+  ============================================================================
+-->
+<html lang="it" data-scheme="dark" data-density="compact" data-keys="boxed" data-controls="strong" data-tabs="bold" data-status-strip="tall" data-font="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daodan · Simulazione pipeline</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='70' fill='%236ED0FF'/%3E%3Ctext x='128' y='144' text-anchor='middle' dominant-baseline='middle' font-family='Segoe UI,sans-serif' font-size='170' font-weight='700' fill='%23011925'%3ED%3C/text%3E%3C/svg%3E">
+  <script>
+    /* Pre-paint scheme restore (Imago design-file.md: dark until the person chooses, zero flash) */
+    try {
+      const saved = JSON.parse(localStorage.getItem('daodan.pipeline.sigrid.v1') || '{}');
+      if (saved && saved.scheme === 'light') document.documentElement.setAttribute('data-scheme', 'light');
+    } catch (_) {}
+  </script>
+  <style>
+    /* ========================================================================
+       EXACT BALANCED SIGRID + IMAGO DAODAN TOKENS
+       sigrid.themeTokens(imago.shellTheme(DAODAN), scheme, null, imago.SHELL_TONE)
+       ======================================================================== */
+    :root,
+    [data-scheme="dark"] {
+      color-scheme: dark;
+      --color-paper: #1a202c;
+      --color-paper-2: #12161e;
+      --color-sidebar-paper: #12161e;
+      --color-raised: #232834;
+      --color-ink: #e8ecf3;
+      --color-ink-soft: #babec5;
+      --color-ink-mute: #9aa5b8;
+      --color-line: #2a3240;
+      --color-input: #8791a6;
+
+      --color-accent: #6ed0ff;
+      --color-accent-hover: #5fc1f0;
+      --color-primary: #6ed0ff;
+      --color-primary-foreground: #02080e;
+      --color-ring: #6ed0ff;
+      --color-selected: #12303d;
+      --color-selected-ink: #d9effb;
+
+      --color-success: #7fd3a0;
+      --color-success-soft: #1c3326;
+      --color-warning: #f0b85a;
+      --color-warning-soft: #3a2c12;
+      --color-info: #9db8ea;
+      --color-info-soft: #2c3547;
+      --color-destructive: #ff9a8d;
+      --color-destructive-soft: #3d2420;
+      --color-drop: #060606;
+
+      --hover-wash: color-mix(in srgb, var(--color-ink) 6%, transparent);
+      --active-wash: color-mix(in srgb, var(--color-ink) 11%, transparent);
+
+      --elevation-xs: 0 1px 1px color-mix(in srgb, var(--color-drop) 47%, transparent), inset 0 0 1px color-mix(in srgb, var(--color-ink) 33%, transparent);
+      --elevation-lg: 0 12px 32px color-mix(in srgb, var(--color-drop) 47%, transparent), inset 0 0 1px color-mix(in srgb, var(--color-ink) 33%, transparent);
+
+      /* Imago HOOKS: shape=soft (4/6/10px), density=compact (32/28px), motion=fluent@0.9 */
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+      --radius-button: 6px;
+      --radius-chip: 4px;
+
+      --control-md: 32px;
+      --control-sm: 28px;
+      --touch-target: 44px;
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+      --motion-faster: 90ms;
+      --motion-fast: 135ms;
+      --motion-normal: 180ms;
+      --motion-ease-enter: cubic-bezier(0, 0, 0, 1);
+      --motion-ease-leave: cubic-bezier(0.8, 0, 0.78, 1);
+      --motion-ease-move: cubic-bezier(0.33, 0, 0.67, 1);
+    }
+
+    [data-scheme="light"] {
+      color-scheme: light;
+      --color-paper: #ffffff;
+      --color-paper-2: #f6f7f9;
+      --color-sidebar-paper: #f6f7f9;
+      --color-raised: #ffffff;
+      --color-ink: #111827;
+      --color-ink-soft: #3a4254;
+      --color-ink-mute: #5b6472;
+      --color-line: #e3e6ea;
+      --color-input: #767e8b;
+
+      --color-accent: #006398;
+      --color-accent-hover: #005685;
+      --color-primary: #006398;
+      --color-primary-foreground: #ffffff;
+      --color-ring: #006398;
+      --color-selected: #d7edff;
+      --color-selected-ink: #004972;
+
+      --color-success: #1c6b3f;
+      --color-success-soft: #eef8f1;
+      --color-warning: #855000;
+      --color-warning-soft: #fdf4e3;
+      --color-info: #2b4a80;
+      --color-info-soft: #e1e6ed;
+      --color-destructive: #ad2a1e;
+      --color-destructive-soft: #fef1ef;
+      --color-drop: #111827;
+
+      --hover-wash: color-mix(in srgb, var(--color-ink) 5%, transparent);
+      --active-wash: color-mix(in srgb, var(--color-ink) 9%, transparent);
+
+      --elevation-xs: 0 1px 2px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 0 1px color-mix(in srgb, var(--color-drop) 11%, transparent);
+      --elevation-lg: 0 2px 4px color-mix(in srgb, var(--color-drop) 6%, transparent), 0 8px 16px color-mix(in srgb, var(--color-drop) 7%, transparent), 0 20px 40px color-mix(in srgb, var(--color-drop) 10%, transparent), 0 0 1px color-mix(in srgb, var(--color-drop) 12%, transparent);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    :root[data-theme-swap],
+    :root[data-theme-swap] *,
+    :root[data-theme-swap] *::before,
+    :root[data-theme-swap] *::after { transition: none !important; }
+
+    /* Sticky TitleBar (single 46px row >= 620px), matching scroll-padding-block-start */
+    html { scroll-padding-block-start: 0; }
+    @media (min-width: 620px) {
+      html { scroll-padding-block-start: 56px; }
+    }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--color-sidebar-paper);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+      ::-webkit-scrollbar { width: 12px; height: 12px; }
+      ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+      ::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-radius: 9999px;
+        background-clip: padding-box;
+        background-color: color-mix(in oklab, var(--color-ink) 18%, transparent);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        border-width: 2px;
+        background-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+      }
+    }
+    @media (forced-colors: none) {
+      @supports not selector(::-webkit-scrollbar) {
+        * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-ink) 30%, transparent) transparent; }
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      inset-inline-start: -9999px;
+      inset-block-start: 8px;
+      z-index: 100;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--color-raised);
+      color: var(--color-ink);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      box-shadow: var(--elevation-lg);
+    }
+    .skip-link:focus { inset-inline-start: 12px; }
+
+    :focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+    :focus:not(:focus-visible) { outline: none; }
+    #main-content:focus-visible { outline-offset: -2px; }
+
+    /* ========================================================================
+       SIGRID AppShell frame="sheet" (Full-width responsive: TitleBar + Vertical Sidebar + Sheet)
+       ======================================================================== */
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--color-sidebar-paper);
+      color: var(--color-ink);
+    }
+
+    .title-bar {
+      position: static;
+      z-index: 40;
+      padding-inline: 12px;
+      background: var(--color-sidebar-paper);
+    }
+    @media (min-width: 620px) {
+      .title-bar {
+        position: sticky;
+        inset-block-start: 0;
+      }
+    }
+    @media (min-width: 860px) {
+      .title-bar { padding-inline: 16px; }
+    }
+    .title-bar-inner {
+      width: 100%;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-start {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      min-width: 0;
+    }
+    .title-end {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-drawer-btn { display: inline-flex; flex-shrink: 0; }
+    @media (min-width: 860px) {
+      .sidebar-drawer-btn { display: none; }
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+    .brand svg { flex-shrink: 0; }
+    .brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+    .brand-sep {
+      color: var(--color-ink-mute);
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .brand-page {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Sigrid ToolbarBrand narrow rule: app name gives way, active place stays */
+    @media (max-width: 519px) {
+      .brand-name, .brand-sep { display: none; }
+    }
+
+    /* Shell Body: Sticky vertical left menu on ground + full-width rounded Work Sheet */
+    .shell-body {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .sidebar {
+      width: 204px;
+      flex-shrink: 0;
+      padding: 10px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--color-sidebar-paper);
+    }
+    @media (min-width: 860px) {
+      .sidebar {
+        position: sticky;
+        inset-block-start: 46px;
+        align-self: flex-start;
+        max-height: calc(100dvh - 46px);
+        overflow-y: auto;
+      }
+    }
+    @media (min-width: 1600px) {
+      .sidebar { width: 224px; padding: 12px 12px 16px; }
+    }
+
+    .drawer-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 4px 8px;
+      padding-inline: 8px 4px;
+      border-block-end: 1px solid var(--color-line);
+    }
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: color-mix(in srgb, var(--color-drop) 40%, transparent);
+      touch-action: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--motion-fast) var(--motion-ease-move),
+                  visibility 0s linear var(--motion-fast);
+    }
+    .sidebar-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity var(--motion-fast) var(--motion-ease-move),
+                  visibility 0s;
+    }
+    @media (min-width: 860px) {
+      .sidebar-backdrop { display: none; }
+    }
+
+    @media (max-width: 859px) {
+      .drawer-head { display: flex; }
+      .sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 60;
+        width: min(264px, 84%);
+        box-shadow: var(--elevation-lg);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform var(--motion-fast) var(--motion-ease-leave),
+                    visibility 0s linear var(--motion-fast);
+      }
+      [dir="rtl"] .sidebar { transform: translateX(100%); }
+      .sidebar.open,
+      [dir="rtl"] .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+        transition: transform var(--motion-normal) var(--motion-ease-enter),
+                    visibility 0s;
+      }
+    }
+
+    .nav-group-label {
+      padding: 4px 10px;
+      margin: 0 0 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--color-ink-mute);
+    }
+
+    /* Sigrid Vertical NavList & NavItem (R1 16px accent bar, R5 count pill, R6 24x24 icons) */
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-item {
+      position: relative;
+      width: 100%;
+      min-height: var(--control-md);
+      padding: 5px 9px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--color-ink-soft);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: start;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color var(--motion-faster) var(--motion-ease-move),
+                  color var(--motion-faster) var(--motion-ease-move);
+    }
+    .nav-item:focus-visible { outline-offset: -2px; }
+    .nav-item-lead {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .nav-item-lead svg { flex-shrink: 0; }
+    .nav-item-meta {
+      min-width: 20px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+      color: var(--color-ink);
+      flex-shrink: 0;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-item:hover {
+        background: color-mix(in srgb, var(--color-selected) 45%, transparent);
+        color: var(--color-ink);
+      }
+    }
+    .nav-item:active { background: var(--active-wash); }
+    .nav-item[aria-current="page"] {
+      background: var(--color-selected);
+      color: var(--color-selected-ink);
+      font-weight: 600;
+    }
+    .nav-item[aria-current="page"] .nav-item-meta {
+      background: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    .nav-item[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: 50%;
+      width: 3px;
+      height: 16px;
+      transform: translateY(-50%);
+      border-radius: 9999px;
+      background: var(--color-accent);
+    }
+
+    /* Full-width Rounded Work Sheet (overflow: clip preserves crisp 10px start-start corner) */
+    .work-sheet {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--color-paper);
+      border-block-start: 1px solid var(--color-line);
+      overflow: clip;
+    }
+    @media (min-width: 860px) {
+      .work-sheet {
+        border-inline-start: 1px solid var(--color-line);
+        border-start-start-radius: var(--radius-lg);
+      }
+    }
+
+    /* Shared Condition Strip (transparent bg inherits Sheet curve; full sheet width) */
+    .cond-strip {
+      border-block-end: 1px solid var(--color-line);
+      padding: 6px 16px;
+    }
+    @media (min-width: 860px) {
+      .cond-strip { padding-inline: 20px; }
+    }
+    @media (min-width: 1600px) {
+      .cond-strip { padding-inline: 28px; }
+    }
+    .cond-strip-inner {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .cond-primary-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 16px;
+    }
+    .cond-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      min-width: 0;
+    }
+    .cond-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink-mute);
+      white-space: nowrap;
+    }
+
+    .cond-extra-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      padding-block-start: 8px;
+      margin-block-start: 6px;
+      border-block-start: 1px solid var(--color-line);
+    }
+
+    /* Real Sigrid Switch (primitives/switch.tsx: 40x20 borderless track, 16px thumb, 90ms move, 14px label) */
+    .switch-btn {
+      min-height: var(--control-sm);
+      padding: 2px 6px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color var(--motion-faster) var(--motion-ease-move);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .switch-btn:hover { background: var(--hover-wash); }
+    }
+    .switch-btn:active { background: var(--active-wash); }
+    .switch-track {
+      width: 40px;
+      height: 20px;
+      border-radius: 9999px;
+      background: var(--color-input);
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color var(--motion-faster) var(--motion-ease-move);
+    }
+    .switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: var(--color-paper);
+      position: absolute;
+      inset-block-start: 2px;
+      inset-inline-start: 2px;
+      transition: transform var(--motion-faster) var(--motion-ease-move),
+                  background-color var(--motion-faster) var(--motion-ease-move);
+    }
+    .switch-btn[aria-checked="true"] .switch-track { background: var(--color-primary); }
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(20px);
+      background: var(--color-primary-foreground);
+    }
+    [dir="rtl"] .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(-20px);
+    }
+
+    /* Disclosure button & <details> chevron (24x24 MynaUI ChevronRight) */
+    .chev {
+      flex-shrink: 0;
+      color: var(--color-ink-mute);
+      transition: transform var(--motion-fast) var(--motion-ease-move);
+    }
+    [aria-expanded="true"] > .chev,
+    details[open] > summary .chev { transform: rotate(90deg); color: var(--color-ink); }
+    [dir="rtl"] .chev { transform: scaleX(-1); }
+    [dir="rtl"] [aria-expanded="true"] > .chev,
+    [dir="rtl"] details[open] > summary .chev { transform: rotate(-90deg); }
+
+    details.sig-disclosure { min-width: 0; }
+    details.sig-disclosure summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      gap: 6px;
+      min-height: var(--control-sm);
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink-soft);
+      user-select: none;
+      transition: background-color var(--motion-faster) var(--motion-ease-move),
+                  color var(--motion-faster) var(--motion-ease-move);
+    }
+    details.sig-disclosure summary::-webkit-details-marker { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+      details.sig-disclosure summary:hover { background: var(--hover-wash); color: var(--color-ink); }
+    }
+    details.sig-disclosure summary:active { background: var(--active-wash); }
+    details.sig-disclosure[open] > summary { color: var(--color-ink); }
+
+    /* Buttons (Sigrid compact 32px / 28px; weight 500) */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.25;
+      min-height: var(--control-md);
+      padding: 4px 10px;
+      border-radius: var(--radius-button);
+      border: 1px solid var(--color-input);
+      background: transparent;
+      color: var(--color-ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--motion-faster) var(--motion-ease-move),
+                  border-color var(--motion-faster) var(--motion-ease-move),
+                  color var(--motion-faster) var(--motion-ease-move),
+                  transform var(--motion-faster) var(--motion-ease-enter);
+    }
+    .btn-sm {
+      min-height: var(--control-sm);
+      padding: 4px 8px;
+      font-size: 13px;
+    }
+    .btn-icon {
+      width: var(--control-md);
+      min-width: var(--control-md);
+      min-height: var(--control-md);
+      padding: 0;
+      border-color: transparent;
+      color: var(--color-ink-soft);
+    }
+    .btn-icon[aria-expanded="true"] {
+      background: var(--color-selected);
+      color: var(--color-selected-ink);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover:not(:disabled):not([aria-disabled="true"]) {
+        background: var(--hover-wash);
+        color: var(--color-ink);
+      }
+    }
+    .btn:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: scale(0.98);
+      background: var(--active-wash);
+    }
+    .btn:disabled {
+      color: var(--color-ink-mute);
+      border-color: var(--color-line);
+      cursor: not-allowed;
+    }
+    .btn-ghost:disabled { border-color: transparent; }
+    .btn[aria-disabled="true"] { cursor: progress; }
+
+    /* One solid primary CTA per view (Sigrid R3; font-independent SwapLabel reserve + icon-only < 480px) */
+    .btn-primary {
+      background: var(--color-primary);
+      border-color: transparent;
+      color: var(--color-primary-foreground);
+      font-weight: 500;
+    }
+    .play-label-slot {
+      display: inline-grid;
+      align-items: center;
+      justify-items: start;
+    }
+    .play-label-ghost,
+    #play-label { grid-area: 1 / 1; }
+    .play-label-ghost {
+      height: 0;
+      visibility: hidden;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    @media (max-width: 479px) {
+      .play-label-slot { display: none; }
+      #btn-play {
+        width: var(--control-md);
+        min-width: var(--control-md);
+        padding: 0;
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+        background: var(--color-accent-hover);
+        color: var(--color-primary-foreground);
+      }
+    }
+    .btn-primary:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: scale(0.985);
+      background: var(--color-accent-hover);
+      color: var(--color-primary-foreground);
+    }
+    .btn-primary[aria-disabled="true"] {
+      background: var(--color-accent-hover);
+      color: var(--color-primary-foreground);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--color-ink-soft);
+    }
+    #btn-trace { min-width: 132px; }
+    #btn-finish-action:active:not(:disabled) { transform: none; }
+
+    /* Sigrid Badge (sans label-sm, 6px dot, 20px tall, 4px radius) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 20px;
+      padding: 2px 8px;
+      border-radius: var(--radius-chip);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      background: var(--hover-wash);
+      color: var(--color-ink-soft);
+    }
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .badge-neutral::before { display: none; }
+    .badge-success { background: var(--color-success-soft); color: var(--color-success); }
+    .badge-info { background: var(--color-info-soft); color: var(--color-info); }
+    .badge-warning { background: var(--color-warning-soft); color: var(--color-warning); }
+    .badge-danger { background: var(--color-destructive-soft); color: var(--color-destructive); }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-host { background: var(--color-success); }
+    .dot-container { background: var(--color-info); }
+    .dot-skipped { background: var(--color-warning); }
+    .dot-gap { background: var(--color-destructive); }
+    .dot-idle { background: var(--color-input); }
+
+    /* Full-width responsive Main Sheet Body (takes full available viewport width cleanly) */
+    .sheet-main {
+      flex: 1 1 auto;
+      width: 100%;
+      padding: 16px 16px 24px;
+    }
+    @media (min-width: 860px) {
+      .sheet-main { padding: 16px 20px 24px; }
+    }
+    @media (min-width: 1600px) {
+      .sheet-main { padding: 20px 28px 28px; }
+    }
+
+    /* Sigrid Type Scale (H1 20px -> H2 18px -> Section 13px) */
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: var(--color-ink);
+    }
+    .page-desc {
+      margin: 2px 0 0;
+      font-size: 14px;
+      color: var(--color-ink-soft);
+      max-width: 68ch;
+    }
+    .step-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: var(--color-ink);
+    }
+    .section-heading {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    /* ========================================================================
+       VIEW 1: SIMULAZIONE (Full width on <=1920px; balanced 1680px ceiling on 2560px)
+       ======================================================================== */
+    .sim-view {
+      width: 100%;
+      max-width: 1680px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sim-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sim-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    /* Stack Segmented Control (Sigrid ToggleGroup: 3% ink track, 14px labels, AA accent border) */
+    .sim-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+    .stack-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--color-ink) 3%, transparent);
+      box-shadow: inset 0 0 0 1px var(--color-line);
+    }
+    .stack-opt {
+      min-height: var(--control-sm);
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-ink-mute);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--motion-faster) var(--motion-ease-move),
+                  color var(--motion-faster) var(--motion-ease-move),
+                  border-color var(--motion-faster) var(--motion-ease-move);
+    }
+    .stack-opt::before {
+      content: attr(data-label);
+      font-weight: 700;
+      height: 0;
+      visibility: hidden;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .stack-opt:hover { color: var(--color-ink); background: var(--hover-wash); }
+    }
+    .stack-opt:active { background: var(--active-wash); }
+    .stack-opt[aria-checked="true"] {
+      background: var(--color-selected);
+      border-color: var(--color-accent);
+      color: var(--color-selected-ink);
+      font-weight: 700;
+    }
+
+    .pager-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pager-count {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink-soft);
+      font-variant-numeric: tabular-nums;
+      margin-inline-end: 4px;
+      white-space: nowrap;
+    }
+
+    /* Sigrid Progress (8px tall, radius-sm per R7, ink/6 track, success fill on clean completion) */
+    .run-progress {
+      height: 8px;
+      background: var(--hover-wash);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .run-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--color-primary);
+      transform-origin: left center;
+      transform: scaleX(0.125);
+      transition: transform var(--motion-normal) var(--motion-ease-enter),
+                  background-color var(--motion-fast) var(--motion-ease-move);
+    }
+    .run-progress-fill[data-done="true"] { background: var(--color-success); }
+    [dir="rtl"] .run-progress-fill { transform-origin: right center; }
+    .run-progress-fill.instant { transition: none; }
+
+    /* 2-Pane Responsive Split: docks >= 1360px so .pipeline-board stays >= 712px (zero 4-across drop-back) */
+    .sim-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (min-width: 1360px) {
+      .sim-split {
+        grid-template-columns: minmax(0, 1fr) clamp(350px, 27vw, 520px);
+        gap: 24px;
+      }
+    }
+    @media (min-width: 1600px) {
+      .sim-split { gap: 28px; }
+    }
+
+    .flow-column {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ========================================================================
+       CRISP 1:1 NATIVE-HTML PIPELINE BOARD (Sigrid Board pattern: borderless bg-paper-2 lanes)
+       ======================================================================== */
+    .pipeline-board {
+      width: 100%;
+      container-type: inline-size;
+      container-name: board;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .lane {
+      background: var(--color-paper-2);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lane-container[data-off="true"] {
+      background: var(--color-destructive-soft);
+    }
+
+    .lane-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 12px;
+    }
+    .lane-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+    .lane-container .lane-title { color: var(--color-info); }
+    .lane-container[data-off="true"] .lane-title { color: var(--color-destructive); }
+    .lane-sub {
+      font-size: 12px;
+      color: var(--color-ink-mute);
+    }
+    .lane-container[data-off="true"] .lane-sub { color: var(--color-destructive); }
+
+    /* Container-driven tracks: synced 500px threshold; 4-across >=708px (zero clipping) */
+    .step-track {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      align-items: stretch;
+    }
+    .step-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 16px;
+      color: var(--color-input);
+      transform: rotate(90deg);
+      transition: color var(--motion-fast) var(--motion-ease-move);
+    }
+    .step-arrow[data-state="active"] { color: var(--color-accent); }
+    .step-arrow[data-state="skipped"] { color: var(--color-warning); }
+    .step-arrow[data-state="gap"] { color: var(--color-destructive); }
+
+    @container board (min-width: 500px) {
+      .step-track-3 {
+        grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr);
+        gap: 6px;
+      }
+      .step-track-3 .step-arrow { transform: none; }
+      [dir="rtl"] .step-track-3 .step-arrow svg { transform: scaleX(-1); }
+    }
+
+    @container board (min-width: 500px) and (max-width: 707px) {
+      .step-track-4 {
+        grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+        gap: 6px;
+      }
+      .step-track-4 .step-arrow { transform: none; }
+      [dir="rtl"] .step-track-4 .step-arrow svg { transform: scaleX(-1); }
+      .step-track-4 #e-4-5 {
+        grid-column: 1 / -1;
+        justify-self: center;
+        transform: rotate(90deg);
+      }
+      [dir="rtl"] .step-track-4 #e-4-5 svg { transform: none; }
+    }
+
+    @container board (min-width: 708px) {
+      .step-track-4 {
+        grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr) 14px minmax(0, 1fr);
+        gap: 4px;
+      }
+      .step-track-4 .step-arrow { transform: none; }
+      [dir="rtl"] .step-track-4 .step-arrow svg { transform: scaleX(-1); }
+    }
+
+    /* Crisp 1:1 Sigrid Step Card (R4 border-only, never border+shadow; >=3:1 WCAG 1.4.11 boundary) */
+    .step-card {
+      position: relative;
+      min-width: 0;
+      padding: 10px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-input);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      text-align: start;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color var(--motion-faster) var(--motion-ease-move),
+                  border-color var(--motion-faster) var(--motion-ease-move);
+    }
+    .step-card[data-reached="true"] {
+      background: var(--color-raised);
+      border-color: var(--color-ink-soft);
+    }
+    .step-card[data-status="skipped"] { border-style: dashed; }
+    .step-card[data-status="gap"] {
+      border-color: var(--color-destructive);
+      border-style: dashed;
+    }
+    .step-card[data-reached="true"][data-status="gap"] {
+      background: var(--color-destructive-soft);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .step-card:not([aria-current="step"]):hover {
+        border-color: var(--color-ink);
+        background: var(--color-raised);
+      }
+      .step-card[data-status="gap"]:not([aria-current="step"]):hover {
+        border-color: var(--color-destructive);
+        background: var(--color-destructive-soft);
+      }
+    }
+    .step-card:not([aria-current="step"]):active { background: var(--active-wash); }
+    .step-card[data-reached="true"][data-status="gap"]:not([aria-current="step"]):active {
+      background: color-mix(in srgb, var(--color-destructive-soft) 82%, var(--color-ink));
+    }
+
+    /* Selected step: R1 selection tint + 2px accent border (padding compensated so 0px layout shift; no shadow per R4) */
+    .step-card[aria-current="step"] {
+      padding: 9px 10px;
+      background: var(--color-selected);
+      border: 2px solid var(--color-accent);
+      color: var(--color-selected-ink);
+    }
+    .step-card[aria-current="step"][data-status="skipped"],
+    .step-card[aria-current="step"][data-status="gap"] {
+      border-style: dashed;
+    }
+
+    .step-card-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .step-card-ico {
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--color-success);
+    }
+    .step-card-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--color-ink);
+      overflow-wrap: break-word;
+    }
+    .step-card-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.3;
+      color: var(--color-ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .step-card[aria-current="step"] .step-card-meta,
+    .step-card[aria-current="step"] .step-card-name,
+    .step-card[aria-current="step"] .step-card-sub {
+      color: var(--color-selected-ink);
+    }
+    .step-card[data-reached="true"][data-status="gap"]:not([aria-current="step"]) .step-card-meta,
+    .step-card[data-reached="true"][data-status="gap"]:not([aria-current="step"]) .step-card-sub {
+      color: var(--color-destructive);
+    }
+
+    /* Trust Boundary & Return Connector between Lanes */
+    .lane-bridge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+    }
+    .lane-bridge::before,
+    .lane-bridge::after {
+      content: "";
+      flex: 1 1 auto;
+      border-block-start: 1px dashed var(--color-input);
+    }
+    .lane-bridge[data-state="active"]::before,
+    .lane-bridge[data-state="active"]::after {
+      border-block-start-color: var(--color-accent);
+    }
+    .lane-bridge[data-state="skipped"]::before,
+    .lane-bridge[data-state="skipped"]::after {
+      border-block-start-color: var(--color-warning);
+    }
+    .lane-bridge[data-state="gap"]::before,
+    .lane-bridge[data-state="gap"]::after {
+      border-block-start-color: var(--color-destructive);
+    }
+    .bridge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-chip);
+      background: var(--color-info-soft);
+      color: var(--color-info);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      flex-shrink: 1;
+      text-align: center;
+    }
+    .bridge-pill svg { flex-shrink: 0; }
+    .lane-bridge[data-state="gap"] .bridge-pill {
+      background: var(--color-destructive-soft);
+      color: var(--color-destructive);
+    }
+    .bridge-pill-neutral {
+      background: var(--color-paper-2);
+      color: var(--color-ink-soft);
+      border: 1px solid var(--color-line);
+    }
+    .lane-bridge[data-state="active"] .bridge-pill-neutral {
+      border-color: var(--color-accent);
+      color: var(--color-ink);
+    }
+
+    /* Final Host Output row: Step 8 (1/3) + borderless raised run-facts <dl> (2/3) matching Tier 1 rhythm */
+    .output-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+    @container board (min-width: 580px) {
+      .output-row { grid-template-columns: minmax(200px, 1fr) minmax(300px, 2fr); }
+    }
+    .run-facts {
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+      align-items: start;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--color-raised);
+      box-shadow: var(--elevation-xs);
+    }
+    @container board (min-width: 500px) {
+      .run-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .run-fact {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .run-fact dt {
+      font-size: 12px;
+      color: var(--color-ink-mute);
+    }
+    .run-fact dd {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Active gaps panel (hidden when 0 gaps) */
+    .gaps-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gaps-panel > .section-heading,
+    .tracer-output-group > .section-heading { margin-block-end: 0; }
+    .gap-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gap-item {
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--color-destructive-soft);
+      color: var(--color-destructive);
+      font-size: 13px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .gap-item .dot { margin-block-start: 5px; }
+
+    /* Peak-End completion bar at Step 8 (R2 status surface: success-soft or warning-soft) */
+    .finish-bar {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--color-success-soft);
+      color: var(--color-ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .finish-bar[data-tone="warn"] { background: var(--color-warning-soft); }
+    .finish-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+    }
+    .finish-copy strong {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-success);
+    }
+    .finish-bar[data-tone="warn"] .finish-copy strong { color: var(--color-warning); }
+
+    /* ========================================================================
+       RIGHT STEP INSPECTOR (Docked >= 1360px; 2-col child grid when stacked >= 640px)
+       ======================================================================== */
+    .step-inspector {
+      width: 100%;
+      min-width: 0;
+      container-type: inline-size;
+      container-name: inspector;
+      padding-block-start: 20px;
+      border-block-start: 1px solid var(--color-line);
+    }
+    @media (min-width: 1360px) {
+      .step-inspector {
+        padding-block-start: 0;
+        padding-inline-start: 24px;
+        border-block-start: 0;
+        border-inline-start: 1px solid var(--color-line);
+      }
+    }
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px 24px;
+      align-items: start;
+    }
+    @container inspector (min-width: 640px) {
+      .inspector-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .ins-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-block-end: 6px;
+    }
+
+    .kv-list {
+      margin: 0;
+      border-block-start: 1px solid var(--color-line);
+    }
+    .kv-row {
+      padding-block: 7px;
+      border-block-end: 1px solid var(--color-line);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px 12px;
+      align-items: baseline;
+    }
+    @container inspector (min-width: 300px) {
+      .kv-row { grid-template-columns: minmax(76px, auto) minmax(0, 1fr); }
+    }
+    .kv-row dt {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-ink-mute);
+    }
+    .kv-row dd {
+      margin: 0;
+      font-size: 13px;
+      color: var(--color-ink);
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+
+    .note-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--color-paper-2);
+      color: var(--color-ink-soft);
+    }
+    .note-strip .dot { margin-block-start: 5px; }
+    .note-warn { background: var(--color-warning-soft); color: var(--color-warning); }
+    .note-gap { background: var(--color-destructive-soft); color: var(--color-destructive); }
+
+    /* Flat hairline tool list matching kv-list */
+    .tool-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-block-start: 1px solid var(--color-line);
+      display: flex;
+      flex-direction: column;
+    }
+    .tool-row {
+      padding-block: 8px;
+      border-block-end: 1px solid var(--color-line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 8px;
+    }
+    .tool-main {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
+      overflow-wrap: break-word;
+    }
+    .tool-note {
+      width: 100%;
+      font-size: 13px;
+      color: var(--color-ink-soft);
+      line-height: 1.4;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--color-paper-2);
+      padding: 2px 4px;
+      border-radius: var(--radius-sm);
+      color: var(--color-ink);
+      overflow-wrap: anywhere;
+    }
+
+    details.code-fold {
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-md);
+      background: var(--color-paper-2);
+    }
+    details.code-fold summary { width: 100%; }
+    details.code-fold summary .chev { margin-block-start: 2px; }
+    details.code-fold summary > span {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    details.code-fold[open] > summary {
+      border-block-end: 1px solid var(--color-line);
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--color-ink);
+    }
+    pre code { background: none; padding: 0; overflow-wrap: normal; }
+
+    /* ========================================================================
+       VIEW 2: TRACCIA FILE & VIEW 3: TRE MOTORI (Responsive width with ultrawide reading cap)
+       ======================================================================== */
+    .view-stack {
+      width: 100%;
+      max-width: 1480px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .tracer-controls {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tracer-form {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+    .tracer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .text-input {
+      flex: 1 1 260px;
+      min-height: var(--control-md);
+      padding: 4px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-input);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      transition: border-color var(--motion-faster) var(--motion-ease-move);
+    }
+    .text-input::placeholder { color: var(--color-ink-mute); opacity: 1; }
+    @media (hover: hover) and (pointer: fine) {
+      .text-input:hover { border-color: var(--color-ink-soft); }
+    }
+    .text-input:focus-visible { outline-offset: 0; }
+    .text-input[aria-invalid="true"] { border-color: var(--color-destructive); }
+    .field-error {
+      font-size: 12px;
+      color: var(--color-destructive);
+    }
+    .field-error:empty { display: none; }
+
+    /* Quiet Sigrid chips (steady-width bold reserve, borderless hover/selected) */
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      min-height: var(--control-sm);
+      padding: 4px 10px;
+      border-radius: var(--radius-chip);
+      border: 1px solid transparent;
+      background: var(--hover-wash);
+      color: var(--color-ink-soft);
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--motion-faster) var(--motion-ease-move),
+                  color var(--motion-faster) var(--motion-ease-move);
+    }
+    .chip-btn::before {
+      content: attr(data-label);
+      font-weight: 600;
+      height: 0;
+      visibility: hidden;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .chip-btn:hover { background: var(--active-wash); color: var(--color-ink); }
+    }
+    .chip-btn:active { background: var(--active-wash); }
+    .chip-btn[aria-current="true"] {
+      background: var(--color-selected);
+      color: var(--color-selected-ink);
+      font-weight: 600;
+    }
+
+    .tracer-output-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tracer-result {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      transition: opacity var(--motion-faster) var(--motion-ease-move);
+    }
+    @media (min-width: 640px) {
+      .tracer-result { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1320px) {
+      .tracer-result { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .tracer-result[aria-busy="true"] { opacity: 0.78; }
+    .io-tile {
+      background: var(--color-paper-2);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+    }
+    .io-k {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-ink-mute);
+      margin-block-end: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 8px;
+    }
+    .io-v {
+      font-size: 13px;
+      color: var(--color-ink);
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+    .gap-empty {
+      grid-column: 1 / -1;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--color-paper-2);
+      color: var(--color-ink-mute);
+      font-size: 13px;
+    }
+
+    /* 3-Engine Contrast view (3-col >= 1040px avoids 860px sidebar squeeze) */
+    .engines-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    @media (min-width: 1040px) {
+      .engines-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .engine-card {
+      background: var(--color-raised);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--elevation-xs);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .engine-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .engine-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+    .engine-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--color-ink-soft);
+    }
+    .engine-card p:last-child { color: var(--color-ink-mute); }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 1120px;
+      overflow-x: auto;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-md);
+    }
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .rules-table th, .rules-table td {
+      padding: 10px 12px;
+      text-align: start;
+      border-block-end: 1px solid var(--color-line);
+    }
+    .rules-table tr:last-child th,
+    .rules-table tr:last-child td { border-block-end: 0; }
+    .rules-table thead th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-ink-mute);
+      background: var(--color-paper-2);
+    }
+    .rules-table tbody th {
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+    @media (min-width: 520px) {
+      .rules-table tbody th { width: 220px; white-space: nowrap; }
+    }
+
+    /* Footer: full sheet width; runtime visible at all widths; key hints fine pointer + Simulazione */
+    .sheet-footer {
+      border-block-start: 1px solid var(--color-line);
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--color-ink-mute);
+    }
+    @media (min-width: 860px) {
+      .sheet-footer { padding-inline: 20px; }
+    }
+    @media (min-width: 1600px) {
+      .sheet-footer { padding-inline: 28px; }
+    }
+    .sheet-footer-inner {
+      width: 100%;
+      min-height: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 16px;
+    }
+    .key-hints {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    @media (pointer: coarse), (max-width: 619px) {
+      .key-hints { display: none; }
+    }
+    .key-hint-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 20px;
+      min-width: 20px;
+      padding-inline: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-line);
+      background: transparent;
+      color: var(--color-ink-mute);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 18px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Sigrid Inverted Toast (body-md 14px, Esc/hover safe) */
+    .toast-region {
+      position: fixed;
+      inset-inline-end: 16px;
+      inset-block-end: 16px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100% - 32px));
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--color-ink);
+      color: var(--color-paper);
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      font-size: 14px;
+      box-shadow: var(--elevation-lg);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity var(--motion-faster) var(--motion-ease-leave),
+                  transform var(--motion-faster) var(--motion-ease-leave);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--motion-normal) var(--motion-ease-enter),
+                  transform var(--motion-normal) var(--motion-ease-enter);
+    }
+
+    /* Coarse touch targets >= 44x44px across ALL controls including nav-item, text-input & step-card */
+    @media (pointer: coarse) {
+      .title-bar { padding-block: 6px; }
+      .btn, .switch-btn, .stack-opt, .chip-btn, .text-input, .step-card,
+      .nav-item, details.sig-disclosure summary { min-height: var(--touch-target); }
+      .btn-icon { width: var(--touch-target); min-width: var(--touch-target); }
+      .btn-sm { min-width: var(--touch-target); }
+    }
+    @media (pointer: coarse) and (max-width: 479px) {
+      #btn-play { width: var(--touch-target); min-width: var(--touch-target); }
+    }
+
+    @media (forced-colors: active) {
+      :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+      .dot, .switch-thumb, .run-progress, .stack-group, .btn-primary, .badge,
+      .bridge-pill, .note-strip, .gap-item, .finish-bar, .toast, .engine-card,
+      .run-facts, .nav-item-meta, .skip-link { border: 1px solid CanvasText; }
+      .btn-icon { border-color: ButtonBorder; }
+      .btn-icon[aria-expanded="true"] { border-color: Highlight; }
+      .switch-track { border: 1px solid ButtonBorder; }
+      .switch-btn[aria-checked="true"] .switch-track {
+        background: Highlight;
+        border-color: Highlight;
+        forced-color-adjust: none;
+      }
+      .switch-btn[aria-checked="true"] .switch-thumb {
+        background: HighlightText;
+        border-color: HighlightText;
+        forced-color-adjust: none;
+      }
+      .run-progress-fill { background: Highlight; forced-color-adjust: none; }
+      .nav-item[aria-current="page"] { border-color: Highlight; }
+      .nav-item[aria-current="page"]::before { background: Highlight; forced-color-adjust: none; }
+      .sidebar.open { border-inline-end: 1px solid CanvasText; }
+      .step-card[aria-current="step"] { border: 2px solid Highlight; }
+      .stack-opt[aria-checked="true"],
+      .chip-btn[aria-current="true"] { border: 2px solid Highlight; }
+      .btn[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      .btn:active { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <a class="skip-link" id="skip-link" href="#main-content">Vai al contenuto</a>
+
+    <!-- SIGRID TitleBar on window ground -->
+    <header class="title-bar" id="title-bar">
+      <div class="title-bar-inner">
+        <div class="title-start">
+          <button type="button" class="btn btn-icon sidebar-drawer-btn" id="btn-sidebar" aria-controls="sidebar" aria-label="Menu di navigazione" title="Menu di navigazione" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3.5v17M14 9l3 3-3 3" />
+              <path d="M3 9.4c0-2.24 0-3.36.436-4.216a4 4 0 0 1 1.748-1.748C6.04 3 7.16 3 9.4 3h5.2c2.24 0 3.36 0 4.216.436a4 4 0 0 1 1.748 1.748C21 6.04 21 7.16 21 9.4v5.2c0 2.24 0 3.36-.436 4.216a4 4 0 0 1-1.748 1.748C17.96 21 16.84 21 14.6 21H9.4c-2.24 0-3.36 0-4.216-.436a4 4 0 0 1-1.748-1.748C3 17.96 3 16.84 3 14.6z" />
+            </svg>
+          </button>
+
+          <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 256 256" aria-hidden="true">
+              <rect width="256" height="256" rx="70" fill="#6ED0FF" />
+              <text x="128" y="144" text-anchor="middle" dominant-baseline="middle" font-family="'Segoe UI Variable Display', 'Segoe UI', sans-serif" font-size="170" font-weight="700" fill="#011925">D</text>
+            </svg>
+            <span class="brand-name">Daodan</span>
+            <span class="brand-sep" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+            </span>
+            <span class="brand-page" id="brand-page">Simulazione</span>
+          </div>
+        </div>
+
+        <div class="title-end">
+          <button type="button" class="btn btn-primary" id="btn-play" aria-label="Avvia simulazione" title="Avvia simulazione">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="icon-play">
+              <path d="M14.581 9.402C16.194 10.718 17 11.375 17 12.5s-.806 1.783-2.419 3.098a23 23 0 0 1-1.292.99c-.356.25-.759.508-1.176.762-1.609.978-2.413 1.467-3.134.926-.722-.542-.787-1.675-.918-3.943A33 33 0 0 1 8 12.5c0-.563.023-1.192.06-1.833.132-2.267.197-3.401.919-3.943.721-.541 1.525-.052 3.134.926.417.254.82.512 1.176.762a23 23 0 0 1 1.292.99" />
+            </svg>
+            <span class="play-label-slot">
+              <span class="play-label-ghost" aria-hidden="true">Avvia simulazione</span>
+              <span id="play-label">Avvia simulazione</span>
+            </span>
+          </button>
+
+          <button type="button" class="btn btn-icon" id="btn-scheme" aria-label="Passa al tema chiaro" title="Passa al tema chiaro">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="icon-scheme">
+              <path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0m-4-9v2m0 14.004v2M5 12H3m18 0h-2m0-7-2 2M5 5l2 2m0 10-2 2m14 0-2-2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="shell-body">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- SIGRID Vertical Sidebar Menu on window ground (dialog only on mobile open) -->
+      <div class="sidebar" id="sidebar">
+        <div class="drawer-head">
+          <span class="drawer-title">Menu</span>
+          <button type="button" class="btn btn-icon" id="btn-drawer-close" aria-label="Chiudi menu" title="Chiudi menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav aria-label="Viste della pipeline">
+          <div class="nav-group-label">Pipeline di analisi</div>
+          <ul class="nav-list">
+            <li>
+              <button type="button" class="nav-item" data-view="sim" aria-current="page">
+                <span class="nav-item-lead">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6" />
+                    <path d="M18 9a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 0a9 9 0 0 1-9 9m-3-3V3" />
+                  </svg>
+                  <span>Simulazione</span>
+                </span>
+                <span class="nav-item-meta">8 step</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-view="tracer">
+                <span class="nav-item-lead">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9.478 3H7.25A2.25 2.25 0 0 0 5 5.25v13.5A2.25 2.25 0 0 0 7.25 21h9a2.25 2.25 0 0 0 2.25-2.25V12M9.478 3c1.243 0 2.272 1.007 2.272 2.25V7.5A2.25 2.25 0 0 0 14 9.75h2.25A2.25 2.25 0 0 1 18.5 12M9.478 3c3.69 0 9.022 5.36 9.022 9M9 16.5h6m-6-3h4" />
+                  </svg>
+                  <span>Traccia file</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-view="engines">
+                <span class="nav-item-lead">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m21 12-9 4-9-4m18 4-9 4-9-4m18-8-9 4-9-4 9-4z" />
+                  </svg>
+                  <span>Tre motori</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- SIGRID Full-Width Rounded Sheet -->
+      <div class="work-sheet" id="work-sheet">
+      <!-- Shared Condition Strip (stable right trigger + full-width expandable row below) -->
+      <div class="cond-strip" role="region" aria-label="Condizioni dell'analisi">
+        <div class="cond-strip-inner">
+          <div class="cond-primary-row">
+            <div class="cond-group">
+              <span class="cond-label">Condizioni</span>
+              <button type="button" class="switch-btn" id="sw-container" role="switch" aria-checked="true">
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                <span>Container isolato</span>
+              </button>
+              <button type="button" class="switch-btn" id="sw-dynamic" role="switch" aria-checked="false">
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                <span>Step 7 (test e app)</span>
+              </button>
+            </div>
+
+            <button type="button" class="btn btn-sm btn-ghost" id="cond-more-btn" aria-expanded="false" aria-controls="cond-extra-panel">
+              <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+              <span>Guasti e OS host</span>
+              <span class="badge badge-warning" id="cond-more-badge" hidden></span>
+            </button>
+          </div>
+
+          <div class="cond-extra-panel" id="cond-extra-panel" hidden>
+            <span class="cond-label">Guasti e OS</span>
+            <button type="button" class="switch-btn" id="sw-oom" role="switch" aria-checked="false">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span>RAM bassa (&lt; 2,5 GiB)</span>
+            </button>
+            <button type="button" class="switch-btn" id="sw-win" role="switch" aria-checked="false">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span>Host Windows (Kiri 0.3.0)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <main class="sheet-main" id="main-content" tabindex="-1">
+        <!-- VIEW 1: SIMULAZIONE -->
+        <div class="sim-view" id="view-sim">
+          <div class="sim-header">
+            <div class="sim-top-bar">
+              <div>
+                <h1 class="page-title" id="stage-heading">Come scorre un'analisi dallo snapshot al grafo completo</h1>
+                <p class="page-desc" id="stage-summary">Next.js + TypeScript + CSS · corsa automatica ~12 s</p>
+              </div>
+              <span class="badge badge-danger" id="status-gap-badge" hidden>0 lacune</span>
+            </div>
+
+            <div class="sim-controls-row">
+              <div class="stack-group" id="stack-group" role="radiogroup" aria-label="Progetto di esempio">
+                <button type="button" class="stack-opt" role="radio" aria-checked="true" tabindex="0" data-stack="nextjs" data-label="Next.js + TS">Next.js + TS</button>
+                <button type="button" class="stack-opt" role="radio" aria-checked="false" tabindex="-1" data-stack="jvm" data-label="Java + Kotlin">Java + Kotlin</button>
+                <button type="button" class="stack-opt" role="radio" aria-checked="false" tabindex="-1" data-stack="python" data-label="Python + FastAPI">Python + FastAPI</button>
+                <button type="button" class="stack-opt" role="radio" aria-checked="false" tabindex="-1" data-stack="rust" data-label="Rust + Cargo">Rust + Cargo</button>
+                <button type="button" class="stack-opt" role="radio" aria-checked="false" tabindex="-1" data-stack="go" data-label="Go + Compose">Go + Compose</button>
+              </div>
+
+              <div class="pager-group">
+                <span class="pager-count" id="pager-count">Step 1 di 8 · 7 rimasti</span>
+                <button type="button" class="btn btn-sm" id="btn-prev" aria-label="Precedente">Precedente</button>
+                <button type="button" class="btn btn-sm" id="btn-next" aria-label="Successivo">Successivo</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="btn-reset">Reset</button>
+              </div>
+            </div>
+
+            <div class="run-progress" aria-hidden="true">
+              <div class="run-progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="sim-split">
+            <!-- Left: Crisp 1:1 Native-HTML 3-Tier Pipeline Flow -->
+            <div class="flow-column">
+              <div class="pipeline-board" id="pipeline-board" role="region" aria-label="Flusso degli 8 step tra Host e Container isolato">
+                <!-- Tier 1: HOST (01 -> 02 -> 03) -->
+                <div class="lane">
+                  <div class="lane-head">
+                    <span class="lane-title"><span class="dot dot-host" aria-hidden="true"></span>HOST · Lettura statica</span>
+                    <span class="lane-sub">solo file, mai codice del progetto</span>
+                  </div>
+                  <div class="step-track step-track-3">
+                    <button type="button" class="step-card" data-step="0" aria-current="step">
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">01 · HOST</span></span>
+                      <span class="step-card-name">list_files</span>
+                      <span class="step-card-sub">inventario + hash</span>
+                    </button>
+                    <span class="step-arrow" id="e-0-1" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15m-5.625 6 5.625-6-5.625-6"/></svg>
+                    </span>
+                    <button type="button" class="step-card" data-step="1">
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">02 · HOST</span></span>
+                      <span class="step-card-name">read_code</span>
+                      <span class="step-card-sub">tree-sitter / ast</span>
+                    </button>
+                    <span class="step-arrow" id="e-1-2" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15m-5.625 6 5.625-6-5.625-6"/></svg>
+                    </span>
+                    <button type="button" class="step-card" data-step="2">
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">03 · HOST</span></span>
+                      <span class="step-card-name">recognize_stack</span>
+                      <span class="step-card-sub">stack-analyser</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Trust Boundary Bridge (03 -> 04) -->
+                <div class="lane-bridge" id="e-2-3">
+                  <span class="bridge-pill" id="boundary-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15m6-5.625L12 19.5l-6-5.625"/></svg>
+                    <span id="boundary-text">Confine container (Docker / Podman) · copia tar /work · proxy 443</span>
+                  </span>
+                </div>
+
+                <!-- Tier 2: CONTAINER ISOLATO (04 -> 05 -> 06 -> 07) -->
+                <div class="lane lane-container" id="lane-container">
+                  <div class="lane-head">
+                    <span class="lane-title"><span class="dot dot-container" id="container-lane-dot" aria-hidden="true"></span><span id="container-lane-label">CONTAINER ISOLATO</span></span>
+                    <span class="lane-sub" id="container-lane-sub">build tool, framework, SCIP, test e app</span>
+                  </div>
+                  <div class="step-track step-track-4">
+                    <button type="button" class="step-card" data-step="3">
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">04 · CONTAINER</span></span>
+                      <span class="step-card-name">find_modules</span>
+                      <span class="step-card-sub">pre-mappa + build</span>
+                    </button>
+                    <span class="step-arrow" id="e-3-4" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15m-5.625 6 5.625-6-5.625-6"/></svg>
+                    </span>
+                    <button type="button" class="step-card" data-step="4">
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">05 · CONTAINER</span></span>
+                      <span class="step-card-name">find_entry_points</span>
+                      <span class="step-card-sub">Noir + framework</span>
+                    </button>
+                    <span class="step-arrow" id="e-4-5" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15m-5.625 6 5.625-6-5.625-6"/></svg>
+                    </span>
+                    <button type="button" class="step-card" data-step="5">
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">06 · CONTAINER</span></span>
+                      <span class="step-card-name">link_calls</span>
+                      <span class="step-card-sub">SCIP (MIN_FREE)</span>
+                    </button>
+                    <span class="step-arrow" id="e-5-6" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15m-5.625 6 5.625-6-5.625-6"/></svg>
+                    </span>
+                    <button type="button" class="step-card" data-step="6">
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">07 · SPENTO</span></span>
+                      <span class="step-card-name">run_and_observe</span>
+                      <span class="step-card-sub">run_commands=none</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Return Bridge (07 -> 08) -->
+                <div class="lane-bridge" id="e-6-7">
+                  <span class="bridge-pill bridge-pill-neutral">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15m6-5.625L12 19.5l-6-5.625"/></svg>
+                    <span>Rientro su host · unione artefatti e dichiarazione lacune</span>
+                  </span>
+                </div>
+
+                <!-- Tier 3: HOST Output (08 + compact run facts <dl>) -->
+                <div class="lane">
+                  <div class="lane-head">
+                    <span class="lane-title"><span class="dot dot-host" aria-hidden="true"></span>HOST · Output finale</span>
+                    <span class="lane-sub" id="acc-step-label">stato accumulato fino allo step 1</span>
+                  </div>
+                  <div class="output-row">
+                    <button type="button" class="step-card" data-step="7">
+                      <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">08 · HOST</span></span>
+                      <span class="step-card-name">assemble_graph</span>
+                      <span class="step-card-sub">unione + lacune · graph.ready</span>
+                    </button>
+                    <dl class="run-facts" aria-label="Contatori cumulativi della corsa">
+                      <div class="run-fact"><dt>Strumenti</dt><dd id="m-tools">0</dd></div>
+                      <div class="run-fact"><dt>In container</dt><dd id="m-box">0</dd></div>
+                      <div class="run-fact"><dt>Artefatti</dt><dd id="m-arts">0/8</dd></div>
+                      <div class="run-fact"><dt>Lacune</dt><dd id="m-gaps">0</dd></div>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Active Gaps (shown only when >= 1 gap is emitted) -->
+              <div class="gaps-panel" id="gaps-panel" hidden>
+                <h2 class="section-heading"><span>Lacune dichiarate fino a questo step</span></h2>
+                <ul class="gap-list" id="gap-list"></ul>
+              </div>
+
+              <!-- Peak-End completion bar at Step 8 -->
+              <div class="finish-bar" id="finish-box" hidden>
+                <div class="finish-copy">
+                  <strong id="finish-title">Analisi completata · graph.ready</strong>
+                  <span id="finish-detail"></span>
+                </div>
+                <button type="button" class="btn btn-sm" id="btn-finish-action"></button>
+              </div>
+            </div>
+
+            <!-- Right: Docked Step Inspector (<section> inside <main>; 2-col child grid when stacked >= 640px) -->
+            <section class="step-inspector" id="step-stage" aria-labelledby="ins-title">
+              <div class="inspector-grid">
+                <div class="ins-col">
+                  <div>
+                    <div class="step-meta-row">
+                      <span class="badge badge-success" id="ins-badge">Step 01 · HOST</span>
+                      <span class="badge badge-neutral" id="ins-fail">Se fallisce: Ferma la corsa</span>
+                    </div>
+                    <h2 class="step-title" id="ins-title" tabindex="-1">list_files</h2>
+                    <p class="page-desc" id="ins-question"></p>
+                  </div>
+
+                  <dl class="kv-list">
+                    <div class="kv-row"><dt>Ingresso</dt><dd id="ins-in"></dd></div>
+                    <div class="kv-row"><dt>Azione</dt><dd id="ins-do"></dd></div>
+                    <div class="kv-row"><dt>Artefatto</dt><dd><code id="ins-out"></code></dd></div>
+                  </dl>
+
+                  <div class="note-strip" id="ins-banner">
+                    <span class="dot dot-host" id="ins-banner-dot" aria-hidden="true"></span>
+                    <span id="ins-banner-text"></span>
+                  </div>
+                </div>
+
+                <div class="ins-col">
+                  <div>
+                    <h3 class="section-heading"><span>Strumenti in questo step</span></h3>
+                    <ul class="tool-list" id="ins-tools"></ul>
+                  </div>
+
+                  <details class="sig-disclosure code-fold" id="code-fold">
+                    <summary>
+                      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                      <span>Codice · <code id="ins-ref"></code> (<span id="ins-sym"></span>)</span>
+                    </summary>
+                    <pre tabindex="0" role="region" aria-label="Estratto sorgente Daodan"><code id="ins-code"></code></pre>
+                  </details>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- VIEW 2: TRACCIA FILE -->
+        <div class="view-stack" id="view-tracer" hidden>
+          <div>
+            <h1 class="page-title">Traccia un singolo file lungo la pipeline</h1>
+            <p class="page-desc">Inserisci un percorso reale: l'esito reagisce live agli switch Container, Step 7, RAM bassa e OS host nella barra in alto.</p>
+          </div>
+
+          <div class="tracer-controls">
+            <form class="tracer-form" id="tracer-form" novalidate>
+              <label class="field-label" for="file-input">Percorso file</label>
+              <div class="tracer-row">
+                <input type="text" id="file-input" class="text-input" list="file-suggestions" placeholder="es. app/api/orders/route.ts" aria-describedby="file-error" aria-required="true" autocomplete="on" spellcheck="false">
+                <datalist id="file-suggestions">
+                  <option value="app/api/orders/route.ts"></option>
+                  <option value="worker/pricing.py"></option>
+                  <option value="src/main.rs"></option>
+                  <option value="db/schema.sql"></option>
+                  <option value=".env.production"></option>
+                </datalist>
+                <button type="submit" class="btn btn-primary" id="btn-trace">Traccia file</button>
+              </div>
+              <div class="field-error" id="file-error" role="alert"></div>
+            </form>
+
+            <div class="sample-chips" role="group" aria-label="File di esempio rapidi">
+              <button type="button" class="chip-btn" data-sample="app/api/orders/route.ts" data-label="route.ts">route.ts</button>
+              <button type="button" class="chip-btn" data-sample="worker/pricing.py" data-label="pricing.py">pricing.py</button>
+              <button type="button" class="chip-btn" data-sample="src/main.rs" data-label="main.rs">main.rs</button>
+              <button type="button" class="chip-btn" data-sample="db/schema.sql" data-label="schema.sql">schema.sql</button>
+              <button type="button" class="chip-btn" data-sample=".env.production" data-label=".env.production">.env.production</button>
+            </div>
+          </div>
+
+          <div class="tracer-output-group">
+            <h2 class="section-heading" id="tracer-head">File tracciato: app/api/orders/route.ts</h2>
+            <div class="tracer-result" id="tracer-result"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: TRE MOTORI E CONFINE DI ISOLAMENTO -->
+        <div class="view-stack" id="view-engines" hidden>
+          <div>
+            <h1 class="page-title">Perché servono tre livelli di analisi e un container isolato</h1>
+            <p class="page-desc">Daodan separa lettura sintattica sull'host, indicizzazione SCIP ordinata per RAM libera e osservazione runtime opzionale.</p>
+          </div>
+
+          <div class="engines-grid">
+            <article class="engine-card">
+              <div class="engine-head">
+                <h2 class="engine-title">1 · Sintassi sull'host</h2>
+                <span class="badge badge-success">Step 2 · host</span>
+              </div>
+              <p><code>tree-sitter</code> (12 linguaggi) e Python <code>ast</code> leggono simboli, import e siti di chiamata senza compilare nulla.</p>
+              <p>Limite: nessuna inferenza di tipi; lega solo nomi univoci.</p>
+            </article>
+            <article class="engine-card">
+              <div class="engine-head">
+                <h2 class="engine-title">2 · Indici SCIP per RAM</h2>
+                <span class="badge badge-info">Step 6 · container</span>
+              </div>
+              <p>I 9 analizzatori girano dal più leggero (<code>stylesheet</code> 1,5 GiB) al più pesante (<code>scip-rust</code> 8 GiB): un OOM salva gli stage già conclusi.</p>
+              <p>Limite: un indice per linguaggio (le coppie in <code>APART</code> restano <code>not-joined</code>).</p>
+            </article>
+            <article class="engine-card">
+              <div class="engine-head">
+                <h2 class="engine-title">3 · Osservazione runtime</h2>
+                <span class="badge badge-warning" id="eng-s7-badge">Step 7 · spento</span>
+              </div>
+              <p>Spento di default (<code>run_commands="none"</code>). Quando attivo, esegue test e app nel container con registratori e Playwright <code>1.64.1</code>.</p>
+              <p>Limite: copre solo i rami esercitati davvero durante la corsa.</p>
+            </article>
+          </div>
+
+          <div>
+            <h2 class="section-heading" id="isolation-heading"><span>Contratto di isolamento (daodan/core/container.py)</span></h2>
+            <div class="table-wrap" tabindex="0" role="region" aria-labelledby="isolation-heading">
+              <table class="rules-table" aria-labelledby="isolation-heading">
+                <thead>
+                  <tr>
+                    <th scope="col">Aspetto</th>
+                    <th scope="col">Comportamento verificato nel codice</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Sorgenti nel container</th>
+                    <td>Mai montati in bind-mount: copiati come archivio <code>tar</code> dentro <code>/work</code>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Immagine base e rete</th>
+                    <td><code>buildpack-deps:noble</code> con proxy della corsa su <code>python:3.13-alpine</code> (porta <code>443</code>).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Runtime per OS</th>
+                    <td>Linux/macOS usano <code>docker</code> o <code>podman</code>; Windows usa sempre <strong>Kiri 0.3.0</strong> in distro WSL 2 dedicata.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Assenza di container</th>
+                    <td>Nessun ripiego sull'host: gli step isolati registrano lacune esplicite (<code>not_run</code> / <code>unavailable</code>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- SIGRID Footer with view-scoped boxed Kbd hints -->
+      <footer class="sheet-footer">
+        <div class="sheet-footer-inner">
+          <span id="stage-runtime">Host Linux / macOS · Docker / Podman · sorgenti: <code>daodan/core/pipeline/__init__.py</code></span>
+          <span class="key-hints" id="key-hints" role="group" aria-label="Scorciatoie da tastiera: frecce per cambiare step, Esc per mettere in pausa">
+            <span class="key-hint-item"><kbd>←</kbd><kbd>→</kbd> Step</span>
+            <span class="key-hint-item"><kbd>Esc</kbd> Pausa</span>
+          </span>
+        </div>
+      </footer>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr-only" id="sr-status" aria-live="polite" aria-atomic="true"></div>
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'daodan.pipeline.sigrid.v1';
+
+      const STACKS = {
+        nextjs: {
+          label: 'Next.js + TypeScript + CSS',
+          sampleFiles: 'package.json, tsconfig.json, app/api/orders/route.ts, src/card.css',
+          langs: ['typescript', 'css'],
+          parsers: [
+            { name: 'tree-sitter (TS / TSX)', ver: '0.26.0', where: 'host', note: 'Estrae simboli, interfacce, import e siti di chiamata da route.ts.' },
+            { name: 'languages/stylesheet.py', ver: 'tree-sitter CSS', where: 'host', note: 'Legge selettori e regole CSS/SCSS/LESS con tree-sitter sull\'host.' }
+          ],
+          stackIds: ['nextjs', 'typescript', 'nodejs', 'npm', 'react'],
+          modHost: [
+            { name: 'npm-files · npm-tests · npm-start', ver: 'lettori', where: 'host', note: 'Leggono package.json e lockfile per installazione, test e avvio.' }
+          ],
+          modBox: [
+            { name: 'npm query', ver: 'Node 24.22.3', where: 'container', note: 'Attivato da build-tools.json["npm"]: workspace e pacchetti risolti.' },
+            { name: 'tsc --showConfig', ver: '6.0.3', where: 'container', note: 'Attivato da build-tools.json["typescript"]: risolve ogni tsconfig.' }
+          ],
+          entryBox: [
+            { name: 'next typegen', ver: 'READERS["nextjs"]', where: 'container', note: 'Estrae le rotte App Router e il file handler di app/api/orders/route.ts.' },
+            { name: 'OWASP Noir', ver: '1.5.0', where: 'container', note: 'Scansiona eventuali rotte backend aggiuntive nel container.' }
+          ],
+          entryHost: [
+            { name: 'binder.py + entry-queries.json', ver: 'tree-sitter', where: 'host', note: 'Lega ogni rotta alla funzione dello snapshot ed estrae eventi JSX.' }
+          ],
+          analyzers: [
+            { name: 'stylesheet', ver: '1,5 GiB', ram: 1.5, container: false, note: 'Collega classi e variabili CSS di src/card.css sull\'host.' },
+            { name: 'scip-typescript', ver: '0.6.2 · 3 GiB', ram: 3.0, container: true, note: 'Compilatore TypeScript + typescript_unbound.js nel container.' }
+          ],
+          observers: [
+            { name: 'dynamic-record-javascript', ver: 'Babel 7.29.7', where: 'container', note: 'Registra le chiamate eseguite davvero sotto i test npm.' },
+            { name: 'Playwright UI explorer', ver: '1.64.1', where: 'container', note: 'Avvia l\'app web nel container e registra controlli premuti e funzioni V8.' }
+          ],
+          apart: []
+        },
+        jvm: {
+          label: 'Java + Kotlin (Gradle)',
+          sampleFiles: 'settings.gradle.kts, build.gradle.kts, OrderService.java, Pricing.kt',
+          langs: ['java', 'kotlin'],
+          parsers: [
+            { name: 'tree-sitter (Java)', ver: '0.26.0', where: 'host', note: 'Estrae classi, metodi, import e chiamate da OrderService.java.' },
+            { name: 'tree-sitter (Kotlin)', ver: '0.26.0', where: 'host', note: 'Estrae classi, funzioni e chiamate da Pricing.kt.' }
+          ],
+          stackIds: ['gradle', 'java', 'kotlin', 'spring-boot'],
+          modHost: [
+            { name: 'jvm-files', ver: 'lettore', where: 'host', note: 'Legge file Gradle/Maven per individuare wrapper e versione JDK.' }
+          ],
+          modBox: [
+            { name: 'gradle (init script)', ver: '9.9.1', where: 'container', note: 'Attivato da build-tools.json["gradle"]: moduli, dipendenze e avvii.' }
+          ],
+          entryBox: [
+            { name: 'OWASP Noir', ver: '1.5.0', where: 'container', note: 'Estrae controller e annotazioni Spring senza avviare il server.' }
+          ],
+          entryHost: [
+            { name: 'binder.py + entry-queries.json', ver: 'tree-sitter', where: 'host', note: 'Lega le rotte Spring ai metodi Java/Kotlin dello snapshot.' }
+          ],
+          analyzers: [
+            { name: 'scip-java', ver: '0.14.2 · 2 GiB', ram: 2.0, container: true, note: 'Gira per primo (2 GiB): indicizza Java tramite build Gradle nel container.' },
+            { name: 'scip-kotlin', ver: 'scip-java + KotlinAsk.kt · 5 GiB', ram: 5.0, container: true, note: 'Gira dopo (5 GiB): compila Kotlin e risolve le chiamate Kotlin.' }
+          ],
+          observers: [
+            { name: 'dynamic-record-jvm', ver: 'ASM 9.11.1', where: 'container', note: 'Agente bytecode JVM che registra le chiamate durante i test Gradle.' }
+          ],
+          apart: ['Coppia Java <-> Kotlin in APART: gli archi cross-linguaggio restano not-joined']
+        },
+        python: {
+          label: 'Python + FastAPI',
+          sampleFiles: 'pyproject.toml, app/main.py, worker/pricing.py, tests/test_api.py',
+          langs: ['python'],
+          parsers: [
+            { name: 'Python stdlib ast', ver: 'host', where: 'host', note: 'Analizza .py con ast (usa uv 0.11.28 se la sintassi richiede Python più recente).' }
+          ],
+          stackIds: ['python', 'fastapi', 'pytest', 'uv'],
+          modHost: [
+            { name: 'python-build · requirements · python-tests', ver: 'lettori', where: 'host', note: 'Leggono pyproject.toml, requirements, dipendenze e comandi pytest sull\'host.' }
+          ],
+          modBox: [
+            { name: 'uv (risoluzione ambiente)', ver: '0.11.28', where: 'container', note: 'Prepara il virtualenv isolato nel container dietro proxy 443.' }
+          ],
+          entryBox: [
+            { name: 'OWASP Noir', ver: '1.5.0', where: 'container', note: 'Estrae le rotte FastAPI in /work (fastapi_app.py è testato ma non cablato: Noir produce già le stesse rotte).' }
+          ],
+          entryHost: [
+            { name: 'binder.py', ver: 'interno', where: 'host', note: 'Collega ogni endpoint FastAPI alla funzione dello snapshot.' }
+          ],
+          analyzers: [
+            { name: 'scip-python', ver: '0.6.8 + Pyright 1.1.414 · 1,875 GiB', ram: 1.875, container: 'win-only', note: 'NEEDS_CONTAINER=False su Linux/macOS; su Windows gira in container python:3.13-slim.' }
+          ],
+          observers: [
+            { name: 'dynamic-record-python', ver: 'sys.monitoring', where: 'container', note: 'Registra le chiamate Python durante pytest nel container.' }
+          ],
+          apart: []
+        },
+        rust: {
+          label: 'Rust + Cargo',
+          sampleFiles: 'Cargo.toml, Cargo.lock, src/main.rs, src/router.rs',
+          langs: ['rust'],
+          parsers: [
+            { name: 'tree-sitter (Rust)', ver: '0.26.0', where: 'host', note: 'Estrae moduli, trait, impl, funzioni e siti di chiamata da src/*.rs.' }
+          ],
+          stackIds: ['rust', 'cargo', 'axum'],
+          modHost: [
+            { name: 'modules.py · project-files', ver: 'lettori', where: 'host', note: 'Rilevano la struttura dei moduli locali e i manifest Cargo.toml sull\'host.' }
+          ],
+          modBox: [
+            { name: 'cargo metadata', ver: 'Rust 1.99.1', where: 'container', note: 'Attivato da build-tools.json["cargo"]: grafo esatto dei crate e dipendenze.' }
+          ],
+          entryBox: [
+            { name: 'OWASP Noir', ver: '1.5.0', where: 'container', note: 'Estrae rotte HTTP Axum/Actix/Rocket dal sorgente nel container.' }
+          ],
+          entryHost: [
+            { name: 'binder.py', ver: 'interno', where: 'host', note: 'Lega le rotte alle funzioni Rust nello snapshot.' }
+          ],
+          analyzers: [
+            { name: 'scip-rust', ver: 'rust-analyzer 2026-11-09 · 8 GiB', ram: 8.0, container: true, note: 'Analizzatore più pesante (MIN_FREE=8 GiB): gira per ultimo nel container.' }
+          ],
+          observers: [
+            { name: 'dynamic-callgrind-rust', ver: 'Valgrind 3.22.0', where: 'container', note: 'Esegue i test Cargo sotto Callgrind nel container per tracciare le chiamate.' }
+          ],
+          apart: []
+        },
+        go: {
+          label: 'Go + Docker Compose',
+          sampleFiles: 'go.mod, docker-compose.yml, cmd/api/main.go, internal/store.go',
+          langs: ['go'],
+          parsers: [
+            { name: 'tree-sitter (Go)', ver: '0.26.0', where: 'host', note: 'Estrae package, struct, interfacce, metodi e chiamate da *.go.' }
+          ],
+          stackIds: ['golang', 'docker-compose', 'gin'],
+          modHost: [
+            { name: 'modules.py · project-files', ver: 'lettori', where: 'host', note: 'Leggono go.mod e la struttura dei package sull\'host senza lanciare comandi.' }
+          ],
+          modBox: [
+            { name: 'go list -m -json', ver: 'Go 1.27.3', where: 'container', note: 'Attivato da build-tools.json["golang"]: moduli e package ufficiali.' },
+            { name: 'compose · buildkit', ver: '5.6.1 · v0.34.2', where: 'container', note: 'Sorgenti model nel container: servizi Compose (es. Postgres, Redis) e stage Dockerfile.' }
+          ],
+          entryBox: [
+            { name: 'OWASP Noir', ver: '1.5.0', where: 'container', note: 'Estrae gli handler HTTP Gin/Echo/net/http nel container.' }
+          ],
+          entryHost: [
+            { name: 'binder.py', ver: 'interno', where: 'host', note: 'Collega le rotte Go alle funzioni nello snapshot.' }
+          ],
+          analyzers: [
+            { name: 'scip-go', ver: 'v0.2.9 · 4 GiB', ram: 4.0, container: true, note: 'Indicizza moduli Go nel container con soglia MIN_FREE 4 GiB.' }
+          ],
+          observers: [
+            { name: 'dynamic-record-go', ver: 'Go 1.27.3', where: 'container', note: 'Esegue go test nel container affiancato ai servizi Compose in pod condiviso.' }
+          ],
+          apart: []
+        }
+      };
+
+      const STEPS = [
+        {
+          id: 'list_files', num: '01', artifact: 'snapshot (inventario file)',
+          question: 'Quali file del progetto vanno letti e quali vanno esclusi o bloccati?',
+          fail: 'Ferma la corsa',
+          doText: "Scansiona l'albero rispettando Git, blocca i file segreti (forbidden) e classifica ogni file con daodan/formats/ (file-formats.json, language-rules.toml e linguist-catalog.json).",
+          ref: 'daodan/core/file_inventory.py:L155-L159', sym: 'file_inventory.write',
+          code: `def write(target: Path, out: Path, *, parse_results: dict | None = None, progress=None) -> dict:\n    """Walk the perimeter of \`target\` once and publish its inventory at \`out\`; returns the header."""\n    target = Path(target).resolve()\n    out = Path(out)\n    _plain(out)`
+        },
+        {
+          id: 'read_code', num: '02', artifact: 'snapshot (simboli e chiamate)',
+          question: 'Quali funzioni, classi, import e chiamate contiene ogni sorgente?',
+          fail: 'Ferma la corsa',
+          doText: 'Estrae simboli, import e siti di chiamata con tree-sitter (12 linguaggi) o Python ast, senza mai eseguire codice del progetto.',
+          ref: 'daodan/core/snapshot.py:L461-L466', sym: 'snapshot.read_project',
+          code: `def read_project(target: Path, out: Path, *, format: str = "sqlite", previous=None,\n                 parse_results: dict | None = None, extra_metadata: dict | None = None,\n                 progress=None) -> dict:\n    """Read the project into a snapshot, in two writes, the file inventory and then its reading."""`
+        },
+        {
+          id: 'recognize_stack', num: '03', artifact: 'stack.json',
+          question: 'Quali linguaggi, framework, build tool e servizi usa il progetto?',
+          fail: 'Prosegue (adattatori spenti)',
+          doText: 'Esegue stack-analyser sull\'inventario dello step 1 per produrre gli ID canonici che accendono gli step 4 e 5.',
+          ref: 'daodan/core/pipeline/__init__.py:L210-L213', sym: 'RecognizeStack',
+          code: `class RecognizeStack:\n    NAME, INPUTS, OUTPUTS = "recognize_stack", ("inventory",), ("stack",)\n    EXECUTES = "no"\n    WITHOUT = "the analysis goes on; scan again to recognize the technologies"`
+        },
+        {
+          id: 'find_modules', num: '04', artifact: 'premap.json + modules.json',
+          question: 'Quali moduli, unità di build e comandi di test o avvio esistono?',
+          fail: 'Ferma la corsa',
+          doText: "Esegue prima i lettori sull'host, poi i build tool filtrati da build-tools.json nel container isolato.",
+          ref: 'daodan/core/premap/__init__.py:L531-L536', sym: 'premap._chosen',
+          code: `def _chosen(sources, tools) -> tuple:\n    # ...\n    from daodan.core.router import CatalogRouter\n    sources = tuple(SOURCES if sources is None else sources)\n    return CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME).select(sources, tools)`
+        },
+        {
+          id: 'find_entry_points', num: '05', artifact: 'entry-points.json',
+          question: 'Dove entra una richiesta o un utente, e verso quale funzione?',
+          fail: 'Prosegue senza rotte',
+          doText: 'Lancia OWASP Noir e i lettori dei framework in READERS nel container, poi lega ogni rotta alla funzione dello snapshot.',
+          ref: 'daodan/core/entry_points/__init__.py:L68-L76', sym: 'entry_points._chosen',
+          code: `def _chosen(sources, found) -> tuple:\n    # ...\n    from daodan.core.registry_build import READERS\n    from daodan.core.router import CatalogRouter\n    sources = tuple(SOURCES if sources is None else sources)\n    catalog = {ident: (reader,) for ident, reader in READERS.items()}\n    return CatalogRouter("entry_points.readers", catalog, _reader).select(sources, found)`
+        },
+        {
+          id: 'link_calls', num: '06', artifact: 'engine-edges.sqlite',
+          question: 'A quale definizione reale arriva ogni chiamata nel codice?',
+          fail: 'Ferma; OOM blocca i successivi',
+          doText: 'Avvia gli analizzatori SCIP/CSS dal più leggero al più pesante (MIN_FREE) e converte gli indici in archi e buchi.',
+          ref: 'daodan/core/indexers/__init__.py:L8-L18', sym: 'indexers.analyzers',
+          code: `def analyzers() -> list:\n    # ...\n    found = []\n    for item in pkgutil.iter_modules(__path__):\n        module = importlib.import_module(f"{__name__}.{item.name}")\n        if hasattr(module, "NAME"):\n            found.append(module)\n    return sorted(found, key=lambda module: (module.MIN_FREE, module.NAME))`
+        },
+        {
+          id: 'run_and_observe', num: '07', artifact: 'observed-controls.json',
+          question: "Che cosa viene chiamato davvero durante test e azioni sull'interfaccia?",
+          fail: 'Prosegue (grafo statico)',
+          doText: 'Pianifica le alternative (offered.json); esegue test e app nel container solo quando run_commands è attivo.',
+          ref: 'daodan/core/dynamic/__init__.py:L1000-L1004', sym: 'dynamic.run',
+          code: `skipped = None\nif run_commands == "none" or (run_commands == "chosen" and choices is None):\n    skipped = ("the dynamic step is off (run_commands=none)" if run_commands == "none" else\n               "no command was chosen to run for this project (run_commands=chosen)")\n    bus = events.Bus()`
+        },
+        {
+          id: 'assemble_graph', num: '08', artifact: 'graph.ready',
+          question: 'Qual è il grafo completo, e cosa è rimasto fuori?',
+          fail: 'Ferma la corsa',
+          doText: 'Calcola archi tra moduli, lega chiamate HTTP statiche alle rotte e dichiara tutte le lacune rimaste.',
+          ref: 'daodan/core/pipeline/__init__.py:L266-L270', sym: 'AssembleGraph',
+          code: `NAME, INPUTS, OUTPUTS = "assemble_graph", ("snapshot", "modules", "entry_points", "edges", "observed"), ("graph",)\nWITHOUT, EXECUTES = None, "no"\n# ...\nAPART = (("java", "kotlin"), ("go", "c"), ("python", "c"), ("python", "cpp"), ("java", "c"), ("java", "cpp"))`
+        }
+      ];
+
+      const DEFAULT_STATE = {
+        view: 'sim',
+        stack: 'nextjs',
+        step: 0,
+        containerOn: true,
+        dynamicOn: false,
+        lowRamOn: false,
+        isWindows: false,
+        fileQuery: 'app/api/orders/route.ts',
+        scheme: 'dark'
+      };
+
+      function normalizeFilePath(raw) {
+        let s = (raw || '').trim();
+        s = s.replace(/^["'`]+|["'`]+$/g, '').trim();
+        s = s.replace(/^file:\/\/\//i, '');
+        s = s.replaceAll('\\', '/');
+        s = s.replace(/^[A-Za-z]:\//, '');
+        s = s.replace(/(#L\d+(-L?\d+)?|:\d+(:\d+)?)$/i, '');
+        s = s.replace(/\/+/g, '/').replace(/^(\.\/)+/, '').replace(/^\/+/, '');
+        return s.trim();
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_STATE };
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            return { ...DEFAULT_STATE };
+          }
+          const rawQuery = typeof parsed.fileQuery === 'string' && !/[<>|?*\x00-\x1f]/.test(parsed.fileQuery)
+            ? normalizeFilePath(parsed.fileQuery)
+            : '';
+          return {
+            view: ['sim', 'tracer', 'engines'].includes(parsed.view) ? parsed.view : DEFAULT_STATE.view,
+            stack: Object.prototype.hasOwnProperty.call(STACKS, parsed.stack) ? parsed.stack : DEFAULT_STATE.stack,
+            step: (Number.isInteger(parsed.step) && parsed.step >= 0 && parsed.step < 8) ? parsed.step : DEFAULT_STATE.step,
+            containerOn: typeof parsed.containerOn === 'boolean' ? parsed.containerOn : DEFAULT_STATE.containerOn,
+            dynamicOn: typeof parsed.dynamicOn === 'boolean' ? parsed.dynamicOn : DEFAULT_STATE.dynamicOn,
+            lowRamOn: typeof parsed.lowRamOn === 'boolean' ? parsed.lowRamOn : DEFAULT_STATE.lowRamOn,
+            isWindows: typeof parsed.isWindows === 'boolean' ? parsed.isWindows : DEFAULT_STATE.isWindows,
+            fileQuery: rawQuery || DEFAULT_STATE.fileQuery,
+            scheme: parsed.scheme === 'light' ? 'light' : 'dark'
+          };
+        } catch (_) {
+          return { ...DEFAULT_STATE };
+        }
+      }
+
+      let state = loadState();
+      let playing = false;
+      let playTimer = null;
+      let tracePending = false;
+      let traceTimer = null;
+      let lastTraceKey = '';
+      let activeTracedPath = state.fileQuery;
+      const activeToasts = new Set();
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function announce(msg) {
+        const sr = document.getElementById('sr-status');
+        sr.textContent = '';
+        requestAnimationFrame(() => { sr.textContent = msg; });
+      }
+
+      function dismissAllToasts() {
+        activeToasts.forEach(fn => fn());
+      }
+
+      function toast(msg) {
+        const region = document.getElementById('toast-region');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        region.appendChild(el);
+        while (region.children.length > 3) region.removeChild(region.firstChild);
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+        let hideTimer = null;
+        let removeTimer = null;
+        const dismissNow = () => {
+          clearTimeout(hideTimer);
+          clearTimeout(removeTimer);
+          activeToasts.delete(dismissNow);
+          el.classList.remove('show');
+          removeTimer = setTimeout(() => el.remove(), 110);
+        };
+        const scheduleHide = (ms) => {
+          clearTimeout(hideTimer);
+          clearTimeout(removeTimer);
+          hideTimer = setTimeout(dismissNow, ms);
+        };
+        activeToasts.add(dismissNow);
+        el.addEventListener('mouseenter', () => {
+          clearTimeout(hideTimer);
+          clearTimeout(removeTimer);
+          el.classList.add('show');
+        });
+        el.addEventListener('mouseleave', () => scheduleHide(1600));
+        scheduleHide(4500);
+      }
+
+      const SUN_SVG = '<path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0m-4-9v2m0 14.004v2M5 12H3m18 0h-2m0-7-2 2M5 5l2 2m0 10-2 2m14 0-2-2" />';
+      const MOON_SVG = '<path d="M21 12.808c-.5 5.347-5.849 9.14-11.107 7.983C-.078 18.6 1.15 3.909 11.11 3 6.395 9.296 14.619 17.462 21 12.808" />';
+      const PLAY_SVG = '<path d="M14.581 9.402C16.194 10.718 17 11.375 17 12.5s-.806 1.783-2.419 3.098a23 23 0 0 1-1.292.99c-.356.25-.759.508-1.176.762-1.609.978-2.413 1.467-3.134.926-.722-.542-.787-1.675-.918-3.943A33 33 0 0 1 8 12.5c0-.563.023-1.192.06-1.833.132-2.267.197-3.401.919-3.943.721-.541 1.525-.052 3.134.926.417.254.82.512 1.176.762a23 23 0 0 1 1.292.99" />';
+      const PAUSE_SVG = '<path d="M9 6.5H8a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-10a1 1 0 0 0-1-1m6.5 0h-1a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-10a1 1 0 0 0-1-1" />';
+      const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 13.626 1.606 1.722c.886.95 1.329 1.424 1.825 1.574.436.131.9.096 1.315-.1.473-.224.852-.761 1.612-1.836L18 7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+      function applyScheme(suppressTransitions) {
+        const root = document.documentElement;
+        if (suppressTransitions) root.setAttribute('data-theme-swap', '');
+        const isDark = state.scheme === 'dark';
+        root.setAttribute('data-scheme', isDark ? 'dark' : 'light');
+        const btn = document.getElementById('btn-scheme');
+        const nextLabel = isDark ? 'Passa al tema chiaro' : 'Passa al tema scuro';
+        btn.setAttribute('aria-label', nextLabel);
+        btn.title = nextLabel;
+        document.getElementById('icon-scheme').innerHTML = isDark ? SUN_SVG : MOON_SVG;
+        if (suppressTransitions) {
+          void root.offsetHeight;
+          requestAnimationFrame(() => root.removeAttribute('data-theme-swap'));
+        }
+      }
+
+      function analyzerNeedsBox(an) {
+        if (an.container === 'win-only') return state.isWindows;
+        return Boolean(an.container);
+      }
+
+      function simulate() {
+        const s = STACKS[state.stack];
+        const steps = [];
+        const gaps = [];
+
+        steps.push({
+          status: 'host', env: 'HOST', sub: s.langs.join(', '),
+          inp: s.sampleFiles,
+          bannerKind: 'calm', bannerText: "Nessun file segreto (.env, chiavi) viene aperto sull'host; ogni file riceve impronta SHA-256.",
+          tools: [
+            { name: 'tree_scope.py (Git)', ver: 'interno', where: 'host', state: 'ok', note: 'Esclude .gitignored, node_modules, target, build e link esterni.' },
+            { name: 'daodan/formats/', ver: 'interno', where: 'host', state: 'ok', note: 'file-formats.json (17 linguaggi, 63 estensioni) + disambiguazione (language-rules.toml, rules/).' },
+            { name: 'linguist-catalog.json', ver: 'base Linguist 9.7.0', where: 'host', state: 'ok', note: 'Nucleo statico estratto dai YAML di Linguist (nessun codice eseguito).' }
+          ]
+        });
+
+        steps.push({
+          status: 'host', env: 'HOST', sub: state.stack === 'python' ? 'stdlib ast' : 'tree-sitter',
+          inp: 'Inventario dello step 1 (' + s.langs.join(', ') + ')',
+          bannerKind: 'calm', bannerText: 'Estrazione sintattica locale: nessuna build e nessuna chiamata di rete.',
+          tools: s.parsers.map(p => ({ ...p, state: 'ok' })).concat([
+            { name: 'resolution.py', ver: 'interno', where: 'host', state: 'ok', note: 'Risoluzione lessicale prudente: lega solo i simboli con un unico candidato.' }
+          ])
+        });
+
+        steps.push({
+          status: 'host', env: 'HOST', sub: s.stackIds.length + ' ID stack',
+          inp: 'Solo inventario dello step 1',
+          bannerKind: 'calm', bannerText: 'Gli ID rilevati qui (' + s.stackIds.join(', ') + ') attivano gli adattatori mirati negli step 4 e 5.',
+          tools: [
+            { name: 'stack-analyser', ver: '1.27.6-daodan.8', where: 'host', state: 'ok', note: 'Riconosce: ' + s.stackIds.join(', ') + ' sul Node fissato di Daodan (v22.23.4).' },
+            { name: 'registry_hosts.py', ver: 'interno', where: 'host', state: 'ok', note: 'Registra come menzioni gli host di servizi esterni negli URL.' }
+          ]
+        });
+
+        const boxName = state.isWindows ? 'Kiri 0.3.0 (WSL 2)' : 'Docker / Podman';
+        const t3 = s.modHost.map(x => ({ ...x, state: 'ok' })).concat(
+          s.modBox.map(x => ({ ...x, state: state.containerOn ? 'ok' : 'gap' }))
+        );
+        if (!state.containerOn) {
+          s.modBox.forEach(x => gaps.push({ step: 3, text: `Step 4 (${x.name}): container assente, comando not_run` }));
+        }
+        steps.push({
+          status: state.containerOn ? 'container' : 'skipped',
+          env: state.containerOn ? 'CONTAINER' : 'PARZIALE',
+          sub: state.containerOn ? s.modBox[0].name.split(' ')[0] : 'solo lettori host',
+          inp: 'Inventario + ID build da step 3',
+          bannerKind: state.containerOn ? 'calm' : 'warn',
+          bannerText: state.containerOn
+            ? `Build tool ufficiali eseguiti in container isolato (${boxName}); sorgenti copiati via tar in /work.`
+            : "Senza container i lettori sull'host creano comunque i moduli; i build tool restano lacune (not_run) senza mai girare sull'host.",
+          tools: t3
+        });
+
+        const t4 = s.entryBox.map(x => ({ ...x, state: state.containerOn ? 'ok' : 'gap' })).concat(
+          s.entryHost.map(x => ({ ...x, state: 'ok' }))
+        );
+        if (!state.containerOn) {
+          s.entryBox.forEach(x => gaps.push({ step: 4, text: `Step 5 (${x.name}): container assente, rotte non estratte` }));
+        }
+        steps.push({
+          status: state.containerOn ? 'container' : 'skipped',
+          env: state.containerOn ? 'CONTAINER' : 'PARZIALE',
+          sub: state.containerOn ? s.entryBox[0].name.split(' ')[0] : 'solo tree-sitter',
+          inp: 'Pre-mappa + ID framework (step 3) + snapshot',
+          bannerKind: state.containerOn ? 'calm' : 'warn',
+          bannerText: state.containerOn
+            ? "Noir e gli strumenti dei framework in READERS girano nel container; binder.py lega le rotte sull'host."
+            : 'Senza container Noir e gli strumenti dei framework restano lacune; restano attive solo le query tree-sitter locali.',
+          tools: t4
+        });
+
+        let oomHit = false;
+        const ramLimit = 2.5;
+        const t5 = s.analyzers.map(an => {
+          const box = analyzerNeedsBox(an);
+          if (box && !state.containerOn) {
+            gaps.push({ step: 5, text: `Step 6 (${an.name}): unavailable, nessun container` });
+            return { name: an.name, ver: an.ver, where: 'container', state: 'gap', note: an.note + ' [bloccato: container assente]' };
+          }
+          if (state.lowRamOn && (oomHit || an.ram > ramLimit)) {
+            const firstOom = !oomHit;
+            oomHit = true;
+            gaps.push({
+              step: 5,
+              text: firstOom
+                ? `Step 6 (${an.name}, ${an.ram} GiB): MEMORY_EXHAUSTED, stage successivi fermati`
+                : `Step 6 (${an.name}): non avviato dopo OOM precedente`
+            });
+            return {
+              name: an.name, ver: an.ver, where: box ? 'container' : 'host', state: 'gap',
+              note: firstOom
+                ? `Soglia ${an.ram} GiB supera la RAM simulata (< 2,5 GiB): engine_pass.MEMORY_EXHAUSTED ferma gli stage successivi.`
+                : 'Non avviato dopo il fallimento di memoria dello stage precedente.'
+            };
+          }
+          return { name: an.name, ver: an.ver, where: box ? 'container' : 'host', state: 'ok', note: an.note };
+        });
+
+        const ok5 = t5.filter(x => x.state === 'ok');
+        const all5Ok = ok5.length === t5.length;
+        const any5Box = t5.some(x => x.where === 'container' && x.state === 'ok');
+        const st5 = all5Ok ? (any5Box ? 'container' : 'host') : (ok5.length > 0 ? 'skipped' : 'gap');
+        const env5 = all5Ok ? (any5Box ? 'CONTAINER' : 'HOST') : (ok5.length > 0 ? 'PARZIALE' : 'LACUNA');
+        const banner5Kind = all5Ok ? 'calm' : (ok5.length > 0 ? 'warn' : 'gap');
+        const banner5Text = all5Ok
+          ? (state.lowRamOn
+              ? 'RAM bassa (< 2,5 GiB) attiva: scip-python richiede solo 1,875 GiB, resta sotto soglia e completa comunque.'
+              : (state.stack === 'python' && !state.isWindows
+                  ? "scip-python ha NEEDS_CONTAINER=False: su Linux/macOS gira direttamente sull'host senza container."
+                  : (state.stack === 'python' && state.isWindows
+                      ? 'Su Windows scip-python gira nel container python:3.13-slim (aggira il bug path.sep di 0.6.8).'
+                      : 'Gli analizzatori SCIP girano in ordine MIN_FREE crescente per salvare prima gli indici leggeri.')))
+          : (oomHit
+              ? 'RAM bassa (< 2,5 GiB): gli stage leggeri già conclusi restano salvati, quelli oltre la soglia si fermano (MEMORY_EXHAUSTED).'
+              : "Senza container gli indicizzatori container diventano unavailable: nessun ripiego sull'host.");
+
+        const shortAn = (name) => name.replace('scip-typescript', 'ts').replace('scip-', '').replace('stylesheet', 'css').split(' ')[0];
+        steps.push({
+          status: st5, env: env5,
+          sub: s.analyzers.map(a => shortAn(a.name)).join(' + '),
+          inp: 'Snapshot letto + unità di build da step 4',
+          bannerKind: banner5Kind, bannerText: banner5Text, tools: t5
+        });
+
+        if (!state.dynamicOn) {
+          steps.push({
+            status: 'skipped', env: 'SPENTO', sub: 'run_commands=none',
+            inp: 'Snapshot, pre-mappa, archi statici e scelta utente',
+            bannerKind: 'warn',
+            bannerText: 'Spento di default (step.skipped): Daodan pianifica i comandi in offered.json, ma non esegue nulla finché non attivi lo step 7.',
+            tools: s.observers.map(o => ({ ...o, state: 'skipped' }))
+          });
+        } else if (!state.containerOn) {
+          s.observers.forEach(o => gaps.push({ step: 6, text: `Step 7 (${o.name}): unavailable, container assente` }));
+          steps.push({
+            status: 'gap', env: 'LACUNA', sub: 'container assente',
+            inp: 'Snapshot, pre-mappa e comandi selezionati',
+            bannerKind: 'gap',
+            bannerText: "Senza container test e app non partono mai sull'host: il grafo rimane solo statico.",
+            tools: s.observers.map(o => ({ ...o, state: 'gap' }))
+          });
+        } else if (ok5.length === 0) {
+          s.observers.forEach(o => gaps.push({ step: 6, text: `Step 7 (${o.name}): bloccato (no-static-graph da step 6)` }));
+          steps.push({
+            status: 'gap', env: 'BLOCCATO', sub: 'no-static-graph',
+            inp: 'Richiede il grafo statico dello step 6 (plan.blocked)',
+            bannerKind: 'gap',
+            bannerText: 'Nessun grafo statico prodotto allo step 6: plan.py marca gli osservatori come blocked (no-static-graph).',
+            tools: s.observers.map(o => ({ ...o, state: 'gap' }))
+          });
+        } else {
+          steps.push({
+            status: 'container', env: 'CONTAINER', sub: s.observers[0].name.split(' ')[0].replace('dynamic-', ''),
+            inp: 'Grafo statico + comandi di test e avvio confermati',
+            bannerKind: 'calm',
+            bannerText: `Test ed eventuale app girano nel container (${boxName}) dietro proxy 443 con servizi CI in pod condiviso.`,
+            tools: s.observers.map(o => ({ ...o, state: 'ok' }))
+          });
+        }
+
+        s.apart.forEach(txt => gaps.push({ step: 7, text: 'Step 8: ' + txt }));
+        if (!state.dynamicOn) gaps.push({ step: 7, text: 'Step 8: not-observed (step 7 spento, grafo solo statico)' });
+        const step8Gaps = gaps.filter(g => g.step === 7);
+        const gapSubText = gaps.length === 0
+          ? 'graph.ready'
+          : (gaps.length === 1 ? '1 lacuna nota' : `${gaps.length} lacune note`);
+        const gapBannerText = gaps.length === 0
+          ? 'Grafo completo (statico + osservato) unito e pronto in graph.ready.'
+          : (gaps.length === 1
+              ? 'Grafo pronto (graph.ready) con 1 lacuna dichiarata esplicitamente invece di silenzi.'
+              : `Grafo pronto (graph.ready) con ${gaps.length} lacune dichiarate esplicitamente invece di silenzi.`);
+
+        steps.push({
+          status: 'host', env: 'HOST', sub: gapSubText,
+          inp: 'Snapshot, moduli, rotte, archi SCIP e osservati',
+          bannerKind: gaps.length ? 'warn' : 'calm',
+          bannerText: gapBannerText,
+          tools: [
+            { name: 'modules.ensure_graph', ver: 'interno', where: 'host', state: 'ok', note: 'Deriva archi imports e calls fra moduli dallo snapshot.' },
+            { name: 'flows.cached_links', ver: 'http-clients.json', where: 'host', state: 'ok', note: 'Collega le chiamate HTTP statiche alle rotte dello step 5.' },
+            { name: 'AssembleGraph (lacune)', ver: 'graph.ready', where: 'host', state: step8Gaps.length ? 'warn' : 'ok', note: step8Gaps.length ? 'Registra le lacune di confine elencate sotto il diagramma.' : 'Verifica file mancanti, coppie APART e copertura osservata.' }
+          ]
+        });
+
+        return { steps, gaps };
+      }
+
+      function dotClass(status) {
+        if (status === 'host') return 'dot-host';
+        if (status === 'container') return 'dot-container';
+        if (status === 'skipped') return 'dot-skipped';
+        return 'dot-gap';
+      }
+
+      function badgeToneClass(status) {
+        if (status === 'host') return 'badge-success';
+        if (status === 'container') return 'badge-info';
+        if (status === 'skipped') return 'badge-warning';
+        return 'badge-danger';
+      }
+
+      const VIEW_TITLES = {
+        sim: 'Daodan · Simulazione pipeline',
+        tracer: 'Daodan · Traccia singolo file',
+        engines: 'Daodan · Tre motori e isolamento'
+      };
+      const VIEW_LABELS = {
+        sim: 'Simulazione',
+        tracer: 'Traccia file',
+        engines: 'Tre motori'
+      };
+
+      const stepCards = Array.from(document.querySelectorAll('.step-card[data-step]'));
+
+      // Accessible mobile vertical-menu drawer (< 860px) with full modal inert, focus trap & resize sync
+      const sidebarEl = document.getElementById('sidebar');
+      const workSheetEl = document.getElementById('work-sheet');
+      const titleBarEl = document.getElementById('title-bar');
+      const skipLinkEl = document.getElementById('skip-link');
+      const backdropEl = document.getElementById('sidebar-backdrop');
+      const sidebarBtn = document.getElementById('btn-sidebar');
+      const drawerCloseBtn = document.getElementById('btn-drawer-close');
+      const viewNavItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      const mobileDrawerQuery = window.matchMedia && window.matchMedia('(max-width: 859px)');
+      const isMobileDrawer = () => Boolean(mobileDrawerQuery && mobileDrawerQuery.matches);
+
+      function syncDrawerLayout() {
+        const mobile = isMobileDrawer();
+        const isOpen = sidebarEl.classList.contains('open');
+        const active = document.activeElement;
+        const hadSidebarFocus = sidebarEl.contains(active);
+        if (!mobile) {
+          sidebarEl.classList.remove('open');
+          backdropEl.classList.remove('open');
+          sidebarEl.inert = false;
+          workSheetEl.inert = false;
+          titleBarEl.inert = false;
+          skipLinkEl.inert = false;
+          sidebarEl.removeAttribute('role');
+          sidebarEl.removeAttribute('aria-modal');
+          sidebarEl.removeAttribute('aria-label');
+          sidebarBtn.setAttribute('aria-expanded', 'false');
+          if (active === drawerCloseBtn) {
+            const currentNav = sidebarEl.querySelector('.nav-item[aria-current="page"]') || viewNavItems[0];
+            if (currentNav) currentNav.focus();
+          }
+        } else {
+          sidebarEl.inert = !isOpen;
+          workSheetEl.inert = isOpen;
+          titleBarEl.inert = isOpen;
+          skipLinkEl.inert = isOpen;
+          if (isOpen) {
+            sidebarEl.setAttribute('role', 'dialog');
+            sidebarEl.setAttribute('aria-modal', 'true');
+            sidebarEl.setAttribute('aria-label', 'Menu di navigazione');
+          } else {
+            sidebarEl.removeAttribute('role');
+            sidebarEl.removeAttribute('aria-modal');
+            sidebarEl.removeAttribute('aria-label');
+            if (hadSidebarFocus) sidebarBtn.focus();
+          }
+        }
+      }
+
+      function setSidebarOpen(open, returnFocusEl) {
+        if (!isMobileDrawer()) return;
+        sidebarEl.classList.toggle('open', open);
+        backdropEl.classList.toggle('open', open);
+        sidebarBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        syncDrawerLayout();
+        if (open) {
+          drawerCloseBtn.focus();
+        } else if (returnFocusEl) {
+          returnFocusEl.focus();
+        }
+      }
+
+      sidebarBtn.addEventListener('click', () => setSidebarOpen(!sidebarEl.classList.contains('open'), sidebarBtn));
+      drawerCloseBtn.addEventListener('click', () => setSidebarOpen(false, sidebarBtn));
+      backdropEl.addEventListener('click', () => setSidebarOpen(false, sidebarBtn));
+      sidebarEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || !isMobileDrawer() || !sidebarEl.classList.contains('open')) return;
+        const focusables = [drawerCloseBtn, ...viewNavItems];
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+      if (mobileDrawerQuery && mobileDrawerQuery.addEventListener) {
+        mobileDrawerQuery.addEventListener('change', () => {
+          const root = document.documentElement;
+          root.setAttribute('data-theme-swap', '');
+          syncDrawerLayout();
+          void root.offsetHeight;
+          requestAnimationFrame(() => root.removeAttribute('data-theme-swap'));
+        });
+      }
+
+      // Stable disclosure toggle for Guasti e OS host
+      const condMoreBtn = document.getElementById('cond-more-btn');
+      const condExtraPanel = document.getElementById('cond-extra-panel');
+      condMoreBtn.addEventListener('click', () => {
+        const nextOpen = condExtraPanel.hidden;
+        condExtraPanel.hidden = !nextOpen;
+        condMoreBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      });
+
+      function render(opts) {
+        const instant = Boolean(opts && opts.instant);
+        const announceStep = Boolean(opts && opts.announceStep);
+        const sim = simulate();
+        const cur = sim.steps[state.step];
+        const meta = STEPS[state.step];
+        const activeEl = document.activeElement;
+
+        document.title = VIEW_TITLES[state.view] || 'Daodan · Pipeline di analisi';
+        document.getElementById('brand-page').textContent = VIEW_LABELS[state.view] || 'Pipeline di analisi';
+
+        // Sync vertical sidebar menu, view panels, CTA prominence & footer key hints
+        document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+          const active = item.dataset.view === state.view;
+          if (active) item.setAttribute('aria-current', 'page');
+          else item.removeAttribute('aria-current');
+        });
+        document.getElementById('view-sim').hidden = state.view !== 'sim';
+        document.getElementById('view-tracer').hidden = state.view !== 'tracer';
+        document.getElementById('view-engines').hidden = state.view !== 'engines';
+        document.getElementById('btn-play').classList.toggle('btn-primary', state.view === 'sim');
+        document.getElementById('key-hints').hidden = state.view !== 'sim';
+
+        // Sync 5-stack segmented radiogroup
+        document.querySelectorAll('.stack-opt[data-stack]').forEach(btn => {
+          const checked = btn.dataset.stack === state.stack;
+          btn.setAttribute('aria-checked', checked ? 'true' : 'false');
+          btn.tabIndex = checked ? 0 : -1;
+        });
+
+        // Sync switches
+        document.getElementById('sw-container').setAttribute('aria-checked', state.containerOn ? 'true' : 'false');
+        document.getElementById('sw-dynamic').setAttribute('aria-checked', state.dynamicOn ? 'true' : 'false');
+        document.getElementById('sw-oom').setAttribute('aria-checked', state.lowRamOn ? 'true' : 'false');
+        document.getElementById('sw-win').setAttribute('aria-checked', state.isWindows ? 'true' : 'false');
+
+        const extraActive = (state.lowRamOn ? 1 : 0) + (state.isWindows ? 1 : 0);
+        const badge = document.getElementById('cond-more-badge');
+        if (extraActive > 0) {
+          badge.hidden = false;
+          badge.textContent = extraActive === 1 ? '1 attivo' : `${extraActive} attivi`;
+        } else {
+          badge.hidden = true;
+          badge.textContent = '';
+        }
+
+        // Lane & trust boundary state
+        const containerLane = document.getElementById('lane-container');
+        containerLane.dataset.off = state.containerOn ? 'false' : 'true';
+        document.getElementById('container-lane-dot').className = 'dot ' + (state.containerOn ? 'dot-container' : 'dot-gap');
+        document.getElementById('container-lane-label').textContent = state.containerOn ? 'CONTAINER ISOLATO' : 'CONTAINER ASSENTE';
+        document.getElementById('container-lane-sub').textContent = state.containerOn
+          ? 'build tool, framework, SCIP, test e app'
+          : "nessun ripiego sull'host: gli step isolati emettono lacune";
+        document.getElementById('boundary-text').textContent = state.containerOn
+          ? `Confine container (${state.isWindows ? 'Kiri 0.3.0 WSL 2' : 'Docker / Podman'}) · copia tar /work · proxy 443`
+          : "Container assente · nessuno step ripiega sull'host";
+
+        // Cumulative metrics & gaps
+        let toolsCount = 0, boxCount = 0, readyArts = 0;
+        for (let i = 0; i <= state.step; i++) {
+          const st = sim.steps[i];
+          if (st.status === 'host' || st.status === 'container') readyArts += 1;
+          st.tools.forEach(t => {
+            if (t.state === 'ok' || t.state === 'warn') {
+              toolsCount += 1;
+              if (t.where === 'container') boxCount += 1;
+            }
+          });
+        }
+        const gapsSoFar = sim.gaps.filter(g => g.step <= state.step);
+
+        // Progress & Pager (rescue focus cleanly on disabled prev/next/reset)
+        const remaining = 7 - state.step;
+        const prog = document.getElementById('progress-fill');
+        prog.classList.toggle('instant', instant);
+        prog.style.transform = `scaleX(${(state.step + 1) / 8})`;
+        prog.dataset.done = (state.step === 7 && gapsSoFar.length === 0) ? 'true' : 'false';
+
+        const remText = remaining > 0 ? `${remaining} rimasti` : 'completato';
+        document.getElementById('pager-count').textContent = `Step ${state.step + 1} di 8 · ${remText}`;
+        document.getElementById('stage-summary').textContent = playing
+          ? `${STACKS[state.stack].label} · simulazione in corso`
+          : `${STACKS[state.stack].label} · ${remaining > 0 ? 'corsa automatica ~12 s' : 'analisi completata'}`;
+
+        const prevBtn = document.getElementById('btn-prev');
+        const nextBtn = document.getElementById('btn-next');
+        const resetBtn = document.getElementById('btn-reset');
+        prevBtn.disabled = state.step === 0;
+        nextBtn.disabled = state.step === 7;
+        resetBtn.disabled = state.step === 0 && !playing;
+        prevBtn.title = prevBtn.disabled ? 'Già al primo step' : 'Step precedente';
+        nextBtn.title = nextBtn.disabled ? "Già all'ultimo step" : 'Step successivo';
+        resetBtn.title = resetBtn.disabled ? 'Già allo step 1' : 'Torna allo step 1';
+        if (activeEl === prevBtn && prevBtn.disabled) nextBtn.focus();
+        else if (activeEl === nextBtn && nextBtn.disabled) prevBtn.focus();
+        else if (activeEl === resetBtn && resetBtn.disabled) document.getElementById('btn-play').focus();
+
+        const playBtn = document.getElementById('btn-play');
+        const playText = playing ? 'Pausa' : (state.step === 7 && state.view === 'sim' ? 'Rigioca' : 'Avvia simulazione');
+        document.getElementById('play-label').textContent = playText;
+        playBtn.setAttribute('aria-label', playText);
+        playBtn.title = playText;
+        document.getElementById('icon-play').innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+
+        // Update crisp 1:1 native-HTML step cards
+        stepCards.forEach(card => {
+          const idx = Number(card.dataset.step);
+          const st = sim.steps[idx];
+          const selected = idx === state.step;
+          const reached = idx <= state.step;
+
+          card.dataset.reached = reached ? 'true' : 'false';
+          card.dataset.status = st.status;
+          if (selected) card.setAttribute('aria-current', 'step');
+          else card.removeAttribute('aria-current');
+
+          const ico = card.querySelector('.step-card-ico');
+          const dCls = reached ? dotClass(st.status) : 'dot-idle';
+          ico.innerHTML = idx < state.step && st.status !== 'gap' && st.status !== 'skipped'
+            ? CHECK_SVG
+            : `<span class="dot ${dCls}" aria-hidden="true"></span>`;
+
+          card.querySelector('.step-card-meta').textContent = `${STEPS[idx].num} · ${st.env}`;
+          card.querySelector('.step-card-sub').textContent = st.sub;
+          card.title = `${STEPS[idx].num} ${STEPS[idx].id} (${st.env}) — ${st.sub}`;
+          card.setAttribute('aria-label', `Step ${STEPS[idx].num} ${STEPS[idx].id}, ${reached ? 'raggiunto' : 'in attesa'}, stato ${st.env}, ${st.sub}`);
+        });
+
+        // Update directional connectors (0->1 .. 6->7) with consistent active/skipped/gap states
+        for (let i = 0; i < 7; i++) {
+          const conn = document.getElementById(`e-${i}-${i + 1}`);
+          if (!conn) continue;
+          const active = i < state.step;
+          const targetStatus = sim.steps[i + 1].status;
+          if (i === 2 && !state.containerOn) {
+            conn.dataset.state = 'gap';
+          } else if (!active) {
+            conn.dataset.state = 'idle';
+          } else if (targetStatus === 'gap') {
+            conn.dataset.state = 'gap';
+          } else if (targetStatus === 'skipped') {
+            conn.dataset.state = 'skipped';
+          } else {
+            conn.dataset.state = 'active';
+          }
+        }
+
+        // Right Step Inspector
+        const insBadge = document.getElementById('ins-badge');
+        insBadge.className = 'badge ' + badgeToneClass(cur.status);
+        insBadge.textContent = `Step ${meta.num} · ${cur.env}`;
+        document.getElementById('ins-fail').textContent = 'Se fallisce: ' + meta.fail;
+        document.getElementById('ins-title').textContent = meta.id;
+        document.getElementById('ins-question').textContent = meta.question;
+        document.getElementById('ins-in').textContent = cur.inp;
+        document.getElementById('ins-do').textContent = meta.doText;
+        document.getElementById('ins-out').textContent = meta.artifact;
+
+        const banner = document.getElementById('ins-banner');
+        banner.className = 'note-strip' + (cur.bannerKind === 'warn' ? ' note-warn' : (cur.bannerKind === 'gap' ? ' note-gap' : ''));
+        const bannerDotCls = cur.bannerKind === 'warn' ? 'dot-skipped' : (cur.bannerKind === 'gap' ? 'dot-gap' : dotClass(cur.status));
+        document.getElementById('ins-banner-dot').className = 'dot ' + bannerDotCls;
+        document.getElementById('ins-banner-text').textContent = cur.bannerText;
+
+        const toolsUl = document.getElementById('ins-tools');
+        toolsUl.innerHTML = '';
+        cur.tools.forEach(t => {
+          const li = document.createElement('li');
+          li.className = 'tool-row';
+          const bCls = t.state === 'ok'
+            ? (t.where === 'container' ? 'badge-info' : 'badge-success')
+            : (t.state === 'skipped' || t.state === 'warn' ? 'badge-warning' : 'badge-danger');
+          const stText = t.state === 'ok' ? t.where : (t.state === 'warn' ? 'con lacune' : (t.state === 'skipped' ? 'saltato' : 'lacuna'));
+          li.innerHTML = `<span class="tool-main"></span><span class="badge ${bCls}"></span><span class="tool-note"></span>`;
+          li.querySelector('.tool-main').textContent = t.name + (t.ver ? ' · ' + t.ver : '');
+          li.querySelector('.badge').textContent = stText;
+          li.querySelector('.tool-note').textContent = t.note;
+          toolsUl.appendChild(li);
+        });
+
+        document.getElementById('ins-ref').textContent = meta.ref;
+        document.getElementById('ins-sym').textContent = meta.sym;
+        document.getElementById('ins-code').textContent = meta.code;
+
+        // Run Facts & Active Gaps
+        document.getElementById('acc-step-label').textContent = `stato accumulato fino allo step ${state.step + 1}`;
+        document.getElementById('m-tools').textContent = String(toolsCount);
+        document.getElementById('m-box').textContent = String(boxCount);
+        document.getElementById('m-arts').textContent = `${readyArts}/8`;
+        document.getElementById('m-gaps').textContent = String(gapsSoFar.length);
+
+        const gapBadge = document.getElementById('status-gap-badge');
+        if (gapsSoFar.length > 0) {
+          gapBadge.hidden = false;
+          gapBadge.textContent = gapsSoFar.length === 1 ? '1 lacuna' : `${gapsSoFar.length} lacune`;
+        } else {
+          gapBadge.hidden = true;
+        }
+
+        const gapsPanel = document.getElementById('gaps-panel');
+        const gapList = document.getElementById('gap-list');
+        gapList.innerHTML = '';
+        if (gapsSoFar.length > 0) {
+          gapsPanel.hidden = false;
+          gapsSoFar.forEach(g => {
+            const li = document.createElement('li');
+            li.className = 'gap-item';
+            li.innerHTML = '<span class="dot dot-gap" aria-hidden="true"></span><span></span>';
+            li.querySelector('span:last-child').textContent = g.text;
+            gapList.appendChild(li);
+          });
+        } else {
+          gapsPanel.hidden = true;
+        }
+
+        // Peak-end bar at Step 8 (rescue focus when hiding; accurate Python OOM gate; R2 status tone)
+        const finishBox = document.getElementById('finish-box');
+        if (state.step === 7) {
+          finishBox.hidden = false;
+          finishBox.dataset.tone = gapsSoFar.length > 0 ? 'warn' : 'ok';
+          const actBtn = document.getElementById('btn-finish-action');
+          const hasStep6Oom = state.lowRamOn && sim.gaps.some(g => g.step === 5);
+          if (!state.containerOn) {
+            document.getElementById('finish-detail').textContent = 'Riattiva il container per vedere build tool, Noir e SCIP accendersi negli step 4–6.';
+            actBtn.textContent = 'Riattiva container';
+            actBtn.dataset.action = 'enable-container';
+          } else if (!state.dynamicOn) {
+            document.getElementById('finish-detail').textContent = 'Il grafo è statico: puoi attivare lo step 7 per includere test e UI nel container.';
+            actBtn.textContent = 'Attiva Step 7 (test e app)';
+            actBtn.dataset.action = 'enable-dynamic';
+          } else if (hasStep6Oom) {
+            document.getElementById('finish-detail').textContent = 'La soglia RAM < 2,5 GiB ha fermato gli analizzatori pesanti allo step 6.';
+            actBtn.textContent = 'Disattiva RAM bassa';
+            actBtn.dataset.action = 'disable-oom';
+          } else {
+            document.getElementById('finish-detail').textContent = 'Tutti gli 8 step hanno contribuito al grafo finale in graph.ready.';
+            actBtn.textContent = 'Rigioca dallo step 1';
+            actBtn.dataset.action = 'replay';
+          }
+        } else {
+          if (finishBox.contains(activeEl)) stepCards[state.step].focus();
+          finishBox.hidden = true;
+        }
+
+        const hostDesc = state.isWindows ? 'Windows · Kiri 0.3.0 (WSL 2)' : 'Linux / macOS · Docker / Podman';
+        document.getElementById('stage-runtime').innerHTML =
+          `Host ${hostDesc} · sorgenti: <code>daodan/core/pipeline/__init__.py</code>`;
+
+        // Sync 3-engine view Step 7 badge
+        const engBadge = document.getElementById('eng-s7-badge');
+        if (!state.dynamicOn) {
+          engBadge.className = 'badge badge-warning';
+          engBadge.textContent = 'Step 7 · spento';
+        } else if (!state.containerOn) {
+          engBadge.className = 'badge badge-danger';
+          engBadge.textContent = 'Step 7 · lacuna';
+        } else {
+          engBadge.className = 'badge badge-info';
+          engBadge.textContent = 'Step 7 · container';
+        }
+
+        const nextTraceKey = `${activeTracedPath}|${state.containerOn}|${state.dynamicOn}|${state.lowRamOn}|${state.isWindows}`;
+        if (nextTraceKey !== lastTraceKey) {
+          renderTrace(activeTracedPath);
+        }
+
+        if (announceStep) {
+          announce(`Step ${meta.num} ${meta.id}, stato ${cur.env}.`);
+        }
+      }
+
+      // Vertical sidebar menu switching (ArrowDown / ArrowUp / Home / End move focus; click/Enter/Space activates)
+      function activateView(viewId, focusItem, closeDrawer) {
+        const switched = state.view !== viewId;
+        if (switched) {
+          stopPlay();
+          cancelPendingTrace(true);
+          state.view = viewId;
+          saveState();
+          render({ instant: true });
+          announce(`Vista ${VIEW_TITLES[viewId]}.`);
+        }
+        if (closeDrawer && isMobileDrawer()) {
+          setSidebarOpen(false, switched ? document.getElementById('main-content') : sidebarBtn);
+        } else if (focusItem) {
+          focusItem.focus();
+        }
+      }
+
+      viewNavItems.forEach((item, idx) => {
+        item.addEventListener('click', () => activateView(item.dataset.view, null, true));
+        item.addEventListener('keydown', (e) => {
+          let nextIdx = null;
+          if (e.key === 'ArrowDown') nextIdx = (idx + 1) % viewNavItems.length;
+          else if (e.key === 'ArrowUp') nextIdx = (idx - 1 + viewNavItems.length) % viewNavItems.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = viewNavItems.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            e.stopPropagation();
+            viewNavItems[nextIdx].focus();
+          }
+        });
+      });
+
+      // Shared playback helper (single save/render/announcement on both btn-play & replay)
+      function stopPlay() {
+        if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+        playing = false;
+      }
+
+      function tickPlay() {
+        if (!playing) return;
+        if (state.step < 7) {
+          state.step += 1;
+          saveState();
+          if (state.step === 7) {
+            stopPlay();
+            render();
+            toast('Simulazione completata: grafo pronto (step 8).');
+          } else {
+            render();
+            playTimer = setTimeout(tickPlay, 1500);
+          }
+        }
+      }
+
+      function startPlay(fromStart) {
+        if (sidebarEl.classList.contains('open')) setSidebarOpen(false);
+        const switchedView = state.view !== 'sim';
+        if (switchedView) {
+          cancelPendingTrace(true);
+          state.view = 'sim';
+        }
+        if (fromStart || state.step === 7) state.step = 0;
+        playing = true;
+        saveState();
+        render();
+        if (switchedView && window.scrollY > 120) window.scrollTo({ top: 0, behavior: 'auto' });
+        announce((switchedView ? 'Vista Simulazione. ' : '') + 'Simulazione avviata dallo step ' + (state.step + 1) + '.');
+        playTimer = setTimeout(tickPlay, 1100);
+      }
+
+      document.getElementById('btn-play').addEventListener('click', () => {
+        if (playing && state.view === 'sim') {
+          stopPlay();
+          render();
+          announce('Simulazione in pausa.');
+          return;
+        }
+        startPlay(false);
+      });
+
+      document.getElementById('btn-prev').addEventListener('click', () => {
+        stopPlay();
+        if (state.step > 0) {
+          state.step -= 1;
+          state.view = 'sim';
+          saveState();
+          render({ announceStep: true });
+        }
+      });
+
+      document.getElementById('btn-next').addEventListener('click', () => {
+        stopPlay();
+        if (state.step < 7) {
+          state.step += 1;
+          state.view = 'sim';
+          saveState();
+          render({ announceStep: true });
+        }
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        if (state.step === 0 && !playing) return;
+        stopPlay();
+        state.step = 0;
+        state.view = 'sim';
+        saveState();
+        render();
+        document.getElementById('btn-play').focus();
+        toast('Simulazione riportata allo step 1.');
+      });
+
+      stepCards.forEach(card => {
+        card.addEventListener('click', () => {
+          stopPlay();
+          state.step = Number(card.dataset.step);
+          saveState();
+          render({ announceStep: true });
+          if (window.innerWidth < 1360) {
+            const ins = document.getElementById('step-stage');
+            if (ins && typeof ins.scrollIntoView === 'function') {
+              ins.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+            }
+          }
+        });
+      });
+
+      // WAI-ARIA APG radiogroup for 5 stacks
+      const stackBtns = Array.from(document.querySelectorAll('.stack-opt[data-stack]'));
+      function selectStack(stackKey, focusBtn, silentToast) {
+        if (state.stack === stackKey) return;
+        stopPlay();
+        state.stack = stackKey;
+        saveState();
+        render();
+        if (focusBtn) focusBtn.focus();
+        if (!silentToast) toast('Scenario aggiornato: ' + STACKS[state.stack].label);
+      }
+
+      stackBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => selectStack(btn.dataset.stack, null, false));
+        btn.addEventListener('keydown', (e) => {
+          let next = null;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % stackBtns.length;
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + stackBtns.length) % stackBtns.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = stackBtns.length - 1;
+          if (next !== null) {
+            e.preventDefault();
+            e.stopPropagation();
+            selectStack(stackBtns[next].dataset.stack, stackBtns[next], true);
+          }
+        });
+      });
+
+      document.getElementById('sw-container').addEventListener('click', () => {
+        cancelPendingTrace(true);
+        state.containerOn = !state.containerOn;
+        saveState();
+        render();
+        toast(state.containerOn ? 'Container attivo.' : 'Container disattivato: gli step isolati emettono lacune.');
+      });
+
+      document.getElementById('sw-dynamic').addEventListener('click', () => {
+        cancelPendingTrace(true);
+        state.dynamicOn = !state.dynamicOn;
+        saveState();
+        render();
+        toast(state.dynamicOn ? 'Step 7 (test e app) attivato.' : 'Step 7 spento (comportamento di default).');
+      });
+
+      document.getElementById('sw-oom').addEventListener('click', () => {
+        cancelPendingTrace(true);
+        state.lowRamOn = !state.lowRamOn;
+        saveState();
+        render();
+        toast(state.lowRamOn ? 'Simulazione RAM bassa (< 2,5 GiB) attiva su step 6.' : 'Simulazione RAM bassa disattivata.');
+      });
+
+      document.getElementById('sw-win').addEventListener('click', () => {
+        cancelPendingTrace(true);
+        state.isWindows = !state.isWindows;
+        saveState();
+        render();
+        toast(state.isWindows ? 'Host Windows: container gestiti da Kiri 0.3.0 (WSL 2).' : 'Host Linux/macOS: container Docker o Podman.');
+      });
+
+      document.getElementById('btn-finish-action').addEventListener('click', (e) => {
+        const act = e.currentTarget.dataset.action;
+        stopPlay();
+        if (act === 'enable-container') {
+          state.containerOn = true; state.step = 3; saveState(); render();
+          document.getElementById('ins-title').focus(); toast('Container riattivato · vista sullo step 4.');
+        } else if (act === 'enable-dynamic') {
+          state.dynamicOn = true; state.step = 6; saveState(); render();
+          document.getElementById('ins-title').focus(); toast("Step 7 attivato · vista sull'osservazione runtime.");
+        } else if (act === 'disable-oom') {
+          state.lowRamOn = false; state.step = 5; saveState(); render();
+          document.getElementById('ins-title').focus(); toast('RAM bassa disattivata · vista sullo step 6.');
+        } else {
+          document.getElementById('btn-play').focus();
+          startPlay(true);
+        }
+      });
+
+      document.getElementById('btn-scheme').addEventListener('click', () => {
+        state.scheme = state.scheme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyScheme(true);
+        announce(state.scheme === 'dark' ? 'Tema scuro attivato.' : 'Tema chiaro attivato.');
+      });
+
+      // Keyboard navigation (focus-synced on step-cards, ignores nav-list/switches/summaries/scrollable regions, Esc closes drawer / pauses / dismisses toasts)
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        const t = e.target;
+        const tag = (t && t.tagName) || '';
+        if (e.key === 'Escape') {
+          if (sidebarEl.classList.contains('open')) {
+            e.preventDefault();
+            setSidebarOpen(false, sidebarBtn);
+            return;
+          }
+          if (playing && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+            stopPlay(); render(); announce('Simulazione in pausa.');
+            return;
+          }
+          if (activeToasts.size > 0) {
+            dismissAllToasts();
+            return;
+          }
+        }
+        if (sidebarEl.classList.contains('open')) return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const inBlocked = Boolean(t && t.closest && t.closest('[role="radiogroup"], .nav-list, [role="switch"], summary, .table-wrap, pre'));
+        if (inBlocked) return;
+
+        if (state.view === 'sim') {
+          const onStepCard = Boolean(t && t.closest && t.closest('.step-card'));
+          if (e.key === 'ArrowRight' && state.step < 7) {
+            e.preventDefault(); stopPlay(); state.step += 1; saveState(); render({ instant: true, announceStep: true });
+            if (onStepCard) stepCards[state.step].focus();
+          } else if (e.key === 'ArrowLeft' && state.step > 0) {
+            e.preventDefault(); stopPlay(); state.step -= 1; saveState(); render({ instant: true, announceStep: true });
+            if (onStepCard) stepCards[state.step].focus();
+          }
+        }
+      });
+
+      // File Tracer (verified against daodan/formats/ and daodan/core/)
+      const FILE_RULES = [
+        { re: /(^|\/)(\.env(\..+)?|credentials\..+|secrets\..+|.*\.(pem|key|p12|pfx|jks|keystore)|id_rsa.*|id_ed25519.*)$/i,
+          s1: 'ESCLUSO (forbidden in file-formats.json)', s2: "Mai aperto sull'host", s6: 'Se tracciato da Git: mascherato in container --network none', s7: 'Valori mascherati nei log', kind: 'gap', isSecret: true, ram: 0 },
+        { re: /(^|\/)(package\.json|tsconfig\.json|Cargo\.toml|pyproject\.toml|go\.mod|pom\.xml|build\.gradle(\.kts)?|settings\.gradle(\.kts)?|Dockerfile(\..+)?|docker-compose\.ya?ml|compose\.ya?ml)$/i,
+          s1: "Manifest / configurazione nell'inventario", s2: 'file-level (nessun simbolo codice)', s6: 'Guida step 3 (stack-analyser) e step 4 (pre-mappa + build-tools.json)', s7: 'Fornisce comandi test/avvio e servizi', kind: 'host', ram: 0 },
+        { re: /\.(ts|tsx|mts|cts)$/i,
+          s1: 'typescript (regola ts.xml-document per XML Qt)', s2: 'tree-sitter (TS / TSX, host)', s6: 'scip-typescript 0.6.2 (3 GiB, container)', s7: 'dynamic-record-javascript (Babel 7.29.7)', kind: 'container', ram: 3.0 },
+        { re: /\.(js|jsx|mjs|cjs)$/i,
+          s1: 'javascript', s2: 'tree-sitter (JS / JSX, host)', s6: 'scip-typescript 0.6.2 (3 GiB, container)', s7: 'dynamic-record-javascript (Babel 7.29.7)', kind: 'container', ram: 3.0 },
+        { re: /\.(vue|svelte|astro)$/i,
+          s1: 'vue / svelte / astro (SFC)', s2: 'languages/sfc.py (tree-sitter script + template / frontmatter)', s6: 'scip-typescript 0.6.2 + stylesheet', s7: 'Lacuna no-observer', kind: 'container', ram: 3.0 },
+        { re: /\.(py|pyi)$/i,
+          s1: 'python', s2: 'stdlib ast (+ uv 0.11.28 se sintassi più nuova)', s6: 'scip-python 0.6.8 + Pyright 1.1.414 (1,875 GiB)', s7: 'dynamic-record-python (sys.monitoring)', kind: 'host', ram: 1.875 },
+        { re: /\.java$/i,
+          s1: 'java', s2: 'tree-sitter (Java, host)', s6: 'scip-java 0.14.2 (2 GiB, container)', s7: 'dynamic-record-jvm (ASM 9.11.1)', kind: 'container', ram: 2.0 },
+        { re: /\.(kt|kts)$/i,
+          s1: 'kotlin', s2: 'tree-sitter (Kotlin, host)', s6: 'scip-kotlin (5 GiB, scip-java + KotlinAsk.kt)', s7: 'dynamic-record-jvm (ASM 9.11.1)', kind: 'container', ram: 5.0 },
+        { re: /\.rs$/i,
+          s1: 'rust', s2: 'tree-sitter (Rust, host)', s6: 'scip-rust (rust-analyzer 2026-11-09, 8 GiB, container)', s7: 'dynamic-callgrind-rust (Valgrind 3.22.0)', kind: 'container', ram: 8.0 },
+        { re: /\.go$/i,
+          s1: 'go', s2: 'tree-sitter (Go, host)', s6: 'scip-go v0.2.9 (4 GiB, container)', s7: 'dynamic-record-go', kind: 'container', ram: 4.0 },
+        { re: /\.cs$/i,
+          s1: 'csharp', s2: 'tree-sitter (C#, host)', s6: 'scip-dotnet 0.2.16 (4 GiB, container)', s7: 'dynamic-record-dotnet (Mono.Cecil 0.11.6)', kind: 'container', ram: 4.0 },
+        { re: /\.(c|h|cc|cpp|cxx|hpp|hh|hxx)$/i,
+          s1: 'c / cpp (header.py disambigua .h)', s2: 'tree-sitter (C / C++, host)', s6: 'scip-clang v0.4.1 (2 GiB, container)', s7: 'dynamic-callgrind-clang (Valgrind 3.22.0)', kind: 'container', ram: 2.0 },
+        { re: /\.(css|scss|sass|less|pcss|postcss|html|htm)$/i,
+          s1: 'css / markup', s2: 'languages/stylesheet.py (tree-sitter CSS/SCSS/LESS, host)', s6: 'stylesheet (1,5 GiB, host; Tailwind in container)', s7: 'Non applicabile', kind: 'host', ram: 1.5 },
+        { re: /\.(sql|ddl|dml|pks|pkb|plsql|pls)$/i,
+          s1: 'sql / plsql (regole Oracle)', s2: 'backend regex (languages/sql.py, parser_identity.py, host)', s6: 'Lacuna no-analyzer', s7: 'Non applicabile', kind: 'skipped', ram: 0 }
+      ];
+
+      const fileInput = document.getElementById('file-input');
+      const fileError = document.getElementById('file-error');
+      const traceBtn = document.getElementById('btn-trace');
+      const traceHead = document.getElementById('tracer-head');
+      const traceOut = document.getElementById('tracer-result');
+      const sampleChips = Array.from(document.querySelectorAll('.chip-btn[data-sample]'));
+
+      function setFieldError(msg) {
+        if (!msg) {
+          fileInput.removeAttribute('aria-invalid');
+          fileError.textContent = '';
+          return;
+        }
+        fileInput.setAttribute('aria-invalid', 'true');
+        fileError.textContent = '';
+        requestAnimationFrame(() => { fileError.textContent = msg; });
+      }
+
+      function syncChips(cleanPath) {
+        sampleChips.forEach(c => {
+          if (c.dataset.sample === cleanPath) c.setAttribute('aria-current', 'true');
+          else c.removeAttribute('aria-current');
+        });
+      }
+
+      function renderTrace(path) {
+        const clean = normalizeFilePath(path);
+        activeTracedPath = clean;
+        lastTraceKey = `${clean}|${state.containerOn}|${state.dynamicOn}|${state.lowRamOn}|${state.isWindows}`;
+        syncChips(clean);
+
+        if (!clean) {
+          traceHead.textContent = 'Nessun file selezionato';
+          traceOut.innerHTML = '<div class="gap-empty">Inserisci un percorso sopra o scegli uno dei 5 file rapidi per vedere quali strumenti lo elaborano.</div>';
+          return;
+        }
+
+        traceHead.textContent = 'File tracciato: ' + clean;
+        const rule = FILE_RULES.find(r => r.re.test(clean)) || {
+          s1: 'Documento o non letto (file-formats.json)',
+          s2: 'file-level (nessun simbolo estratto)',
+          s6: 'Nessun analizzatore (letto da step 3/4 se manifest)',
+          s7: 'Non applicabile',
+          kind: 'skipped',
+          ram: 0
+        };
+
+        const s1Tone = rule.isSecret ? ['badge-danger', 'bloccato'] : ['badge-success', 'host'];
+        const s2Tone = rule.isSecret
+          ? ['badge-danger', 'bloccato']
+          : (rule.kind === 'skipped' && !rule.s2.includes('regex') ? ['badge-warning', 'file-level'] : ['badge-success', 'host']);
+
+        let s6 = rule.s6;
+        let s6Tone = rule.kind === 'container' ? ['badge-info', 'container']
+          : (rule.kind === 'host' ? ['badge-success', 'host']
+            : (rule.kind === 'gap' ? ['badge-danger', 'mascherato'] : ['badge-warning', 'nessuno']));
+
+        let s7 = rule.s7;
+        let s7Tone = ['badge-warning', 'saltato'];
+
+        if (!rule.isSecret && /\.(py|pyi)$/i.test(clean)) {
+          if (state.isWindows) {
+            if (state.containerOn) {
+              s6 = 'scip-python 0.6.8 + Pyright 1.1.414 (1,875 GiB · container python:3.13-slim · Kiri 0.3.0)';
+              s6Tone = ['badge-info', 'container'];
+            } else {
+              s6 = 'Lacuna unavailable: su Windows richiede container python:3.13-slim';
+              s6Tone = ['badge-danger', 'lacuna'];
+            }
+          } else {
+            s6 = 'scip-python 0.6.8 + Pyright 1.1.414 (1,875 GiB · host POSIX, NEEDS_CONTAINER=False)';
+            s6Tone = ['badge-success', 'host'];
+          }
+        } else if (!rule.isSecret && rule.kind === 'container' && !state.containerOn) {
+          s6 = 'Lacuna unavailable (container spento): ' + rule.s6;
+          s6Tone = ['badge-danger', 'lacuna'];
+        } else if (!rule.isSecret && state.lowRamOn && rule.ram > 2.5) {
+          s6 = `Fermato da RAM bassa (< 2,5 GiB): ${rule.s6} supera la soglia (MEMORY_EXHAUSTED).`;
+          s6Tone = ['badge-danger', 'OOM'];
+        }
+
+        if (rule.isSecret) {
+          s7Tone = ['badge-danger', 'mascherato'];
+        } else if (s7 === 'Non applicabile') {
+          s7Tone = ['badge-neutral', 'non applicabile'];
+        } else if (s7.startsWith('Lacuna')) {
+          s7Tone = ['badge-warning', 'no-observer'];
+        } else if (s7.startsWith('Fornisce')) {
+          s7Tone = ['badge-success', 'host'];
+        } else if (!state.dynamicOn) {
+          s7 = 'Saltato (Step 7 spento · run_commands=none) — pronto: ' + rule.s7;
+          s7Tone = ['badge-warning', 'spento'];
+        } else if (!state.containerOn) {
+          s7 = "Lacuna unavailable (container spento) — mai eseguito sull'host";
+          s7Tone = ['badge-danger', 'lacuna'];
+        } else if (s6Tone[1] === 'OOM') {
+          s7 = 'Bloccato (no-static-graph): lo step 6 si è fermato per RAM bassa.';
+          s7Tone = ['badge-danger', 'bloccato'];
+        } else {
+          s7Tone = ['badge-info', 'container'];
+        }
+
+        const cells = [
+          ['Step 1 · list_files', rule.s1, s1Tone],
+          ['Step 2 · read_code', rule.s2, s2Tone],
+          ['Step 6 · link_calls', s6, s6Tone],
+          ['Step 7 · run_and_observe', s7, s7Tone]
+        ];
+        traceOut.innerHTML = '';
+        cells.forEach(([k, v, [bCls, bLbl]]) => {
+          const box = document.createElement('div');
+          box.className = 'io-tile';
+          box.innerHTML = `<div class="io-k"><span>${k}</span><span class="badge ${bCls}">${bLbl}</span></div><div class="io-v"></div>`;
+          box.querySelector('.io-v').textContent = v;
+          traceOut.appendChild(box);
+        });
+      }
+
+      function cancelPendingTrace(flushPending) {
+        if (traceTimer) { clearTimeout(traceTimer); traceTimer = null; }
+        const wasPending = tracePending;
+        tracePending = false;
+        traceOut.removeAttribute('aria-busy');
+        traceBtn.removeAttribute('aria-disabled');
+        traceBtn.removeAttribute('aria-busy');
+        traceBtn.textContent = 'Traccia file';
+        if (flushPending && wasPending && state.fileQuery) {
+          activeTracedPath = state.fileQuery;
+        }
+      }
+
+      fileInput.addEventListener('input', () => {
+        if (tracePending) cancelPendingTrace(false);
+        const raw = fileInput.value;
+        if (!/[<>|?*\x00-\x1f]/.test(raw)) {
+          state.fileQuery = raw;
+          saveState();
+        }
+        if (fileInput.getAttribute('aria-invalid') === 'true') {
+          const clean = normalizeFilePath(raw);
+          if (raw.trim() === '' || (clean && !/[<>|?*\x00-\x1f]/.test(clean))) {
+            setFieldError('');
+          }
+        }
+      });
+
+      fileInput.addEventListener('blur', () => {
+        const clean = normalizeFilePath(fileInput.value);
+        if (clean && !/[<>|?*\x00-\x1f]/.test(clean) && clean !== fileInput.value) {
+          fileInput.value = clean;
+          state.fileQuery = clean;
+          saveState();
+        }
+      });
+
+      document.getElementById('tracer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (tracePending) return;
+        const val = normalizeFilePath(fileInput.value);
+        if (!val) {
+          setFieldError('Inserisci un nome o percorso file (es. app/api/orders/route.ts o .env).');
+          fileInput.focus();
+          return;
+        }
+        if (/[<>|?*\x00-\x1f]/.test(val)) {
+          setFieldError('Il percorso contiene caratteri non ammessi (< > | ? *). Esempio valido: src/main.rs');
+          fileInput.focus();
+          return;
+        }
+        fileInput.value = val;
+        setFieldError('');
+        tracePending = true;
+        traceBtn.setAttribute('aria-disabled', 'true');
+        traceBtn.setAttribute('aria-busy', 'true');
+        traceBtn.textContent = 'Tracciamento…';
+        traceOut.setAttribute('aria-busy', 'true');
+        state.fileQuery = val;
+        saveState();
+        traceTimer = setTimeout(() => {
+          traceTimer = null;
+          tracePending = false;
+          renderTrace(val);
+          traceOut.removeAttribute('aria-busy');
+          traceBtn.removeAttribute('aria-disabled');
+          traceBtn.removeAttribute('aria-busy');
+          traceBtn.textContent = 'Traccia file';
+          toast('Tracciamento aggiornato: ' + val);
+        }, 180);
+      });
+
+      sampleChips.forEach(b => {
+        b.addEventListener('click', () => {
+          cancelPendingTrace(false);
+          fileInput.value = b.dataset.sample;
+          setFieldError('');
+          state.fileQuery = b.dataset.sample;
+          saveState();
+          renderTrace(b.dataset.sample);
+          toast('Tracciato: ' + b.dataset.sample);
+        });
+      });
+
+      // Boot
+      applyScheme(true);
+      syncDrawerLayout();
+      fileInput.value = state.fileQuery;
+      renderTrace(state.fileQuery);
+      render({ instant: true });
+    })();
+  </script>
+</body>
+</html>

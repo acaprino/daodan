@@ -39,7 +39,7 @@ from daodan.core.premap import suffix_table  # noqa: E402
 
 ROOT = SCRIPT_DIR.parents[1]
 DOC = ROOT / "docs/plugins/codebase-map-supporto.md"
-RESULTS = ROOT / "benchmarks/project-model/results"
+RESULTS = ROOT / "tests/fixtures/benchmarks/project-model/results"
 RUN = "2026-11-16-finale"  # the last pipeline run over the whole corpus; the later ones have a few cases each
 STACK = ("daodan_stack.json", "29 novembre 2026", "d547942e6eddfe6d")  # file, date, the code its records name
 REGISTER = ROOT / "docs/verification/2026-11-16-registro-difetti.md"
@@ -196,7 +196,8 @@ def build_section(report: dict, raw: dict, run_path: Path) -> list[str]:
         count = states.get(source.NAME)
         cell = ("non misurato: non era nel giro" if not count else
                 ", ".join(f"{state} {n}" for state, n in sorted(count.items())))
-        rows.append([f"`{source.NAME}`", source.VERSION, RANKS[source.RANK],
+        declared = source.DOCUMENTED.format("installata") if hasattr(source, "DOCUMENTED") else source.VERSION
+        rows.append([f"`{source.NAME}`", declared, RANKS[source.RANK],
                      f"`{source.__name__.removeprefix('daodan.core.').replace('.', '/')}.py`", cell])
     facets = [[f"`{face}`", _ratio(item["found"], item["expected"]), _n(item["extra"]), _n(item["wrong"])]
               for face, item in report["premap"].items() if item["given"] and item["expected"]]

@@ -1,5 +1,6 @@
 // What the page draws from: one object, a new one at each change. `repository.ts`, `plan.ts`, `path.ts`, `notices.ts` and `graph.ts` read it.
-import type { CommandDraft, Picks } from './commands.ts';
+import type { FlowDetail, FlowSummary } from '../src/projection.ts';
+import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
 import type { Project } from './project.ts';
@@ -59,11 +60,12 @@ export type Snapshot = Readonly<{
   kept: Kept;
   server: AppState | null; serverError: string;
   checked: Checked | null; checkedUrl: string; branch: string; checking: boolean; checkError: string;
-  selecting: boolean; selectError: string;
+  selecting: boolean; selectError: string; retrying: boolean;
   premap: Premap | null; premapError: string;
   entries: readonly Entry[] | null; entriesError: string;
   unlinked: Unlinked | null; unlinkedError: string;
   graph: Graph | null; graphError: string; graphLoading: boolean;
+  flows: readonly FlowSummary[]; activeFlowRef: string | null; activeFlow: FlowDetail | null; flowLoading: boolean; flowEdge: string | null;
   groupWanted: boolean;  // the graph screen is to show the details of the group it is read from: the person chose it
   engineFromStep: boolean;  // a step of the analysis led to the engine, which leads back to it
   pathPage: PathPage | null;
@@ -78,6 +80,7 @@ export type Snapshot = Readonly<{
   commandDraft: CommandDraft | null;  // the form of the window of the commands, null while it is closed
   commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `preselected`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
+  envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
 }>;
 
 type Run = Pick<Snapshot, 'server'>;

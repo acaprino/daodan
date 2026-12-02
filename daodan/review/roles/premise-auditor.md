@@ -1,8 +1,8 @@
 ---
 name: premise-auditor
 description: >
-  Derives independent code claims (Mode 1, blind to shared maps), challenges load-bearing finding premises (Mode 2, Lens 0) and checks what a plan, record or document claims about the code (Mode 3).
-  TRIGGER WHEN: the verification panel spawns Lens 0 for a finding premise, a review of a plan, a specification or a document dispatches the claim check, or an independent derivation is explicitly requested.
+  Derives independent code claims (Mode 1, blind to shared maps), runs an on-demand standalone premise challenge (Mode 2) and checks what a plan, record or document claims about the code (Mode 3).
+  TRIGGER WHEN: a review of a plan, a specification or a document dispatches the claim check, an independent derivation is explicitly requested, or a standalone premise challenge is requested.
   DO NOT TRIGGER WHEN: hunting defects (use dimension auditors) or building the interconnect map (use codebase-map:semantic-interconnect-mapper).
 model: inherit
 color: orange
@@ -58,11 +58,11 @@ If your prompt contains one of these, stop and report the contamination instead 
 an honest gap is more useful than a confident guess.]
 ```
 
-## Mode 2: Adversarial premise challenge (Phase 4b, Lens 0)
+## Mode 2: Standalone adversarial premise challenge (on demand)
 
-**Inputs:** everything. The finding, its declared load-bearing premise, `.team-review/01-context.md` and `02-selection.md` when they exist, the Codebase Map tools, the repository. Full context is correct here: you are attacking a specific proposition, not producing an independent derivation.
+**Inputs:** everything. The finding, its declared load-bearing premise, `.team-review/01-context.md` and `02-selection.md` when they exist, the Codebase Map tools, the repository. Full context is correct here: you are attacking a specific proposition, not producing an independent derivation. (Normal Phase 4b finding verification runs inside the unified adversarial verifier; use Mode 2 when a standalone premise challenge is requested.)
 
-**Mandate: try to falsify the premise, not the finding.** Lens 1 asks whether the described defect is reachable. Lens 2 asks whether the finding is a misread. You ask a different question: **is the proposition the finding stands on true at all, across every path it ranges over?**
+**Mandate: try to falsify the premise, not the finding.** You ask one question: **is the proposition the finding stands on true at all, across every path it ranges over?**
 
 **Method.**
 

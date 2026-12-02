@@ -1,0 +1,1190 @@
+{
+  "case": "yazi",
+  "root": "yazi-80a63dd5-git",
+  "scope": "sistema",
+  "commit": "80a63dd5dda6cf69170129dc92aff8f5b2b6401a",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Yazi",
+      "type": "altro",
+      "members": ["."],
+      "what": "Async terminal file manager written in Rust on Ratatui and Tokio, with an embedded Lua 5.5 plugin runtime, cross-instance Unix-socket DDS pub-sub IPC, SFTP/Lua virtual filesystems, and the ya companion CLI.",
+      "proof": [
+        {"at": "Cargo.toml:3", "has": "members         = [ \"yazi-*\" ]"},
+        {"at": "README.md:9", "has": "Blazing Fast Terminal File Manager"}
+      ]
+    },
+
+    {
+      "name": "Terminal file manager",
+      "type": "applicazione",
+      "inside": "Yazi",
+      "on": ["Terminal"],
+      "members": [
+        "yazi-fm",
+        "yazi-actor",
+        "yazi-core",
+        "yazi-parser",
+        "yazi-proxy",
+        "yazi-widgets",
+        "yazi-tui",
+        "yazi-term",
+        "yazi-tty",
+        "yazi-emulator",
+        "yazi-adapter",
+        "yazi-boot",
+        "yazi-headless",
+        "yazi-config",
+        "yazi-scheduler",
+        "yazi-watcher",
+        "yazi-fs",
+        "yazi-vfs",
+        "yazi-sftp",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-ffi",
+        "yazi-macro",
+        "yazi-codegen",
+        "yazi-version"
+      ],
+      "what": "The interactive yazi TUI binary providing multi-tab file browsing, live previews, inline terminal image rendering, async file task scheduling, and local/SFTP/Lua virtual filesystems.",
+      "proof": [
+        {"at": "yazi-fm/Cargo.toml:2", "has": "name                   = \"yazi-fm\""},
+        {"at": "yazi-fm/src/main.rs:51", "has": "app::App::serve(events).await"}
+      ]
+    },
+    {
+      "name": "Plugin runtime",
+      "type": "funzionalità",
+      "inside": "Yazi",
+      "members": ["yazi-plugin", "yazi-runner", "yazi-binding"],
+      "what": "Embedded Lua 5.5 virtual machine, Rust-to-Lua API bindings, preset UI components and plugins, and concurrent worker runners for previewers, preloaders, spotters, fetchers, and VFS providers.",
+      "proof": [
+        {"at": "yazi-plugin/src/lib.rs:5", "has": "pub async fn setup()"},
+        {"at": "yazi-runner/src/lib.rs:1", "has": "entry evaluator fetcher loader preloader previewer provider spot sync"}
+      ]
+    },
+    {
+      "name": "Data Distribution Service",
+      "type": "servizio o API",
+      "inside": "Yazi",
+      "members": ["yazi-dds"],
+      "what": "Client-server cross-instance pub-sub IPC bus over a local Unix domain socket with automatic server election and persistent @-state synchronization.",
+      "proof": [
+        {"at": "yazi-dds/src/lib.rs:24", "has": "pub fn serve()"},
+        {"at": "yazi-dds/src/stream.rs:51", "has": "Ok(p.join(\".dds.sock\"))"}
+      ]
+    },
+    {
+      "name": "Companion CLI",
+      "type": "applicazione",
+      "inside": "Yazi",
+      "on": ["Terminal"],
+      "members": ["yazi-cli"],
+      "what": "The ya command-line tool for DDS remote commands and pub-sub, GitHub plugin/flavor package management, cache clearing, environment diagnostics, and shell completions.",
+      "proof": [
+        {"at": "yazi-cli/Cargo.toml:2", "has": "name                   = \"yazi-cli\""},
+        {"at": "yazi-cli/src/main.rs:20", "has": "match Args::parse().command"}
+      ]
+    },
+    {
+      "name": "Build and packaging",
+      "type": "altro",
+      "inside": "Yazi",
+      "members": [
+        "yazi-build",
+        "yazi-packing",
+        "scripts",
+        "nix",
+        "snap",
+        "assets",
+        ".cargo",
+        "flake.nix",
+        "flake.lock",
+        ".envrc"
+      ],
+      "what": "Release build runner (cargo xtask via yazi-build), Debian package metadata, Nix flake and wrappers, Snapcraft recipe, Windows MSI installer definition, desktop entry, and shell completions.",
+      "proof": [
+        {"at": ".cargo/config.toml:2", "has": "xtask = \"run --locked --package yazi-build --\""},
+        {"at": "flake.nix:11", "has": "outputs ="}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Yazi",
+      "members": [".github"],
+      "what": "GitHub Actions workflows for multi-OS CI testing, linting, Cachix flake publishing, cross-platform release packaging, Snap/WinGet/APT publishing, issue moderation, and Dependabot updates.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:1", "has": "name: Test"},
+        {"at": ".github/workflows/draft.yml:1", "has": "name: Draft"}
+      ]
+    },
+
+    {
+      "name": "File manager workspace",
+      "type": "schermata",
+      "inside": "Terminal file manager",
+      "on": ["Terminal"],
+      "members": ["yazi-fm/src/root.rs", "yazi-fm/src/mgr", "yazi-plugin/preset/components"],
+      "what": "Main three-column TUI layout rendered by Ratatui and Lua layout components: header, tab bar, parent/current/preview panes, status bar, rails, markers, and modal backdrop.",
+      "proof": [
+        {"at": "yazi-fm/src/root.rs:25", "has": "fn render(self, area: Rect, buf: &mut Buffer)"},
+        {"at": "yazi-plugin/preset/components/root.lua:26", "has": "function Root:build()"}
+      ]
+    },
+    {
+      "name": "Task manager overlay",
+      "type": "schermata",
+      "inside": "Terminal file manager",
+      "on": ["Terminal"],
+      "members": ["yazi-fm/src/tasks", "yazi-core/src/tasks"],
+      "what": "Centered modal overlay showing running and queued background tasks, live progress percentages, and task cancellation controls.",
+      "proof": [
+        {"at": "yazi-fm/src/root.rs:32", "has": "tasks::Tasks::new(self.core).render(area, buf)"},
+        {"at": "yazi-fm/src/tasks/tasks.rs:33", "has": "fn render(self, area: Rect, buf: &mut Buffer)"}
+      ]
+    },
+    {
+      "name": "File spotter overlay",
+      "type": "schermata",
+      "inside": "Terminal file manager",
+      "on": ["Terminal"],
+      "members": ["yazi-fm/src/spot", "yazi-core/src/spot"],
+      "what": "Modal table displaying file metadata, MIME classification, image/video properties, and matched plugins for the hovered or selected files.",
+      "proof": [
+        {"at": "yazi-fm/src/root.rs:36", "has": "spot::Spot::new(self.core).render(area, buf)"},
+        {"at": "yazi-fm/src/spot/spot.rs:14", "has": "fn render(self, win: Rect, buf: &mut Buffer)"}
+      ]
+    },
+    {
+      "name": "Interactive overlays",
+      "type": "schermata",
+      "inside": "Terminal file manager",
+      "on": ["Terminal"],
+      "members": [
+        "yazi-fm/src/input",
+        "yazi-fm/src/pick",
+        "yazi-fm/src/confirm",
+        "yazi-fm/src/cmp",
+        "yazi-fm/src/which",
+        "yazi-fm/src/help",
+        "yazi-fm/src/notify"
+      ],
+      "what": "Popup dialogs and overlays rendered above the workspace: Vim-like input prompt, open-with picker, confirmation dialog, path completion popup, which-key chord menu, keymap help overlay, and toast notifications.",
+      "proof": [
+        {"at": "yazi-fm/src/root.rs:44", "has": "input::Input::new(self.core).render(area, buf)"},
+        {"at": "yazi-fm/src/root.rs:48", "has": "confirm::Confirm::new(self.core).render(area, buf)"},
+        {"at": "yazi-fm/src/notify/notify.rs:6", "has": "pub(crate) struct Notify<'a>"}
+      ]
+    },
+    {
+      "name": "Event loop and actor dispatcher",
+      "type": "funzionalità",
+      "inside": "Terminal file manager",
+      "members": [
+        "yazi-fm/src/main.rs",
+        "yazi-fm/src/app",
+        "yazi-fm/src/dispatcher.rs",
+        "yazi-fm/src/router.rs",
+        "yazi-fm/src/executor.rs",
+        "yazi-fm/src/signals.rs",
+        "yazi-actor",
+        "yazi-core",
+        "yazi-parser",
+        "yazi-proxy"
+      ],
+      "what": "Async Tokio event loop that routes terminal input, OS signals, and DDS or internal actions across UI layers into typed actors and application state updates.",
+      "proof": [
+        {"at": "yazi-fm/src/app/app.rs:32", "has": "pub(crate) async fn serve(mut rx: EventRx)"},
+        {"at": "yazi-fm/src/dispatcher.rs:17", "has": "pub(super) fn dispatch(&mut self, event: Event)"}
+      ]
+    },
+    {
+      "name": "Terminal and image adapter",
+      "type": "funzionalità",
+      "inside": "Terminal file manager",
+      "on": ["Terminal"],
+      "members": ["yazi-tui", "yazi-term", "yazi-tty", "yazi-emulator", "yazi-adapter"],
+      "what": "Low-level TTY and virtual terminal driver, emulator capability probing, Ratatui frame buffer diffing, and inline graphics rendering (Kitty, Sixel, iTerm2, Ueberzug++, Chafa).",
+      "proof": [
+        {"at": "yazi-tui/src/raterm.rs:17", "has": "pub struct Raterm"},
+        {"at": "yazi-adapter/src/adapter.rs:34", "has": "pub async fn image_show"}
+      ]
+    },
+    {
+      "name": "Task scheduler",
+      "type": "coda",
+      "inside": "Terminal file manager",
+      "members": ["yazi-scheduler"],
+      "what": "Multi-worker priority channel scheduler executing async file copies, moves, deletions, downloads, uploads, shell processes, directory sizing, MIME fetchers, and preloaders.",
+      "proof": [
+        {"at": "yazi-scheduler/src/scheduler.rs:24", "has": "pub fn serve() -> Self"},
+        {"at": "yazi-scheduler/src/worker.rs:27", "has": "async_priority_channel::unbounded()"}
+      ]
+    },
+    {
+      "name": "Virtual filesystem engine",
+      "type": "funzionalità",
+      "inside": "Terminal file manager",
+      "members": ["yazi-vfs", "yazi-fs", "yazi-sftp"],
+      "what": "Unified async filesystem engine dispatching URL operations to local disk, pooled russh/yazi-sftp SFTP connections, and Lua VFS providers such as trash and fd/rg views.",
+      "proof": [
+        {"at": "yazi-vfs/src/engine/engines.rs:83", "has": "match url.kind()"},
+        {"at": "yazi-vfs/src/engine/sftp/conn.rs:108", "has": "channel.request_subsystem(true, \"sftp\")"}
+      ]
+    },
+    {
+      "name": "File watcher",
+      "type": "funzionalità",
+      "inside": "Terminal file manager",
+      "members": ["yazi-watcher"],
+      "what": "OS filesystem notification backend and periodic remote directory refresher keeping visible tabs and previews synchronized with disk changes.",
+      "proof": [
+        {"at": "yazi-watcher/src/watcher.rs:16", "has": "pub fn serve() -> Self"},
+        {"at": "yazi-watcher/src/refresher.rs:18", "has": "pub(super) fn serve() -> Self"}
+      ]
+    },
+    {
+      "name": "Configuration loader",
+      "type": "funzionalità",
+      "inside": "Terminal file manager",
+      "members": ["yazi-config", "yazi-boot", "yazi-headless"],
+      "what": "Parses CLI arguments and merges user yazi.toml, keymap.toml, theme.toml, vfs.toml, and flavor files over embedded preset defaults.",
+      "proof": [
+        {"at": "yazi-config/src/lib.rs:31", "has": "pub fn try_init(merge: bool)"},
+        {"at": "yazi-boot/src/args.rs:11", "has": "pub struct Args"}
+      ]
+    },
+    {
+      "name": "Configuration directory",
+      "type": "filesystem",
+      "inside": "Terminal file manager",
+      "members": ["yazi-fs/src/xdg.rs::Xdg.config_dir", "yazi-config/preset"],
+      "what": "User configuration directory ($YAZI_CONFIG_HOME or $XDG_CONFIG_HOME/yazi) storing yazi.toml, keymap.toml, theme.toml, vfs.toml, init.lua, package.toml, plugins/, and flavors/.",
+      "proof": [
+        {"at": "yazi-fs/src/xdg.rs:22", "has": "env::var_os(\"YAZI_CONFIG_HOME\")"},
+        {"at": "yazi-config/src/yazi.rs:24", "has": "Xdg::config_dir().join(\"yazi.toml\")"}
+      ]
+    },
+    {
+      "name": "Preview cache directory",
+      "type": "filesystem",
+      "inside": "Terminal file manager",
+      "members": ["yazi-config/src/preview/preview.rs", "yazi-fs/src/xdg.rs::Xdg.temp_dir"],
+      "what": "Temporary cache directory ($TMPDIR/yazi-<uid> or preview.cache_dir) storing preloaded media previews, remote file cache buckets, and temporary bulk-rename lists.",
+      "proof": [
+        {"at": "yazi-config/src/preview/preview.rs:54", "has": "Ok(Xdg::temp_dir().to_owned())"},
+        {"at": "yazi-plugin/src/utils/cache.rs:32", "has": "YAZI.preview.cache_dir.join"}
+      ]
+    },
+    {
+      "name": "State and log directory",
+      "type": "filesystem",
+      "inside": "Terminal file manager",
+      "members": ["yazi-fs/src/xdg.rs::Xdg.state_dir", "yazi-fm/src/logs.rs"],
+      "what": "Persistent state directory ($XDG_STATE_HOME/yazi) holding the debug trace log yazi.log (when YAZI_LOG is set) and persisted DDS state file .dds.",
+      "proof": [
+        {"at": "yazi-fs/src/xdg.rs:76", "has": "env::var_os(\"XDG_STATE_HOME\")"},
+        {"at": "yazi-fm/src/logs.rs:28", "has": "let log_path = state_dir.join(\"yazi.log\")"}
+      ]
+    },
+    {
+      "name": "Local filesystem",
+      "type": "filesystem",
+      "inside": "Terminal file manager",
+      "members": ["yazi-fs/src/engine/local"],
+      "what": "Local host directories and files browsed and modified by Yazi, plus optional --cwd-file and --chooser-file output files written on exit.",
+      "proof": [
+        {"at": "yazi-fs/src/engine/local/local.rs:9", "has": "pub struct Local<'a>"},
+        {"at": "yazi-actor/src/app/quit.rs:48", "has": "BOOT.cwd_file.as_ref()"}
+      ]
+    },
+
+    {
+      "name": "Lua runtime and bindings",
+      "type": "funzionalità",
+      "inside": "Plugin runtime",
+      "members": ["yazi-plugin/src", "yazi-runner/src", "yazi-binding/src"],
+      "what": "Initializes the Lua 5.5 VM, registers ui/ya/fs/vf/ps/rt/km/th globals and HTTP client bindings, executes user init.lua, and runs isolated Lua worker coroutines.",
+      "proof": [
+        {"at": "yazi-plugin/src/standard.rs:22", "has": "fn stage_1(lua: &Lua)"},
+        {"at": "yazi-runner/src/loader/loader.rs:107", "has": "Xdg::config_dir().join(format!(\"plugins/{plugin}.yazi/{entry}.lua\"))"}
+      ]
+    },
+    {
+      "name": "Preset Lua plugins",
+      "type": "funzionalità",
+      "inside": "Plugin runtime",
+      "members": ["yazi-plugin/preset/plugins", "yazi-plugin/preset/setup.lua"],
+      "what": "Embedded Lua plugins implementing built-in previewers, preloaders, spotters, MIME fetchers, archive extraction, fd/rg/fzf/zoxide search, trash VFS, session sync, and DDS remote command execution.",
+      "proof": [
+        {"at": "yazi-plugin/preset/setup.lua:3", "has": "require(\"dds\"):setup()"},
+        {"at": "yazi-runner/src/loader/loader.rs:32", "has": "(\"dds\".into(), preset!(\"plugins/dds\").into())"}
+      ]
+    },
+
+    {
+      "name": "DDS IPC broker",
+      "type": "servizio o API",
+      "inside": "Data Distribution Service",
+      "members": [
+        "yazi-dds/src/server.rs",
+        "yazi-dds/src/client.rs",
+        "yazi-dds/src/pubsub.rs",
+        "yazi-dds/src/pump.rs",
+        "yazi-dds/src/stream.rs"
+      ],
+      "what": "Peer-elected DDS server and client transport routing line-delimited pub-sub payloads between Yazi instances and ya CLI commands, and batching filesystem mutation events.",
+      "proof": [
+        {"at": "yazi-dds/src/server.rs:20", "has": "pub(super) async fn make()"},
+        {"at": "yazi-dds/src/client.rs:96", "has": "match Server::make().await"}
+      ]
+    },
+    {
+      "name": "DDS socket file",
+      "type": "filesystem",
+      "inside": "Data Distribution Service",
+      "members": ["yazi-dds/src/stream.rs::Stream.socket_file"],
+      "what": "Unix domain socket (or Windows UDS) at $XDG_RUNTIME_DIR/yazi+<uid>/.dds.sock where the elected DDS server accepts peer connections.",
+      "proof": [
+        {"at": "yazi-dds/src/stream.rs:44", "has": "async fn socket_file()"},
+        {"at": "yazi-dds/src/stream.rs:51", "has": "Ok(p.join(\".dds.sock\"))"}
+      ]
+    },
+    {
+      "name": "DDS persisted state",
+      "type": "entità",
+      "inside": "Data Distribution Service",
+      "on": ["State and log directory"],
+      "members": ["yazi-dds/src/state.rs::State", "store:yazi-state/.dds"],
+      "what": "Keyed @-prefixed cross-instance state (such as @yank) synchronized across peers and persisted to $XDG_STATE_HOME/yazi/.dds.",
+      "proof": [
+        {"at": "yazi-dds/src/state.rs:15", "has": "pub struct State"},
+        {"at": "yazi-dds/src/state.rs:64", "has": "RwFile::create(state_dir.join(\".dds\"))"}
+      ]
+    },
+
+    {
+      "name": "DDS CLI commands",
+      "type": "funzionalità",
+      "inside": "Companion CLI",
+      "members": ["yazi-cli/src/dds", "yazi-cli/src/main.rs", "yazi-cli/src/args.rs"],
+      "what": "Subcommands ya emit, emit-to, exec, pub, pub-to, and sub that connect to the DDS socket to control running Yazi instances or stream pub-sub events.",
+      "proof": [
+        {"at": "yazi-cli/src/main.rs:24", "has": "dds::Dds::shot(\"dds-emit\""},
+        {"at": "yazi-cli/src/main.rs:43", "has": "match dds::Dds::exec(cmd).await"}
+      ]
+    },
+    {
+      "name": "Package manager",
+      "type": "funzionalità",
+      "inside": "Companion CLI",
+      "members": ["yazi-cli/src/package"],
+      "what": "Subcommands ya pkg add/delete/install/list/upgrade that clone or fetch plugin and flavor repositories from GitHub, maintain package.toml, and deploy files into config plugins/ and flavors/.",
+      "proof": [
+        {"at": "yazi-cli/src/main.rs:55", "has": "let mut pkg = package::Package::load().await?"},
+        {"at": "yazi-cli/src/package/dependency.rs:32", "has": "format!(\"https://github.com/{}.git\", self.parent)"}
+      ]
+    },
+    {
+      "name": "Package cache directory",
+      "type": "filesystem",
+      "inside": "Companion CLI",
+      "members": ["yazi-cli/src/package/dependency.rs::Dependency.local", "yazi-fs/src/xdg.rs::Xdg.asset_dir"],
+      "what": "Local Git repository cache at $XDG_CACHE_HOME/yazi/packages/<xxhash> storing cloned plugin and flavor repositories before deployment.",
+      "proof": [
+        {"at": "yazi-cli/src/package/dependency.rs:25", "has": "Xdg::asset_dir()"},
+        {"at": "yazi-cli/src/package/dependency.rs:26", "has": ".join(\"packages\")"}
+      ]
+    },
+    {
+      "name": "CLI diagnostics and cache commands",
+      "type": "funzionalità",
+      "inside": "Companion CLI",
+      "members": ["yazi-cli/src/env", "yazi-cli/src/cache", "yazi-cli/src/cmp"],
+      "what": "Subcommands ya env (prints config, terminal probe, adapter, and tool versions), ya cache clear (deletes default preview cache), and ya cmp (shell completion).",
+      "proof": [
+        {"at": "yazi-cli/src/cache/clear.rs:13", "has": "std::fs::remove_dir_all(path)?"},
+        {"at": "yazi-cli/src/env/env.rs:16", "has": "pub(crate) async fn print()"}
+      ]
+    },
+
+    {
+      "name": "Build xtask tool",
+      "type": "altro",
+      "inside": "Build and packaging",
+      "members": ["yazi-build", "scripts", ".cargo"],
+      "what": "Workspace build automation crate invoked via cargo xtask (build, dist, install) and scripts/build.sh, plus crates.io build.rs self-bootstrapping installer.",
+      "proof": [
+        {"at": "yazi-build/src/main.rs:5", "has": "Args::Build(target) => Build::new(target).run()"},
+        {"at": "scripts/build.sh:10", "has": "cargo xtask dist --target \"$1\""}
+      ]
+    },
+    {
+      "name": "Distribution packages",
+      "type": "altro",
+      "inside": "Build and packaging",
+      "members": ["yazi-packing", "nix", "snap", "assets", "flake.nix", "flake.lock", ".envrc"],
+      "what": "Packaging definitions for Debian (.deb via cargo-deb), Nix flake and wrapped derivation, Ubuntu Snapcraft, Windows WiX MSI installer, desktop entry, and shell completions.",
+      "proof": [
+        {"at": "yazi-packing/Cargo.toml:15", "has": "[package.metadata.deb]"},
+        {"at": "snap/snapcraft.yaml:1", "has": "name: yazi"}
+      ]
+    },
+
+    {
+      "name": "CI test and check workflows",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [
+        ".github/workflows/test.yml",
+        ".github/workflows/check.yml",
+        ".github/workflows/cachix.yml"
+      ],
+      "what": "GitHub Actions workflows running cargo build and cargo test across Linux/macOS/Windows/FreeBSD, clippy, nightly rustfmt, stylua, and Nix flake builds cached on Cachix.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:38", "has": "cargo test --workspace --verbose"},
+        {"at": ".github/workflows/check.yml:31", "has": "cargo clippy --all"}
+      ]
+    },
+    {
+      "name": "Release and publish workflows",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/draft.yml", ".github/workflows/publish.yml"],
+      "what": "GitHub Actions workflows cross-compiling release archives, Debian, Snap, and MSI installers, drafting GitHub Releases, pushing nightly builds, and publishing to Snap Store, WinGet, and APT.",
+      "proof": [
+        {"at": ".github/workflows/draft.yml:236", "has": "softprops/action-gh-release@v3"},
+        {"at": ".github/workflows/publish.yml:48", "has": "vedantmgoyal9/winget-releaser@main"}
+      ]
+    },
+    {
+      "name": "Issue and dependency bots",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [
+        ".github/dependabot.yml",
+        ".github/workflows/lock.yml",
+        ".github/workflows/moderate.yml",
+        ".github/workflows/no-response.yml",
+        ".github/workflows/validate-issue.yml",
+        ".github/workflows/validate-pr.yml"
+      ],
+      "what": "Dependabot weekly GitHub Actions update configuration and automated issue/PR validation, locking, and moderation workflows.",
+      "proof": [
+        {"at": ".github/dependabot.yml:3", "has": "package-ecosystem: \"github-actions\""},
+        {"at": ".github/workflows/lock.yml:5", "has": "cron: \"5 3 * * *\""}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["yazi-fm/src/router.rs:17", "yazi-cli/src/main.rs:20"],
+      "what": "Person using yazi interactively in a terminal or invoking ya CLI commands for scripting and package management.",
+      "proof": [
+        {"at": "yazi-fm/src/router.rs:17", "has": "pub(super) fn route(&mut self, key: KeyEvent)"},
+        {"at": "yazi-cli/src/args.rs:22", "has": "pub(super) enum Command"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["AGENTS.md:59", ".github/workflows/test.yml:4"],
+      "what": "Contributor or maintainer building, testing, linting, and releasing Yazi.",
+      "proof": [
+        {"at": "AGENTS.md:61", "has": "cargo test -p <package>"},
+        {"at": ".github/workflows/test.yml:4", "has": "push:"}
+      ]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["yazi-tui/src/raterm.rs:17", "yazi-emulator/src/brand.rs:55", "assets/yazi.desktop:5"],
+      "what": "Terminal emulator and TTY device delivering keyboard, mouse, resize, paste, and drag-and-drop events and displaying Ratatui frames and inline graphics.",
+      "proof": [
+        {"at": "yazi-emulator/src/brand.rs:55", "has": "pub fn from_env()"},
+        {"at": "assets/yazi.desktop:5", "has": "Terminal=true"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "piattaforma di integrazione",
+      "role": "host of plugin, flavor, manpage, and Yazi source repositories",
+      "mode": "Git clone and fetch over HTTPS, Nix fetchFromGitHub, GitHub Releases, and repository dispatch",
+      "evidence": [
+        "yazi-cli/src/package/dependency.rs:32",
+        "yazi-build/build.rs:60",
+        ".github/workflows/draft.yml:236",
+        ".github/workflows/publish.yml:34"
+      ],
+      "what": "GitHub repositories hosting Yazi plugins and flavors installed by ya pkg, Yazi itself for yazi-build bootstrapping, and releases/APT dispatch targets.",
+      "proof": [
+        {"at": "yazi-cli/src/package/dependency.rs:32", "has": "https://github.com/{}.git"},
+        {"at": "yazi-build/build.rs:60", "has": "https://github.com/sxyazi/yazi.git"}
+      ]
+    },
+    {
+      "name": "Remote SFTP server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "remote filesystem accessed as a VFS mount",
+      "mode": "pooled SSH/SFTP sessions via russh and yazi-sftp",
+      "evidence": [
+        "yazi-vfs/src/engine/sftp/conn.rs:116",
+        "yazi-config/src/vfs/sftp.rs:9",
+        "yazi-sftp/src/session.rs:5"
+      ],
+      "what": "User-configured SSH/SFTP server defined in vfs.toml for remote directory listing, previews, downloads, uploads, and file management.",
+      "proof": [
+        {"at": "yazi-vfs/src/engine/sftp/conn.rs:116", "has": "russh::client::connect"},
+        {"at": "yazi-config/src/vfs/sftp.rs:9", "has": "pub struct ServiceSftp"}
+      ]
+    },
+    {
+      "name": "Local external CLI tools",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "optional host executables for media preview, search, archive inspection, image display, and file opening",
+      "mode": "subprocess spawning via Tokio Command and user shell",
+      "evidence": [
+        "yazi-scheduler/src/process/shell.rs:38",
+        "yazi-plugin/preset/plugins/video.lua:56",
+        "yazi-plugin/preset/plugins/pdf.lua:37",
+        "yazi-adapter/src/drivers/ueberzug.rs:90",
+        "yazi-adapter/src/drivers/chafa.rs:17"
+      ],
+      "what": "External host programs invoked at runtime by Yazi and its preset Lua plugins (file, ffmpeg, ffprobe, pdftoppm, magick, resvg, jq, 7zz, fd, rg, fzf, zoxide, ueberzugpp, chafa, git, tmux, sh/cmd.exe, $EDITOR).",
+      "proof": [
+        {"at": "yazi-scheduler/src/process/shell.rs:38", "has": "Command::new(\"sh\")"},
+        {"at": "yazi-plugin/preset/plugins/video.lua:56", "has": "Command(\"ffmpeg\")"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI, linting, cross-compilation, and release runner",
+      "mode": "GitHub Actions workflow files triggered on push, pull request, release, and schedule",
+      "evidence": [
+        ".github/workflows/test.yml:1",
+        ".github/workflows/check.yml:1",
+        ".github/workflows/draft.yml:1",
+        ".github/workflows/publish.yml:1"
+      ],
+      "what": "Runs multi-platform Rust tests, clippy/rustfmt/stylua checks, cross-compiled release packaging, and scheduled issue maintenance.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:22", "has": "runs-on: ${{ matrix.os }}"}
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated workflow dependency updates",
+      "mode": "weekly schedule declared in .github/dependabot.yml",
+      "evidence": [".github/dependabot.yml:1"],
+      "what": "GitHub Dependabot service proposing weekly updates for github-actions versions.",
+      "proof": [
+        {"at": ".github/dependabot.yml:6", "has": "interval: \"weekly\""}
+      ]
+    },
+    {
+      "name": "Cachix",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Nix binary cache",
+      "mode": "cachix-action upload from CI workflow with auth token",
+      "evidence": [".github/workflows/cachix.yml:24"],
+      "what": "Cachix binary cache named yazi populated on pushes to main after nix build -L.",
+      "proof": [
+        {"at": ".github/workflows/cachix.yml:24", "has": "cachix/cachix-action@v17"}
+      ]
+    },
+    {
+      "name": "Snap Store",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Linux Snap package distribution",
+      "mode": "snapcraft upload and channel promotion in CI",
+      "evidence": [".github/workflows/draft.yml:215", ".github/workflows/publish.yml:63"],
+      "what": "Canonical Snap Store receiving edge/candidate uploads from draft.yml and stable promotions from publish.yml.",
+      "proof": [
+        {"at": ".github/workflows/draft.yml:215", "has": "snapcraft upload -v --release latest/candidate"},
+        {"at": ".github/workflows/publish.yml:63", "has": "snapcraft promote yazi"}
+      ]
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Windows package manager distribution",
+      "mode": "winget-releaser GitHub Action on release publication",
+      "evidence": [".github/workflows/publish.yml:48"],
+      "what": "Windows Package Manager catalog updated with sxyazi.yazi zip and MSI installers on release.",
+      "proof": [
+        {"at": ".github/workflows/publish.yml:50", "has": "identifier: sxyazi.yazi"}
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "source of cross-rs musl build containers",
+      "mode": "container image pull in CI workflow",
+      "evidence": [".github/workflows/draft.yml:109"],
+      "what": "ghcr.io hosting cross-rs Linux musl cross-compilation container images used in build-musl.",
+      "proof": [
+        {"at": ".github/workflows/draft.yml:109", "has": "ghcr.io/cross-rs/"}
+      ]
+    },
+    {
+      "name": "crates.io",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "crates-io",
+      "family": "provider",
+      "role": "Rust crate registry and cargo-deb / yazi-build install origin",
+      "mode": "Cargo registry path detection in build.rs and cargo install cargo-deb during dist packaging",
+      "evidence": ["yazi-build/build.rs:22", "yazi-fm/build.rs:26", "yazi-build/src/dest.rs:35"],
+      "what": "Rust package registry from which cargo install yazi-build triggers self-bootstrapping and cargo install cargo-deb fetches the Debian packager.",
+      "proof": [
+        {"at": "yazi-build/build.rs:22", "has": "/registry/src/index.crates.io-"},
+        {"at": "yazi-build/src/dest.rs:35", "has": "args([\"install\", \"cargo-deb\"])"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Startup and configuration loading",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": [
+        "User",
+        "Terminal",
+        "Event loop and actor dispatcher",
+        "Configuration loader",
+        "Configuration directory",
+        "State and log directory",
+        "Terminal and image adapter",
+        "DDS IPC broker",
+        "DDS socket file",
+        "DDS persisted state",
+        "Lua runtime and bindings",
+        "Preset Lua plugins",
+        "File manager workspace"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Terminal", "data": "yazi launch command with optional entries and flags", "kind": "attiva", "cite": "yazi-fm/src/main.rs:12", "has": "async fn main()"},
+        {"from": "Terminal", "to": "Event loop and actor dispatcher", "data": "TTY process start and terminal input stream", "kind": "attiva", "cite": "yazi-fm/src/main.rs:25", "has": "yazi_fm::serve(events)"},
+        {"from": "Event loop and actor dispatcher", "to": "State and log directory", "data": "debug trace log stream when YAZI_LOG is set", "kind": "scrive", "cite": "yazi-fm/src/logs.rs:29", "has": "File::create(&log_path)"},
+        {"from": "Event loop and actor dispatcher", "to": "Terminal and image adapter", "data": "terminal raw mode setup and emulator capability probe", "kind": "chiama", "cite": "yazi-fm/src/main.rs:43", "has": "yazi_emulator::setup()"},
+        {"from": "Terminal and image adapter", "to": "Terminal", "data": "terminal query escape sequences and alternate screen switch", "kind": "chiama", "cite": "yazi-fm/src/app/app.rs:33", "has": "Raterm::start()"},
+        {"from": "Event loop and actor dispatcher", "to": "Configuration loader", "data": "configuration initialization request", "kind": "chiama", "cite": "yazi-fm/src/main.rs:45", "has": "yazi_config::setup()"},
+        {"from": "Configuration directory", "to": "Configuration loader", "data": "yazi.toml, keymap.toml, theme.toml, vfs.toml, and flavor files", "kind": "legge", "cite": "yazi-config/src/lib.rs:38", "has": "yazi::Yazi::read()"},
+        {"from": "Event loop and actor dispatcher", "to": "DDS IPC broker", "data": "background DDS client and server election start", "kind": "chiama", "cite": "yazi-fm/src/main.rs:47", "has": "yazi_dds::serve()"},
+        {"from": "DDS IPC broker", "to": "DDS socket file", "data": "connect to existing socket or bind new DDS server listener", "kind": "usa", "cite": "yazi-dds/src/client.rs:89", "has": "Stream::connect().await"},
+        {"from": "State and log directory", "to": "DDS persisted state", "data": "persisted @-prefixed state lines from .dds", "kind": "legge", "cite": "yazi-dds/src/state.rs:76", "has": "Xdg::state_dir().join(\".dds\")"},
+        {"from": "DDS persisted state", "to": "DDS IPC broker", "data": "restored cross-instance state broadcast on server election", "kind": "legge", "cite": "yazi-dds/src/client.rs:99", "has": "STATE.load_or_create().await"},
+        {"from": "Event loop and actor dispatcher", "to": "Lua runtime and bindings", "data": "Lua 5.5 VM initialization request", "kind": "chiama", "cite": "yazi-fm/src/main.rs:49", "has": "yazi_plugin::setup().await"},
+        {"from": "Configuration directory", "to": "Lua runtime and bindings", "data": "user init.lua startup script", "kind": "legge", "cite": "yazi-plugin/src/standard.rs:75", "has": "Xdg::config_dir().join(\"init.lua\")"},
+        {"from": "Lua runtime and bindings", "to": "Preset Lua plugins", "data": "setup of dds, extract, place, and trash plugins", "kind": "chiama", "cite": "yazi-plugin/preset/setup.lua:3", "has": "require(\"dds\"):setup()"},
+        {"from": "Event loop and actor dispatcher", "to": "File manager workspace", "data": "initial Root layout reflow and Ratatui frame render", "kind": "chiama", "cite": "yazi-fm/src/app/render.rs:35", "has": "Root::new(core)"},
+        {"from": "File manager workspace", "to": "Terminal", "data": "rendered terminal cell buffer", "kind": "trasferisce", "cite": "yazi-fm/src/root.rs:26", "has": "Renderer::new(self.core, \"Root\")"}
+      ],
+      "entries": [
+        {"node": "Event loop and actor dispatcher", "kind": "avvio di un processo", "what": "yazi binary launched from a terminal"}
+      ],
+      "effects": [
+        {"node": "File manager workspace", "kind": "shown value", "what": "initial three-pane file manager frame displayed on the terminal"},
+        {"node": "DDS IPC broker", "kind": "state change", "what": "instance joined or elected as DDS broker on .dds.sock"}
+      ]
+    },
+    {
+      "name": "Directory browsing and live file watching",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "File manager workspace",
+        "Event loop and actor dispatcher",
+        "Virtual filesystem engine",
+        "Local filesystem",
+        "File watcher",
+        "DDS IPC broker",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "User", "to": "File manager workspace", "data": "navigation key or mouse click (enter, leave, arrow, cd)", "kind": "attiva", "cite": "yazi-fm/src/router.rs:17", "has": "pub(super) fn route(&mut self, key: KeyEvent)"},
+        {"from": "File manager workspace", "to": "Event loop and actor dispatcher", "data": "matched keymap chord dispatched as cd or refresh action", "kind": "chiama", "cite": "yazi-fm/src/router.rs:55", "has": "Dispatcher::new(self.app).dispatch_seq"},
+        {"from": "Event loop and actor dispatcher", "to": "File watcher", "data": "directory refresh request and watched folder set", "kind": "chiama", "cite": "yazi-actor/src/mgr/refresh.rs:22", "has": "cx.core.mgr.watcher.refresher.request("},
+        {"from": "Local filesystem", "to": "Virtual filesystem engine", "data": "directory entries and file metadata", "kind": "legge", "cite": "yazi-vfs/src/engine/engines.rs:94", "has": "async fn read_dir(self)"},
+        {"from": "Virtual filesystem engine", "to": "File watcher", "data": "scanned directory listing for active and parent folders", "kind": "legge", "cite": "yazi-watcher/src/refresher.rs:148", "has": "Entries::from_dir_bulk(&prev.url)"},
+        {"from": "Local filesystem", "to": "File watcher", "data": "OS filesystem modification notifications", "kind": "attiva", "cite": "yazi-watcher/src/watcher.rs:92", "has": "backend.watch(&mut watchee)"},
+        {"from": "File watcher", "to": "Event loop and actor dispatcher", "data": "FilesOp updates pushed into event queue", "kind": "chiama", "cite": "yazi-watcher/src/watcher.rs:55", "has": "self.reporter.report(urls)"},
+        {"from": "Event loop and actor dispatcher", "to": "DDS IPC broker", "data": "after-cd event payload published to subscribers", "kind": "scrive", "cite": "yazi-actor/src/mgr/cd.rs:53", "has": "Pubsub::pub_after_cd"},
+        {"from": "Event loop and actor dispatcher", "to": "File manager workspace", "data": "updated parent, current, and hovered folder state", "kind": "chiama", "cite": "yazi-fm/src/app/render.rs:35", "has": "Root::new(core)"},
+        {"from": "File manager workspace", "to": "Terminal", "data": "redrawn file lists and header path", "kind": "trasferisce", "cite": "yazi-fm/src/root.rs:26", "has": "Renderer::new(self.core, \"Root\")"}
+      ],
+      "entries": [
+        {"node": "File manager workspace", "kind": "controllo dell'interfaccia", "what": "keyboard or mouse directory navigation"},
+        {"node": "File watcher", "kind": "evento del sistema operativo", "what": "filesystem change event in a watched directory"}
+      ],
+      "effects": [
+        {"node": "File manager workspace", "kind": "shown value", "what": "updated directory contents in parent and current panes"},
+        {"node": "DDS IPC broker", "kind": "state change", "what": "cd event broadcast to local and remote subscribers"}
+      ]
+    },
+    {
+      "name": "File preview and inline image rendering",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "User",
+        "File manager workspace",
+        "Event loop and actor dispatcher",
+        "Task scheduler",
+        "Lua runtime and bindings",
+        "Preset Lua plugins",
+        "Local external CLI tools",
+        "Preview cache directory",
+        "Terminal and image adapter",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "User", "to": "File manager workspace", "data": "hover or scroll preview action", "kind": "attiva", "cite": "yazi-actor/src/mgr/peek.rs:16", "has": "fn act(cx: &mut Ctx, form: Self::Form)"},
+        {"from": "File manager workspace", "to": "Event loop and actor dispatcher", "data": "peek action for hovered file and MIME type", "kind": "chiama", "cite": "yazi-actor/src/mgr/peek.rs:61", "has": "cx.preview_mut().go(hovered, mime, form.force)"},
+        {"from": "Event loop and actor dispatcher", "to": "Task scheduler", "data": "background MIME fetch and media preload jobs", "kind": "chiama", "cite": "yazi-actor/src/mgr/update_paged.rs:23", "has": "cx.tasks.fetch_paged(cx.tab(), targets, &cx.mgr.mimetype)"},
+        {"from": "Task scheduler", "to": "Lua runtime and bindings", "data": "async fetcher and preloader invocations", "kind": "chiama", "cite": "yazi-scheduler/src/preload/preload.rs:39", "has": "Runner::preload("},
+        {"from": "Event loop and actor dispatcher", "to": "Lua runtime and bindings", "data": "previewer peek job matching file MIME rule", "kind": "chiama", "cite": "yazi-core/src/tab/preview_mut.rs:70", "has": "Runner::peek(&job)"},
+        {"from": "Lua runtime and bindings", "to": "Preset Lua plugins", "data": "peek or preload call to matched plugin (code, image, video, pdf, archive, json, svg, font, file)", "kind": "chiama", "cite": "yazi-config/preset/yazi-default.toml:152", "has": "previewers = ["},
+        {"from": "Preset Lua plugins", "to": "Local external CLI tools", "data": "subprocess invocation of ffmpeg, pdftoppm, magick, resvg, jq, 7zz, or file", "kind": "chiama", "cite": "yazi-plugin/preset/plugins/pdf.lua:37", "has": "Command(\"pdftoppm\")"},
+        {"from": "Preset Lua plugins", "to": "Preview cache directory", "data": "rendered thumbnail or rasterized preview image", "kind": "scrive", "cite": "yazi-plugin/src/utils/image.rs:45", "has": "Image::precache(src, dist)"},
+        {"from": "Preview cache directory", "to": "Terminal and image adapter", "data": "cached preview image path for encoding", "kind": "legge", "cite": "yazi-plugin/src/utils/image.rs:29", "has": "ADAPTOR.image_show(path, *rect)"},
+        {"from": "Terminal and image adapter", "to": "Local external CLI tools", "data": "fallback display via ueberzugpp or chafa when no native graphics protocol is active", "kind": "chiama", "cite": "yazi-adapter/src/drivers/chafa.rs:17", "has": "Command::new(\"chafa\")"},
+        {"from": "Terminal and image adapter", "to": "Terminal", "data": "Kitty, Sixel, or iTerm2 inline graphics escape sequences", "kind": "trasferisce", "cite": "yazi-adapter/src/adapter.rs:45", "has": "driver.image_show(path, max).await"},
+        {"from": "Preset Lua plugins", "to": "File manager workspace", "data": "preview text or widget layout via ya.preview_widget", "kind": "trasferisce", "cite": "yazi-fm/src/mgr/preview.rs:25", "has": "for w in &lock.data"}
+      ],
+      "entries": [
+        {"node": "File manager workspace", "kind": "controllo dell'interfaccia", "what": "moving cursor onto a file or scrolling the preview pane"}
+      ],
+      "effects": [
+        {"node": "Terminal", "kind": "shown value", "what": "syntax-highlighted text, directory listing, archive tree, or inline raster image rendered in the preview pane"},
+        {"node": "Preview cache directory", "kind": "state change", "what": "preloaded preview artifacts cached on disk"}
+      ]
+    },
+    {
+      "name": "File inspection in spotter overlay",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "File manager workspace",
+        "Event loop and actor dispatcher",
+        "Lua runtime and bindings",
+        "Preset Lua plugins",
+        "File spotter overlay",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "User", "to": "File manager workspace", "data": "Tab key to spot hovered or selected files", "kind": "attiva", "cite": "yazi-config/preset/keymap-default.toml:61", "has": "run = \"spot\""},
+        {"from": "File manager workspace", "to": "Event loop and actor dispatcher", "data": "spot action with hovered file or multi-file selection", "kind": "chiama", "cite": "yazi-actor/src/mgr/spot.rs:32", "has": "cx.spot_mut().go(hovered, mime, form.force)"},
+        {"from": "Event loop and actor dispatcher", "to": "Lua runtime and bindings", "data": "spot job for matched spotter plugin", "kind": "chiama", "cite": "yazi-core/src/spot/spot_mut.rs:54", "has": "Runner::spot("},
+        {"from": "Lua runtime and bindings", "to": "Preset Lua plugins", "data": "spot method call on file, image, video, folder, trash, or multi spotter", "kind": "chiama", "cite": "yazi-plugin/preset/plugins/file.lua:20", "has": "function M:spot(job)"},
+        {"from": "Preset Lua plugins", "to": "File spotter overlay", "data": "structured metadata table sent via ya.spot_table", "kind": "scrive", "cite": "yazi-plugin/preset/plugins/file.lua:21", "has": "ya.spot_table("},
+        {"from": "File spotter overlay", "to": "Terminal", "data": "centered metadata table overlay", "kind": "trasferisce", "cite": "yazi-fm/src/root.rs:36", "has": "spot::Spot::new(self.core).render(area, buf)"}
+      ],
+      "entries": [
+        {"node": "File manager workspace", "kind": "controllo dell'interfaccia", "what": "Tab keybinding invoking spot"}
+      ],
+      "effects": [
+        {"node": "File spotter overlay", "kind": "shown value", "what": "modal file metadata and matched plugins table"}
+      ]
+    },
+    {
+      "name": "Asynchronous file operations and task tracking",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "User",
+        "File manager workspace",
+        "Interactive overlays",
+        "Event loop and actor dispatcher",
+        "Task scheduler",
+        "Virtual filesystem engine",
+        "Local filesystem",
+        "DDS IPC broker",
+        "Task manager overlay",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "User", "to": "File manager workspace", "data": "paste, trash, delete, rename, or create key command", "kind": "attiva", "cite": "yazi-config/preset/keymap-default.toml:77", "has": "run = \"remove\""},
+        {"from": "File manager workspace", "to": "Interactive overlays", "data": "confirmation or name input dialog", "kind": "chiama", "cite": "yazi-actor/src/mgr/remove.rs:34", "has": "let confirm = confirm!("},
+        {"from": "Interactive overlays", "to": "Event loop and actor dispatcher", "data": "confirmed targets dispatched to remove_do or paste", "kind": "chiama", "cite": "yazi-actor/src/mgr/remove.rs:41", "has": "MgrProxy::remove_do"},
+        {"from": "Event loop and actor dispatcher", "to": "Task scheduler", "data": "queued file copy, move, delete, trash, or link job", "kind": "chiama", "cite": "yazi-actor/src/mgr/paste.rs:22", "has": "cx.core.tasks.file_move"},
+        {"from": "Task scheduler", "to": "Virtual filesystem engine", "data": "async filesystem mutation operations", "kind": "chiama", "cite": "yazi-scheduler/src/file/file.rs:33", "has": "engine::same_entry"},
+        {"from": "Virtual filesystem engine", "to": "Local filesystem", "data": "copied, moved, linked, trashed, or deleted files", "kind": "scrive", "cite": "yazi-vfs/src/engine/engines.rs:115", "has": "async fn remove_file(&self)"},
+        {"from": "Task scheduler", "to": "DDS IPC broker", "data": "batched move, copy, link, trash, and delete pump events", "kind": "scrive", "cite": "yazi-scheduler/src/file/file.rs:215", "has": "Pump::push_symlink"},
+        {"from": "Task scheduler", "to": "Task manager overlay", "data": "ongoing task queue and byte/file progress counters", "kind": "legge", "cite": "yazi-core/src/tasks/tasks.rs:61", "has": "self.scheduler.ongoing.lock().values()"},
+        {"from": "Task manager overlay", "to": "Terminal", "data": "task list modal with progress and cancellation state", "kind": "trasferisce", "cite": "yazi-fm/src/root.rs:32", "has": "tasks::Tasks::new(self.core).render(area, buf)"}
+      ],
+      "entries": [
+        {"node": "File manager workspace", "kind": "controllo dell'interfaccia", "what": "file mutation keybinding (p, d, D, a, r) or task manager toggle (w)"}
+      ],
+      "effects": [
+        {"node": "Local filesystem", "kind": "state change", "what": "files copied, moved, created, trashed, or deleted"},
+        {"node": "Task manager overlay", "kind": "shown value", "what": "live task queue progress and completion state"}
+      ]
+    },
+    {
+      "name": "Interactive shell execution and file opening",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "File manager workspace",
+        "Interactive overlays",
+        "Event loop and actor dispatcher",
+        "Task scheduler",
+        "Preview cache directory",
+        "Local external CLI tools",
+        "Local filesystem",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "User", "to": "File manager workspace", "data": "open, interactive shell, or bulk rename key command", "kind": "attiva", "cite": "yazi-config/preset/keymap-default.toml:66", "has": "run = \"open\""},
+        {"from": "File manager workspace", "to": "Interactive overlays", "data": "open-with picker or shell command prompt", "kind": "chiama", "cite": "yazi-actor/src/mgr/open_do.rs:44", "has": "PickProxy::show("},
+        {"from": "Interactive overlays", "to": "Event loop and actor dispatcher", "data": "selected opener rule or shell command string", "kind": "chiama", "cite": "yazi-actor/src/mgr/shell.rs:41", "has": "Some(InputEvent::Submit(e))"},
+        {"from": "Event loop and actor dispatcher", "to": "Preview cache directory", "data": "temporary bulk-rename path list written before opening editor", "kind": "scrive", "cite": "yazi-actor/src/mgr/bulk_rename.rs:49", "has": "YAZI.preview.tmpfile(\"bulk-rename\")"},
+        {"from": "Event loop and actor dispatcher", "to": "Task scheduler", "data": "ShellOpt process execution request", "kind": "chiama", "cite": "yazi-actor/src/mgr/open_do.rs:75", "has": "TasksProxy::process_open(ShellOpt"},
+        {"from": "Task scheduler", "to": "Local external CLI tools", "data": "spawned shell (sh/cmd.exe), $EDITOR, or OS opener", "kind": "chiama", "cite": "yazi-scheduler/src/process/process.rs:27", "has": "super::shell(task.into()).await"},
+        {"from": "Local external CLI tools", "to": "Terminal", "data": "inherited TTY stdio during blocking interactive commands", "kind": "trasferisce", "cite": "yazi-scheduler/src/process/shell.rs:23", "has": "Stdio::inherit()"},
+        {"from": "Event loop and actor dispatcher", "to": "Local filesystem", "data": "selected file paths written to --chooser-file when opened in chooser mode", "kind": "scrive", "cite": "yazi-actor/src/app/quit.rs:55", "has": "Local::regular(p).write(s.encoded_bytes())"}
+      ],
+      "entries": [
+        {"node": "File manager workspace", "kind": "controllo dell'interfaccia", "what": "open (Enter/o/O), shell (;/ :), or bulk rename action"}
+      ],
+      "effects": [
+        {"node": "Local external CLI tools", "kind": "state change", "what": "external opener, editor, or shell command executed"},
+        {"node": "Local filesystem", "kind": "state change", "what": "bulk-renamed files updated or --chooser-file written"}
+      ]
+    },
+    {
+      "name": "Remote SFTP browsing and file transfer",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "User",
+        "Configuration directory",
+        "Configuration loader",
+        "File manager workspace",
+        "Event loop and actor dispatcher",
+        "Task scheduler",
+        "Virtual filesystem engine",
+        "Remote SFTP server",
+        "Preview cache directory"
+      ],
+      "arrows": [
+        {"from": "Configuration directory", "to": "Configuration loader", "data": "SFTP service host, port, user, and auth settings from vfs.toml", "kind": "legge", "cite": "yazi-config/src/vfs/vfs.rs:46", "has": "Xdg::config_dir().join(\"vfs.toml\")"},
+        {"from": "Configuration loader", "to": "Virtual filesystem engine", "data": "parsed ServiceSftp configuration and SSH_AUTH_SOCK agent path", "kind": "legge", "cite": "yazi-vfs/src/engine/sftp/sftp.rs:157", "has": "let config: Arc<ServiceSftp> = VFS.service(auth)?;"},
+        {"from": "User", "to": "File manager workspace", "data": "navigation or file download/upload on an sftp:// URL", "kind": "attiva", "cite": "yazi-config/preset/yazi-default.toml:63", "has": "ya emit download --open %S"},
+        {"from": "File manager workspace", "to": "Event loop and actor dispatcher", "data": "remote directory read or download/upload action", "kind": "chiama", "cite": "yazi-actor/src/mgr/download.rs:23", "has": "fn act(cx: &mut Ctx, form: Self::Form)"},
+        {"from": "Event loop and actor dispatcher", "to": "Task scheduler", "data": "queued remote download or upload task", "kind": "chiama", "cite": "yazi-actor/src/mgr/download.rs:33", "has": "scheduler.file_download(url.clone())"},
+        {"from": "Task scheduler", "to": "Virtual filesystem engine", "data": "SFTP file transfer or directory listing operation", "kind": "chiama", "cite": "yazi-vfs/src/engine/sftp/sftp.rs:158", "has": "let pool = Conn::pool(config.clone())"},
+        {"from": "Virtual filesystem engine", "to": "Remote SFTP server", "data": "pooled SSH handshake, authentication, and SFTP subsystem requests", "kind": "chiama", "cite": "yazi-vfs/src/engine/sftp/conn.rs:108", "has": "channel.request_subsystem(true, \"sftp\")"},
+        {"from": "Remote SFTP server", "to": "Virtual filesystem engine", "data": "remote directory entries and file byte streams", "kind": "trasferisce", "cite": "yazi-vfs/src/engine/sftp/conn.rs:48", "has": "yazi_sftp::Operator::make"},
+        {"from": "Virtual filesystem engine", "to": "Preview cache directory", "data": "downloaded remote files cached locally for preview and editing", "kind": "scrive", "cite": "yazi-scheduler/src/file/file.rs:379", "has": "engine::copy(&task.target, &successor, stat, false)"}
+      ],
+      "entries": [
+        {"node": "File manager workspace", "kind": "controllo dell'interfaccia", "what": "entering or opening a remote sftp:// VFS URL"}
+      ],
+      "effects": [
+        {"node": "Remote SFTP server", "kind": "state change", "what": "remote files read, uploaded, or modified over SFTP"},
+        {"node": "Preview cache directory", "kind": "state change", "what": "remote file cached locally"}
+      ]
+    },
+    {
+      "name": "Cross-instance remote control and pub-sub via DDS",
+      "area": "comunicazioni",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "DDS CLI commands",
+        "DDS socket file",
+        "DDS IPC broker",
+        "Event loop and actor dispatcher",
+        "Lua runtime and bindings",
+        "Preset Lua plugins"
+      ],
+      "arrows": [
+        {"from": "User", "to": "DDS CLI commands", "data": "ya emit, emit-to, exec, pub, pub-to, or sub command", "kind": "attiva", "cite": "yazi-cli/src/main.rs:20", "has": "match Args::parse().command"},
+        {"from": "DDS CLI commands", "to": "DDS socket file", "data": "line-delimited Hi/Payload/Bye message over Unix domain socket", "kind": "chiama", "cite": "yazi-cli/src/dds/shot.rs:25", "has": "Stream::connect().await"},
+        {"from": "DDS socket file", "to": "DDS IPC broker", "data": "incoming client connection and serialized DDS message", "kind": "legge", "cite": "yazi-dds/src/server.rs:25", "has": "listener.accept().await"},
+        {"from": "DDS IPC broker", "to": "Event loop and actor dispatcher", "data": "dispatched accept_payload event for target instance", "kind": "chiama", "cite": "yazi-dds/src/payload.rs:56", "has": "relay!(app:accept_payload)"},
+        {"from": "Event loop and actor dispatcher", "to": "Lua runtime and bindings", "data": "remote subscription callback lookup and Lua invocation", "kind": "chiama", "cite": "yazi-actor/src/app/accept_payload.rs:35", "has": "callback.call::<()>(body.clone())"},
+        {"from": "Lua runtime and bindings", "to": "Preset Lua plugins", "data": "dds-emit or dds-exec message handled by dds.lua", "kind": "chiama", "cite": "yazi-plugin/preset/plugins/dds.lua:20", "has": "ps.sub_remote(\"dds-emit\""},
+        {"from": "Preset Lua plugins", "to": "DDS IPC broker", "data": "dds-exec-result JSON reply published back to caller", "kind": "scrive", "cite": "yazi-plugin/preset/plugins/dds.lua:25", "has": "ps.pub_to(t[1], \"dds-exec-result\""},
+        {"from": "DDS IPC broker", "to": "DDS CLI commands", "data": "subscribed event stream or JSON execution result", "kind": "trasferisce", "cite": "yazi-cli/src/dds/exec.rs:62", "has": "Some(kind) if kind == reply_kind"}
+      ],
+      "entries": [
+        {"node": "DDS CLI commands", "kind": "comando", "what": "ya emit, ya emit-to, ya exec, ya pub, ya pub-to, or ya sub"}
+      ],
+      "effects": [
+        {"node": "Event loop and actor dispatcher", "kind": "state change", "what": "remote action executed on the target Yazi instance"},
+        {"node": "DDS CLI commands", "kind": "returned value", "what": "JSON result or live pub-sub messages printed to stdout"}
+      ]
+    },
+    {
+      "name": "Cross-instance state persistence",
+      "area": "dati dell'utente",
+      "types": ["dati", "tecnico"],
+      "nodes": [
+        "Event loop and actor dispatcher",
+        "DDS IPC broker",
+        "DDS persisted state",
+        "State and log directory",
+        "Local filesystem"
+      ],
+      "arrows": [
+        {"from": "Event loop and actor dispatcher", "to": "DDS IPC broker", "data": "@yank state published on yank/unyank", "kind": "scrive", "cite": "yazi-core/src/mgr/yanked.rs:85", "has": "Pubsub::pub_after_yank"},
+        {"from": "DDS IPC broker", "to": "DDS persisted state", "data": "updated @-prefixed key stored in server state map", "kind": "scrive", "cite": "yazi-dds/src/server.rs:76", "has": "STATE.set(kind, sender, body)"},
+        {"from": "DDS persisted state", "to": "State and log directory", "data": "sorted @-state entries drained to .dds on shutdown", "kind": "stessa informazione", "cite": "yazi-dds/src/state.rs:64", "has": "RwFile::create(state_dir.join(\".dds\"))"},
+        {"from": "Event loop and actor dispatcher", "to": "DDS persisted state", "data": "drain trigger during application quit", "kind": "chiama", "cite": "yazi-actor/src/app/quit.rs:32", "has": "yazi_dds::STATE.drain()"},
+        {"from": "Event loop and actor dispatcher", "to": "Local filesystem", "data": "final working directory written to --cwd-file on quit", "kind": "scrive", "cite": "yazi-actor/src/app/quit.rs:49", "has": "Local::regular(p).write(cwd.to_strand().encoded_bytes())"}
+      ],
+      "entries": [
+        {"node": "Event loop and actor dispatcher", "kind": "controllo dell'interfaccia", "what": "yank action or quit command"}
+      ],
+      "effects": [
+        {"node": "State and log directory", "kind": "state change", "what": "persisted .dds state file updated on disk"},
+        {"node": "Local filesystem", "kind": "state change", "what": "final cwd saved to --cwd-file when configured"}
+      ]
+    },
+    {
+      "name": "Plugin and flavor package installation from GitHub",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Package manager",
+        "Configuration directory",
+        "GitHub",
+        "Local external CLI tools",
+        "Package cache directory",
+        "Lua runtime and bindings"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Package manager", "data": "ya pkg add, install, upgrade, or delete command", "kind": "attiva", "cite": "yazi-cli/src/main.rs:52", "has": "Command::Pkg(cmd)"},
+        {"from": "Configuration directory", "to": "Package manager", "data": "existing plugin and flavor pins from package.toml", "kind": "legge", "cite": "yazi-cli/src/package/package.rs:18", "has": "Local::regular(&Self::toml()).read_to_string()"},
+        {"from": "Package manager", "to": "Local external CLI tools", "data": "git clone, fetch, checkout, and rev-parse invocations", "kind": "chiama", "cite": "yazi-cli/src/package/git.rs:96", "has": "Command::new(\"git\")"},
+        {"from": "Local external CLI tools", "to": "GitHub", "data": "HTTPS Git clone or fetch of https://github.com/<owner>/<repo>.git", "kind": "chiama", "cite": "yazi-cli/src/package/dependency.rs:32", "has": "https://github.com/{}.git"},
+        {"from": "GitHub", "to": "Package cache directory", "data": "cloned repository checkout cached under packages/<xxhash>", "kind": "trasferisce", "cite": "yazi-cli/src/package/add.rs:14", "has": "Git::clone(&self.remote(), &path)"},
+        {"from": "Package cache directory", "to": "Package manager", "data": "materialized Lua plugin or flavor source and asset files", "kind": "legge", "cite": "yazi-cli/src/package/deploy.rs:12", "has": "self.local().join(&self.child)"},
+        {"from": "Package manager", "to": "Configuration directory", "data": "deployed plugins/*.yazi or flavors/*.yazi files and updated package.toml", "kind": "scrive", "cite": "yazi-cli/src/package/package.rs:135", "has": "Local::regular(&Self::toml()).write(s)"},
+        {"from": "Configuration directory", "to": "Lua runtime and bindings", "data": "installed user Lua plugins loaded on demand", "kind": "legge", "cite": "yazi-runner/src/loader/loader.rs:107", "has": "Xdg::config_dir().join(format!(\"plugins/{plugin}.yazi/{entry}.lua\"))"}
+      ],
+      "entries": [
+        {"node": "Package manager", "kind": "comando", "what": "ya pkg add, install, upgrade, or delete"}
+      ],
+      "effects": [
+        {"node": "Configuration directory", "kind": "state change", "what": "plugins/ or flavors/ deployed and package.toml updated with revision and hash"}
+      ]
+    },
+    {
+      "name": "Preview cache clearing and environment diagnostics",
+      "area": "esercizio",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "CLI diagnostics and cache commands",
+        "Configuration loader",
+        "Configuration directory",
+        "Preview cache directory",
+        "Terminal"
+      ],
+      "arrows": [
+        {"from": "User", "to": "CLI diagnostics and cache commands", "data": "ya cache clear or ya env command", "kind": "attiva", "cite": "yazi-cli/src/main.rs:91", "has": "Command::Cache(cmd)"},
+        {"from": "CLI diagnostics and cache commands", "to": "Configuration loader", "data": "configuration load for preview.cache_dir and flavor settings", "kind": "chiama", "cite": "yazi-cli/src/main.rs:93", "has": "yazi_config::setup()?"},
+        {"from": "Configuration directory", "to": "Configuration loader", "data": "user yazi.toml and theme.toml settings", "kind": "legge", "cite": "yazi-config/src/lib.rs:38", "has": "yazi::Yazi::read()"},
+        {"from": "CLI diagnostics and cache commands", "to": "Preview cache directory", "data": "recursive removal of default preview cache directory", "kind": "scrive", "cite": "yazi-cli/src/cache/clear.rs:13", "has": "std::fs::remove_dir_all(path)?"},
+        {"from": "CLI diagnostics and cache commands", "to": "Terminal", "data": "emulator probe and formatted diagnostic report", "kind": "chiama", "cite": "yazi-cli/src/env/env.rs:18", "has": "Emulator::probe().await?"}
+      ],
+      "entries": [
+        {"node": "CLI diagnostics and cache commands", "kind": "comando", "what": "ya cache clear or ya env"}
+      ],
+      "effects": [
+        {"node": "Preview cache directory", "kind": "state change", "what": "cached previews removed when using default cache_dir"},
+        {"node": "Terminal", "kind": "shown value", "what": "diagnostic report of Yazi, config, terminal emulator, adapter, and tool versions"}
+      ]
+    },
+    {
+      "name": "Workspace CI testing, linting, and Nix caching",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI test and check workflows",
+        "Distribution packages",
+        "Cachix"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "push to main or pull request", "kind": "attiva", "cite": ".github/workflows/test.yml:4", "has": "push:"},
+        {"from": "Github Actions", "to": "CI test and check workflows", "data": "matrix test, clippy, rustfmt, stylua, and Nix flake jobs", "kind": "attiva", "cite": ".github/workflows/test.yml:21", "has": "os: [ubuntu-latest, windows-latest, macos-latest]"},
+        {"from": "CI test and check workflows", "to": "Distribution packages", "data": "nix build -L against flake.nix", "kind": "chiama", "cite": ".github/workflows/cachix.yml:30", "has": "nix build -L"},
+        {"from": "CI test and check workflows", "to": "Cachix", "data": "built Nix store paths pushed to yazi cache", "kind": "scrive", "cite": ".github/workflows/cachix.yml:24", "has": "cachix/cachix-action@v17"}
+      ],
+      "entries": [
+        {"node": "CI test and check workflows", "kind": "evento del repository", "what": "push to main or pull request"}
+      ],
+      "effects": [
+        {"node": "CI test and check workflows", "kind": "returned value", "what": "pass/fail status for Linux, macOS, Windows, FreeBSD tests, clippy, rustfmt, and stylua"},
+        {"node": "Cachix", "kind": "state change", "what": "Nix flake build outputs cached"}
+      ]
+    },
+    {
+      "name": "Cross-platform release packaging and distribution",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "Release and publish workflows",
+        "GitHub Container Registry",
+        "Build xtask tool",
+        "Distribution packages",
+        "crates.io",
+        "GitHub",
+        "Snap Store",
+        "WinGet"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "version tag v*.*.*, push to main, or published release", "kind": "attiva", "cite": ".github/workflows/draft.yml:6", "has": "tags: [\"v[0-9]+.[0-9]+.[0-9]+\"]"},
+        {"from": "Github Actions", "to": "Release and publish workflows", "data": "draft.yml and publish.yml release jobs", "kind": "attiva", "cite": ".github/workflows/draft.yml:16", "has": "build-unix:"},
+        {"from": "Release and publish workflows", "to": "GitHub Container Registry", "data": "cross-rs Linux musl build container images", "kind": "usa", "cite": ".github/workflows/draft.yml:109", "has": "ghcr.io/cross-rs/"},
+        {"from": "Release and publish workflows", "to": "Build xtask tool", "data": "scripts/build.sh and cargo xtask dist cross-compilation", "kind": "chiama", "cite": ".github/workflows/draft.yml:93", "has": "cargo xtask dist --target"},
+        {"from": "Build xtask tool", "to": "crates.io", "data": "cargo install cargo-deb during Linux archive packaging", "kind": "usa", "cite": "yazi-build/src/dest.rs:35", "has": "args([\"install\", \"cargo-deb\"])"},
+        {"from": "Build xtask tool", "to": "Distribution packages", "data": "Debian .deb metadata (yazi-packing) and shell completions from assets/", "kind": "usa", "cite": "yazi-build/src/dest.rs:40", "has": "\"yazi-packing\""},
+        {"from": "Release and publish workflows", "to": "Distribution packages", "data": "snapcraft and WiX MSI installer builds", "kind": "chiama", "cite": ".github/workflows/draft.yml:190", "has": "wix build assets/msi.wxs"},
+        {"from": "Release and publish workflows", "to": "GitHub", "data": "draft/nightly releases, shipped tag, and yazi-rs/builds APT dispatch", "kind": "scrive", "cite": ".github/workflows/draft.yml:236", "has": "softprops/action-gh-release@v3"},
+        {"from": "Release and publish workflows", "to": "Snap Store", "data": "snap package upload to edge/candidate and promotion to stable", "kind": "scrive", "cite": ".github/workflows/publish.yml:63", "has": "snapcraft promote yazi"},
+        {"from": "Release and publish workflows", "to": "WinGet", "data": "sxyazi.yazi Windows zip and MSI release submission", "kind": "scrive", "cite": ".github/workflows/publish.yml:48", "has": "vedantmgoyal9/winget-releaser@main"}
+      ],
+      "entries": [
+        {"node": "Release and publish workflows", "kind": "evento del repository", "what": "push to main, version tag v*.*.*, workflow_dispatch, or published GitHub release"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "nightly or draft GitHub Release created and APT build dispatched"},
+        {"node": "Snap Store", "kind": "state change", "what": "Snap uploaded or promoted to stable"},
+        {"node": "WinGet", "kind": "state change", "what": "WinGet manifest updated for sxyazi.yazi"}
+      ]
+    },
+    {
+      "name": "Automated dependency and issue maintenance",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": [
+        "Dependabot",
+        "Github Actions",
+        "Issue and dependency bots",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Issue and dependency bots", "to": "Dependabot", "data": "weekly github-actions update schedule", "kind": "legge", "cite": ".github/dependabot.yml:3", "has": "package-ecosystem: \"github-actions\""},
+        {"from": "Dependabot", "to": "GitHub", "data": "automated pull requests updating workflow action versions", "kind": "scrive", "cite": ".github/dependabot.yml:9", "has": "commit-message:"},
+        {"from": "Github Actions", "to": "Issue and dependency bots", "data": "daily cron (lock.yml) and hourly cron (no-response.yml) schedules for thread locking and issue triage", "kind": "attiva", "cite": ".github/workflows/lock.yml:5", "has": "cron: \"5 3 * * *\""},
+        {"from": "Issue and dependency bots", "to": "GitHub", "data": "issue/PR validation, labeling, closing, and locking updates", "kind": "scrive", "cite": ".github/workflows/no-response.yml:15", "has": "lee-dohm/no-response@v0.5.0"}
+      ],
+      "entries": [
+        {"node": "Dependabot", "kind": "orario", "what": "weekly"},
+        {"node": "Issue and dependency bots", "kind": "orario", "what": "daily cron (lock.yml), hourly cron (no-response.yml), and issue/PR events"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "dependency PRs opened and inactive issues locked or closed"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": "yazi-actor", "manifest": "yazi-actor/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-adapter", "manifest": "yazi-adapter/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-binding", "manifest": "yazi-binding/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-boot", "manifest": "yazi-boot/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-build", "manifest": "yazi-build/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-cli", "manifest": "yazi-cli/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-codegen", "manifest": "yazi-codegen/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-config", "manifest": "yazi-config/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-core", "manifest": "yazi-core/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-dds", "manifest": "yazi-dds/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-emulator", "manifest": "yazi-emulator/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-ffi", "manifest": "yazi-ffi/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-fm", "manifest": "yazi-fm/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-fs", "manifest": "yazi-fs/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-headless", "manifest": "yazi-headless/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-macro", "manifest": "yazi-macro/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-packing", "manifest": "yazi-packing/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-parser", "manifest": "yazi-parser/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-plugin", "manifest": "yazi-plugin/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-proxy", "manifest": "yazi-proxy/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-runner", "manifest": "yazi-runner/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-scheduler", "manifest": "yazi-scheduler/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-sftp", "manifest": "yazi-sftp/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-shared", "manifest": "yazi-shared/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-shim", "manifest": "yazi-shim/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-term", "manifest": "yazi-term/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-tty", "manifest": "yazi-tty/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-tui", "manifest": "yazi-tui/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-version", "manifest": "yazi-version/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-vfs", "manifest": "yazi-vfs/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-watcher", "manifest": "yazi-watcher/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "yazi-widgets", "manifest": "yazi-widgets/Cargo.toml", "kind": "cargo-crate"}
+  ],
+  "gaps": [
+    {
+      "what": "Root documentation, license, and formatter/linter configuration files (README.md, CHANGELOG.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, AGENTS.md, LICENSE, LICENSE-ICONS, .gitignore, .luarc.json, cspell.json, rustfmt.toml, stylua.toml)",
+      "why": "Documentation, legal notices, and developer editor/linter settings rather than runtime or build components; covered under the root system node only."
+    },
+    {
+      "what": "User-installed Lua plugins and custom Lua HTTP/VFS targets",
+      "why": "yazi-binding/src/http/transport.rs exposes a generic reqwest/hyper HTTP client (TCP and Unix socket) and yazi-vfs/src/engine/lua/ supports arbitrary Lua VFS providers, but no preset plugin in this repository calls external HTTP endpoints; concrete URLs depend on user-installed plugins."
+    },
+    {
+      "what": "Optional host CLI tools and terminal multiplexers",
+      "why": "Host executables (file, ffmpeg, ffprobe, pdftoppm, magick, resvg, jq, 7zz, fd, rg, fzf, zoxide, ueberzugpp, chafa, tmux, git, $EDITOR) are grouped as one external provider node because they are optional OS binaries invoked dynamically based on file MIME type, terminal capabilities, and user config."
+    },
+    {
+      "what": "yazi-rs/builds APT repository and yazi-rs/manpages repository",
+      "why": "Referenced externally by .github/workflows/draft.yml, publish.yml, and nix/yazi-unwrapped.nix; their source files live outside this checkout."
+    }
+  ]
+}

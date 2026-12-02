@@ -80,6 +80,10 @@ def install(root: str, out: str) -> None:
     callees: list = []          # index -> (key, module of a Python function)
     calls: dict = {}            # (code, offset) -> set of callee indexes
     implicit: dict = {}         # (code, offset) -> set of callee indexes
+    interval_dir = os.environ.get("DYN_INTERVAL_DIR") or None
+    interval_calls: dict = {}
+    interval_implicit: dict = {}
+    places = Places(os.path.abspath(root))
     counts = {"calls": 0, "starts": 0, "errors": 0}
     getframe = sys._getframe
     Function, Method, Builtin = types.FunctionType, types.MethodType, types.BuiltinFunctionType
@@ -126,23 +130,24 @@ def install(root: str, out: str) -> None:
             return ("c", type(fn.__self__).__module__, fn.__qualname__)
         return ("instance", kind.__module__, kind.__qualname__)
 
-    def add(table, site, key, fn):
+    def add(table, site, key, fn, mirror=None):
         index = keys.get(key)
         if index is None:
             index = keys[key] = len(callees)
             callees.append((key, getattr(fn, "__module__", None) if type(fn) in (Function, Method) else None))
-        seen = table.get(site)
-        if seen is None:
-            table[site] = {index}
-        else:
-            seen.add(index)
+        for dest in (table, mirror) if mirror is not None else (table,):
+            seen = dest.get(site)
+            if seen is None:
+                dest[site] = {index}
+            else:
+                seen.add(index)
 
     def on_call(code, offset, fn, arg0):
         try:
             if relative(code) is None:
                 return DISABLE
             counts["calls"] += 1
-            add(calls, (code, offset), key_of(fn), fn)
+            add(calls, (code, offset), key_of(fn), fn, interval_calls if interval_dir else None)
         except Exception:
             counts["errors"] += 1
         return None
@@ -162,7 +167,8 @@ def install(root: str, out: str) -> None:
             if name in CALLS or name in NOT_CALLS:
                 return None
             counts["starts"] += 1
-            add(implicit, (caller.f_code, caller.f_lasti), ("code", code, None), None)
+            add(implicit, (caller.f_code, caller.f_lasti), ("code", code, None), None,
+                interval_implicit if interval_dir else None)
         except Exception:
             counts["errors"] += 1
         return None
@@ -170,9 +176,49 @@ def install(root: str, out: str) -> None:
     def flush():
         monitoring.set_events(tool, 0)
         try:
-            write(out.replace("%p", str(os.getpid())), root, inside, relative, callees, calls, implicit, counts)
+            if out:
+                write(out.replace("%p", str(os.getpid())), root, inside, relative, callees, calls, implicit, counts,
+                      places=places)
         finally:
             monitoring.free_tool_id(tool)
+
+    if interval_dir:
+        import signal
+        import threading
+        if hasattr(signal, "SIGUSR2") and threading.current_thread() is threading.main_thread():
+            local_seq = [0]
+            try:
+                os.makedirs(interval_dir, exist_ok=True)
+                with open(os.path.join(interval_dir, f"ready-{os.getpid()}"), "w", encoding="utf-8") as stream:
+                    stream.write(str(os.getpid()))
+            except OSError:
+                pass
+
+            def on_signal(_signum, _frame):
+                monitoring.set_events(tool, 0)
+                try:
+                    try:
+                        with open(os.path.join(interval_dir, "seq"), encoding="utf-8") as stream:
+                            seq = stream.read().strip()
+                    except OSError:
+                        seq = ""
+                    if not seq:
+                        seq = str(local_seq[0])
+                        local_seq[0] += 1
+                    snap_calls, snap_implicit = dict(interval_calls), dict(interval_implicit)
+                    interval_calls.clear()
+                    interval_implicit.clear()
+                    dest = os.path.join(interval_dir, f"interval-{seq}-{os.getpid()}.json")
+                    tmp = f"{dest}.tmp"
+                    write(tmp, root, inside, relative, callees, snap_calls, snap_implicit, counts,
+                          places=places, extra={"interval": seq, "pid": os.getpid()})
+                    os.replace(tmp, dest)
+                except Exception:
+                    counts["errors"] += 1
+                finally:
+                    monitoring.set_events(tool, events.CALL | events.PY_START)
+
+            signal.signal(signal.SIGUSR2, on_signal)
 
     monitoring.register_callback(tool, events.CALL, on_call)
     monitoring.register_callback(tool, events.PY_START, on_start)
@@ -241,14 +287,14 @@ def token(node) -> tuple:
     return node.lineno, node.col_offset, ""
 
 
-def write(path, root, inside, relative, callees, calls, implicit, counts) -> None:
+def write(path, root, inside, relative, callees, calls, implicit, counts, *, places=None, extra=None) -> None:
     import ast
     import dis
     import importlib.metadata
     import json
     import sysconfig
 
-    places = Places(os.path.abspath(root))
+    places = places or Places(os.path.abspath(root))
     stdlib = {os.path.normcase(os.path.abspath(sysconfig.get_paths()[k])) + os.sep for k in ("stdlib", "platstdlib")}
     version = "%d.%d.%d" % sys.version_info[:3]
     packages: dict = {}
@@ -394,7 +440,7 @@ def write(path, root, inside, relative, callees, calls, implicit, counts) -> Non
              for (rel, line, column, name, role), entry in sorted(merged.items(), key=lambda item: str(item[0]))]
     stats = {"sites": len(sites), "callees": len(described), **counts, **unplaced}
     with open(path, "w", encoding="utf-8") as stream:
-        json.dump({"exact": True, "python": version, "stats": stats, "sites": sites}, stream)
+        json.dump({"exact": True, "python": version, "stats": stats, "sites": sites, **(extra or {})}, stream)
 
 
 def write_site(folder: str) -> None:
@@ -409,5 +455,5 @@ if __name__ == "__main__":
         write_site(sys.argv[2])
     else:
         sys.exit("usage: python_record.py site <dir>")
-elif os.environ.get("DYN_OUT") and os.environ.get("DYN_ROOT") and hasattr(sys, "monitoring"):
-    install(os.environ["DYN_ROOT"], os.environ["DYN_OUT"])
+elif (os.environ.get("DYN_OUT") or os.environ.get("DYN_INTERVAL_DIR")) and os.environ.get("DYN_ROOT") and hasattr(sys, "monitoring"):
+    install(os.environ["DYN_ROOT"], os.environ.get("DYN_OUT") or "")

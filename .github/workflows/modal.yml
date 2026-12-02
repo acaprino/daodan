@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "suite: every test; proof: the real install of stack-analyser; corpus: the stack step on the corpus; baseline: the same on develop 68b784e"
+        description: "suite: every test; proof: the real install of stack-analyser"
         type: choice
-        options: [suite, proof, corpus, baseline]
+        options: [suite, proof]
         required: true
   push:
     branches: [stack-dal-fork]
@@ -65,38 +65,3 @@ jobs:
       - name: The real install of stack-analyser, and nothing of the project executed
         if: inputs.run == 'proof'
         run: python tests/modal_pytest.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_stack_analyser.py -q -rw
-
-      - name: The stack step on the corpus
-        if: inputs.run == 'corpus'
-        working-directory: benchmarks/project-model
-        run: |
-          modal deploy modal_stack.py
-          python modal_stack.py spawn | tee "$RUNNER_TEMP/spawn.txt"
-          python "$GITHUB_WORKSPACE/benchmarks/project-model/tools/modal_wait.py" "$RUNNER_TEMP/spawn.txt"
-          python modal_stack.py fetch
-
-      - name: The same on develop before the switch
-        if: inputs.run == 'baseline'
-        run: |
-          git worktree add "$RUNNER_TEMP/base" "$BASELINE"
-          cd "$RUNNER_TEMP/base/benchmarks/project-model"
-          modal deploy modal_stack_fork.py
-          python modal_stack_fork.py spawn | tee "$RUNNER_TEMP/spawn.txt"
-          python "$GITHUB_WORKSPACE/benchmarks/project-model/tools/modal_wait.py" "$RUNNER_TEMP/spawn.txt"
-          python modal_stack_fork.py fetch
-          cp results/daodan_stack_fork.json \
-            "$GITHUB_WORKSPACE/benchmarks/project-model/results/daodan_stack_fork_develop_68b784e.json"
-
-      - name: The results file, committed to the branch
-        if: inputs.run == 'corpus' || inputs.run == 'baseline'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add benchmarks/project-model/results
-          if git diff --cached --quiet; then
-            echo "the results did not change"
-            exit 0
-          fi
-          git commit -q -m "bench(stack): i risultati di ${{ inputs.run }} su Modal (run ${{ github.run_id }})"
-          git pull -q --rebase origin "$GITHUB_REF_NAME"
-          git push -q origin "HEAD:$GITHUB_REF_NAME"

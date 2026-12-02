@@ -321,7 +321,7 @@ class EachBuildTests:
             self.assertNotIn("com.google.protobuf", self.index(tools={"": ["gradle"]})["reason"])
 
     def test_a_gradle_build_that_asks_for_a_newer_jvm_than_it_states_runs_again_on_the_one_its_error_names(self):
-        """real-app-kotlinconf without its devcontainer: a plugin needs JVM 21, the project states no JDK and the
+        """kotlinconf without its devcontainer: a plugin needs JVM 21, the project states no JDK and the
         build runs on the image's 17. It runs once more on JDK 21, the version Gradle's error names, and says so."""
         self.serve_mise()
         error = ("> Could not resolve dev.zacsweers.metro:gradle-plugin:1.5.2.\n      > Dependency requires at least"

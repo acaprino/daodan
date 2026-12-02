@@ -731,7 +731,7 @@ def test_the_index_and_the_store_answer_the_rule_alike(tmp_path):
         assert found == RULED[root.name], root.name
 
 
-# zlib at the commit the corpus pins (mix-real-zlib), and the C files no build for Linux compiles (D-136): the
+# zlib at the commit the corpus pins (zlib), and the C files no build for Linux compiles (D-136): the
 # examples, contrib/infback9, minizip's iowin32.c (Windows only) and contrib/testzlib (Visual Studio only).
 ZLIB = ("https://github.com/madler/zlib.git", "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf")
 UNBUILT = ("examples", "contrib/infback9", "contrib/minizip/iowin32.c", "contrib/testzlib")

@@ -1,0 +1,191 @@
+"""Tests for T2.F.3: the pre-map `profiles` facet (`compose`, `profiles`, `profiles-files`, `container_runner`)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from daodan.core import container_runner
+from daodan.core import premap
+from daodan.core import snapshot
+from daodan.core.premap import compose, profiles
+from daodan.core.snapshot_store import open_snapshot
+
+
+def _manifest_of(tmp_path: Path, files: dict[str, str]) -> Path:
+    project = tmp_path / "proj"
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8", newline="\n")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    return manifest
+
+
+def test_profiles_source_registered_in_premap_and_container_runner():
+    assert "profiles" in premap.IDENTITY
+    assert premap.IDENTITY["profiles"] == (("profile", "tool", "declared_in"),)
+    assert profiles in premap.SOURCES
+    assert profiles.FILES_READER in premap.SOURCES
+    spec = container_runner.TOOLS["profiles"]
+    assert len(spec["files"]) == 3
+    assert all(sha and len(sha) == 64 for _url, sha, _name in spec["files"])
+    assert not spec.get("registries")
+    assert not spec.get("hosts")
+
+
+def test_compose_emits_profile_commands_and_reads_profile_facts_with_gap_on_failure(tmp_path):
+    manifest = _manifest_of(tmp_path, {
+        "docker-compose.yml": (
+            "services:\n"
+            "  db:\n"
+            "    image: postgres:16\n"
+            "  seed:\n"
+            "    image: app:seed\n"
+            "    profiles: [seed]\n"
+            "  broken:\n"
+            "    image: app:broken\n"
+            "    profiles: [broken]\n"
+        ),
+    })
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        cmds = compose.commands(context)
+        assert cmds is not None
+        assert [c["argv"] for c in cmds] == [
+            ["docker-compose", "-f", "docker-compose.yml", "config", "--format", "json"],
+            ["docker-compose", "-f", "docker-compose.yml", "--profile", "broken", "config", "--format", "json"],
+            ["docker-compose", "-f", "docker-compose.yml", "--profile", "seed", "config", "--format", "json"],
+        ]
+        results = [
+            {"returncode": 0, "stdout": json.dumps({"services": {"db": {"image": "postgres:16"}}}), "stderr": "", "root": "/work"},
+            {"returncode": 1, "stdout": "", "stderr": "env file /work/.env not found", "root": "/work"},
+            {
+                "returncode": 0,
+                "stdout": json.dumps({
+                    "services": {
+                        "db": {"image": "postgres:16"},
+                        "seed": {"image": "app:seed", "profiles": ["seed"], "environment": {"SEED_MODE": "demo"}},
+                    }
+                }),
+                "stderr": "",
+                "root": "/work",
+            },
+        ]
+        out = compose.read(context, cmds, results)
+    assert out["facts"]["profiles"] == [{
+        "profile": "seed",
+        "declared_in": "docker-compose.yml",
+        "tool": "compose",
+        "units": ["db", "seed"],
+        "config": {
+            "images": {"db": "postgres:16", "seed": "app:seed"},
+            "only_in_profile": ["seed"],
+            "env": {"seed": {"SEED_MODE": "demo"}},
+        },
+    }]
+    assert any(g["kind"] == "model_failed" and "broken" in g["detail"] for g in out["gaps"])
+
+
+def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile_names(tmp_path):
+    manifest = _manifest_of(tmp_path, {
+        "skaffold.yaml": (
+            "apiVersion: skaffold/v4beta11\n"
+            "kind: Config\n"
+            "profiles:\n"
+            "  - name: development\n"
+            "  - name: production\n"
+            "  - name: \"odd$(id)\"\n"
+        ),
+        "k8s/components/shared/kustomization.yaml": "apiVersion: kustomize.config.k8s.io/v1alpha1\nkind: Component\n",
+        "k8s/overlays/prod/kustomization.yaml": "apiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\n",
+        "charts/app/Chart.yaml": "apiVersion: v2\nname: app\nversion: 0.1.0\n",
+        "charts/app/values-native.yaml": "image: app:native\n",
+    })
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        cmds = profiles.commands(context)
+        assert cmds is not None
+        assert all(c["tool"] == "profiles" and c["phase"] == "execute" for c in cmds)
+        # 3 skaffold profiles + 1 non-Component kustomize overlay + 2 helm (default + values-native)
+        assert len(cmds) == 6
+        # Verify shell quoting protects against metacharacter injection in profile names
+        odd_cmd = next(c for c in cmds if "odd" in " ".join(c["argv"]))
+        assert "'odd$(id)'" in odd_cmd["argv"][2]
+
+        rendered_dev = (
+            "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: frontend\n"
+            "spec:\n  template:\n    spec:\n      containers:\n        - name: server\n          image: frontend:dev\n"
+            "          envFrom:\n            - configMapRef:\n                name: service-api-config\n"
+            "---\n"
+            "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: service-api-config\n"
+            "data:\n  TRANSACTIONS_API_ADDR: ledgerwriter:8080\n  DEMO_PASSWORD: secret\n"
+        )
+        rendered_helm = (
+            "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: app\n"
+            "spec:\n  template:\n    spec:\n      containers:\n        - name: app\n          image: app:native\n"
+        )
+        results = [
+            {"returncode": 0, "stdout": rendered_dev, "stderr": "", "root": "/work"},  # development
+            {"returncode": 1, "stdout": "", "stderr": "skaffold failed", "root": "/work"},  # odd$(id)
+            {"returncode": 0, "stdout": rendered_dev, "stderr": "", "root": "/work"},  # production
+            {"returncode": 0, "stdout": rendered_dev, "stderr": "", "root": "/work"},  # kustomize prod
+            {"returncode": 1, "stdout": "", "stderr": "missing values", "root": "/work"},  # helm default
+            {"returncode": 0, "stdout": rendered_helm, "stderr": "", "root": "/work"},  # helm values-native
+        ]
+        out = profiles.read(context, cmds, results)
+
+    got = {(p["tool"], p["profile"]): p for p in out["facts"]["profiles"]}
+    assert ("skaffold", "development") in got
+    dev = got[("skaffold", "development")]
+    assert dev["units"] == ["frontend"]
+    assert dev["config"]["configmaps"]["service-api-config"]["TRANSACTIONS_API_ADDR"] == "ledgerwriter:8080"
+    assert dev["config"]["configmaps"]["service-api-config"]["DEMO_PASSWORD"] == "<masked>"
+    assert ("kustomize", "prod") in got
+    assert ("helm", "app:native") in got
+    assert got[("helm", "app:native")]["config"]["images"] == {"app": ["app:native"]}
+    assert len([g for g in out["gaps"] if g["kind"] == "model_failed"]) == 2
+
+
+def test_profiles_files_reader_detects_multi_dir_k8s_configmaps_with_lines_and_unsupported_gaps(tmp_path):
+    manifest = _manifest_of(tmp_path, {
+        "kubernetes-manifests/config.yaml": (
+            "apiVersion: v1\n"
+            "kind: ConfigMap\n"
+            "metadata:\n"
+            "  name: service-api-config\n"
+            "data:\n"
+            "  TRANSACTIONS_API_ADDR: \"ledgerwriter:8080\"\n"
+            "  BALANCES_API_ADDR: \"balancereader:8080\"\n"
+        ),
+        "kubernetes-manifests/frontend.yaml": (
+            "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: frontend\n"
+            "spec:\n  template:\n    spec:\n      containers:\n        - name: server\n          image: frontend:1\n"
+        ),
+        "src/ledgermonolith/config.yaml": (
+            "apiVersion: v1\n"
+            "kind: ConfigMap\n"
+            "metadata:\n"
+            "  name: service-api-config\n"
+            "data:\n"
+            "  TRANSACTIONS_API_ADDR: \"ledgermonolith-service:8080\"\n"
+            "  BALANCES_API_ADDR: \"ledgermonolith-service:8080\"\n"
+        ),
+        "iac/prod.tfvars": "project_id = \"demo\"\n",
+        "src/main/resources/application-prod.yml": "server:\n  port: 8080\n",
+    })
+    record = premap.write(manifest, sources=(profiles.FILES_READER,))
+    by_profile = {p["profile"]: p for p in record.get("profiles", ())}
+    assert set(by_profile) == {"kubernetes-manifests", "ledgermonolith"}
+    std = by_profile["kubernetes-manifests"]
+    mono = by_profile["ledgermonolith"]
+    assert std["tool"] == mono["tool"] == "kubernetes"
+    assert std["units"] == ["frontend"]
+    assert std["config"]["configmaps"]["service-api-config"]["TRANSACTIONS_API_ADDR"] == "ledgerwriter:8080"
+    assert std["config"]["config_lines"]["service-api-config.TRANSACTIONS_API_ADDR"] == "kubernetes-manifests/config.yaml:6"
+    assert mono["config"]["configmaps"]["service-api-config"]["TRANSACTIONS_API_ADDR"] == "ledgermonolith-service:8080"
+    assert mono["config"]["config_lines"]["service-api-config.TRANSACTIONS_API_ADDR"] == "src/ledgermonolith/config.yaml:6"
+
+    unsupported = [g for g in record["gaps"] if g["kind"] == "profile_mechanism_not_supported"]
+    assert len(unsupported) == 2
+    assert any("terraform_tfvars" in g["detail"] for g in unsupported)
+    assert any("spring_profiles" in g["detail"] for g in unsupported)

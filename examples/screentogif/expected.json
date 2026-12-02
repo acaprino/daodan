@@ -1,0 +1,528 @@
+{
+  "languages": [
+    {
+      "path": "ScreenToGif/App.xaml.cs",
+      "language": "C#"
+    },
+    {
+      "path": "ScreenToGif.Model/Models/ExportProject.cs",
+      "language": "C#"
+    },
+    {
+      "path": "ScreenToGif.Native/Constants.cs",
+      "language": "C#"
+    },
+    {
+      "path": "ScreenToGif.Util/Arguments.cs",
+      "language": "C#"
+    },
+    {
+      "path": "ScreenToGif.ViewModel/EditorViewModel.cs",
+      "language": "C#"
+    },
+    {
+      "path": "ScreenToGif.Test/A11Y/ThemeContrastTests.cs",
+      "language": "C#"
+    },
+    {
+      "path": "Other/Translator/App.xaml.cs",
+      "language": "C#"
+    },
+    {
+      "path": "ScreenToGif/App.xaml",
+      "language": "XML"
+    },
+    {
+      "path": "Other/Translator/TranslatorWindow.xaml",
+      "language": "XML"
+    },
+    {
+      "path": "ScreenToGif/app.manifest",
+      "language": "XML"
+    },
+    {
+      "path": "Directory.Packages.props",
+      "language": "XML"
+    },
+    {
+      "path": "ScreenToGif/Resources/Style.css",
+      "language": "CSS"
+    },
+    {
+      "path": ".github/workflows/discord-releases.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "ScreenToGif.Test/Data/Upload/Test.txt",
+      "language": "Text"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE.txt",
+      "why": "documentation"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LOCALIZATION.md",
+      "why": "documentation"
+    },
+    {
+      "path": "ScreenToGif/Readme.md",
+      "why": "documentation"
+    },
+    {
+      "path": "ScreenToGif/Docs/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": "ScreenToGif/Resources/Logo.ico",
+      "why": "binary"
+    },
+    {
+      "path": "Other/Translator/Logo.ico",
+      "why": "binary"
+    },
+    {
+      "path": "ScreenToGif.Test/Data/ImageComparison/b1.bmp",
+      "why": "binary"
+    },
+    {
+      "path": "ScreenToGif.Test/Data/ImageComparison/b2.bmp",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "ScreenToGif",
+      "kind": "dotnet-project",
+      "root": "ScreenToGif",
+      "manifest": "ScreenToGif/ScreenToGif.csproj",
+      "source_roots": [
+        "ScreenToGif"
+      ],
+      "depends_on": [
+        "ScreenToGif.Native",
+        "ScreenToGif.ViewModel"
+      ],
+      "config": {
+        "entry_files": [
+          "ScreenToGif/App.xaml",
+          "ScreenToGif/App.xaml.cs"
+        ],
+        "build_tags": [
+          "FULL_MULTI_MSIX_STORE"
+        ]
+      }
+    },
+    {
+      "name": "ScreenToGif.Domain",
+      "kind": "dotnet-project",
+      "root": "ScreenToGif.Model",
+      "manifest": "ScreenToGif.Model/ScreenToGif.Domain.csproj",
+      "source_roots": [
+        "ScreenToGif.Model"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "ScreenToGif.Native",
+      "kind": "dotnet-project",
+      "root": "ScreenToGif.Native",
+      "manifest": "ScreenToGif.Native/ScreenToGif.Native.csproj",
+      "source_roots": [
+        "ScreenToGif.Native"
+      ],
+      "depends_on": [
+        "ScreenToGif.Domain"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ScreenToGif.Util",
+      "kind": "dotnet-project",
+      "root": "ScreenToGif.Util",
+      "manifest": "ScreenToGif.Util/ScreenToGif.Util.csproj",
+      "source_roots": [
+        "ScreenToGif.Util"
+      ],
+      "depends_on": [
+        "ScreenToGif.Domain",
+        "ScreenToGif.Native"
+      ],
+      "config": {}
+    },
+    {
+      "name": "ScreenToGif.ViewModel",
+      "kind": "dotnet-project",
+      "root": "ScreenToGif.ViewModel",
+      "manifest": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj",
+      "source_roots": [
+        "ScreenToGif.ViewModel"
+      ],
+      "depends_on": [
+        "ScreenToGif.Domain",
+        "ScreenToGif.Util"
+      ],
+      "config": {
+        "build_tags": [
+          "FULL_MULTI_MSIX_STORE"
+        ]
+      }
+    },
+    {
+      "name": "ScreenToGif.Test",
+      "kind": "dotnet-project",
+      "root": "ScreenToGif.Test",
+      "manifest": "ScreenToGif.Test/ScreenToGif.Test.csproj",
+      "source_roots": [
+        "ScreenToGif.Test"
+      ],
+      "depends_on": [
+        "ScreenToGif",
+        "ScreenToGif.ViewModel"
+      ],
+      "config": {}
+    },
+    {
+      "name": "Translator",
+      "kind": "dotnet-project",
+      "root": "Other/Translator",
+      "manifest": "Other/Translator/Translator.csproj",
+      "source_roots": [
+        "Other/Translator"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "Other/Translator/App.xaml",
+          "Other/Translator/App.xaml.cs"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "dotnet",
+    "root": ".",
+    "members": [
+      "Other/Translator",
+      "ScreenToGif",
+      "ScreenToGif.Model",
+      "ScreenToGif.Native",
+      "ScreenToGif.Test",
+      "ScreenToGif.Util",
+      "ScreenToGif.ViewModel"
+    ]
+  },
+  "toolchains": [],
+  "dependencies": [
+    {
+      "unit": "ScreenToGif",
+      "name": "KGySoft.Drawing",
+      "declared": "10.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif",
+      "name": "KGySoft.Drawing.Wpf",
+      "declared": "10.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif",
+      "name": "SharpDX.Direct3D11",
+      "declared": "4.2.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif",
+      "name": "System.Management",
+      "declared": "9.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif.Util",
+      "name": "KGySoft.CoreLibraries",
+      "declared": "10.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif.Util",
+      "name": "SharpCompress",
+      "declared": "0.40.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif.Util",
+      "name": "System.Drawing.Common",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif.ViewModel",
+      "name": "KGySoft.Drawing.Core",
+      "declared": "10.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif.Test",
+      "name": "Microsoft.NET.Test.Sdk",
+      "declared": "17.1.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif.Test",
+      "name": "xunit",
+      "declared": "2.4.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif.Test",
+      "name": "xunit.runner.visualstudio",
+      "declared": "2.4.3",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ScreenToGif.Test",
+      "name": "coverlet.collector",
+      "declared": "3.1.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "Translator",
+      "name": "Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers",
+      "declared": "0.4.421302",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "Translator",
+      "name": "Microsoft.CSharp",
+      "declared": "4.7.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "Translator",
+      "name": "Microsoft.Windows.Compatibility",
+      "declared": "8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "Directory.Packages.props"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "WPF",
+      "unit": "ScreenToGif",
+      "evidence": "ScreenToGif/ScreenToGif.csproj#L21"
+    },
+    {
+      "name": "Windows Forms",
+      "unit": "ScreenToGif",
+      "evidence": "ScreenToGif/ScreenToGif.csproj#L20"
+    },
+    {
+      "name": "WPF",
+      "unit": "ScreenToGif.Domain",
+      "evidence": "ScreenToGif.Model/ScreenToGif.Domain.csproj#L7"
+    },
+    {
+      "name": "WPF",
+      "unit": "ScreenToGif.Native",
+      "evidence": "ScreenToGif.Native/ScreenToGif.Native.csproj#L5"
+    },
+    {
+      "name": "Windows Forms",
+      "unit": "ScreenToGif.Native",
+      "evidence": "ScreenToGif.Native/ScreenToGif.Native.csproj#L6"
+    },
+    {
+      "name": "WPF",
+      "unit": "ScreenToGif.Util",
+      "evidence": "ScreenToGif.Util/ScreenToGif.Util.csproj#L5"
+    },
+    {
+      "name": "WPF",
+      "unit": "ScreenToGif.ViewModel",
+      "evidence": "ScreenToGif.ViewModel/EditorViewModel.cs#L5"
+    },
+    {
+      "name": "xUnit",
+      "unit": "ScreenToGif.Test",
+      "evidence": "ScreenToGif.Test/ScreenToGif.Test.csproj#L13"
+    },
+    {
+      "name": "WPF",
+      "unit": "ScreenToGif.Test",
+      "evidence": "ScreenToGif.Test/A11Y/ThemeContrastTests.cs#L6"
+    },
+    {
+      "name": "WPF",
+      "unit": "Translator",
+      "evidence": "Other/Translator/Translator.csproj#L6"
+    }
+  ],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "ScreenToGif/ViewModel/ApplicationViewModel.cs#L973"
+    },
+    {
+      "name": "FossHub",
+      "kind": "api",
+      "evidence": "ScreenToGif/ViewModel/ApplicationViewModel.cs#L1158"
+    },
+    {
+      "name": "Github Pages",
+      "kind": "hosting",
+      "evidence": "ScreenToGif/Windows/Other/Downloader.xaml.cs#L35"
+    },
+    {
+      "name": "Imgur",
+      "kind": "storage",
+      "evidence": "ScreenToGif/Cloud/Imgur.cs#L120"
+    },
+    {
+      "name": "Yandex.Disk",
+      "kind": "storage",
+      "evidence": "ScreenToGif/Cloud/YandexDisk.cs#L26"
+    },
+    {
+      "name": "SMTP",
+      "kind": "email",
+      "evidence": "ScreenToGif/Util/FeedbackHelper.cs#L41"
+    },
+    {
+      "name": "DataHub",
+      "kind": "api",
+      "evidence": "ScreenToGif/Windows/Other/Localization.xaml.cs#L435"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/discord-releases.yml#L18"
+    },
+    {
+      "name": "Discord",
+      "kind": "notification",
+      "evidence": ".github/workflows/discord-releases.yml#L26"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "MSBuild evaluates SDK-style .NET projects, Directory.Build.props, Directory.Packages.props, and custom AfterBuild/PostBuildEvent targets; ScreenToGif targets Windows Desktop (net9.0-windows7.0 and net8.0-windows)."
+  },
+  "connections": [
+    {
+      "kind": "ipc-named-pipe",
+      "key": "ScreenToGit.InstanceSwitcher<pid>",
+      "provided_by": [
+        "ScreenToGif.Util",
+        "ScreenToGif"
+      ],
+      "used_by": [
+        "ScreenToGif"
+      ],
+      "evidence": [
+        "ScreenToGif.Util/InterProcessChannel/InstanceSwitcherChannel.cs",
+        "ScreenToGif/App.xaml.cs"
+      ]
+    },
+    {
+      "kind": "ipc-named-pipe",
+      "key": "ScreenToGit.SettingsPersistence<pid>",
+      "provided_by": [
+        "ScreenToGif.Util",
+        "ScreenToGif"
+      ],
+      "used_by": [
+        "ScreenToGif"
+      ],
+      "evidence": [
+        "ScreenToGif.Util/InterProcessChannel/SettingsPersistenceChannel.cs",
+        "ScreenToGif/App.xaml.cs",
+        "ScreenToGif/Util/Extensions/SettingsExtension.cs"
+      ]
+    },
+    {
+      "kind": "file-path",
+      "key": "ScreenToGif/Themes/Colors/*.xaml",
+      "provided_by": [
+        "ScreenToGif"
+      ],
+      "used_by": [
+        "ScreenToGif.Test"
+      ],
+      "evidence": [
+        "ScreenToGif.Test/A11Y/ThemeContrastTests.cs",
+        "ScreenToGif/Themes/Colors/Dark.xaml"
+      ]
+    }
+  ],
+  "traps": [
+    "the solution file is named GifRecorder.sln rather than ScreenToGif.sln, and ScreenToGif.Domain.csproj lives in folder ScreenToGif.Model/ (project name differs from folder name)",
+    "Directory.Packages.props enables NuGet Central Package Management (ManagePackageVersionsCentrally=true) with no packages.lock.json, so every PackageReference omits Version in its .csproj and resolved is null",
+    "there is no global.json; six projects target net9.0-windows7.0 while Other/Translator/Translator.csproj targets net8.0-windows, and TargetFramework is not a toolchain declaration",
+    "ScreenToGif/ScreenToGif.csproj explicitly excludes tracked files Util/Commands.cs and Themes/Old.xaml via Compile Remove and Page Remove, defines FULL_MULTI_MSIX_STORE only under the Debug (Store) configuration, and runs an AfterBuild target copying binaries into ../ScreenToGif.UWP/win32/ outside the repository",
+    "ScreenToGif/Webcam/DirectShow and DirectX adapt DirectShowLib/DirectX.Capture into ScreenToGif namespaces and ScreenToGif.Util/Codification adapts GIF/LZW/NeuralQuantizer code; they are project source, not verbatim vendored libraries",
+    "ScreenToGif.Util/Secret.cs commits empty strings and zero port as compile-time placeholders for Imgur, Yandex.Disk, Feedback relay API, and SMTP credentials, while ScreenToGif.Test/Facts/YandexUpload.cs embeds a test OAuth token literal and calls live Yandex.Disk APIs",
+    "ScreenToGif/Views/Settings/DonateSettings.xaml.cs opens PayPal, Patreon, Ko-fi, Stripe, Steam, and GOG URLs via the OS shell only, without any payment SDK or API integration"
+  ],
+  "cases": [
+    "name-mismatch",
+    "no-lockfile",
+    "documentation-tree",
+    "binary-file",
+    "build-only-dependency",
+    "needs-build",
+    "dot-folder-facts",
+    "saas-service",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

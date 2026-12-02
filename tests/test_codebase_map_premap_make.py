@@ -18,7 +18,7 @@ from daodan.core.premap import make  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import source_files  # noqa: E402
 
-CORPUS = ROOT / "benchmarks/project-model/fixtures"
+CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "make"
 LABEL = "make@4.3"
 
@@ -69,7 +69,7 @@ def test_actions_and_steps_are_no_units_and_other_dialects_are_gaps(tmp_path):
 
 
 def test_a_makefile_the_projects_own_configure_writes_is_read_once_the_configure_ran(tmp_path):
-    """mix-real-zlib's root: a `configure` of the project's own, no Autotools', writes Makefile from Makefile.in,
+    """zlib's root: a `configure` of the project's own, no Autotools', writes Makefile from Makefile.in,
     and the checked-in Makefile only says to run it. In the container the configure runs first, with its defaults,
     then the dry run reads the Makefile it wrote: each unit's manifest is Makefile.in, and it says the configure
     comes first (`indexers/clang_run.py` runs it before make)."""

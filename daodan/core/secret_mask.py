@@ -272,3 +272,70 @@ def tool_result(value: dict) -> dict:
     except Exception:
         # A diagnostic from the scanner can quote its input.
         return {"status": "withheld", "error": UNAVAILABLE}
+
+
+def scan_texts(items: list[tuple[str, str]], *, chunk_chars: int = 256_000) -> dict[str, list[str]]:
+    """Scan many named texts with Secretlint in batched calls, returning `{label: kinds}` for texts holding secrets.
+
+    Each text has inline `secretlint-disable` directives neutralized before scanning so untrusted content cannot
+    silence Secretlint across files. Propagates `Gap` if Secretlint is unavailable or fails.
+    """
+    hits: dict[str, list[str]] = {}
+    batch: list[tuple[str, str]] = []  # (label, neutralized_body)
+    batch_size = 0
+
+    def flush() -> None:
+        if not batch:
+            return
+        if len(batch) == 1:
+            label, neutralized = batch[0]
+            checked = masked(neutralized, label)
+            if checked["found"]:
+                hits[label] = checked["kinds"]
+            return
+        sep = "\n\n"
+        sep_u16 = len(sep.encode("utf-16-le"))
+        spans: list[tuple[str, str, int, int]] = []
+        parts: list[str] = []
+        offset = 0
+        for idx, (label, neutralized) in enumerate(batch):
+            if idx:
+                parts.append(sep)
+                offset += sep_u16
+            body_u16 = len(neutralized.encode("utf-16-le"))
+            parts.append(neutralized)
+            spans.append((label, neutralized, offset, offset + body_u16))
+            offset += body_u16
+        joined = "".join(parts)
+        checked = masked(joined, "batch.txt")
+        if not checked["found"]:
+            return
+        orig_u16 = joined.encode("utf-16-le")
+        masked_u16 = checked["text"].encode("utf-16-le")
+        if len(masked_u16) != len(orig_u16):
+            suspects = [(label, neutralized) for label, neutralized, _, _ in spans]
+        else:
+            suspects = [
+                (label, neutralized)
+                for label, neutralized, start, end in spans
+                if masked_u16[start:end] != orig_u16[start:end]
+            ]
+            if not suspects:
+                suspects = [(label, neutralized) for label, neutralized, _, _ in spans]
+        for label, neutralized in suspects:
+            single = masked(neutralized, label)
+            if single["found"]:
+                hits[label] = single["kinds"]
+
+    for label, raw in items:
+        if not raw.strip():
+            continue
+        body = raw[1:] if raw.startswith("\ufeff") else raw
+        neutralized = _neutralize_directives(body)
+        if batch and batch_size + len(neutralized) > chunk_chars:
+            flush()
+            batch, batch_size = [], 0
+        batch.append((label, neutralized))
+        batch_size += len(neutralized)
+    flush()
+    return hits

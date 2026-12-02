@@ -1,0 +1,468 @@
+{
+ "languages": [
+  {
+   "path": "app.py",
+   "language": "Python"
+  },
+  {
+   "path": "backend/main.py",
+   "language": "Python"
+  },
+  {
+   "path": "modules/whisper/base_transcription_pipeline.py",
+   "language": "Python"
+  },
+  {
+   "path": "notebook/whisper-webui.ipynb",
+   "language": "Jupyter Notebook"
+  },
+  {
+   "path": "Install.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "start-webui.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "Install.bat",
+   "language": "Batchfile"
+  },
+  {
+   "path": "start-webui.bat",
+   "language": "Batchfile"
+  },
+  {
+   "path": "user-start-webui.bat",
+   "language": "Batchfile"
+  },
+  {
+   "path": "Dockerfile",
+   "language": "Dockerfile"
+  },
+  {
+   "path": "backend/Dockerfile",
+   "language": "Dockerfile"
+  },
+  {
+   "path": "docker-compose.yaml",
+   "language": "YAML"
+  },
+  {
+   "path": "configs/default_parameters.yaml",
+   "language": "YAML"
+  },
+  {
+   "path": "backend/nginx/nginx.conf",
+   "language": "Nginx"
+  },
+  {
+   "path": "tests/test_srt.srt",
+   "language": "SubRip Text"
+  },
+  {
+   "path": "tests/test_vtt.vtt",
+   "language": "WebVTT"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "backend/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/pull_request_template.md",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": null,
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "requirements.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "app.py"
+    ],
+    "packages": [
+     "modules"
+    ]
+   }
+  },
+  {
+   "name": null,
+   "kind": "python-project",
+   "root": "backend",
+   "manifest": "backend/requirements-backend.txt",
+   "source_roots": [
+    "backend"
+   ],
+   "depends_on": [
+    "."
+   ],
+   "config": {
+    "entry_files": [
+     "backend/main.py"
+    ],
+    "packages": [
+     "backend"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "python",
+   "version": "3.10",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".github/workflows/ci.yml#jobs.test.strategy.matrix.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.10",
+   "declared_in": ".github/workflows/ci.yml#jobs.test-backend.strategy.matrix.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/ci.yml#jobs.test-backend.strategy.matrix.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".github/workflows/ci.yml#jobs.test-backend.strategy.matrix.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.10",
+   "declared_in": ".github/workflows/ci.yml#jobs.test-shell-script.strategy.matrix.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/ci.yml#jobs.test-shell-script.strategy.matrix.python"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".github/workflows/ci.yml#jobs.test-shell-script.strategy.matrix.python"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": ".",
+   "name": "matplotlib",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "torch",
+   "declared": ">=2.8.0,<2.9.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "torchaudio",
+   "declared": ">=2.8.0,<2.9.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "jhj0517-whisper",
+   "declared": "git+https://github.com/jhj0517/jhj0517-whisper.git",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "faster-whisper",
+   "declared": "==1.1.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "transformers",
+   "declared": "==4.47.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "gradio",
+   "declared": "==5.29.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "gradio-i18n",
+   "declared": "==0.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "pytubefix",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "ruamel.yaml",
+   "declared": "==0.18.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "pyannote.audio",
+   "declared": "==3.3.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "ultimatevocalremover_api",
+   "declared": "git+https://github.com/jhj0517/ultimatevocalremover_api.git",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "pyrubberband",
+   "declared": "git+https://github.com/jhj0517/pyrubberband.git",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": "backend",
+   "name": "python-dotenv",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "backend/requirements-backend.txt"
+  },
+  {
+   "unit": "backend",
+   "name": "uvicorn",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "backend/requirements-backend.txt"
+  },
+  {
+   "unit": "backend",
+   "name": "SQLAlchemy",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "backend/requirements-backend.txt"
+  },
+  {
+   "unit": "backend",
+   "name": "sqlmodel",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "backend/requirements-backend.txt"
+  },
+  {
+   "unit": "backend",
+   "name": "pydantic",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "backend/requirements-backend.txt"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Gradio",
+   "unit": ".",
+   "evidence": "app.py#L3"
+  },
+  {
+   "name": "PyTorch",
+   "unit": ".",
+   "evidence": "modules/whisper/base_transcription_pipeline.py#L5"
+  },
+  {
+   "name": "Hugging Face Transformers",
+   "unit": ".",
+   "evidence": "modules/translation/nllb_inference.py#L1"
+  },
+  {
+   "name": "Pydantic",
+   "unit": ".",
+   "evidence": "modules/whisper/data_classes.py#L6"
+  },
+  {
+   "name": "pytest",
+   "unit": ".",
+   "evidence": "tests/test_transcription.py#L2"
+  },
+  {
+   "name": "FastAPI",
+   "unit": "backend",
+   "evidence": "backend/main.py#L2"
+  },
+  {
+   "name": "SQLAlchemy",
+   "unit": "backend",
+   "evidence": "backend/db/db_instance.py#L3"
+  },
+  {
+   "name": "SQLModel",
+   "unit": "backend",
+   "evidence": "backend/db/db_instance.py#L8"
+  },
+  {
+   "name": "Pydantic",
+   "unit": "backend",
+   "evidence": "backend/db/task/models.py#L4"
+  },
+  {
+   "name": "Uvicorn",
+   "unit": "backend",
+   "evidence": "backend/Dockerfile#L36"
+  },
+  {
+   "name": "pytest",
+   "unit": "backend",
+   "evidence": "backend/tests/test_backend_transcription.py#L1"
+  }
+ ],
+ "services": [
+  {
+   "name": "SQLite",
+   "kind": "database",
+   "evidence": "backend/db/db_instance.py#L16"
+  },
+  {
+   "name": "Hugging Face",
+   "kind": "ml-hub",
+   "evidence": "modules/whisper/faster_whisper_inference.py#L142"
+  },
+  {
+   "name": "DeepL",
+   "kind": "api",
+   "evidence": "modules/translation/deepl_api.py#L190"
+  },
+  {
+   "name": "YouTube",
+   "kind": "media",
+   "evidence": "modules/utils/youtube_manager.py#L1"
+  },
+  {
+   "name": "Nginx",
+   "kind": "proxy",
+   "evidence": "backend/nginx/nginx.conf#L15"
+  },
+  {
+   "name": "GitHub",
+   "kind": "vcs",
+   "evidence": "requirements.txt#L15"
+  },
+  {
+   "name": "PyPI",
+   "kind": "package-registry",
+   "evidence": "Dockerfile#L14"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "container-registry",
+   "evidence": ".github/workflows/publish-docker.yml#L69"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "container-registry",
+   "evidence": ".github/workflows/publish-ghcr.yml#L72"
+  },
+  {
+   "name": "Google Drive",
+   "kind": "storage",
+   "evidence": "notebook/whisper-webui.ipynb#L84"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "two unnamed python-project units exist with requirements.txt at . and backend/requirements-backend.txt at backend; backend includes -r ../requirements.txt and imports modules.* from the repository root while being started from the root as uvicorn backend.main:app",
+  "requirements.txt has no lockfile and mixes exact == pins, version ranges (>=2.8.0,<2.9.0), unpinned names (matplotlib, pytubefix), an --extra-index-url for PyTorch CUDA 12.8 wheels, and three unpinned git+https://github.com/jhj0517/... VCS URLs without #egg= fragments",
+  "distribution and repository names differ from Python import names: jhj0517-whisper is imported as whisper, ultimatevocalremover_api as uvr, pyannote.audio as pyannote, python-dotenv as dotenv, and ruamel.yaml as ruamel.yaml",
+  "both units directly import transitive packages not declared in their manifests (fastapi, pydantic in root, httpx, starlette, ctranslate2, huggingface_hub, numpy, pandas, requests, rich, scipy, soundfile, yaml), while matplotlib and pyrubberband are listed in requirements.txt without direct imports",
+  "pytest, pytest-asyncio, and jiwer are imported by tests/ and backend/tests/ but are not active entries in either requirements file (pytest and pytest-asyncio are commented out in backend/requirements-backend.txt:12-13; all three are installed only in .github/workflows/ci.yml)",
+  "Dockerfile and backend/Dockerfile use debian:bookworm-slim with unversioned apt python3 yet hardcode python3.11 inside LD_LIBRARY_PATH; explicit Python versions (3.10, 3.11, 3.12) are declared only in the CI matrices of .github/workflows/ci.yml",
+  "backend/db/db_instance.py reads DB_URL from the untracked backend/configs/.env (template in backend/configs/.env.example) and defaults to sqlite:///backend/records.db with SQLite-specific check_same_thread=False",
+  "configs/default_parameters.yaml is tracked in Git despite being listed in .gitignore line 13 and is rewritten at runtime by app.py workflows; backend/common/config_loader.py rewrites backend/configs/config.yaml when TEST_ENV=true",
+  "backend/nginx/nginx.conf is an Nginx reverse-proxy configuration under the generic .conf extension, and models/, outputs/, backend/cache/, and backend/nginx/{logs,temp}/ contain 0-byte placeholder files (*_here) rather than source code",
+  "notebook/whisper-webui.ipynb is a Google Colab notebook with its own inline pip install cells (specifying pyannote.audio==3.3.1 vs 3.3.2 in requirements.txt and CUDA 12.6 vs 12.8) and optional Google Drive mounting"
+ ],
+ "cases": [
+  "unit-no-name",
+  "nested-module",
+  "internal-link",
+  "no-lockfile",
+  "version-range",
+  "version-absent",
+  "version-matrix",
+  "git-dependency",
+  "name-mismatch",
+  "undeclared-imports",
+  "ambiguous-extension",
+  "documentation-tree",
+  "service-from-config",
+  "saas-service",
+  "framework-per-unit",
+  "test-only-framework",
+  "dot-folder-facts"
+ ]
+}

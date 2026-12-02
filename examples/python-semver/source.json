@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/python-semver/python-semver.git",
+  "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+  "licence": "BSD-3-Clause",
+  "why": "Pure-Python src-layout library with a console CLI (pysemver), dynamic version attribute, optional CPython native backend, PEP 735 dependency groups with uv.lock, pytest/doctest and tox matrix, Sphinx/Read the Docs documentation, and symlinks from tests into docs."
+}

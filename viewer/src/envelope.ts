@@ -9,7 +9,7 @@ export type Evidence = { path?: string | null; line?: number | null };
 export type Entity = {
   ref: string; type: string; name: string; technical: string; description: string;
   provenance?: string; status?: string; freshness?: string; path?: string; lines?: number | number[];
-  address?: string; location?: 'internal' | 'external'; node_type?: string; evidence: Evidence[]; gaps: unknown[];
+  address?: string; location?: 'internal' | 'external'; species?: string; node_type?: string; evidence: Evidence[]; gaps: unknown[];
   technologies?: string[]; mark?: string;
 };
 // A framework, library, tool or service the stack step recognized, with the files that show it. `mark`, here and on an
@@ -23,7 +23,7 @@ export type View = 'logical' | 'physical';
 export type Membership = { member: string; group: string; view: View };
 export type FlowStep = {
   source: string; target: string; type: string; origin: string; site: string;
-  route?: string[]; confidence?: string; conflict?: boolean;
+  label?: string; route?: string[]; confidence?: string; conflict?: boolean;
 };
 export type Flow = {
   ref: string; entry: string; entry_kind: string; complete: boolean; nodes: string[]; steps: FlowStep[];

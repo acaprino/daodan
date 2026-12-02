@@ -1,32 +1,189 @@
-// The explorer's state and what is projected from it, for the whole page: the sidebar, the details and the canvas read it.
-import { useEffect, useMemo, useReducer, useRef } from 'react';
-import { parseEnvelope, SCHEMA } from './envelope.ts';
-import type { Envelope } from './envelope.ts';
-import { dataLinks, flowFocus, keptBy, project } from './projection.ts';
+// The explorer's state and backend data: fetches `/api/view` with open groups and nature filter, plus `/api/flow` (list + detail).
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { causeOf } from './http.ts';
+import { readMapKept, writeMapKept } from './kept.ts';
+import { natureParams } from './natures.ts';
+import type { Nature, NatureMode } from './natures.ts';
+import { profileParam } from './profiles.ts';
+import { filterView, parseFlowDetail, parseFlowList, parseView } from './projection.ts';
+import type { FilteredView, FlowDetail, FlowSummary, View } from './projection.ts';
 import { initialState, reduce } from './state.ts';
 
-const EMPTY = parseEnvelope({ schema: SCHEMA, entities: [], relations: [], memberships: [] });
-// What the page is doing: there is no run, its export cannot be read, it is being read, or it is shown.
+// What the page is doing: there is no run, the view cannot be read, it is being read, or it is shown.
 export type Phase = 'none' | 'failed' | 'loading' | 'ready';
 export type Model = ReturnType<typeof useExplorer>;
-// What was last asked for outside the canvas, to bring into its view: an element, or the nodes of a flow.
-export type Shown = { ref: string } | { flow: string };
+// What was last asked for outside the canvas, to bring into its view: a node/group id, or the nodes of a flow.
+export type Shown = { id: string } | { flow: string };
+export type Reader = <T>(url: string, wanted?: () => boolean) => Promise<T | undefined>;
 
-export function useExplorer(envelope: Envelope | null) {
-  const [state, dispatch] = useReducer(reduce, EMPTY, initialState);
-  const shown = useRef<Envelope | null>(null);
-  useEffect(() => {  // the first export of a run starts clean, a later one keeps the person's place
-    if (!envelope) { shown.current = null; return; }
-    dispatch(shown.current ? { type: 'replaceEnvelope', envelope } : { type: 'load', envelope });
-    shown.current = envelope;
-  }, [envelope]);
-  // Of a choice only what the filters would hide changes what is projected: any other choice builds nothing again.
-  const kept = keptBy(state.envelope, state.filters, state.selected);
-  const projection = useMemo(() => project(state.envelope, state.view, state.scope, state.filters, state.open, kept),
-    [state.envelope, state.view, state.scope, state.filters, state.open, kept]);
-  const focus = useMemo(() => (state.flow ? flowFocus(state.envelope, state.flow, projection) : null), [state.flow, projection]);
-  const data = useMemo(() => (focus ? [] : dataLinks(state.envelope, projection)), [focus, projection]);
-  const edges = useMemo(() => [...projection.edges, ...data, ...(focus?.edges ?? [])], [projection, data, focus]);
-  const selectedIds = new Set(state.selected ? projection.owners[state.selected] ?? [] : []);
-  return { state, dispatch, projection, focus, data, edges, selectedIds, ready: envelope !== null && shown.current !== null && state.envelope !== EMPTY };
+export function viewUrl(
+  run: string,
+  open: readonly string[],
+  natures: readonly Nature[] = [],
+  mode: NatureMode = 'highlight',
+  profile: string | null = null,
+): string {
+  const params = new URLSearchParams();
+  if (run) params.set('run', run);
+  if (open.length) params.set('open', JSON.stringify([...open].sort()));
+  for (const [key, value] of Object.entries(natureParams(natures, mode))) params.set(key, value);
+  for (const [key, value] of Object.entries(profileParam(profile))) params.set(key, value);
+  const query = params.toString();
+  return query ? `./api/view?${query}` : './api/view';
+}
+
+export function flowListUrl(run: string, profile: string | null = null): string {
+  const params = new URLSearchParams();
+  if (run) params.set('run', run);
+  for (const [key, value] of Object.entries(profileParam(profile))) params.set(key, value);
+  const query = params.toString();
+  return query ? `./api/flow?${query}` : './api/flow';
+}
+
+export function flowDetailUrl(run: string, id: string, open: readonly string[], profile: string | null = null): string {
+  const params = new URLSearchParams();
+  if (run) params.set('run', run);
+  params.set('id', id);
+  if (open.length) params.set('open', JSON.stringify([...open].sort()));
+  for (const [key, value] of Object.entries(profileParam(profile))) params.set(key, value);
+  return `./api/flow?${params.toString()}`;
+}
+
+export function useExplorer(run: string, enabled: boolean, version: number, read: Reader) {
+  const [state, dispatch] = useReducer(reduce, undefined, () => initialState(readMapKept()));
+  const [settledRun, setSettledRun] = useState(run);
+  const [viewState, setViewState] = useState<{ view: View; openKey: string } | null>(null);
+  const [flows, setFlows] = useState<FlowSummary[]>([]);
+  const [flowDetails, setFlowDetails] = useState<{ scope: string; byOpen: Record<string, FlowDetail> }>({ scope: '', byOpen: {} });
+  const [viewLoading, setViewLoading] = useState(false);
+  const [failure, setFailure] = useState('');
+  const [reload, setReload] = useState(0);
+  const readRef = useRef(read);
+  readRef.current = read;
+  const view = viewState?.view ?? null;
+  const viewOpenKey = viewState?.openKey ?? '[]';
+
+  // Persist nature filter selection, mode and compact face preference across page openings.
+  useEffect(() => {
+    writeMapKept({ natures: state.natures, natureMode: state.natureMode, compact: state.compact });
+  }, [state.natures, state.natureMode, state.compact]);
+
+  // Switching run resets open groups and selection before fetching, so old open ids are never sent to another run.
+  useEffect(() => {
+    if (settledRun === run) return;
+    dispatch({ type: 'reset' });
+    setViewState(null);
+    setFlows([]);
+    setFlowDetails({ scope: '', byOpen: {} });
+    setFailure('');
+    setSettledRun(run);
+  }, [run, settledRun]);
+
+  const openKey = useMemo(() => JSON.stringify([...state.open].sort()), [state.open]);
+  const natureQuery = useMemo(() => JSON.stringify(natureParams(state.natures, state.natureMode)), [state.natures, state.natureMode]);
+  const flowScope = `${run}|${state.flow ?? ''}|${state.profile ?? ''}|${version}|${reload}`;
+  const lastVersion = useRef(version);
+  const viewAsk = useRef(0);
+
+  // Fetch `/api/view` for the current run, open groups and nature filter.
+  useEffect(() => {
+    if (!enabled || settledRun !== run) return;
+    const mine = (viewAsk.current += 1);
+    const wanted = () => mine === viewAsk.current;
+    const isRefresh = version !== lastVersion.current;
+    lastVersion.current = version;
+    const openIds: string[] = JSON.parse(openKey);
+    const parsedNatures = JSON.parse(natureQuery) as Record<string, string>;
+    const natures: Nature[] = parsedNatures.natures ? JSON.parse(parsedNatures.natures) : [];
+    const mode: NatureMode = parsedNatures.mode === 'hide' ? 'hide' : 'highlight';
+    setViewLoading(true);
+    readRef.current<unknown>(viewUrl(run, openIds, natures, mode, state.profile), wanted)
+      .then(json => {
+        if (!wanted() || json === undefined) return;
+        const parsed = parseView(json);
+        setViewState({ view: parsed, openKey });
+        setFailure('');
+        setViewLoading(false);
+        dispatch({ type: 'syncView', view: parsed, refresh: isRefresh });
+      })
+      .catch(reason => {
+        if (!wanted()) return;
+        const cause = causeOf(reason);
+        // Server refusal for an open id (`app_view._open`): drop that id and keep the rest of the map open.
+        const refused = openIds.length > 0 && /to open: (".*")$/.exec(cause);
+        if (refused) {
+          setViewLoading(false);
+          dispatch({ type: 'dropOpen', id: JSON.parse(refused[1]) as string, reason: cause });
+          return;
+        }
+        setViewLoading(false);
+        setFailure(cause);
+      });
+    return () => { viewAsk.current += 1; };
+  }, [enabled, run, settledRun, openKey, natureQuery, state.profile, version, reload]);
+
+  // Fetch `/api/flow` list for the current run and active profile.
+  const flowsAsk = useRef(0);
+  useEffect(() => {
+    if (!enabled || settledRun !== run) return;
+    const mine = (flowsAsk.current += 1);
+    const wanted = () => mine === flowsAsk.current;
+    readRef.current<unknown>(flowListUrl(run, state.profile), wanted)
+      .then(json => {
+        if (!wanted() || json === undefined) return;
+        const list = parseFlowList(json).flows;
+        setFlows(list);
+        dispatch({ type: 'syncFlows', flows: list });
+      })
+      .catch(() => {
+        if (wanted()) setFlows([]);
+      });
+    return () => { flowsAsk.current += 1; };
+  }, [enabled, run, settledRun, state.profile, version, reload]);
+
+  // Fetch `/api/flow?id=...&open=...&profile=...` when a flow is active, keyed by openKey so it stays aligned with the drawn view.
+  const detailAsk = useRef(0);
+  useEffect(() => {
+    if (!enabled || settledRun !== run || state.flow === null) {
+      setFlowDetails({ scope: flowScope, byOpen: {} });
+      return;
+    }
+    const mine = (detailAsk.current += 1);
+    const wanted = () => mine === detailAsk.current;
+    const openIds: string[] = JSON.parse(openKey);
+    readRef.current<unknown>(flowDetailUrl(run, state.flow, openIds, state.profile), wanted)
+      .then(json => {
+        if (!wanted() || json === undefined) return;
+        const parsed = parseFlowDetail(json);
+        setFlowDetails(prev => ({
+          scope: flowScope,
+          byOpen: prev.scope === flowScope ? { ...prev.byOpen, [openKey]: parsed } : { [openKey]: parsed },
+        }));
+      })
+      .catch(() => {
+        if (!wanted()) return;
+        setFlowDetails(prev => {
+          if (prev.scope !== flowScope || !(openKey in prev.byOpen)) return prev;
+          const next = { ...prev.byOpen };
+          delete next[openKey];
+          return { scope: flowScope, byOpen: next };
+        });
+      });
+    return () => { detailAsk.current += 1; };
+  }, [enabled, run, settledRun, state.flow, openKey, state.profile, version, reload, flowScope]);
+
+  const retry = useCallback(() => {
+    setFailure('');
+    setReload(n => n + 1);
+  }, []);
+
+  const visible = useMemo<FilteredView>(
+    () => (view ? filterView(view, state.filter, state.selected) : { nodes: [], open: [], edges: [], filtered: 0 }),
+    [view, state.filter, state.selected],
+  );
+  const scopedFlow = flowDetails.scope === flowScope ? flowDetails.byOpen[viewOpenKey] ?? null : null;
+  const activeFlow = scopedFlow && scopedFlow.flow === state.flow ? scopedFlow : null;
+  const ready = view !== null && failure === '';
+
+  return { state, dispatch, view, visible, flows, activeFlow, viewLoading, failure, retry, ready };
 }

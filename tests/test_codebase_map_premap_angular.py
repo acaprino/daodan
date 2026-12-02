@@ -18,7 +18,7 @@ from test_codebase_map_container_runner import container, container_runner, mani
 
 from daodan.core import preparation  # noqa: E402
 
-FIXTURE = Path(__file__).resolve().parents[1] / "benchmarks/angular-compiler/fixture"
+FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/angular-compiler/fixture"
 RECORDED = Path(__file__).parent / "fixtures/premap/angular"
 SOURCE = "angular@daodan/premap/v2"
 

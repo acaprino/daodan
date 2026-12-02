@@ -1,0 +1,712 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "solid-hackernews",
+  "modules": [
+    {
+      "name": "solid-hackernews",
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "javascript",
+        "css",
+        "json",
+        "toml",
+        "yaml",
+        "markdown"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "javascript",
+        "jsx",
+        "solidjs",
+        "solid-router",
+        "rollup",
+        "babel",
+        "terser",
+        "cloudflare-workers",
+        "wrangler",
+        "kv-asset-handler",
+        "serve",
+        "pnpm",
+        "prettier"
+      ],
+      "start": {
+        "command": "serve public -l 3000 -s & rollup -w -c",
+        "declared_in": "package.json:8",
+        "port": 3000
+      },
+      "build": {
+        "command": "rollup -c --environment production",
+        "declared_in": "package.json:9"
+      },
+      "test": null
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "registry": "cloudflare.workers",
+      "type": "servizio o API",
+      "declared_in": [
+        "wrangler.toml:1",
+        "index.js:1",
+        "package.json:34",
+        "package.json:45"
+      ],
+      "used_by": [
+        "index.js::handleEvent"
+      ]
+    },
+    {
+      "name": "node-hnapi",
+      "type": "servizio o API",
+      "url": "https://node-hnapi.herokuapp.com",
+      "declared_in": [
+        "src/lib/api.js:1"
+      ],
+      "used_by": [
+        "src/lib/api.js::fetchAPI",
+        "src/pages/[...stories].data.js::getStories",
+        "src/pages/stories/[id].data.js::getStory"
+      ]
+    },
+    {
+      "name": "Hacker News Firebase API",
+      "type": "servizio o API",
+      "url": "https://hacker-news.firebaseio.com/v0",
+      "declared_in": [
+        "src/lib/api.js:3"
+      ],
+      "used_by": [
+        "src/lib/api.js::fetchAPI",
+        "src/pages/users/[id].data.js::getUser"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "solid-hackernews",
+        "method": "GET",
+        "path": "/*",
+        "literal": "addEventListener(\"fetch\"",
+        "handler": "index.js::handleEvent",
+        "at": "index.js:3",
+        "kind": "Cloudflare Workers fetch event handler serving static files and SPA index.html fallback"
+      },
+      {
+        "module": "solid-hackernews",
+        "method": "HEAD",
+        "path": "/*",
+        "literal": "getAssetFromKV",
+        "handler": "index.js::handleEvent",
+        "at": "index.js:8",
+        "kind": "Cloudflare Workers fetch event handler for HEAD requests via @cloudflare/kv-asset-handler"
+      },
+      {
+        "module": "solid-hackernews",
+        "method": "GET",
+        "path": "/users/:id",
+        "handler": "src/pages/users/[id].jsx::User",
+        "at": "src/routes.js:17",
+        "kind": "client-side Solid Router route"
+      },
+      {
+        "module": "solid-hackernews",
+        "method": "GET",
+        "path": "/stories/:id",
+        "handler": "src/pages/stories/[id].jsx::Story",
+        "at": "src/routes.js:22",
+        "kind": "client-side Solid Router route"
+      },
+      {
+        "module": "solid-hackernews",
+        "method": "GET",
+        "path": "/*stories",
+        "literal": "/*stories",
+        "handler": "src/pages/[...stories].jsx::Stories",
+        "at": "src/routes.js:27",
+        "kind": "client-side Solid Router catch-all feed route (top, new, show, ask, job)"
+      }
+    ],
+    "page": [
+      {
+        "module": "solid-hackernews",
+        "template": "src/pages/[...stories].jsx",
+        "title": "Solid - Hacker News",
+        "rendered_by": "src/pages/[...stories].jsx::Stories",
+        "at": "src/routes.js:28",
+        "route": "/*stories",
+        "includes": [
+          "src/components/nav.jsx",
+          "src/components/story.jsx"
+        ]
+      },
+      {
+        "module": "solid-hackernews",
+        "template": "src/pages/stories/[id].jsx",
+        "title": "Solid - Hacker News",
+        "rendered_by": "src/pages/stories/[id].jsx::Story",
+        "at": "src/routes.js:23",
+        "route": "/stories/:id",
+        "includes": [
+          "src/components/nav.jsx",
+          "src/components/comment.jsx"
+        ]
+      },
+      {
+        "module": "solid-hackernews",
+        "template": "src/pages/users/[id].jsx",
+        "title": "Solid - Hacker News",
+        "rendered_by": "src/pages/users/[id].jsx::User",
+        "at": "src/routes.js:18",
+        "route": "/users/:id",
+        "includes": [
+          "src/components/nav.jsx"
+        ]
+      }
+    ],
+    "partial": [
+      {
+        "template": "src/components/nav.jsx",
+        "kind": "persistent top navigation bar rendered by the root route layout",
+        "used_by": [
+          "src/routes.js:11"
+        ]
+      },
+      {
+        "template": "src/components/story.jsx",
+        "kind": "story list item row component",
+        "used_by": [
+          "src/pages/[...stories].jsx:41"
+        ]
+      },
+      {
+        "template": "src/components/comment.jsx",
+        "kind": "recursive collapsible comment component",
+        "used_by": [
+          "src/pages/stories/[id].jsx:32",
+          "src/components/comment.jsx:22"
+        ]
+      }
+    ],
+    "loader": [
+      {
+        "module": "solid-hackernews",
+        "symbol": "src/pages/[...stories].data.js::getStories",
+        "at": "src/pages/[...stories].data.js:12",
+        "route": "/*stories",
+        "cache_key": "stories"
+      },
+      {
+        "module": "solid-hackernews",
+        "symbol": "src/pages/stories/[id].data.js::getStory",
+        "at": "src/pages/stories/[id].data.js:4",
+        "route": "/stories/:id",
+        "cache_key": "story"
+      },
+      {
+        "module": "solid-hackernews",
+        "symbol": "src/pages/users/[id].data.js::getUser",
+        "at": "src/pages/users/[id].data.js:4",
+        "route": "/users/:id",
+        "cache_key": "user"
+      }
+    ],
+    "action": [
+      {
+        "label": "HN",
+        "in": "src/components/nav.jsx",
+        "at": "src/components/nav.jsx:5",
+        "does": "GET / (top stories feed)"
+      },
+      {
+        "label": "New",
+        "in": "src/components/nav.jsx",
+        "at": "src/components/nav.jsx:8",
+        "does": "GET /new (newest stories feed)"
+      },
+      {
+        "label": "Show",
+        "in": "src/components/nav.jsx",
+        "at": "src/components/nav.jsx:11",
+        "does": "GET /show (Show HN stories feed)"
+      },
+      {
+        "label": "Ask",
+        "in": "src/components/nav.jsx",
+        "at": "src/components/nav.jsx:14",
+        "does": "GET /ask (Ask HN stories feed)"
+      },
+      {
+        "label": "Jobs",
+        "in": "src/components/nav.jsx",
+        "at": "src/components/nav.jsx:17",
+        "does": "GET /job (HN jobs feed)"
+      },
+      {
+        "label": "Built with Solid",
+        "in": "src/components/nav.jsx",
+        "at": "src/components/nav.jsx:20",
+        "does": "opens external URL http://github.com/solidjs/solid in a new tab"
+      },
+      {
+        "label": "< prev",
+        "in": "src/pages/[...stories].jsx",
+        "at": "src/pages/[...stories].jsx:20",
+        "does": "GET /<type>?page=<page - 1>"
+      },
+      {
+        "label": "more >",
+        "in": "src/pages/[...stories].jsx",
+        "at": "src/pages/[...stories].jsx:33",
+        "does": "GET /<type>?page=<page + 1>"
+      },
+      {
+        "label": "{story.title} (external)",
+        "in": "src/components/story.jsx",
+        "at": "src/components/story.jsx:10",
+        "does": "opens external story URL in a new tab"
+      },
+      {
+        "label": "{story.title} (internal fallback)",
+        "in": "src/components/story.jsx",
+        "at": "src/components/story.jsx:8",
+        "does": "GET /item/<id> (unmatched path caught by /*stories; story detail route is /stories/:id)"
+      },
+      {
+        "label": "{story.time_ago} (job story)",
+        "in": "src/components/story.jsx",
+        "at": "src/components/story.jsx:20",
+        "does": "GET /stories/<id>"
+      },
+      {
+        "label": "{story.user}",
+        "in": "src/components/story.jsx",
+        "at": "src/components/story.jsx:22",
+        "does": "GET /users/<user>"
+      },
+      {
+        "label": "{comments_count} comments / discuss",
+        "in": "src/components/story.jsx",
+        "at": "src/components/story.jsx:24",
+        "does": "GET /stories/<id>"
+      },
+      {
+        "label": "{story.title}",
+        "in": "src/pages/stories/[id].jsx",
+        "at": "src/pages/stories/[id].jsx:11",
+        "does": "opens external story URL in a new tab"
+      },
+      {
+        "label": "{story.user}",
+        "in": "src/pages/stories/[id].jsx",
+        "at": "src/pages/stories/[id].jsx:21",
+        "does": "GET /users/<user>"
+      },
+      {
+        "label": "{comment.user}",
+        "in": "src/components/comment.jsx",
+        "at": "src/components/comment.jsx:10",
+        "does": "GET /users/<user>"
+      },
+      {
+        "label": "[-] / [+] N replies collapsed",
+        "in": "src/components/comment.jsx",
+        "at": "src/components/comment.jsx:16",
+        "does": "toggles open signal to collapse or expand child comments"
+      },
+      {
+        "label": "submissions",
+        "in": "src/pages/users/[id].jsx",
+        "at": "src/pages/users/[id].jsx:23",
+        "does": "navigates to external URL https://news.ycombinator.com/submitted?id=<id>"
+      },
+      {
+        "label": "comments",
+        "in": "src/pages/users/[id].jsx",
+        "at": "src/pages/users/[id].jsx:24",
+        "does": "navigates to external URL https://news.ycombinator.com/threads?id=<id>"
+      }
+    ],
+    "main": [
+      {
+        "module": "solid-hackernews",
+        "symbol": "src/index.jsx",
+        "at": "src/index.jsx:6",
+        "how": "client SPA entry point bundled by rollup.config.js:33 into public/ and loaded by generated public/index.html"
+      },
+      {
+        "module": "solid-hackernews",
+        "symbol": "index.js::handleEvent",
+        "at": "index.js:3",
+        "how": "Cloudflare Workers fetch listener referenced by wrangler.toml:4 and package.json:5"
+      }
+    ],
+    "event": [
+      {
+        "module": "solid-hackernews",
+        "what": "Cloudflare Workers fetch event",
+        "symbol": "index.js::handleEvent",
+        "at": "index.js:3"
+      },
+      {
+        "module": "solid-hackernews",
+        "what": "inactive service worker fetch and activate listeners (registration commented out in src/index.jsx:15-20)",
+        "symbol": "public/sw.js",
+        "at": "public/sw.js:1"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "src/components/nav.jsx:5",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*stories",
+      "handler": "src/pages/[...stories].jsx::Stories",
+      "kind": "navigation link to / (top stories)"
+    },
+    {
+      "caller": "src/components/nav.jsx:8",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*stories",
+      "handler": "src/pages/[...stories].jsx::Stories",
+      "kind": "navigation link to /new"
+    },
+    {
+      "caller": "src/components/nav.jsx:11",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*stories",
+      "handler": "src/pages/[...stories].jsx::Stories",
+      "kind": "navigation link to /show"
+    },
+    {
+      "caller": "src/components/nav.jsx:14",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*stories",
+      "handler": "src/pages/[...stories].jsx::Stories",
+      "kind": "navigation link to /ask"
+    },
+    {
+      "caller": "src/components/nav.jsx:17",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*stories",
+      "handler": "src/pages/[...stories].jsx::Stories",
+      "kind": "navigation link to /job"
+    },
+    {
+      "caller": "src/pages/[...stories].jsx:20",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*stories",
+      "handler": "src/pages/[...stories].jsx::Stories",
+      "kind": "previous page pagination link"
+    },
+    {
+      "caller": "src/pages/[...stories].jsx:33",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*stories",
+      "handler": "src/pages/[...stories].jsx::Stories",
+      "kind": "next page pagination link"
+    },
+    {
+      "caller": "src/components/story.jsx:8",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*stories",
+      "handler": "src/pages/[...stories].jsx::Stories",
+      "kind": "unmatched /item/<id> fallback link caught by /*stories"
+    },
+    {
+      "caller": "src/components/story.jsx:20",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/stories/:id",
+      "handler": "src/pages/stories/[id].jsx::Story",
+      "kind": "job story timestamp link"
+    },
+    {
+      "caller": "src/components/story.jsx:24",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/stories/:id",
+      "handler": "src/pages/stories/[id].jsx::Story",
+      "kind": "story comments or discuss link"
+    },
+    {
+      "caller": "src/components/story.jsx:22",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/users/:id",
+      "handler": "src/pages/users/[id].jsx::User",
+      "kind": "story author link"
+    },
+    {
+      "caller": "src/pages/stories/[id].jsx:21",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/users/:id",
+      "handler": "src/pages/users/[id].jsx::User",
+      "kind": "story detail author link"
+    },
+    {
+      "caller": "src/components/comment.jsx:10",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/users/:id",
+      "handler": "src/pages/users/[id].jsx::User",
+      "kind": "comment author link"
+    },
+    {
+      "caller": "rollup.config.js:22",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*",
+      "handler": "index.js::handleEvent",
+      "kind": "stylesheet link /index.css in generated index.html"
+    },
+    {
+      "caller": "rollup.config.js:23",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*",
+      "handler": "index.js::handleEvent",
+      "kind": "favicon link /favicon.ico in generated index.html"
+    },
+    {
+      "caller": "rollup.config.js:24",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*",
+      "handler": "index.js::handleEvent",
+      "kind": "web manifest link /manifest.webmanifest in generated index.html"
+    },
+    {
+      "caller": "rollup.config.js:25",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*",
+      "handler": "index.js::handleEvent",
+      "kind": "modulepreload link for the stories chunk in generated index.html"
+    },
+    {
+      "caller": "rollup.config.js:27",
+      "module": "solid-hackernews",
+      "method": "GET",
+      "path": "/*",
+      "handler": "index.js::handleEvent",
+      "kind": "entry module script tag in generated index.html"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/lib/api.js:8",
+      "to": "node-hnapi",
+      "method": "GET",
+      "path": "/{news|newest|show|ask|jobs}?page={page}",
+      "what": "fetches a paginated list of Hacker News stories",
+      "used_by": [
+        "src/pages/[...stories].data.js:13"
+      ]
+    },
+    {
+      "caller": "src/lib/api.js:8",
+      "to": "node-hnapi",
+      "method": "GET",
+      "path": "/item/{id}",
+      "what": "fetches a single story and its nested comment tree",
+      "used_by": [
+        "src/pages/stories/[id].data.js:4"
+      ]
+    },
+    {
+      "caller": "src/lib/api.js:8",
+      "to": "Hacker News Firebase API",
+      "method": "GET",
+      "path": "/v0/user/{id}.json",
+      "what": "fetches a Hacker News user profile record",
+      "used_by": [
+        "src/pages/users/[id].data.js:4"
+      ]
+    },
+    {
+      "caller": "index.js:8",
+      "to": "cloudflare.workers",
+      "what": "reads static site assets or index.html SPA fallback from Cloudflare Workers Sites KV via @cloudflare/kv-asset-handler"
+    }
+  ],
+  "stores": {
+    "router-cache/stories": {
+      "node_type": "entità",
+      "kind": "in-memory @solidjs/router cache",
+      "declared_in": [
+        "src/pages/[...stories].data.js:12"
+      ],
+      "writes": [
+        "src/pages/[...stories].data.js::getStories"
+      ],
+      "reads": [
+        "src/pages/[...stories].jsx::Stories"
+      ]
+    },
+    "router-cache/story": {
+      "node_type": "entità",
+      "kind": "in-memory @solidjs/router cache",
+      "declared_in": [
+        "src/pages/stories/[id].data.js:4"
+      ],
+      "writes": [
+        "src/pages/stories/[id].data.js::getStory"
+      ],
+      "reads": [
+        "src/pages/stories/[id].jsx::Story"
+      ]
+    },
+    "router-cache/user": {
+      "node_type": "entità",
+      "kind": "in-memory @solidjs/router cache",
+      "declared_in": [
+        "src/pages/users/[id].data.js:4"
+      ],
+      "writes": [
+        "src/pages/users/[id].data.js::getUser"
+      ],
+      "reads": [
+        "src/pages/users/[id].jsx::User"
+      ]
+    },
+    "files/public": {
+      "node_type": "filesystem",
+      "kind": "static asset and Rollup build output directory (also uploaded as Cloudflare Workers Sites KV bucket)",
+      "declared_in": [
+        "rollup.config.js:35",
+        "wrangler.toml:8"
+      ],
+      "writes": [
+        "rollup.config.js"
+      ],
+      "reads": [
+        "index.js::handleEvent",
+        "package.json:8",
+        "package.json:10"
+      ]
+    },
+    "cache-storage/solid-hn": {
+      "node_type": "entità",
+      "kind": "browser Cache Storage bucket defined in inactive service worker public/sw.js (registration commented out in src/index.jsx:15-20)",
+      "declared_in": [
+        "public/sw.js:1"
+      ],
+      "writes": [
+        "public/sw.js"
+      ],
+      "reads": [
+        "public/sw.js"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "production",
+      "kind": "environment variable set by Rollup --environment production",
+      "declared_in": [
+        "package.json:9"
+      ],
+      "reads": [
+        "rollup.config.js:53",
+        "rollup.config.js:75"
+      ],
+      "note": "when unset, aliases solid-js to solid-js/dist/dev.js; when set, enables Terser minification"
+    },
+    {
+      "key": "PUBLIC_URL",
+      "kind": "build-time replaced constant always substituted with empty string by @rollup/plugin-replace",
+      "value": "",
+      "declared_in": [
+        "rollup.config.js:11",
+        "rollup.config.js:64"
+      ],
+      "reads": [
+        "src/index.jsx:8"
+      ]
+    },
+    {
+      "key": "name",
+      "kind": "Cloudflare Workers service name in wrangler.toml",
+      "value": "hackernews-csr",
+      "declared_in": [
+        "wrangler.toml:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "main",
+      "kind": "Cloudflare Workers entry script in wrangler.toml",
+      "value": "index.js",
+      "declared_in": [
+        "wrangler.toml:4"
+      ],
+      "reads": []
+    },
+    {
+      "key": "compatibility_date",
+      "kind": "Cloudflare Workers runtime compatibility date",
+      "value": "2023-12-08",
+      "declared_in": [
+        "wrangler.toml:5"
+      ],
+      "reads": []
+    },
+    {
+      "key": "site.bucket",
+      "kind": "Cloudflare Workers Sites static asset bucket",
+      "value": "./public",
+      "declared_in": [
+        "wrangler.toml:8"
+      ],
+      "reads": []
+    }
+  ],
+  "gaps": [
+    {
+      "what": "src/components/story.jsx:8 links self-posts (stories without an external URL or starting with item?id=) to /item/${props.story.id}, which is not declared in src/routes.js (the story detail route is /stories/:id) and falls into the /*stories catch-all",
+      "class": "note"
+    },
+    {
+      "what": "src/lib/api.js:6 dispatches between hacker-news.firebaseio.com and node-hnapi.herokuapp.com dynamically via path.startsWith('user') and template literals",
+      "class": "dynamic_url"
+    },
+    {
+      "what": "public/sw.js registers fetch and activate handlers for Cache Storage 'solid-hn', but registration is commented out in src/index.jsx:15-20 and Workbox generation is commented out in rollup.config.js:71-74",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "public/404.html is a vendored GitHub Pages SPA redirect script and worker/script.js is a stale pre-bundled webpack worker from an older Wrangler v1 setup; neither is called by index.js or wrangler.toml",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "public/manifest.webmanifest:16 declares start_url '/solid-hackernews/', whereas rollup.config.js:11 sets publicPath to '' and wrangler.toml serves the SPA at the root",
+      "class": "note"
+    },
+    {
+      "what": "rollup.config.js:8-9 imports url and requires ./package.json without using them, and public/index.html is generated only during Rollup builds (ignored by .gitignore:1)",
+      "class": "note"
+    },
+    {
+      "what": "package.json:11 sets the test script to the literal string 'test' with no test runner or test files in the repository",
+      "class": "note"
+    },
+    {
+      "what": "rendering real story feeds, discussions, and user profiles requires outbound HTTPS access to node-hnapi.herokuapp.com and hacker-news.firebaseio.com",
+      "class": "needs_live_service"
+    }
+  ]
+}

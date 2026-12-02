@@ -49,7 +49,7 @@ function Files({ premap }: Shown) {
   const all = useMemo(() => fileRows(premap), [premap]), states = useMemo(() => stateFacet(all), [all]), languages = useMemo(() => languageFacet(all), [all]);
   const rows = filesIn(all, chosen);
   return (
-    <Board name="files" startLabel="Filtri" endLabel="File" size={260} start={<>
+    <Board name="files" startLabel="Filtri" endLabel="File" size={280} start={<>
       <Facet title="Esito" icon="filter" value={chosen.state} rows={states} onChange={state => choose({ state })} />
       <Facet title="Linguaggio" icon="code" value={chosen.language} rows={languages} onChange={language => choose({ language })} />
     </>}>
@@ -83,7 +83,7 @@ function Reading({ premap }: Shown) {
   const all = useMemo(() => readRows(premap), [premap]), states = useMemo(() => readFacet(all), [all]), modules = useMemo(() => moduleFacet(all), [all]);
   const rows = readIn(all, chosen);
   return (
-    <Board name="reading" startLabel="Filtri" endLabel="File letti" size={260} start={<>
+    <Board name="reading" startLabel="Filtri" endLabel="File letti" size={280} start={<>
       <Facet title="Esito" icon="filter" value={chosen.state} rows={states} onChange={state => choose({ state })} />
       <Facet title="Modulo" icon="package" value={chosen.module} rows={modules} onChange={module => choose({ module })} />
     </>}>
@@ -146,7 +146,7 @@ function Technologies({ premap }: Shown) {
   const empty = <Empty title={all.length ? 'Nessuna tecnologia trovata' : 'Nessuna tecnologia riconosciuta'} description={all.length ? NONE_FOUND : undefined} />;
   const open = (row: TechnologyRow) => show(technologyDetail(row));
   return (
-    <Board name="technologies" startLabel="Filtri" endLabel="Tecnologie" size={240} start={<>
+    <Board name="technologies" startLabel="Filtri" endLabel="Tecnologie" size={280} start={<>
       <Facet title="Categoria" icon="tag" value={chosen.category} rows={categories} onChange={category => choose({ category })} />
       <Facet title="Modulo" icon="package" value={chosen.module} rows={modules} onChange={module => choose({ module })} />
     </>}>
@@ -226,7 +226,7 @@ function Modules({ premap }: Shown) {
     else close();
   };
   return (
-    <Board name="modules" first startLabel="Moduli" endLabel="Dipendenze" size={260} start={<>
+    <Board name="modules" first startLabel="Moduli" endLabel="Dipendenze" size={300} start={<>
       <Section title="Moduli" level={3} icon={<Icon name="structure" />}>
         {premap.units.length ? <Tree aria-label="Moduli" nodes={nodes} selected={unit ? treeSelected : ALL} expanded={expanded}
           onSelect={press} onExpandedChange={open => model.keep({ treeOpen: keptBranches(nodes, treeOpen, open) })} />

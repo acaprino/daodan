@@ -1,0 +1,138 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  cycleStepsPrefix, edgeForStep, flowEdgeIds, flowPathProjection, flowStepNumbersByEdge, groupCrossings, shortEnd, stepMetaText, stepRows, stepsForEdge, toProveLines,
+} from '../src/flow-steps.ts';
+import type { FlowDetail } from '../src/projection.ts';
+
+const SAMPLE_FLOW: FlowDetail = {
+  flow: 'flow:checkout',
+  entry: 'group:web',
+  complete: true,
+  steps: [
+    {
+      n: 1, parent: null, source: 'group:web', target: 'group:pay',
+      edge: 'e:web->pay',
+      relation: { source: 'symbol:web/ui.ts::buy', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'diretto', site: 'web/ui.ts:12' },
+      proof: [{ path: 'web/ui.ts', line: 12 }],
+    },
+    {
+      n: 2, parent: 1, source: 'group:web', target: 'group:pay',
+      edge: 'e:web->pay observed',
+      condition: 'CARD_ENABLED',
+      profile: 'prod',
+      relation: { source: 'symbol:web/ui.ts::buy', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'osservato', site: 'web/ui.ts:19' },
+      proof: [{ path: 'web/ui.ts', line: 19 }, { path: 'config/prod.env', line: 3 }],
+    },
+    {
+      n: 3, parent: 2, source: 'group:web', target: 'group:pay',
+      edge: 'e:web->pay',
+      relation: { source: 'symbol:web/retry.ts::retry', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'diretto', site: 'web/retry.ts:7' },
+      proof: [{ path: 'web/retry.ts', line: 7 }],
+    },
+    {
+      n: 4, parent: 3, source: 'group:pay', target: 'group:pay',
+      edge: null,
+      edge_reason: 'interno al gruppo chiuso',
+      relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'pay/a.py:21' },
+      proof: [{ path: 'pay/a.py', line: 21 }],
+    },
+  ],
+  groups: [
+    {
+      id: 'group:pay', name: 'Pagamenti',
+      entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
+      exits: [{ step: 4, end: 'symbol:pay/b.py::record' }],
+    },
+  ],
+  to_prove: [
+    {
+      group: 'group:pay', from: 'group:web', to: 'store:db',
+      enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
+      reason: 'nessun arco interno collega entrata e uscita',
+    },
+  ],
+  gaps: [],
+};
+
+test('shortEnd formats symbol and file refs and leaves other ids unchanged', () => {
+  assert.equal(shortEnd('symbol:pay/a.py::charge'), 'a.py · charge');
+  assert.equal(shortEnd('file:pay/api.ts'), 'api.ts');
+  assert.equal(shortEnd('group:pay'), 'group:pay');
+});
+
+test('stepRows preserves proofs, omits absent condition/profile, and exposes edgeReason only when edge is null', () => {
+  const rows = stepRows(SAMPLE_FLOW);
+  assert.equal(rows.length, 4);
+  assert.deepEqual([rows[0].edge, rows[0].edgeReason, rows[0].condition, rows[0].profile], ['e:web->pay', null, null, null]);
+  assert.equal(stepMetaText(rows[0]), 'web/ui.ts:12 · diretto');
+  assert.deepEqual([rows[1].edge, rows[1].condition, rows[1].profile, rows[1].proofs], [
+    'e:web->pay observed', 'CARD_ENABLED', 'prod', ['web/ui.ts:19', 'config/prod.env:3'],
+  ]);
+  assert.deepEqual([rows[3].edge, rows[3].edgeReason], [null, 'interno al gruppo chiuso']);
+});
+
+test('bidirectional step <-> edge helpers keep parallel edges distinct and group cycle steps', () => {
+  assert.deepEqual([...flowEdgeIds(SAMPLE_FLOW)], ['e:web->pay', 'e:web->pay observed']);
+  const byEdge = flowStepNumbersByEdge(SAMPLE_FLOW);
+  assert.deepEqual(byEdge.get('e:web->pay'), [1, 3]);
+  assert.deepEqual(byEdge.get('e:web->pay observed'), [2]);
+  assert.equal(cycleStepsPrefix(byEdge.get('e:web->pay')), 'passi 1, 3');
+  assert.equal(cycleStepsPrefix(byEdge.get('e:web->pay observed')), null);
+  assert.deepEqual([...stepsForEdge(SAMPLE_FLOW, 'e:web->pay')], [1, 3]);
+  assert.deepEqual([...stepsForEdge(SAMPLE_FLOW, 'e:web->pay observed')], [2]);
+  assert.deepEqual([...stepsForEdge(SAMPLE_FLOW, null)], []);
+  assert.equal(edgeForStep(SAMPLE_FLOW, 1), 'e:web->pay');
+  assert.equal(edgeForStep(SAMPLE_FLOW, 2), 'e:web->pay observed');
+  assert.equal(edgeForStep(SAMPLE_FLOW, 4), null);
+});
+
+test('groupCrossings and toProveLines format closed-group boundaries and unproved paths', () => {
+  const crossings = groupCrossings(SAMPLE_FLOW);
+  assert.deepEqual(crossings.map(item => item.text), [
+    'entra in Pagamenti da a.py · charge (passo 1)',
+    'esce da Pagamenti da b.py · record (passo 4)',
+  ]);
+  const names: Record<string, string> = { 'group:web': 'Web', 'store:db': 'DB Ordini' };
+  assert.deepEqual(toProveLines(SAMPLE_FLOW, id => names[id] ?? id), [
+    'da dimostrare: nessun arco dentro Pagamenti lega a.py · charge a b.py · record (Web → DB Ordini)',
+  ]);
+});
+
+test('flowPathProjection marks resolved view edges directly, skips explicit unmatched edges, and keeps legacy fallback', () => {
+  const visible = new Set(['group:web', 'group:pay']);
+  const viewEdges = new Set(['e:web->pay', 'e:web->pay observed']);
+  const resolved = flowPathProjection(SAMPLE_FLOW, visible, viewEdges);
+  assert.deepEqual([...resolved.pathEdgeIds], ['e:web->pay', 'e:web->pay observed']);
+  assert.deepEqual(resolved.stepNumbersByEdge.get('e:web->pay'), [1, 3]);
+  assert.equal(resolved.fallbackEdges.length, 0);
+  assert.deepEqual(Object.fromEntries(resolved.steps), {
+    'group:web': [1, 2, 3],
+    'group:pay': [1, 2, 3, 4],
+  });
+
+  // Explicit `edge: null` with `edge_reason` across distinct nodes creates no synthetic fallback arrow.
+  const unmatched: FlowDetail = {
+    ...SAMPLE_FLOW,
+    steps: [{
+      n: 1, parent: null, source: 'group:web', target: 'group:pay',
+      edge: null, edge_reason: 'nessuna freccia nella vista tra questi estremi',
+      relation: { source: 'a', target: 'b', type: 'chiama' }, proof: [],
+    }],
+  };
+  const noFallback = flowPathProjection(unmatched, visible, new Set());
+  assert.equal(noFallback.fallbackEdges.length, 0);
+  assert.deepEqual(Object.fromEntries(noFallback.steps), { 'group:web': [1], 'group:pay': [1] });
+
+  // Legacy payload without `edge` property synthesizes an overlay arrow.
+  const legacy: FlowDetail = {
+    ...SAMPLE_FLOW,
+    steps: [{
+      n: 1, parent: null, source: 'group:web', target: 'group:pay',
+      relation: { source: 'a', target: 'b', type: 'chiama', label: 'ordine' }, proof: [],
+    }],
+  };
+  const fallback = flowPathProjection(legacy, visible, new Set());
+  assert.equal(fallback.fallbackEdges.length, 1);
+  assert.equal(fallback.fallbackEdges[0].id, 'flow:group:web->group:pay');
+});

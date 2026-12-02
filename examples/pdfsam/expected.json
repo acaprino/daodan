@@ -1,0 +1,2093 @@
+{
+  "languages": [
+    {
+      "path": "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java",
+      "language": "Java"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/CA/AddLine/AddLine/CustomAction.cs",
+      "language": "C#"
+    },
+    {
+      "path": "pdfsam-themes/src/main/resources/themes/dark/theme.css",
+      "language": "CSS"
+    },
+    {
+      "path": "pom.xml",
+      "language": "XML"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/pdfsam.wxs",
+      "language": "XML"
+    },
+    {
+      "path": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "pdfsam-basic/src/deb/control/postinst",
+      "language": "Shell"
+    },
+    {
+      "path": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat",
+      "language": "Batchfile"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/Build.cmd",
+      "language": "Batchfile"
+    },
+    {
+      "path": "pdfsam-basic/src/dmg/resources/PDFsam Basic-dmg-setup.scpt",
+      "language": "AppleScript"
+    },
+    {
+      "path": ".github/workflows/build.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "pdfsam-service/src/test/resources/test_news.json",
+      "language": "JSON"
+    },
+    {
+      "path": "pdfsam-docs/news-template/news.html",
+      "language": "HTML"
+    },
+    {
+      "path": "pdfsam-basic/src/main/resources/pdfsam.properties",
+      "language": "Java Properties"
+    },
+    {
+      "path": "pdfsam-i18n/po/it.po",
+      "language": "Gettext Catalog"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "pdfsam-basic/src/deb/pdfsam-basic.desktop",
+      "language": "INI"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "pdfsam-basic/doc/",
+      "why": "documentation"
+    },
+    {
+      "path": "pdfsam-docs/development/",
+      "why": "documentation"
+    },
+    {
+      "path": "pdfsam-docs/graphics/",
+      "why": "documentation"
+    },
+    {
+      "path": "pdfsam-docs/news-template/",
+      "why": "documentation"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/AddLine.CA.dll",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/CA/AddLine/AddLine.suo",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/deb/doc/changelog.Debian.gz",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/dmg/Icon.icns",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/dmg/resources/PDFsam Basic-volume.icns",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/dmg/resources/PDFsam Basic-background.tiff",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/dmg/resources/background.png",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/dmg/resources/background@2x.png",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/assembly/resources/pdfsam.ico",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/assembly/resources/images/",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/main/resources/images/",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/msix/Assets/",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/resources/BannerBmp.bmp",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/resources/installer.bmp",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/resources/ko.bmp",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/resources/ok.bmp",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-basic/src/msi/resources/pdfsam.ico",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-fonts/src/main/resources/fonts/pdfsam/sans/NotoSansCJKtc-Regular.ttf",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-gui/src/main/resources/org/pdfsam/gui/images/",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-gui/src/main/resources/org/pdfsam/gui/sounds/",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-model/src/main/resources/org/pdfsam/model/images/",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-service/src/test/resources/enc_test_pdfsam.pdf",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-service/src/test/resources/im_empty.pdf",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-service/src/test/resources/test_outline.pdf",
+      "why": "binary"
+    },
+    {
+      "path": "pdfsam-service/src/test/resources/test_pdfsam.pdf",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "org.pdfsam:pdfsam-basic",
+      "kind": "maven-module",
+      "root": "pdfsam-basic",
+      "manifest": "pdfsam-basic/pom.xml",
+      "source_roots": [
+        "pdfsam-basic/src/main/java",
+        "pdfsam-basic/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-fonts",
+        "org.pdfsam:pdfsam-gui",
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "config": {
+        "entry_files": [
+          "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java"
+        ]
+      }
+    },
+    {
+      "name": "org.pdfsam:pdfsam-core",
+      "kind": "maven-module",
+      "root": "pdfsam-core",
+      "manifest": "pdfsam-core/pom.xml",
+      "source_roots": [
+        "pdfsam-core/src/main/java",
+        "pdfsam-core/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-i18n",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-persistence",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-themes"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-docs",
+      "kind": "maven-module",
+      "root": "pdfsam-docs",
+      "manifest": "pdfsam-docs/pom.xml",
+      "source_roots": [],
+      "depends_on": [
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-fonts",
+      "kind": "maven-module",
+      "root": "pdfsam-fonts",
+      "manifest": "pdfsam-fonts/pom.xml",
+      "source_roots": [
+        "pdfsam-fonts/src/main/java",
+        "pdfsam-fonts/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-gui",
+      "kind": "maven-module",
+      "root": "pdfsam-gui",
+      "manifest": "pdfsam-gui/pom.xml",
+      "source_roots": [
+        "pdfsam-gui/src/main/java",
+        "pdfsam-gui/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-alternate-mix",
+        "org.pdfsam:pdfsam-backpages",
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-extract",
+        "org.pdfsam:pdfsam-i18n",
+        "org.pdfsam:pdfsam-merge",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-rotate",
+        "org.pdfsam:pdfsam-service",
+        "org.pdfsam:pdfsam-simple-split",
+        "org.pdfsam:pdfsam-split-by-bookmarks",
+        "org.pdfsam:pdfsam-split-by-size",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-themes",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-i18n",
+      "kind": "maven-module",
+      "root": "pdfsam-i18n",
+      "manifest": "pdfsam-i18n/pom.xml",
+      "source_roots": [
+        "pdfsam-i18n/src/main/java",
+        "pdfsam-i18n/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-model",
+      "kind": "maven-module",
+      "root": "pdfsam-model",
+      "manifest": "pdfsam-model/pom.xml",
+      "source_roots": [
+        "pdfsam-model/src/main/java",
+        "pdfsam-model/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-i18n",
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-persistence",
+      "kind": "maven-module",
+      "root": "pdfsam-persistence",
+      "manifest": "pdfsam-persistence/pom.xml",
+      "source_roots": [
+        "pdfsam-persistence/src/main/java",
+        "pdfsam-persistence/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-service",
+      "kind": "maven-module",
+      "root": "pdfsam-service",
+      "manifest": "pdfsam-service/pom.xml",
+      "source_roots": [
+        "pdfsam-service/src/main/java",
+        "pdfsam-service/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-test",
+      "kind": "maven-module",
+      "root": "pdfsam-test",
+      "manifest": "pdfsam-test/pom.xml",
+      "source_roots": [
+        "pdfsam-test/src/main/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-themes",
+      "kind": "maven-module",
+      "root": "pdfsam-themes",
+      "manifest": "pdfsam-themes/pom.xml",
+      "source_roots": [
+        "pdfsam-themes/src/main/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-i18n",
+        "org.pdfsam:pdfsam-parent"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-alternate-mix",
+      "kind": "maven-module",
+      "root": "pdfsam-tools/pdfsam-alternate-mix",
+      "manifest": "pdfsam-tools/pdfsam-alternate-mix/pom.xml",
+      "source_roots": [
+        "pdfsam-tools/pdfsam-alternate-mix/src/main/java",
+        "pdfsam-tools/pdfsam-alternate-mix/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-backpages",
+      "kind": "maven-module",
+      "root": "pdfsam-tools/pdfsam-backpages",
+      "manifest": "pdfsam-tools/pdfsam-backpages/pom.xml",
+      "source_roots": [
+        "pdfsam-tools/pdfsam-backpages/src/main/java",
+        "pdfsam-tools/pdfsam-backpages/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-extract",
+      "kind": "maven-module",
+      "root": "pdfsam-tools/pdfsam-extract",
+      "manifest": "pdfsam-tools/pdfsam-extract/pom.xml",
+      "source_roots": [
+        "pdfsam-tools/pdfsam-extract/src/main/java",
+        "pdfsam-tools/pdfsam-extract/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-merge",
+      "kind": "maven-module",
+      "root": "pdfsam-tools/pdfsam-merge",
+      "manifest": "pdfsam-tools/pdfsam-merge/pom.xml",
+      "source_roots": [
+        "pdfsam-tools/pdfsam-merge/src/main/java",
+        "pdfsam-tools/pdfsam-merge/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-rotate",
+      "kind": "maven-module",
+      "root": "pdfsam-tools/pdfsam-rotate",
+      "manifest": "pdfsam-tools/pdfsam-rotate/pom.xml",
+      "source_roots": [
+        "pdfsam-tools/pdfsam-rotate/src/main/java",
+        "pdfsam-tools/pdfsam-rotate/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-simple-split",
+      "kind": "maven-module",
+      "root": "pdfsam-tools/pdfsam-simple-split",
+      "manifest": "pdfsam-tools/pdfsam-simple-split/pom.xml",
+      "source_roots": [
+        "pdfsam-tools/pdfsam-simple-split/src/main/java",
+        "pdfsam-tools/pdfsam-simple-split/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "kind": "maven-module",
+      "root": "pdfsam-tools/pdfsam-split-by-bookmarks",
+      "manifest": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml",
+      "source_roots": [
+        "pdfsam-tools/pdfsam-split-by-bookmarks/src/main/java",
+        "pdfsam-tools/pdfsam-split-by-bookmarks/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-split-by-size",
+      "kind": "maven-module",
+      "root": "pdfsam-tools/pdfsam-split-by-size",
+      "manifest": "pdfsam-tools/pdfsam-split-by-size/pom.xml",
+      "source_roots": [
+        "pdfsam-tools/pdfsam-split-by-size/src/main/java",
+        "pdfsam-tools/pdfsam-split-by-size/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-test",
+        "org.pdfsam:pdfsam-ui-components"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-ui-components",
+      "kind": "maven-module",
+      "root": "pdfsam-ui-components",
+      "manifest": "pdfsam-ui-components/pom.xml",
+      "source_roots": [
+        "pdfsam-ui-components/src/main/java",
+        "pdfsam-ui-components/src/test/java"
+      ],
+      "depends_on": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-i18n",
+        "org.pdfsam:pdfsam-model",
+        "org.pdfsam:pdfsam-parent",
+        "org.pdfsam:pdfsam-persistence",
+        "org.pdfsam:pdfsam-test"
+      ],
+      "config": {}
+    },
+    {
+      "name": "org.pdfsam:pdfsam-parent",
+      "kind": "maven-module",
+      "root": ".",
+      "manifest": "pom.xml",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "AddLine",
+      "kind": "dotnet-project",
+      "root": "pdfsam-basic/src/msi/CA/AddLine/AddLine",
+      "manifest": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj",
+      "source_roots": [
+        "pdfsam-basic/src/msi/CA/AddLine/AddLine"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": [
+    {
+      "tool": "maven",
+      "root": ".",
+      "members": [
+        "pdfsam-basic",
+        "pdfsam-core",
+        "pdfsam-docs",
+        "pdfsam-fonts",
+        "pdfsam-gui",
+        "pdfsam-i18n",
+        "pdfsam-model",
+        "pdfsam-persistence",
+        "pdfsam-service",
+        "pdfsam-test",
+        "pdfsam-themes",
+        "pdfsam-tools/pdfsam-alternate-mix",
+        "pdfsam-tools/pdfsam-backpages",
+        "pdfsam-tools/pdfsam-extract",
+        "pdfsam-tools/pdfsam-merge",
+        "pdfsam-tools/pdfsam-rotate",
+        "pdfsam-tools/pdfsam-simple-split",
+        "pdfsam-tools/pdfsam-split-by-bookmarks",
+        "pdfsam-tools/pdfsam-split-by-size",
+        "pdfsam-ui-components"
+      ]
+    },
+    {
+      "tool": "dotnet",
+      "root": "pdfsam-basic/src/msi/CA/AddLine",
+      "members": [
+        "pdfsam-basic/src/msi/CA/AddLine/AddLine"
+      ]
+    }
+  ],
+  "toolchains": [
+    {
+      "tool": "java",
+      "version": "25",
+      "declared_in": "pom.xml#build.plugins.maven-compiler-plugin.configuration.release"
+    },
+    {
+      "tool": "java",
+      "version": "25",
+      "declared_in": "pom.xml#profiles.toolchain.build.plugins.maven-toolchains-plugin.configuration.toolchains.jdk.version"
+    },
+    {
+      "tool": "java",
+      "version": "25",
+      "declared_in": "pom.xml#profiles.basic-release.build.plugins.maven-javadoc-plugin.configuration.release"
+    },
+    {
+      "tool": "java",
+      "version": "25",
+      "declared_in": ".github/workflows/build.yml#jobs.build.steps.setup-java.with.java-version"
+    },
+    {
+      "tool": "java",
+      "version": "25",
+      "declared_in": ".github/workflows/release.yml#jobs.os_matrix.steps.setup-java.with.java-version"
+    },
+    {
+      "tool": "dotnet",
+      "version": "v3.5",
+      "declared_in": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj#PropertyGroup.TargetFrameworkVersion"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "com.soberlemur:soberlemur-parent",
+      "declared": "1.0.26",
+      "resolved": null,
+      "scope": "parent",
+      "declared_in": "pom.xml#parent"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.kordamp.ikonli:ikonli-bom",
+      "declared": "12.4.0",
+      "resolved": null,
+      "scope": "bom",
+      "declared_in": "pom.xml#properties.ikonli.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-basic",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-basic/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-basic",
+      "name": "org.pdfsam:eventstudio",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-basic/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-basic",
+      "name": "org.tinylog:slf4j-tinylog",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-basic/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-basic",
+      "name": "org.tinylog:tinylog-impl",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-basic/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-basic",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-basic/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-basic",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-basic",
+      "name": "org.vafer:jdeb",
+      "declared": "1.12",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pdfsam-basic/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-basic",
+      "name": "org.pdfsam.maven:os-maven-plugin",
+      "declared": "2.0.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pdfsam-basic/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-core",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-core/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-fonts",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "commons-io:commons-io",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.pdfsam:eventstudio",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.tinylog:tinylog-api",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.tinylog:tinylog-impl",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.slf4j:jcl-over-slf4j",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.openjfx:javafx-media",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.kordamp.ikonli:ikonli-boxicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-gui/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-gui",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-i18n",
+      "name": "org.pdfsam:eventstudio",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-i18n/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-i18n",
+      "name": "org.openjfx:javafx-base",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-i18n",
+      "name": "com.googlecode.gettext-commons:gettext-maven-plugin",
+      "declared": "1.2.4",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pdfsam-i18n/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-model",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-model",
+      "name": "org.sejda:sejda-conversion",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-model",
+      "name": "org.pdfsam:eventstudio",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-model/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-model",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-model",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-model/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-model",
+      "name": "org.openjfx:javafx-swing",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-persistence",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-persistence/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.brotli:dec",
+      "declared": "0.1.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.brotli.dec.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.sejda:sejda-core",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.sejda:sejda-sambox",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.bouncycastle:bcprov-jdk18on",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-service/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.bouncycastle:bcmail-jdk18on",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-service/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.hibernate.validator:hibernate-validator",
+      "declared": "7.0.5.Final",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.hibernate-validator.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.pdfsam:eventstudio",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-service/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-service/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-service/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "com.fasterxml.jackson.datatype:jackson-datatype-jsr310",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-service/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-service",
+      "name": "com.fasterxml.jackson.datatype:jackson-datatype-jdk8",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-service/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-test",
+      "name": "org.pdfsam:eventstudio",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-test/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-test",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-test/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-test",
+      "name": "org.junit.jupiter:junit-jupiter-engine",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-test/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-test",
+      "name": "org.openjfx:javafx-swing",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-alternate-mix",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-alternate-mix",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-alternate-mix",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-alternate-mix",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-alternate-mix",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-alternate-mix",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-alternate-mix",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-alternate-mix/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-backpages/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-extract/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-extract",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-merge/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-merge",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-rotate/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-simple-split/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-tools/pdfsam-split-by-size/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.apache.commons:commons-lang3",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-ui-components/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "commons-io:commons-io",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-ui-components/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.sejda:sejda-model",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.pdfsam:eventstudio",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-ui-components/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.pdfsam:pdfsam-injector",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-ui-components/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "jakarta.inject:jakarta.inject-api",
+      "declared": "2.0.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.jakarta.inject.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.openjfx:javafx-controls",
+      "declared": "25.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml#properties.javafx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-ui-components/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.kordamp.ikonli:ikonli-javafx",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-ui-components/pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.testfx:testfx-core",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "name": "org.testfx:testfx-junit5",
+      "declared": "4.0.18",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.testfx.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.slf4j:slf4j-api",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.sejda:sejda-commons",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.sejda:sejda-tests",
+      "declared": "6.0.0.M9",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.sejda.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.junit.jupiter:junit-jupiter-engine",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.mockito:mockito-core",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.assertj:assertj-core",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.hamcrest:hamcrest-core",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.junit-pioneer:junit-pioneer",
+      "declared": "2.3.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.junit.pioneer.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "com.tngtech.archunit:archunit-junit5",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.tinylog:slf4j-tinylog",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.tinylog:tinylog-impl",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.awaitility:awaitility",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.pdfsam:javafx-monocle",
+      "declared": "21",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pom.xml#properties.monocle.version"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.codehaus.mojo:exec-maven-plugin",
+      "declared": "3.6.4",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.apache.maven.plugins:maven-antrun-plugin",
+      "declared": "3.2.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "org.pdfsam:pdfsam-parent",
+      "name": "org.codehaus.mojo:build-helper-maven-plugin",
+      "declared": "3.6.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pom.xml"
+    },
+    {
+      "unit": "AddLine",
+      "name": "Microsoft.Deployment.WindowsInstaller",
+      "declared": "3.0.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-basic",
+      "evidence": "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java#L21"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-gui",
+      "evidence": "pdfsam-gui/pom.xml#L148"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "evidence": "pdfsam-ui-components/pom.xml#L79"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-model",
+      "evidence": "pdfsam-model/pom.xml#L52"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-i18n",
+      "evidence": "pdfsam-i18n/pom.xml#L77"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-core",
+      "evidence": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationContext.java#L21"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-service",
+      "evidence": "pdfsam-service/src/main/java/module-info.java#L22"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-test",
+      "evidence": "pdfsam-test/pom.xml#L53"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-merge",
+      "evidence": "pdfsam-tools/pdfsam-merge/pom.xml#L59"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "evidence": "pdfsam-tools/pdfsam-simple-split/pom.xml#L59"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "evidence": "pdfsam-tools/pdfsam-split-by-size/pom.xml#L59"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "evidence": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml#L59"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-alternate-mix",
+      "evidence": "pdfsam-tools/pdfsam-alternate-mix/pom.xml#L58"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "evidence": "pdfsam-tools/pdfsam-rotate/pom.xml#L59"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-extract",
+      "evidence": "pdfsam-tools/pdfsam-extract/pom.xml#L59"
+    },
+    {
+      "name": "JavaFX",
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "evidence": "pdfsam-tools/pdfsam-backpages/pom.xml#L59"
+    },
+    {
+      "name": "Sejda",
+      "unit": "org.pdfsam:pdfsam-basic",
+      "evidence": "pdfsam-basic/src/main/resources/sejda.xml#L2"
+    },
+    {
+      "name": "Sejda",
+      "unit": "org.pdfsam:pdfsam-service",
+      "evidence": "pdfsam-service/pom.xml#L45"
+    },
+    {
+      "name": "Hibernate Validator",
+      "unit": "org.pdfsam:pdfsam-service",
+      "evidence": "pdfsam-service/pom.xml#L65"
+    },
+    {
+      "name": "JUnit 5",
+      "unit": "org.pdfsam:pdfsam-parent",
+      "evidence": "pom.xml#L433"
+    },
+    {
+      "name": "JUnit 5",
+      "unit": "org.pdfsam:pdfsam-test",
+      "evidence": "pdfsam-test/pom.xml#L48"
+    },
+    {
+      "name": "ArchUnit",
+      "unit": "org.pdfsam:pdfsam-parent",
+      "evidence": "pom.xml#L458"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-gui",
+      "evidence": "pdfsam-gui/pom.xml#L169"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-ui-components",
+      "evidence": "pdfsam-ui-components/pom.xml#L92"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-merge",
+      "evidence": "pdfsam-tools/pdfsam-merge/pom.xml#L80"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-simple-split",
+      "evidence": "pdfsam-tools/pdfsam-simple-split/pom.xml#L80"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-split-by-size",
+      "evidence": "pdfsam-tools/pdfsam-split-by-size/pom.xml#L80"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-split-by-bookmarks",
+      "evidence": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml#L80"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-rotate",
+      "evidence": "pdfsam-tools/pdfsam-rotate/pom.xml#L80"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-extract",
+      "evidence": "pdfsam-tools/pdfsam-extract/pom.xml#L80"
+    },
+    {
+      "name": "TestFX",
+      "unit": "org.pdfsam:pdfsam-backpages",
+      "evidence": "pdfsam-tools/pdfsam-backpages/pom.xml#L80"
+    },
+    {
+      "name": "WiX Toolset",
+      "unit": "AddLine",
+      "evidence": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj#L69"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [
+    {
+      "kind": "spi",
+      "key": "org.pdfsam.model.tool.Tool",
+      "provided_by": [
+        "org.pdfsam:pdfsam-merge",
+        "org.pdfsam:pdfsam-simple-split",
+        "org.pdfsam:pdfsam-split-by-size",
+        "org.pdfsam:pdfsam-split-by-bookmarks",
+        "org.pdfsam:pdfsam-alternate-mix",
+        "org.pdfsam:pdfsam-rotate",
+        "org.pdfsam:pdfsam-extract",
+        "org.pdfsam:pdfsam-backpages"
+      ],
+      "used_by": [
+        "org.pdfsam:pdfsam-core",
+        "org.pdfsam:pdfsam-gui"
+      ],
+      "evidence": [
+        "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationRuntimeState.java",
+        "pdfsam-tools/pdfsam-merge/src/main/resources/META-INF/services/org.pdfsam.model.tool.Tool"
+      ]
+    },
+    {
+      "kind": "spi",
+      "key": "org.pdfsam.theme.Theme",
+      "provided_by": [
+        "org.pdfsam:pdfsam-themes"
+      ],
+      "used_by": [
+        "org.pdfsam:pdfsam-gui"
+      ],
+      "evidence": [
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/theme/Themes.java",
+        "pdfsam-themes/src/main/resources/META-INF/services/org.pdfsam.theme.Theme"
+      ]
+    },
+    {
+      "kind": "spi",
+      "key": "org.sejda.model.pdf.font.Type0FontsProvider",
+      "provided_by": [
+        "org.pdfsam:pdfsam-fonts"
+      ],
+      "used_by": [
+        "org.pdfsam:pdfsam-service"
+      ],
+      "evidence": [
+        "pdfsam-fonts/src/main/resources/META-INF/services/org.sejda.model.pdf.font.Type0FontsProvider",
+        "pdfsam-fonts/src/main/java/module-info.java"
+      ]
+    },
+    {
+      "kind": "spi",
+      "key": "org.tinylog.writers.Writer",
+      "provided_by": [
+        "org.pdfsam:pdfsam-gui"
+      ],
+      "used_by": [
+        "org.pdfsam:pdfsam-basic"
+      ],
+      "evidence": [
+        "pdfsam-gui/src/main/resources/META-INF/services/org.tinylog.writers.Writer",
+        "pdfsam-basic/src/main/resources/tinylog.properties"
+      ]
+    }
+  ],
+  "traps": [
+    "Root pom.xml inherits managed dependency and plugin versions from an external parent POM (com.soberlemur:soberlemur-parent:1.0.26) outside the repository and imports org.kordamp.ikonli:ikonli-bom:12.4.0.",
+    "Eight tool Maven modules live two levels deep under pdfsam-tools/<tool> without an intermediate pdfsam-tools/pom.xml; root pom.xml declares them directly.",
+    "A legacy C# .NET Framework 3.5 WiX CustomAction solution (AddLine.sln and AddLine.csproj) is nested inside pdfsam-basic/src/msi/CA/AddLine/, creating a second workspace and non-Java build unit alongside Maven.",
+    "Submodule dependencies resolve versions from root pom.xml properties (${sejda.version}, ${javafx.version}, ${testfx.version}, ${hibernate-validator.version}, ${jakarta.inject.version}, ${brotli.dec.version}, ${junit.pioneer.version}, ${monocle.version}, ${ikonli.version}).",
+    "Root pom.xml activates profiles no-headless-failing-tests (adding org.pdfsam:javafx-monocle and excluding @Tag(\"NoHeadless\")) and ci-javafx-provided (marking JavaFX dependencies provided) automatically when env.CI=true.",
+    "pdfsam-i18n compiles 54 gettext .po catalogs into Java properties resource bundles during generate-resources via gettext-maven-plugin (requiring external msgfmt) and renames Messages_iw.properties to Messages_he.properties via maven-antrun-plugin.",
+    "pdfsam-basic/pom.xml activates OS-specific packaging profiles (win, linux, mac) only when -Drelease is set, running jlink, jpackage, WiX (heat, candle, light), MakeAppx, jdeb, and Apple notarytool.",
+    "pdfsam-docs is declared as a pom-packaging Maven module in root pom.xml even though it holds no Java source files, only IDE templates, graphics, and a news HTML template.",
+    "Tool plugins, UI themes, custom tinylog BroadcastingWriter, and CJK Type0 font provider are discovered dynamically via JPMS provides/uses and META-INF/services ServiceLoader files rather than direct constructors.",
+    "No external database or server is required at runtime; preferences are stored via java.util.prefs.Preferences, workspaces as local JSON files, and pdfsam.org HTTP JSON endpoints for updates/news/premium modules are optional."
+  ]
+}

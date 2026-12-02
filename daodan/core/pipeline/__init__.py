@@ -85,7 +85,7 @@ def _inventory_only(manifest: Path) -> bool:
 
 
 class FindModules:
-    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies"), None
+    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "ui"), None
     EXECUTES = "container"  # the model commands (`container_runner`)
 
     @staticmethod
@@ -93,6 +93,7 @@ class FindModules:
         from daodan.core import modules
         from daodan.core import premap
         from daodan.core import technologies
+        from daodan.core import ui_context
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
         graph = modules.ensure_structure(manifest)
@@ -115,16 +116,22 @@ class FindModules:
             found = f"{type(error).__name__}: {error}"
             bus.emit("log", f"the technologies of the modules: {error}", step=FindModules.NAME, level="error", cause=found,
                      remedy=RecognizeStack.WITHOUT)
+        try:  # cached pre-Step-7 UI classification (`ui.json`): read in < 5 ms by plan/visual/dynamic
+            ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None)
+        except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
+            bus.emit("log", f"ui detection cache: {error}", step=FindModules.NAME, level="warning",
+                     cause=f"{type(error).__name__}: {error}")
         return FindModules.summary(manifest, graph, synced, record, found)
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
-        """The summary of the records when the module graph, the pre-map (with `run`'s runner) and the technologies are
-        fresh and the graph holds this pre-map (`modules.sync_with_premap` would leave it as it is); else None."""
+        """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies, and
+        `ui.json` are fresh and the graph holds this pre-map (`modules.sync_with_premap` would leave it as it is); else None."""
         import json
         from daodan.core import modules
         from daodan.core import premap
         from daodan.core import technologies
+        from daodan.core import ui_context
         manifest = context.manifest
         graph = modules.graph_state(manifest)
         if graph["state"] != "fresh" or premap.state(manifest, runner=context.runner)["state"] != "fresh":
@@ -134,7 +141,10 @@ class FindModules:
         if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record) \
                 or technologies.state(manifest, facts=record) != "fresh":
             return None
-        return FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, technologies.recorded(manifest))
+        tech = technologies.recorded(manifest)
+        if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
+            return None
+        return FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech)
 
     @staticmethod
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:
@@ -339,12 +349,13 @@ class AssembleGraph:
         recorded = Path(context.manifest).with_name("flow-rules.json")
         try:
             rules = flows.load_rules(recorded) if recorded.is_file() else []
-            routes = flows.cached_links(Path(context.manifest), rules)["routes"]
+            routes = dict(flows.cached_links(Path(context.manifest), rules)["routes"])
         except Exception as error:  # noqa: BLE001 - the links are one report of the union, not its graph
             context.bus.emit("log", f"the static links could not be computed: {error!r}", step=AssembleGraph.NAME,
                              level="error", cause=f"{type(error).__name__}: {error}",
                              remedy="analyze again: the links are computed again from the snapshot")
             return None
+        routes.setdefault("observed", 0)
         if unjoined := max(0, routes["called"] - routes["linked"]):
             detail = (f"{unjoined} of {routes['called']} HTTP calls are linked to no route: none or several of the "
                       f"{routes['offered']} offered answer each")

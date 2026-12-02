@@ -230,7 +230,7 @@ def test_a_module_without_a_test_file_is_a_gap_and_tests_of_a_nested_module_are_
 
 def test_the_root_module_the_pre_map_names_by_the_empty_path_is_planned_once():
     """The pre-map's units of sys-go-single: the root module's folder is the empty path (module_graph), or `.`."""
-    fixture = HERE.parent / "benchmarks/project-model/fixtures/sys-go-single"
+    fixture = HERE.parent / "tests/fixtures/benchmarks/project-model/fixtures/sys-go-single"
     units = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))["units"]
     assert [unit["root"] for unit in units] == [""]
     files = sorted(path.relative_to(fixture).as_posix() for path in fixture.rglob("*") if path.is_file())

@@ -20,7 +20,7 @@ from test_codebase_map_container_runner import container, container_runner, mani
 
 from daodan.core import preparation  # noqa: E402
 
-BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/astro-compiler"
+BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/astro-compiler"
 FIXTURE = BENCHMARK / "fixture"
 RECORDED = Path(__file__).parent / "fixtures/premap/astro"
 SOURCE = f"astro@{entry_points.astro.VERSION}"

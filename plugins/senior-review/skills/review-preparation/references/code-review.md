@@ -112,6 +112,16 @@ not reviewed. Prepare each kind present, with one brief and one ledger.
 
 If no file falls in any kind, say so and stop.
 
+### Activate mechanical review guard
+
+After Step 1 has resolved the target (and captured any uncommitted diff), activate the mechanical `PreToolUse` guard before reading files or dispatching workers:
+
+```bash
+daodan review_guard write --out .team-review/guard.json --root <target_root> --writable .team-review
+```
+
+This scans `<target_root>` under Daodan's `Perimeter` with `file-formats.json` forbidden rules, `*.env`, and **Secretlint** (`secret_mask`), automatically populating `forbidden_paths` so `Read`/`Grep`/`Write` cannot open secret files or write outside `.team-review/`. Record any Secretlint-flagged paths (path and rule ID only, never secret contents) or Secretlint gap in the review output; close the guard in Step 5 before any Fix Loop (`daodan review_guard close --guard .team-review/guard.json`).
+
 ## Step 1b: Intent Discovery
 
 Before diving into file contents, understand **what the change is trying to accomplish**. Run a single bash call:

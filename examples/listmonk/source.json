@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/knadh/listmonk",
+  "commit": "14035ecb4d7381cfe8c02338d284e1c8f86fcde2",
+  "licence": "AGPL-3.0",
+  "why": "Self-hosted newsletter, mailing list, and transactional mail manager in Go (Echo) and PostgreSQL with a Bun-bundled Alpine.js SSR admin frontend, a React/Vite visual email builder, Playwright E2E tests, SMTP/POP3/S3/OIDC/bounce-webhook integrations, and Makefile/Docker/GoReleaser builds."
+}

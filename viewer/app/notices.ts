@@ -2,7 +2,7 @@
 // the modules, the graph as it is built, the foot of the window, and the events of the journal, which are its chronicle.
 import { STEPS } from '../pipeline/data.ts';
 import { EVENT_LABEL, plural } from '../src/words.ts';
-import { complete, pass } from './snapshot.ts';
+import { complete, isOpenedFile, pass } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 import type { Links, Mapped, Memory } from './server.ts';
 
@@ -90,7 +90,10 @@ const LINKS: Record<string, string> = {
 // `reason` is why they cannot be looked for now, and it is in the message too.
 export function linksNote(s: Pick<Snapshot, 'server'>): Message & { running: boolean; reason: string } {
   const l: Links = s.server?.links ?? { state: 'idle' };
-  const reason = s.server?.engine?.engine ? '' : 'Scegli e salva prima un motore.';
+  const busy = (s.server?.run?.plan?.steps ?? []).some(step => step.state === 'running') || s.server?.mapped?.state === 'running';
+  const reason = isOpenedFile(s) ? 'File .daodan aperto senza analisi attiva.'
+    : !s.server?.engine?.engine ? 'Scegli e salva prima un motore.'
+    : busy ? 'L’analisi è in corso: puoi collegare le chiamate quando finisce.' : '';
   const counts = l.state === 'done' && l.routes
     ? [plural(l.routes.called, 'chiamata', 'chiamate'), plural(l.routes.offered, 'rotta', 'rotte'), plural(l.routes.linked, 'collegata', 'collegate'),
       plural(l.gaps ?? 0, 'informazione mancante', 'informazioni mancanti'), ...(l.stores ? [plural(l.stores, 'archivio', 'archivi')] : [])].join(', ') + '.'

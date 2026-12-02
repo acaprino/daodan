@@ -1,0 +1,173 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "fiber-go-template",
+ "modules": [
+  {"name": "github.com/create-go-app/fiber-go-template", "root": ".", "tool": "go", "manifest": "go.mod", "lockfile": "go.sum", "languages": ["go", "sql"],
+   "toolchains": [{"tool": "go", "version": "1.24.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "go1.24.1", "declared_in": "go.mod:5"}, {"tool": "go", "version": "golang:1.23-alpine", "declared_in": "Dockerfile:1"}],
+   "technologies": ["fiber", "sqlx", "testify", "pgx", "go-sql-driver/mysql", "go-redis", "golang-jwt", "gofiber/contrib/jwt", "gofiber/swagger", "swag", "go-playground/validator", "godotenv", "bcrypt", "uuid", "postgresql", "mysql", "redis", "docker", "make", "golang-migrate", "gocritic", "gosec", "golangci-lint"]}
+ ],
+ "module_edges": [],
+ "externals": [
+  {"registry": "postgresql", "type": "database", "declared_in": ["go.mod:15", ".env.example:18", "Makefile:55", "platform/database/postgres.go:13"], "used_by": ["platform/database/postgres.go::PostgreSQLConnection", "app/queries/user_query.go::UserQueries", "app/queries/book_query.go::BookQueries", "platform/migrations/000001_create_init_tables.up.sql", "platform/migrations/000001_create_init_tables.down.sql"]},
+  {"registry": "mysql", "type": "database", "declared_in": ["go.mod:9", ".env.example:18", "platform/database/mysql.go:13"], "used_by": ["platform/database/mysql.go::MysqlConnection"], "selected_by": "DB_TYPE=mysql (platform/database/open_db_connection.go:31)"},
+  {"registry": "redis", "type": "database", "declared_in": ["go.mod:18", ".env.example:30", "Makefile:66"], "used_by": ["platform/cache/redis.go::RedisConnection", "app/controllers/auth_controller.go::UserSignIn", "app/controllers/auth_controller.go::UserSignOut", "app/controllers/token_controller.go::RenewTokens"]},
+  {"registry": "docker", "type": "altro", "declared_in": ["Dockerfile", ".dockerignore", "Makefile:39"], "used_by": []},
+  {"registry": "dependabot", "type": "servizio o API", "declared_in": [".github/dependabot.yml"], "used_by": []}
+ ],
+ "entry_points": {
+  "route": [
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "GET", "path": "/api/v1/books", "literal": "/books", "prefix": "/api/v1", "group_at": "pkg/routes/public_routes.go:11", "handler": "app/controllers/book_controller.go::GetBooks", "at": "pkg/routes/public_routes.go:14", "auth": "none"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "GET", "path": "/api/v1/book/:id", "literal": "/book/:id", "prefix": "/api/v1", "group_at": "pkg/routes/public_routes.go:11", "handler": "app/controllers/book_controller.go::GetBook", "at": "pkg/routes/public_routes.go:15", "auth": "none"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/user/sign/up", "literal": "/user/sign/up", "prefix": "/api/v1", "group_at": "pkg/routes/public_routes.go:11", "handler": "app/controllers/auth_controller.go::UserSignUp", "at": "pkg/routes/public_routes.go:18", "auth": "none"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/user/sign/in", "literal": "/user/sign/in", "prefix": "/api/v1", "group_at": "pkg/routes/public_routes.go:11", "handler": "app/controllers/auth_controller.go::UserSignIn", "at": "pkg/routes/public_routes.go:19", "auth": "none"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/book", "literal": "/book", "prefix": "/api/v1", "group_at": "pkg/routes/private_routes.go:12", "middleware": ["pkg/middleware/jwt_middleware.go::JWTProtected"], "handler": "app/controllers/book_controller.go::CreateBook", "at": "pkg/routes/private_routes.go:15", "auth": "access token with the credential book:create"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/user/sign/out", "literal": "/user/sign/out", "prefix": "/api/v1", "group_at": "pkg/routes/private_routes.go:12", "middleware": ["pkg/middleware/jwt_middleware.go::JWTProtected"], "handler": "app/controllers/auth_controller.go::UserSignOut", "at": "pkg/routes/private_routes.go:16", "auth": "access token"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/token/renew", "literal": "/token/renew", "prefix": "/api/v1", "group_at": "pkg/routes/private_routes.go:12", "middleware": ["pkg/middleware/jwt_middleware.go::JWTProtected"], "handler": "app/controllers/token_controller.go::RenewTokens", "at": "pkg/routes/private_routes.go:17", "auth": "access token not expired, and a refresh token not expired in the body"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "PUT", "path": "/api/v1/book", "literal": "/book", "prefix": "/api/v1", "group_at": "pkg/routes/private_routes.go:12", "middleware": ["pkg/middleware/jwt_middleware.go::JWTProtected"], "handler": "app/controllers/book_controller.go::UpdateBook", "at": "pkg/routes/private_routes.go:20", "auth": "access token with the credential book:update, and only the book's creator"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "DELETE", "path": "/api/v1/book", "literal": "/book", "prefix": "/api/v1", "group_at": "pkg/routes/private_routes.go:12", "middleware": ["pkg/middleware/jwt_middleware.go::JWTProtected"], "handler": "app/controllers/book_controller.go::DeleteBook", "at": "pkg/routes/private_routes.go:23", "auth": "access token with the credential book:delete, and only the book's creator"},
+   {"module": "github.com/create-go-app/fiber-go-template", "method": "GET", "path": "/swagger/*", "literal": "\"*\"", "prefix": "/swagger", "group_at": "pkg/routes/swagger_route.go:12", "handler": "pkg/routes/swagger_route.go:15", "handler_of": "github.com/gofiber/swagger.HandlerDefault", "at": "pkg/routes/swagger_route.go:15", "auth": "none"}
+  ],
+  "middleware": [
+   {"module": "github.com/create-go-app/fiber-go-template", "what": "CORS and the request logger of Fiber, on every request", "symbol": "pkg/middleware/fiber_middleware.go::FiberMiddleware", "at": "pkg/middleware/fiber_middleware.go:12", "registered_at": "main.go:38"},
+   {"module": "github.com/create-go-app/fiber-go-template", "what": "JSON 404 for every path that no route matched, registered last", "symbol": "pkg/routes/not_found_route.go::NotFoundRoute", "at": "pkg/routes/not_found_route.go:8", "handler": "pkg/routes/not_found_route.go:10", "registered_at": "main.go:44"}
+  ],
+  "page": [
+   {"module": "github.com/create-go-app/fiber-go-template", "title": "API Docs (Swagger UI)", "path": "/swagger/index.html", "at": "pkg/routes/swagger_route.go:15", "rendered_by": "pkg/routes/swagger_route.go::SwaggerRoute", "reads": ["docs/docs.go"], "node": "API Docs"}
+  ],
+  "main": [
+   {"module": "github.com/create-go-app/fiber-go-template", "symbol": "main.go::main", "at": "main.go:30", "how": "the binary built from main.go (build/apiserver of the Makefile, /apiserver of the image); it listens on SERVER_HOST:SERVER_PORT"}
+  ],
+  "scheduled": [
+   {"what": "Dependabot: check of the Go modules every day at 11:00, at most ten open pull requests", "at": ".github/dependabot.yml:5", "runs_in": "Dependabot"},
+   {"what": "stale bot: an issue without activity for 60 days is marked, and closed 7 days later", "at": ".github/stale.yml:2", "runs_in": "the GitHub app Stale, if it is installed on the repository"}
+  ],
+  "event": [
+   {"module": "github.com/create-go-app/fiber-go-template", "what": "interrupt signal: the server shuts down gracefully, when STAGE_STATUS is not dev", "symbol": "pkg/utils/start_server.go::StartServerWithGracefulShutdown", "at": "pkg/utils/start_server.go:18"},
+   {"what": "welcome comments on a first issue, a first pull request and a first merge", "at": ".github/config.yml:3", "runs_in": "the GitHub apps of behaviorbot, if they are installed on the repository"}
+  ],
+  "test": [
+   {"module": "github.com/create-go-app/fiber-go-template", "symbol": "pkg/routes/private_routes_test.go::TestPrivateRoutes", "at": "pkg/routes/private_routes_test.go:16", "runner": "go test"},
+   {"module": "github.com/create-go-app/fiber-go-template", "symbol": "pkg/routes/public_routes_test.go::TestPublicRoutes", "at": "pkg/routes/public_routes_test.go:14", "runner": "go test"}
+  ]
+ },
+ "routes": [
+  {"caller": "pkg/routes/public_routes_test.go:29", "module": "github.com/create-go-app/fiber-go-template", "method": "GET", "path": "/api/v1/book/:id", "handler": "app/controllers/book_controller.go::GetBook", "from": "TestPublicRoutes", "address": "\"/api/v1/book/\" + uuid.New().String()", "method_at": "pkg/routes/public_routes_test.go:50", "sent_at": "pkg/routes/public_routes_test.go:54", "in_process": true},
+  {"caller": "pkg/routes/public_routes_test.go:35", "module": "github.com/create-go-app/fiber-go-template", "method": "GET", "path": "/api/v1/book/:id", "handler": "app/controllers/book_controller.go::GetBook", "from": "TestPublicRoutes", "address": "/api/v1/book/123456", "method_at": "pkg/routes/public_routes_test.go:50", "sent_at": "pkg/routes/public_routes_test.go:54", "in_process": true},
+  {"caller": "pkg/routes/private_routes_test.go:55", "module": "github.com/create-go-app/fiber-go-template", "method": "DELETE", "path": "/api/v1/book", "handler": "app/controllers/book_controller.go::DeleteBook", "from": "TestPrivateRoutes", "address": "/api/v1/book", "method_at": "pkg/routes/private_routes_test.go:56", "sent_at": "pkg/routes/private_routes_test.go:96", "in_process": true},
+  {"caller": "pkg/routes/private_routes_test.go:64", "module": "github.com/create-go-app/fiber-go-template", "method": "DELETE", "path": "/api/v1/book", "handler": "app/controllers/book_controller.go::DeleteBook", "from": "TestPrivateRoutes", "address": "/api/v1/book", "method_at": "pkg/routes/private_routes_test.go:65", "sent_at": "pkg/routes/private_routes_test.go:96", "in_process": true},
+  {"caller": "pkg/routes/private_routes_test.go:73", "module": "github.com/create-go-app/fiber-go-template", "method": "DELETE", "path": "/api/v1/book", "handler": "app/controllers/book_controller.go::DeleteBook", "from": "TestPrivateRoutes", "address": "/api/v1/book", "method_at": "pkg/routes/private_routes_test.go:74", "sent_at": "pkg/routes/private_routes_test.go:96", "in_process": true},
+  {"caller": "docs/docs.go:251", "module": "github.com/create-go-app/fiber-go-template", "method": "GET", "path": "/api/v1/books", "handler": "app/controllers/book_controller.go::GetBooks", "from": "API Docs", "address": "{{.BasePath}}/v1/books", "resolves_to": "/api/v1/books", "path_at": "docs/docs.go:250", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/book_controller.go:21"},
+  {"caller": "docs/docs.go:219", "module": "github.com/create-go-app/fiber-go-template", "method": "GET", "path": "/api/v1/book/:id", "handler": "app/controllers/book_controller.go::GetBook", "from": "API Docs", "address": "{{.BasePath}}/v1/book/{id}", "resolves_to": "/api/v1/book/{id}", "path_at": "docs/docs.go:218", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/book_controller.go:62"},
+  {"caller": "docs/docs.go:116", "module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/book", "handler": "app/controllers/book_controller.go::CreateBook", "from": "API Docs", "address": "{{.BasePath}}/v1/book", "resolves_to": "/api/v1/book", "path_at": "docs/docs.go:33", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/book_controller.go:114"},
+  {"caller": "docs/docs.go:34", "module": "github.com/create-go-app/fiber-go-template", "method": "PUT", "path": "/api/v1/book", "handler": "app/controllers/book_controller.go::UpdateBook", "from": "API Docs", "address": "{{.BasePath}}/v1/book", "resolves_to": "/api/v1/book", "path_at": "docs/docs.go:33", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/book_controller.go:224"},
+  {"caller": "docs/docs.go:180", "module": "github.com/create-go-app/fiber-go-template", "method": "DELETE", "path": "/api/v1/book", "handler": "app/controllers/book_controller.go::DeleteBook", "from": "API Docs", "address": "{{.BasePath}}/v1/book", "resolves_to": "/api/v1/book", "path_at": "docs/docs.go:33", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/book_controller.go:347"},
+  {"caller": "docs/docs.go:387", "module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/user/sign/up", "handler": "app/controllers/auth_controller.go::UserSignUp", "from": "API Docs", "address": "{{.BasePath}}/v1/user/sign/up", "resolves_to": "/api/v1/user/sign/up", "path_at": "docs/docs.go:386", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/auth_controller.go:26"},
+  {"caller": "docs/docs.go:316", "module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/user/sign/in", "handler": "app/controllers/auth_controller.go::UserSignIn", "from": "API Docs", "address": "{{.BasePath}}/v1/user/sign/in", "resolves_to": "/api/v1/user/sign/in", "path_at": "docs/docs.go:315", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/auth_controller.go:121"},
+  {"caller": "docs/docs.go:359", "module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/user/sign/out", "handler": "app/controllers/auth_controller.go::UserSignOut", "from": "API Docs", "address": "{{.BasePath}}/v1/user/sign/out", "resolves_to": "/api/v1/user/sign/out", "path_at": "docs/docs.go:358", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/auth_controller.go:227"},
+  {"caller": "docs/docs.go:277", "module": "github.com/create-go-app/fiber-go-template", "method": "POST", "path": "/api/v1/token/renew", "handler": "app/controllers/token_controller.go::RenewTokens", "from": "API Docs", "address": "{{.BasePath}}/v1/token/renew", "resolves_to": "/api/v1/token/renew", "path_at": "docs/docs.go:276", "base_at": "docs/docs.go:547", "generated_from": "app/controllers/token_controller.go:24"}
+ ],
+ "external_calls": [
+  {"caller": "platform/database/postgres.go:30", "to": "postgresql", "what": "sqlx.Connect with the pgx driver and the address built from DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME and DB_SSL_MODE, then a ping (line 44); on every request that uses the database, when DB_TYPE is pgx"},
+  {"caller": "platform/database/mysql.go:30", "to": "mysql", "what": "sqlx.Connect with the mysql driver and the address built from DB_USER, DB_PASSWORD, DB_HOST, DB_PORT and DB_NAME, then a ping (line 44); on every request that uses the database, when DB_TYPE is mysql"},
+  {"caller": "app/queries/user_query.go:23", "to": "postgresql", "what": "SELECT * FROM users WHERE id = $1"},
+  {"caller": "app/queries/user_query.go:42", "to": "postgresql", "what": "SELECT * FROM users WHERE email = $1"},
+  {"caller": "app/queries/user_query.go:58", "to": "postgresql", "what": "INSERT INTO users, seven positional values"},
+  {"caller": "app/queries/book_query.go:23", "to": "postgresql", "what": "SELECT * FROM books"},
+  {"caller": "app/queries/book_query.go:42", "to": "postgresql", "what": "SELECT * FROM books WHERE author = $1 (GetBooksByAuthor, which nothing calls)"},
+  {"caller": "app/queries/book_query.go:61", "to": "postgresql", "what": "SELECT * FROM books WHERE id = $1"},
+  {"caller": "app/queries/book_query.go:77", "to": "postgresql", "what": "INSERT INTO books, eight positional values"},
+  {"caller": "app/queries/book_query.go:93", "to": "postgresql", "what": "UPDATE books SET updated_at, title, author, book_status, book_attrs WHERE id = $1"},
+  {"caller": "app/queries/book_query.go:109", "to": "postgresql", "what": "DELETE FROM books WHERE id = $1"},
+  {"caller": "platform/cache/redis.go:30", "to": "redis", "what": "a go-redis client for REDIS_HOST:REDIS_PORT with REDIS_PASSWORD and REDIS_DB_NUMBER; created on each sign-in, sign-out and renewal"},
+  {"caller": "app/controllers/auth_controller.go:199", "to": "redis", "what": "SET <user id> <refresh token>, no expiry, at sign-in"},
+  {"caller": "app/controllers/auth_controller.go:253", "to": "redis", "what": "DEL <user id>, at sign-out"},
+  {"caller": "app/controllers/token_controller.go:129", "to": "redis", "what": "SET <user id> <refresh token>, no expiry, at renewal"},
+  {"caller": "Makefile:31", "to": "postgresql", "what": "migrate up on platform/migrations, at the address of the make variable DATABASE_URL (Makefile:6)"},
+  {"caller": "Makefile:34", "to": "postgresql", "what": "migrate down, same address"},
+  {"caller": "Makefile:37", "to": "postgresql", "what": "migrate force $(version), same address"},
+  {"caller": "Makefile:42", "to": "docker", "what": "docker network inspect, else docker network create -d bridge dev-network"},
+  {"caller": "Makefile:46", "to": "docker", "what": "docker build -t fiber . (the base image golang:1.23-alpine of Dockerfile:1 is pulled)"},
+  {"caller": "Makefile:49", "to": "docker", "what": "docker run of the image fiber as cgapp-fiber on dev-network, port 5000"},
+  {"caller": "Makefile:56", "to": "docker", "what": "docker run of the image postgres (no tag) as cgapp-postgres on dev-network, port 5432, data in ${HOME}/dev-postgres/data"},
+  {"caller": "Makefile:67", "to": "docker", "what": "docker run of the image redis (no tag) as cgapp-redis on dev-network, port 6379"},
+  {"caller": "Makefile:76", "to": "docker", "what": "docker stop cgapp-fiber; lines 79 and 82 stop cgapp-postgres and cgapp-redis"}
+ ],
+ "stores": {
+  "database/users": {"node_type": "entità", "kind": "table of PostgreSQL (of MySQL with DB_TYPE mysql, for which the project has no schema)", "declared_in": ["platform/migrations/000001_create_init_tables.up.sql:10", "app/models/user_model.go:10"],
+   "writes": ["app/queries/user_query.go::UserQueries.CreateUser", "platform/migrations/000001_create_init_tables.up.sql", "platform/migrations/000001_create_init_tables.down.sql"],
+   "reads": ["app/queries/user_query.go::UserQueries.GetUserByID", "app/queries/user_query.go::UserQueries.GetUserByEmail"],
+   "through": {"writes": ["app/controllers/auth_controller.go::UserSignUp"], "reads": ["app/controllers/auth_controller.go::UserSignIn", "app/controllers/token_controller.go::RenewTokens"]}},
+  "database/books": {"node_type": "entità", "kind": "table of PostgreSQL (of MySQL with DB_TYPE mysql, for which the project has no schema); user_id refers to users with ON DELETE CASCADE", "declared_in": ["platform/migrations/000001_create_init_tables.up.sql:21", "app/models/book_model.go:13"],
+   "writes": ["app/queries/book_query.go::BookQueries.CreateBook", "app/queries/book_query.go::BookQueries.UpdateBook", "app/queries/book_query.go::BookQueries.DeleteBook", "platform/migrations/000001_create_init_tables.up.sql", "platform/migrations/000001_create_init_tables.down.sql"],
+   "reads": ["app/queries/book_query.go::BookQueries.GetBooks", "app/queries/book_query.go::BookQueries.GetBook", "app/queries/book_query.go::BookQueries.GetBooksByAuthor"],
+   "through": {"writes": ["app/controllers/book_controller.go::CreateBook", "app/controllers/book_controller.go::UpdateBook", "app/controllers/book_controller.go::DeleteBook"], "reads": ["app/controllers/book_controller.go::GetBooks", "app/controllers/book_controller.go::GetBook", "app/controllers/book_controller.go::UpdateBook", "app/controllers/book_controller.go::DeleteBook"]}},
+  "cache/user-id": {"node_type": "entità", "kind": "Redis string: the refresh token of the account, under its id, with no expiry", "declared_in": ["app/controllers/auth_controller.go:199", "pkg/utils/jwt_generator.go:78"],
+   "writes": ["app/controllers/auth_controller.go::UserSignIn", "app/controllers/auth_controller.go::UserSignOut", "app/controllers/token_controller.go::RenewTokens"],
+   "reads": []},
+  "filesystem/.env": {"node_type": "filesystem", "kind": "file .env of the working directory, not tracked: loaded into the environment when the program starts, and copied beside the binary in the image", "declared_in": ["main.go:15", "Dockerfile:22", ".gitignore:12"],
+   "writes": [],
+   "reads": ["main.go:15"]},
+  "filesystem/.env.test": {"node_type": "filesystem", "kind": "tracked file of values, loaded by the two route tests; a variable already set in the environment is kept", "declared_in": ["pkg/routes/private_routes_test.go:18", "pkg/routes/public_routes_test.go:16"],
+   "writes": [],
+   "reads": ["pkg/routes/private_routes_test.go::TestPrivateRoutes", "pkg/routes/public_routes_test.go::TestPublicRoutes"]}
+ },
+ "config": [
+  {"key": "STAGE_STATUS", "declared_in": [".env.example:4"], "reads": ["main.go:47"]},
+  {"key": "SERVER_HOST", "declared_in": [".env.example:7"], "reads": ["pkg/utils/connection_url_builder.go:47"]},
+  {"key": "SERVER_PORT", "declared_in": [".env.example:8"], "reads": ["pkg/utils/connection_url_builder.go:48"]},
+  {"key": "SERVER_READ_TIMEOUT", "declared_in": [".env.example:9"], "reads": ["pkg/configs/fiber_config.go:15"]},
+  {"key": "JWT_SECRET_KEY", "declared_in": [".env.example:12"], "reads": ["pkg/middleware/jwt_middleware.go:16", "pkg/utils/jwt_generator.go:45", "pkg/utils/jwt_parser.go:79"]},
+  {"key": "JWT_SECRET_KEY_EXPIRE_MINUTES_COUNT", "declared_in": [".env.example:13"], "reads": ["pkg/utils/jwt_generator.go:48"]},
+  {"key": "JWT_REFRESH_KEY", "declared_in": [".env.example:14"], "reads": ["pkg/utils/jwt_generator.go:83"]},
+  {"key": "JWT_REFRESH_KEY_EXPIRE_HOURS_COUNT", "declared_in": [".env.example:15"], "reads": ["pkg/utils/jwt_generator.go:93"]},
+  {"key": "DB_TYPE", "declared_in": [".env.example:18"], "reads": ["platform/database/open_db_connection.go:25"]},
+  {"key": "DB_HOST", "declared_in": [".env.example:19"], "reads": ["pkg/utils/connection_url_builder.go:19", "pkg/utils/connection_url_builder.go:32"]},
+  {"key": "DB_PORT", "declared_in": [".env.example:20"], "reads": ["pkg/utils/connection_url_builder.go:20", "pkg/utils/connection_url_builder.go:33"]},
+  {"key": "DB_USER", "declared_in": [".env.example:21"], "reads": ["pkg/utils/connection_url_builder.go:21", "pkg/utils/connection_url_builder.go:30"]},
+  {"key": "DB_PASSWORD", "declared_in": [".env.example:22"], "reads": ["pkg/utils/connection_url_builder.go:22", "pkg/utils/connection_url_builder.go:31"]},
+  {"key": "DB_NAME", "declared_in": [".env.example:23"], "reads": ["pkg/utils/connection_url_builder.go:23", "pkg/utils/connection_url_builder.go:34"]},
+  {"key": "DB_SSL_MODE", "declared_in": [".env.example:24"], "reads": ["pkg/utils/connection_url_builder.go:24"]},
+  {"key": "DB_MAX_CONNECTIONS", "declared_in": [".env.example:25"], "reads": ["platform/database/postgres.go:19", "platform/database/mysql.go:19"]},
+  {"key": "DB_MAX_IDLE_CONNECTIONS", "declared_in": [".env.example:26"], "reads": ["platform/database/postgres.go:20", "platform/database/mysql.go:20"]},
+  {"key": "DB_MAX_LIFETIME_CONNECTIONS", "declared_in": [".env.example:27"], "reads": ["platform/database/postgres.go:21", "platform/database/mysql.go:21"]},
+  {"key": "REDIS_HOST", "declared_in": [".env.example:30"], "reads": ["pkg/utils/connection_url_builder.go:40"]},
+  {"key": "REDIS_PORT", "declared_in": [".env.example:31"], "reads": ["pkg/utils/connection_url_builder.go:41"]},
+  {"key": "REDIS_PASSWORD", "declared_in": [".env.example:32"], "reads": ["platform/cache/redis.go:26"]},
+  {"key": "REDIS_DB_NUMBER", "declared_in": [".env.example:33"], "reads": ["platform/cache/redis.go:15"]},
+  {"key": "DATABASE_URL", "kind": "make variable", "declared_in": ["Makefile:6"], "reads": ["Makefile:31", "Makefile:34", "Makefile:37"]},
+  {"key": "POSTGRES_USER", "kind": "variable of the postgres container", "declared_in": ["Makefile:59"], "reads": []},
+  {"key": "POSTGRES_PASSWORD", "kind": "variable of the postgres container", "declared_in": ["Makefile:60"], "reads": []},
+  {"key": "POSTGRES_DB", "kind": "variable of the postgres container", "declared_in": ["Makefile:61"], "reads": []},
+  {"key": "CGO_ENABLED", "kind": "variable of the Go build", "declared_in": ["Dockerfile:16", "Makefile:25"], "reads": []},
+  {"key": "GOOS", "kind": "variable of the Go build", "declared_in": ["Dockerfile:16"], "reads": []},
+  {"key": "GOARCH", "kind": "variable of the Go build", "declared_in": ["Dockerfile:16"], "reads": []},
+  {"key": "PWD", "kind": "variable of the shell, read by make", "declared_in": [], "reads": ["Makefile:4", "Makefile:5"]},
+  {"key": "HOME", "kind": "variable of the shell, read by make", "declared_in": [], "reads": ["Makefile:62"]},
+  {"key": "version", "kind": "make variable given on the command line of migrate.force", "declared_in": [], "reads": ["Makefile:37"]}
+ ],
+ "gaps": [
+  {"what": "PostgreSQL, MySQL and Redis are in no compose file and in no manifest of services: they appear as Go drivers in go.mod, as host names in .env.example (DB_HOST, REDIS_HOST) and as docker run targets of the Makefile, of which MySQL has none", "class": "service_from_config"},
+  {"what": "the address of every service is built by ConnectionURLBuilder from a name given as a string (postgres, mysql, redis, fiber) and environment variables: no line of code holds a host or a port", "class": "address_from_environment"},
+  {"what": "MySQL is an alternative to PostgreSQL chosen by DB_TYPE in one switch (platform/database/open_db_connection.go:28); the same queries, written with $1 placeholders, and a migration that uses uuid-ossp and JSONB serve both, and whether they run on MySQL was not established. Every query is listed under postgresql", "class": "alternative_backend"},
+  {"what": "a DB_TYPE that is neither pgx nor mysql leaves the connection nil with no error (platform/database/open_db_connection.go:28): OpenDBConnection answers no error and queries that hold a nil *sqlx.DB", "class": "unhandled_case"},
+  {"what": "a route's path is the prefix of a Group (/api/v1, /swagger) plus the literal of the line that registers it; PublicRoutes and PrivateRoutes each open their own group on the same prefix, so GET /api/v1/book/:id and POST, PUT, DELETE /api/v1/book are declared in two files", "class": "path_prefix"},
+  {"what": "the same path /api/v1/book serves three methods with three handlers, and /api/v1/book/:id a fourth: a join by path alone links a caller to the wrong handler", "class": "same_path_several_methods"},
+  {"what": "the test builds its path by joining \"/api/v1/book/\" and a new UUID, and the Swagger document writes /v1/book/{id} under the base path /api: both join the route /api/v1/book/:id only by treating the last segment as a parameter", "class": "path_parameter"},
+  {"what": "the controllers and the queries have functions of the same name (GetBooks, GetBook, CreateBook, UpdateBook, DeleteBook): db.GetBook inside controllers.GetBook is the method of queries.BookQueries, not the controller calling itself", "class": "forbidden_link"},
+  {"what": "db.CreateUser and db.GetBook resolve through two levels of embedding: database.Queries embeds *queries.UserQueries and *queries.BookQueries, which embed *sqlx.DB (q.Get, q.Select, q.Exec); no call names the type that holds the method", "class": "framework_wiring"},
+  {"what": "three things are wired by blank imports with no call: godotenv/autoload loads .env (main.go:15), the docs package registers the Swagger document in its init (main.go:13, docs/docs.go:585), and the pgx and mysql drivers register themselves (platform/database/postgres.go:13, platform/database/mysql.go:13)", "class": "framework_wiring"},
+  {"what": "the handler of /swagger/* is swagger.HandlerDefault of a library and the 404 handler is an anonymous function given to a.Use: neither is a symbol of the project", "class": "anonymous_handler"},
+  {"what": "the callers of the routes are the two tests, which send requests inside the process with app.Test, and the generated Swagger document that the API Docs page reads; no client code calls the API. The controls of the Swagger UI (Try it out, Authorize) are the library's and are not listed as actions", "class": "generated_client"},
+  {"what": "docs/ is generated by swag init from the annotations of the controllers: docs/docs.go is what the server serves, docs/swagger.json and docs/swagger.yaml are copies that nothing reads. The comment of pkg/routes/swagger_route.go:15 (get one user by ID) does not describe its route", "class": "generated_code"},
+  {"what": "the refresh token written in Redis is never read: RenewTokens checks only the expiry inside the token the caller sends (app/controllers/token_controller.go:64) and writes a new one", "class": "store_without_reader"},
+  {"what": "queries.BookQueries.GetBooksByAuthor (app/queries/book_query.go:34) has no caller", "class": "unused_symbol"},
+  {"what": "the JWT middleware keeps the verified token under the context key jwt (pkg/middleware/jwt_middleware.go:17), which no line reads: each private controller parses the Authorization header again (pkg/utils/jwt_parser.go:56) and compares the expiry by hand", "class": "store_without_reader"},
+  {"what": "the role of a new account comes from the body of the sign-up request and is only checked to be one of the three names (app/controllers/auth_controller.go:63): the roles separate the credentials of a token, not who may have them", "class": "authorization"},
+  {"what": "every request that uses the database opens a new pool with sqlx.Connect and a ping, and no line closes it after a success; the same holds for the Redis client", "class": "resource_lifecycle"},
+  {"what": "the image is built from a file .env that is not tracked (Dockerfile:22 copies /build/.env, .gitignore:12 excludes it, .dockerignore:5 excludes only .env.*): a fresh checkout has none", "class": "untracked_file"},
+  {"what": "go.mod asks for go 1.24.0 with the toolchain go1.24.1, the Dockerfile builds on golang:1.23-alpine and the README's badge says Go 1.19+: whether the image builds was not established", "class": "toolchain_mismatch"},
+  {"what": "the two route tests run in the process but one case of each expects a 404 that comes only after OpenDBConnection succeeded (app/controllers/book_controller.go:74 and 411): they reach the database that .env.test names, a file of values whose values were not read. Any error of the query answers 404 too, so the tables need not exist; Redis is not reached", "class": "tests_need_services"},
+  {"what": "migrate runs on the host (Makefile:31) while DATABASE_URL names the container cgapp-postgres (Makefile:6), a host name of the Docker network dev-network: whether make docker.run reaches the database from the host was not established", "class": "host_name_of_container"},
+  {"what": "there is no CI workflow: .github holds only the configuration of Dependabot, of the stale bot and of the welcome comments, and the issue templates", "class": "no_ci"}
+ ]
+}

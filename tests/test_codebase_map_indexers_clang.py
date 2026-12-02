@@ -344,7 +344,7 @@ def test_a_file_without_a_document_names_its_own_cause():
     # Another build's file beside the CMakeLists.txt CMake indexed does not speak for the folder.
     both = {"units": [{**win, "root": "."}, {"root": ".", "state": "indexed"}]}
     assert clang.missing(None, ["a.c"], both) == {"a.c": "no compile command: no build compiles a file of the root"}
-    # A build that stopped says so beside what it compiled. mix-real-zlib: contrib/minizip's makefile compiles
+    # A build that stopped says so beside what it compiled. zlib: contrib/minizip's makefile compiles
     # neither mztools.c nor iowin32.c (only its autotools build does), and contrib/infback9 has no build at all.
     stopped = {"compiled": {"contrib/minizip/zip.c": 1},
                "units": [{"root": "contrib/minizip", "build": "make", "state": "indexed",
@@ -356,7 +356,7 @@ def test_a_file_without_a_document_names_its_own_cause():
 
 
 def test_a_file_nothing_failed_for_is_said_so():
-    """mix-real-zlib's C++, contrib/iostream*, which no build compiles: a language none of whose files is indexed
+    """zlib's C++, contrib/iostream*, which no build compiles: a language none of whose files is indexed
     for such reasons only is `unavailable`, not `failed` (`engine_pass.index_stage`). A file a build would compile
     but the build stopped, or whose unit failed, is no such file; one whose only build cannot run here is."""
     win = {"root": "win", "state": "unavailable", "kind": "no-database", "cause": MSBUILD}
@@ -815,7 +815,7 @@ def test_make_runs_under_bear_with_the_targets_the_pre_map_states(tmp_path):
 
 
 def test_a_makefile_a_configure_script_writes_is_made_once_the_configure_ran(tmp_path):
-    """mix-real-zlib's root: its own `configure`, no Autotools', writes Makefile from Makefile.in, as the pre-map
+    """zlib's root: its own `configure`, no Autotools', writes Makefile from Makefile.in, as the pre-map
     ran it (`premap.make`): the configure first, with its defaults, in the unit's folder; one that fails says so."""
     units = [{"name": "libz.a", "kind": "make-target", "root": ".", "config": {"configure": "configure"}},
              {"name": "infcover", "kind": "make-target", "root": ".", "config": {"configure": "configure"}}]
@@ -836,7 +836,7 @@ def test_a_makefile_a_configure_script_writes_is_made_once_the_configure_ran(tmp
 
 
 def test_an_autotools_project_is_regenerated_configured_apart_and_made_under_bear(tmp_path):
-    """mix-real-zlib's contrib/minizip: `autoreconf` writes the configure script a checkout lacks, the configure
+    """zlib's contrib/minizip: `autoreconf` writes the configure script a checkout lacks, the configure
     runs in a build folder of its own (a VPATH build: the copy's own Makefile stays the project's), and make runs
     there under Bear, going on past an error. A step that fails says which, with the tool's own words."""
     assert clang.builds([{"name": "minizip", "kind": "autotools-project", "root": "contrib/minizip"}], [],

@@ -409,7 +409,7 @@ def test_a_workspace_runs_once_at_its_root_and_a_crate_without_tests_is_a_gap():
 def fixture_plan(name: str, extra_units=()) -> dict:
     """The plan of a fixture of benchmarks/project-model, from its expected pre-map (which writes one workspace
     as an object) and its files."""
-    fixture = HERE.parent / "benchmarks/project-model/fixtures" / name
+    fixture = HERE.parent / "tests/fixtures/benchmarks/project-model/fixtures" / name
     record = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))
     workspace = record.get("workspace") or []
     record = {**record, "units": [*record["units"], *extra_units],

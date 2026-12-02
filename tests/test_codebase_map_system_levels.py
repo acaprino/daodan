@@ -53,7 +53,10 @@ class LevelTests(unittest.TestCase):
 
     def test_infrastructure_puts_a_node_on_what_it_runs_on(self):
         infra = self.view(["fisico"])
-        self.assertEqual(self.view(["infrastruttura"]), infra)  # the old name, taken until T2.D
+        with self.assertRaisesRegex(ValueError, "'infrastruttura' ora si chiama 'fisico'"):
+            self.view(["infrastruttura"])
+        with self.assertRaisesRegex(ValueError, "'funzioni' ora si chiama 'logico'"):
+            self.view(["funzioni"])
         self.assertIn(("Server shop", "Stripe", "declared"), arrow_states(infra))
         self.assertIn("API pagamenti", next(a for a in infra["arrows"] if a["from"] == "Server shop")["through"])
 

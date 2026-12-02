@@ -1,0 +1,1469 @@
+{
+  "case": "bootzooka",
+  "root": "bootzooka",
+  "scope": "sistema",
+  "commit": "b6028a0864f1b87bd30f68b8b6450803f35a340d",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Bootzooka",
+      "type": "altro",
+      "members": ["."],
+      "what": "Full-stack application scaffolding template combining a Scala 3/Tapir/Ox/PostgreSQL backend with a React/TypeScript/Vite SPA frontend, OpenTelemetry observability, Docker packaging, and a Kubernetes Helm chart.",
+      "proof": [
+        {"at": "README.md:5", "has": "Bootzooka is a scaffolding project"},
+        {"at": "build.sbt:138", "has": "name := \"bootzooka\""}
+      ]
+    },
+    {
+      "name": "Web UI",
+      "type": "applicazione",
+      "inside": "Bootzooka",
+      "members": ["ui"],
+      "on": ["Browser"],
+      "what": "Single-page React 19 and TypeScript web application built with Vite, Tailwind CSS, React Router, and TanStack Query hooks generated from the backend OpenAPI specification.",
+      "proof": [
+        {"at": "ui/package.json:2", "has": "\"name\": \"bootzooka-ui\""},
+        {"at": "ui/src/App.tsx:17", "has": "export const App"}
+      ]
+    },
+    {
+      "name": "Backend API",
+      "type": "servizio o API",
+      "inside": "Bootzooka",
+      "members": ["backend"],
+      "what": "Scala 3 HTTP backend on Tapir, Netty, Ox virtual threads, Magnum, and Flyway exposing the /api/v1 JSON API, Swagger UI docs, static SPA resources, and background email delivery loops.",
+      "proof": [
+        {"at": "build.sbt:143", "has": "lazy val backend: Project"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala:10", "has": "object Main extends OxApp.Simple"}
+      ]
+    },
+    {
+      "name": "Database",
+      "type": "database",
+      "inside": "Bootzooka",
+      "members": [
+        "backend/src/main/resources/db/migration/V1__create_schema.sql",
+        "backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DBConfig.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/Magnum.scala"
+      ],
+      "on": ["Postgres"],
+      "what": "Relational database schema managed by Flyway migrations and accessed via HikariCP and Magnum transactions, holding users, API keys, password reset codes, and scheduled emails.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala:41", "has": "def createTestMigrate"},
+        {"at": "backend/src/main/resources/db/migration/V1__create_schema.sql:2", "has": "CREATE TABLE \"users\""}
+      ]
+    },
+    {
+      "name": "Deployment and packaging",
+      "type": "altro",
+      "inside": "Bootzooka",
+      "members": [
+        "build.sbt",
+        "project",
+        "docker-compose.yml",
+        "helm",
+        "backend-start.sh",
+        "backend-start.bat",
+        "frontend-start.sh"
+      ],
+      "what": "Multi-project sbt build, Docker image packaging, local development startup scripts, Docker Compose observability stack, and Kubernetes Helm chart.",
+      "proof": [
+        {"at": "build.sbt:208", "has": "lazy val docker: Project"},
+        {"at": "docker-compose.yml:1", "has": "services:"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Bootzooka",
+      "members": [".github", ".mergify.yml", ".scala-steward.conf"],
+      "what": "GitHub Actions workflows for application and Helm chart CI/publishing plus automated dependency update and pull-request merge configurations.",
+      "proof": [
+        {"at": ".github/workflows/bootzooka-ci.yml:1", "has": "name: Bootzooka CI"},
+        {"at": ".github/workflows/bootzooka-helm-ci.yaml:1", "has": "name: Bootzooka Helm Chart CI"}
+      ]
+    },
+    {
+      "name": "Documentation site",
+      "type": "altro",
+      "inside": "Bootzooka",
+      "members": ["docs", "README.md"],
+      "what": "Jekyll-based project documentation and top-level README describing architecture, stack, development setup, testing, and production deployment.",
+      "proof": [
+        {"at": "docs/_config.yml:1", "has": "name: Bootzooka Documentation"},
+        {"at": "README.md:10", "has": "Bootzooka documentation"}
+      ]
+    },
+    {
+      "name": "Welcome",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/pages/Welcome/Welcome.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /"],
+      "what": "Public landing page greeting visitors with links to the documentation, GitHub repository, and SoftwareMill.",
+      "proof": [
+        {"at": "ui/src/App.tsx:23", "has": "path=\"/\" element={<Welcome />}"},
+        {"at": "ui/src/pages/Welcome/Welcome.tsx:8", "has": "Welcome to Bootzooka!"}
+      ]
+    },
+    {
+      "name": "Login",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/pages/Login/index.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /login"],
+      "what": "Public-only sign-in form accepting login or email and password, storing the returned API key, loading the user profile, and linking to password recovery.",
+      "proof": [
+        {"at": "ui/src/App.tsx:26", "has": "path=\"/login\" element={<Login />}"},
+        {"at": "ui/src/pages/Login/index.tsx:90", "has": "<CardTitle>Login</CardTitle>"}
+      ]
+    },
+    {
+      "name": "Register",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/pages/Register/index.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /register"],
+      "what": "Public-only registration form creating a new user account with Zod validation and storing the returned API key.",
+      "proof": [
+        {"at": "ui/src/App.tsx:27", "has": "path=\"/register\" element={<Register />}"},
+        {"at": "ui/src/pages/Register/index.tsx:81", "has": "<CardTitle>Register</CardTitle>"}
+      ]
+    },
+    {
+      "name": "Recover Password",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/pages/RecoverLostPassword/index.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /recover-lost-password"],
+      "what": "Public-only form allowing a user to submit a login or email address to trigger a password recovery email.",
+      "proof": [
+        {"at": "ui/src/App.tsx:29", "has": "path=\"/recover-lost-password\""},
+        {"at": "ui/src/pages/RecoverLostPassword/index.tsx:60", "has": "<CardTitle>Recover Password</CardTitle>"}
+      ]
+    },
+    {
+      "name": "Secret Main",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/pages/SecretMain/SecretMain.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /main"],
+      "what": "Protected landing screen visible only to authenticated users.",
+      "proof": [
+        {"at": "ui/src/App.tsx:35", "has": "path=\"/main\" element={<SecretMain />}"},
+        {"at": "ui/src/pages/SecretMain/SecretMain.tsx:5", "has": "Shhhh, this is a secret place."}
+      ]
+    },
+    {
+      "name": "Profile",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/pages/Profile"],
+      "on": ["Browser"],
+      "routes": ["GET /profile"],
+      "what": "Protected user account screen hosting two forms: Profile details (login and email update) and Password details (current and new password update).",
+      "proof": [
+        {"at": "ui/src/App.tsx:36", "has": "path=\"/profile\" element={<Profile />}"},
+        {"at": "ui/src/pages/Profile/components/ProfileDetails.tsx:49", "has": "<CardTitle>Profile details</CardTitle>"},
+        {"at": "ui/src/pages/Profile/components/PasswordDetails.tsx:70", "has": "<CardTitle>Password details</CardTitle>"}
+      ]
+    },
+    {
+      "name": "Not Found",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/pages/NotFound/NotFound.tsx"],
+      "on": ["Browser"],
+      "routes": ["GET /*"],
+      "what": "Catch-all 404 screen shown for unmatched frontend paths, with navigation links back to the home page, SoftwareMill, and GitHub.",
+      "proof": [
+        {"at": "ui/src/App.tsx:39", "has": "path=\"/*\" element={<NotFound />}"},
+        {"at": "ui/src/pages/NotFound/NotFound.tsx:16", "has": "<CardTitle>Ooops!</CardTitle>"}
+      ]
+    },
+    {
+      "name": "App shell and navigation",
+      "type": "funzionalità",
+      "inside": "Web UI",
+      "members": [
+        "ui/index.html",
+        "ui/src/main.tsx",
+        "ui/src/App.tsx",
+        "ui/src/components/AppLayout",
+        "ui/src/components/AppNavbar",
+        "ui/src/components/AppFooter",
+        "ui/src/components/ProtectedRoute",
+        "ui/src/components/PublicOnlyRoute",
+        "ui/src/components/ErrorMessage",
+        "ui/src/components/ui",
+        "ui/src/contexts",
+        "ui/src/hooks/auth.ts",
+        "ui/src/consts.ts",
+        "ui/src/lib"
+      ],
+      "on": ["Browser"],
+      "what": "Root layout, router, UserContext state reducer, ProtectedRoute and PublicOnlyRoute guards, desktop/mobile navigation bars with logout button, footer displaying backend build SHA, and session restoration hook.",
+      "proof": [
+        {"at": "ui/src/components/AppLayout/index.tsx:8", "has": "useUserCheck();"},
+        {"at": "ui/src/components/AppNavbar/index.tsx:46", "has": "usePostUserLogout"},
+        {"at": "ui/src/components/AppFooter/index.tsx:8", "has": "useGetAdminVersion"}
+      ]
+    },
+    {
+      "name": "Generated API client",
+      "type": "funzionalità",
+      "inside": "Web UI",
+      "members": ["ui/src/api", "ui/openapi-codegen.config.ts"],
+      "what": "TypeScript schemas and TanStack Query hooks generated by @openapi-codegen from backend/target/openapi.yaml, paired with apiFetcher which injects the Authorization Bearer token from localStorage and calls window.fetch.",
+      "proof": [
+        {"at": "ui/src/api/apiComponents.ts:2", "has": "Generated by @openapi-codegen"},
+        {"at": "ui/src/api/apiFetcher.ts:79", "has": "window.fetch("}
+      ]
+    },
+    {
+      "name": "Browser API key",
+      "type": "entità",
+      "inside": "Web UI",
+      "members": [
+        "ui/src/hooks/auth.ts",
+        "ui/src/consts.ts",
+        "store:localStorage/apiKey"
+      ],
+      "on": ["Browser"],
+      "what": "JSON-serialized API key persisted in browser localStorage under key 'apiKey', read on startup and on every API request to authenticate the user.",
+      "proof": [
+        {"at": "ui/src/consts.ts:1", "has": "STORAGE_API_KEY = 'apiKey'"},
+        {"at": "ui/src/api/apiFetcher.ts:52", "has": "localStorage.getItem(STORAGE_API_KEY)"}
+      ]
+    },
+    {
+      "name": "UI configuration",
+      "type": "filesystem",
+      "inside": "Web UI",
+      "members": ["ui/.env.example", "ui/vite.config.ts"],
+      "what": "Vite environment configuration supplying VITE_APP_BASE_URL (rewritten at build/dev time to process.env.REACT_APP_BASE_URL) and dev server port 8081.",
+      "proof": [
+        {"at": "ui/.env.example:1", "has": "VITE_APP_BASE_URL"},
+        {"at": "ui/vite.config.ts:11", "has": "REACT_APP_BASE_URL"}
+      ]
+    },
+    {
+      "name": "HTTP server and SPA hosting",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/http",
+        "backend/src/main/scala/com/softwaremill/bootzooka/Fail.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/SetTraceIdInMDCInterceptor.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/logging"
+      ],
+      "routes": ["GET /api/v1/docs", "GET /*"],
+      "what": "Tapir Netty synchronous HTTP server mounting all /api/v1 routes, CORS, OpenTelemetry tracing/metrics and trace-ID MDC interceptors, Swagger UI at /api/v1/docs, and static SPA files from classpath /webapp with index.html fallback.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:56", "has": "SwaggerInterpreter("},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:67", "has": "staticResourcesGetServerEndpoint"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:77", "has": "NettySyncServer("}
+      ]
+    },
+    {
+      "name": "User routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": ["backend/src/main/scala/com/softwaremill/bootzooka/user"],
+      "routes": [
+        "POST /api/v1/user/register",
+        "POST /api/v1/user/login",
+        "POST /api/v1/user/logout",
+        "POST /api/v1/user/changepassword",
+        "GET /api/v1/user",
+        "POST /api/v1/user"
+      ],
+      "what": "Tapir endpoints and UserService handling registration, sign-in, sign-out, profile lookup, login/email update, password change with Argon2id hashing, and registration counter metric.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:63", "has": "val registerUserEndpoint"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:69", "has": "val loginEndpoint"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:29", "has": "def registerNewUser"}
+      ]
+    },
+    {
+      "name": "Password reset routes",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": ["backend/src/main/scala/com/softwaremill/bootzooka/passwordreset"],
+      "routes": [
+        "POST /api/v1/passwordreset/forgot",
+        "POST /api/v1/passwordreset/reset"
+      ],
+      "what": "Tapir endpoints and PasswordResetService creating one-time password reset codes, scheduling reset emails, and updating user passwords after validating a reset code.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala:29", "has": "val passwordResetEndpoint"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala:34", "has": "val forgotPasswordEndpoint"}
+      ]
+    },
+    {
+      "name": "Version route",
+      "type": "servizio o API",
+      "inside": "Backend API",
+      "members": ["backend/src/main/scala/com/softwaremill/bootzooka/admin"],
+      "routes": ["GET /api/v1/admin/version"],
+      "what": "Public endpoint returning the git commit SHA embedded at compile time by sbt-buildinfo.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/admin/VersionApi.scala:27", "has": "private val versionEndpoint"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/admin/VersionApi.scala:18", "has": "Version_OUT(BuildInfo.lastCommitHash)"}
+      ]
+    },
+    {
+      "name": "Token authentication",
+      "type": "autenticazione",
+      "inside": "Backend API",
+      "members": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/security",
+        "backend/src/main/scala/com/softwaremill/bootzooka/util"
+      ],
+      "what": "Generic token authenticator verifying Bearer API keys and one-time password reset codes against PostgreSQL with expiry deletion and random delay against timing attacks, plus ApiKeyService lifecycle management.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:16", "has": "class Auth[T]"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyService.scala:12", "has": "class ApiKeyService"}
+      ]
+    },
+    {
+      "name": "Email batch sender",
+      "type": "lavoro a orario",
+      "inside": "Backend API",
+      "members": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/sender",
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplates.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailTemplateRenderer.scala",
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailConfig.scala",
+        "backend/src/main/resources/templates/email"
+      ],
+      "what": "Email rendering and delivery subsystem: renders plain-text templates when emails are scheduled, and runs a periodic Ox background loop polling batches from scheduled_emails every email-send-interval (default 1 second), delivering via Mailgun, SMTP, or DummyEmailSender, and deleting sent rows.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:39", "has": "foreverPeriodically(\"Exception when sending emails\")"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/EmailSender.scala:10", "has": "def create("}
+      ]
+    },
+    {
+      "name": "Email queue metrics job",
+      "type": "lavoro a orario",
+      "inside": "Backend API",
+      "members": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala::startProcesses",
+        "backend/src/main/scala/com/softwaremill/bootzooka/metrics/Metrics.scala"
+      ],
+      "what": "Periodic Ox background loop counting pending rows in scheduled_emails every email-send-interval and updating the OpenTelemetry bootzooka_email_queue_gauge metric.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:43", "has": "foreverPeriodically(\"Exception when counting emails\")"},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/metrics/Metrics.scala:17", "has": "bootzooka_email_queue_gauge"}
+      ]
+    },
+    {
+      "name": "Backend configuration",
+      "type": "filesystem",
+      "inside": "Backend API",
+      "members": [
+        "backend/src/main/resources/application.conf",
+        "backend/src/main/resources/logback.xml",
+        "backend/src/main/resources/psw4j.properties",
+        "backend/src/main/scala/com/softwaremill/bootzooka/config"
+      ],
+      "what": "HOCON configuration (application.conf) loaded by PureConfig with environment variable overrides, Logback configuration with OpenTelemetry appender, and Password4j salt settings.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/config/Config.scala:40", "has": "ConfigSource.default.loadOrThrow[Config]"},
+        {"at": "backend/src/main/resources/application.conf:1", "has": "api {"}
+      ]
+    },
+    {
+      "name": "OpenAPI description generator",
+      "type": "funzionalità",
+      "inside": "Backend API",
+      "members": ["backend/src/main/scala/com/softwaremill/bootzooka/OpenAPIDescription.scala"],
+      "what": "Build-time Scala main entry point exporting Tapir endpoint definitions to backend/target/openapi.yaml for frontend code generation.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/OpenAPIDescription.scala:12", "has": "@main def writeOpenAPIDescription"},
+        {"at": "build.sbt:149", "has": "generateOpenAPIDescription :="}
+      ]
+    },
+    {
+      "name": "User",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala",
+        "store:database/users"
+      ],
+      "on": ["Database"],
+      "what": "User account record storing id, login, lowercase login, lowercase email, Argon2id password hash, and creation timestamp in the users table.",
+      "proof": [
+        {"at": "backend/src/main/resources/db/migration/V1__create_schema.sql:2", "has": "CREATE TABLE \"users\""},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserModel.scala:46", "has": "@SqlName(\"users\")"}
+      ]
+    },
+    {
+      "name": "API key",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyModel.scala",
+        "store:database/api_keys"
+      ],
+      "on": ["Database"],
+      "what": "Bearer authentication token record linking an opaque token id to a user_id with created_on and valid_until timestamps in the api_keys table.",
+      "proof": [
+        {"at": "backend/src/main/resources/db/migration/V1__create_schema.sql:17", "has": "CREATE TABLE \"api_keys\""},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyModel.scala:22", "has": "@SqlName(\"api_keys\")"}
+      ]
+    },
+    {
+      "name": "Password reset code",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetCodeModel.scala",
+        "store:database/password_reset_codes"
+      ],
+      "on": ["Database"],
+      "what": "One-time password recovery token stored in password_reset_codes with user_id foreign key and valid_until expiry timestamp.",
+      "proof": [
+        {"at": "backend/src/main/resources/db/migration/V1__create_schema.sql:30", "has": "CREATE TABLE \"password_reset_codes\""},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetCodeModel.scala:19", "has": "@SqlName(\"password_reset_codes\")"}
+      ]
+    },
+    {
+      "name": "Scheduled email",
+      "type": "entità",
+      "inside": "Database",
+      "members": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailModel.scala",
+        "store:database/scheduled_emails"
+      ],
+      "on": ["Database"],
+      "what": "Outbox table row in scheduled_emails queuing outgoing registration, password reset, password change, and profile change notifications for asynchronous delivery.",
+      "proof": [
+        {"at": "backend/src/main/resources/db/migration/V1__create_schema.sql:43", "has": "CREATE TABLE \"scheduled_emails\""},
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailModel.scala:18", "has": "private case class ScheduledEmails"}
+      ]
+    },
+    {
+      "name": "sbt build and Docker packaging",
+      "type": "altro",
+      "inside": "Deployment and packaging",
+      "members": [
+        "build.sbt",
+        "project",
+        "backend-start.sh",
+        "backend-start.bat",
+        "frontend-start.sh"
+      ],
+      "what": "sbt 2 build definition coordinating backend compilation, OpenAPI export, yarn frontend build and tests, project renaming command, dev startup scripts, and Docker image assembly via sbt-native-packager.",
+      "proof": [
+        {"at": "build.sbt:220", "has": "generateOpenAPIDescription, yarnTask.toTask(\" build\"), copyWebapp"},
+        {"at": "project/RenameProject.scala:139", "has": "Command(\"renameProject\""}
+      ]
+    },
+    {
+      "name": "Docker Compose stack",
+      "type": "altro",
+      "inside": "Deployment and packaging",
+      "members": ["docker-compose.yml"],
+      "what": "Local three-container composition starting Bootzooka (port 8080), PostgreSQL 17.5 (port 25432), and Grafana LGTM observability stack (port 3000, OTLP port 4318).",
+      "proof": [
+        {"at": "docker-compose.yml:2", "has": "bootzooka:"},
+        {"at": "docker-compose.yml:21", "has": "bootzooka-db:"},
+        {"at": "docker-compose.yml:31", "has": "observability:"}
+      ]
+    },
+    {
+      "name": "Helm chart",
+      "type": "altro",
+      "inside": "Deployment and packaging",
+      "members": ["helm/bootzooka"],
+      "what": "Kubernetes Helm chart deploying Bootzooka with ConfigMap, Secret, Service, optional Nginx Ingress, Bitnami PostgreSQL subchart dependency, and PostgreSQL connection test hook.",
+      "proof": [
+        {"at": "helm/bootzooka/Chart.yaml:4", "has": "name: bootzooka"},
+        {"at": "helm/bootzooka/templates/deployment.yaml:1", "has": "apiVersion: apps/v1"}
+      ]
+    },
+    {
+      "name": "Bootzooka CI workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/bootzooka-ci.yml"],
+      "on": ["Github Actions"],
+      "what": "CI/CD workflow generating OpenAPI spec, running sbt testFull and yarn build on PRs/pushes, and publishing Docker images to Docker Hub on master.",
+      "proof": [
+        {"at": ".github/workflows/bootzooka-ci.yml:48", "has": "run: sbt testFull"},
+        {"at": ".github/workflows/bootzooka-ci.yml:89", "has": "docker/Docker/publish"}
+      ]
+    },
+    {
+      "name": "Helm CI workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/bootzooka-helm-ci.yaml", ".github/helm-ct.yml"],
+      "on": ["Github Actions"],
+      "what": "CI workflow linting, installing, and testing the Helm chart on kind Kubernetes clusters (v1.31.9, v1.32.5, v1.33.2) and verifying helm-docs output.",
+      "proof": [
+        {"at": ".github/workflows/bootzooka-helm-ci.yaml:53", "has": "run: ct lint"},
+        {"at": ".github/workflows/bootzooka-helm-ci.yaml:103", "has": "run: ct install"}
+      ]
+    },
+    {
+      "name": "Dependency and PR automation",
+      "type": "lavoro a orario",
+      "inside": "Repository automation",
+      "members": [
+        ".github/workflows/scala-steward.yml",
+        ".github/dependabot.yml",
+        ".github/labeler.yml",
+        ".github/release-drafter.yaml",
+        ".mergify.yml",
+        ".scala-steward.conf"
+      ],
+      "on": ["Github Actions"],
+      "what": "Scheduled Scala Steward and Dependabot updates alongside labeler, release-drafter, and Mergify auto-merge rules.",
+      "proof": [
+        {"at": ".github/workflows/scala-steward.yml:6", "has": "cron: '0 0 * * *'"},
+        {"at": ".github/dependabot.yml:3", "has": "package-ecosystem: \"npm\""}
+      ]
+    },
+    {
+      "name": "Visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "ui/src/pages/Welcome/Welcome.tsx:8",
+        "ui/src/pages/Register/index.tsx:81",
+        "ui/src/pages/Login/index.tsx:90"
+      ],
+      "what": "Unauthenticated person browsing the Welcome page, registering a new account, signing in, or requesting a password reset email.",
+      "proof": [
+        {"at": "ui/src/pages/Register/index.tsx:161", "has": "Create new account"},
+        {"at": "ui/src/pages/Login/index.tsx:149", "has": "Login"}
+      ]
+    },
+    {
+      "name": "Signed-in user",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "ui/src/pages/SecretMain/SecretMain.tsx:5",
+        "ui/src/pages/Profile/components/ProfileDetails.tsx:91",
+        "ui/src/components/AppNavbar/index.tsx:67"
+      ],
+      "what": "Authenticated user viewing the protected main page, updating profile details, changing password, or signing out.",
+      "proof": [
+        {"at": "ui/src/pages/Profile/components/ProfileDetails.tsx:91", "has": "Update profile details"},
+        {"at": "ui/src/pages/Profile/components/PasswordDetails.tsx:127", "has": "Update password details"}
+      ]
+    },
+    {
+      "name": "API client",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala:29",
+        "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:56"
+      ],
+      "what": "Direct HTTP consumer invoking /api/v1 endpoints (for example via Swagger UI or an external client), notably required to complete password reset via POST /api/v1/passwordreset/reset because the SPA has no reset screen.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala:30", "has": "PasswordResetPath / \"reset\""}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "backend-start.sh:12",
+        "frontend-start.sh:4",
+        "README.md:37"
+      ],
+      "what": "Developer or operator running local backend/frontend dev servers, running tests, inspecting Swagger UI, or deploying via Docker Compose and Helm.",
+      "proof": [
+        {"at": "backend-start.sh:12", "has": "sbt --server \"~backend/reStart\""},
+        {"at": "frontend-start.sh:4", "has": "yarn start"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "ui/index.html:6",
+        "ui/package.json:87",
+        "ui/src/api/apiFetcher.ts:52"
+      ],
+      "what": "Web browser rendering the React SPA, issuing fetch requests to the backend API, and persisting the API key in localStorage.",
+      "proof": [
+        {"at": "ui/index.html:6", "has": "width=device-width"},
+        {"at": "ui/src/api/apiFetcher.ts:79", "has": "window.fetch("}
+      ]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "provider",
+      "role": "relational database server",
+      "mode": "JDBC over TCP via HikariCP, Magnum, and Flyway migrations",
+      "evidence": [
+        "backend/src/main/resources/application.conf:24",
+        "docker-compose.yml:22",
+        "helm/bootzooka/Chart.yaml:23"
+      ],
+      "what": "PostgreSQL database server storing Bootzooka's tables (users, api_keys, password_reset_codes, scheduled_emails).",
+      "proof": [
+        {"at": "backend/src/main/resources/application.conf:30", "has": "org.postgresql.Driver"},
+        {"at": "docker-compose.yml:22", "has": "postgres:17.5"}
+      ]
+    },
+    {
+      "name": "Mailgun",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "mailgun",
+      "family": "provider",
+      "role": "outgoing e-mail API",
+      "mode": "HTTP POST with HTTP Basic API key authentication via sttp",
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:13",
+        "backend/src/main/resources/application.conf:41"
+      ],
+      "what": "Optional external email delivery API used when email.mailgun.enabled is true.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:15", "has": ".post(uri\"${config.url}\")"},
+        {"at": "backend/src/main/resources/application.conf:41", "has": "https://api.eu.mailgun.net/v3/"}
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "outgoing e-mail server",
+      "mode": "SMTP or SMTPS over TCP via JavaMail",
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:66",
+        "backend/src/main/resources/application.conf:54",
+        "helm/bootzooka/values.yaml:38"
+      ],
+      "what": "Optional external SMTP/SMTPS relay used when email.smtp.enabled is true and Mailgun is disabled.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:96", "has": "session.getTransport(\"smtps\")"},
+        {"at": "backend/src/main/resources/application.conf:55", "has": "enabled = false"}
+      ]
+    },
+    {
+      "name": "OpenTelemetry Collector",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "otel-collector",
+      "family": "provider",
+      "role": "telemetry receiver for traces, metrics, and logs",
+      "mode": "OTLP over HTTP protobuf exported by the OpenTelemetry Java SDK",
+      "evidence": [
+        "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68",
+        "backend/src/main/resources/logback.xml:15",
+        "docker-compose.yml:15"
+      ],
+      "what": "OTLP endpoint collecting HTTP/sttp traces, JVM/Tapir/custom metrics, and Logback logs when OTEL_SDK_DISABLED is false.",
+      "proof": [
+        {"at": "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "has": "AutoConfiguredOpenTelemetrySdk"},
+        {"at": "docker-compose.yml:15", "has": "OTEL_EXPORTER_OTLP_ENDPOINT"}
+      ]
+    },
+    {
+      "name": "Grafana LGTM",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "grafana.lgtm",
+      "family": "provider",
+      "role": "local observability stack (Grafana, Prometheus, Loki, Tempo)",
+      "mode": "Docker Compose container bundling OTLP ingestion and Grafana dashboard on port 3000",
+      "evidence": ["docker-compose.yml:32"],
+      "what": "All-in-one grafana/otel-lgtm container defined in docker-compose.yml for inspecting Bootzooka telemetry locally.",
+      "proof": [
+        {"at": "docker-compose.yml:32", "has": "image: 'grafana/otel-lgtm'"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container image registry",
+      "mode": "base image pull at build and image push from CI",
+      "evidence": [
+        "build.sbt:224",
+        ".github/workflows/bootzooka-ci.yml:82",
+        "docker-compose.yml:3"
+      ],
+      "what": "Registry providing eclipse-temurin:21, postgres:17.5, grafana/otel-lgtm, and bitnami/postgresql images, and hosting published softwaremill/bootzooka images.",
+      "proof": [
+        {"at": "build.sbt:224", "has": "eclipse-temurin:21"},
+        {"at": ".github/workflows/bootzooka-ci.yml:82", "has": "Login to DockerHub"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI/CD workflow runner",
+      "mode": "workflow YAML files executed on repository events and cron schedules",
+      "evidence": [
+        ".github/workflows/bootzooka-ci.yml:21",
+        ".github/workflows/bootzooka-helm-ci.yaml:22",
+        ".github/workflows/scala-steward.yml:15"
+      ],
+      "what": "Hosted GitHub runner executing verification, Docker publishing, Helm kind testing, and daily Scala Steward jobs.",
+      "proof": [
+        {"at": ".github/workflows/bootzooka-ci.yml:21", "has": "runs-on: ubuntu-24.04"},
+        {"at": ".github/workflows/bootzooka-helm-ci.yaml:22", "has": "runs-on: ubuntu-24.04"}
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated frontend dependency updates",
+      "mode": "configuration file evaluated daily for ./ui npm dependencies",
+      "evidence": [".github/dependabot.yml:3"],
+      "what": "GitHub bot opening daily pull requests for npm packages in ui/.",
+      "proof": [
+        {"at": ".github/dependabot.yml:4", "has": "directory: \"./ui\""}
+      ]
+    },
+    {
+      "name": "Mergify",
+      "type": "altro",
+      "position": "external",
+      "registry": "mergify",
+      "family": "provider",
+      "role": "pull request merge automation",
+      "mode": "rule configuration evaluated on GitHub pull requests",
+      "evidence": [".mergify.yml:1"],
+      "what": "Bot deleting merged head branches and merging verified automated dependency pull requests.",
+      "proof": [
+        {"at": ".mergify.yml:1", "has": "pull_request_rules:"}
+      ]
+    },
+    {
+      "name": "Nginx",
+      "type": "gateway",
+      "position": "external",
+      "registry": "nginx",
+      "family": "provider",
+      "role": "Kubernetes ingress controller",
+      "mode": "Ingress annotation routing external HTTP/TLS traffic to the Bootzooka Kubernetes Service",
+      "evidence": [
+        "helm/bootzooka/values.yaml:74",
+        "helm/bootzooka/templates/ingress.yaml:9"
+      ],
+      "what": "External Ingress controller referenced by default in the Bootzooka Helm chart values.",
+      "proof": [
+        {"at": "helm/bootzooka/values.yaml:74", "has": "kubernetes.io/ingress.class: nginx"}
+      ]
+    },
+    {
+      "name": "Bitnami Helm registry",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "Helm chart repository for the PostgreSQL subchart",
+      "mode": "OCI registry dependency in Chart.yaml and chart-testing repo list",
+      "evidence": [
+        "helm/bootzooka/Chart.yaml:25",
+        ".github/helm-ct.yml:5"
+      ],
+      "what": "External chart repository providing the postgresql (^16) dependency chart for Bootzooka Kubernetes deployments.",
+      "proof": [
+        {"at": "helm/bootzooka/Chart.yaml:25", "has": "oci://registry-1.docker.io/bitnamicharts"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "User registration",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Visitor",
+        "Register",
+        "Generated API client",
+        "User routes",
+        "User",
+        "Token authentication",
+        "API key",
+        "Scheduled email",
+        "Browser API key",
+        "App shell and navigation",
+        "Secret Main"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "Register", "data": "login, email, and password form submission", "kind": "attiva", "cite": "ui/src/pages/Register/index.tsx:92", "has": "mutate({ body: data })"},
+        {"from": "Register", "to": "Generated API client", "data": "registration payload", "kind": "chiama", "cite": "ui/src/pages/Register/index.tsx:59", "has": "usePostUserRegister"},
+        {"from": "Generated API client", "to": "User routes", "data": "POST /api/v1/user/register with credentials JSON", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:41", "has": "url: \"/user/register\""},
+        {"from": "User", "to": "User routes", "data": "uniqueness check on login and email", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:37", "has": "userModel.findByLogin"},
+        {"from": "User routes", "to": "User", "data": "new user row with Argon2id password hash", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:47", "has": "userModel.insert(user)"},
+        {"from": "User routes", "to": "Scheduled email", "data": "queued registration confirmation email", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:48", "has": "emailScheduler.schedule"},
+        {"from": "User routes", "to": "Token authentication", "data": "request to issue initial API key", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:49", "has": "apiKeyService.create"},
+        {"from": "Token authentication", "to": "API key", "data": "new API key row with expiry", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyService.scala:19", "has": "apiKeyModel.insert(apiKey)"},
+        {"from": "Register", "to": "Browser API key", "data": "returned API key saved to localStorage", "kind": "scrive", "cite": "ui/src/pages/Register/index.tsx:61", "has": "setApiKeyState({ apiKey })"},
+        {"from": "Browser API key", "to": "App shell and navigation", "data": "stored API key triggering profile fetch and PublicOnlyRoute redirect", "kind": "legge", "cite": "ui/src/hooks/auth.ts:15", "has": "useApiKeyState()"},
+        {"from": "App shell and navigation", "to": "Secret Main", "data": "navigation to /main once signed in", "kind": "chiama", "cite": "ui/src/components/PublicOnlyRoute/index.tsx:14", "has": "navigate('/main')"}
+      ],
+      "entries": [
+        {"node": "Register", "kind": "controllo dell'interfaccia", "what": "Create new account form submission"},
+        {"node": "User routes", "kind": "rotta", "what": "POST /api/v1/user/register"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "new user record persisted"},
+        {"node": "API key", "kind": "state change", "what": "new API key persisted"},
+        {"node": "Scheduled email", "kind": "state change", "what": "registration confirmation email queued"},
+        {"node": "Browser API key", "kind": "state change", "what": "API key persisted in localStorage"},
+        {"node": "Secret Main", "kind": "shown value", "what": "protected main screen shown after sign-in"}
+      ]
+    },
+    {
+      "name": "User sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Visitor",
+        "Login",
+        "Generated API client",
+        "User routes",
+        "User",
+        "Token authentication",
+        "API key",
+        "Browser API key",
+        "App shell and navigation",
+        "Secret Main"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "Login", "data": "login or email and password submission", "kind": "attiva", "cite": "ui/src/pages/Login/index.tsx:102", "has": "mutateAsync({ body: data })"},
+        {"from": "Login", "to": "Generated API client", "data": "credentials payload", "kind": "chiama", "cite": "ui/src/pages/Login/index.tsx:65", "has": "usePostUserLogin"},
+        {"from": "Generated API client", "to": "User routes", "data": "POST /api/v1/user/login", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:85", "has": "url: \"/user/login\""},
+        {"from": "User", "to": "User routes", "data": "user lookup by lowercase login or email for Argon2id verification", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:63", "has": "userModel.findByLoginOrEmail"},
+        {"from": "User routes", "to": "Token authentication", "data": "request to issue session API key", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:65", "has": "apiKeyService.create"},
+        {"from": "Token authentication", "to": "API key", "data": "new API key record", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyService.scala:19", "has": "apiKeyModel.insert(apiKey)"},
+        {"from": "Login", "to": "Browser API key", "data": "returned API key saved to localStorage", "kind": "scrive", "cite": "ui/src/pages/Login/index.tsx:67", "has": "setApiKeyState({ apiKey })"},
+        {"from": "Login", "to": "Generated API client", "data": "profile query with Bearer token", "kind": "chiama", "cite": "ui/src/pages/Login/index.tsx:71", "has": "useGetUser("},
+        {"from": "Generated API client", "to": "User routes", "data": "GET /api/v1/user with Authorization Bearer header", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:225", "has": "url: \"/user\""},
+        {"from": "User routes", "to": "Token authentication", "data": "Bearer API key verification", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:35", "has": "auth(authData)"},
+        {"from": "API key", "to": "Token authentication", "data": "API key validity and user_id", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:25", "has": "authTokenOps.findById(id)"},
+        {"from": "User", "to": "User routes", "data": "user login, email, and createdOn", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:59", "has": "userModel.findById(id)"},
+        {"from": "Login", "to": "App shell and navigation", "data": "LOG_IN dispatch populating UserContext", "kind": "scrive", "cite": "ui/src/pages/Login/index.tsx:81", "has": "dispatch({ type: 'LOG_IN', user })"},
+        {"from": "App shell and navigation", "to": "Secret Main", "data": "redirect from public-only route to /main", "kind": "chiama", "cite": "ui/src/components/PublicOnlyRoute/index.tsx:14", "has": "navigate('/main')"}
+      ],
+      "entries": [
+        {"node": "Login", "kind": "controllo dell'interfaccia", "what": "Login form submission"},
+        {"node": "User routes", "kind": "rotta", "what": "POST /api/v1/user/login"}
+      ],
+      "effects": [
+        {"node": "API key", "kind": "state change", "what": "new API key stored"},
+        {"node": "Browser API key", "kind": "state change", "what": "API key stored in localStorage"},
+        {"node": "Secret Main", "kind": "shown value", "what": "protected main screen shown"}
+      ]
+    },
+    {
+      "name": "Session restoration and route protection",
+      "area": "accesso e identità",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Signed-in user",
+        "App shell and navigation",
+        "Browser API key",
+        "Generated API client",
+        "User routes",
+        "Token authentication",
+        "API key",
+        "User",
+        "Secret Main",
+        "Login"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "App shell and navigation", "data": "opening the app or a protected route", "kind": "attiva", "cite": "ui/src/components/AppLayout/index.tsx:8", "has": "useUserCheck();"},
+        {"from": "Browser API key", "to": "App shell and navigation", "data": "persisted API key from localStorage", "kind": "legge", "cite": "ui/src/hooks/auth.ts:15", "has": "useApiKeyState()"},
+        {"from": "App shell and navigation", "to": "Generated API client", "data": "GET /user request with Bearer header", "kind": "chiama", "cite": "ui/src/hooks/auth.ts:18", "has": "useGetUser("},
+        {"from": "Generated API client", "to": "User routes", "data": "GET /api/v1/user", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:225", "has": "url: \"/user\""},
+        {"from": "User routes", "to": "Token authentication", "data": "Bearer API key check", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:46", "has": "authedEndpoint(getUserEndpoint)"},
+        {"from": "API key", "to": "Token authentication", "data": "stored API key lookup", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:25", "has": "authTokenOps.findById(id)"},
+        {"from": "Token authentication", "to": "API key", "data": "deletion of expired API key", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:33", "has": "authTokenOps.delete(token)"},
+        {"from": "User", "to": "User routes", "data": "authenticated user profile", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:59", "has": "userModel.findById(id)"},
+        {"from": "App shell and navigation", "to": "Secret Main", "data": "access granted to protected route when UserContext has a user", "kind": "chiama", "cite": "ui/src/components/ProtectedRoute/index.tsx:11", "has": "<Outlet />"},
+        {"from": "App shell and navigation", "to": "Login", "data": "redirect to /login when unauthenticated", "kind": "chiama", "cite": "ui/src/components/ProtectedRoute/index.tsx:13", "has": "<Navigate to=\"/login\""}
+      ],
+      "entries": [
+        {"node": "App shell and navigation", "kind": "avvio di un processo", "what": "AppLayout mount running useUserCheck"},
+        {"node": "User routes", "kind": "rotta", "what": "GET /api/v1/user"}
+      ],
+      "effects": [
+        {"node": "Secret Main", "kind": "shown value", "what": "protected screen rendered when authenticated"},
+        {"node": "Login", "kind": "shown value", "what": "redirect to sign-in screen when unauthenticated"},
+        {"node": "API key", "kind": "state change", "what": "expired API key pruned if encountered"}
+      ]
+    },
+    {
+      "name": "User sign-out",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "App shell and navigation",
+        "Browser API key",
+        "Generated API client",
+        "User routes",
+        "Token authentication",
+        "API key"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "App shell and navigation", "data": "click on Logout in the navbar", "kind": "attiva", "cite": "ui/src/components/AppNavbar/index.tsx:68", "has": "logout({ body: { apiKey } })"},
+        {"from": "Browser API key", "to": "App shell and navigation", "data": "current API key sent in request body", "kind": "legge", "cite": "ui/src/components/AppNavbar/index.tsx:41", "has": "useApiKeyState()"},
+        {"from": "Browser API key", "to": "Generated API client", "data": "Bearer token for Authorization header", "kind": "legge", "cite": "ui/src/api/apiFetcher.ts:52", "has": "localStorage.getItem(STORAGE_API_KEY)"},
+        {"from": "App shell and navigation", "to": "Generated API client", "data": "logout mutation call", "kind": "chiama", "cite": "ui/src/components/AppNavbar/index.tsx:46", "has": "usePostUserLogout"},
+        {"from": "Generated API client", "to": "User routes", "data": "POST /api/v1/user/logout", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:139", "has": "url: \"/user/logout\""},
+        {"from": "User routes", "to": "Token authentication", "data": "Bearer authentication check and key invalidation", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:38", "has": "userService.logout"},
+        {"from": "API key", "to": "Token authentication", "data": "Bearer token lookup", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:25", "has": "authTokenOps.findById(id)"},
+        {"from": "Token authentication", "to": "API key", "data": "deletion of invalidated API key", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyService.scala:25", "has": "apiKeyModel.delete(id)"},
+        {"from": "App shell and navigation", "to": "Browser API key", "data": "clearing API key from localStorage", "kind": "scrive", "cite": "ui/src/components/AppNavbar/index.tsx:48", "has": "setApiKeyState(null)"}
+      ],
+      "entries": [
+        {"node": "App shell and navigation", "kind": "controllo dell'interfaccia", "what": "Logout button in navbar"},
+        {"node": "User routes", "kind": "rotta", "what": "POST /api/v1/user/logout"}
+      ],
+      "effects": [
+        {"node": "API key", "kind": "state change", "what": "API key removed from database"},
+        {"node": "Browser API key", "kind": "state change", "what": "localStorage apiKey cleared and QueryClient cache reset"}
+      ]
+    },
+    {
+      "name": "Password recovery request",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Visitor",
+        "Recover Password",
+        "Generated API client",
+        "Password reset routes",
+        "User",
+        "Password reset code",
+        "Scheduled email"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "Recover Password", "data": "login or email submission", "kind": "attiva", "cite": "ui/src/pages/RecoverLostPassword/index.tsx:73", "has": "mutate({ body: data })"},
+        {"from": "Recover Password", "to": "Generated API client", "data": "forgot-password payload", "kind": "chiama", "cite": "ui/src/pages/RecoverLostPassword/index.tsx:42", "has": "usePostPasswordresetForgot"},
+        {"from": "Generated API client", "to": "Password reset routes", "data": "POST /api/v1/passwordreset/forgot", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:412", "has": "url: \"/passwordreset/forgot\""},
+        {"from": "User", "to": "Password reset routes", "data": "user lookup by login or email", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala:27", "has": "userModel.findByLoginOrEmail"},
+        {"from": "Password reset routes", "to": "Password reset code", "data": "one-time reset code row with valid_until", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala:38", "has": "passwordResetCodeModel.insert"},
+        {"from": "Password reset routes", "to": "Scheduled email", "data": "queued reset email containing formatted resetLink", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala:43", "has": "emailScheduler.schedule"}
+      ],
+      "entries": [
+        {"node": "Recover Password", "kind": "controllo dell'interfaccia", "what": "Reset Password form submission"},
+        {"node": "Password reset routes", "kind": "rotta", "what": "POST /api/v1/passwordreset/forgot"}
+      ],
+      "effects": [
+        {"node": "Password reset code", "kind": "state change", "what": "one-time reset code persisted if user exists"},
+        {"node": "Scheduled email", "kind": "state change", "what": "password reset email queued for delivery"},
+        {"node": "Recover Password", "kind": "shown value", "what": "success toast displayed"}
+      ]
+    },
+    {
+      "name": "Password reset by code",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "API client",
+        "Password reset routes",
+        "Token authentication",
+        "Password reset code",
+        "User"
+      ],
+      "arrows": [
+        {"from": "API client", "to": "Password reset routes", "data": "POST /api/v1/passwordreset/reset with reset code and new password", "kind": "attiva", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetApi.scala:30", "has": "PasswordResetPath / \"reset\""},
+        {"from": "Password reset routes", "to": "Token authentication", "data": "one-time code verification", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala:50", "has": "auth(code.asId[PasswordResetCode])"},
+        {"from": "Password reset code", "to": "Token authentication", "data": "reset code record and expiry check", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:25", "has": "authTokenOps.findById(id)"},
+        {"from": "Token authentication", "to": "Password reset code", "data": "one-time consumption deleting valid or expired code", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:36", "has": "authTokenOps.deleteWhenValid"},
+        {"from": "Password reset routes", "to": "User", "data": "new Argon2id password hash", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/passwordreset/PasswordResetService.scala:52", "has": "userModel.updatePassword"}
+      ],
+      "entries": [
+        {"node": "Password reset routes", "kind": "rotta", "what": "POST /api/v1/passwordreset/reset"}
+      ],
+      "effects": [
+        {"node": "Password reset code", "kind": "state change", "what": "one-time reset code deleted"},
+        {"node": "User", "kind": "state change", "what": "user password hash replaced"}
+      ]
+    },
+    {
+      "name": "Password change",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Profile",
+        "Browser API key",
+        "Generated API client",
+        "User routes",
+        "Token authentication",
+        "API key",
+        "User",
+        "Scheduled email"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Profile", "data": "current and new password submission", "kind": "attiva", "cite": "ui/src/pages/Profile/components/PasswordDetails.tsx:78", "has": "mutate({ body })"},
+        {"from": "Profile", "to": "Generated API client", "data": "password change mutation", "kind": "chiama", "cite": "ui/src/pages/Profile/components/PasswordDetails.tsx:59", "has": "usePostUserChangepassword"},
+        {"from": "Browser API key", "to": "Generated API client", "data": "Bearer API key for Authorization header", "kind": "legge", "cite": "ui/src/api/apiFetcher.ts:52", "has": "localStorage.getItem(STORAGE_API_KEY)"},
+        {"from": "Generated API client", "to": "User routes", "data": "POST /api/v1/user/changepassword", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:186", "has": "url: \"/user/changepassword\""},
+        {"from": "User routes", "to": "Token authentication", "data": "Bearer API key authentication", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:41", "has": "authedEndpoint(changePasswordEndpoint)"},
+        {"from": "API key", "to": "Token authentication", "data": "token verification", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:25", "has": "authTokenOps.findById(id)"},
+        {"from": "User", "to": "User routes", "data": "stored user password hash for verification", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:117", "has": "userModel.findById(userId)"},
+        {"from": "User routes", "to": "User", "data": "new Argon2id password hash", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:125", "has": "userModel.updatePassword"},
+        {"from": "User routes", "to": "Scheduled email", "data": "queued password change notification email", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:127", "has": "emailScheduler.schedule"},
+        {"from": "User routes", "to": "Token authentication", "data": "invalidate all existing keys and issue replacement key", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:130", "has": "apiKeyService.invalidateAllForUser"},
+        {"from": "Token authentication", "to": "API key", "data": "deletion of prior keys and insertion of new API key", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/ApiKeyService.scala:29", "has": "apiKeyModel.deleteAllForUser"},
+        {"from": "Profile", "to": "Browser API key", "data": "replacement API key stored in localStorage", "kind": "scrive", "cite": "ui/src/pages/Profile/components/PasswordDetails.tsx:61", "has": "setStorageApiKeyState({ apiKey: newApiKey })"}
+      ],
+      "entries": [
+        {"node": "Profile", "kind": "controllo dell'interfaccia", "what": "Update password details form submission"},
+        {"node": "User routes", "kind": "rotta", "what": "POST /api/v1/user/changepassword"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "password hash updated"},
+        {"node": "API key", "kind": "state change", "what": "all prior API keys invalidated and a new key created"},
+        {"node": "Scheduled email", "kind": "state change", "what": "password change email queued"},
+        {"node": "Browser API key", "kind": "state change", "what": "localStorage updated with new API key"}
+      ]
+    },
+    {
+      "name": "Profile update",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "Signed-in user",
+        "Profile",
+        "Browser API key",
+        "Generated API client",
+        "User routes",
+        "Token authentication",
+        "API key",
+        "User",
+        "Scheduled email",
+        "App shell and navigation"
+      ],
+      "arrows": [
+        {"from": "Signed-in user", "to": "Profile", "data": "updated login and email submission", "kind": "attiva", "cite": "ui/src/pages/Profile/components/ProfileDetails.tsx:57", "has": "mutation.mutate({ body })"},
+        {"from": "Profile", "to": "Generated API client", "data": "profile update payload", "kind": "chiama", "cite": "ui/src/pages/Profile/components/ProfileDetails.tsx:30", "has": "usePostUser("},
+        {"from": "Browser API key", "to": "Generated API client", "data": "Bearer API key for Authorization header", "kind": "legge", "cite": "ui/src/api/apiFetcher.ts:52", "has": "localStorage.getItem(STORAGE_API_KEY)"},
+        {"from": "Generated API client", "to": "User routes", "data": "POST /api/v1/user", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:324", "has": "url: \"/user\", method: \"post\""},
+        {"from": "User routes", "to": "Token authentication", "data": "Bearer API key check", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:51", "has": "authedEndpoint(updateUserEndpoint)"},
+        {"from": "API key", "to": "Token authentication", "data": "token verification", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/security/Auth.scala:25", "has": "authTokenOps.findById(id)"},
+        {"from": "User", "to": "User routes", "data": "conflict check on target login and email", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:76", "has": "userModel.findByLogin"},
+        {"from": "User routes", "to": "User", "data": "updated login and/or email columns", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:83", "has": "userModel.updateLogin"},
+        {"from": "User routes", "to": "Scheduled email", "data": "queued profile details change notification email", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserService.scala:105", "has": "emailScheduler.schedule"},
+        {"from": "Profile", "to": "App shell and navigation", "data": "UPDATE_USER_DATA dispatch updating UserContext", "kind": "scrive", "cite": "ui/src/pages/Profile/components/ProfileDetails.tsx:32", "has": "dispatch({ type: 'UPDATE_USER_DATA'"}
+      ],
+      "entries": [
+        {"node": "Profile", "kind": "controllo dell'interfaccia", "what": "Update profile details form submission"},
+        {"node": "User routes", "kind": "rotta", "what": "POST /api/v1/user"}
+      ],
+      "effects": [
+        {"node": "User", "kind": "state change", "what": "login and/or email updated in database"},
+        {"node": "Scheduled email", "kind": "state change", "what": "profile change notification email queued when any field changed"},
+        {"node": "App shell and navigation", "kind": "state change", "what": "UserContext dispatch executed"}
+      ]
+    },
+    {
+      "name": "API key replication between database and browser",
+      "area": "dati dell'utente",
+      "types": ["dati"],
+      "nodes": ["API key", "Browser API key"],
+      "arrows": [
+        {"from": "API key", "to": "Browser API key", "data": "opaque bearer API key string", "kind": "stessa informazione", "cite": "ui/src/hooks/auth.ts:12", "has": "useLocalStorage<ApiKeyState | null>(STORAGE_API_KEY)"}
+      ],
+      "entries": [
+        {"node": "API key", "kind": "cambio di un dato", "what": "API key created, rotated, or deleted in api_keys"}
+      ],
+      "effects": [
+        {"node": "Browser API key", "kind": "state change", "what": "matching API key held in browser localStorage"}
+      ]
+    },
+    {
+      "name": "Welcome page and SPA delivery",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Visitor",
+        "HTTP server and SPA hosting",
+        "App shell and navigation",
+        "Welcome",
+        "Not Found"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "HTTP server and SPA hosting", "data": "browser request for / or SPA path", "kind": "attiva", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:67", "has": "staticResourcesGetServerEndpoint"},
+        {"from": "HTTP server and SPA hosting", "to": "App shell and navigation", "data": "index.html and static JS/CSS assets from classpath /webapp", "kind": "trasferisce", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:70", "has": "defaultFile(List(\"index.html\"))"},
+        {"from": "App shell and navigation", "to": "Welcome", "data": "client-side route match for /", "kind": "chiama", "cite": "ui/src/App.tsx:23", "has": "path=\"/\" element={<Welcome />}"},
+        {"from": "App shell and navigation", "to": "Not Found", "data": "fallback route match for unmatched paths", "kind": "chiama", "cite": "ui/src/App.tsx:39", "has": "path=\"/*\" element={<NotFound />}"},
+        {"from": "Welcome", "to": "Visitor", "data": "rendered welcome screen and external links", "kind": "trasferisce", "cite": "ui/src/pages/Welcome/Welcome.tsx:8", "has": "Welcome to Bootzooka!"}
+      ],
+      "entries": [
+        {"node": "HTTP server and SPA hosting", "kind": "rotta", "what": "GET /* serving SPA resources"}
+      ],
+      "effects": [
+        {"node": "Welcome", "kind": "shown value", "what": "landing page displayed on /"},
+        {"node": "Not Found", "kind": "shown value", "what": "404 screen displayed on unknown paths"}
+      ]
+    },
+    {
+      "name": "Protected area navigation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Signed-in user", "App shell and navigation", "Secret Main"],
+      "arrows": [
+        {"from": "Signed-in user", "to": "App shell and navigation", "data": "click on Home navbar item (/main)", "kind": "attiva", "cite": "ui/src/components/AppNavbar/index.tsx:26", "has": "href: '/main'"},
+        {"from": "App shell and navigation", "to": "Secret Main", "data": "protected route render of /main", "kind": "chiama", "cite": "ui/src/App.tsx:35", "has": "path=\"/main\" element={<SecretMain />}"},
+        {"from": "Secret Main", "to": "Signed-in user", "data": "authenticated welcome message", "kind": "trasferisce", "cite": "ui/src/pages/SecretMain/SecretMain.tsx:5", "has": "Shhhh, this is a secret place."}
+      ],
+      "entries": [
+        {"node": "App shell and navigation", "kind": "controllo dell'interfaccia", "what": "Home link in AppNavbar"}
+      ],
+      "effects": [
+        {"node": "Secret Main", "kind": "shown value", "what": "secret authenticated page displayed"}
+      ]
+    },
+    {
+      "name": "API documentation browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "HTTP server and SPA hosting"],
+      "arrows": [
+        {"from": "Developer", "to": "HTTP server and SPA hosting", "data": "GET /api/v1/docs request", "kind": "attiva", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:56", "has": "SwaggerInterpreter("},
+        {"from": "HTTP server and SPA hosting", "to": "Developer", "data": "interactive Swagger UI and OpenAPI docs.yaml", "kind": "trasferisce", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/http/HttpApi.scala:57", "has": ".fromEndpoints[Identity](endpointsForDocs"}
+      ],
+      "entries": [
+        {"node": "HTTP server and SPA hosting", "kind": "rotta", "what": "GET /api/v1/docs"}
+      ],
+      "effects": [
+        {"node": "HTTP server and SPA hosting", "kind": "returned value", "what": "Swagger UI page and OpenAPI specification"}
+      ]
+    },
+    {
+      "name": "Build version lookup",
+      "area": "amministrazione",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "Visitor",
+        "App shell and navigation",
+        "Generated API client",
+        "Version route"
+      ],
+      "arrows": [
+        {"from": "Visitor", "to": "App shell and navigation", "data": "page load rendering AppFooter", "kind": "attiva", "cite": "ui/src/components/AppFooter/index.tsx:8", "has": "useGetAdminVersion({})"},
+        {"from": "App shell and navigation", "to": "Generated API client", "data": "version query", "kind": "chiama", "cite": "ui/src/components/AppFooter/index.tsx:8", "has": "useGetAdminVersion"},
+        {"from": "Generated API client", "to": "Version route", "data": "GET /api/v1/admin/version", "kind": "chiama", "cite": "ui/src/api/apiComponents.ts:448", "has": "url: \"/admin/version\""},
+        {"from": "Version route", "to": "App shell and navigation", "data": "JSON payload with BuildInfo.lastCommitHash", "kind": "trasferisce", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/admin/VersionApi.scala:18", "has": "Version_OUT(BuildInfo.lastCommitHash)"},
+        {"from": "App shell and navigation", "to": "Visitor", "data": "footer version string and tooltip", "kind": "trasferisce", "cite": "ui/src/components/AppFooter/index.tsx:40", "has": "Version: {mutation.data.buildSha}"}
+      ],
+      "entries": [
+        {"node": "App shell and navigation", "kind": "avvio di un processo", "what": "AppFooter mount querying build version"},
+        {"node": "Version route", "kind": "rotta", "what": "GET /api/v1/admin/version"}
+      ],
+      "effects": [
+        {"node": "App shell and navigation", "kind": "shown value", "what": "build commit SHA shown in footer"}
+      ]
+    },
+    {
+      "name": "Scheduled email batch delivery",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": [
+        "Email batch sender",
+        "Scheduled email",
+        "Mailgun",
+        "SMTP mail server"
+      ],
+      "arrows": [
+        {"from": "Scheduled email", "to": "Email batch sender", "data": "up to batch-size pending email rows", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:30", "has": "emailModel.find(config.batchSize)"},
+        {"from": "Email batch sender", "to": "Mailgun", "data": "HTTP POST message form when Mailgun is enabled", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/MailgunEmailSender.scala:15", "has": ".post(uri\"${config.url}\")"},
+        {"from": "Email batch sender", "to": "SMTP mail server", "data": "plain-text MIME email over SMTP/SMTPS when SMTP is enabled", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/email/sender/SmtpEmailSender.scala:99", "has": "transport.sendMessage"},
+        {"from": "Email batch sender", "to": "Scheduled email", "data": "deletion of delivered email rows", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:33", "has": "emailModel.delete(emails.map(_.id))"}
+      ],
+      "entries": [
+        {"node": "Email batch sender", "kind": "orario", "what": "foreverPeriodically loop every email-send-interval (default 1 second)"}
+      ],
+      "effects": [
+        {"node": "Mailgun", "kind": "state change", "what": "outgoing email submitted when Mailgun is enabled"},
+        {"node": "SMTP mail server", "kind": "state change", "what": "outgoing email relayed when SMTP is enabled"},
+        {"node": "Scheduled email", "kind": "state change", "what": "sent rows deleted from scheduled_emails"}
+      ]
+    },
+    {
+      "name": "Telemetry export to OpenTelemetry Collector",
+      "area": "integrazioni esterne",
+      "types": ["tecnico", "operativo"],
+      "nodes": [
+        "HTTP server and SPA hosting",
+        "User routes",
+        "Email queue metrics job",
+        "OpenTelemetry Collector",
+        "Grafana LGTM"
+      ],
+      "arrows": [
+        {"from": "HTTP server and SPA hosting", "to": "OpenTelemetry Collector", "data": "HTTP traces, Tapir metrics, JVM runtime metrics, and Logback logs via OTLP/HTTP", "kind": "trasferisce", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:68", "has": "AutoConfiguredOpenTelemetrySdk"},
+        {"from": "User routes", "to": "OpenTelemetry Collector", "data": "bootzooka_registered_users_counter increments", "kind": "trasferisce", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/user/UserApi.scala:25", "has": "metrics.registeredUsersCounter.add(1)"},
+        {"from": "Email queue metrics job", "to": "OpenTelemetry Collector", "data": "bootzooka_email_queue_gauge samples", "kind": "trasferisce", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:45", "has": "metrics.emailQueueGauge.set"},
+        {"from": "OpenTelemetry Collector", "to": "Grafana LGTM", "data": "ingested metrics, logs, and traces stored in Prometheus, Loki, and Tempo", "kind": "trasferisce", "cite": "docker-compose.yml:15", "has": "http://observability:4318"}
+      ],
+      "entries": [
+        {"node": "HTTP server and SPA hosting", "kind": "avvio di un processo", "what": "OpenTelemetry SDK initialization and request interception"},
+        {"node": "Email queue metrics job", "kind": "orario", "what": "periodic email queue gauge sampling"}
+      ],
+      "effects": [
+        {"node": "OpenTelemetry Collector", "kind": "state change", "what": "OTLP traces, metrics, and logs received"},
+        {"node": "Grafana LGTM", "kind": "shown value", "what": "telemetry viewable in Grafana on port 3000"}
+      ]
+    },
+    {
+      "name": "Backend startup and schema migration",
+      "area": "esercizio",
+      "types": ["tecnico", "operativo"],
+      "nodes": [
+        "Developer",
+        "HTTP server and SPA hosting",
+        "Backend configuration",
+        "Database",
+        "Postgres",
+        "Email batch sender",
+        "Email queue metrics job"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "HTTP server and SPA hosting", "data": "process launch of com.softwaremill.bootzooka.Main", "kind": "attiva", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala:10", "has": "object Main extends OxApp.Simple"},
+        {"from": "Backend configuration", "to": "HTTP server and SPA hosting", "data": "PureConfig settings from application.conf and environment overrides", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:39", "has": "Config.read"},
+        {"from": "HTTP server and SPA hosting", "to": "Database", "data": "HikariCP pool setup, Flyway migration, and SELECT 1 health check", "kind": "chiama", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/Dependencies.scala:44", "has": "DB.createTestMigrate"},
+        {"from": "Database", "to": "Postgres", "data": "Flyway DDL migration V1__create_schema.sql and connection test", "kind": "scrive", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/infrastructure/DB.scala:58", "has": "flyway.migrate()"},
+        {"from": "HTTP server and SPA hosting", "to": "Email batch sender", "data": "start of periodic email sending fork", "kind": "attiva", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/Main.scala:26", "has": "deps.emailService.startProcesses()"},
+        {"from": "HTTP server and SPA hosting", "to": "Email queue metrics job", "data": "start of periodic queue gauge fork", "kind": "attiva", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:43", "has": "foreverPeriodically(\"Exception when counting emails\")"}
+      ],
+      "entries": [
+        {"node": "HTTP server and SPA hosting", "kind": "avvio di un processo", "what": "Main.run startup sequence"}
+      ],
+      "effects": [
+        {"node": "Postgres", "kind": "state change", "what": "database schema migrated via Flyway"},
+        {"node": "HTTP server and SPA hosting", "kind": "state change", "what": "Netty HTTP server listening on port 8080"},
+        {"node": "Email batch sender", "kind": "state change", "what": "background email delivery loop running"},
+        {"node": "Email queue metrics job", "kind": "state change", "what": "background queue gauge loop running"}
+      ]
+    },
+    {
+      "name": "Email queue size metric sampling",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Email queue metrics job", "Scheduled email", "OpenTelemetry Collector"],
+      "arrows": [
+        {"from": "Scheduled email", "to": "Email queue metrics job", "data": "count of pending rows in scheduled_emails", "kind": "legge", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:44", "has": "emailModel.count()"},
+        {"from": "Email queue metrics job", "to": "OpenTelemetry Collector", "data": "bootzooka_email_queue_gauge value", "kind": "trasferisce", "cite": "backend/src/main/scala/com/softwaremill/bootzooka/email/EmailService.scala:45", "has": "metrics.emailQueueGauge.set(count.toDouble)"}
+      ],
+      "entries": [
+        {"node": "Email queue metrics job", "kind": "orario", "what": "foreverPeriodically loop every email-send-interval (default 1 second)"}
+      ],
+      "effects": [
+        {"node": "OpenTelemetry Collector", "kind": "state change", "what": "email queue depth gauge updated"}
+      ]
+    },
+    {
+      "name": "OpenAPI client code generation",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "sbt build and Docker packaging",
+        "OpenAPI description generator",
+        "Generated API client",
+        "UI configuration"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "sbt build and Docker packaging", "data": "sbt backend/generateOpenAPIDescription or backend-start.sh", "kind": "attiva", "cite": "build.sbt:149", "has": "generateOpenAPIDescription :="},
+        {"from": "sbt build and Docker packaging", "to": "OpenAPI description generator", "data": "invocation of writeOpenAPIDescription writing backend/target/openapi.yaml", "kind": "chiama", "cite": "build.sbt:156", "has": "writeOpenAPIDescription"},
+        {"from": "OpenAPI description generator", "to": "Generated API client", "data": "backend/target/openapi.yaml consumed by openapi-codegen to generate apiSchemas.ts and apiComponents.ts", "kind": "trasferisce", "cite": "ui/package.json:19", "has": "openapi-codegen gen apiWeb"},
+        {"from": "UI configuration", "to": "Generated API client", "data": "VITE_APP_BASE_URL injected as process.env.REACT_APP_BASE_URL", "kind": "legge", "cite": "ui/vite.config.ts:11", "has": "env.VITE_APP_BASE_URL"}
+      ],
+      "entries": [
+        {"node": "sbt build and Docker packaging", "kind": "comando", "what": "sbt backend/generateOpenAPIDescription and yarn generate:openapi-types"}
+      ],
+      "effects": [
+        {"node": "Generated API client", "kind": "state change", "what": "TypeScript types and React Query hooks regenerated in ui/src/api/"}
+      ]
+    },
+    {
+      "name": "Continuous integration and Docker image publishing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Bootzooka CI workflow",
+        "Github Actions",
+        "sbt build and Docker packaging",
+        "Docker Hub"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Bootzooka CI workflow", "data": "git push, pull request, or GitHub release", "kind": "attiva", "cite": ".github/workflows/bootzooka-ci.yml:3", "has": "on:"},
+        {"from": "Bootzooka CI workflow", "to": "Github Actions", "data": "verify and publish jobs on ubuntu-24.04", "kind": "chiama", "cite": ".github/workflows/bootzooka-ci.yml:21", "has": "runs-on: ubuntu-24.04"},
+        {"from": "Github Actions", "to": "sbt build and Docker packaging", "data": "sbt backend/generateOpenAPIDescription, sbt testFull, yarn build, and docker/Docker/publish", "kind": "chiama", "cite": ".github/workflows/bootzooka-ci.yml:48", "has": "run: sbt testFull"},
+        {"from": "sbt build and Docker packaging", "to": "Docker Hub", "data": "eclipse-temurin:21 base image pull and softwaremill/bootzooka image push", "kind": "trasferisce", "cite": ".github/workflows/bootzooka-ci.yml:89", "has": "docker/Docker/publish"}
+      ],
+      "entries": [
+        {"node": "Bootzooka CI workflow", "kind": "evento del repository", "what": "push to master, tag v*, pull_request, or release"}
+      ],
+      "effects": [
+        {"node": "Docker Hub", "kind": "state change", "what": "softwaremill/bootzooka Docker image published on master"}
+      ]
+    },
+    {
+      "name": "Helm chart validation and Kubernetes deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Helm CI workflow",
+        "Github Actions",
+        "Helm chart",
+        "Bitnami Helm registry",
+        "Nginx",
+        "Postgres"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Helm CI workflow", "data": "push or pull request touching helm/** or .github/**", "kind": "attiva", "cite": ".github/workflows/bootzooka-helm-ci.yaml:6", "has": "\"helm/**\""},
+        {"from": "Helm CI workflow", "to": "Github Actions", "data": "lint-chart, install-test-chart on kind, and validate-chart-docs jobs", "kind": "chiama", "cite": ".github/workflows/bootzooka-helm-ci.yaml:53", "has": "run: ct lint"},
+        {"from": "Github Actions", "to": "Helm chart", "data": "ct lint and ct install deploying chart and running PostgreSQL hook test", "kind": "chiama", "cite": ".github/workflows/bootzooka-helm-ci.yaml:103", "has": "run: ct install"},
+        {"from": "Helm chart", "to": "Bitnami Helm registry", "data": "postgresql ^16 subchart dependency", "kind": "usa", "cite": "helm/bootzooka/Chart.yaml:25", "has": "oci://registry-1.docker.io/bitnamicharts"},
+        {"from": "Helm chart", "to": "Nginx", "data": "Ingress routing rule for bootzooka.example.com", "kind": "usa", "cite": "helm/bootzooka/values.yaml:74", "has": "kubernetes.io/ingress.class: nginx"},
+        {"from": "Helm chart", "to": "Postgres", "data": "PostgreSQL connection test pod executing psql", "kind": "chiama", "cite": "helm/bootzooka/templates/tests/test-postgresql-connection.yaml:43", "has": "psql --host $DB_HOST"}
+      ],
+      "entries": [
+        {"node": "Helm CI workflow", "kind": "evento del repository", "what": "push or pull_request on helm/** or .github/**"}
+      ],
+      "effects": [
+        {"node": "Helm chart", "kind": "returned value", "what": "chart linted, installed in kind, tested against PostgreSQL, and docs verified"}
+      ]
+    },
+    {
+      "name": "Local multi-container startup",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Docker Compose stack",
+        "Docker Hub",
+        "Backend API",
+        "Postgres",
+        "Grafana LGTM"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Docker Compose stack", "data": "docker compose up", "kind": "attiva", "cite": "docker-compose.yml:1", "has": "services:"},
+        {"from": "Docker Compose stack", "to": "Docker Hub", "data": "pull of softwaremill/bootzooka, postgres:17.5, and grafana/otel-lgtm images", "kind": "usa", "cite": "docker-compose.yml:3", "has": "softwaremill/bootzooka:latest"},
+        {"from": "Docker Compose stack", "to": "Backend API", "data": "Bootzooka container bound to port 8080 with DB and OTLP environment variables", "kind": "attiva", "cite": "docker-compose.yml:5", "has": "'8080:8080'"},
+        {"from": "Docker Compose stack", "to": "Postgres", "data": "bootzooka-db container bound to host port 25432", "kind": "attiva", "cite": "docker-compose.yml:24", "has": "'25432:5432'"},
+        {"from": "Docker Compose stack", "to": "Grafana LGTM", "data": "observability container bound to port 3000", "kind": "attiva", "cite": "docker-compose.yml:34", "has": "'3000:3000'"}
+      ],
+      "entries": [
+        {"node": "Docker Compose stack", "kind": "comando", "what": "docker compose up"}
+      ],
+      "effects": [
+        {"node": "Backend API", "kind": "state change", "what": "Bootzooka web UI and API running on port 8080"},
+        {"node": "Postgres", "kind": "state change", "what": "PostgreSQL running on host port 25432"},
+        {"node": "Grafana LGTM", "kind": "state change", "what": "Grafana observability UI running on port 3000"}
+      ]
+    },
+    {
+      "name": "Scheduled dependency updates",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": [
+        "Dependency and PR automation",
+        "Github Actions",
+        "Dependabot",
+        "Mergify"
+      ],
+      "arrows": [
+        {"from": "Dependency and PR automation", "to": "Github Actions", "data": "daily Scala Steward workflow run via reusable workflow", "kind": "chiama", "cite": ".github/workflows/scala-steward.yml:15", "has": "scala-steward.yml@main"},
+        {"from": "Dependency and PR automation", "to": "Dependabot", "data": "daily npm dependency update schedule for ./ui", "kind": "usa", "cite": ".github/dependabot.yml:6", "has": "interval: \"daily\""},
+        {"from": "Dependency and PR automation", "to": "Mergify", "data": "auto-merge and branch-cleanup rules for verified dependency PRs", "kind": "usa", "cite": ".mergify.yml:13", "has": "merge:"}
+      ],
+      "entries": [
+        {"node": "Dependency and PR automation", "kind": "orario", "what": "daily cron 00:00 UTC (Scala Steward) and 09:00 UTC (Dependabot)"}
+      ],
+      "effects": [
+        {"node": "Github Actions", "kind": "state change", "what": "Scala dependency PRs proposed"},
+        {"node": "Dependabot", "kind": "state change", "what": "npm dependency PRs proposed"},
+        {"node": "Mergify", "kind": "state change", "what": "eligible verified PRs merged and head branches deleted"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "build.sbt", "kind": "sbt-project"},
+    {"path": "backend", "manifest": "build.sbt", "kind": "sbt-project"},
+    {"path": "ui", "manifest": "build.sbt", "kind": "sbt-project"},
+    {"path": "ui", "manifest": "ui/package.json", "kind": "npm-package"},
+    {"path": "helm/bootzooka", "manifest": "helm/bootzooka/Chart.yaml", "kind": "helm-chart"}
+  ],
+  "gaps": [
+    {
+      "what": "No frontend screen or caller exists for POST /api/v1/passwordreset/reset",
+      "why": "ui/src/App.tsx defines /recover-lost-password (calling POST /api/v1/passwordreset/forgot) but no /password-reset route; backend/src/main/resources/application.conf:91 formats email reset links to /password-reset?code=%s which falls through to NotFound, and usePostPasswordresetReset in ui/src/api/apiComponents.ts is unused."
+    },
+    {
+      "what": "Email delivery defaults to DummyEmailSender in-memory queue",
+      "why": "Both email.mailgun.enabled and email.smtp.enabled default to false in backend/src/main/resources/application.conf, so external Mailgun and SMTP arrows execute only when enabled via configuration."
+    },
+    {
+      "what": "Helm chart publish-chart job ends after repository checkout",
+      "why": ".github/workflows/bootzooka-helm-ci.yaml lines 126-140 define a publish-chart job that only runs actions/checkout@v2 without a chart-releaser step in this commit."
+    },
+    {
+      "what": "Reusable GitHub Actions workflows live outside the repository",
+      "why": ".github/workflows/bootzooka-ci.yml and .github/workflows/scala-steward.yml invoke softwaremill/github-actions-workflows/.github/workflows/{label,auto-merge,scala-steward}.yml@main."
+    },
+    {
+      "what": "docker sbt subproject directory does not exist in git",
+      "why": "build.sbt:208 defines lazy val docker = project in file(\"docker\") with no tracked source files; it acts purely as an sbt-native-packager assembly project."
+    },
+    {
+      "what": "Root yarn.lock is an empty 4-line stub and top-level metadata files are tooling/documentation",
+      "why": "Root yarn.lock contains no packages (the real lockfile is ui/yarn.lock), and LICENSE, .editorconfig, .gitignore, .git-blame-ignore-revs, .scalafix.conf, .scalafmt.conf, and banner.png are repository tooling/assets."
+    },
+    {
+      "what": "ui/.env.docker values were not inspected",
+      "why": "ui/.env.docker is a committed non-template environment file used by sbt yarnTask (--mode docker); only its variable name (VITE_APP_BASE_URL) was extracted."
+    },
+    {
+      "what": "Profile details onSuccess dispatches empty UpdateUser_OUT response body to UserContext",
+      "why": "backend POST /api/v1/user returns empty JSON UpdateUser_OUT(), whereas ui/src/pages/Profile/components/ProfileDetails.tsx:31 passes response data to dispatch({ type: 'UPDATE_USER_DATA', user: data }) instead of the submitted form fields."
+    }
+  ]
+}

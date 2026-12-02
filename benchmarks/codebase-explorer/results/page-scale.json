@@ -1,0 +1,419 @@
+{
+  "machine": {
+    "cpu": 2.0,
+    "memory_mb": 4096,
+    "python": "3.13.3"
+  },
+  "archive": {
+    "entities": 80001,
+    "relations": 104262,
+    "flows": 34,
+    "envelope_bytes": 38592761,
+    "envelope_ms": 609,
+    "visual_json_load_ms": 862
+  },
+  "browser": "156.0.8078.4 headless",
+  "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+  "cores": 2,
+  "viewport": [
+    1440,
+    900
+  ],
+  "fps": 62,
+  "cases": {
+    "primo grafo": {
+      "status": "layout_timeout",
+      "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprova",
+      "compact": false,
+      "view_ms": 955,
+      "view_bytes": 1358013,
+      "nodes": 300,
+      "dim": 0,
+      "edges": 3643,
+      "open": [],
+      "more": [],
+      "layouts": [
+        {
+          "id": 1,
+          "nodes": 300,
+          "edges": 3643,
+          "ms": 5000,
+          "ok": false,
+          "terminated": true,
+          "error": "terminated"
+        }
+      ],
+      "layout_ms": 5000,
+      "painted_ms": null,
+      "drawn": 0,
+      "drawn_edges": 0,
+      "selection_ms": null,
+      "js_heap_mb": 12.6,
+      "dom_nodes": 5454,
+      "page_errors": []
+    },
+    "gruppo aperto": {
+      "status": "layout_timeout",
+      "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprovaChiudi i gruppi aperti",
+      "view_ms": 798,
+      "view_bytes": 1401060,
+      "nodes": 372,
+      "dim": 0,
+      "edges": 3718,
+      "open": [
+        "component:c0001"
+      ],
+      "more": [],
+      "layouts": [
+        {
+          "id": 2,
+          "nodes": 373,
+          "edges": 3718,
+          "ms": 5000,
+          "ok": false,
+          "terminated": true,
+          "error": "terminated"
+        }
+      ],
+      "layout_ms": 5000,
+      "painted_ms": null,
+      "drawn": 0,
+      "drawn_edges": 0,
+      "selection_ms": null,
+      "js_heap_mb": 16.7,
+      "dom_nodes": 6473,
+      "page_errors": []
+    },
+    "gruppo a blocchi": {
+      "status": "layout_timeout",
+      "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprovaChiudi i gruppi aperti",
+      "view_ms": 929,
+      "view_bytes": 1547137,
+      "nodes": 600,
+      "dim": 0,
+      "edges": 3997,
+      "open": [
+        "component:c0000"
+      ],
+      "more": [
+        "altri 132"
+      ],
+      "layouts": [
+        {
+          "id": 2,
+          "nodes": 601,
+          "edges": 3997,
+          "ms": 5000,
+          "ok": false,
+          "terminated": true,
+          "error": "terminated"
+        }
+      ],
+      "layout_ms": 5000,
+      "painted_ms": null,
+      "drawn": 0,
+      "drawn_edges": 0,
+      "selection_ms": null,
+      "js_heap_mb": 19.8,
+      "dom_nodes": 9665,
+      "page_errors": []
+    },
+    "blocco «altri N»": {
+      "status": "layout_timeout",
+      "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprovaChiudi i gruppi aperti",
+      "view_ms": 1201,
+      "view_bytes": 1625195,
+      "nodes": 731,
+      "dim": 0,
+      "edges": 4134,
+      "open": [
+        "component:c0000"
+      ],
+      "more": [],
+      "layouts": [
+        {
+          "id": 3,
+          "nodes": 732,
+          "edges": 4134,
+          "ms": 5001,
+          "ok": false,
+          "terminated": true,
+          "error": "terminated"
+        }
+      ],
+      "layout_ms": 5001,
+      "painted_ms": null,
+      "drawn": 0,
+      "drawn_edges": 0,
+      "selection_ms": null,
+      "js_heap_mb": 24.2,
+      "dom_nodes": 11519,
+      "page_errors": []
+    },
+    "filtro hide": {
+      "status": "painted",
+      "error": null,
+      "compact": false,
+      "view_ms": 412,
+      "view_bytes": 9417,
+      "nodes": 33,
+      "dim": 0,
+      "edges": 0,
+      "open": [],
+      "more": [],
+      "layouts": [
+        {
+          "id": 1,
+          "nodes": 33,
+          "edges": 0,
+          "ms": 384,
+          "ok": true,
+          "terminated": false,
+          "error": null
+        }
+      ],
+      "layout_ms": 384,
+      "painted_ms": 1304,
+      "drawn": 24,
+      "drawn_edges": 0,
+      "selection_ms": {
+        "count": 20,
+        "p50": 33,
+        "p95": 48,
+        "max": 58,
+        "all": [
+          29,
+          44,
+          36,
+          58,
+          35,
+          48,
+          33,
+          33,
+          34,
+          33,
+          33,
+          34,
+          32,
+          34,
+          34,
+          33,
+          33,
+          33,
+          33,
+          34
+        ]
+      },
+      "js_heap_mb": 10.5,
+      "dom_nodes": 1633,
+      "page_errors": []
+    },
+    "filtro highlight": {
+      "status": "layout_timeout",
+      "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprova",
+      "compact": false,
+      "view_ms": 795,
+      "view_bytes": 1361002,
+      "nodes": 300,
+      "dim": 267,
+      "edges": 3643,
+      "open": [],
+      "more": [],
+      "layouts": [
+        {
+          "id": 1,
+          "nodes": 300,
+          "edges": 3643,
+          "ms": 5001,
+          "ok": false,
+          "terminated": true,
+          "error": "terminated"
+        }
+      ],
+      "layout_ms": 5001,
+      "painted_ms": null,
+      "drawn": 0,
+      "drawn_edges": 0,
+      "selection_ms": null,
+      "js_heap_mb": 12.6,
+      "dom_nodes": 5454,
+      "page_errors": []
+    },
+    "vista compatta": {
+      "status": "layout_timeout",
+      "error": "Errore: Impossibile disporre il grafola disposizione ha richiesto più di 5000 msRiprova",
+      "compact": true,
+      "view_ms": 816,
+      "view_bytes": 1358013,
+      "nodes": 300,
+      "dim": 0,
+      "edges": 3643,
+      "open": [],
+      "more": [],
+      "layouts": [
+        {
+          "id": 1,
+          "nodes": 300,
+          "edges": 3643,
+          "ms": 5000,
+          "ok": false,
+          "terminated": true,
+          "error": "terminated"
+        }
+      ],
+      "layout_ms": 5000,
+      "painted_ms": null,
+      "drawn": 0,
+      "drawn_edges": 0,
+      "selection_ms": null,
+      "js_heap_mb": 12.6,
+      "dom_nodes": 5454,
+      "page_errors": []
+    },
+    "filtro hide (compatta)": {
+      "status": "painted",
+      "error": null,
+      "compact": true,
+      "view_ms": 432,
+      "view_bytes": 9417,
+      "nodes": 33,
+      "dim": 0,
+      "edges": 0,
+      "open": [],
+      "more": [],
+      "layouts": [
+        {
+          "id": 1,
+          "nodes": 33,
+          "edges": 0,
+          "ms": 394,
+          "ok": true,
+          "terminated": false,
+          "error": null
+        }
+      ],
+      "layout_ms": 394,
+      "painted_ms": 1251,
+      "drawn": 27,
+      "drawn_edges": 0,
+      "selection_ms": {
+        "count": 20,
+        "p50": 34,
+        "p95": 50,
+        "max": 61,
+        "all": [
+          35,
+          42,
+          61,
+          29,
+          49,
+          32,
+          50,
+          33,
+          34,
+          33,
+          33,
+          34,
+          33,
+          35,
+          31,
+          34,
+          33,
+          34,
+          32,
+          34
+        ]
+      },
+      "js_heap_mb": 10.5,
+      "dom_nodes": 1576,
+      "page_errors": []
+    }
+  },
+  "server_view_calls": [
+    {
+      "query": {},
+      "server_ms": 480.2,
+      "bytes": 1358013,
+      "nodes": 300,
+      "edges": 3643
+    },
+    {
+      "query": {},
+      "server_ms": 369.4,
+      "bytes": 1358013,
+      "nodes": 300,
+      "edges": 3643
+    },
+    {
+      "query": {
+        "open": "[\"component:c0001\"]"
+      },
+      "server_ms": 383.2,
+      "bytes": 1401060,
+      "nodes": 372,
+      "edges": 3718
+    },
+    {
+      "query": {},
+      "server_ms": 494.6,
+      "bytes": 1358013,
+      "nodes": 300,
+      "edges": 3643
+    },
+    {
+      "query": {
+        "open": "[\"component:c0000\"]"
+      },
+      "server_ms": 452.1,
+      "bytes": 1547137,
+      "nodes": 600,
+      "edges": 3997
+    },
+    {
+      "query": {
+        "open": "[\"component:c0000\",\"more:component:c0000#1\"]"
+      },
+      "server_ms": 667.5,
+      "bytes": 1625195,
+      "nodes": 731,
+      "edges": 4134
+    },
+    {
+      "query": {
+        "natures": "[\"logico\"]",
+        "mode": "hide"
+      },
+      "server_ms": 361.9,
+      "bytes": 9417,
+      "nodes": 33,
+      "edges": 0
+    },
+    {
+      "query": {
+        "natures": "[\"logico\"]",
+        "mode": "hide"
+      },
+      "server_ms": 372.4,
+      "bytes": 9417,
+      "nodes": 33,
+      "edges": 0
+    },
+    {
+      "query": {
+        "natures": "[\"logico\"]",
+        "mode": "highlight"
+      },
+      "server_ms": 327.0,
+      "bytes": 1361002,
+      "nodes": 300,
+      "edges": 3643
+    },
+    {
+      "query": {},
+      "server_ms": 350.5,
+      "bytes": 1358013,
+      "nodes": 300,
+      "edges": 3643
+    }
+  ]
+}

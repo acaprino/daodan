@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildCounts, endName, filtersOn, graphKey, graphVerdict, isOpenGroup, isUncertain, proofName, levelsName, nodeById, nodeFacts, nodeName, openWithout, relationWords, rootOf,
-  shownOpen, thingById, toggledGroup, visibleGraph,
+  buildCounts, endName, filtersOn, graphKey, graphQuery, graphVerdict, isOpenGroup, isUncertain, proofName, levelsName, nodeById, nodeFacts, nodeName, opens, openWithout, relationWords, rootOf,
+  shownNatures, shownOpen, thingById, toggledGroup, visibleGraph,
 } from '../app/graph.ts';
 import type { Graph, GraphNode } from '../app/graph.ts';
-import { DEFAULTS } from '../app/storage.ts';
+import type { Project } from '../app/project.ts';
+import { DEFAULTS, readKept, STORAGE } from '../app/storage.ts';
 import { proofLabel } from '../src/words.ts';
 
 const node = (id: string, more: Partial<GraphNode> = {}): GraphNode => ({ id, name: id, kind: 'directory', files: [`${id}/a.ts`], location: 'internal', status: 'confirmed', group: null, ...more });
@@ -35,10 +36,10 @@ test('a line that ends on an open group is in view with it', () => {
   assert.deepEqual([endName(opened, 'b'), endName(opened, 'b/x'), endName(opened, 'altro')], ['b', 'b/x', 'altro']);
 });
 
-test('a group that closes closes what is open inside it, and the groups are asked on the graph screen alone', () => {
+test('a group that closes closes what is open inside it and its more: blocks, and the groups are asked on the graph screen alone', () => {
   const opened: Graph = { ...graph, open: [{ id: 'a', name: 'a', parent: null }, { id: 'a/x', name: 'x', parent: 'a' }, { id: 'a/x/y', name: 'y', parent: 'a/x' }, { id: 'b', name: 'b', parent: null }] };
-  assert.deepEqual(openWithout(['a', 'a/x', 'a/x/y', 'b'], opened, 'a'), ['b']);
-  assert.deepEqual(openWithout(['a', 'b'], null, 'a'), ['b']);
+  assert.deepEqual(openWithout(['a', 'more:a#1', 'more:a#2', 'a/x', 'more:a/x#1', 'a/x/y', 'b', 'more:b#1'], opened, 'a'), ['b', 'more:b#1']);
+  assert.deepEqual(openWithout(['a', 'more:a#1', 'b'], null, 'a'), ['b']);
   const kept = { ...DEFAULTS, graphOpen: ['b', 'a'] };
   assert.deepEqual([shownOpen(kept), shownOpen({ ...kept, screen: 'graph' })], [[], ['a', 'b']]);
   assert.notEqual(graphKey('r1', kept), graphKey('r1', { ...kept, screen: 'graph' }));
@@ -72,8 +73,8 @@ test('the node the graph is read from is the one kept, else the one with most re
 
 test('nodes, lines and the whole graph are said in words', () => {
   assert.equal(nodeName({ kind: 'directory', name: '.' }), 'radice del repository');
-  assert.deepEqual([nodeFacts(node('a')), nodeFacts(node('r', { location: 'external', node_type: 'database' })), nodeFacts(node('s', { kind: 'symbol', lines: [1, 5], members: ['x', 'y'] }))],
-    ['1 file · confermato', 'database · esterno', 'righe 1–5 · 2 simboli']);
+  assert.deepEqual([nodeFacts(node('a')), nodeFacts(node('r', { location: 'external', node_type: 'database' })), nodeFacts(node('s', { kind: 'symbol', lines: [1, 5], members: ['x', 'y'] })), nodeFacts(node('more:t#1', { name: 'altri 4', kind: 'more', files: [], members: ['m1', 'm2', 'm3', 'm4'] }))],
+    ['1 file · confermato', 'database · esterno', 'righe 1–5 · 2 simboli', '4 elementi · confermato']);
   assert.deepEqual([proofLabel('observed'), proofLabel('observed', true), proofLabel('confirmed')], ['osservata in esecuzione', 'osservata in esecuzione · destinazioni in conflitto', '']);
   assert.deepEqual([relationWords({ counts: { calls: 2, imports: 1 }, status: 'observed' }), relationWords({ counts: { uses: 1 } })],
     ['2 chiamate, 1 import · osservata in esecuzione', '1 utilizzo']);
@@ -84,4 +85,63 @@ test('nodes, lines and the whole graph are said in words', () => {
     { sure: false, title: 'Il grafo ha 4 moduli e 1 collegamento: 1 incerto, 2 informazioni mancanti.' });
   assert.deepEqual([buildCounts(null), levelsName(graph)], ['—', 'Codice · Fisico']);
   assert.match(buildCounts(graph), /^4 directory · 3 relazioni · 1\.?234 file$/);
+});
+
+test('nature filter shapes query params, cache key, filter state, via words and storage persistence', () => {
+  const onGraph = { ...DEFAULTS, screen: 'graph' as const, natures: ['fisico', 'dati'] as const, natureMode: 'hide' as const };
+  const kept = { ...onGraph, natures: [...onGraph.natures] };
+  assert.deepEqual(shownNatures(kept), ['dati', 'fisico']);
+  assert.deepEqual(shownNatures({ ...kept, screen: 'analysis' }), []);
+  assert.equal(graphQuery(kept).get('natures'), '["dati","fisico"]');
+  assert.equal(graphQuery(kept).get('mode'), 'hide');
+  assert.equal(graphQuery(DEFAULTS).toString(), '');
+  assert.notEqual(graphKey('r1', kept), graphKey('r1', { ...kept, natureMode: 'highlight' }));
+  assert.equal(filtersOn({ ...DEFAULTS, natures: ['dati'] }), true);
+  assert.equal(relationWords({ counts: { calls: 1 }, through: ['component:web', 'component:server'] }), 'attraverso 2 · 1 chiamata');
+
+  const stored = JSON.stringify({ natures: ['fisico', 'bogus', 'dati'], natureMode: 'hide', graphCompact: true });
+  const loaded = readKept(() => ({ getItem: (k: string) => (k === STORAGE ? stored : null), setItem: () => {} }) as unknown as Storage);
+  assert.deepEqual([loaded.kept.natures, loaded.kept.natureMode, loaded.kept.graphCompact], [['dati', 'fisico'], 'hide', true]);
+  const compactKept = { ...DEFAULTS, graphCompact: true };
+  assert.equal(filtersOn(compactKept), false);
+  const bad = readKept(() => ({ getItem: () => JSON.stringify({ graphCompact: 'yes' }), setItem: () => {} }) as unknown as Storage);
+  assert.equal(bad.kept.graphCompact, false);
+});
+
+test('persone UI nodes expose expandable applications, screen flow counts, levels, and UI relations', () => {
+  const appNode = node('applicazione:shop-web', {
+    name: 'Shop Web', kind: 'applicazione', species: 'applicazione', files: [], status: 'inferred',
+    surface: 'web', members: ['schermata:shop-web/checkout', 'schermata:shop-web/cart'],
+  });
+  const screenNode = node('schermata:shop-web/checkout', {
+    name: 'checkout', kind: 'schermata', species: 'schermata', files: [], status: 'confirmed',
+    flows: [{ ref: 'flow:pay', name: 'Paga', entry_kind: 'azione', complete: true, steps: 2 }],
+  });
+  assert.equal(opens(appNode), true);
+  assert.equal(opens(screenNode), false);
+  assert.equal(nodeFacts(appNode), 'Web · 2 schermate · inferito');
+  assert.equal(nodeFacts(screenNode), '1 flusso · confermato');
+  assert.equal(levelsName({ ...graph, levels: ['persone', 'codice', 'fisico'] }), 'Persone · Codice · Fisico');
+  assert.equal(relationWords({ counts: { on: 1, triggers: 2 } }), '1 esecuzione su, 2 attivazioni');
+});
+
+test('search finds a renamed node by either its manual name or its original analysis name', () => {
+  const renamed: Graph = {
+    ...graph,
+    nodes: [node('a'), node('b', { name: 'Pagamenti', analysis_name: 'MotoreOrdini', manual: true })],
+  };
+  assert.deepEqual(visibleGraph(renamed, { ...DEFAULTS, graphSearch: 'pagamenti' }).nodes.map(n => n.id), ['b']);
+  assert.deepEqual(visibleGraph(renamed, { ...DEFAULTS, graphSearch: 'motoreordini' }).nodes.map(n => n.id), ['b']);
+  // Also resolves original name from project history base_json even if node.analysis_name is omitted.
+  const withoutField: Graph = { ...graph, nodes: [node('a'), node('b', { name: 'Pagamenti', manual: true })] };
+  const project: Project = {
+    head: 2,
+    conflicts: [],
+    answers: [],
+    revisions: [{
+      rev: 2, kind: 'manual', author: 'ada', created_at: '2026-12-02T09:00:00+00:00', summary: 'modifica di /name', opened: 1, closed: 1,
+      edits: [{ object_id: 'o1', key: 'b', field_path: '/name', action: 'set', base_rev: 1, base: { present: true, value: 'MotoreOrdini' }, value: { present: true, value: 'Pagamenti' } }],
+    }],
+  };
+  assert.deepEqual(visibleGraph(withoutField, { ...DEFAULTS, graphSearch: 'MotoreOrdini' }, project).nodes.map(n => n.id), ['b']);
 });

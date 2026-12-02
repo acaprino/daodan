@@ -5,9 +5,9 @@ import type { Layout, WorkerLike } from '../src/layoutClient.ts';
 
 class FakeWorker implements WorkerLike {
   onmessage: ((event: { data: unknown }) => void) | null = null;
-  posted: { id: number }[] = [];
+  posted: { id: number; before?: Layout }[] = [];
   terminated = false;
-  postMessage(message: unknown) { this.posted.push(message as { id: number }); }
+  postMessage(message: unknown) { this.posted.push(message as { id: number; before?: Layout }); }
   terminate() { this.terminated = true; }
   answer(id: number, layout: Layout) { this.onmessage?.({ data: { id, layout } }); }
 }
@@ -44,4 +44,14 @@ test('a layout past its deadline ends the worker and the next request gets a new
   } finally {
     mock.timers.reset();
   }
+});
+
+test('a previous layout is forwarded to the worker so surviving nodes keep their places', async () => {
+  const workers: FakeWorker[] = [];
+  const client = createLayoutClient(() => { const worker = new FakeWorker(); workers.push(worker); return worker; });
+  const prior = layout(42);
+  const pending = client.request(graph, 'RIGHT', prior);
+  assert.deepEqual(workers[0].posted[0].before, prior);
+  workers[0].answer(workers[0].posted[0].id, layout(42));
+  assert.equal((await pending).nodes.a.x, 42);
 });

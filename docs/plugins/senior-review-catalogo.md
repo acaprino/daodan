@@ -105,7 +105,7 @@ Le composizioni non hanno un file ruolo proprio: `daodan composition` le espande
 - **Prova dal grafo**: cerca simboli e costanti con responsabilità equivalente sull'intera mappa del repository, ancorandosi ai simboli nuovi nel diff.
 
 #### `premise-auditor`
-- **Cosa cerca**: deriva claim indipendenti (Mode 1), sfida le premesse dei finding (Mode 2 / Lens 0) e verifica piani, spec e documenti (Mode 3).
+- **Cosa cerca**: deriva claim indipendenti (Mode 1), esegue una sfida dedicata alle premesse su richiesta (Mode 2; la verifica normale dei finding usa il contro-revisore unico) e verifica piani, spec e documenti (Mode 3).
 - **Trappola tipica**: un revisore segnala un possibile `NullPointerException` su un parametro che in realtà ogni chiamante garantisce non-null.
 - **Prova dal grafo**: verifica ogni premessa portante del finding (o del documento) risalendo tutti i chiamanti e le definizioni reali nel codice.
 

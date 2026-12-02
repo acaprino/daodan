@@ -312,7 +312,7 @@ def test_a_package_folder_that_declares_dependencies_no_restore_installs_is_a_ga
     assert "no workspace above names this folder" in plan["gaps"][0]["detail"]
 
 
-SVELTEKIT = Path(__file__).resolve().parents[1] / "benchmarks/project-model/fixtures/js-sveltekit"
+SVELTEKIT = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/project-model/fixtures/js-sveltekit"
 
 
 def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle_scripts(sandbox):

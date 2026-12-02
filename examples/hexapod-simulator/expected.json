@@ -1,0 +1,407 @@
+{
+  "languages": [
+    {
+      "path": "index.py",
+      "language": "Python"
+    },
+    {
+      "path": "app.py",
+      "language": "Python"
+    },
+    {
+      "path": "hexapod/models.py",
+      "language": "Python"
+    },
+    {
+      "path": "tests/test_ik.py",
+      "language": "Python"
+    },
+    {
+      "path": "external_css/dark.css",
+      "language": "CSS"
+    },
+    {
+      "path": "external_css/light.css",
+      "language": "CSS"
+    },
+    {
+      "path": "checker",
+      "language": "Shell"
+    },
+    {
+      "path": ".travis.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "hexapod/ik_solver/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "tests/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "assets/favicon.ico",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "requirements.txt",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "index.py"
+        ],
+        "packages": [
+          "hexapod",
+          "pages",
+          "widgets",
+          "tests"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": "3.8.1",
+      "declared_in": ".travis.yml#python"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": null,
+      "name": "astroid",
+      "declared": "==2.4.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "Brotli",
+      "declared": "==1.0.9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "click",
+      "declared": "==7.1.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "dash",
+      "declared": "==1.18.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "dash-core-components",
+      "declared": "==1.14.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "dash-daq",
+      "declared": "==0.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "dash-html-components",
+      "declared": "==1.1.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "dash-renderer",
+      "declared": "==1.8.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "dash-table",
+      "declared": "==4.11.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "flake8",
+      "declared": "==3.8.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "Flask",
+      "declared": "==1.1.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "Flask-Compress",
+      "declared": "==1.8.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "future",
+      "declared": "==0.18.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "gunicorn",
+      "declared": "==20.0.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "isort",
+      "declared": "==5.7.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "itsdangerous",
+      "declared": "==1.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "Jinja2",
+      "declared": "==2.11.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "lazy-object-proxy",
+      "declared": "==1.4.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "MarkupSafe",
+      "declared": "==1.1.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "mccabe",
+      "declared": "==0.6.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "numpy",
+      "declared": "==1.22.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "plotly",
+      "declared": "==4.14.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "pycodestyle",
+      "declared": "==2.6.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "pyflakes",
+      "declared": "==2.2.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "pylint",
+      "declared": "==2.6.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "retrying",
+      "declared": "==1.3.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "six",
+      "declared": "==1.15.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "toml",
+      "declared": "==0.10.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "Werkzeug",
+      "declared": "==2.2.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "wrapt",
+      "declared": "==1.12.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Dash",
+      "unit": null,
+      "evidence": "app.py#L6"
+    },
+    {
+      "name": "Flask",
+      "unit": null,
+      "evidence": "app.py#L8"
+    },
+    {
+      "name": "Plotly",
+      "unit": null,
+      "evidence": "hexapod/templates/figure_template.py#L20"
+    }
+  ],
+  "services": [
+    {
+      "name": "Github Pages",
+      "kind": "cdn",
+      "evidence": "style_settings.py#L3"
+    },
+    {
+      "name": "Google Fonts",
+      "kind": "cdn",
+      "evidence": "external_css/dark.css#L6"
+    },
+    {
+      "name": "TravisCI",
+      "kind": "ci",
+      "evidence": ".travis.yml#L4"
+    },
+    {
+      "name": "Codecov",
+      "kind": "coverage",
+      "evidence": ".travis.yml#L21"
+    },
+    {
+      "name": "Code Climate",
+      "kind": "quality",
+      "evidence": ".codeclimate.yml#L1"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "the only manifest is requirements.txt, a pip freeze of 30 pinned packages with no project name: the single unit has name null and is identified by its root '.'",
+    "requirements.txt mixes direct, transitive, and linter dependencies together: Python code directly imports only 5 packages (dash, dash_core_components, dash_daq, dash_html_components, numpy), Procfile runs gunicorn, .travis.yml and checker run flake8 and pylint, and the remaining 22 packages are transitive or unused",
+    "test, coverage, and formatting tools invoked by .travis.yml and checker (pytest, coverage, codecov, black) are absent from requirements.txt; .travis.yml installs only codecov separately via pip install codecov",
+    "there is no lockfile: the == pins in requirements.txt are declared ranges and resolved stays null",
+    "Python 3.8.1 is declared only in .travis.yml#python, not in a Python packaging manifest; README.md also lists Numpy 1.19.5 while requirements.txt pins numpy==1.22.0",
+    "distribution names differ from import names: dash-core-components is imported as dash_core_components, dash-daq as dash_daq, and dash-html-components as dash_html_components",
+    "subpackages hexapod/ground_contact_solver, hexapod/ik_solver, hexapod/templates, widgets/pose_control, tests/ik_cases, tests/kinematics_cases, and tests/pattern_cases have no __init__.py (PEP 420 namespace subpackages under regular packages hexapod, widgets, and tests)",
+    "top-level modules app.py, index.py, settings.py, style_settings.py, and texts.py live directly at the repository root alongside the packages",
+    "checker is a Bash script with no file extension (#!/usr/bin/env bash); Procfile has no extension and declares web: gunicorn index:server without naming a hosting platform",
+    ".flake8 sets mypy_config = mypy.ini, but no mypy.ini exists in the repository",
+    "routing is client-side inside Dash via dcc.Location and @app.callback display_page in index.py rather than Flask @app.route decorators, while Dash mounts internal endpoints (/_dash-update-component, /assets/<path>) automatically",
+    "external_css/dark.css and external_css/light.css are not served from disk by Dash: style_settings.py loads published copies from GitHub Pages (mithi.github.io/hexapod-robot-simulator/), which in turn @import Libre Franklin from Google Fonts, while assets/favicon.ico is served automatically from disk by Dash",
+    "app.py:9 reads os.environ.get('secret_key', ...) with a hardcoded fallback default literal for Flask server.secret_key; .gitignore ignores .env although no code loads a .env file",
+    "hexapod/ik_solver/ik_solver.py is a legacy functional IK solver imported only by tests/test_ik.py; pages/page_inverse.py uses hexapod/ik_solver/ik_solver2.py; widgets/pose_control/generic_daq_slider_ui.py and generic_slider_ui.py are unused unless settings.WHICH_POSE_CONTROL_UI is changed from 0",
+    "intermediate UI state is stored in hidden browser DOM divs (hexapod-dimensions-values, parameters-kinematics, parameters-inverse, and misspelled parameters-pattens at pages/page_patterns.py:16) with no database or authentication"
+  ],
+  "cases": [
+    "unit-no-name",
+    "name-mismatch",
+    "no-lockfile",
+    "transitive-not-direct",
+    "ambiguous-extension",
+    "documentation-tree",
+    "binary-file",
+    "service-from-config",
+    "framework-from-files"
+  ]
+}

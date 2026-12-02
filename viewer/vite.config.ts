@@ -62,7 +62,7 @@ export default defineConfig(({ mode }) => ({
   root: (PAGES[mode] ?? MAP)[0],
   publicDir: resolve('public'),
   base: './',
-  plugins: [systemStyles(), licenseNotices(!PAGES[mode])],
+  plugins: [systemStyles(), licenseNotices(!PAGES[mode] || mode === 'app')],
   build: {
     outDir: (PAGES[mode] ?? MAP)[1],
     emptyOutDir: true, chunkSizeWarningLimit: 2500,

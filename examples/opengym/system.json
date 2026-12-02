@@ -1,0 +1,1583 @@
+{
+  "case": "opengym",
+  "root": "opengym",
+  "scope": "sistema",
+  "commit": "e4a68a94c42a3c17cbd560d66ce2e46a7048ab99",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "openGym",
+      "type": "altro",
+      "members": ["."],
+      "what": "Self-hosted gym and body-weight tracker spanning a React PWA, a plain node:http JSON-file API, native Android and iOS Capacitor shells, four smartwatch apps, an MCP server, a marketing website with Cloudflare failover, and a community routines service.",
+      "proof": [{"at": "README.md:32", "has": "## Why openGym"}, {"at": "docker-compose.yml:1", "has": "name: opengym"}]
+    },
+
+    {
+      "name": "Web gateway",
+      "type": "gateway",
+      "inside": "openGym",
+      "members": ["web"],
+      "on": ["Nginx"],
+      "what": "Unprivileged nginx container serving the built React SPA and 180 px exercise media while proxying /api, /api/media, /mcp, and OAuth well-known discovery routes under one origin.",
+      "proof": [{"at": "web/Dockerfile:29", "has": "nginxinc/nginx-unprivileged:1-alpine"}, {"at": "web/nginx.conf.template:44", "has": "location ^~ ${BASE_PATH}/api/"}]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "openGym",
+      "members": ["frontend/index.html", "frontend/src", "frontend/public", "frontend/vite.config.js", "frontend/package.json"],
+      "on": ["Browser"],
+      "what": "React 19 + Vite single-page progressive web application using HashRouter and Zustand for offline-first workout tracking, planning, stats, AI coaching, and settings.",
+      "proof": [{"at": "frontend/package.json:2", "has": "\"name\": \"opengym-frontend\""}, {"at": "frontend/src/App.jsx:632", "has": "HashRouter"}]
+    },
+    {
+      "name": "Android app",
+      "type": "applicazione",
+      "inside": "openGym",
+      "members": ["frontend/android/app", "frontend/android/build.gradle", "frontend/android/settings.gradle", "frontend/android/variables.gradle", "frontend/capacitor.config.json"],
+      "on": ["Android phone"],
+      "what": "Capacitor Android shell in four build flavors (sideload, play, fdroid, offline) providing native plugins for Health Connect, Wear OS/Garmin bridges, widgets, geofencing, NFC tags, and local notifications.",
+      "proof": [{"at": "frontend/android/app/build.gradle:4", "has": "ch.duartesantos.opengym"}, {"at": "frontend/android/app/src/main/java/ch/duartesantos/opengym/MainActivity.java:15", "has": "class MainActivity extends BridgeActivity"}]
+    },
+    {
+      "name": "Wear OS app",
+      "type": "applicazione",
+      "inside": "openGym",
+      "members": ["frontend/android/wear"],
+      "on": ["Wear OS watch"],
+      "what": "Kotlin and Jetpack Compose for Wear OS companion watch app with active workout logging, heart rate service, Tile, and watch-face complication synced over the Wearable Data Layer.",
+      "proof": [{"at": "frontend/android/wear/build.gradle:26", "has": "ch.duartesantos.opengym.wear"}, {"at": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/MainActivity.kt:38", "has": "class MainActivity"}]
+    },
+    {
+      "name": "iOS app",
+      "type": "applicazione",
+      "inside": "openGym",
+      "members": ["frontend/ios/App/App", "frontend/ios/App/OpenGymWidgets", "frontend/ios/App/AnimationPacksDownloader", "frontend/ios/App/CueAudioCore", "frontend/ios/App/GymReminderCore", "frontend/ios/App/App.xcodeproj", "frontend/ios/App/Podfile"],
+      "on": ["iPhone and iPad"],
+      "what": "Capacitor iOS shell with Swift native plugins for Apple Health, WatchConnectivity, Garmin Connect IQ, WidgetKit/Live Activity, Siri voice intents, Background Assets, and NFC.",
+      "proof": [{"at": "frontend/ios/App/Podfile:22", "has": "target 'App'"}, {"at": "frontend/ios/App/App/MainViewController.swift:11", "has": "class MainViewController: CAPBridgeViewController"}]
+    },
+    {
+      "name": "Apple Watch app",
+      "type": "applicazione",
+      "inside": "openGym",
+      "members": ["frontend/ios/App/Watch", "frontend/ios/App/WatchCore", "frontend/ios/App/WatchWidgets"],
+      "on": ["Apple Watch"],
+      "what": "watchOS SwiftUI companion app, WatchCore shared session/codec Swift package, and WatchWidgets complications synced with the iPhone via WatchConnectivity.",
+      "proof": [{"at": "frontend/ios/App/Watch/OpenGymWatchApp.swift:29", "has": "struct OpenGymWatchApp"}, {"at": "frontend/ios/App/WatchCore/Package.swift:9", "has": "name: \"WatchCore\""}]
+    },
+    {
+      "name": "Garmin watch app",
+      "type": "applicazione",
+      "inside": "openGym",
+      "members": ["frontend/garmin"],
+      "on": ["Garmin watch"],
+      "what": "Garmin Connect IQ Monkey C watch app that receives cut-down workout snapshots and logs sets via Garmin Connect Mobile.",
+      "proof": [{"at": "frontend/garmin/manifest.xml:7", "has": "entry=\"OpenGymApp\""}, {"at": "frontend/garmin/source/App.mc:106", "has": "class OpenGymApp"}]
+    },
+    {
+      "name": "Zepp OS watch app",
+      "type": "applicazione",
+      "inside": "openGym",
+      "members": ["watch-zepp"],
+      "on": ["Zepp OS watch"],
+      "what": "Zepp OS (Amazfit) watch app, widget, settings page, and Side Service that relays workout snapshots and logged sets through the user's openGym server.",
+      "proof": [{"at": "watch-zepp/package.json:2", "has": "\"name\": \"opengym-zepp\""}, {"at": "watch-zepp/app-side/index.js:19", "has": "AppSideService"}]
+    },
+    {
+      "name": "API server",
+      "type": "servizio o API",
+      "inside": "openGym",
+      "members": ["api"],
+      "what": "Zero-framework Node.js HTTP server handling WebAuthn passkeys, optional passwords and OIDC, revisioned profile state sync, Web Push, AI Coach jobs, integrations, community library, trainers, watch relay, and MCP OAuth.",
+      "proof": [{"at": "api/package.json:2", "has": "\"name\": \"gym-api\""}, {"at": "api/server.js:3677", "has": "http.createServer"}]
+    },
+    {
+      "name": "Data directory",
+      "type": "filesystem",
+      "inside": "openGym",
+      "members": ["api/server.js::loadDb", "api/durable.js", "api/media.js", "api/library/store.js", "api/trainers/org-store.js", "api/integrations/store.js", "api/coach/config.js", "api/share-log.js"],
+      "what": "Host-mounted DATA_DIR filesystem store holding all JSON state documents, credentials, secrets, audit logs, uploads, community library files, trainer grants, and outbox queues.",
+      "proof": [{"at": "api/server.js:69", "has": "process.env.DATA_DIR || '/data'"}, {"at": "docker-compose.yml:28", "has": "./data:/data"}]
+    },
+    {
+      "name": "MCP server",
+      "type": "servizio o API",
+      "inside": "openGym",
+      "members": ["mcp"],
+      "what": "Optional Model Context Protocol server exposing training history reads and workout/routine write tools over local stdio or Streamable HTTP.",
+      "proof": [{"at": "mcp/package.json:2", "has": "\"name\": \"opengym-mcp\""}, {"at": "mcp/src/server.js:6", "has": "McpServer"}]
+    },
+    {
+      "name": "Marketing and docs website",
+      "type": "applicazione",
+      "inside": "openGym",
+      "members": ["website"],
+      "on": ["Browser"],
+      "what": "Static HTML, CSS, and vanilla JavaScript site for opengym.ch including landing pages, self-hosting docs, generated OpenAPI reference, brand kit, deep-link helpers, and community routines pages.",
+      "proof": [{"at": "website/index.html:6", "has": "openGym"}, {"at": "website/site.js:6", "has": "GH_REPO"}]
+    },
+    {
+      "name": "Routines submission service",
+      "type": "servizio o API",
+      "inside": "openGym",
+      "members": ["scripts/routines/service", "scripts/routines/lib.mjs", "routines"],
+      "what": "Standalone Node.js HTTP service behind opengym.ch/routines/api/ that validates community routine submissions, tracks copy counts, moderates via Telegram bot callbacks, and commits approved routines to GitHub.",
+      "proof": [{"at": "scripts/routines/service/server.mjs:277", "has": "export function createApp"}, {"at": "scripts/routines/service/Dockerfile:16", "has": "scripts/routines/service/server.mjs"}]
+    },
+    {
+      "name": "Site failover worker",
+      "type": "servizio o API",
+      "inside": "openGym",
+      "members": ["cloudflare"],
+      "on": ["Cloudflare Workers"],
+      "what": "Cloudflare Worker that serves a static fallback copy of opengym.ch during homelab outages and toggles the opengym.ch/* route via a minute-by-minute Cron Trigger.",
+      "proof": [{"at": "cloudflare/wrangler.jsonc:6", "has": "\"name\": \"opengym\""}, {"at": "cloudflare/worker.js:15", "has": "async fetch(request, env)"}]
+    },
+    {
+      "name": "Exercise catalogue",
+      "type": "filesystem",
+      "inside": "openGym",
+      "members": ["catalogue"],
+      "what": "Source dataset of 6,554 exercise JSON records (compiling to 5,632 primary exercises with female variants paired), 22 locale translation files, and 13,108 licensed 180 px stills and animation clips staged into web and mobile builds.",
+      "proof": [{"at": "catalogue/README.md:1", "has": "catalogue"}, {"at": "web/Dockerfile:86", "has": "COPY catalogue/media/"}]
+    },
+    {
+      "name": "Deployment and automation",
+      "type": "altro",
+      "inside": "openGym",
+      "members": [".github", ".gitlab", ".gitlab-ci.yml", "docker-compose.yml", "helm", "kubernetes", "contrib", "scripts", "frontend/ios/ci", "frontend/scripts", "package.json"],
+      "what": "GitHub Actions and GitLab CI pipelines, Docker Compose stack, Helm chart, Kubernetes manifests, Nix flake, and build/validation scripts.",
+      "proof": [{"at": ".github/workflows/test.yml:13", "has": "name: Tests"}, {"at": "helm/Chart.yaml:2", "has": "name: opengym"}]
+    },
+
+    {
+      "name": "Sign-in screen",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["frontend/src/views/Login.jsx", "frontend/src/views/MobileOnboarding.jsx", "frontend/src/views/PermissionSteps.jsx", "frontend/src/components/PasswordAuth.jsx", "frontend/src/components/Passkeys.jsx", "frontend/src/components/LostAccess.jsx"],
+      "on": ["Browser"],
+      "what": "Authentication and onboarding views for WebAuthn passkeys, optional password sign-in, OIDC SSO, device-link codes, account recovery, guest mode, and mobile first-run setup.",
+      "proof": [{"at": "frontend/src/views/Login.jsx:70", "has": "export default function Login"}, {"at": "frontend/src/App.jsx:397", "has": "<Login />"}]
+    },
+    {
+      "name": "Home and workout screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["frontend/src/views/Home.jsx", "frontend/src/views/Workout.jsx", "frontend/src/views/CheckIn.jsx", "frontend/src/components/RestTimer.jsx", "frontend/src/components/CircuitPlayer.jsx", "frontend/src/sheets.jsx"],
+      "on": ["Browser"],
+      "routes": ["GET /#/home", "GET /#/workout", "GET /#/checkin"],
+      "what": "Primary daily training screens: today's session launch, live set/rep/weight/RPE logging, plate math, rest timer, circuit player, daily check-in, and workout completion.",
+      "proof": [{"at": "frontend/src/App.jsx:399", "has": "path=\"/home\""}, {"at": "frontend/src/App.jsx:407", "has": "path=\"/workout\""}]
+    },
+    {
+      "name": "Planning and library screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["frontend/src/views/Plan.jsx", "frontend/src/views/RoutineEdit.jsx", "frontend/src/views/Programmes.jsx", "frontend/src/views/Library.jsx", "frontend/src/views/Muscles.jsx", "frontend/src/views/Community.jsx", "frontend/src/components/YouTubeVideo.jsx"],
+      "on": ["Browser"],
+      "routes": ["GET /#/plan", "GET /#/plan/r/:id", "GET /#/plan/programmes", "GET /#/library", "GET /#/muscles", "GET /#/community"],
+      "what": "Screens for weekly or rotating routines, multi-week programmes, the 5,632-exercise searchable library, muscle maps, exercise YouTube videos, and the server's community sharing library.",
+      "proof": [{"at": "frontend/src/App.jsx:403", "has": "path=\"/plan\""}, {"at": "frontend/src/App.jsx:410", "has": "path=\"/library\""}]
+    },
+    {
+      "name": "Progress and body screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["frontend/src/views/Stats.jsx", "frontend/src/views/History.jsx", "frontend/src/views/StructuralBalance.jsx", "frontend/src/views/Measurements.jsx", "frontend/src/views/ProgressPhotos.jsx", "frontend/src/views/Journal.jsx", "frontend/src/views/Tools.jsx"],
+      "on": ["Browser"],
+      "routes": ["GET /#/stats", "GET /#/history", "GET /#/structural-balance", "GET /#/measurements", "GET /#/progress-photos", "GET /#/journal", "GET /#/tools"],
+      "what": "Analytics and tracking screens for estimated 1RM curves, muscle recovery heatmaps, structural balance ratios, workout history, body measurements, progress photos, journal, and calculators.",
+      "proof": [{"at": "frontend/src/App.jsx:408", "has": "path=\"/stats\""}, {"at": "frontend/src/App.jsx:417", "has": "path=\"/measurements\""}]
+    },
+    {
+      "name": "AI Coach screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["frontend/src/views/CoachChat.jsx", "frontend/src/views/CoachIntake.jsx", "frontend/src/views/CoachSetup.jsx"],
+      "on": ["Browser"],
+      "routes": ["GET /#/coach", "GET /#/coach/intake", "GET /#/coach/setup"],
+      "what": "Screens for AI Coach onboarding intake, chat and workout review proposals, and on-device provider setup.",
+      "proof": [{"at": "frontend/src/App.jsx:427", "has": "path=\"/coach\""}, {"at": "frontend/src/views/CoachChat.jsx:53", "has": "export default"}]
+    },
+    {
+      "name": "Settings and integrations screens",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["frontend/src/views/Settings.jsx", "frontend/src/views/Integrations.jsx", "frontend/src/views/ApiTokens.jsx", "frontend/src/views/Assistants.jsx", "frontend/src/views/Connect.jsx", "frontend/src/views/Modules.jsx", "frontend/src/views/GymReminder.jsx", "frontend/src/views/WatchSettings.jsx", "frontend/src/views/WearSettings.jsx", "frontend/src/views/GarminSettings.jsx", "frontend/src/views/ZeppSettings.jsx", "frontend/src/views/MyTrainer.jsx", "frontend/src/views/NetworkLog.jsx", "frontend/src/components/WebDavBackup.jsx", "frontend/src/components/GymMap.jsx", "frontend/src/components/DeleteAccount.jsx", "frontend/src/components/OidcAccount.jsx"],
+      "on": ["Browser"],
+      "routes": ["GET /#/settings", "GET /#/settings/:page", "GET /#/connect/:id", "GET /#/assistants"],
+      "what": "Configuration screens for account security, backups, WebDAV, imports/exports, webhooks, Strava, API tokens, MCP OAuth consent, watches, gym geofence reminders, modules, and trainer sharing.",
+      "proof": [{"at": "frontend/src/App.jsx:419", "has": "path=\"/connect/:id\""}, {"at": "frontend/src/App.jsx:422", "has": "path=\"/settings\""}]
+    },
+    {
+      "name": "Admin dashboard",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["frontend/src/views/Admin.jsx", "frontend/src/views/AdminCoach.jsx", "frontend/src/views/AdminCommunity.jsx", "frontend/src/components/AdminOidc.jsx"],
+      "on": ["Browser"],
+      "routes": ["GET /#/admin"],
+      "what": "Instance administration view for user management, invite codes, audit log inspection, owner handover, OIDC checks, AI Coach provider configuration, gyms/trainers, and community moderation.",
+      "proof": [{"at": "frontend/src/App.jsx:433", "has": "path=\"/admin\""}, {"at": "frontend/src/views/Admin.jsx:413", "has": "export default"}]
+    },
+    {
+      "name": "Trainer dashboard",
+      "type": "schermata",
+      "inside": "Web app",
+      "members": ["frontend/src/views/Trainer.jsx"],
+      "on": ["Browser"],
+      "routes": ["GET /#/trainer", "GET /#/trainer/m/:id"],
+      "what": "Dashboard for trainers and gym leads to manage invite codes, inspect consented member progress and nutrition summaries, assign routines, and comment on workouts.",
+      "proof": [{"at": "frontend/src/App.jsx:435", "has": "path=\"/trainer\""}, {"at": "frontend/src/views/Trainer.jsx:259", "has": "export default"}]
+    },
+    {
+      "name": "Client state store",
+      "type": "entità",
+      "inside": "Web app",
+      "members": ["frontend/src/store/useStore.js", "frontend/src/store/useUI.js", "frontend/src/lib/sync-merge.js", "store:localStorage/gym_state_v1"],
+      "on": ["Browser"],
+      "what": "Zustand persisted client state (gym_state_v1 in localStorage plus mobile native file mirror) storing routines, workouts, body weight, settings, and per-field sync timestamps.",
+      "proof": [{"at": "frontend/src/store/useStore.js:37", "has": "const KEY = 'gym_state_v1'"}, {"at": "frontend/src/store/useStore.js:633", "has": "nativeSave(S)"}]
+    },
+    {
+      "name": "Service worker",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": ["frontend/public/sw.js", "frontend/src/lib/push.js"],
+      "on": ["Browser"],
+      "what": "PWA service worker managing build-stamped shell precaching, bounded LRU exercise media caching, offline fallbacks, and Web Push notification display.",
+      "proof": [{"at": "frontend/public/sw.js:7", "has": "opengym-rt-__BUILD__"}, {"at": "frontend/public/sw.js:205", "has": "addEventListener('push'"}]
+    },
+    {
+      "name": "On-device AI Coach",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": ["frontend/src/lib/coach-local.js", "api/coach/core"],
+      "on": ["Browser"],
+      "what": "Runtime-neutral Coach pipeline imported directly by the frontend so standalone phones or browsers can call LLM providers directly without a backend Coach.",
+      "proof": [{"at": "frontend/src/lib/coach-local.js:21", "has": "runPipeline"}, {"at": "frontend/src/lib/coach-local.js:117", "has": "localAsk"}]
+    },
+    {
+      "name": "Client API and sync bridge",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": ["frontend/src/lib/api.js", "frontend/src/lib/coach-api.js", "frontend/src/lib/integrations.js", "frontend/src/lib/oidc.js", "frontend/src/lib/watch-sync.js", "frontend/src/lib/watch-relay.js", "frontend/src/lib/health-sync.js", "frontend/src/lib/webdav-run.js", "frontend/src/lib/import-hevy.js", "frontend/src/lib/sister-nutrition.js", "frontend/src/lib/gym-places.js", "frontend/src/lib/update.js", "frontend/src/lib/shared-api.js", "frontend/src/lib/sharing-api.js", "frontend/src/lib/trainer-api.js", "frontend/src/lib/api-tokens.js"],
+      "what": "Frontend transport and native bridge modules wrapping fetch/XHR API calls, 409 sync retries, Capacitor watch/health plugins, WebDAV backups, Hevy imports, openNutrition links, geocoding, and APK update checks.",
+      "proof": [{"at": "frontend/src/lib/api.js:60", "has": "export async function api("}, {"at": "frontend/src/lib/watch-sync.js:1137", "has": "startWatchSync"}]
+    },
+
+    {
+      "name": "Auth and account routes",
+      "type": "autenticazione",
+      "inside": "API server",
+      "members": ["api/server.js", "api/password.js", "api/passkeys-store.js", "api/device-link.js", "api/oidc", "api/tokens.js", "api/oauth.js"],
+      "routes": ["POST /api/register/options", "POST /api/register/verify", "POST /api/login/options", "POST /api/login/verify", "POST /api/login/password", "GET /api/oidc/start", "GET /api/oidc/callback", "POST /api/pair/create", "POST /api/pair/redeem", "POST /api/tokens", "GET /api/oauth/authorize", "POST /api/oauth/token", "POST /api/account/delete"],
+      "what": "Authentication, session signing, passkey management, optional password and OIDC flows, device pairing, scoped API tokens, and MCP OAuth 2.1 authorization endpoints.",
+      "proof": [{"at": "api/server.js:2640", "has": "'POST /api/register/verify'"}, {"at": "api/oidc/routes.js:137", "has": "'GET /api/oidc/start'"}, {"at": "api/server.js:2468", "has": "'GET /api/oauth/authorize'"}]
+    },
+    {
+      "name": "State sync and media routes",
+      "type": "servizio o API",
+      "inside": "API server",
+      "members": ["api/server.js", "api/sync-stamps.js", "api/media.js", "api/watch-relay.js"],
+      "routes": ["GET /api/data", "PUT /api/data", "GET /api/data/rev", "GET /api/token/data", "PUT /api/token/data", "PUT /api/media/{hash}", "GET /api/media/{hash}", "POST /api/media/sweep", "POST /api/watch/pair", "POST /api/watch/redeem", "PUT /api/watch/snapshot", "GET /api/watch/events", "POST /api/watch/box"],
+      "what": "Revisioned profile document sync (with 409 conflict responses), content-addressed custom media upload/serving/GC, and Zepp OS watch relay mailbox endpoints.",
+      "proof": [{"at": "api/server.js:3177", "has": "'PUT /api/data'"}, {"at": "api/server.js:2271", "has": "'PUT /api/media/{hash}'"}, {"at": "api/server.js:2951", "has": "'POST /api/watch/box'"}]
+    },
+    {
+      "name": "Push notification routes and scheduler",
+      "type": "lavoro a orario",
+      "inside": "API server",
+      "members": ["api/server.js", "api/push-messages.js", "api/nudge.js", "api/checkin-reminder.js", "api/wrapped.js"],
+      "routes": ["GET /api/push/public-key", "POST /api/push/subscribe", "POST /api/push/unsubscribe", "POST /api/push/rest-timer", "POST /api/push/rest-timer/cancel", "POST /api/push/test"],
+      "what": "Web Push subscription endpoints, rest-timer scheduled pushes, and a 10-second polling loop dispatching daily workout reminders, missed-day nudges, check-in reminders, and yearly wrapped alerts.",
+      "proof": [{"at": "api/server.js:3230", "has": "'POST /api/push/subscribe'"}, {"at": "api/server.js:656", "has": "setInterval(() => {"}]
+    },
+    {
+      "name": "AI Coach service",
+      "type": "servizio o API",
+      "inside": "API server",
+      "members": ["api/coach/routes.js", "api/coach/jobs.js", "api/coach/config.js", "api/coach/handle.js", "api/coach/adapters", "api/coach/core", "api/coach/chatgpt-plan.js", "api/coach/cohort.js"],
+      "routes": ["GET /api/coach/status", "POST /api/coach/plan", "POST /api/coach/review", "POST /api/coach/ask", "POST /api/coach/adapt", "POST /api/coach/debrief", "GET /api/admin/coach", "POST /api/admin/coach/config", "POST /api/admin/coach/connect"],
+      "what": "Server-side AI Coach HTTP routes, job queue, privilege-dropped provider runtime adapters (Claude Agent SDK, Codex CLI, ChatGPT Plan), and HTTP provider adapters (Anthropic, OpenAI, Gemini, OpenRouter, MiniMax, Ollama/compatible).",
+      "proof": [{"at": "api/coach/routes.js:79", "has": "'POST /api/coach/plan'"}, {"at": "api/coach/jobs.js:207", "has": "export function enqueue"}]
+    },
+    {
+      "name": "Coach cadence and warmup scheduler",
+      "type": "lavoro a orario",
+      "inside": "API server",
+      "members": ["api/coach/cadence.js", "api/coach/warmup.js"],
+      "what": "Background intervals inside the API process that enqueue scheduled weekly AI Coach reviews and periodically warm local LLM prompt caches.",
+      "proof": [{"at": "api/coach/cadence.js:24", "has": "export function startCadence"}, {"at": "api/coach/warmup.js:69", "has": "export function startWarmup"}]
+    },
+    {
+      "name": "Integrations routes and outbox",
+      "type": "coda",
+      "inside": "API server",
+      "members": ["api/integrations"],
+      "routes": ["GET /api/integrations", "POST /api/integrations/connect", "POST /api/integrations/test", "GET /api/integrations/oauth/start", "GET /api/integrations/oauth/callback", "GET /api/calendar/{token}.ics"],
+      "what": "Integrations management routes, iCal feed generator, sealed per-user connections, and persistent retrying outbox worker delivering signed webhooks and Strava workout uploads.",
+      "proof": [{"at": "api/integrations/routes.js:27", "has": "'GET /api/integrations'"}, {"at": "api/integrations/outbox.js:66", "has": "export function createOutbox"}]
+    },
+    {
+      "name": "Community library routes",
+      "type": "servizio o API",
+      "inside": "API server",
+      "members": ["api/library"],
+      "routes": ["GET /api/shared", "POST /api/shared", "PATCH /api/shared/{id}", "DELETE /api/shared/{id}", "POST /api/shared/{id}/import", "POST /api/shared/{id}/report", "GET /api/admin/shared", "POST /api/admin/shared/{id}"],
+      "what": "Instance-local community sharing endpoints for publishing, browsing, importing, reporting, and moderating shared exercises, plans, sounds, equipment profiles, and media.",
+      "proof": [{"at": "api/library/routes.js:162", "has": "'POST /api/shared'"}, {"at": "api/library/moderation.js:86", "has": "'POST /api/admin/shared/{id}'"}]
+    },
+    {
+      "name": "Trainers and sharing routes",
+      "type": "servizio o API",
+      "inside": "API server",
+      "members": ["api/trainers", "api/sources/nutrition.js", "api/permissions.js", "api/consent.js", "api/share-log.js"],
+      "routes": ["GET /api/sharing", "POST /api/sharing/connect", "GET /api/trainer/members", "GET /api/trainer/member", "POST /api/trainer/assign", "POST /api/trainer/ops", "POST /api/trainer/comment", "GET /api/admin/gyms"],
+      "what": "Gyms, trainer-member consent grants, scoped member projections, routine assignment, workout comments, sharing inbox/undo, audit log, and optional openNutrition summary lookups.",
+      "proof": [{"at": "api/trainers/routes.js:148", "has": "'POST /api/sharing/connect'"}, {"at": "api/trainers/dashboard-routes.js:223", "has": "'POST /api/trainer/assign'"}]
+    },
+    {
+      "name": "Admin routes and recovery socket",
+      "type": "servizio o API",
+      "inside": "API server",
+      "members": ["api/server.js", "api/admin-socket.js", "api/recover.js"],
+      "routes": ["GET /api/admin/users", "POST /api/admin/user/disable", "POST /api/admin/user/delete", "POST /api/admin/user/recovery", "POST /api/admin/invites/new", "GET /api/admin/audit", "POST /api/admin/owner"],
+      "what": "Administrative HTTP API endpoints plus the local Unix-domain admin socket queried by recover.js to issue break-glass recovery codes.",
+      "proof": [{"at": "api/server.js:3362", "has": "'GET /api/admin/users'"}, {"at": "api/admin-socket.js:52", "has": "export function startAdminSocket"}, {"at": "api/recover.js:33", "has": "askAdminSocket"}]
+    },
+
+    {
+      "name": "User accounts and credentials",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/db.json", "api/server.js::loadDb", "api/passkeys-store.js", "api/tokens.js"],
+      "on": ["Data directory"],
+      "what": "User profiles, WebAuthn passkeys, optional password hashes, OIDC links, push subscriptions, invites, API tokens, and OAuth clients stored in db.json (with db.json.bak).",
+      "proof": [{"at": "api/server.js:167", "has": "path.join(DATA, 'db.json')"}, {"at": "api/server.js:235", "has": "dbFile + '.bak'"}]
+    },
+    {
+      "name": "Profile training state",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/state-uid.json", "api/server.js::readState"],
+      "on": ["Data directory"],
+      "what": "Per-user revisioned JSON document (state-<uid>.json) containing routines, logged workouts, body weight, measurements, equipment profiles, settings, and sync write IDs.",
+      "proof": [{"at": "api/server.js:244", "has": "'state-' + uid"}]
+    },
+    {
+      "name": "Uploaded custom media",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/uploads", "api/media.js::createMediaStore"],
+      "on": ["Data directory"],
+      "what": "Per-user content-addressed photos, GIFs, videos, and custom rest-timer audio files under DATA_DIR/uploads/<uid>/ with garbage-collection metadata.",
+      "proof": [{"at": "api/media.js:6", "has": "DATA_DIR/uploads/<uid>"}, {"at": "api/media.js:446", "has": "export function createMediaStore"}]
+    },
+    {
+      "name": "Watch relay mailbox",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/watch-uid.json", "api/watch-relay.js"],
+      "on": ["Data directory"],
+      "what": "Per-user relay mailbox file (watch-<uid>.json) exchanging active workout snapshots and set events between the web/phone app and Zepp OS watches.",
+      "proof": [{"at": "api/server.js:247", "has": "'watch-' + uid"}]
+    },
+    {
+      "name": "Coach configuration and jobs",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/coach.json", "store:data/coach", "api/coach/config.js", "api/coach/jobs.js"],
+      "on": ["Data directory"],
+      "what": "Encrypted provider credentials and instance AI Coach settings in coach.json plus per-user Coach job history and pending proposals in DATA_DIR/coach/<uid>.json.",
+      "proof": [{"at": "api/coach/config.js:34", "has": "path.join(DATA, 'coach.json')"}, {"at": "api/coach/jobs.js:52", "has": "path.join(COACH_DIR"}]
+    },
+    {
+      "name": "Integration connections and outbox",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/integrations", "api/integrations/store.js", "api/integrations/outbox.js"],
+      "on": ["Data directory"],
+      "what": "Sealed per-user webhook and Strava OAuth connections plus the durable retrying delivery queue stored under DATA_DIR/integrations/.",
+      "proof": [{"at": "api/integrations/index.js:58", "has": "path.join(dataDir, 'integrations')"}]
+    },
+    {
+      "name": "Shared library items",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/shared", "api/library/store.js"],
+      "on": ["Data directory"],
+      "what": "Instance community library catalog (items.json, blocklist.json, and shared media blobs) stored under DATA_DIR/shared/.",
+      "proof": [{"at": "api/library/store.js:37", "has": "path.join(dir, 'items.json')"}]
+    },
+    {
+      "name": "Trainer grants and orgs",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/org.json", "store:data/share", "api/trainers/org-store.js", "api/share-log.js"],
+      "on": ["Data directory"],
+      "what": "Gyms, trainer roles, invite offers, and member consent grants in org.json plus per-member sharing access logs under DATA_DIR/share/.",
+      "proof": [{"at": "api/server.js:218", "has": "path.join(DATA, 'org.json')"}, {"at": "api/server.js:219", "has": "path.join(DATA, 'share')"}]
+    },
+    {
+      "name": "Audit log and secrets",
+      "type": "entità",
+      "inside": "Data directory",
+      "members": ["store:data/audit.log", "store:data/secret", "store:data/vapid.json", "api/server.js::saveDb"],
+      "on": ["Data directory"],
+      "what": "HMAC session signing secret (secret), Web Push VAPID key pair (vapid.json), and JSON-lines security/admin activity log (audit.log).",
+      "proof": [{"at": "api/server.js:160", "has": "path.join(DATA, 'secret')"}, {"at": "api/server.js:291", "has": "path.join(DATA, 'vapid.json')"}]
+    },
+
+    {
+      "name": "MCP stdio server",
+      "type": "servizio o API",
+      "inside": "MCP server",
+      "members": ["mcp/src/index.js", "mcp/src/state.js", "mcp/src/server.js", "mcp/src/tools.js", "mcp/src/write-tools.js", "mcp/src/routine-tools.js", "mcp/src/api-client.js", "mcp/src/labels.js"],
+      "what": "Local stdio MCP process that reads a profile directly from DATA_DIR (or via API) and writes logged workouts and routine edits back through the API.",
+      "proof": [{"at": "mcp/src/index.js:56", "has": "StdioServerTransport"}, {"at": "mcp/src/state.js:9", "has": "OPENGYM_DATA"}]
+    },
+    {
+      "name": "MCP HTTP server",
+      "type": "servizio o API",
+      "inside": "MCP server",
+      "members": ["mcp/src/http.js", "mcp/src/remote.js"],
+      "routes": ["POST /mcp", "GET /mcp/health"],
+      "what": "Stateless Streamable HTTP MCP container endpoint proxied at /mcp by the web gateway, forwarding every tool read and write to the API with the caller's scoped bearer token.",
+      "proof": [{"at": "mcp/src/http.js:152", "has": "StreamableHTTPServerTransport"}, {"at": "mcp/src/http.js:166", "has": "MCP_PORT || 3100"}]
+    },
+
+    {
+      "name": "Community routines pages",
+      "type": "schermata",
+      "inside": "Marketing and docs website",
+      "members": ["website/routines"],
+      "on": ["Browser"],
+      "what": "Static pages and interactive browser scripts for filtering routines, tracking copy counts, and submitting new community routines to the routines service.",
+      "proof": [{"at": "website/routines/list.js:302", "has": "stats"}, {"at": "website/routines/submit.js:20", "has": "fetch(api + path"}]
+    },
+    {
+      "name": "Routines moderation poller",
+      "type": "lavoro a orario",
+      "inside": "Routines submission service",
+      "members": ["scripts/routines/service/server.mjs"],
+      "routes": ["GET /routines/api/health", "GET /routines/api/stats", "POST /routines/api/copy", "POST /routines/api/preview", "POST /routines/api/submit"],
+      "what": "HTTP handler and Telegram getUpdates long-poller that validates submissions, re-encodes cover photos with cwebp, processes moderator approve/reject callbacks, and commits approved files to GitHub.",
+      "proof": [{"at": "scripts/routines/service/server.mjs:458", "has": "getUpdates"}, {"at": "scripts/routines/service/server.mjs:516", "has": "handleSubmit"}]
+    },
+    {
+      "name": "Pending routines store",
+      "type": "filesystem",
+      "inside": "Routines submission service",
+      "members": ["store:routines-data/pending", "store:routines-data/approved", "store:routines-data/counts.json", "scripts/routines/service/server.mjs"],
+      "what": "On-disk directory of the routines service storing pending and locally approved routine submissions and copy-count totals.",
+      "proof": [{"at": "scripts/routines/service/server.mjs:286", "has": "path.join(cfg.dataDir, 'pending')"}, {"at": "scripts/routines/service/server.mjs:299", "has": "counts.json"}]
+    },
+    {
+      "name": "Failover health check",
+      "type": "lavoro a orario",
+      "inside": "Site failover worker",
+      "members": ["cloudflare/worker.js", "cloudflare/wrangler.jsonc"],
+      "on": ["Cloudflare Workers"],
+      "what": "Minute-by-minute Cloudflare Cron Trigger that probes opengym.ch four times and adds or removes the opengym.ch/* Worker route via the Cloudflare API.",
+      "proof": [{"at": "cloudflare/wrangler.jsonc:17", "has": "* * * * *"}, {"at": "cloudflare/worker.js:44", "has": "async scheduled"}]
+    },
+    {
+      "name": "CI test and release workflows",
+      "type": "altro",
+      "inside": "Deployment and automation",
+      "members": [".github/workflows/test.yml", ".github/workflows/ios.yml", ".github/workflows/docker-publish.yml", ".github/workflows/pages.yml", ".github/workflows/release-check.yml", ".github/workflows/mirror.yml", ".github/workflows/cla.yml", ".github/workflows/cla-issue.yml", ".gitlab-ci.yml"],
+      "on": ["Github Actions", "Gitlab CI"],
+      "what": "Automated workflows running unit, integration, Android, iOS simulator, catalogue, routines, and container checks, publishing multi-arch Docker images, deploying the Pages demo, and mirroring to GitLab.",
+      "proof": [{"at": ".github/workflows/docker-publish.yml:1", "has": "Publish Docker images"}, {"at": ".github/workflows/pages.yml:11", "has": "Deploy demo to GitHub Pages"}]
+    },
+    {
+      "name": "Weekly audit workflow",
+      "type": "lavoro a orario",
+      "inside": "Deployment and automation",
+      "members": [".github/workflows/audit.yml"],
+      "on": ["Github Actions"],
+      "what": "Scheduled Monday workflow auditing npm dependencies and running frontend and API test suites under shuffled orders, extreme time zones, and shifted clocks.",
+      "proof": [{"at": ".github/workflows/audit.yml:16", "has": "23 4 * * 1"}]
+    },
+
+    {
+      "name": "Athlete",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["frontend/src/views/Login.jsx:143", "frontend/src/views/Workout.jsx:2454"],
+      "what": "Person planning routines, logging workouts, tracking body weight, syncing watches, and using the AI Coach.",
+      "proof": [{"at": "frontend/src/views/Login.jsx:143", "has": "Sign in with passkey"}]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["frontend/src/views/Admin.jsx:413", "api/recover.js:5"],
+      "what": "Instance owner or admin managing users, invites, audit logs, AI Coach providers, OIDC, community moderation, gyms, and break-glass recovery.",
+      "proof": [{"at": "frontend/src/views/Admin.jsx:438", "has": "/api/admin/users"}]
+    },
+    {
+      "name": "Trainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["frontend/src/views/Trainer.jsx:259", "api/trainers/dashboard-routes.js:122"],
+      "what": "Coach or gym lead viewing consented member data, assigning routines, and commenting on logged workouts.",
+      "proof": [{"at": "api/trainers/dashboard-routes.js:122", "has": "'GET /api/trainer/members'"}]
+    },
+    {
+      "name": "Site visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["website/index.html:6", "website/routines/submit.js:20"],
+      "what": "Person browsing opengym.ch, testing the live demo, copying community routines, or submitting a routine.",
+      "proof": [{"at": "website/routines/routine.js:19", "has": "copy"}]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [".github/workflows/test.yml:16", "CLAUDE.md:40"],
+      "what": "Contributor pushing changes, tagging releases, or moderating submitted community routines in Telegram.",
+      "proof": [{"at": ".github/workflows/release-check.yml:9", "has": "tags: ['v*']"}]
+    },
+
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["frontend/index.html:1", "frontend/public/manifest.json:1", "website/index.html:1"],
+      "what": "Desktop or mobile web browser running the React PWA, Service Worker, localStorage, WebAuthn authenticator, and static website.",
+      "proof": [{"at": "frontend/public/manifest.json:2", "has": "openGym"}]
+    },
+    {
+      "name": "Android phone",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["frontend/android/app/build.gradle:4", "frontend/capacitor.config.json:6"],
+      "what": "Android device hosting the Capacitor WebView, native plugins, Home Screen widget, Health Connect, and Wear/Garmin links.",
+      "proof": [{"at": "frontend/android/app/build.gradle:10", "has": "ch.duartesantos.opengym"}]
+    },
+    {
+      "name": "iPhone and iPad",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["frontend/ios/App/Podfile:3", "frontend/ios/App/App/MainViewController.swift:11"],
+      "what": "iOS/iPadOS device hosting the Capacitor WKWebView, WidgetKit/Live Activity extensions, Apple Health, Siri Intents, and WatchConnectivity.",
+      "proof": [{"at": "frontend/ios/App/Podfile:3", "has": "platform :ios, '15.5'"}]
+    },
+    {
+      "name": "Wear OS watch",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["frontend/android/wear/build.gradle:26"],
+      "what": "Wear OS 3+ smartwatch running the Compose watch app, Tile, complication, and heart-rate sensor service.",
+      "proof": [{"at": "frontend/android/wear/build.gradle:29", "has": "ch.duartesantos.opengym"}]
+    },
+    {
+      "name": "Apple Watch",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["frontend/ios/App/Watch/OpenGymWatchApp.swift:29"],
+      "what": "watchOS device running the SwiftUI Apple Watch app and complications.",
+      "proof": [{"at": "frontend/ios/App/WatchCore/Package.swift:10", "has": ".watchOS(.v10)"}]
+    },
+    {
+      "name": "Garmin watch",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["frontend/garmin/manifest.xml:7"],
+      "what": "Garmin Connect IQ smartwatch running the Monkey C openGym watch app.",
+      "proof": [{"at": "frontend/garmin/manifest.xml:7", "has": "type=\"watch-app\""}]
+    },
+    {
+      "name": "Zepp OS watch",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["watch-zepp/app.json:4"],
+      "what": "Amazfit / Zepp OS 3+ smartwatch running the openGym watch app and companion Side Service.",
+      "proof": [{"at": "watch-zepp/app.json:5", "has": "\"appName\": \"openGym\""}]
+    },
+
+    {
+      "name": "Nginx",
+      "type": "gateway",
+      "position": "external",
+      "registry": "nginx",
+      "family": "provider",
+      "role": "web server and reverse proxy runtime",
+      "mode": "container base image running rendered nginx.conf",
+      "evidence": ["web/Dockerfile:29", "web/nginx.conf.template:16"],
+      "what": "Nginx unprivileged HTTP server executing the gateway template in the web container.",
+      "proof": [{"at": "web/Dockerfile:29", "has": "nginxinc/nginx-unprivileged:1-alpine"}]
+    },
+    {
+      "name": "Anthropic",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "anthropic",
+      "family": "provider",
+      "role": "AI Coach language model provider",
+      "mode": "HTTPS API calls or Claude Agent SDK",
+      "evidence": ["api/coach/core/providers.js:16", "api/coach/adapters/claude.js:33"],
+      "what": "Anthropic Messages API and optional Claude Agent SDK used by the server and on-device AI Coach.",
+      "proof": [{"at": "api/coach/core/providers.js:16", "has": "https://api.anthropic.com"}]
+    },
+    {
+      "name": "Openai",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "provider",
+      "role": "AI Coach language model provider and ChatGPT Plan OAuth",
+      "mode": "HTTPS API calls, Codex CLI, and OAuth token exchange",
+      "evidence": ["api/coach/core/providers.js:26", "api/coach/chatgpt-plan.js:22", "api/coach/adapters/codex.js:30"],
+      "what": "OpenAI API, Codex CLI, and ChatGPT Plan OAuth/OIDC endpoints used by the AI Coach.",
+      "proof": [{"at": "api/coach/core/providers.js:26", "has": "https://api.openai.com"}]
+    },
+    {
+      "name": "Gemini AI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "geminiai",
+      "family": "provider",
+      "role": "AI Coach language model provider",
+      "mode": "HTTPS API calls",
+      "evidence": ["api/coach/core/providers.js:36"],
+      "what": "Google Gemini Generative Language API used by the server and on-device AI Coach.",
+      "proof": [{"at": "api/coach/core/providers.js:36", "has": "https://generativelanguage.googleapis.com"}]
+    },
+    {
+      "name": "OpenRouter",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openrouter",
+      "family": "provider",
+      "role": "AI Coach model router and PKCE key sign-in",
+      "mode": "HTTPS API calls and OAuth PKCE key exchange",
+      "evidence": ["api/coach/core/providers.js:59", "api/coach/core/openrouter-oauth.js:8"],
+      "what": "OpenRouter inference API and OAuth PKCE key provisioning used by the AI Coach.",
+      "proof": [{"at": "api/coach/core/providers.js:59", "has": "https://openrouter.ai/api/v1"}]
+    },
+    {
+      "name": "MiniMax",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "AI Coach language model provider",
+      "mode": "HTTPS API calls",
+      "evidence": ["api/coach/core/providers.js:48"],
+      "what": "MiniMax chat completions API supported by the server and on-device AI Coach.",
+      "proof": [{"at": "api/coach/core/providers.js:48", "has": "https://api.minimax.io/v1"}]
+    },
+    {
+      "name": "Ollama",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "ollama",
+      "family": "provider",
+      "role": "local or self-hosted OpenAI-compatible model endpoint",
+      "mode": "HTTP model discovery, cache warmup, and chat completions",
+      "evidence": ["api/coach/core/local-discovery.js:6", "api/coach/warmup.js:29"],
+      "what": "Local or LAN OpenAI-compatible inference server (Ollama, LM Studio, vLLM) discovered and called by the AI Coach.",
+      "proof": [{"at": "api/coach/core/local-discovery.js:6", "has": "11434"}]
+    },
+    {
+      "name": "OpenID Connect provider",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "optional external single sign-on identity provider",
+      "mode": "OIDC discovery, browser redirects, and token/JWKS verification",
+      "evidence": ["api/oidc/provider.js:46", "api/oidc/routes.js:137"],
+      "what": "Self-hoster's configured OpenID Connect provider (such as Authentik, Authelia, Keycloak, or Pocket ID) enabled via OIDC_ISSUER.",
+      "proof": [{"at": "api/oidc/provider.js:46", "has": "/.well-known/openid-configuration"}]
+    },
+    {
+      "name": "Web Push service",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "browser push notification delivery",
+      "mode": "VAPID-signed HTTPS POST to subscription endpoints",
+      "evidence": ["api/server.js:13", "api/server.js:372"],
+      "what": "Browser vendor push endpoints receiving VAPID-authenticated notifications from web-push for rest timers, reminders, nudges, and trainer alerts.",
+      "proof": [{"at": "api/server.js:372", "has": "webpush.sendNotification"}]
+    },
+    {
+      "name": "Strava",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "workout activity upload destination",
+      "mode": "OAuth 2.0 token exchange and HTTPS activity POSTs",
+      "evidence": ["api/integrations/providers/strava.js:21", "api/integrations/providers/strava.js:23"],
+      "what": "Strava OAuth and v3 activities API receiving completed cardio and strength workouts when the strava integration is enabled.",
+      "proof": [{"at": "api/integrations/providers/strava.js:23", "has": "https://www.strava.com/api/v3/activities"}]
+    },
+    {
+      "name": "Outbound webhook receiver",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "user-configured automation webhook target",
+      "mode": "HMAC-signed HTTPS POST notifications from retrying outbox",
+      "evidence": ["api/integrations/providers/webhook.js:143"],
+      "what": "User-supplied webhook endpoints (such as Home Assistant, n8n, Node-RED, or ntfy) notified on finished workouts, PRs, and weigh-ins.",
+      "proof": [{"at": "api/integrations/providers/webhook.js:143", "has": "deliver"}]
+    },
+    {
+      "name": "Hevy",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "source of imported workout history and routines",
+      "mode": "one-off HTTPS API reads with user's Hevy API key",
+      "evidence": ["frontend/src/lib/import-hevy.js:17"],
+      "what": "Hevy public API queried directly from the client during one-off workout and routine imports.",
+      "proof": [{"at": "frontend/src/lib/import-hevy.js:17", "has": "https://api.hevyapp.com"}]
+    },
+    {
+      "name": "WebDAV server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "remote backup storage destination",
+      "mode": "scheduled daily HTTP WebDAV PUT/GET/DELETE requests",
+      "evidence": ["frontend/src/lib/webdav.js:37", "frontend/src/lib/webdav-run.js:68"],
+      "what": "User-configured WebDAV server (such as Nextcloud) receiving encrypted or JSON daily backup snapshots directly from the client.",
+      "proof": [{"at": "frontend/src/lib/webdav-run.js:68", "has": "export function runBackup"}]
+    },
+    {
+      "name": "OpenStreetMap",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "map tiles and Nominatim gym geocoding",
+      "mode": "HTTPS tile fetches and geocoding API queries",
+      "evidence": ["frontend/src/lib/gym-places.js:25", "frontend/src/lib/gym-places.js:29"],
+      "what": "OpenStreetMap tile server and Nominatim search API used by the gym reminder map picker.",
+      "proof": [{"at": "frontend/src/lib/gym-places.js:25", "has": "https://nominatim.openstreetmap.org/search"}]
+    },
+    {
+      "name": "Photon geocoder",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "fallback place autocomplete for gym locations",
+      "mode": "HTTPS geocoding API queries",
+      "evidence": ["frontend/src/lib/gym-places.js:26"],
+      "what": "Komoot Photon geocoder queried alongside Nominatim when searching gym addresses.",
+      "proof": [{"at": "frontend/src/lib/gym-places.js:26", "has": "https://photon.komoot.io"}]
+    },
+    {
+      "name": "Youtube",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "youtube",
+      "family": "provider",
+      "role": "embedded exercise demonstration video player",
+      "mode": "on-tap privacy-enhanced iframe embed",
+      "evidence": ["frontend/src/components/YouTubeVideo.jsx:24", "web/Dockerfile:121"],
+      "what": "YouTube privacy-enhanced embed (youtube-nocookie.com) loaded inside exercise views after user tap.",
+      "proof": [{"at": "frontend/src/components/YouTubeVideo.jsx:24", "has": "https://www.youtube-nocookie.com/embed/"}]
+    },
+    {
+      "name": "openNutrition",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "optional sister app providing daily nutrition summaries",
+      "mode": "server-to-server or client-direct HTTPS summary reads with scoped token",
+      "evidence": ["api/sources/nutrition.js:63", "api/sources/nutrition.js:83", "frontend/src/lib/sister-nutrition.js:168", "frontend/src/lib/sister-nutrition.js:193"],
+      "what": "Optional self-hosted openNutrition instance queried by the API for trainer member views and directly by the client device when linked in Settings.",
+      "proof": [{"at": "api/sources/nutrition.js:63", "has": "/api/v1/integration/summary"}, {"at": "frontend/src/lib/sister-nutrition.js:168", "has": "/api/v1/integration/summary"}]
+    },
+    {
+      "name": "Apple Health",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "iOS health store for workouts, body weight, and heart rate",
+      "mode": "native HealthKit API via AppleHealthPlugin",
+      "evidence": ["frontend/ios/App/App/AppleHealthPlugin.swift:46", "frontend/src/lib/health-sync.js:9"],
+      "what": "On-device Apple HealthKit store synced bidirectionally by the iOS app.",
+      "proof": [{"at": "frontend/ios/App/App/AppleHealthPlugin.swift:46", "has": "HKHealthStore"}]
+    },
+    {
+      "name": "Health Connect",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Android health store for workouts, body weight, and heart rate",
+      "mode": "native Android Health Connect SDK via HealthConnectPlugin",
+      "evidence": ["frontend/android/app/src/main/java/ch/duartesantos/opengym/HealthConnectPlugin.java:139", "frontend/src/lib/health-sync.js:3"],
+      "what": "On-device Android Health Connect store synced bidirectionally by the Android app.",
+      "proof": [{"at": "frontend/android/app/src/main/java/ch/duartesantos/opengym/HealthConnectPlugin.java:139", "has": "HealthConnectClient"}]
+    },
+    {
+      "name": "Garmin Connect Mobile",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "phone companion relay for Garmin watch communication",
+      "mode": "Connect IQ Mobile SDK message passing",
+      "evidence": ["frontend/android/app/src/ciq/java/ch/duartesantos/opengym/GarminLink.java:60", "frontend/ios/App/App/GarminLink.swift:251"],
+      "what": "Garmin Connect Mobile companion app bridging workout snapshots and set logs between the phone app and Garmin watches.",
+      "proof": [{"at": "frontend/android/app/src/ciq/java/ch/duartesantos/opengym/GarminLink.java:60", "has": "ConnectIQ"}]
+    },
+    {
+      "name": "Umami",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "optional privacy-focused web analytics",
+      "mode": "script tag injected on website and opt-in public builds",
+      "evidence": ["frontend/vite.config.js:42", "website/about.html:33"],
+      "what": "Self-hosted Umami analytics script loaded on opengym.ch and optionally injected into frontend builds when VITE_UMAMI_SRC and VITE_UMAMI_ID are set.",
+      "proof": [{"at": "frontend/vite.config.js:42", "has": "VITE_UMAMI_SRC"}]
+    },
+    {
+      "name": "Telegram",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "telegram",
+      "family": "piattaforma di integrazione",
+      "role": "community routine moderation chat and inline buttons",
+      "mode": "Bot API HTTPS sends and getUpdates long-polling",
+      "evidence": ["scripts/routines/service/server.mjs:185", "scripts/routines/service/server.mjs:458"],
+      "what": "Telegram Bot API used by the routines submission service to send review cards and receive approve/reject callbacks.",
+      "proof": [{"at": "scripts/routines/service/server.mjs:185", "has": "https://api.telegram.org/bot"}]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source host, release metadata API, container registry, and routines inbox repo",
+      "mode": "HTTPS REST API calls and OCI image pulls",
+      "evidence": ["frontend/src/lib/update.js:17", "website/site.js:6", "scripts/routines/service/server.mjs:206", "docker-compose.yml:7"],
+      "what": "GitHub REST API and GHCR used for APK update checks, website star/release badges, approved community routine commits, and container images.",
+      "proof": [{"at": "frontend/src/lib/update.js:17", "has": "https://api.github.com/repos/"}]
+    },
+    {
+      "name": "Discord",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "discord",
+      "family": "provider",
+      "role": "community member count badge source",
+      "mode": "unauthenticated HTTPS invite API query from website",
+      "evidence": ["website/site.js:12"],
+      "what": "Discord public invite API queried by opengym.ch to display community member counts.",
+      "proof": [{"at": "website/site.js:12", "has": "https://discord.com/api/v10/invites/"}]
+    },
+    {
+      "name": "Cloudflare",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "cloudflare",
+      "family": "provider",
+      "role": "DNS zone and Worker route management API",
+      "mode": "HTTPS API calls with bearer token",
+      "evidence": ["cloudflare/worker.js:84"],
+      "what": "Cloudflare v4 Zones Workers Routes API called by the failover Worker to enable or disable the opengym.ch/* fallback route.",
+      "proof": [{"at": "cloudflare/worker.js:84", "has": "https://api.cloudflare.com/client/v4/zones/"}]
+    },
+    {
+      "name": "Cloudflare Workers",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "cloudflare.workers",
+      "family": "provider",
+      "role": "edge runtime hosting the site failover worker and static copy",
+      "mode": "wrangler deploy and scheduled Cron Trigger",
+      "evidence": ["cloudflare/wrangler.jsonc:6", "cloudflare/wrangler.jsonc:17"],
+      "what": "Cloudflare Workers platform running the opengym.ch failover Worker and serving its static asset bundle during outages.",
+      "proof": [{"at": "cloudflare/wrangler.jsonc:17", "has": "crons"}]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "primary CI/CD workflow runner",
+      "mode": "workflow definitions triggered on push, PR, release, and schedule",
+      "evidence": [".github/workflows/test.yml:13", ".github/workflows/ios.yml:5", ".github/workflows/docker-publish.yml:1"],
+      "what": "GitHub Actions executing tests, Android/iOS builds, Docker publishing, weekly audits, Pages demo deploys, and GitLab mirroring.",
+      "proof": [{"at": ".github/workflows/test.yml:36", "has": "runs-on: ubuntu-latest"}]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "static hosting for the browser-only live demo",
+      "mode": "deployment from pages.yml workflow",
+      "evidence": [".github/workflows/pages.yml:11", ".github/workflows/pages.yml:64"],
+      "what": "GitHub Pages hosting the VITE_DEMO=1 static demo build with 180 px exercise media.",
+      "proof": [{"at": ".github/workflows/pages.yml:64", "has": "actions/deploy-pages"}]
+    },
+    {
+      "name": "Gitlab",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gitlab",
+      "family": "provider",
+      "role": "mirror repository and secondary container registry",
+      "mode": "fast-forward git push mirror from GitHub Actions",
+      "evidence": [".github/workflows/mirror.yml:14", "README.md:167"],
+      "what": "GitLab mirror of openGym and secondary container image registry.",
+      "proof": [{"at": ".github/workflows/mirror.yml:14", "has": "GITLAB_MIRROR_TOKEN"}]
+    },
+    {
+      "name": "Gitlab CI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gitlab.ci",
+      "family": "provider",
+      "role": "secondary CI/CD pipeline on the GitLab mirror",
+      "mode": "pipeline definition in .gitlab-ci.yml",
+      "evidence": [".gitlab-ci.yml:38"],
+      "what": "GitLab CI pipeline testing, building Docker images, verifying the Compose stack, and publishing Pages/releases on the mirror.",
+      "proof": [{"at": ".gitlab-ci.yml:38", "has": "stages:"}]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "source of Node and nginx base container images",
+      "mode": "image pull during Docker builds",
+      "evidence": ["api/Dockerfile:14", "web/Dockerfile:29", "mcp/Dockerfile:10"],
+      "what": "Container registry supplying node:26-alpine, node:22.23.4-alpine, node:22-alpine, and nginxinc/nginx-unprivileged:1-alpine base images.",
+      "proof": [{"at": "api/Dockerfile:14", "has": "FROM node:26-alpine"}]
+    },
+    {
+      "name": "External AI assistant",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "MCP client querying history and logging workouts",
+      "mode": "local stdio MCP transport or HTTPS Streamable MCP with OAuth bearer token",
+      "evidence": ["mcp/src/index.js:56", "mcp/src/http.js:152", "api/oauth.js:111"],
+      "what": "External LLM assistant (such as Claude Desktop, Claude, ChatGPT, or Gemini) connecting to openGym through the stdio or HTTP MCP server.",
+      "proof": [{"at": "frontend/src/lib/assistants.js:25", "has": "claude.ai"}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Passkey registration and sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Sign-in screen", "Client API and sync bridge", "Auth and account routes", "User accounts and credentials", "Audit log and secrets"],
+      "arrows": [
+        {"from": "Athlete", "to": "Sign-in screen", "data": "profile name or sign-in tap and biometric confirmation", "kind": "attiva", "cite": "frontend/src/views/Login.jsx:143", "has": "Sign in with passkey"},
+        {"from": "Sign-in screen", "to": "Client API and sync bridge", "data": "passkey registration or authentication request", "kind": "chiama", "cite": "frontend/src/views/Login.jsx:97", "has": "passkeyLogin()"},
+        {"from": "Client API and sync bridge", "to": "Auth and account routes", "data": "WebAuthn options request and signed credential assertion", "kind": "chiama", "cite": "frontend/src/lib/api.js:448", "has": "/api/login/verify"},
+        {"from": "User accounts and credentials", "to": "Auth and account routes", "data": "stored user record and public key credential", "kind": "legge", "cite": "api/server.js:2721", "has": "verifyAuthenticationResponse"},
+        {"from": "Auth and account routes", "to": "User accounts and credentials", "data": "new user, credential counter update, or passkey record", "kind": "scrive", "cite": "api/server.js:2649", "has": "verifyRegistrationResponse"},
+        {"from": "Audit log and secrets", "to": "Auth and account routes", "data": "HMAC session signing secret", "kind": "legge", "cite": "api/server.js:162", "has": "const SECRET ="},
+        {"from": "Auth and account routes", "to": "Audit log and secrets", "data": "sign-in or registration audit event", "kind": "scrive", "cite": "api/server.js:92", "has": "audit("}
+      ],
+      "entries": [{"node": "Sign-in screen", "kind": "controllo dell'interfaccia", "what": "Sign in with passkey or Create passkey button"}],
+      "effects": [{"node": "User accounts and credentials", "kind": "state change", "what": "user and passkey credential stored or counter updated"}, {"node": "Auth and account routes", "kind": "returned value", "what": "signed HttpOnly session cookie"}]
+    },
+    {
+      "name": "Password registration and sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Sign-in screen", "Client API and sync bridge", "Auth and account routes", "User accounts and credentials"],
+      "arrows": [
+        {"from": "Athlete", "to": "Sign-in screen", "data": "profile name and password credentials", "kind": "attiva", "cite": "frontend/src/views/Login.jsx:145", "has": "Sign in with password"},
+        {"from": "Sign-in screen", "to": "Client API and sync bridge", "data": "password login or register request", "kind": "chiama", "cite": "frontend/src/lib/api.js:469", "has": "/api/login/password"},
+        {"from": "Client API and sync bridge", "to": "Auth and account routes", "data": "name, password, and optional invite code", "kind": "chiama", "cite": "frontend/src/lib/api.js:474", "has": "/api/register/password"},
+        {"from": "User accounts and credentials", "to": "Auth and account routes", "data": "stored user and scrypt password hash", "kind": "legge", "cite": "api/server.js:1492", "has": "verifyPassword(pw, stored)"},
+        {"from": "Auth and account routes", "to": "User accounts and credentials", "data": "newly registered user with password hash", "kind": "scrive", "cite": "api/server.js:1657", "has": "'POST /api/register/password'"}
+      ],
+      "entries": [{"node": "Sign-in screen", "kind": "controllo dell'interfaccia", "what": "Sign in with password or Password registration form"}],
+      "effects": [{"node": "Auth and account routes", "kind": "returned value", "what": "signed session cookie when PASSWORD_LOGIN is enabled"}]
+    },
+    {
+      "name": "OpenID Connect single sign-on",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Sign-in screen", "Client API and sync bridge", "Auth and account routes", "OpenID Connect provider", "User accounts and credentials"],
+      "arrows": [
+        {"from": "Athlete", "to": "Sign-in screen", "data": "click on Sign in with SSO provider", "kind": "attiva", "cite": "frontend/src/views/Login.jsx:90", "has": "ssoGo"},
+        {"from": "Sign-in screen", "to": "Client API and sync bridge", "data": "start OIDC browser redirect", "kind": "chiama", "cite": "frontend/src/lib/oidc.js:2", "has": "/api/oidc/start"},
+        {"from": "Client API and sync bridge", "to": "Auth and account routes", "data": "OIDC authorization start request", "kind": "chiama", "cite": "api/oidc/routes.js:137", "has": "'GET /api/oidc/start'"},
+        {"from": "Auth and account routes", "to": "OpenID Connect provider", "data": "OIDC discovery, PKCE authorization redirect, and token exchange", "kind": "chiama", "cite": "api/oidc/provider.js:46", "has": "openid-configuration"},
+        {"from": "OpenID Connect provider", "to": "Auth and account routes", "data": "authorization code and state on callback", "kind": "chiama", "cite": "api/oidc/routes.js:185", "has": "'GET /api/oidc/callback'"},
+        {"from": "Auth and account routes", "to": "User accounts and credentials", "data": "linked or newly provisioned OIDC user account", "kind": "scrive", "cite": "api/oidc/routes.js:257", "has": "saveDb();"}
+      ],
+      "entries": [{"node": "Sign-in screen", "kind": "controllo dell'interfaccia", "what": "Sign in with SSO provider button"}, {"node": "Auth and account routes", "kind": "rotta", "what": "GET /api/oidc/callback"}],
+      "effects": [{"node": "User accounts and credentials", "kind": "state change", "what": "OIDC subject linked to profile and session cookie or mobile token issued"}]
+    },
+    {
+      "name": "Mobile device and watch pairing",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Settings and integrations screens", "Client API and sync bridge", "Auth and account routes", "State sync and media routes", "Zepp OS watch app", "User accounts and credentials"],
+      "arrows": [
+        {"from": "Athlete", "to": "Settings and integrations screens", "data": "request one-time pairing or watch code", "kind": "attiva", "cite": "frontend/src/components/Passkeys.jsx:272", "has": "/api/pair/create"},
+        {"from": "Settings and integrations screens", "to": "Client API and sync bridge", "data": "create short-lived phone or watch pairing code", "kind": "chiama", "cite": "frontend/src/lib/watch-relay.js:30", "has": "/api/watch/pair"},
+        {"from": "Client API and sync bridge", "to": "Auth and account routes", "data": "phone pairing code issuance or redemption", "kind": "chiama", "cite": "frontend/src/lib/api.js:351", "has": "/api/pair/redeem"},
+        {"from": "Client API and sync bridge", "to": "State sync and media routes", "data": "watch pairing code issuance via POST /api/watch/pair", "kind": "chiama", "cite": "api/server.js:2880", "has": "'POST /api/watch/pair'"},
+        {"from": "Zepp OS watch app", "to": "State sync and media routes", "data": "watch pairing code redeemed for bearer watch token", "kind": "chiama", "cite": "watch-zepp/lib/relay-client.js:14", "has": "/api/watch/redeem"},
+        {"from": "State sync and media routes", "to": "User accounts and credentials", "data": "stored watch link token metadata", "kind": "scrive", "cite": "api/server.js:2898", "has": "saveDb();"}
+      ],
+      "entries": [{"node": "Settings and integrations screens", "kind": "controllo dell'interfaccia", "what": "Pair mobile app or Zepp OS watch code button"}],
+      "effects": [{"node": "User accounts and credentials", "kind": "state change", "what": "bearer session token or watch relay token issued"}]
+    },
+    {
+      "name": "MCP connector OAuth authorization",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["External AI assistant", "Web gateway", "Auth and account routes", "Settings and integrations screens", "Athlete", "User accounts and credentials"],
+      "arrows": [
+        {"from": "External AI assistant", "to": "Web gateway", "data": "OAuth metadata discovery and dynamic client registration", "kind": "chiama", "cite": "web/nginx.conf.template:110", "has": "oauth-authorization-server"},
+        {"from": "Web gateway", "to": "Auth and account routes", "data": "forwarded OAuth authorize, registration, and token requests", "kind": "chiama", "cite": "api/server.js:2468", "has": "'GET /api/oauth/authorize'"},
+        {"from": "Athlete", "to": "Settings and integrations screens", "data": "review scopes and click Approve on /connect/:id", "kind": "attiva", "cite": "frontend/src/views/Connect.jsx:37", "has": "/api/oauth/approve"},
+        {"from": "Settings and integrations screens", "to": "Auth and account routes", "data": "approval decision and selected token categories", "kind": "chiama", "cite": "api/server.js:2490", "has": "'POST /api/oauth/approve'"},
+        {"from": "Auth and account routes", "to": "User accounts and credentials", "data": "registered OAuth client and issued scoped ogt_ token", "kind": "scrive", "cite": "api/oauth.js:261", "has": "export function approve"},
+        {"from": "Auth and account routes", "to": "External AI assistant", "data": "authorization code exchanged for bearer access and refresh tokens", "kind": "trasferisce", "cite": "api/oauth.js:299", "has": "export function exchange"}
+      ],
+      "entries": [{"node": "Auth and account routes", "kind": "rotta", "what": "GET /api/oauth/authorize"}, {"node": "Settings and integrations screens", "kind": "controllo dell'interfaccia", "what": "Approve button on /connect/:id"}],
+      "effects": [{"node": "User accounts and credentials", "kind": "state change", "what": "scoped MCP OAuth token saved for user"}]
+    },
+
+    {
+      "name": "Workout logging and progression",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Home and workout screens", "Client state store"],
+      "arrows": [
+        {"from": "Athlete", "to": "Home and workout screens", "data": "start session, log sets, weights, reps, RPE, and finish workout", "kind": "attiva", "cite": "frontend/src/views/Workout.jsx:2454", "has": "finishWorkoutNow"},
+        {"from": "Client state store", "to": "Home and workout screens", "data": "scheduled routine, prior weights, and progression targets", "kind": "legge", "cite": "frontend/src/views/Home.jsx:42", "has": "export default"},
+        {"from": "Home and workout screens", "to": "Client state store", "data": "completed workout record, updated progression weights, and PRs", "kind": "scrive", "cite": "frontend/src/store/useStore.js:734", "has": "localStorage.setItem(KEY"}
+      ],
+      "entries": [{"node": "Home and workout screens", "kind": "controllo dell'interfaccia", "what": "Start workout and Finish workout actions"}],
+      "effects": [{"node": "Client state store", "kind": "state change", "what": "completed workout and progressed targets persisted locally"}]
+    },
+    {
+      "name": "Routine planning and exercise library browsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Planning and library screens", "Exercise catalogue", "Client state store"],
+      "arrows": [
+        {"from": "Athlete", "to": "Planning and library screens", "data": "search exercises, edit weekday or rotating routines, and configure programmes", "kind": "attiva", "cite": "frontend/src/views/Plan.jsx:139", "has": "export default"},
+        {"from": "Exercise catalogue", "to": "Planning and library screens", "data": "compiled exercise metadata, translations, and 180 px media stills/clips", "kind": "legge", "cite": "frontend/src/views/Library.jsx:27", "has": "export default"},
+        {"from": "Planning and library screens", "to": "Client state store", "data": "created or edited routines, custom exercises, and weekly schedule", "kind": "scrive", "cite": "frontend/src/store/useStore.js:734", "has": "localStorage.setItem(KEY"}
+      ],
+      "entries": [{"node": "Planning and library screens", "kind": "controllo dell'interfaccia", "what": "Plan, RoutineEdit, and Library controls"}],
+      "effects": [{"node": "Client state store", "kind": "state change", "what": "routines and custom exercises updated in local state"}]
+    },
+    {
+      "name": "AI Coach plan and training advice",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "AI Coach screens", "Client API and sync bridge", "AI Coach service", "Profile training state", "Coach configuration and jobs", "Anthropic", "Openai", "Gemini AI", "OpenRouter", "MiniMax", "Ollama"],
+      "arrows": [
+        {"from": "Athlete", "to": "AI Coach screens", "data": "intake answers, review request, workout adapt request, or training question", "kind": "attiva", "cite": "frontend/src/views/CoachChat.jsx:155", "has": "askCoach"},
+        {"from": "AI Coach screens", "to": "Client API and sync bridge", "data": "Coach job request", "kind": "chiama", "cite": "frontend/src/lib/coach-api.js:117", "has": "/api/coach/ask"},
+        {"from": "Client API and sync bridge", "to": "AI Coach service", "data": "authenticated POST to /api/coach/*", "kind": "chiama", "cite": "api/coach/routes.js:122", "has": "'POST /api/coach/ask'"},
+        {"from": "Profile training state", "to": "AI Coach service", "data": "training history, routines, and body-weight summary", "kind": "legge", "cite": "api/coach/jobs.js:114", "has": "'state-' + safe(uid)"},
+        {"from": "Coach configuration and jobs", "to": "AI Coach service", "data": "decrypted provider credentials and model configuration", "kind": "legge", "cite": "api/coach/config.js:34", "has": "coach.json"},
+        {"from": "AI Coach service", "to": "Anthropic", "data": "training context prompt and structured schema", "kind": "chiama", "cite": "api/coach/core/providers.js:16", "has": "https://api.anthropic.com"},
+        {"from": "AI Coach service", "to": "Openai", "data": "training context prompt via API, Codex CLI, or ChatGPT Plan", "kind": "chiama", "cite": "api/coach/core/providers.js:26", "has": "https://api.openai.com"},
+        {"from": "AI Coach service", "to": "Gemini AI", "data": "training context prompt", "kind": "chiama", "cite": "api/coach/core/providers.js:36", "has": "https://generativelanguage.googleapis.com"},
+        {"from": "AI Coach service", "to": "OpenRouter", "data": "training context prompt", "kind": "chiama", "cite": "api/coach/core/providers.js:59", "has": "https://openrouter.ai/api/v1"},
+        {"from": "AI Coach service", "to": "MiniMax", "data": "training context prompt", "kind": "chiama", "cite": "api/coach/core/providers.js:48", "has": "https://api.minimax.io/v1"},
+        {"from": "AI Coach service", "to": "Ollama", "data": "training context prompt to OpenAI-compatible LAN model", "kind": "chiama", "cite": "api/coach/core/local-discovery.js:6", "has": "11434"},
+        {"from": "AI Coach service", "to": "Coach configuration and jobs", "data": "job transcript and pending plan proposals", "kind": "scrive", "cite": "api/coach/jobs.js:62", "has": "JSON.stringify(rec)"}
+      ],
+      "entries": [{"node": "AI Coach screens", "kind": "controllo dell'interfaccia", "what": "Coach chat submit, intake form, or review button"}],
+      "effects": [{"node": "Coach configuration and jobs", "kind": "state change", "what": "pending Coach proposal or answer recorded for approval"}]
+    },
+    {
+      "name": "On-device AI Coach request",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "AI Coach screens", "On-device AI Coach", "Client state store", "Anthropic", "Openai", "Gemini AI", "OpenRouter", "MiniMax", "Ollama"],
+      "arrows": [
+        {"from": "Athlete", "to": "AI Coach screens", "data": "local AI Coach prompt on standalone device", "kind": "attiva", "cite": "frontend/src/views/CoachChat.jsx:155", "has": "askCoach"},
+        {"from": "Client state store", "to": "On-device AI Coach", "data": "local routines and workout history", "kind": "legge", "cite": "frontend/src/lib/coach-api.js:97", "has": "localReview"},
+        {"from": "AI Coach screens", "to": "On-device AI Coach", "data": "direct local pipeline invocation", "kind": "chiama", "cite": "frontend/src/lib/coach-local.js:21", "has": "runPipeline"},
+        {"from": "On-device AI Coach", "to": "Anthropic", "data": "direct HTTPS prompt with user's key", "kind": "chiama", "cite": "api/coach/core/providers.js:16", "has": "https://api.anthropic.com"},
+        {"from": "On-device AI Coach", "to": "Openai", "data": "direct HTTPS prompt with user's key", "kind": "chiama", "cite": "api/coach/core/providers.js:26", "has": "https://api.openai.com"},
+        {"from": "On-device AI Coach", "to": "Gemini AI", "data": "direct HTTPS prompt with user's key", "kind": "chiama", "cite": "api/coach/core/providers.js:36", "has": "https://generativelanguage.googleapis.com"},
+        {"from": "On-device AI Coach", "to": "OpenRouter", "data": "direct HTTPS prompt or PKCE key exchange", "kind": "chiama", "cite": "api/coach/core/openrouter-oauth.js:8", "has": "https://openrouter.ai/auth"},
+        {"from": "On-device AI Coach", "to": "MiniMax", "data": "direct HTTPS prompt with user's key", "kind": "chiama", "cite": "api/coach/core/providers.js:48", "has": "https://api.minimax.io/v1"},
+        {"from": "On-device AI Coach", "to": "Ollama", "data": "direct LAN HTTP prompt", "kind": "chiama", "cite": "api/coach/core/local-discovery.js:6", "has": "11434"}
+      ],
+      "entries": [{"node": "AI Coach screens", "kind": "controllo dell'interfaccia", "what": "Coach submit when configured locally without a server"}],
+      "effects": [{"node": "AI Coach screens", "kind": "shown value", "what": "validated proposal or advice returned on device"}]
+    },
+    {
+      "name": "Community library item publishing and import",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Planning and library screens", "Client API and sync bridge", "Community library routes", "Shared library items", "Client state store"],
+      "arrows": [
+        {"from": "Athlete", "to": "Planning and library screens", "data": "publish, browse, report, or import shared item", "kind": "attiva", "cite": "frontend/src/views/Community.jsx:112", "has": "export default"},
+        {"from": "Planning and library screens", "to": "Client API and sync bridge", "data": "community library API call", "kind": "chiama", "cite": "frontend/src/lib/shared-api.js:26", "has": "'POST', '/api/shared'"},
+        {"from": "Client API and sync bridge", "to": "Community library routes", "data": "HTTP request to /api/shared/*", "kind": "chiama", "cite": "api/library/routes.js:162", "has": "'POST /api/shared'"},
+        {"from": "Community library routes", "to": "Shared library items", "data": "published item metadata, media blob, or report", "kind": "scrive", "cite": "api/library/store.js:37", "has": "items.json"},
+        {"from": "Shared library items", "to": "Community library routes", "data": "approved shared catalog items", "kind": "legge", "cite": "api/library/routes.js:127", "has": "'GET /api/shared'"},
+        {"from": "Planning and library screens", "to": "Client state store", "data": "imported exercise, routine, sound, or equipment profile", "kind": "scrive", "cite": "frontend/src/lib/shared-api.js:29", "has": "'/import'"}
+      ],
+      "entries": [{"node": "Planning and library screens", "kind": "controllo dell'interfaccia", "what": "Publish or Import action in Community view"}],
+      "effects": [{"node": "Shared library items", "kind": "state change", "what": "item published or moderated"}, {"node": "Client state store", "kind": "state change", "what": "imported item merged into athlete's profile"}]
+    },
+    {
+      "name": "Trainer coaching and member consent sharing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Trainer", "Settings and integrations screens", "Trainer dashboard", "Client API and sync bridge", "Trainers and sharing routes", "Trainer grants and orgs", "Profile training state"],
+      "arrows": [
+        {"from": "Athlete", "to": "Settings and integrations screens", "data": "redeem trainer invite code and grant category scopes", "kind": "attiva", "cite": "frontend/src/lib/sharing-api.js:15", "has": "/api/sharing/connect"},
+        {"from": "Settings and integrations screens", "to": "Client API and sync bridge", "data": "sharing consent grant request", "kind": "chiama", "cite": "frontend/src/lib/sharing-api.js:12", "has": "/api/sharing"},
+        {"from": "Client API and sync bridge", "to": "Trainers and sharing routes", "data": "consent grant or trainer dashboard API call", "kind": "chiama", "cite": "api/trainers/routes.js:148", "has": "'POST /api/sharing/connect'"},
+        {"from": "Trainers and sharing routes", "to": "Trainer grants and orgs", "data": "grant scopes, routine offer, and sharing audit log entry", "kind": "scrive", "cite": "api/server.js:218", "has": "org.json"},
+        {"from": "Trainer", "to": "Trainer dashboard", "data": "inspect member summary, assign routine, or post comment", "kind": "attiva", "cite": "frontend/src/lib/trainer-api.js:23", "has": "/api/trainer/assign"},
+        {"from": "Trainer dashboard", "to": "Client API and sync bridge", "data": "trainer member query or assignment", "kind": "chiama", "cite": "frontend/src/lib/trainer-api.js:21", "has": "/api/trainer/member"},
+        {"from": "Profile training state", "to": "Trainers and sharing routes", "data": "consented projection of member workouts and body stats", "kind": "legge", "cite": "api/trainers/dashboard-routes.js:145", "has": "'GET /api/trainer/member'"},
+        {"from": "Trainer grants and orgs", "to": "Trainers and sharing routes", "data": "active grant scopes and trainer permissions", "kind": "legge", "cite": "api/trainers/dashboard-routes.js:223", "has": "'POST /api/trainer/assign'"}
+      ],
+      "entries": [{"node": "Settings and integrations screens", "kind": "controllo dell'interfaccia", "what": "Connect to trainer consent form"}, {"node": "Trainer dashboard", "kind": "controllo dell'interfaccia", "what": "Assign routine or comment action"}],
+      "effects": [{"node": "Trainer grants and orgs", "kind": "state change", "what": "grant, assignment inbox item, and access log recorded"}]
+    },
+    {
+      "name": "Apple Watch, Wear OS, and Garmin workout sync",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": ["Athlete", "Client state store", "Client API and sync bridge", "Android app", "Wear OS app", "iOS app", "Apple Watch app", "Garmin Connect Mobile", "Garmin watch app"],
+      "arrows": [
+        {"from": "Client state store", "to": "Client API and sync bridge", "data": "active session snapshot, rest timer, and ready routines", "kind": "legge", "cite": "frontend/src/lib/watch-sync.js:425", "has": "buildSnapshot"},
+        {"from": "Client API and sync bridge", "to": "Android app", "data": "WatchBridge plugin snapshot push", "kind": "chiama", "cite": "frontend/src/lib/watch-sync.js:906", "has": "registerPlugin('WatchBridge')"},
+        {"from": "Android app", "to": "Wear OS app", "data": "workout snapshot over Wearable Data Layer", "kind": "trasferisce", "cite": "frontend/android/app/src/gms/java/ch/duartesantos/opengym/WatchBridgePlugin.java:177", "has": "putDataItem(put)"},
+        {"from": "Client API and sync bridge", "to": "iOS app", "data": "WatchBridge plugin snapshot push", "kind": "chiama", "cite": "frontend/ios/App/App/MainViewController.swift:53", "has": "WatchBridgePlugin"},
+        {"from": "iOS app", "to": "Apple Watch app", "data": "workout snapshot and animation clips over WatchConnectivity", "kind": "trasferisce", "cite": "frontend/ios/App/Watch/SessionStore.swift:213", "has": "WCSession"},
+        {"from": "Android app", "to": "Garmin Connect Mobile", "data": "cut-down workout snapshot via Connect IQ Mobile SDK", "kind": "trasferisce", "cite": "frontend/android/app/src/ciq/java/ch/duartesantos/opengym/GarminLink.java:367", "has": "ciq.sendMessage"},
+        {"from": "iOS app", "to": "Garmin Connect Mobile", "data": "cut-down workout snapshot via Connect IQ Mobile SDK", "kind": "trasferisce", "cite": "frontend/ios/App/App/GarminLink.swift:251", "has": "ciq.sendMessage"},
+        {"from": "Garmin Connect Mobile", "to": "Garmin watch app", "data": "Connect IQ companion message payload", "kind": "trasferisce", "cite": "frontend/garmin/source/App.mc:116", "has": "registerForPhoneAppMessages"},
+        {"from": "Athlete", "to": "Wear OS app", "data": "logged set, effort, or weigh-in on wrist", "kind": "attiva", "cite": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/MainActivity.kt:38", "has": "class MainActivity"},
+        {"from": "Athlete", "to": "Apple Watch app", "data": "logged set, effort, or weigh-in with Digital Crown", "kind": "attiva", "cite": "frontend/ios/App/Watch/OpenGymWatchApp.swift:29", "has": "struct OpenGymWatchApp"},
+        {"from": "Athlete", "to": "Garmin watch app", "data": "logged set on wrist", "kind": "attiva", "cite": "frontend/garmin/source/App.mc:106", "has": "class OpenGymApp"},
+        {"from": "Wear OS app", "to": "Android app", "data": "queued watch set events over Wearable Data Layer", "kind": "trasferisce", "cite": "frontend/android/wear/src/main/java/ch/duartesantos/opengym/wear/PhoneLink.kt:103", "has": "putDataItem(req)"},
+        {"from": "Apple Watch app", "to": "iOS app", "data": "queued watch set events over WatchConnectivity", "kind": "trasferisce", "cite": "frontend/ios/App/Watch/SessionStore.swift:1458", "has": "session.sendMessage"},
+        {"from": "Garmin watch app", "to": "Garmin Connect Mobile", "data": "queued watch set events via Communications.transmit", "kind": "trasferisce", "cite": "frontend/garmin/source/App.mc:271", "has": "Communications.transmit"},
+        {"from": "Garmin Connect Mobile", "to": "Android app", "data": "relayed Garmin set events via Connect IQ Mobile SDK", "kind": "trasferisce", "cite": "frontend/android/app/src/ciq/java/ch/duartesantos/opengym/GarminLink.java:273", "has": "registerForAppEvents"},
+        {"from": "Garmin Connect Mobile", "to": "iOS app", "data": "relayed Garmin set events via Connect IQ Mobile SDK", "kind": "trasferisce", "cite": "frontend/ios/App/App/GarminLink.swift:285", "has": "receivedMessage"},
+        {"from": "Android app", "to": "Client API and sync bridge", "data": "drained Wear OS and Garmin watch events", "kind": "trasferisce", "cite": "frontend/src/lib/watch-sync.js:925", "has": "drainWatchEvents"},
+        {"from": "iOS app", "to": "Client API and sync bridge", "data": "drained Apple Watch and Garmin watch events", "kind": "trasferisce", "cite": "frontend/src/lib/watch-sync.js:925", "has": "drainWatchEvents"},
+        {"from": "Client API and sync bridge", "to": "Client state store", "data": "watch set ticks applied back into active workout", "kind": "scrive", "cite": "frontend/src/lib/watch-sync.js:941", "has": "applyEvents(events"}
+      ],
+      "entries": [{"node": "Client API and sync bridge", "kind": "cambio di un dato", "what": "workout state change triggers snapshot push"}, {"node": "Wear OS app", "kind": "controllo dell'interfaccia", "what": "set logged on Wear OS watch"}, {"node": "Apple Watch app", "kind": "controllo dell'interfaccia", "what": "set logged on Apple Watch"}, {"node": "Garmin watch app", "kind": "controllo dell'interfaccia", "what": "set logged on Garmin watch"}],
+      "effects": [{"node": "Client state store", "kind": "state change", "what": "watch-logged sets and heart-rate samples merged into workout"}]
+    },
+    {
+      "name": "Zepp OS watch relay workout sync",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": ["Athlete", "Client state store", "Client API and sync bridge", "State sync and media routes", "Watch relay mailbox", "Zepp OS watch app"],
+      "arrows": [
+        {"from": "Client state store", "to": "Client API and sync bridge", "data": "active workout snapshot for Zepp relay", "kind": "legge", "cite": "frontend/src/lib/watch-relay.js:60", "has": "/api/watch/snapshot"},
+        {"from": "Client API and sync bridge", "to": "State sync and media routes", "data": "PUT /api/watch/snapshot and GET /api/watch/events", "kind": "chiama", "cite": "frontend/src/lib/watch-relay.js:65", "has": "/api/watch/events"},
+        {"from": "State sync and media routes", "to": "Watch relay mailbox", "data": "latest workout snapshot and event acknowledgements", "kind": "scrive", "cite": "api/server.js:2919", "has": "'PUT /api/watch/snapshot'"},
+        {"from": "Athlete", "to": "Zepp OS watch app", "data": "log sets with crown on Zepp OS watch", "kind": "attiva", "cite": "watch-zepp/page/index.js:124", "has": "Page("},
+        {"from": "Zepp OS watch app", "to": "State sync and media routes", "data": "Side Service POST /api/watch/box with watch events", "kind": "chiama", "cite": "watch-zepp/app-side/index.js:37", "has": "boxUrl(server)"},
+        {"from": "Watch relay mailbox", "to": "State sync and media routes", "data": "queued snapshot and pending watch events", "kind": "legge", "cite": "api/server.js:2951", "has": "'POST /api/watch/box'"},
+        {"from": "Client API and sync bridge", "to": "Client state store", "data": "applied watch events", "kind": "scrive", "cite": "frontend/src/App.jsx:522", "has": "startWatchRelay"}
+      ],
+      "entries": [{"node": "Zepp OS watch app", "kind": "controllo dell'interfaccia", "what": "set logged or sync triggered on Zepp OS watch"}, {"node": "State sync and media routes", "kind": "rotta", "what": "POST /api/watch/box"}],
+      "effects": [{"node": "Watch relay mailbox", "kind": "state change", "what": "snapshot and events exchanged between server and watch"}, {"node": "Client state store", "kind": "state change", "what": "watch sets applied in web or phone app"}]
+    },
+    {
+      "name": "MCP assistant training read and workout logging",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["External AI assistant", "Web gateway", "MCP HTTP server", "MCP stdio server", "Profile training state", "State sync and media routes"],
+      "arrows": [
+        {"from": "External AI assistant", "to": "Web gateway", "data": "JSON-RPC MCP tool call with scoped bearer token", "kind": "chiama", "cite": "web/nginx.conf.template:90", "has": "location = ${BASE_PATH}/mcp"},
+        {"from": "Web gateway", "to": "MCP HTTP server", "data": "proxied POST /mcp request", "kind": "chiama", "cite": "mcp/src/http.js:152", "has": "StreamableHTTPServerTransport"},
+        {"from": "External AI assistant", "to": "MCP stdio server", "data": "local stdio JSON-RPC tool invocation", "kind": "chiama", "cite": "mcp/src/index.js:56", "has": "StdioServerTransport"},
+        {"from": "Profile training state", "to": "MCP stdio server", "data": "profile JSON read directly from DATA_DIR", "kind": "legge", "cite": "mcp/src/state.js:9", "has": "OPENGYM_DATA"},
+        {"from": "MCP HTTP server", "to": "State sync and media routes", "data": "scoped GET/PUT /api/token/data requests", "kind": "chiama", "cite": "mcp/src/api-client.js:47", "has": "/api/token/data"},
+        {"from": "MCP stdio server", "to": "State sync and media routes", "data": "workout log or routine write via PUT /api/data or /api/token/data", "kind": "chiama", "cite": "mcp/src/write-tools.js:127", "has": "log_workout"},
+        {"from": "State sync and media routes", "to": "Profile training state", "data": "new logged workout or updated routine persisted atomically", "kind": "scrive", "cite": "api/server.js:3177", "has": "'PUT /api/data'"}
+      ],
+      "entries": [{"node": "MCP HTTP server", "kind": "rotta", "what": "POST /mcp"}, {"node": "MCP stdio server", "kind": "comando", "what": "node mcp/src/index.js stdio MCP tool call"}],
+      "effects": [{"node": "Profile training state", "kind": "state change", "what": "workouts or routines updated through the API"}]
+    },
+    {
+      "name": "Community routine submission and Telegram moderation",
+      "area": "funzioni principali",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Site visitor", "Developer", "Community routines pages", "Routines moderation poller", "Pending routines store", "Telegram", "GitHub"],
+      "arrows": [
+        {"from": "Site visitor", "to": "Community routines pages", "data": "routine link or plan file, metadata, and optional cover photo", "kind": "attiva", "cite": "website/routines/submit.js:20", "has": "fetch(api + path"},
+        {"from": "Community routines pages", "to": "Routines moderation poller", "data": "POST /routines/api/preview, /submit, and /copy requests", "kind": "chiama", "cite": "scripts/routines/service/server.mjs:516", "has": "handleSubmit"},
+        {"from": "Routines moderation poller", "to": "Pending routines store", "data": "validated pending routine JSON, re-encoded WebP cover, and copy counts", "kind": "scrive", "cite": "scripts/routines/service/server.mjs:392", "has": "dirs.pending"},
+        {"from": "Routines moderation poller", "to": "Telegram", "data": "moderation summary message and Approve/Reject inline keyboard", "kind": "chiama", "cite": "scripts/routines/service/server.mjs:404", "has": "sendMessage"},
+        {"from": "Developer", "to": "Telegram", "data": "tap Approve or Reject inline button", "kind": "attiva", "cite": "scripts/routines/service/server.mjs:181", "has": "inline_keyboard"},
+        {"from": "Telegram", "to": "Routines moderation poller", "data": "callback_query returned by getUpdates long-poll", "kind": "trasferisce", "cite": "scripts/routines/service/server.mjs:458", "has": "getUpdates"},
+        {"from": "Pending routines store", "to": "Routines moderation poller", "data": "pending routine JSON and cover image", "kind": "legge", "cite": "scripts/routines/service/server.mjs:412", "has": "fs.readFileSync(file"},
+        {"from": "Routines moderation poller", "to": "GitHub", "data": "commit approved routine and cover to routines-inbox branch", "kind": "chiama", "cite": "scripts/routines/service/server.mjs:233", "has": "routines/community/"}
+      ],
+      "entries": [{"node": "Community routines pages", "kind": "controllo dell'interfaccia", "what": "Submit routine form"}, {"node": "Routines moderation poller", "kind": "messaggio", "what": "Telegram getUpdates callback_query"}],
+      "effects": [{"node": "GitHub", "kind": "state change", "what": "approved community routine committed to routines-inbox branch"}, {"node": "Pending routines store", "kind": "state change", "what": "pending submission removed or copy count saved"}]
+    },
+
+    {
+      "name": "Multi-device training state synchronization",
+      "area": "dati dell'utente",
+      "types": ["dati", "tecnico"],
+      "nodes": ["Client state store", "Client API and sync bridge", "State sync and media routes", "Profile training state"],
+      "arrows": [
+        {"from": "Client state store", "to": "Client API and sync bridge", "data": "debounced local state snapshot with revision and field stamps", "kind": "legge", "cite": "frontend/src/store/useStore.js:881", "has": "api('/api/data'"},
+        {"from": "Client API and sync bridge", "to": "State sync and media routes", "data": "GET /api/data/rev, GET /api/data, and PUT /api/data", "kind": "chiama", "cite": "frontend/src/store/useStore.js:802", "has": "/api/data/rev"},
+        {"from": "Profile training state", "to": "State sync and media routes", "data": "current server revision and document for pull or 409 conflict merge", "kind": "legge", "cite": "api/server.js:3133", "has": "'GET /api/data'"},
+        {"from": "State sync and media routes", "to": "Profile training state", "data": "validated merged profile state written atomically", "kind": "scrive", "cite": "api/server.js:3177", "has": "'PUT /api/data'"},
+        {"from": "Client API and sync bridge", "to": "Client state store", "data": "pulled or conflict-merged state with server write ID", "kind": "scrive", "cite": "frontend/src/store/useStore.js:734", "has": "localStorage.setItem(KEY"}
+      ],
+      "entries": [{"node": "Client state store", "kind": "cambio di un dato", "what": "local mutation schedules debounced pushState"}, {"node": "State sync and media routes", "kind": "rotta", "what": "GET /api/data and PUT /api/data"}],
+      "effects": [{"node": "Profile training state", "kind": "state change", "what": "server state-<uid>.json updated to next revision"}, {"node": "Client state store", "kind": "state change", "what": "device localStorage and native mirror synced"}]
+    },
+    {
+      "name": "Custom exercise media upload and garbage collection",
+      "area": "dati dell'utente",
+      "types": ["dati", "operativo"],
+      "nodes": ["Athlete", "Planning and library screens", "Client API and sync bridge", "Web gateway", "State sync and media routes", "Uploaded custom media"],
+      "arrows": [
+        {"from": "Athlete", "to": "Planning and library screens", "data": "photo, GIF, video, or custom rest-timer audio file", "kind": "attiva", "cite": "frontend/src/sheets.jsx:1579", "has": "<OwnExerciseMedia ex={ex} />"},
+        {"from": "Planning and library screens", "to": "Client API and sync bridge", "data": "SHA-256 content-addressed media upload", "kind": "chiama", "cite": "frontend/src/lib/media-sync.js:199", "has": "apiUpload('/api/media/' + h"},
+        {"from": "Client API and sync bridge", "to": "Web gateway", "data": "streaming PUT /api/media/{hash} upload", "kind": "chiama", "cite": "web/nginx.conf.template:135", "has": "location ^~ ${BASE_PATH}/api/media/"},
+        {"from": "Web gateway", "to": "State sync and media routes", "data": "unbuffered media stream up to MEDIA_UPLOAD_MAX", "kind": "chiama", "cite": "api/server.js:2271", "has": "'PUT /api/media/{hash}'"},
+        {"from": "State sync and media routes", "to": "Uploaded custom media", "data": "magic-byte-verified media blob or hourly GC sweep deletion", "kind": "scrive", "cite": "api/server.js:2225", "has": "setInterval(mediaSweepAll"},
+        {"from": "Uploaded custom media", "to": "State sync and media routes", "data": "owner-scoped media bytes on GET /api/media/{hash}", "kind": "legge", "cite": "api/server.js:2280", "has": "'GET /api/media/{hash}'"}
+      ],
+      "entries": [{"node": "Planning and library screens", "kind": "controllo dell'interfaccia", "what": "attach media file to exercise, workout, or progress photo"}, {"node": "State sync and media routes", "kind": "orario", "what": "hourly mediaSweepAll garbage collection timer"}],
+      "effects": [{"node": "Uploaded custom media", "kind": "state change", "what": "verified media stored or unreferenced media pruned after grace period"}]
+    },
+    {
+      "name": "Account deletion and full data erasure",
+      "area": "dati dell'utente",
+      "types": ["dati", "funzionale"],
+      "nodes": ["Athlete", "Settings and integrations screens", "Client API and sync bridge", "Auth and account routes", "User accounts and credentials", "Profile training state", "Watch relay mailbox", "Uploaded custom media", "Coach configuration and jobs", "Integration connections and outbox", "Trainer grants and orgs", "Shared library items"],
+      "arrows": [
+        {"from": "Athlete", "to": "Settings and integrations screens", "data": "confirm account deletion", "kind": "attiva", "cite": "frontend/src/components/DeleteAccount.jsx:37", "has": "DeleteAccountSheet"},
+        {"from": "Settings and integrations screens", "to": "Client API and sync bridge", "data": "POST /api/account/delete request", "kind": "chiama", "cite": "frontend/src/store/useStore.js:2139", "has": "/api/account/delete"},
+        {"from": "Client API and sync bridge", "to": "Auth and account routes", "data": "authenticated deletion request", "kind": "chiama", "cite": "api/server.js:2804", "has": "'POST /api/account/delete'"},
+        {"from": "Auth and account routes", "to": "User accounts and credentials", "data": "removal of user, passkeys, subscriptions, watch links, and tokens", "kind": "scrive", "cite": "api/server.js:1582", "has": "db.users = db.users.filter"},
+        {"from": "Auth and account routes", "to": "Profile training state", "data": "deletion of state-<uid>.json", "kind": "scrive", "cite": "api/server.js:1591", "has": "fs.unlinkSync(stateFile(u.id))"},
+        {"from": "Auth and account routes", "to": "Watch relay mailbox", "data": "deletion of watch-<uid>.json", "kind": "scrive", "cite": "api/server.js:1592", "has": "fs.unlinkSync(watchFile(u.id))"},
+        {"from": "Auth and account routes", "to": "Uploaded custom media", "data": "deletion of user uploads directory", "kind": "scrive", "cite": "api/server.js:1597", "has": "MEDIA.removeUser(u.id)"},
+        {"from": "Auth and account routes", "to": "Coach configuration and jobs", "data": "deletion of user Coach credentials and job history", "kind": "scrive", "cite": "api/server.js:1595", "has": "coachJobs.removeUser(u.id)"},
+        {"from": "Auth and account routes", "to": "Integration connections and outbox", "data": "deletion of user webhook/Strava connections", "kind": "scrive", "cite": "api/server.js:1599", "has": "integrations.removeUser(u.id)"},
+        {"from": "Auth and account routes", "to": "Trainer grants and orgs", "data": "removal of org roles/grants and sharing access log anonymization", "kind": "scrive", "cite": "api/server.js:1602", "has": "org.removeUser(u.id)"},
+        {"from": "Auth and account routes", "to": "Shared library items", "data": "withdrawal of items published by the user", "kind": "scrive", "cite": "api/server.js:1607", "has": "library.removeUser(u.id)"}
+      ],
+      "entries": [{"node": "Settings and integrations screens", "kind": "controllo dell'interfaccia", "what": "Delete account confirmation"}],
+      "effects": [{"node": "User accounts and credentials", "kind": "state change", "what": "all account files, watch mailbox, media, Coach data, integration records, trainer grants, and shared items erased"}]
+    },
+    {
+      "name": "Scheduled WebDAV backup",
+      "area": "dati dell'utente",
+      "types": ["dati", "operativo"],
+      "nodes": ["Athlete", "Settings and integrations screens", "Client state store", "Client API and sync bridge", "WebDAV server"],
+      "arrows": [
+        {"from": "Athlete", "to": "Settings and integrations screens", "data": "WebDAV folder URL, credentials, or manual backup tap", "kind": "attiva", "cite": "frontend/src/components/WebDavBackup.jsx:94", "has": "runBackup"},
+        {"from": "Client state store", "to": "Client API and sync bridge", "data": "full profile JSON snapshot", "kind": "legge", "cite": "frontend/src/App.jsx:172", "has": "useDailyWebdav"},
+        {"from": "Settings and integrations screens", "to": "Client API and sync bridge", "data": "trigger WebDAV backup or restore", "kind": "chiama", "cite": "frontend/src/lib/webdav-run.js:68", "has": "export function runBackup"},
+        {"from": "Client API and sync bridge", "to": "WebDAV server", "data": "dated backup JSON and index file via WebDAV PUT/GET", "kind": "chiama", "cite": "frontend/src/lib/webdav-run.js:58", "has": "davClient"}
+      ],
+      "entries": [{"node": "Client API and sync bridge", "kind": "orario", "what": "useDailyWebdav daily interval on boot"}, {"node": "Settings and integrations screens", "kind": "controllo dell'interfaccia", "what": "Back up now button"}],
+      "effects": [{"node": "WebDAV server", "kind": "state change", "what": "daily dated JSON backup written and pruned to 14 copies"}]
+    },
+    {
+      "name": "Hevy workout history import",
+      "area": "dati dell'utente",
+      "types": ["dati", "funzionale"],
+      "nodes": ["Athlete", "Settings and integrations screens", "Client API and sync bridge", "Hevy", "Client state store"],
+      "arrows": [
+        {"from": "Athlete", "to": "Settings and integrations screens", "data": "Hevy developer API key", "kind": "attiva", "cite": "frontend/src/sheets.jsx:70", "has": "importHevyData"},
+        {"from": "Settings and integrations screens", "to": "Client API and sync bridge", "data": "start paginated Hevy import", "kind": "chiama", "cite": "frontend/src/lib/import-hevy.js:56", "has": "fetchHevyPages"},
+        {"from": "Client API and sync bridge", "to": "Hevy", "data": "authenticated GET requests for workouts and routines", "kind": "chiama", "cite": "frontend/src/lib/import-hevy.js:40", "has": "'api-key': apiKey"},
+        {"from": "Client API and sync bridge", "to": "Client state store", "data": "mapped openGym routines and workout history", "kind": "scrive", "cite": "frontend/src/sheets.jsx:70", "has": "mergeHevyRoutines"}
+      ],
+      "entries": [{"node": "Settings and integrations screens", "kind": "controllo dell'interfaccia", "what": "Import from Hevy sheet"}],
+      "effects": [{"node": "Client state store", "kind": "state change", "what": "imported Hevy routines and workouts merged into local state"}]
+    },
+
+    {
+      "name": "Strava activity upload and webhook delivery",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": ["State sync and media routes", "Integrations routes and outbox", "Integration connections and outbox", "Strava", "Outbound webhook receiver"],
+      "arrows": [
+        {"from": "State sync and media routes", "to": "Integrations routes and outbox", "data": "state diff detecting finished workout, PR, or weigh-in", "kind": "chiama", "cite": "api/server.js:523", "has": "integrations.onStateWrite"},
+        {"from": "Integrations routes and outbox", "to": "Integration connections and outbox", "data": "queued outbound delivery job", "kind": "scrive", "cite": "api/integrations/outbox.js:91", "has": "atomicWrite(file"},
+        {"from": "Integration connections and outbox", "to": "Integrations routes and outbox", "data": "due job and sealed OAuth tokens or webhook secret", "kind": "legge", "cite": "api/integrations/outbox.js:164", "has": "setInterval(run"},
+        {"from": "Integrations routes and outbox", "to": "Strava", "data": "OAuth token refresh and POST /api/v3/activities", "kind": "chiama", "cite": "api/integrations/providers/strava.js:23", "has": "https://www.strava.com/api/v3/activities"},
+        {"from": "Integrations routes and outbox", "to": "Outbound webhook receiver", "data": "HMAC-signed event JSON payload", "kind": "chiama", "cite": "api/integrations/providers/webhook.js:143", "has": "deliver"}
+      ],
+      "entries": [{"node": "State sync and media routes", "kind": "cambio di un dato", "what": "PUT /api/data state write triggers integrations.onStateWrite"}, {"node": "Integrations routes and outbox", "kind": "orario", "what": "5-second outbox retry loop"}],
+      "effects": [{"node": "Strava", "kind": "state change", "what": "completed workout uploaded as Strava activity"}, {"node": "Outbound webhook receiver", "kind": "state change", "what": "signed webhook event delivered"}]
+    },
+    {
+      "name": "Apple Health and Health Connect bidirectional sync",
+      "area": "integrazioni esterne",
+      "types": ["dati", "hardware"],
+      "nodes": ["Client state store", "Client API and sync bridge", "Android app", "Health Connect", "iOS app", "Apple Health"],
+      "arrows": [
+        {"from": "Client state store", "to": "Client API and sync bridge", "data": "finished workouts and body-weight entries", "kind": "legge", "cite": "frontend/src/lib/health-sync.js:44", "has": "HealthConnect"},
+        {"from": "Client API and sync bridge", "to": "Android app", "data": "HealthConnect plugin read/write calls", "kind": "chiama", "cite": "frontend/android/app/src/main/java/ch/duartesantos/opengym/MainActivity.java:28", "has": "HealthConnectPlugin"},
+        {"from": "Android app", "to": "Health Connect", "data": "workout sessions and weight records", "kind": "scrive", "cite": "frontend/android/app/src/main/java/ch/duartesantos/opengym/HealthConnectPlugin.java:139", "has": "HealthConnectClient"},
+        {"from": "Health Connect", "to": "Android app", "data": "weigh-ins and heart-rate samples", "kind": "legge", "cite": "frontend/android/app/src/main/java/ch/duartesantos/opengym/HealthConnectPlugin.java:140", "has": "HealthConnectClient"},
+        {"from": "Client API and sync bridge", "to": "iOS app", "data": "AppleHealth plugin read/write calls", "kind": "chiama", "cite": "frontend/ios/App/App/MainViewController.swift:54", "has": "AppleHealthPlugin"},
+        {"from": "iOS app", "to": "Apple Health", "data": "HKWorkout and body-mass samples", "kind": "scrive", "cite": "frontend/ios/App/App/AppleHealthPlugin.swift:46", "has": "HKHealthStore"},
+        {"from": "Apple Health", "to": "iOS app", "data": "body-mass and heart-rate samples", "kind": "legge", "cite": "frontend/ios/App/App/AppleHealthPlugin.swift:74", "has": "HKHealthStore"},
+        {"from": "Client API and sync bridge", "to": "Client state store", "data": "imported weigh-ins and per-set heart rates", "kind": "scrive", "cite": "frontend/src/App.jsx:531", "has": "syncHealth"}
+      ],
+      "entries": [{"node": "Client API and sync bridge", "kind": "cambio di un dato", "what": "workout completion or foreground resume invokes syncHealth"}],
+      "effects": [{"node": "Health Connect", "kind": "state change", "what": "Android health records written"}, {"node": "Apple Health", "kind": "state change", "what": "iOS HealthKit records written"}, {"node": "Client state store", "kind": "state change", "what": "body weight and heart-rate samples imported"}]
+    },
+    {
+      "name": "Gym location lookup and geofence reminder",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "hardware"],
+      "nodes": ["Athlete", "Settings and integrations screens", "Client API and sync bridge", "OpenStreetMap", "Photon geocoder", "Android app", "iOS app"],
+      "arrows": [
+        {"from": "Athlete", "to": "Settings and integrations screens", "data": "search gym address and pick coordinates on map", "kind": "attiva", "cite": "frontend/src/views/GymReminder.jsx:71", "has": "export default"},
+        {"from": "Settings and integrations screens", "to": "Client API and sync bridge", "data": "place search and map tile display", "kind": "chiama", "cite": "frontend/src/components/GymMap.jsx:42", "has": "TILES"},
+        {"from": "Client API and sync bridge", "to": "OpenStreetMap", "data": "Nominatim search query and Leaflet map tiles", "kind": "chiama", "cite": "frontend/src/lib/gym-places.js:25", "has": "https://nominatim.openstreetmap.org/search"},
+        {"from": "Client API and sync bridge", "to": "Photon geocoder", "data": "fallback place search query", "kind": "chiama", "cite": "frontend/src/lib/gym-places.js:26", "has": "https://photon.komoot.io"},
+        {"from": "Settings and integrations screens", "to": "Android app", "data": "register native proximity alert geofences", "kind": "chiama", "cite": "frontend/android/app/src/main/java/ch/duartesantos/opengym/MainActivity.java:41", "has": "GymReminderPlugin"},
+        {"from": "Settings and integrations screens", "to": "iOS app", "data": "register CoreLocation region monitoring geofences", "kind": "chiama", "cite": "frontend/ios/App/App/MainViewController.swift:51", "has": "GymReminderPlugin"}
+      ],
+      "entries": [{"node": "Settings and integrations screens", "kind": "controllo dell'interfaccia", "what": "Gym reminder place search and save"}],
+      "effects": [{"node": "Android app", "kind": "state change", "what": "on-device gym geofence registered"}, {"node": "iOS app", "kind": "state change", "what": "on-device gym geofence registered"}]
+    },
+    {
+      "name": "openNutrition daily summary fetch",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Trainer", "Settings and integrations screens", "Client API and sync bridge", "Trainer dashboard", "Trainers and sharing routes", "openNutrition"],
+      "arrows": [
+        {"from": "Athlete", "to": "Settings and integrations screens", "data": "link openNutrition server URL and pairing code or summary:read token", "kind": "attiva", "cite": "frontend/src/views/Integrations.jsx:176", "has": "case 'opennutrition'"},
+        {"from": "Settings and integrations screens", "to": "Client API and sync bridge", "data": "redeem openNutrition pairing code and refresh daily summary", "kind": "chiama", "cite": "frontend/src/lib/sister-nutrition.js:193", "has": "/api/v1/integration/pair/redeem"},
+        {"from": "Client API and sync bridge", "to": "openNutrition", "data": "direct GET /api/v1/integration/summary with device token", "kind": "chiama", "cite": "frontend/src/lib/sister-nutrition.js:168", "has": "/api/v1/integration/summary"},
+        {"from": "Trainer", "to": "Trainer dashboard", "data": "open member detail with nutrition scope granted", "kind": "attiva", "cite": "frontend/src/lib/trainer-api.js:21", "has": "/api/trainer/member"},
+        {"from": "Trainer dashboard", "to": "Trainers and sharing routes", "data": "GET /api/trainer/member request", "kind": "chiama", "cite": "api/trainers/dashboard-routes.js:145", "has": "'GET /api/trainer/member'"},
+        {"from": "Trainers and sharing routes", "to": "openNutrition", "data": "GET /api/v1/integration/summary with member's read-only token", "kind": "chiama", "cite": "api/sources/nutrition.js:63", "has": "/api/v1/integration/summary"}
+      ],
+      "entries": [{"node": "Settings and integrations screens", "kind": "controllo dell'interfaccia", "what": "Link openNutrition card in Settings -> Integrations"}, {"node": "Trainer dashboard", "kind": "controllo dell'interfaccia", "what": "open member detail view"}],
+      "effects": [{"node": "Settings and integrations screens", "kind": "shown value", "what": "daily nutrition and fasting summary cached locally on device"}, {"node": "Trainer dashboard", "kind": "shown value", "what": "daily nutrition summary displayed when NUTRITION_SOURCE=opennutrition"}]
+    },
+    {
+      "name": "Exercise video playback on Youtube",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Athlete", "Planning and library screens", "Youtube"],
+      "arrows": [
+        {"from": "Athlete", "to": "Planning and library screens", "data": "tap exercise demonstration video", "kind": "attiva", "cite": "frontend/src/components/YouTubeVideo.jsx:19", "has": "youtube.com/watch"},
+        {"from": "Planning and library screens", "to": "Youtube", "data": "embedded privacy-enhanced iframe load", "kind": "usa", "cite": "frontend/src/components/YouTubeVideo.jsx:24", "has": "https://www.youtube-nocookie.com/embed/"}
+      ],
+      "entries": [{"node": "Planning and library screens", "kind": "controllo dell'interfaccia", "what": "tap video preview thumbnail"}],
+      "effects": [{"node": "Planning and library screens", "kind": "shown value", "what": "YouTube exercise video played inside CSP-allowed iframe"}]
+    },
+    {
+      "name": "Android sideload update check and website stats fetch",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["Site visitor", "Marketing and docs website", "Android app", "Client API and sync bridge", "GitHub", "Discord", "Umami"],
+      "arrows": [
+        {"from": "Android app", "to": "Client API and sync bridge", "data": "check latest APK release version and checksum", "kind": "chiama", "cite": "frontend/src/lib/update.js:55", "has": "checkForUpdate"},
+        {"from": "Client API and sync bridge", "to": "GitHub", "data": "GET /repos/DuarteSantos8/openGym/releases/latest", "kind": "chiama", "cite": "frontend/src/lib/update.js:17", "has": "releases/latest"},
+        {"from": "Site visitor", "to": "Marketing and docs website", "data": "load opengym.ch page", "kind": "attiva", "cite": "website/index.html:6", "has": "openGym"},
+        {"from": "Marketing and docs website", "to": "GitHub", "data": "idle fetch of repo stars and release timeline", "kind": "chiama", "cite": "website/site.js:6", "has": "https://api.github.com/repos/DuarteSantos8/openGym"},
+        {"from": "Marketing and docs website", "to": "Discord", "data": "idle fetch of Discord invite member counts", "kind": "chiama", "cite": "website/site.js:12", "has": "https://discord.com/api/v10/invites/"},
+        {"from": "Marketing and docs website", "to": "Umami", "data": "page view analytics script beacon", "kind": "usa", "cite": "website/about.html:33", "has": "stats.duarte-santos.ch/script.js"}
+      ],
+      "entries": [{"node": "Android app", "kind": "avvio di un processo", "what": "sideload APK checks for updates"}, {"node": "Marketing and docs website", "kind": "rotta", "what": "GET / on opengym.ch"}],
+      "effects": [{"node": "Android app", "kind": "shown value", "what": "update banner offered with APK download URL"}, {"node": "Marketing and docs website", "kind": "shown value", "what": "live star, release, and Discord counts rendered"}]
+    },
+
+    {
+      "name": "Scheduled workout, check-in, nudge, and rest-timer push notifications",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": ["Home and workout screens", "Push notification routes and scheduler", "User accounts and credentials", "Profile training state", "Audit log and secrets", "Web Push service", "Service worker", "Athlete"],
+      "arrows": [
+        {"from": "Home and workout screens", "to": "Push notification routes and scheduler", "data": "rest timer duration scheduled via POST /api/push/rest-timer", "kind": "chiama", "cite": "frontend/src/store/useUI.js:48", "has": "/api/push/rest-timer"},
+        {"from": "User accounts and credentials", "to": "Push notification routes and scheduler", "data": "browser push subscriptions and last reminder dates", "kind": "legge", "cite": "api/server.js:661", "has": "db.subs.some"},
+        {"from": "Profile training state", "to": "Push notification routes and scheduler", "data": "user timezone, reminder time, schedule, and workouts", "kind": "legge", "cite": "api/server.js:666", "has": "stateSummary(user.id)"},
+        {"from": "Audit log and secrets", "to": "Push notification routes and scheduler", "data": "VAPID signing key pair", "kind": "legge", "cite": "api/server.js:296", "has": "webpush.setVapidDetails"},
+        {"from": "Push notification routes and scheduler", "to": "Web Push service", "data": "VAPID-signed encrypted push payload", "kind": "chiama", "cite": "api/server.js:372", "has": "webpush.sendNotification"},
+        {"from": "Web Push service", "to": "Service worker", "data": "browser push event", "kind": "trasferisce", "cite": "frontend/public/sw.js:205", "has": "addEventListener('push'"},
+        {"from": "Service worker", "to": "Athlete", "data": "system notification banner", "kind": "trasferisce", "cite": "frontend/public/sw.js:214", "has": "showNotification"}
+      ],
+      "entries": [{"node": "Push notification routes and scheduler", "kind": "orario", "what": "10-second reminder/nudge/check-in/wrapped interval"}, {"node": "Home and workout screens", "kind": "controllo dell'interfaccia", "what": "rest timer start schedules push"}],
+      "effects": [{"node": "Service worker", "kind": "shown value", "what": "notification displayed to athlete"}]
+    },
+
+    {
+      "name": "Administrator dashboard user, invite, audit, and Coach setup",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Admin dashboard", "Admin routes and recovery socket", "AI Coach service", "Community library routes", "User accounts and credentials", "Audit log and secrets", "Coach configuration and jobs", "Shared library items"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin dashboard", "data": "manage users, create invites, inspect audit log, configure Coach, or moderate shared items", "kind": "attiva", "cite": "frontend/src/views/Admin.jsx:438", "has": "/api/admin/users"},
+        {"from": "Admin dashboard", "to": "Admin routes and recovery socket", "data": "admin HTTP API requests", "kind": "chiama", "cite": "frontend/src/views/Admin.jsx:313", "has": "/api/admin/invites/new"},
+        {"from": "Admin routes and recovery socket", "to": "User accounts and credentials", "data": "disable/delete user, promote role, or issue invite/recovery code", "kind": "scrive", "cite": "api/server.js:3537", "has": "'POST /api/admin/invites/new'"},
+        {"from": "Audit log and secrets", "to": "Admin routes and recovery socket", "data": "recent audit log entries", "kind": "legge", "cite": "api/server.js:3570", "has": "'GET /api/admin/audit'"},
+        {"from": "Admin dashboard", "to": "AI Coach service", "data": "provider credentials, model config, and connection test", "kind": "chiama", "cite": "frontend/src/views/AdminCoach.jsx:94", "has": "/api/admin/coach/config"},
+        {"from": "AI Coach service", "to": "Coach configuration and jobs", "data": "encrypted provider keys and Coach configuration", "kind": "scrive", "cite": "api/coach/routes.js:271", "has": "'POST /api/admin/coach/config'"},
+        {"from": "Admin dashboard", "to": "Community library routes", "data": "approve, hide, or ban community items", "kind": "chiama", "cite": "frontend/src/lib/shared-api.js:41", "has": "/api/admin/shared/"},
+        {"from": "Community library routes", "to": "Shared library items", "data": "updated moderation state", "kind": "scrive", "cite": "api/library/moderation.js:86", "has": "'POST /api/admin/shared/{id}'"}
+      ],
+      "entries": [{"node": "Admin dashboard", "kind": "controllo dell'interfaccia", "what": "Admin dashboard user, invite, Coach, and moderation controls"}],
+      "effects": [{"node": "User accounts and credentials", "kind": "state change", "what": "users, invites, or roles updated"}, {"node": "Coach configuration and jobs", "kind": "state change", "what": "Coach settings saved"}, {"node": "Shared library items", "kind": "state change", "what": "shared item moderation status updated"}]
+    },
+    {
+      "name": "Local server account recovery over admin socket",
+      "area": "amministrazione",
+      "types": ["operativo"],
+      "nodes": ["Administrator", "Admin routes and recovery socket", "User accounts and credentials", "Audit log and secrets"],
+      "arrows": [
+        {"from": "Administrator", "to": "Admin routes and recovery socket", "data": "node recover.js command querying local admin.sock", "kind": "attiva", "cite": "api/recover.js:33", "has": "askAdminSocket"},
+        {"from": "Admin routes and recovery socket", "to": "User accounts and credentials", "data": "one-time 24-hour recovery code and global session invalidation", "kind": "scrive", "cite": "api/server.js:3793", "has": "startAdminSocket"},
+        {"from": "Admin routes and recovery socket", "to": "Audit log and secrets", "data": "recovery issuance audit entry", "kind": "scrive", "cite": "api/admin-socket.js:52", "has": "startAdminSocket"}
+      ],
+      "entries": [{"node": "Admin routes and recovery socket", "kind": "comando", "what": "node api/recover.js \"<profile name>\""}],
+      "effects": [{"node": "User accounts and credentials", "kind": "state change", "what": "one-time recovery code created and existing sessions revoked"}]
+    },
+
+    {
+      "name": "Nginx single-origin gateway and static serving",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Browser", "Web gateway", "Web app", "Exercise catalogue", "API server", "MCP HTTP server"],
+      "arrows": [
+        {"from": "Browser", "to": "Web gateway", "data": "HTTP/HTTPS requests for SPA, exercise media, /api, /mcp, and /.well-known", "kind": "chiama", "cite": "web/nginx.conf.template:17", "has": "listen ${NGINX_PORT}"},
+        {"from": "Web app", "to": "Web gateway", "data": "built static JS/CSS/HTML bundle copied into /usr/share/nginx/html", "kind": "legge", "cite": "web/Dockerfile:83", "has": "COPY --from=build /app/frontend/dist"},
+        {"from": "Exercise catalogue", "to": "Web gateway", "data": "180 px exercise stills and clips served under /exercise-media/", "kind": "legge", "cite": "web/nginx.conf.template:209", "has": "/exercise-media/"},
+        {"from": "Web gateway", "to": "API server", "data": "proxied /api/* and /.well-known/* requests with BASE_PATH stripped", "kind": "chiama", "cite": "web/nginx.conf.template:63", "has": "proxy_pass $api_upstream"},
+        {"from": "Web gateway", "to": "MCP HTTP server", "data": "proxied POST /mcp JSON-RPC requests", "kind": "chiama", "cite": "web/nginx.conf.template:94", "has": "proxy_pass $mcp_upstream/mcp"}
+      ],
+      "entries": [{"node": "Web gateway", "kind": "rotta", "what": "incoming HTTP traffic on NGINX_PORT"}],
+      "effects": [{"node": "Browser", "kind": "returned value", "what": "single-origin SPA, media, and proxied API/MCP responses with CSP headers"}]
+    },
+    {
+      "name": "Service worker offline caching and media LRU",
+      "area": "esercizio",
+      "types": ["tecnico"],
+      "nodes": ["Browser", "Service worker", "Web gateway"],
+      "arrows": [
+        {"from": "Browser", "to": "Service worker", "data": "install, activate, and same-origin GET fetch events", "kind": "attiva", "cite": "frontend/public/sw.js:267", "has": "addEventListener('fetch'"},
+        {"from": "Service worker", "to": "Web gateway", "data": "precached shell, hashed chunks, and exercise media fetches", "kind": "chiama", "cite": "frontend/public/sw.js:49", "has": "fetch('index.html'"},
+        {"from": "Service worker", "to": "Browser", "data": "cached shell or byte-range 206 media slice when offline or slow", "kind": "trasferisce", "cite": "frontend/public/sw.js:186", "has": "slice(hit, range)"}
+      ],
+      "entries": [{"node": "Service worker", "kind": "avvio di un processo", "what": "Service Worker install/activate and fetch interception"}],
+      "effects": [{"node": "Browser", "kind": "shown value", "what": "offline app boot and bounded 150 MB exercise media cache"}]
+    },
+    {
+      "name": "AI Coach weekly review cadence and cache warmup",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Coach cadence and warmup scheduler", "AI Coach service", "Ollama", "User accounts and credentials"],
+      "arrows": [
+        {"from": "User accounts and credentials", "to": "Coach cadence and warmup scheduler", "data": "active consented user list", "kind": "legge", "cite": "api/server.js:3650", "has": "startCadence"},
+        {"from": "Coach cadence and warmup scheduler", "to": "AI Coach service", "data": "scheduled weekly review job enqueue", "kind": "chiama", "cite": "api/coach/cadence.js:52", "has": "enqueue"},
+        {"from": "Coach cadence and warmup scheduler", "to": "Ollama", "data": "periodic prompt prefix cache warmup request", "kind": "chiama", "cite": "api/coach/warmup.js:29", "has": "export async function warmOnce"}
+      ],
+      "entries": [{"node": "Coach cadence and warmup scheduler", "kind": "orario", "what": "cadence interval and warmup interval started at API boot"}],
+      "effects": [{"node": "AI Coach service", "kind": "state change", "what": "due weekly reviews enqueued and local model caches kept warm"}]
+    },
+    {
+      "name": "Site failover health check on Cloudflare Workers",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Cloudflare Workers", "Failover health check", "Marketing and docs website", "Cloudflare"],
+      "arrows": [
+        {"from": "Cloudflare Workers", "to": "Failover health check", "data": "every-minute Cron Trigger invocation", "kind": "attiva", "cite": "cloudflare/wrangler.jsonc:17", "has": "* * * * *"},
+        {"from": "Failover health check", "to": "Marketing and docs website", "data": "four HEAD probes 15 s apart against opengym.ch", "kind": "chiama", "cite": "cloudflare/worker.js:59", "has": "failover-check"},
+        {"from": "Failover health check", "to": "Cloudflare", "data": "POST or DELETE opengym.ch/* Worker route on state transition", "kind": "chiama", "cite": "cloudflare/worker.js:84", "has": "workers/routes"}
+      ],
+      "entries": [{"node": "Failover health check", "kind": "orario", "what": "Cloudflare Cron Trigger * * * * *"}],
+      "effects": [{"node": "Cloudflare", "kind": "state change", "what": "fallback Worker route added during homelab outage and removed on recovery"}]
+    },
+    {
+      "name": "CI test, Docker image publish, iOS simulator, and GitHub Pages demo pipeline",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "CI test and release workflows", "Weekly audit workflow", "Github Actions", "Gitlab CI", "Docker Hub", "GitHub", "Github Pages", "Gitlab"],
+      "arrows": [
+        {"from": "Developer", "to": "CI test and release workflows", "data": "git push, pull request, or v* release tag", "kind": "attiva", "cite": ".github/workflows/test.yml:16", "has": "pull_request:"},
+        {"from": "CI test and release workflows", "to": "Github Actions", "data": "frontend, API, MCP, catalogue, routines, Android, iOS, and image jobs", "kind": "chiama", "cite": ".github/workflows/test.yml:137", "has": "frontend:"},
+        {"from": "Weekly audit workflow", "to": "Github Actions", "data": "Monday dependency audit and timezone/clock robustness matrix", "kind": "chiama", "cite": ".github/workflows/audit.yml:16", "has": "23 4 * * 1"},
+        {"from": "Docker Hub", "to": "CI test and release workflows", "data": "Node and nginx base container images", "kind": "legge", "cite": "api/Dockerfile:14", "has": "FROM node:26-alpine"},
+        {"from": "CI test and release workflows", "to": "GitHub", "data": "multi-arch opengym-{api,web,mcp} OCI images pushed to GHCR", "kind": "scrive", "cite": ".github/workflows/docker-publish.yml:97", "has": "ghcr.io/"},
+        {"from": "CI test and release workflows", "to": "Github Pages", "data": "static VITE_DEMO=1 frontend and 180 px media artifact", "kind": "scrive", "cite": ".github/workflows/pages.yml:64", "has": "actions/deploy-pages"},
+        {"from": "CI test and release workflows", "to": "Gitlab", "data": "fast-forward repository mirror push of main and tags", "kind": "scrive", "cite": ".github/workflows/mirror.yml:14", "has": "GITLAB_MIRROR_TOKEN"},
+        {"from": "Gitlab", "to": "Gitlab CI", "data": "mirrored branch/tag triggers secondary build and scan pipeline", "kind": "attiva", "cite": ".gitlab-ci.yml:38", "has": "stages:"}
+      ],
+      "entries": [{"node": "CI test and release workflows", "kind": "evento del repository", "what": "push, pull request, or release published"}, {"node": "Weekly audit workflow", "kind": "orario", "what": "Monday 04:23 UTC cron"}],
+      "effects": [{"node": "GitHub", "kind": "state change", "what": "GHCR Docker images published"}, {"node": "Github Pages", "kind": "state change", "what": "live browser demo deployed"}, {"node": "Gitlab", "kind": "state change", "what": "mirror synced and GitLab CI triggered"}]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"},
+    {"path": "api", "manifest": "api/package.json", "kind": "npm-package"},
+    {"path": "frontend", "manifest": "frontend/package.json", "kind": "npm-package"},
+    {"path": "mcp", "manifest": "mcp/package.json", "kind": "npm-package"},
+    {"path": "watch-zepp", "manifest": "watch-zepp/package.json", "kind": "npm-package"},
+    {"path": "frontend/android", "manifest": "frontend/android/build.gradle", "kind": "gradle-project"},
+    {"path": "frontend/android/app", "manifest": "frontend/android/app/build.gradle", "kind": "gradle-project"},
+    {"path": "frontend/android/wear", "manifest": "frontend/android/wear/build.gradle", "kind": "gradle-project"},
+    {"path": "frontend/ios/App", "manifest": "frontend/ios/App/App.xcodeproj/project.pbxproj", "kind": "xcode-target"},
+    {"path": "frontend/ios/App/CueAudioCore", "manifest": "frontend/ios/App/CueAudioCore/Package.swift", "kind": "swift-package"},
+    {"path": "frontend/ios/App/GymReminderCore", "manifest": "frontend/ios/App/GymReminderCore/Package.swift", "kind": "swift-package"},
+    {"path": "frontend/ios/App/WatchCore", "manifest": "frontend/ios/App/WatchCore/Package.swift", "kind": "swift-package"},
+    {"path": "helm", "manifest": "helm/Chart.yaml", "kind": "helm-chart"}
+  ],
+  "gaps": [
+    {
+      "what": "Documentation, marketing screenshots, and store metadata folders (docs/, assets/, fastlane/) are not runtime nodes.",
+      "why": "They contain Markdown guides, README banners/screenshots, and Fastlane Android store listings rather than executable code."
+    },
+    {
+      "what": "iOS app extensions (Watch, WatchWidgets, OpenGymWidgets, AnimationPacksDownloader) and the closed-source Garmin Connect IQ Swift package are not statically declared in App.xcodeproj/project.pbxproj.",
+      "why": "They are injected into the Xcode project during CI or release builds by Ruby scripts under frontend/ios/ci/add-*.rb."
+    },
+    {
+      "what": "Full-resolution (240 px and 360 px) exercise animations and mobile release signing keys are absent from the repository.",
+      "why": "By licence (catalogue/media/NOTICE.md) only 180 px media are tracked in git; larger packs and release signing run on a separate release machine outside this repository."
+    },
+    {
+      "what": "Production homelab deployment orchestration for opengym.ch (nginx/Traefik configs and routines-staging compose file) lives outside this repository.",
+      "why": "scripts/routines/service/README.md documents that live routing and secrets reside in a separate homelab repository."
+    },
+    {
+      "what": "No payment or subscription processing exists in the codebase.",
+      "why": "openGym is self-hosted AGPL software with only static external donation links (Buy Me a Coffee, Ko-fi) in README, website, and Settings."
+    }
+  ]
+}

@@ -1,0 +1,986 @@
+{
+  "case": "halloy",
+  "root": "halloy-72450be0-git",
+  "scope": "sistema",
+  "commit": "72450be0f53b91ba87ca2eba360539bd4b251ae4",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Halloy",
+      "type": "altro",
+      "members": ["."],
+      "what": "Cross-platform native desktop IRC client written in Rust with Iced, including its embedded SQLite history database, VitePress documentation site, packaging scripts, and GitHub Actions automation.",
+      "proof": [{"at": "Cargo.toml:2", "has": "name = \"halloy\""}, {"at": "README.md:1", "has": "Halloy - IRC Client"}]
+    },
+
+    {
+      "name": "Desktop client",
+      "type": "applicazione",
+      "inside": "Halloy",
+      "on": ["Desktop computer"],
+      "members": ["src", "data", "ipc", "irc", "build.rs", "config.toml", "fonts", "sounds", "Cargo.toml", "Cargo.lock", "VERSION", "NIGHTLY"],
+      "what": "Native multi-window Iced IRC desktop application supporting IRCv3, TLS/WebSocket/proxy/Tor connections, SASL/NickServ authentication, DCC file transfers, filehost uploads, link previews, local IPC, and notifications.",
+      "proof": [{"at": "src/main.rs:142", "has": "iced::daemon("}, {"at": "Cargo.toml:16", "has": "members = [\"data\", \"ipc\", \"irc\", \"irc/proto\"]"}]
+    },
+    {
+      "name": "History database",
+      "type": "database",
+      "inside": "Halloy",
+      "on": ["SQLite", "Desktop computer"],
+      "members": ["data/src/history/database.rs", "data/src/history/storage.rs", "data/src/history/storage", "data/src/history/legacy.rs", "data/src/history/search.rs", "data/src/history/model.rs", "data/src/history/metadata.rs", "data/src/history/filter.rs", "data/src/history/reroute.rs"],
+      "what": "Embedded SQLite database (history.sqlite3) in WAL mode with FTS5 full-text search, background writer/reader workers, and automatic migration from legacy compressed JSON history archives.",
+      "proof": [{"at": "data/src/history/database.rs:16", "has": "history.sqlite3"}, {"at": "data/src/history/storage/worker.rs:243", "has": "Connection::open(path.join(database::FILE_NAME))"}]
+    },
+    {
+      "name": "Documentation site",
+      "type": "applicazione",
+      "inside": "Halloy",
+      "on": ["Browser", "Github Pages"],
+      "members": ["docs"],
+      "what": "Static VitePress documentation website built with Bun covering installation, TOML configuration, IRC commands, and user guides for halloy.chat and nightly.halloy.chat.",
+      "proof": [{"at": "docs/package.json:6", "has": "\"vitepress\""}, {"at": "docs/.vitepress/config.mts:132", "has": "title: \"Halloy\""}]
+    },
+    {
+      "name": "Packaging and installers",
+      "type": "altro",
+      "inside": "Halloy",
+      "members": ["scripts", "inno", "assets", "build.rs", "data/build.rs"],
+      "what": "Platform build and packaging scripts, Inno Setup Windows installer definition, Flatpak manifest, desktop entry, macOS app bundle template, and app icon/theme assets.",
+      "proof": [{"at": "scripts/package-linux.sh:31", "has": "package() {"}, {"at": "scripts/build-macos.sh:28", "has": "cargo build --profile $PROFILE"}, {"at": "scripts/build-windows-installer.sh:4", "has": "inno/halloy.iss"}]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Halloy",
+      "on": ["Github Actions"],
+      "members": [".github", ".config"],
+      "what": "GitHub Actions CI, documentation check/deploy, nightly/release packaging and signing, checksum generation, daily RustSec audit, spell check, changelog check, and Dependabot configuration.",
+      "proof": [{"at": ".github/workflows/build.yml:1", "has": "name: Build"}, {"at": ".github/workflows/release.yml:1", "has": "name: \"Release\""}]
+    },
+
+    {
+      "name": "Welcome screen",
+      "type": "schermata",
+      "inside": "Desktop client",
+      "on": ["Desktop computer"],
+      "members": ["src/screen/welcome.rs"],
+      "what": "First-run onboarding screen shown when config.toml is absent; creates an initial config.toml with a random nickname and offers buttons to open the config folder, docs website, or reload config.",
+      "proof": [{"at": "src/screen/welcome.rs:29", "has": "Config::create_initial_config()"}, {"at": "src/screen/welcome.rs:90", "has": "Welcome to Halloy!"}]
+    },
+    {
+      "name": "Help screen",
+      "type": "schermata",
+      "inside": "Desktop client",
+      "on": ["Desktop computer"],
+      "members": ["src/screen/help.rs"],
+      "what": "Startup error recovery screen shown when config.toml cannot be parsed or loaded, displaying the error details with buttons to open the config folder, open docs, or retry loading.",
+      "proof": [{"at": "src/screen/help.rs:85", "has": "Error reading configuration file"}, {"at": "src/main.rs:385", "has": "Screen::Help(screen::Help::new(error))"}]
+    },
+    {
+      "name": "Dashboard",
+      "type": "schermata",
+      "inside": "Desktop client",
+      "on": ["Desktop computer"],
+      "members": ["src/screen/dashboard.rs", "src/screen/dashboard/sidebar.rs", "src/screen/dashboard/sidebar/collapse.rs", "src/screen/dashboard/pane.rs", "src/screen/dashboard/command_bar.rs", "src/screen/dashboard/modal.rs", "src/screen/dashboard/modal/reaction.rs", "src/screen/dashboard/modal/redaction.rs", "src/buffer.rs", "src/buffer/empty.rs", "src/buffer/context_menu.rs"],
+      "what": "Main multi-pane and multi-window workspace hosting the server/channel sidebar, split pane grid, pop-out windows, command bar palette, reaction picker, and message redaction dialog.",
+      "proof": [{"at": "src/screen/dashboard.rs:56", "has": "pub struct Dashboard"}, {"at": "src/screen/dashboard/sidebar.rs:105", "has": "pub struct Sidebar"}]
+    },
+    {
+      "name": "Chat buffers",
+      "type": "schermata",
+      "inside": "Dashboard",
+      "on": ["Desktop computer"],
+      "members": ["src/buffer/channel.rs", "src/buffer/channel/topic.rs", "src/buffer/query.rs", "src/buffer/server.rs", "src/buffer/input_view.rs", "src/buffer/input_view/completion.rs", "src/buffer/input_view/exec.rs", "src/buffer/scroll_view.rs", "src/buffer/message_view.rs", "src/buffer/message_focus.rs", "src/buffer/typing.rs"],
+      "what": "Channel, direct-message query, and server status panes showing IRC message feeds, topic bars, nicklists, typing indicators, inline link/image previews, slash command input, and /exec shell integration.",
+      "proof": [{"at": "src/buffer/channel.rs:284", "has": "pub struct Channel"}, {"at": "src/buffer/query.rs:209", "has": "pub struct Query"}, {"at": "src/buffer/server.rs:387", "has": "pub struct Server"}]
+    },
+    {
+      "name": "Message search",
+      "type": "schermata",
+      "inside": "Dashboard",
+      "on": ["Desktop computer"],
+      "members": ["src/buffer/search.rs"],
+      "what": "Internal buffer for querying persisted IRC chat history via SQLite FTS5 and jumping directly to matching messages.",
+      "proof": [{"at": "src/buffer/search.rs:62", "has": "pub struct Search"}, {"at": "src/buffer/search.rs:529", "has": "Search messages"}]
+    },
+    {
+      "name": "File transfers view",
+      "type": "schermata",
+      "inside": "Dashboard",
+      "on": ["Desktop computer"],
+      "members": ["src/buffer/file_transfers.rs"],
+      "what": "Internal buffer listing incoming and outgoing DCC file transfers with controls to choose a save path, approve, cancel, and clear transfers.",
+      "proof": [{"at": "src/buffer/file_transfers.rs:66", "has": "pub struct FileTransfers"}, {"at": "src/screen/dashboard/pane.rs:152", "has": "File Transfers"}]
+    },
+    {
+      "name": "Channel discovery",
+      "type": "schermata",
+      "inside": "Dashboard",
+      "on": ["Desktop computer"],
+      "members": ["src/buffer/channel_discovery.rs", "data/src/channel_discovery.rs"],
+      "what": "Internal buffer displaying IRC server channel lists fetched via LIST with live filtering and click-to-join actions.",
+      "proof": [{"at": "src/buffer/channel_discovery.rs:37", "has": "pub struct ChannelDiscovery"}, {"at": "src/buffer/channel_discovery.rs:410", "has": "Fetch Channels"}]
+    },
+    {
+      "name": "Config editor",
+      "type": "schermata",
+      "inside": "Dashboard",
+      "on": ["Desktop computer"],
+      "members": ["src/buffer/config_editor.rs"],
+      "what": "Built-in TOML configuration editor pane that reads and saves config.toml directly and triggers live configuration reload.",
+      "proof": [{"at": "src/buffer/config_editor.rs:68", "has": "pub struct ConfigEditor"}, {"at": "src/buffer/config_editor.rs:215", "has": "tokio::fs::write(Config::path(), contents)"}]
+    },
+    {
+      "name": "Logs and feeds",
+      "type": "schermata",
+      "inside": "Dashboard",
+      "on": ["Desktop computer"],
+      "members": ["src/buffer/logs.rs", "src/buffer/message_feed.rs"],
+      "what": "Internal buffers presenting application log records, aggregated Highlights, and Channel Monitor message feeds.",
+      "proof": [{"at": "src/buffer/logs.rs:122", "has": "pub struct Logs"}, {"at": "src/buffer/message_feed.rs:434", "has": "pub struct MessageFeed"}]
+    },
+    {
+      "name": "Theme editor",
+      "type": "schermata",
+      "inside": "Dashboard",
+      "on": ["Desktop computer"],
+      "members": ["src/screen/dashboard/theme_editor.rs"],
+      "what": "Secondary desktop window for live-previewing and editing Halloy theme colors and font styles, saving TOML theme files, copying halloy:///theme URLs, and submitting themes to themes.halloy.chat.",
+      "proof": [{"at": "src/screen/dashboard/theme_editor.rs:48", "has": "pub struct ThemeEditor"}, {"at": "src/main.rs:630", "has": "\"Theme Editor\""}]
+    },
+    {
+      "name": "App modals",
+      "type": "schermata",
+      "inside": "Desktop client",
+      "on": ["Desktop computer"],
+      "members": ["src/modal.rs", "src/modal/about.rs", "src/modal/confirm_file_upload.rs", "src/modal/connect_to_server.rs", "src/modal/image_preview.rs", "src/modal/keyring_password.rs", "src/modal/prompt_before_open_url.rs", "src/modal/reload_configuration_error.rs"],
+      "what": "Application-level overlay dialogs for missing keyring password input, external IRC URL connection confirmation, untrusted filehost upload confirmation, full-size image preview/save, URL opening confirmation, About diagnostics, and config reload errors.",
+      "proof": [{"at": "src/modal.rs:19", "has": "pub enum Modal"}, {"at": "src/modal/keyring_password.rs:11", "has": "pub struct KeyringPassword"}]
+    },
+
+    {
+      "name": "Application shell",
+      "type": "funzionalità",
+      "inside": "Desktop client",
+      "members": ["src/main.rs", "src/window.rs", "src/event.rs", "src/appearance.rs", "src/appearance/theme.rs", "src/font.rs", "src/icon.rs", "src/emoji.rs", "src/image_animation.rs", "src/open_url.rs", "src/platform_specific.rs", "src/widget.rs", "src/widget", "src/unix_signal.rs", "src/system.rs", "src/system", "src/logger.rs", "data/src/environment.rs", "data/src/version.rs", "data/src/log.rs", "data/src/time.rs", "data/src/time", "data/src/window.rs", "data/src/dashboard.rs", "data/src/compression.rs"],
+      "what": "Main Iced daemon controller managing single-instance locking, window and dashboard persistence, startup update check, OS sleep/resume, network interface watching, Unix signals, system color-scheme tracking, and log dispatch.",
+      "proof": [{"at": "src/main.rs:59", "has": "pub fn main()"}, {"at": "src/main.rs:1906", "has": "fn subscription(&self)"}]
+    },
+    {
+      "name": "IRC connection and protocol engine",
+      "type": "funzionalità",
+      "inside": "Desktop client",
+      "members": ["src/stream.rs", "data/src/stream.rs", "data/src/client.rs", "data/src/client", "data/src/capabilities.rs", "data/src/isupport.rs", "data/src/bouncer.rs", "data/src/command.rs", "data/src/command/alias.rs", "data/src/input.rs", "data/src/message.rs", "data/src/message", "data/src/mode.rs", "data/src/reaction.rs", "data/src/redaction.rs", "data/src/metadata.rs", "data/src/rate_limit.rs", "data/src/server.rs", "data/src/target.rs", "data/src/user.rs", "data/src/ctcp.rs", "irc", "irc/proto"],
+      "what": "Per-server async stream and IRCv3 state machine handling TCP/TLS/WebSocket/proxy/Tor connections, wire parsing, capability negotiation, SASL/NickServ/PASS auth, chathistory, markread, reactions, redactions, bouncer networks, reconnect backoff, and optional raw protocol logs.",
+      "proof": [{"at": "data/src/stream.rs:135", "has": "pub fn run("}, {"at": "irc/src/connection.rs:71", "has": "pub async fn new("}, {"at": "data/src/client.rs:339", "has": "command!(\"CAP\", \"LS\", \"302\")"}]
+    },
+    {
+      "name": "Configuration and credentials loader",
+      "type": "autenticazione",
+      "inside": "Desktop client",
+      "members": ["data/src/config.rs", "data/src/config", "data/src/appearance.rs", "data/src/appearance/theme.rs", "data/src/shortcut.rs"],
+      "what": "Loads and validates config.toml and theme TOML files, resolving IRC server, NickServ, SASL PLAIN, channel key, filehost, and proxy passwords from OS keyring entries, files, or external commands.",
+      "proof": [{"at": "data/src/config.rs:549", "has": "fs::read_to_string(path)"}, {"at": "data/src/config/keyring.rs:91", "has": "pub async fn get_password"}]
+    },
+    {
+      "name": "File transfer engine",
+      "type": "funzionalità",
+      "inside": "Desktop client",
+      "members": ["data/src/file_transfer.rs", "data/src/file_transfer", "data/src/dcc.rs"],
+      "what": "Manages incoming and outgoing DCC SEND and Reverse DCC peer-to-peer TCP file transfers, port allocation, SHA-256 checksums, and progress updates.",
+      "proof": [{"at": "data/src/file_transfer/task.rs:287", "has": "Connection::new("}, {"at": "data/src/file_transfer/task.rs:277", "has": "Connection::listen_and_accept("}]
+    },
+    {
+      "name": "Filehost uploader",
+      "type": "funzionalità",
+      "inside": "Desktop client",
+      "members": ["src/filehost.rs", "data/src/fileupload.rs", "data/src/known_filehosts.rs"],
+      "what": "Verifies trusted IRCv3 filehost endpoints against known_filehosts, streams files via HTTP POST with optional Basic or mTLS client-certificate auth, and returns uploaded URLs.",
+      "proof": [{"at": "src/filehost.rs:71", "has": "pub fn upload("}, {"at": "data/src/fileupload.rs:155", "has": ".post(base.clone())"}]
+    },
+    {
+      "name": "Preview and icon fetcher",
+      "type": "funzionalità",
+      "inside": "Desktop client",
+      "members": ["data/src/preview.rs", "data/src/preview/card.rs", "data/src/server_icon.rs", "data/src/cache.rs", "data/src/cache/trim.rs", "data/src/image.rs", "data/src/image/animation.rs"],
+      "what": "Downloads linked web pages, OpenGraph metadata cards, inline images, user avatars, and server network icons over HTTP/HTTPS with dimension guards and SHA-256 content-addressed disk caching.",
+      "proof": [{"at": "data/src/preview.rs:255", "has": "pub async fn load("}, {"at": "data/src/server_icon.rs:213", "has": "http_client.get(url.clone())"}]
+    },
+    {
+      "name": "Desktop notifications and audio",
+      "type": "funzionalità",
+      "inside": "Desktop client",
+      "members": ["src/notification.rs", "src/notification/toast.rs", "src/audio.rs", "data/src/notification.rs", "data/src/audio.rs"],
+      "what": "Rate-limits and emits OS desktop toast notifications (with click-to-focus on Linux), window attention requests, and built-in or user-supplied OGG audio alerts.",
+      "proof": [{"at": "src/notification.rs:565", "has": "Toast::new("}, {"at": "src/audio.rs:17", "has": "DeviceSinkBuilder::open_default_sink()"}]
+    },
+    {
+      "name": "Local IPC URL handler",
+      "type": "servizio o API",
+      "inside": "Desktop client",
+      "members": ["ipc", "src/url.rs", "data/src/url.rs"],
+      "what": "Local socket (urlserver.sock on Unix, named pipe via ipc.txt on Windows) and macOS platform event listener forwarding irc://, ircs://, ws://, wss://, and halloy:///theme URLs to the active instance.",
+      "proof": [{"at": "ipc/src/server.rs:55", "has": "pub fn listen()"}, {"at": "ipc/src/client.rs:22", "has": "pub fn connect_and_send("}, {"at": "src/url.rs:55", "has": "pub fn listen()"}]
+    },
+
+    {
+      "name": "Config and theme files",
+      "type": "filesystem",
+      "inside": "Desktop client",
+      "on": ["Desktop computer"],
+      "members": ["config.toml", "assets/themes/ferra.toml", "data/src/config.rs", "data/src/appearance/theme.rs", "data/src/audio.rs"],
+      "what": "User configuration directory (or HALLOY_PORTABLE_DIR) holding config.toml, custom themes/*.toml, custom sounds/*, and referenced password or TLS certificate files.",
+      "proof": [{"at": "data/src/environment.rs:23", "has": "pub fn config_dir()"}, {"at": "data/src/config.rs:676", "has": "fs::read_dir(Self::themes_dir())"}]
+    },
+    {
+      "name": "App state and lock files",
+      "type": "filesystem",
+      "inside": "Desktop client",
+      "on": ["Desktop computer"],
+      "members": ["data/src/dashboard.rs", "data/src/window.rs", "data/src/input.rs", "data/src/known_filehosts.rs", "src/main.rs::main", "ipc/src/server.rs"],
+      "what": "Halloy data directory files storing history.lock, dashboard.json.gz, window.json, drafts.json, known_filehosts, targets/*.json chathistory timestamps, urlserver.sock or ipc.txt, and legacy history/*.json.gz archives.",
+      "proof": [{"at": "data/src/dashboard.rs:141", "has": "dashboard.json.gz"}, {"at": "data/src/window.rs:85", "has": "window.json"}, {"at": "data/src/input.rs:511", "has": "drafts.json"}, {"at": "src/main.rs:83", "has": "history.lock"}]
+    },
+    {
+      "name": "Log files",
+      "type": "filesystem",
+      "inside": "Desktop client",
+      "on": ["Desktop computer"],
+      "members": ["data/src/log.rs", "data/src/stream.rs"],
+      "what": "Rotating Halloy application log files (logs/halloy.<timestamp>.log) and optional per-server raw IRC protocol log files (irc_protocol_logs/) on disk.",
+      "proof": [{"at": "data/src/log.rs:33", "has": "environment::data_dir().join(\"logs\")"}, {"at": "data/src/stream.rs:907", "has": "irc_protocol_logs"}]
+    },
+    {
+      "name": "Media cache files",
+      "type": "filesystem",
+      "inside": "Desktop client",
+      "on": ["Desktop computer"],
+      "members": ["data/src/cache.rs", "data/src/cache/trim.rs"],
+      "what": "Halloy cache directory (previews/ and server_icons/) storing JSON fetch-state files and SHA-256 content-addressed image blobs with automatic size trimming.",
+      "proof": [{"at": "src/screen/dashboard.rs:5445", "has": "environment::cache_dir().join(\"previews\")"}, {"at": "data/src/server_icon.rs:145", "has": "environment::cache_dir().join(\"server_icons\")"}]
+    },
+
+    {
+      "name": "Chat history",
+      "type": "entità",
+      "inside": "History database",
+      "on": ["History database"],
+      "members": ["data/src/history/model.rs", "data/src/history/metadata.rs", "data/src/message.rs", "store:history.sqlite3/history", "store:history.sqlite3/message"],
+      "what": "Per-buffer history metadata (read markers, latest timestamps, chathistory references) and stored IRC/log messages including reactions, replies, redactions, and hidden preview URLs.",
+      "proof": [{"at": "data/src/history/database.rs:224", "has": "CREATE TABLE history"}, {"at": "data/src/history/database.rs:236", "has": "CREATE TABLE message"}]
+    },
+    {
+      "name": "Message search index",
+      "type": "entità",
+      "inside": "History database",
+      "on": ["History database"],
+      "members": ["data/src/history/search.rs", "store:history.sqlite3/message_search", "store:history.sqlite3/search_state", "store:history.sqlite3/search_pending"],
+      "what": "SQLite FTS5 contentless full-text index over message sender nicknames and text, paired with incremental indexing cursor and pending update queue.",
+      "proof": [{"at": "data/src/history/database.rs:251", "has": "CREATE VIRTUAL TABLE message_search USING fts5"}, {"at": "data/src/history/database.rs:258", "has": "CREATE TABLE search_pending"}]
+    },
+
+    {
+      "name": "CI and quality workflows",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/build.yml", ".github/workflows/docs.yml", ".github/workflows/spell-check.yml", ".github/workflows/changelog.yml", ".github/linux-deps.txt", ".config/nextest.toml", ".config/lychee-internal.toml", ".config/lychee-external.toml"],
+      "what": "Pull request and main-branch workflows running rustfmt, clippy, cargo-nextest across macOS/Windows/Linux, docs link checks and build, spell check, and changelog verification.",
+      "proof": [{"at": ".github/workflows/build.yml:97", "has": "cargo nextest run"}, {"at": ".github/workflows/docs.yml:56", "has": "bun run docs:build"}]
+    },
+    {
+      "name": "Release and nightly workflows",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/release.yml", ".github/workflows/nightly.yml", ".github/workflows/checksum.yml", ".github/workflows/pages.yml"],
+      "what": "Workflows building, signing, packaging, and publishing stable and nightly desktop installers to GitHub Releases, generating SHA-256 checksums, and deploying docs to GitHub Pages.",
+      "proof": [{"at": ".github/workflows/release.yml:88", "has": "signpath/github-action-submit-signing-request"}, {"at": ".github/workflows/pages.yml:69", "has": "actions/deploy-pages"}]
+    },
+    {
+      "name": "Security audit schedule",
+      "type": "lavoro a orario",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/security.yml"],
+      "what": "Scheduled daily cron (04:25 UTC) and dependency-change workflow scanning Cargo.lock against the RustSec advisory database.",
+      "proof": [{"at": ".github/workflows/security.yml:20", "has": "cron: \"25 4 * * *\""}, {"at": ".github/workflows/security.yml:34", "has": "rustsec/audit-check"}]
+    },
+    {
+      "name": "Dependabot settings",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/dependabot.yml"],
+      "what": "Automated monthly Cargo dependency and weekly GitHub Actions update schedule.",
+      "proof": [{"at": ".github/dependabot.yml:3", "has": "package-ecosystem: \"cargo\""}]
+    },
+
+    {
+      "name": "IRC user",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["src/screen/welcome.rs:90", "src/buffer/input_view.rs:214"],
+      "what": "Person using the Halloy desktop client to connect to IRC networks, chat, transfer files, search history, and customize configuration or themes.",
+      "proof": [{"at": "src/screen/welcome.rs:90", "has": "Welcome to Halloy!"}]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["scripts/release.sh:1", ".github/workflows/release.yml:4"],
+      "what": "Developer or contributor building, testing, formatting, updating documentation, and triggering signed releases.",
+      "proof": [{"at": ".github/workflows/release.yml:4", "has": "workflow_dispatch:"}]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["Cargo.toml:132", "Cargo.toml:143", "Cargo.toml:157"],
+      "what": "Linux, macOS, or Windows computer running Halloy's native Iced GUI, local filesystem, audio output, notifications, OS keyring, and power/network subsystems.",
+      "proof": [{"at": "Cargo.toml:143", "has": "target_os = \"macos\""}, {"at": "Cargo.toml:157", "has": "target_os = \"linux\""}]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["docs/.vitepress/config.mts:131", "src/open_url.rs:26"],
+      "what": "Web browser displaying the Halloy documentation website and opening external HTTP links or theme submissions triggered from the desktop client.",
+      "proof": [{"at": "src/open_url.rs:26", "has": "open::that_detached(target)"}]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "embedded relational and FTS5 database engine",
+      "mode": "statically bundled rusqlite library accessing history.sqlite3 on local disk",
+      "evidence": ["data/Cargo.toml:49", "data/src/history/database.rs:8"],
+      "what": "Bundled SQLite engine powering persistent chat history tables and FTS5 message search.",
+      "proof": [{"at": "data/Cargo.toml:49", "has": "rusqlite = { version = \"0.40\", features = [\"bundled\"] }"}]
+    },
+    {
+      "name": "OS keyring",
+      "type": "autenticazione",
+      "position": "external",
+      "family": "provider",
+      "role": "platform secret storage for IRC, proxy, and filehost passwords",
+      "mode": "native macOS Keychain, Linux Secret Service D-Bus, and Windows Credential Manager APIs",
+      "evidence": ["data/src/config/keyring.rs:5", "data/src/config/keyring.rs:176", "data/src/config/keyring.rs:184", "data/src/config/keyring.rs:192"],
+      "what": "Operating system credential vault storing Halloy secrets under service name chat.halloy.",
+      "proof": [{"at": "data/src/config/keyring.rs:5", "has": "const SERVICE: &str = \"chat.halloy\";"}]
+    },
+    {
+      "name": "IRC server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "remote IRC network or bouncer (such as soju or ZNC) relaying messages and IRCv3 state",
+      "mode": "persistent TCP, TLS, or WebSocket stream, optionally through an HTTP/SOCKS5 proxy or Tor",
+      "evidence": ["irc/src/connection.rs:74", "irc/src/connection/websocket.rs:13", "config.toml:8"],
+      "what": "User-configured IRC server or bouncer handling authentication, channels, direct messages, chathistory, and IRCv3 extensions.",
+      "proof": [{"at": "irc/src/connection.rs:74", "has": "TcpStream::connect((config.server, config.port))"}]
+    },
+    {
+      "name": "DCC peer",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "remote IRC client exchanging files directly over TCP",
+      "mode": "direct or reverse TCP byte stream negotiated over IRC CTCP DCC messages",
+      "evidence": ["data/src/file_transfer/task.rs:277", "data/src/file_transfer/task.rs:287"],
+      "what": "Remote peer participating in a DCC SEND or Reverse DCC file transfer.",
+      "proof": [{"at": "data/src/file_transfer/task.rs:287", "has": "Connection::new("}]
+    },
+    {
+      "name": "IRC filehost",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "HTTP upload endpoint advertised via soju.im/filehost or server config",
+      "mode": "HTTP/HTTPS POST file upload with optional Basic or TLS client-certificate authentication",
+      "evidence": ["data/src/fileupload.rs:80", "data/src/fileupload.rs:155"],
+      "what": "External file hosting service that accepts uploaded attachments and returns public URLs via the HTTP Location header.",
+      "proof": [{"at": "data/src/fileupload.rs:155", "has": ".post(base.clone())"}]
+    },
+    {
+      "name": "Remote web hosts",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "source of linked web pages, OpenGraph cards, inline images, avatars, and server network icons",
+      "mode": "HTTP/HTTPS GET requests via reqwest",
+      "evidence": ["data/src/preview.rs:452", "data/src/server_icon.rs:213"],
+      "what": "Arbitrary HTTP/HTTPS hosts fetched to render link preview cards, inline image previews, user avatars, and IRC network icons.",
+      "proof": [{"at": "data/src/preview.rs:452", "has": ".get(url.clone())"}, {"at": "data/src/server_icon.rs:213", "has": "http_client.get(url.clone())"}]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "latest release version check API and release artifact hosting",
+      "mode": "HTTPS GET to GitHub Releases API and CLI release uploads",
+      "evidence": ["data/src/version.rs:5", ".github/workflows/release.yml:201"],
+      "what": "Hosts the squidowl/halloy repository, release binaries, and the releases/latest JSON API queried on app startup.",
+      "proof": [{"at": "data/src/version.rs:5", "has": "https://api.github.com/repos/squidowl/halloy/releases/latest"}]
+    },
+    {
+      "name": "Halloy Themes",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "community gallery for browsing and submitting Halloy themes",
+      "mode": "browser open to themes.halloy.chat/submit with base64-encoded theme data",
+      "evidence": ["data/src/url.rs:50", "src/screen/dashboard/theme_editor.rs:210"],
+      "what": "External Halloy themes website accepting submitted theme definitions encoded in the query string.",
+      "proof": [{"at": "data/src/url.rs:50", "has": "https://themes.halloy.chat/submit?e={}"}]
+    },
+    {
+      "name": "Tor network",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "optional anonymizing network transport for IRC servers",
+      "mode": "embedded Arti Tor client behind the optional tor Cargo feature",
+      "evidence": ["irc/Cargo.toml:20", "irc/src/connection/proxy.rs:135"],
+      "what": "Tor anonymity network accessed via arti-client when Halloy is compiled with --features tor and proxy.tor is configured.",
+      "proof": [{"at": "irc/src/connection/proxy.rs:140", "has": "TorClient::create_bootstrapped"}]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI, security audit, docs deployment, and release automation runner",
+      "mode": "workflow YAML executed on repository events, cron schedule, and manual dispatch",
+      "evidence": [".github/workflows/build.yml:1", ".github/workflows/release.yml:1"],
+      "what": "Runs formatting, Clippy, nextest, RustSec audit, VitePress docs deployment, and cross-platform builds.",
+      "proof": [{"at": ".github/workflows/build.yml:32", "has": "runs-on: ubuntu-latest"}]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "static hosting for the Halloy documentation site",
+      "mode": "artifact deployment from pages.yml workflow",
+      "evidence": [".github/workflows/pages.yml:69", "docs/public/CNAME:1"],
+      "what": "Hosts the built VitePress documentation pages for Halloy.",
+      "proof": [{"at": ".github/workflows/pages.yml:69", "has": "uses: actions/deploy-pages@v5"}]
+    },
+    {
+      "name": "SignPath",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Windows binary and installer code signing",
+      "mode": "GitHub Action signing request submission during stable releases",
+      "evidence": [".github/workflows/release.yml:88", ".github/workflows/release.yml:134"],
+      "what": "External code-signing service that signs halloy.exe and halloy-installer.exe before GitHub Release upload.",
+      "proof": [{"at": ".github/workflows/release.yml:88", "has": "signpath/github-action-submit-signing-request"}]
+    },
+    {
+      "name": "Apple",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "apple",
+      "family": "provider",
+      "role": "macOS Developer ID notarization service",
+      "mode": "Apple notarization tooling invoked by scripts/sign-macos.sh during release workflows",
+      "evidence": ["scripts/sign-macos.sh:9", ".github/workflows/release.yml:164"],
+      "what": "Notarizes the signed universal macOS Halloy.app bundle for distribution.",
+      "proof": [{"at": "scripts/sign-macos.sh:9", "has": "MACOS_NOTARIZATION_APPLE_ID"}]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated Cargo and GitHub Actions dependency updates",
+      "mode": "settings file read by GitHub Dependabot",
+      "evidence": [".github/dependabot.yml:1"],
+      "what": "Proposes grouped monthly Rust crate updates and weekly GitHub Actions updates.",
+      "proof": [{"at": ".github/dependabot.yml:2", "has": "updates:"}]
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Flatpak runtime/SDK repository and Linux package distribution",
+      "mode": "flatpak remote install and build commands in scripts/flatpak.sh",
+      "evidence": ["scripts/flatpak.sh:4", "assets/flatpak/org.squidowl.halloy.json:3"],
+      "what": "Provides the Freedesktop runtime and Rust SDK extension used to build the Halloy Flatpak.",
+      "proof": [{"at": "scripts/flatpak.sh:4", "has": "https://flathub.org/repo/flathub.flatpakrepo"}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Application startup and onboarding",
+      "area": "esercizio",
+      "types": ["funzionale", "tecnico"],
+      "nodes": ["IRC user", "Application shell", "App state and lock files", "Config and theme files", "Configuration and credentials loader", "Log files", "Welcome screen", "Help screen", "Dashboard", "App modals"],
+      "arrows": [
+        {"from": "IRC user", "to": "Application shell", "data": "process launch", "kind": "attiva", "cite": "src/main.rs:59", "has": "pub fn main()"},
+        {"from": "Application shell", "to": "App state and lock files", "data": "exclusive single-instance lock on history.lock", "kind": "scrive", "cite": "src/main.rs:83", "has": "history.lock"},
+        {"from": "Application shell", "to": "Log files", "data": "rotating startup and runtime log records", "kind": "scrive", "cite": "src/main.rs:105", "has": "logger::setup(logs_config)"},
+        {"from": "Application shell", "to": "Configuration and credentials loader", "data": "startup config load request", "kind": "chiama", "cite": "src/main.rs:112", "has": "Config::load().await"},
+        {"from": "Config and theme files", "to": "Configuration and credentials loader", "data": "config.toml and custom themes/*.toml", "kind": "legge", "cite": "data/src/config.rs:549", "has": "fs::read_to_string(path)"},
+        {"from": "App state and lock files", "to": "Application shell", "data": "saved window geometry (window.json) and pane layout (dashboard.json.gz)", "kind": "legge", "cite": "src/main.rs:113", "has": "data::Window::load().await"},
+        {"from": "Application shell", "to": "Welcome screen", "data": "missing config state", "kind": "chiama", "cite": "src/main.rs:364", "has": "Screen::Welcome(screen::Welcome::default())"},
+        {"from": "Welcome screen", "to": "Config and theme files", "data": "initial config.toml template with random nickname", "kind": "scrive", "cite": "src/screen/welcome.rs:29", "has": "Config::create_initial_config()"},
+        {"from": "Application shell", "to": "Help screen", "data": "config parse or load error", "kind": "chiama", "cite": "src/main.rs:385", "has": "Screen::Help(screen::Help::new(error))"},
+        {"from": "Application shell", "to": "App modals", "data": "missing keyring password prompt", "kind": "chiama", "cite": "src/main.rs:297", "has": "modal_for_missing_keyring_password"},
+        {"from": "Application shell", "to": "Dashboard", "data": "restored panes, servers, and storage manager", "kind": "chiama", "cite": "src/main.rs:348", "has": "Screen::Dashboard(screen)"}
+      ],
+      "entries": [{"node": "Application shell", "kind": "avvio di un processo", "what": "halloy binary launch"}],
+      "effects": [
+        {"node": "App state and lock files", "kind": "state change", "what": "history.lock held for the lifetime of the instance"},
+        {"node": "Dashboard", "kind": "shown value", "what": "restored workspace on valid config"},
+        {"node": "Welcome screen", "kind": "shown value", "what": "first-run onboarding screen and newly created config.toml when config is absent"},
+        {"node": "Help screen", "kind": "shown value", "what": "configuration error details when config fails to load"}
+      ]
+    },
+    {
+      "name": "IRC server authentication and keyring unlock",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["IRC user", "Configuration and credentials loader", "Config and theme files", "OS keyring", "App modals", "Application shell", "IRC connection and protocol engine", "IRC server"],
+      "arrows": [
+        {"from": "Config and theme files", "to": "Configuration and credentials loader", "data": "server credentials config, password file, or TLS client certificate", "kind": "legge", "cite": "data/src/config/server.rs:595", "has": "fs::read_to_string(&*pass_file)"},
+        {"from": "OS keyring", "to": "Configuration and credentials loader", "data": "stored server, NickServ, SASL, channel key, filehost, or proxy password", "kind": "legge", "cite": "data/src/config/server.rs:577", "has": "config::keyring::get_password(&key)"},
+        {"from": "IRC user", "to": "App modals", "data": "password entered for missing keyring key", "kind": "attiva", "cite": "src/modal/keyring_password.rs:103", "has": "text_input(\"Password\""},
+        {"from": "App modals", "to": "OS keyring", "data": "saved credential entry under service chat.halloy", "kind": "scrive", "cite": "src/modal/keyring_password.rs:60", "has": "config::keyring::set_password(&key, &password)"},
+        {"from": "App modals", "to": "Application shell", "data": "keyring password stored event triggering config reload", "kind": "chiama", "cite": "src/main.rs:1269", "has": "modal::Event::KeyringPasswordStored"},
+        {"from": "Application shell", "to": "Configuration and credentials loader", "data": "config reload after storing keyring password", "kind": "chiama", "cite": "src/main.rs:1280", "has": "Config::load()"},
+        {"from": "Application shell", "to": "IRC connection and protocol engine", "data": "resolved server configuration with credentials", "kind": "chiama", "cite": "src/main.rs:1912", "has": "stream::run(entry, self.config.proxy.clone())"},
+        {"from": "IRC connection and protocol engine", "to": "IRC server", "data": "CAP LS 302, PASS, SASL PLAIN/EXTERNAL AUTHENTICATE, and NickServ IDENTIFY", "kind": "chiama", "cite": "data/src/client.rs:1884", "has": "command!(\"AUTHENTICATE\", param)"},
+        {"from": "IRC server", "to": "IRC connection and protocol engine", "data": "SASL acknowledgment, welcome numerics, and ISUPPORT parameters", "kind": "trasferisce", "cite": "data/src/client.rs:1795", "has": "Command::CAP(_, sub, a, b) if sub == \"ACK\""}
+      ],
+      "entries": [
+        {"node": "Configuration and credentials loader", "kind": "avvio di un processo", "what": "Config::load resolving server credentials"},
+        {"node": "App modals", "kind": "controllo dell'interfaccia", "what": "Save button in KeyringPassword modal"}
+      ],
+      "effects": [
+        {"node": "OS keyring", "kind": "state change", "what": "missing password persisted in platform keyring"},
+        {"node": "IRC connection and protocol engine", "kind": "state change", "what": "authenticated IRC session established or stopped on auth failure"}
+      ]
+    },
+    {
+      "name": "Channel and direct message sending",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["IRC user", "Chat buffers", "IRC connection and protocol engine", "IRC server", "History database", "Chat history", "Log files"],
+      "arrows": [
+        {"from": "IRC user", "to": "Chat buffers", "data": "message text, slash command, or /exec shell command", "kind": "attiva", "cite": "src/buffer/input_view.rs:987", "has": "Message::Send =>"},
+        {"from": "Chat buffers", "to": "IRC connection and protocol engine", "data": "encoded IRC PRIVMSG, NOTICE, TAGMSG, or command", "kind": "chiama", "cite": "src/buffer/input_view.rs:2376", "has": "clients.send_from_buffer("},
+        {"from": "IRC connection and protocol engine", "to": "IRC server", "data": "rate-limited IRCv3 wire line over TCP/TLS/WebSocket", "kind": "trasferisce", "cite": "data/src/stream.rs:837", "has": "Connection::new(config.connection(proxy)"},
+        {"from": "IRC connection and protocol engine", "to": "Log files", "data": "optional raw IRC protocol log line", "kind": "scrive", "cite": "data/src/stream.rs:953", "has": "LogWriter::format(message, now, config)"},
+        {"from": "Chat buffers", "to": "History database", "data": "sent message storage update", "kind": "chiama", "cite": "src/buffer/input_view.rs:2390", "has": "storage.write("},
+        {"from": "History database", "to": "Chat history", "data": "persisted message row and updated latest metadata", "kind": "scrive", "cite": "data/src/history/database.rs:1491", "has": "INSERT INTO message("}
+      ],
+      "entries": [{"node": "Chat buffers", "kind": "controllo dell'interfaccia", "what": "text input submission in channel, query, or server buffer"}],
+      "effects": [
+        {"node": "IRC server", "kind": "state change", "what": "message delivered to target channel or user"},
+        {"node": "Chat history", "kind": "state change", "what": "sent message appended to SQLite history"}
+      ]
+    },
+    {
+      "name": "Incoming IRC message reception and display",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["IRC server", "IRC connection and protocol engine", "Application shell", "History database", "Chat history", "Message search index", "Chat buffers", "Logs and feeds"],
+      "arrows": [
+        {"from": "IRC server", "to": "IRC connection and protocol engine", "data": "incoming IRCv3 messages, reactions, redactions, and server events", "kind": "trasferisce", "cite": "data/src/stream.rs:65", "has": "MessagesReceived(Server, Vec<message::Encoded>)"},
+        {"from": "IRC connection and protocol engine", "to": "Application shell", "data": "batched encoded messages via Iced stream subscription", "kind": "chiama", "cite": "src/main.rs:2140", "has": "self.clients.receive("},
+        {"from": "Application shell", "to": "History database", "data": "messages, broadcasts, read markers, reactions, and redactions", "kind": "chiama", "cite": "src/main.rs:2382", "has": "storage.write("},
+        {"from": "History database", "to": "Chat history", "data": "appended message rows and updated read markers", "kind": "scrive", "cite": "data/src/history/database.rs:1491", "has": "INSERT INTO message("},
+        {"from": "History database", "to": "Message search index", "data": "incremental FTS5 index entries for searchable messages", "kind": "scrive", "cite": "data/src/history/database.rs:348", "has": "INSERT OR REPLACE INTO message_search"},
+        {"from": "Chat history", "to": "Chat buffers", "data": "windowed message slices for visible channels, queries, and server buffers", "kind": "legge", "cite": "src/buffer.rs:127", "has": "Channel::new("},
+        {"from": "Chat history", "to": "Logs and feeds", "data": "filtered Highlights and Channel Monitor message feeds", "kind": "legge", "cite": "src/buffer.rs:145", "has": "Highlights::new("}
+      ],
+      "entries": [{"node": "IRC connection and protocol engine", "kind": "messaggio", "what": "incoming IRC wire frame from connected server"}],
+      "effects": [
+        {"node": "Chat history", "kind": "state change", "what": "new messages and metadata persisted in history.sqlite3"},
+        {"node": "Message search index", "kind": "state change", "what": "new messages indexed in FTS5 message_search"},
+        {"node": "Chat buffers", "kind": "shown value", "what": "live messages rendered in open panes"}
+      ]
+    },
+    {
+      "name": "Desktop notification and audio alert delivery",
+      "area": "comunicazioni",
+      "types": ["funzionale", "hardware"],
+      "nodes": ["IRC connection and protocol engine", "Application shell", "Dashboard", "Desktop notifications and audio", "Config and theme files", "Desktop computer", "IRC user"],
+      "arrows": [
+        {"from": "IRC connection and protocol engine", "to": "Application shell", "data": "highlight, direct message, reply, reaction, monitored user, or DCC event", "kind": "chiama", "cite": "src/main.rs:2275", "has": "Event::MonitoredOnline(users) =>"},
+        {"from": "Application shell", "to": "Desktop notifications and audio", "data": "notification payload and target buffer", "kind": "chiama", "cite": "src/main.rs:2282", "has": "notifications.notify("},
+        {"from": "Config and theme files", "to": "Desktop notifications and audio", "data": "optional custom sound files from sounds directory", "kind": "legge", "cite": "data/src/audio.rs:95", "has": "fn find_external_sound("},
+        {"from": "Desktop notifications and audio", "to": "Desktop computer", "data": "OS desktop toast notification and rodio audio output", "kind": "chiama", "cite": "src/notification.rs:565", "has": "Toast::new("},
+        {"from": "Desktop computer", "to": "IRC user", "data": "visible notification banner, window attention, and sound alert", "kind": "trasferisce", "cite": "src/audio.rs:17", "has": "DeviceSinkBuilder::open_default_sink()"},
+        {"from": "IRC user", "to": "Desktop notifications and audio", "data": "click on Linux notification action", "kind": "attiva", "cite": "src/notification/toast.rs:115", "has": "Toast::handle_response("},
+        {"from": "Desktop notifications and audio", "to": "Application shell", "data": "notification click response event", "kind": "chiama", "cite": "src/notification.rs:583", "has": "Event::NotificationResponse {"},
+        {"from": "Application shell", "to": "Dashboard", "data": "focus target buffer request", "kind": "chiama", "cite": "src/main.rs:1624", "has": "handle_notification_event("}
+      ],
+      "entries": [
+        {"node": "Desktop notifications and audio", "kind": "messaggio", "what": "Notifications::notify triggered by incoming IRC or DCC event"},
+        {"node": "Desktop notifications and audio", "kind": "evento del sistema operativo", "what": "user response to desktop toast notification"}
+      ],
+      "effects": [
+        {"node": "Desktop computer", "kind": "shown value", "what": "OS toast displayed and alert sound played"},
+        {"node": "Dashboard", "kind": "state change", "what": "target buffer focused on notification click"}
+      ]
+    },
+    {
+      "name": "Full-text message history search",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["IRC user", "Message search", "History database", "Message search index", "Chat history", "Chat buffers"],
+      "arrows": [
+        {"from": "IRC user", "to": "Message search", "data": "search query string and filter terms", "kind": "attiva", "cite": "src/buffer/search.rs:529", "has": "Search messages"},
+        {"from": "Message search", "to": "History database", "data": "parsed search query and result range", "kind": "chiama", "cite": "src/buffer/search.rs:262", "has": "storage.search("},
+        {"from": "Message search index", "to": "History database", "data": "FTS5 matching message row IDs", "kind": "legge", "cite": "data/src/history/storage/searcher.rs:117", "has": "Connection::open_with_flags("},
+        {"from": "Chat history", "to": "History database", "data": "full stored message rows for matched IDs", "kind": "legge", "cite": "data/src/history/storage/searcher.rs:76", "has": "pub fn search("},
+        {"from": "History database", "to": "Message search", "data": "paginated matching messages", "kind": "trasferisce", "cite": "src/buffer/search.rs:262", "has": "storage.search("},
+        {"from": "Message search", "to": "Chat buffers", "data": "jump-to-message navigation request", "kind": "chiama", "cite": "src/buffer.rs:670", "has": "search::Event::GoToMessage("}
+      ],
+      "entries": [{"node": "Message search", "kind": "controllo dell'interfaccia", "what": "search query submission in Search buffer"}],
+      "effects": [
+        {"node": "Message search", "kind": "shown value", "what": "matching messages listed with pagination"},
+        {"node": "Chat buffers", "kind": "shown value", "what": "target buffer scrolled to selected message"}
+      ]
+    },
+    {
+      "name": "Server channel discovery and joining",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["IRC user", "Channel discovery", "Dashboard", "IRC connection and protocol engine", "IRC server", "Chat buffers"],
+      "arrows": [
+        {"from": "IRC user", "to": "Channel discovery", "data": "server selection or Fetch Channels click", "kind": "attiva", "cite": "src/buffer/channel_discovery.rs:410", "has": "Fetch Channels"},
+        {"from": "Channel discovery", "to": "Dashboard", "data": "server channel list request", "kind": "chiama", "cite": "src/buffer.rs:621", "has": "channel_discovery::Event::SelectedServer"},
+        {"from": "Dashboard", "to": "IRC connection and protocol engine", "data": "IRC LIST command", "kind": "chiama", "cite": "src/screen/dashboard.rs:3226", "has": "clients.send(server, encoded, TokenPriority::User)"},
+        {"from": "IRC connection and protocol engine", "to": "IRC server", "data": "LIST command over IRC connection", "kind": "chiama", "cite": "data/src/client.rs:902", "has": "self.handle.try_send(message.into())"},
+        {"from": "IRC server", "to": "IRC connection and protocol engine", "data": "RPL_LIST channel names, user counts, and topics", "kind": "trasferisce", "cite": "data/src/client.rs:1899", "has": "Command::Numeric(RPL_LIST, args) =>"},
+        {"from": "IRC connection and protocol engine", "to": "Channel discovery", "data": "discovered channel list entries", "kind": "trasferisce", "cite": "data/src/client.rs:1904", "has": "self.channel_discovery_manager"},
+        {"from": "Channel discovery", "to": "Chat buffers", "data": "selected channel open and join request", "kind": "chiama", "cite": "src/buffer.rs:630", "has": "OpenChannelForServer("}
+      ],
+      "entries": [{"node": "Channel discovery", "kind": "controllo dell'interfaccia", "what": "server selection or Fetch Channels button"}],
+      "effects": [
+        {"node": "Channel discovery", "kind": "shown value", "what": "filterable list of server channels"},
+        {"node": "Chat buffers", "kind": "state change", "what": "chosen channel joined and opened"}
+      ]
+    },
+    {
+      "name": "DCC peer-to-peer file transfer",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": ["IRC server", "IRC connection and protocol engine", "Dashboard", "File transfer engine", "File transfers view", "IRC user", "DCC peer", "Desktop computer"],
+      "arrows": [
+        {"from": "IRC server", "to": "IRC connection and protocol engine", "data": "CTCP DCC SEND request", "kind": "trasferisce", "cite": "data/src/client.rs:2000", "has": "Event::FileTransferRequest("},
+        {"from": "IRC connection and protocol engine", "to": "Dashboard", "data": "incoming file transfer offer", "kind": "chiama", "cite": "src/main.rs:2255", "has": "dashboard.receive_file_transfer("},
+        {"from": "Dashboard", "to": "File transfer engine", "data": "queued receive transfer task", "kind": "chiama", "cite": "src/screen/dashboard.rs:4248", "has": "self.file_transfers.receive("},
+        {"from": "IRC user", "to": "File transfers view", "data": "approve transfer and select save path", "kind": "attiva", "cite": "src/buffer/file_transfers.rs:81", "has": "file_transfers.get(&id)"},
+        {"from": "File transfers view", "to": "File transfer engine", "data": "approval with destination file path", "kind": "chiama", "cite": "src/buffer.rs:610", "has": "state.update(message, file_transfers, config)"},
+        {"from": "File transfer engine", "to": "DCC peer", "data": "direct or reverse TCP connection and byte acknowledgments", "kind": "chiama", "cite": "data/src/file_transfer/task.rs:287", "has": "Connection::new("},
+        {"from": "DCC peer", "to": "File transfer engine", "data": "streamed file bytes", "kind": "trasferisce", "cite": "data/src/file_transfer/task.rs:311", "has": "if let Some(bytes) = connection.next().await"},
+        {"from": "File transfer engine", "to": "Desktop computer", "data": "received file written to user-selected path", "kind": "scrive", "cite": "data/src/file_transfer/task.rs:300", "has": "File::create(&save_to).await?"}
+      ],
+      "entries": [
+        {"node": "IRC connection and protocol engine", "kind": "messaggio", "what": "incoming CTCP DCC SEND message"},
+        {"node": "File transfers view", "kind": "controllo dell'interfaccia", "what": "Approve button on pending transfer"}
+      ],
+      "effects": [
+        {"node": "Desktop computer", "kind": "state change", "what": "received file saved to disk with SHA-256 verification"},
+        {"node": "File transfers view", "kind": "shown value", "what": "transfer progress and completion status"}
+      ]
+    },
+    {
+      "name": "IRCv3 filehost upload",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["IRC user", "Chat buffers", "Dashboard", "Filehost uploader", "App state and lock files", "App modals", "Desktop computer", "IRC filehost"],
+      "arrows": [
+        {"from": "IRC user", "to": "Chat buffers", "data": "file selection dialog or drag-and-drop onto pane", "kind": "attiva", "cite": "src/buffer/input_view.rs:1388", "has": "rfd::AsyncFileDialog::new()"},
+        {"from": "Chat buffers", "to": "Dashboard", "data": "FilehostUpload event with local file paths", "kind": "chiama", "cite": "src/buffer/input_view.rs:1430", "has": "Event::FilehostUpload"},
+        {"from": "Dashboard", "to": "Filehost uploader", "data": "pending upload batch and server filehost URL", "kind": "chiama", "cite": "src/screen/dashboard.rs:2689", "has": "self.filehost.upload("},
+        {"from": "App state and lock files", "to": "Filehost uploader", "data": "known_filehosts trust list", "kind": "legge", "cite": "data/src/known_filehosts.rs:20", "has": "pub fn load() -> Self"},
+        {"from": "Filehost uploader", "to": "App modals", "data": "confirmation prompt for previously unseen filehost URL", "kind": "chiama", "cite": "src/filehost.rs:118", "has": "Event::PromptBeforeUpload"},
+        {"from": "IRC user", "to": "App modals", "data": "click on Upload confirmation button", "kind": "attiva", "cite": "src/modal/confirm_file_upload.rs:35", "has": "button(text(\"Upload\"))"},
+        {"from": "App modals", "to": "Filehost uploader", "data": "confirmed upload trigger", "kind": "chiama", "cite": "src/screen/dashboard.rs:1582", "has": ".proceed(clients, self.http_client.clone()"},
+        {"from": "Filehost uploader", "to": "App state and lock files", "data": "newly trusted filehost URL appended to known_filehosts", "kind": "scrive", "cite": "data/src/known_filehosts.rs:52", "has": "pub async fn save(&self)"},
+        {"from": "Desktop computer", "to": "Filehost uploader", "data": "local file stream and inferred MIME type", "kind": "legge", "cite": "data/src/fileupload.rs:123", "has": "tokio::fs::File::open(path).await?"},
+        {"from": "Filehost uploader", "to": "IRC filehost", "data": "HTTP POST file payload with optional Basic or mTLS auth", "kind": "chiama", "cite": "data/src/fileupload.rs:155", "has": ".post(base.clone())"},
+        {"from": "IRC filehost", "to": "Filehost uploader", "data": "HTTP 201 response with public Location URL", "kind": "trasferisce", "cite": "data/src/fileupload.rs:176", "has": "get(header::LOCATION)"},
+        {"from": "Filehost uploader", "to": "Dashboard", "data": "UploadDone result with uploaded URL", "kind": "chiama", "cite": "src/filehost.rs:247", "has": "Message::UploadDone {"},
+        {"from": "Dashboard", "to": "Chat buffers", "data": "uploaded file URL inserted into message input", "kind": "trasferisce", "cite": "src/screen/dashboard.rs:2739", "has": "buffer::channel::Message::FilehostUploadDone {"}
+      ],
+      "entries": [
+        {"node": "Chat buffers", "kind": "controllo dell'interfaccia", "what": "file picker or drag-and-drop onto chat pane"},
+        {"node": "App modals", "kind": "controllo dell'interfaccia", "what": "Upload button in ConfirmFileUpload modal"}
+      ],
+      "effects": [
+        {"node": "IRC filehost", "kind": "state change", "what": "file stored remotely and URL issued"},
+        {"node": "App state and lock files", "kind": "state change", "what": "trusted filehost URL persisted in known_filehosts"},
+        {"node": "Chat buffers", "kind": "shown value", "what": "uploaded file URL inserted into draft input"}
+      ]
+    },
+    {
+      "name": "Link preview, avatar, and server icon loading",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["Dashboard", "Preview and icon fetcher", "Media cache files", "Remote web hosts", "Chat buffers"],
+      "arrows": [
+        {"from": "Dashboard", "to": "Preview and icon fetcher", "data": "visible link URLs, user avatar URLs, and server icon URLs", "kind": "chiama", "cite": "src/screen/dashboard.rs:2528", "has": "data::preview::load("},
+        {"from": "Media cache files", "to": "Preview and icon fetcher", "data": "cached JSON state and SHA-256 verified image blobs", "kind": "legge", "cite": "data/src/preview.rs:298", "has": "cache.load(&cache_key_url).await"},
+        {"from": "Preview and icon fetcher", "to": "Remote web hosts", "data": "rate-limited HTTP GET for HTML metadata or image bytes", "kind": "chiama", "cite": "data/src/preview.rs:452", "has": ".get(url.clone())"},
+        {"from": "Remote web hosts", "to": "Preview and icon fetcher", "data": "OpenGraph HTML tags or raster/SVG image payload", "kind": "trasferisce", "cite": "data/src/server_icon.rs:213", "has": "http_client.get(url.clone())"},
+        {"from": "Preview and icon fetcher", "to": "Media cache files", "data": "saved preview/icon state and content-addressed blobs", "kind": "scrive", "cite": "data/src/preview.rs:322", "has": ".save(&cache_key_url, &CacheState::Ok(preview.clone()))"},
+        {"from": "Preview and icon fetcher", "to": "Chat buffers", "data": "loaded preview card, inline image, or avatar", "kind": "trasferisce", "cite": "src/screen/dashboard.rs:1543", "has": "Message::LoadPreview((url, Ok(preview))) =>"}
+      ],
+      "entries": [{"node": "Dashboard", "kind": "cambio di un dato", "what": "visible message URLs, metadata avatar, or ISUPPORT ICON update"}],
+      "effects": [
+        {"node": "Media cache files", "kind": "state change", "what": "preview and icon blobs cached under cache_dir/halloy"},
+        {"node": "Chat buffers", "kind": "shown value", "what": "inline previews, avatars, and sidebar server icons rendered"}
+      ]
+    },
+    {
+      "name": "External URL scheme handoff over IPC",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "operativo"],
+      "nodes": ["Browser", "Local IPC URL handler", "App state and lock files", "Application shell", "App modals", "Theme editor", "IRC connection and protocol engine"],
+      "arrows": [
+        {"from": "Browser", "to": "Local IPC URL handler", "data": "irc://, ircs://, ws://, wss://, or halloy:///theme URL", "kind": "attiva", "cite": "src/main.rs:71", "has": "data::Url::find_in(std::env::args())"},
+        {"from": "App state and lock files", "to": "Local IPC URL handler", "data": "socket path urlserver.sock or Windows named-pipe pointer ipc.txt", "kind": "legge", "cite": "ipc/src/client.rs:17", "has": "std::fs::read_to_string(register_path)"},
+        {"from": "Local IPC URL handler", "to": "Application shell", "data": "forwarded URL route over local socket or macOS URL event", "kind": "chiama", "cite": "src/main.rs:1917", "has": "url::listen().map(Message::RouteReceived)"},
+        {"from": "Application shell", "to": "App modals", "data": "ConnectToServer confirmation modal for IRC/WebSocket URL", "kind": "chiama", "cite": "src/main.rs:595", "has": "Modal::ServerConnect"},
+        {"from": "App modals", "to": "IRC connection and protocol engine", "data": "accepted server configuration and channels to connect/join", "kind": "chiama", "cite": "src/main.rs:1287", "has": "modal::Event::AcceptNewServer"},
+        {"from": "Application shell", "to": "Theme editor", "data": "decoded base64 theme preview from halloy:///theme URL", "kind": "chiama", "cite": "src/main.rs:603", "has": "return dashboard"}
+      ],
+      "entries": [
+        {"node": "Local IPC URL handler", "kind": "comando", "what": "secondary halloy invocation with URL argument"},
+        {"node": "Local IPC URL handler", "kind": "evento del sistema operativo", "what": "macOS ReceivedUrl platform event"}
+      ],
+      "effects": [
+        {"node": "App modals", "kind": "shown value", "what": "Connect to server confirmation dialog"},
+        {"node": "Theme editor", "kind": "shown value", "what": "Theme Editor opened with live theme preview"}
+      ]
+    },
+    {
+      "name": "Configuration editing and live reload",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["IRC user", "Config editor", "Config and theme files", "Application shell", "Configuration and credentials loader", "IRC connection and protocol engine", "Dashboard", "App modals"],
+      "arrows": [
+        {"from": "Config and theme files", "to": "Config editor", "data": "current config.toml text", "kind": "legge", "cite": "src/buffer/config_editor.rs:251", "has": "std::fs::read_to_string(Config::path())"},
+        {"from": "IRC user", "to": "Config editor", "data": "TOML edits and Save action", "kind": "attiva", "cite": "src/buffer/config_editor.rs:208", "has": "Message::Save =>"},
+        {"from": "Config editor", "to": "Config and theme files", "data": "updated config.toml contents", "kind": "scrive", "cite": "src/buffer/config_editor.rs:215", "has": "tokio::fs::write(Config::path(), contents)"},
+        {"from": "Config editor", "to": "Dashboard", "data": "ConfigSaved event triggering reload", "kind": "chiama", "cite": "src/buffer/config_editor.rs:239", "has": "Some(Event::ConfigSaved)"},
+        {"from": "Dashboard", "to": "Configuration and credentials loader", "data": "config reload request", "kind": "chiama", "cite": "src/screen/dashboard.rs:4932", "has": "Task::perform(Config::load(), Message::ConfigReloaded)"},
+        {"from": "Configuration and credentials loader", "to": "Dashboard", "data": "reloaded config result", "kind": "trasferisce", "cite": "src/screen/dashboard.rs:1513", "has": "Message::ConfigReloaded(config_result) =>"},
+        {"from": "Dashboard", "to": "Application shell", "data": "ConfigReloaded event forwarded to app shell", "kind": "chiama", "cite": "src/screen/dashboard.rs:1522", "has": "Some(Event::ConfigReloaded(config_result))"},
+        {"from": "Application shell", "to": "IRC connection and protocol engine", "data": "updated server configs and disconnect removed servers", "kind": "chiama", "cite": "src/main.rs:2044", "has": "self.controllers.update_config("},
+        {"from": "Application shell", "to": "Dashboard", "data": "refreshed cache limits, channel monitor, and visible previews", "kind": "chiama", "cite": "src/main.rs:2092", "has": "dashboard.refresh_cache_limits(&self.config)"},
+        {"from": "Application shell", "to": "App modals", "data": "ReloadConfigurationError or KeyringPassword modal on invalid config", "kind": "chiama", "cite": "src/main.rs:2125", "has": "Modal::ReloadConfigurationError(error)"}
+      ],
+      "entries": [{"node": "Config editor", "kind": "controllo dell'interfaccia", "what": "Save action in Config Editor buffer"}],
+      "effects": [
+        {"node": "Config and theme files", "kind": "state change", "what": "config.toml updated on disk"},
+        {"node": "IRC connection and protocol engine", "kind": "state change", "what": "active server configurations updated without restart"}
+      ]
+    },
+    {
+      "name": "Custom theme editing and sharing",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["IRC user", "Theme editor", "Config and theme files", "Browser", "Halloy Themes"],
+      "arrows": [
+        {"from": "IRC user", "to": "Theme editor", "data": "color and font style edits, Save, or Share click", "kind": "attiva", "cite": "src/screen/dashboard/theme_editor.rs:142", "has": "Message::Save =>"},
+        {"from": "Theme editor", "to": "Config and theme files", "data": "serialized custom theme TOML file in themes directory", "kind": "scrive", "cite": "data/src/appearance/theme.rs:76", "has": "fs::write(path, &content).await?"},
+        {"from": "Theme editor", "to": "Browser", "data": "themes.halloy.chat/submit URL with base64 theme payload", "kind": "chiama", "cite": "src/screen/dashboard/theme_editor.rs:210", "has": "url::theme_submit(theme.styles())"},
+        {"from": "Browser", "to": "Halloy Themes", "data": "encoded theme submission page request", "kind": "chiama", "cite": "data/src/url.rs:50", "has": "https://themes.halloy.chat/submit?e={}"}
+      ],
+      "entries": [{"node": "Theme editor", "kind": "controllo dell'interfaccia", "what": "Save or Share button in Theme Editor window"}],
+      "effects": [
+        {"node": "Config and theme files", "kind": "state change", "what": "custom theme .toml written to disk"},
+        {"node": "Halloy Themes", "kind": "shown value", "what": "theme submission form opened in user's browser"}
+      ]
+    },
+    {
+      "name": "Legacy history migration and IRCv3 synchronization",
+      "area": "dati dell'utente",
+      "types": ["dati", "tecnico"],
+      "nodes": ["App state and lock files", "History database", "Chat history", "IRC connection and protocol engine", "IRC server"],
+      "arrows": [
+        {"from": "App state and lock files", "to": "History database", "data": "legacy history/*.json.gz and metadata JSON files", "kind": "legge", "cite": "data/src/history/storage/worker.rs:298", "has": "legacy::load(&path, &kind, &server_messages_config)"},
+        {"from": "History database", "to": "Chat history", "data": "imported messages and read-marker metadata", "kind": "scrive", "cite": "data/src/history/storage/worker.rs:323", "has": "transaction.import(&kind, &messages, &metadata)?;"},
+        {"from": "IRC connection and protocol engine", "to": "IRC server", "data": "IRCv3 CHATHISTORY and MARKREAD synchronization commands", "kind": "chiama", "cite": "data/src/client.rs:4836", "has": "\"CHATHISTORY\""},
+        {"from": "IRC server", "to": "Chat history", "data": "server message history and read markers kept in sync with local SQLite rows", "kind": "stessa informazione", "cite": "data/src/client.rs:3459", "has": "Command::MARKREAD(target, Some(timestamp))"}
+      ],
+      "entries": [
+        {"node": "History database", "kind": "avvio di un processo", "what": "lazy buffer history initialization and legacy archive migration"},
+        {"node": "IRC connection and protocol engine", "kind": "messaggio", "what": "IRCv3 CHATHISTORY and MARKREAD synchronization with connected server"}
+      ],
+      "effects": [{"node": "Chat history", "kind": "state change", "what": "legacy JSON history migrated and server backlog synced into history.sqlite3"}]
+    },
+    {
+      "name": "Startup release update check",
+      "area": "integrazioni esterne",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Application shell", "GitHub"],
+      "arrows": [
+        {"from": "Application shell", "to": "GitHub", "data": "HTTPS GET to squidowl/halloy releases/latest API", "kind": "chiama", "cite": "src/main.rs:576", "has": "version::latest_remote_version(proxy_config)"},
+        {"from": "GitHub", "to": "Application shell", "data": "latest release tag_name compared against embedded VERSION", "kind": "trasferisce", "cite": "data/src/version.rs:53", "has": ".get(LATEST_REMOTE_RELEASE_URL)"}
+      ],
+      "entries": [{"node": "Application shell", "kind": "avvio di un processo", "what": "startup task when check_for_update_on_launch is enabled"}],
+      "effects": [{"node": "Application shell", "kind": "state change", "what": "remote version recorded so sidebar/command bar can advertise updates"}]
+    },
+    {
+      "name": "OS power, network, signal, and graceful shutdown events",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Desktop computer", "Application shell", "IRC connection and protocol engine", "History database", "App state and lock files", "Configuration and credentials loader"],
+      "arrows": [
+        {"from": "Desktop computer", "to": "Application shell", "data": "sleep/resume (logind/macOS), network interface change, OS color scheme, and SIGUSR1/SIGTERM/SIGINT signals", "kind": "attiva", "cite": "src/main.rs:1921", "has": "system::events().map(Message::System)"},
+        {"from": "Application shell", "to": "Configuration and credentials loader", "data": "config reload on SIGUSR1", "kind": "chiama", "cite": "src/main.rs:1613", "has": "Task::perform(Config::load(), Message::ConfigReloaded)"},
+        {"from": "Application shell", "to": "IRC connection and protocol engine", "data": "resume/network probe or graceful QUIT on exit", "kind": "chiama", "cite": "src/main.rs:1677", "has": "self.controllers.exit("},
+        {"from": "Application shell", "to": "History database", "data": "mark-as-read on exit and SQLite WAL checkpoint/vacuum shutdown", "kind": "chiama", "cite": "src/main.rs:1689", "has": "self.storage.exit(&self.config)"},
+        {"from": "Application shell", "to": "App state and lock files", "data": "saved window.json and dashboard.json.gz on exit", "kind": "scrive", "cite": "src/main.rs:508", "has": "data::Window::from(main_window).save()"}
+      ],
+      "entries": [
+        {"node": "Application shell", "kind": "evento del sistema operativo", "what": "D-Bus PrepareForSleep, macOS power event, netwatcher update, color scheme, or Unix signal"},
+        {"node": "Application shell", "kind": "controllo dell'interfaccia", "what": "window close or Quit command"}
+      ],
+      "effects": [
+        {"node": "App state and lock files", "kind": "state change", "what": "window.json and dashboard.json.gz flushed to disk"},
+        {"node": "History database", "kind": "state change", "what": "read markers written and SQLite cleanly checkpointed"}
+      ]
+    },
+    {
+      "name": "Optional Tor IRC transport",
+      "area": "integrazioni esterne",
+      "types": ["tecnico"],
+      "nodes": ["IRC connection and protocol engine", "Tor network", "IRC server"],
+      "arrows": [
+        {"from": "IRC connection and protocol engine", "to": "Tor network", "data": "bootstrapped Arti Tor circuit connection", "kind": "chiama", "cite": "irc/src/connection/proxy.rs:135", "has": "pub async fn connect_tor("},
+        {"from": "Tor network", "to": "IRC server", "data": "proxied TCP/TLS IRC stream", "kind": "trasferisce", "cite": "irc/src/connection/proxy.rs:142", "has": "tor_client.connect((target_server, target_port))"}
+      ],
+      "entries": [{"node": "IRC connection and protocol engine", "kind": "avvio di un processo", "what": "server connection with proxy.tor enabled (tor feature)"}],
+      "effects": [{"node": "IRC server", "kind": "state change", "what": "IRC session routed anonymously over Tor"}]
+    },
+    {
+      "name": "Continuous integration build, lint, and test",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Maintainer", "Github Actions", "CI and quality workflows"],
+      "arrows": [
+        {"from": "Maintainer", "to": "Github Actions", "data": "push to main, pull request, or merge group", "kind": "attiva", "cite": ".github/workflows/build.yml:3", "has": "on:"},
+        {"from": "Github Actions", "to": "CI and quality workflows", "data": "rustfmt, Clippy, cargo-nextest, lychee link check, docs build, typos, and changelog checks", "kind": "chiama", "cite": ".github/workflows/build.yml:97", "has": "cargo nextest run --locked --profile ci --workspace --all-targets"}
+      ],
+      "entries": [{"node": "CI and quality workflows", "kind": "evento del repository", "what": "pull_request, push to main, or merge_group"}],
+      "effects": [{"node": "Github Actions", "kind": "returned value", "what": "pass/fail CI status across macOS, Windows, and Linux"}]
+    },
+    {
+      "name": "Cross-platform release packaging and signing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Maintainer", "Github Actions", "Release and nightly workflows", "Packaging and installers", "SignPath", "Apple", "GitHub", "Flathub"],
+      "arrows": [
+        {"from": "Maintainer", "to": "Github Actions", "data": "workflow_dispatch tag or completed Build run on main", "kind": "attiva", "cite": ".github/workflows/release.yml:4", "has": "workflow_dispatch:"},
+        {"from": "Github Actions", "to": "Release and nightly workflows", "data": "release or nightly pipeline execution", "kind": "chiama", "cite": ".github/workflows/release.yml:70", "has": "run: ${{ matrix.target.make }}"},
+        {"from": "Release and nightly workflows", "to": "Packaging and installers", "data": "Linux tarball, macOS universal .app/.dmg, and Windows .exe/Inno Setup build scripts", "kind": "chiama", "cite": ".github/workflows/release.yml:74", "has": "bash scripts/build-windows.sh"},
+        {"from": "Release and nightly workflows", "to": "SignPath", "data": "unsigned halloy.exe and halloy-installer.exe signing requests", "kind": "chiama", "cite": ".github/workflows/release.yml:88", "has": "signpath/github-action-submit-signing-request"},
+        {"from": "Packaging and installers", "to": "Apple", "data": "signed macOS Halloy.app notarization submission", "kind": "chiama", "cite": "scripts/sign-macos.sh:9", "has": "MACOS_NOTARIZATION_APPLE_ID"},
+        {"from": "Release and nightly workflows", "to": "GitHub", "data": "draft or nightly release and uploaded platform installers/checksums", "kind": "scrive", "cite": ".github/workflows/release.yml:249", "has": "gh release upload"},
+        {"from": "Packaging and installers", "to": "Flathub", "data": "Freedesktop runtime and Rust SDK install for local Flatpak builds", "kind": "usa", "cite": "scripts/flatpak.sh:5", "has": "flatpak install --noninteractive --user flathub"}
+      ],
+      "entries": [
+        {"node": "Release and nightly workflows", "kind": "evento del repository", "what": "workflow_dispatch on release.yml or workflow_run on nightly.yml"},
+        {"node": "Packaging and installers", "kind": "comando", "what": "scripts/flatpak.sh local packaging invocation"}
+      ],
+      "effects": [{"node": "GitHub", "kind": "state change", "what": "signed macOS DMG, Windows installer, Linux archive, and checksums published"}]
+    },
+    {
+      "name": "Documentation site deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Github Actions", "Release and nightly workflows", "Documentation site", "Github Pages"],
+      "arrows": [
+        {"from": "Github Actions", "to": "Release and nightly workflows", "data": "Docs Check completion on main", "kind": "attiva", "cite": ".github/workflows/pages.yml:4", "has": "workflow_run:"},
+        {"from": "Release and nightly workflows", "to": "Documentation site", "data": "bun install and VitePress static build", "kind": "chiama", "cite": ".github/workflows/pages.yml:50", "has": "bun run docs:build"},
+        {"from": "Release and nightly workflows", "to": "Github Pages", "data": "uploaded docs/.vitepress/dist site artifact", "kind": "scrive", "cite": ".github/workflows/pages.yml:69", "has": "uses: actions/deploy-pages@v5"}
+      ],
+      "entries": [{"node": "Release and nightly workflows", "kind": "evento del repository", "what": "workflow_run completion of Docs Check on main"}],
+      "effects": [{"node": "Github Pages", "kind": "state change", "what": "updated VitePress docs published"}]
+    },
+    {
+      "name": "Documentation website access",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["IRC user", "Welcome screen", "Browser", "Documentation site", "Github Pages"],
+      "arrows": [
+        {"from": "IRC user", "to": "Welcome screen", "data": "click on Open Documentation Website", "kind": "attiva", "cite": "src/screen/welcome.rs:67", "has": "Open Documentation Website"},
+        {"from": "Welcome screen", "to": "Browser", "data": "halloy.chat URL opened via OS launcher", "kind": "chiama", "cite": "src/screen/welcome.rs:46", "has": "open_url::open(WIKI_WEBSITE)"},
+        {"from": "Browser", "to": "Github Pages", "data": "HTTPS page request for halloy.chat", "kind": "chiama", "cite": "docs/public/CNAME:1", "has": "halloy.chat"},
+        {"from": "Github Pages", "to": "Documentation site", "data": "served static VitePress documentation pages", "kind": "trasferisce", "cite": "docs/.vitepress/config.mts:132", "has": "title: \"Halloy\""}
+      ],
+      "entries": [{"node": "Welcome screen", "kind": "controllo dell'interfaccia", "what": "Open Documentation Website button"}],
+      "effects": [{"node": "Documentation site", "kind": "shown value", "what": "Halloy documentation rendered in the user's browser"}]
+    },
+    {
+      "name": "Scheduled dependency security audit",
+      "area": "esercizio",
+      "types": ["operativo", "devops"],
+      "nodes": ["Github Actions", "Security audit schedule"],
+      "arrows": [
+        {"from": "Github Actions", "to": "Security audit schedule", "data": "daily 04:25 UTC cron schedule or Cargo.lock change", "kind": "attiva", "cite": ".github/workflows/security.yml:20", "has": "cron: \"25 4 * * *\""}
+      ],
+      "entries": [
+        {"node": "Security audit schedule", "kind": "orario", "what": "daily cron 25 4 * * * in security.yml"}
+      ],
+      "effects": [{"node": "Security audit schedule", "kind": "returned value", "what": "RustSec cargo-audit check and GitHub issue report"}]
+    },
+    {
+      "name": "Automated dependency updates",
+      "area": "esercizio",
+      "types": ["operativo", "devops"],
+      "nodes": ["Dependabot settings", "Dependabot"],
+      "arrows": [
+        {"from": "Dependabot settings", "to": "Dependabot", "data": "monthly Cargo and weekly GitHub Actions update rules", "kind": "legge", "cite": ".github/dependabot.yml:6", "has": "interval: \"monthly\""}
+      ],
+      "entries": [
+        {"node": "Dependabot settings", "kind": "orario", "what": "monthly Cargo and weekly GitHub Actions Dependabot schedule"}
+      ],
+      "effects": [{"node": "Dependabot", "kind": "state change", "what": "grouped dependency update pull requests opened"}]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "Cargo.toml", "kind": "cargo-crate"},
+    {"path": "data", "manifest": "data/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "ipc", "manifest": "ipc/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "irc", "manifest": "irc/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "irc/proto", "manifest": "irc/proto/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "docs", "manifest": "docs/package.json", "kind": "npm-package"}
+  ],
+  "gaps": [
+    {"what": "Top-level repository documentation and metadata files (README.md, CHANGELOG.md, LICENSE, PRIVACY.md, SECURITY.md, CODE_SIGNING_POLICY.md, .gitignore, rustfmt.toml)", "why": "Repository documentation and tooling metadata rather than runtime code; owned only at the root Halloy node"},
+    {"what": "Halloy Themes website backend (https://themes.halloy.chat)", "why": "Lives outside this repository; Halloy only opens its /submit URL in the system browser"},
+    {"what": "Remote IRC servers, bouncers (soju/ZNC), IRCv3 filehosts, and arbitrary preview target hosts", "why": "User-configured external services outside this repository; exact endpoints depend on config.toml at runtime"},
+    {"what": "Operating system notification daemons, audio backends, display servers (X11/Wayland/AppKit/Win32), and OS keyring stores", "why": "Platform runtime services provided by the host desktop OS outside this repository"},
+    {"what": "Flatpak generated-sources.json referenced in assets/flatpak/org.squidowl.halloy.json", "why": "Generated dynamically by scripts/flatpak.sh via flatpak-cargo-generator.py and not committed to the repository"},
+    {"what": "Optional /exec user-supplied shell commands and password_command external commands", "why": "Arbitrary host shell commands configured by the user at runtime in config.toml or chat input"}
+  ]
+}

@@ -1,3 +1,0 @@
-## ruff format --check --no-cache benchmarks/scope-resolution/app/packages/orders/pricing.py
-1 file already formatted
-exit=0

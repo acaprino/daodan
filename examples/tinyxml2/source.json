@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/leethomason/tinyxml2.git",
+  "commit": "9148bdf719e997d1f474be6bcc7943881046dba1",
+  "licence": "Zlib",
+  "why": "Zero-dependency C++ XML DOM library built by three parallel root build systems (CMake, Meson, GNU Make) plus a nested downstream CMake find_package test project, exercising shared-root multi-target units, build variants, checked-in Doxygen docs, and filesystem I/O without network services."
+}

@@ -300,8 +300,97 @@ async function tauriPilot(dir, seconds, command) {
 ${error.message}`); }
 }
 
-async function explore(ready, out, name, seeds, pilot) {
+const pathOf = address => {
+  try { const parsed = new URL(address); return ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname + parsed.search : address; }
+  catch (error) { return address; }
+};
+
+// Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
+// to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
+function makeRecorder(running, dir) {
+  if (!dir || !running || !running.child || !running.child.pid) return null;
+  const pid = running.child.pid;
+  let seq = 0, missed = 0, answered = 0;
+  const liveReady = () => {
+    const group = new Set(app.members(pid, entry => entry));
+    try {
+      return fs.readdirSync(dir)
+        .filter(file => file.startsWith('ready-'))
+        .map(file => file.slice('ready-'.length).split('-')[0])
+        .filter(one => group.has(one));
+    } catch (error) { return []; }
+  };
+  const readInterval = id => {
+    const prefix = `interval-${id}-`, files = [];
+    try {
+      for (const name of fs.readdirSync(dir)) {
+        if (name.startsWith(prefix) && name.endsWith('.json')) files.push(name);
+      }
+    } catch (error) { /* dir gone */ }
+    return files.sort();
+  };
+  const mergeSites = files => {
+    const merged = new Map();
+    let nodeVersion = null, pythonVersion = null;
+    for (const file of files) {
+      let data;
+      try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch (error) { continue; }
+      if (data.node) nodeVersion = data.node;
+      if (data.python) pythonVersion = data.python;
+      for (const site of data.sites || []) {
+        const role = site.role || 'call';
+        const key = `${site.file}|${site.line}|${site.column}|${site.name}|${role}`;
+        let entry = merged.get(key);
+        if (!entry) { entry = { ...site, role, callees: new Map() }; merged.set(key, entry); }
+        for (const callee of site.callees || []) entry.callees.set(JSON.stringify(callee), callee);
+      }
+    }
+    return {
+      sites: [...merged.values()].map(entry => ({ ...entry, callees: [...entry.callees.values()] })),
+      ...(nodeVersion ? { node: nodeVersion } : {}),
+      ...(pythonVersion ? { python: pythonVersion } : {}),
+    };
+  };
+  return {
+    stats: () => ({ missed, answered }),
+    async mark() {
+      const id = String(seq++);
+      try {
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'seq.tmp'), id);
+        fs.renameSync(path.join(dir, 'seq.tmp'), path.join(dir, 'seq'));
+      } catch (error) { missed += 1; return { ok: false, sites: [] }; }
+      const expected = [...new Set(liveReady())];
+      if (expected.length) {
+        // Signal only the live recorded PIDs in the group so intermediate shells (`sh -c vite`) are never killed.
+        let sent = 0;
+        for (const target of expected) {
+          try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
+        }
+        if (!sent) { missed += 1; return { ok: false, sites: [] }; }
+      } else {
+        try { process.kill(-pid, 'SIGUSR2'); } catch (error) { missed += 1; return { ok: false, sites: [] }; }
+      }
+      const until = Date.now() + (expected.length ? 2000 : 500);
+      let files = [];
+      for (;;) {
+        files = readInterval(id);
+        const got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
+        if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
+        if (Date.now() >= until) break;
+        await sleep(25);
+      }
+      if (!files.length) { missed += 1; return { ok: false, sites: [] }; }
+      answered += 1;
+      return { ok: true, interval: id, ...mergeSites(files) };
+    },
+  };
+}
+
+async function explore(ready, out, name, seeds, pilot, running) {
   const started = Date.now(), origin = originOf(ready.address), hit = new Set(), cut = [];
+  const recorder = makeRecorder(running, app.appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
+  if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
   pilot = pilot || await browserPilot();
   const api = await apiRequest.newContext(); // the scripts and their maps are fetched apart from any page's state
   const read = scriptReader(api), unmapped = new Set();
@@ -327,7 +416,7 @@ async function explore(ready, out, name, seeds, pilot) {
       await cdp.send('Profiler.enable');
       await cdp.send('Debugger.enable');
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
-      page.on('request', request => { if (['fetch', 'xhr'].includes(request.resourceType())) state.requests.push({ method: request.method(), url: request.url() }); });
+      page.on('request', request => { if (['fetch', 'xhr'].includes(request.resourceType())) state.requests.push({ method: request.method(), url: request.url(), path: pathOf(request.url()) }); });
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
       page.on('pageerror', error => state.errors.push(String(error.message).slice(0, 200)));
       context.on('page', popup => { if (popup !== page) { state.popups.push(popup.url()); popup.close().catch(() => {}); } });
@@ -421,14 +510,17 @@ async function explore(ready, out, name, seeds, pilot) {
           tab.wall.forget(); // the exit read after the click is the press's own
           for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
           await cdp.send('Profiler.takePreciseCoverage');
+          if (recorder) await recorder.mark();
           await locator.click({ timeout: LIMITS.click });
           for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {});
           await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
           await sleep(LIMITS.settle);
+          const server = recorder ? await recorder.mark() : null;
           const after = await ran(cdp, read, origin, unmapped);
           const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
           const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
           Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
+            ...(server && server.sites.length ? { server_sites: server.sites, ...(server.node ? { server_node: server.node } : {}), ...(server.python ? { server_python: server.python } : {}) } : {}),
             ...(landed && landed !== url ? { navigated: landed } : {}),
             ...(!landed ? { left_the_app: page.url() } : {}),
             ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
@@ -478,7 +570,7 @@ async function explore(ready, out, name, seeds, pilot) {
           }
         } finally { await tab.close(); }
       };
-      await Promise.all(Array.from({ length: LIMITS.workers }, worker));
+      await Promise.all(Array.from({ length: recorder ? 1 : LIMITS.workers }, worker));
     } catch (error) {
       const login = main.page ? await main.login() : null; // a page sent to a provider the run cannot reach does not load
       if (login) record.login = login;
@@ -506,6 +598,13 @@ async function explore(ready, out, name, seeds, pilot) {
         `marks as a sign-in: it may be another secret's), ${sent} routes are sent to one and ${providers.length} controls lead to an ` +
         `identity provider (${kinds.join(', ')}): no credential is given, so ` +
         (logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') });
+  }
+  if (recorder) {
+    const { missed, answered } = recorder.stats();
+    if (missed > 0 || answered === 0) {
+      gaps.push({ kind: 'call_tree_not_recorded', missed, answered,
+        detail: `the app recorder did not answer ${missed} interval signal(s) (${answered} answered): the server call tree was not recorded` });
+    }
   }
   const totals = { pages: pages.length, controls: all.length, pressed: all.filter(c => c.state === 'pressed').length,
     skipped: all.filter(c => c.state === 'skipped').length, failed: all.filter(c => c.state === 'failed').length };
@@ -536,7 +635,7 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
 if (require.main === module) {
   const argv = process.argv.slice(2), seeds = JSON.parse(argv[6] || '[]');
   (argv[7] ? launched(argv.slice(0, 6), seeds, argv[7])
-    : app.run(argv.slice(0, 6), (ready, out, name) => explore(ready, out, name, seeds)))
+    : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running)))
     .then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
 }
 module.exports = { explore, controlsOf, where, originOf, scriptReader };

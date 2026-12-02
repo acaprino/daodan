@@ -12,7 +12,7 @@ DRIVERS = sorted((ROOT / "benchmarks").glob("*/modal_*.py"))
 
 
 def test_the_benchmarks_have_modal_drivers_to_check():
-    assert {path.name for path in DRIVERS} >= {"modal_map.py", "modal_pipeline.py"}
+    assert {path.name for path in DRIVERS} >= {"modal_frontiers.py", "modal_engine.py"}
 
 
 @pytest.mark.parametrize("path", DRIVERS, ids=lambda path: path.relative_to(ROOT).as_posix())

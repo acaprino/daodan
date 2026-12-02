@@ -37,15 +37,17 @@ list/severity scope from the caller's plan; ask only for missing choices.
 
 ### 7b. Apply Fixes
 
-For the selected severities, spawn one or more fix subagents:
+Because `senior-review:isolated-worker` is read-only (no `Bash`), apply fixes in
+the coordinator (or a shell-enabled host context) and run project tests only
+inside Daodan's container (never on the host):
 
 ```
-Isolated worker brief:
+Fix task:
   - description: "Fix [N] review findings"
-  - role: "<host isolated-worker binding>"
   - prompt: |
     Fix the following code review findings. For each finding, apply the
-    minimal correct fix. Run tests after fixing to verify no regressions.
+    minimal correct fix. Run tests inside Daodan's container after fixing to
+    verify no regressions.
 
     ## Findings to Fix
     [filtered findings at selected severities with file:line and suggested fix]

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/gskinnerTeam/flutter-wonderous-app",
+  "commit": "30ccc36a276223ebbb85dbb290d6ff2facf001ed",
+  "licence": "MIT",
+  "why": "Flutter/Dart multi-platform mobile (Android, iOS with WidgetKit home widget extension), web (WASM/CanvasKit), and desktop (macOS, Windows) cultural showcase app with GoRouter navigation, local SharedPreferences and iOS App Group persistence, Met Museum/wonderous.info/Google Maps/YouTube integrations, and native platform host builds (Gradle, Xcode/CocoaPods, CMake)."
+}

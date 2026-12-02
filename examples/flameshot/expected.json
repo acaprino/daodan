@@ -1,0 +1,603 @@
+{
+  "languages": [
+    {
+      "path": "src/main.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "src/windows-cli.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "src/core/flameshot.h",
+      "language": "C++"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "src/CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "cmake/StandardProjectSettings.cmake",
+      "language": "CMake"
+    },
+    {
+      "path": "data/translations/Internationalization_en.ts",
+      "language": "XML"
+    },
+    {
+      "path": "src/widgets/capturelauncher.ui",
+      "language": "XML"
+    },
+    {
+      "path": "data/graphics.qrc",
+      "language": "XML"
+    },
+    {
+      "path": "data/dbus/org.flameshot.Flameshot.xml",
+      "language": "XML"
+    },
+    {
+      "path": "data/appdata/org.flameshot.Flameshot.metainfo.xml",
+      "language": "XML"
+    },
+    {
+      "path": "packaging/macos/Info.plist.in",
+      "language": "XML"
+    },
+    {
+      "path": "tests/action_options.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "tests/path_option.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "packaging/macos/create_dmg.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "docs/dev/post-process.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "data/shell-completion/flameshot.bash",
+      "language": "Shell"
+    },
+    {
+      "path": "data/shell-completion/flameshot.zsh",
+      "language": "Shell"
+    },
+    {
+      "path": "PKGBUILD",
+      "language": "Shell"
+    },
+    {
+      "path": "data/shell-completion/flameshot.fish",
+      "language": "fish"
+    },
+    {
+      "path": "flake.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "default.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "shell.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "docs/dev/Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "packaging/debian/rules",
+      "language": "Makefile"
+    },
+    {
+      "path": "packaging/rpm/flameshot.spec",
+      "language": "RPM Spec"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "src/utils/request.h",
+      "why": "generated"
+    },
+    {
+      "path": "data/img/material/",
+      "why": "vendored"
+    },
+    {
+      "path": "data/img/app/flameshot.ico",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/app/flameshot.mask.png",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/app/flameshot.monochrome-1024.png",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/app/flameshot.monochrome.png",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/app/flameshot.png",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/app/org.flameshot.Flameshot-1024.png",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/app/org.flameshot.Flameshot.png",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/app/flameshotLogoLicense.txt",
+      "why": "documentation"
+    },
+    {
+      "path": "data/img/hicolor/48x48/",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/hicolor/128x128/",
+      "why": "binary"
+    },
+    {
+      "path": "data/img/preview/",
+      "why": "binary"
+    },
+    {
+      "path": "data/man/man1/flameshot.1",
+      "why": "documentation"
+    },
+    {
+      "path": "packaging/macos/flameshot.icns",
+      "why": "binary"
+    },
+    {
+      "path": "packaging/win-installer/Bitmaps/",
+      "why": "binary"
+    },
+    {
+      "path": "packaging/win-installer/LICENSE/GPL-3.0.txt",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/images/",
+      "why": "binary"
+    },
+    {
+      "path": "docs/flameshot-documentation.pdf",
+      "why": "binary"
+    },
+    {
+      "path": "docs/RFC/",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/shortcuts-config/",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/0000-template.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/RFC.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/ReleaseNote_12.1.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/ReleaseNotes_0.8.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/ReleaseNotes_0.9.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/ReleaseNotes_11.0.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/ReleaseNotes_12.0.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/Releasing.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/UsageHyprlandSwayWlroots.md",
+      "why": "documentation"
+    },
+    {
+      "path": "docs/UsageX11MinimalWM.md",
+      "why": "documentation"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "why": "documentation"
+    },
+    {
+      "path": "SECURITY.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "project_options",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "project_warnings",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "flameshot",
+      "kind": "cmake-target",
+      "root": "src",
+      "manifest": "src/CMakeLists.txt",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [
+        "project_options",
+        "project_warnings"
+      ],
+      "config": {
+        "entry_files": [
+          "src/main.cpp"
+        ],
+        "include_dirs": [
+          "src"
+        ],
+        "build_tags": [
+          "USE_PORTABLE_CONFIG",
+          "FLAMESHOT_DEBUG_CAPTURE",
+          "USE_MONOCHROME_ICON",
+          "USE_KDSINGLEAPPLICATION",
+          "USE_WAYLAND_CLIPBOARD",
+          "DISABLE_UPDATE_CHECKER",
+          "ENABLE_IMGUR",
+          "FLAMESHOT_ICON",
+          "PREDEFINED_COLOR_PALETTE_LARGE"
+        ]
+      }
+    },
+    {
+      "name": "flameshot-cli",
+      "kind": "cmake-target",
+      "root": "src",
+      "manifest": "src/CMakeLists.txt",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/windows-cli.cpp"
+        ]
+      }
+    },
+    {
+      "name": "build",
+      "kind": "make-target",
+      "root": "docs/dev",
+      "manifest": "docs/dev/Makefile",
+      "source_roots": [
+        "docs/dev/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "cmake",
+    "root": ".",
+    "members": [
+      ".",
+      "src"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "cmake",
+      "version": "3.22",
+      "declared_in": "CMakeLists.txt#cmake_minimum_required"
+    },
+    {
+      "tool": "c++",
+      "version": "20",
+      "declared_in": "CMakeLists.txt#cxx_std_20"
+    },
+    {
+      "tool": "qt",
+      "version": "6",
+      "declared_in": "CMakeLists.txt#QT_VERSION_MAJOR"
+    },
+    {
+      "tool": "qt",
+      "version": "6.9.3",
+      "declared_in": ".github/workflows/build_cmake.yml#windows-build.qt_ver"
+    },
+    {
+      "tool": "qt",
+      "version": "6.9.3",
+      "declared_in": ".github/workflows/Windows-pack.yml#windows-pack.qt_ver"
+    },
+    {
+      "tool": "qt",
+      "version": "6.9.3",
+      "declared_in": "appveyor.yml#Qt6_INSTALL_DIR"
+    },
+    {
+      "tool": "cmake",
+      "version": ">= 3.22~",
+      "declared_in": "packaging/debian/control#Build-Depends"
+    },
+    {
+      "tool": "qt",
+      "version": ">= 6.2.4~",
+      "declared_in": "packaging/debian/control#Build-Depends"
+    },
+    {
+      "tool": "qt",
+      "version": ">= 6.2.4",
+      "declared_in": "packaging/rpm/flameshot.spec#BuildRequires"
+    },
+    {
+      "tool": "clang-format",
+      "version": "11",
+      "declared_in": ".github/workflows/clang-format.yml#clangFormatVersion"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "flameshot",
+      "name": "Qt6::Core",
+      "declared": "6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "Qt6::Gui",
+      "declared": "6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "Qt6::Widgets",
+      "declared": "6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "Qt6::Network",
+      "declared": "6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "Qt6::Svg",
+      "declared": "6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "Qt6::LinguistTools",
+      "declared": "6",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "Qt6::DBus",
+      "declared": "6",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "KF6::GuiAddons",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "OpenSSL",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "src/CMakeLists.txt"
+    },
+    {
+      "unit": "flameshot",
+      "name": "Qt-Color-Widgets",
+      "declared": "5d52e907e50dc88cf969b41cea44665ff6c475b1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "CMakeLists.txt#FetchContent_Declare.qtColorWidgets"
+    },
+    {
+      "unit": "flameshot",
+      "name": "KDSingleApplication",
+      "declared": "v1.2.1",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt#FetchContent_Declare.kdsingleApplication"
+    },
+    {
+      "unit": "flameshot",
+      "name": "QHotkey",
+      "declared": "master",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt#FetchContent_Declare.qHotKey"
+    },
+    {
+      "unit": "build",
+      "name": "mkdocs",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": ".github/workflows/deploy-dev-docs.yml"
+    },
+    {
+      "unit": "build",
+      "name": "mkdocs-material",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": ".github/workflows/deploy-dev-docs.yml"
+    },
+    {
+      "unit": "build",
+      "name": "mkdoxy",
+      "declared": "v1.0.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": ".github/workflows/deploy-dev-docs.yml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Qt",
+      "unit": "flameshot",
+      "evidence": "src/CMakeLists.txt#L1"
+    },
+    {
+      "name": "MkDocs",
+      "unit": "build",
+      "evidence": "docs/dev/mkdocs.yml#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "Imgur",
+      "kind": "storage",
+      "evidence": "src/tools/imgupload/storages/imgur/imguruploader.cpp#L88"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "CMakeLists.txt#L7"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "generating the compile database (CMAKE_EXPORT_COMPILE_COMMANDS) and Qt MOC/UIC/RCC/translation outputs requires cmake configure, which runs project CMake scripts, FetchContent, and execute_process; Daodan runs builds only in a container"
+  },
+  "traps": [
+    "50 files under data/translations/*.ts are Qt Linguist XML translation files (<!DOCTYPE TS>), not TypeScript source files",
+    "112 .h header files under src/ are C++20/Qt headers, not C; CMakeLists.txt declares LANGUAGES CXX only",
+    "eight subdirectory CMakeLists.txt files under src/ declare no separate libraries or executables and only append sources to the flameshot target via target_sources",
+    "flameshot-cli (src/windows-cli.cpp) is a second add_executable target guarded by if (WIN32) in src/CMakeLists.txt that acts as a Windows console wrapper spawning flameshot.exe",
+    "three C++ dependencies (Qt-Color-Widgets, KDSingleApplication, QHotkey) are fetched via CMake FetchContent with optional external/ fallbacks; QHotkey tracks the moving branch master and flake.nix pins different versions (Qt-Color-Widgets 3.0.0, KDSingleApplication v1.2.0) than CMakeLists.txt (5d52e907... and v1.2.1)",
+    "ENABLE_IMGUR defaults to OFF in CMakeLists.txt, so Imgur upload widgets and API code are conditionally compiled; src/utils/waylandutils.cpp is tracked but omitted from src/utils/CMakeLists.txt",
+    "build_cmake.yml runs ctest -C $BUILD_TYPE, but CMakeLists.txt never calls enable_testing() or add_test(), so CTest executes zero tests; tests/ contains only manual interactive shell scripts",
+    "two snapcraft.yaml manifests exist: root snapcraft.yaml targets core24 and Qt 6 (kde-neon-6), whereas data/snap/snapcraft.yaml is a legacy core18/Qt 5 manifest; packaging/debian/rules is an extensionless Makefile",
+    "src/utils/request.h is auto-generated by qdbusxml2cpp, and data/img/material/ holds vendored Apache-2.0 Google Material Design SVG icons",
+    "src/utils/confighandler.cpp embeds a default Imgur uploadClientSecret string literal and appveyor.yml holds an encrypted SignPath webhook authorization token"
+  ],
+  "connections": [
+    {
+      "kind": "process",
+      "key": "flameshot.exe",
+      "provided_by": [
+        "flameshot"
+      ],
+      "used_by": [
+        "flameshot-cli"
+      ],
+      "evidence": [
+        "src/windows-cli.cpp",
+        "src/CMakeLists.txt"
+      ]
+    },
+    {
+      "kind": "docs-source",
+      "key": "../../src/",
+      "provided_by": [
+        "flameshot"
+      ],
+      "used_by": [
+        "build"
+      ],
+      "evidence": [
+        "docs/dev/mkdocs.yml",
+        "docs/dev/Makefile"
+      ]
+    }
+  ],
+  "cases": [
+    "targets-as-units",
+    "build-variants",
+    "ambiguous-extension",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "build-only-dependency",
+    "build-generates-code",
+    "git-dependency",
+    "needs-build",
+    "undeclared-connections",
+    "version-disagree",
+    "no-lockfile",
+    "dot-folder-facts",
+    "framework-per-unit",
+    "saas-service"
+  ]
+}

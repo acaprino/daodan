@@ -1,0 +1,2969 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "biff",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "clojure-deps",
+      "manifest": "deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": ".github/workflows/code-quality.yml:22"
+        },
+        {
+          "tool": "clojure",
+          "version": "latest",
+          "declared_in": ".github/workflows/code-quality.yml:25"
+        }
+      ],
+      "technologies": [
+        "clojure",
+        "tools.deps",
+        "kaocha",
+        "clj-kondo",
+        "cljfmt",
+        "rewrite-edn",
+        "rewrite-clj",
+        "malli",
+        "telemere",
+        "chassis",
+        "ring",
+        "jetty",
+        "slf4j",
+        "github-actions",
+        "bash"
+      ],
+      "test": {
+        "command": "clojure -M:run code-quality",
+        "declared_in": ".github/workflows/code-quality.yml:26",
+        "runner": "kaocha",
+        "source": "ci"
+      }
+    },
+    {
+      "name": null,
+      "root": "deps",
+      "tool": "clojure-deps",
+      "manifest": "deps/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "tools.deps",
+        "aero",
+        "babashka.fs",
+        "babashka.process",
+        "antq",
+        "cider-nrepl",
+        "codox",
+        "brotli4j",
+        "honeysql",
+        "next.jdbc",
+        "beholder",
+        "nippy",
+        "telemere",
+        "tufte",
+        "xtdb",
+        "hikaricp",
+        "chassis",
+        "cljfmt",
+        "hato",
+        "tools.build",
+        "chime",
+        "kaocha",
+        "malli",
+        "muuntaja",
+        "reitit",
+        "nrepl",
+        "sqlite",
+        "ring",
+        "jetty",
+        "rewrite-clj",
+        "deps-deploy",
+        "tick",
+        "cheshire",
+        "encore",
+        "refactor-nrepl"
+      ]
+    },
+    {
+      "name": "com.biffweb/admin",
+      "root": "libs/admin",
+      "tool": "clojure-deps",
+      "manifest": "libs/admin/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure",
+        "css",
+        "javascript"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "ring",
+        "reitit",
+        "chassis",
+        "tailwind-css",
+        "tufte",
+        "telemere",
+        "encore",
+        "tick",
+        "tools.logging",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/admin/deps.edn:13",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/authenticate",
+      "root": "libs/authenticate",
+      "tool": "clojure-deps",
+      "manifest": "libs/authenticate/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "ring",
+        "ring-anti-forgery",
+        "ring-defaults",
+        "reitit",
+        "jetty",
+        "chassis",
+        "hato",
+        "tick",
+        "nrepl",
+        "cider-nrepl",
+        "slf4j",
+        "cloudflare-turnstile",
+        "google-recaptcha",
+        "hcaptcha",
+        "kaocha"
+      ],
+      "start": {
+        "command": "clj -M:demo",
+        "declared_in": "libs/authenticate/deps.edn:14",
+        "port": 8080
+      },
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/authenticate/deps.edn:11",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/background",
+      "root": "libs/background",
+      "tool": "clojure-deps",
+      "manifest": "libs/background/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "chime",
+        "tools.logging",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/background/deps.edn:7",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/config",
+      "root": "libs/config",
+      "tool": "clojure-deps",
+      "manifest": "libs/config/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "aero",
+        "dotenv",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/config/deps.edn:4",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/core",
+      "root": "libs/core",
+      "tool": "clojure-deps",
+      "manifest": "libs/core/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "malli",
+        "tools.logging",
+        "jetty",
+        "tools.namespace",
+        "slf4j",
+        "kaocha"
+      ],
+      "start": {
+        "command": "clj -M:demo -m com.example",
+        "declared_in": "libs/core/deps.edn:9",
+        "port": 8080
+      },
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/core/deps.edn:6",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/datastar",
+      "root": "libs/datastar",
+      "tool": "clojure-deps",
+      "manifest": "libs/datastar/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "datastar",
+        "sse",
+        "brotli4j",
+        "ring",
+        "ring-json",
+        "jetty",
+        "chassis",
+        "malli",
+        "data.json",
+        "tools.logging",
+        "slf4j",
+        "kaocha"
+      ],
+      "start": {
+        "command": "clj -M:demo",
+        "declared_in": "libs/datastar/deps.edn:15",
+        "port": 8080
+      },
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/datastar/deps.edn:12",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/defaults",
+      "root": "libs/defaults",
+      "tool": "clojure-deps",
+      "manifest": "libs/defaults/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "tools.deps"
+      ]
+    },
+    {
+      "name": "com.biffweb/fx",
+      "root": "libs/fx",
+      "tool": "clojure-deps",
+      "manifest": "libs/fx/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [
+        {
+          "tool": "clojure",
+          "version": "latest",
+          "declared_in": "libs/fx/pending-workflows/test.yml:18"
+        }
+      ],
+      "technologies": [
+        "clojure",
+        "hato",
+        "clj-kondo",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/fx/deps.edn:4",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/graph",
+      "root": "libs/graph",
+      "tool": "clojure-deps",
+      "manifest": "libs/graph/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "eql",
+        "telemere",
+        "clj-kondo",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/graph/deps.edn:5",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/ring",
+      "root": "libs/ring",
+      "tool": "clojure-deps",
+      "manifest": "libs/ring/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure",
+        "css"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "ring",
+        "ring-defaults",
+        "jetty",
+        "reitit",
+        "muuntaja",
+        "nippy",
+        "tools.logging",
+        "clj-kondo",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/ring/deps.edn:10",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/run",
+      "root": "libs/run",
+      "tool": "clojure-deps",
+      "manifest": "libs/run/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/run/deps.edn:2",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": null,
+      "root": "libs/run/demo",
+      "tool": "clojure-deps",
+      "manifest": "libs/run/demo/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure"
+      ]
+    },
+    {
+      "name": "com.biffweb/sqlite",
+      "root": "libs/sqlite",
+      "tool": "clojure-deps",
+      "manifest": "libs/sqlite/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "sqlite",
+        "sqlite-jdbc",
+        "next.jdbc",
+        "hikaricp",
+        "honeysql",
+        "malli",
+        "nippy",
+        "tools.logging",
+        "camel-snake-kebab",
+        "sqldef",
+        "litestream",
+        "s3",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/sqlite/deps.edn:17",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/stuff",
+      "root": "libs/stuff",
+      "tool": "clojure-deps",
+      "manifest": "libs/stuff/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/stuff/deps.edn:2",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/tasks",
+      "root": "libs/tasks",
+      "tool": "clojure-deps",
+      "manifest": "libs/tasks/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure",
+        "shell"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "babashka.fs",
+        "babashka.process",
+        "rewrite-edn",
+        "rewrite-clj",
+        "cider-nrepl",
+        "nrepl",
+        "antq",
+        "beholder",
+        "hato",
+        "tools.build",
+        "kaocha",
+        "data.json",
+        "tools.namespace",
+        "deps-deploy",
+        "tailwind-css",
+        "clj-kondo",
+        "cljfmt",
+        "caddy",
+        "systemd",
+        "ufw",
+        "ssh",
+        "incus",
+        "bash"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/tasks/deps.edn:21",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": null,
+      "root": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "tool": "clojure-deps",
+      "manifest": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure",
+        "css"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "nrepl",
+        "tailwind-css",
+        "kaocha",
+        "httpserver"
+      ],
+      "start": {
+        "command": "clojure -M:run dev",
+        "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:172",
+        "port": 18080
+      },
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:134",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    },
+    {
+      "name": "com.biffweb/xtdb",
+      "root": "libs/xtdb",
+      "tool": "clojure-deps",
+      "manifest": "libs/xtdb/deps.edn",
+      "lockfile": null,
+      "languages": [
+        "clojure"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "clojure",
+        "xtdb",
+        "hikaricp",
+        "honeysql",
+        "next.jdbc",
+        "nippy",
+        "s3",
+        "kafka",
+        "kaocha"
+      ],
+      "test": {
+        "command": "clojure -M:run test",
+        "declared_in": "libs/xtdb/deps.edn:14",
+        "runner": "kaocha",
+        "source": "project"
+      }
+    }
+  ],
+  "module_edges": [
+    {
+      "from": ".",
+      "to": "com.biffweb/admin",
+      "scope": "dev",
+      "declared_in": "deps.edn:35",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/authenticate",
+      "scope": "dev",
+      "declared_in": "deps.edn:36",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/background",
+      "scope": "dev",
+      "declared_in": "deps.edn:37",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/config",
+      "scope": "dev",
+      "declared_in": "deps.edn:38",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/core",
+      "scope": "dev",
+      "declared_in": "deps.edn:39",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/datastar",
+      "scope": "dev",
+      "declared_in": "deps.edn:40",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/fx",
+      "scope": "dev",
+      "declared_in": "deps.edn:41",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/graph",
+      "scope": "dev",
+      "declared_in": "deps.edn:42",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/ring",
+      "scope": "dev",
+      "declared_in": "deps.edn:43",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/sqlite",
+      "scope": "dev",
+      "declared_in": "deps.edn:44",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "deps.edn:45",
+      "kind": "path dependency"
+    },
+    {
+      "from": ".",
+      "to": "com.biffweb/xtdb",
+      "scope": "dev",
+      "declared_in": "deps.edn:46",
+      "kind": "path dependency"
+    },
+    {
+      "from": "deps",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "deps/deps.edn:50",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/admin",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/admin/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/admin",
+      "to": "com.biffweb/fx",
+      "scope": "runtime",
+      "declared_in": "libs/admin/deps.edn:4",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/admin",
+      "to": "com.biffweb/stuff",
+      "scope": "runtime",
+      "declared_in": "libs/admin/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/admin",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/admin/deps.edn:14",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/authenticate",
+      "to": "com.biffweb/fx",
+      "scope": "runtime",
+      "declared_in": "libs/authenticate/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/authenticate",
+      "to": "com.biffweb/stuff",
+      "scope": "runtime",
+      "declared_in": "libs/authenticate/deps.edn:4",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/authenticate",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/authenticate/deps.edn:12",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/background",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/background/deps.edn:4",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/background",
+      "to": "com.biffweb/fx",
+      "scope": "runtime",
+      "declared_in": "libs/background/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/background",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/background/deps.edn:8",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/config",
+      "to": "com.biffweb/stuff",
+      "scope": "runtime",
+      "declared_in": "libs/config/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/config",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/config/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/core",
+      "to": "com.biffweb/stuff",
+      "scope": "runtime",
+      "declared_in": "libs/core/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/core",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/core/deps.edn:7",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/datastar",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/datastar/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/datastar",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/datastar/deps.edn:13",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:1",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/config",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:2",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/fx",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/graph",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:4",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/sqlite",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/ring",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:6",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/datastar",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:7",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/background",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:8",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/authenticate",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:9",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/admin",
+      "scope": "runtime",
+      "declared_in": "libs/defaults/deps.edn:10",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/defaults",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/defaults/deps.edn:12",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/fx",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/fx/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/fx",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/fx/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/graph",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/graph/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/graph",
+      "to": "com.biffweb/fx",
+      "scope": "runtime",
+      "declared_in": "libs/graph/deps.edn:4",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/graph",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/graph/deps.edn:6",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/ring",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/ring/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/ring",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/ring/deps.edn:11",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/run",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/run/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "libs/run/demo",
+      "to": "com.biffweb/run",
+      "scope": "dev",
+      "declared_in": "libs/run/demo/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/sqlite",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/sqlite/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/sqlite",
+      "to": "com.biffweb/fx",
+      "scope": "runtime",
+      "declared_in": "libs/sqlite/deps.edn:4",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/sqlite",
+      "to": "com.biffweb/graph",
+      "scope": "runtime",
+      "declared_in": "libs/sqlite/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/sqlite",
+      "to": "com.biffweb/stuff",
+      "scope": "runtime",
+      "declared_in": "libs/sqlite/deps.edn:6",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/sqlite",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/sqlite/deps.edn:18",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/stuff",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/stuff/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/tasks",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/tasks/deps.edn:8",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/tasks",
+      "to": "com.biffweb/run",
+      "scope": "runtime",
+      "declared_in": "libs/tasks/deps.edn:12",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/tasks",
+      "to": "com.biffweb/config",
+      "scope": "runtime",
+      "declared_in": "libs/tasks/deps.edn:13",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/tasks",
+      "to": "com.biffweb/stuff",
+      "scope": "runtime",
+      "declared_in": "libs/tasks/deps.edn:14",
+      "kind": "path dependency"
+    },
+    {
+      "from": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn:8",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/xtdb",
+      "to": "com.biffweb/core",
+      "scope": "runtime",
+      "declared_in": "libs/xtdb/deps.edn:3",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/xtdb",
+      "to": "com.biffweb/fx",
+      "scope": "runtime",
+      "declared_in": "libs/xtdb/deps.edn:4",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/xtdb",
+      "to": "com.biffweb/graph",
+      "scope": "runtime",
+      "declared_in": "libs/xtdb/deps.edn:5",
+      "kind": "path dependency"
+    },
+    {
+      "from": "com.biffweb/xtdb",
+      "to": "com.biffweb/tasks",
+      "scope": "dev",
+      "declared_in": "libs/xtdb/deps.edn:19",
+      "kind": "path dependency"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "libs/sqlite/deps.edn:12",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj:20"
+      ],
+      "used_by": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj::start-read-pool",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj::start-write-conn",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/execute.clj::execute"
+      ]
+    },
+    {
+      "registry": "xtdb",
+      "type": "database",
+      "declared_in": [
+        "libs/xtdb/deps.edn:6",
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:62"
+      ],
+      "used_by": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj::start",
+        "libs/xtdb/src/com/biffweb/xtdb/impl/tx.clj::execute-tx",
+        "libs/xtdb/src/com/biffweb/xtdb/impl/tx.clj::q"
+      ]
+    },
+    {
+      "registry": "aws.s3",
+      "type": "database",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:73",
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:37"
+      ],
+      "used_by": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::restore!",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::start-replicate!",
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj::expand-config"
+      ]
+    },
+    {
+      "registry": "apache_kafka",
+      "type": "coda",
+      "declared_in": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:44"
+      ],
+      "used_by": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj::expand-config"
+      ]
+    },
+    {
+      "registry": "cloudflare.turnstile",
+      "type": "servizio o API",
+      "url": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      "declared_in": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:9",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:28"
+      ],
+      "used_by": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj::turnstile-verify",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj::turnstile-head"
+      ]
+    },
+    {
+      "registry": "google.recaptcha",
+      "type": "servizio o API",
+      "url": "https://www.google.com/recaptcha/api/siteverify",
+      "declared_in": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:45",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:71"
+      ],
+      "used_by": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj::recaptcha-verify",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj::recaptcha-head"
+      ]
+    },
+    {
+      "registry": "hcaptcha",
+      "type": "servizio o API",
+      "url": "https://hcaptcha.com/siteverify",
+      "declared_in": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:94",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:111"
+      ],
+      "used_by": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj::hcaptcha-verify",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj::hcaptcha-head"
+      ]
+    },
+    {
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "url": "https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.1/bundles/datastar.js",
+      "declared_in": [
+        "libs/datastar/demo/com/biffweb/datastar/demo.clj:52"
+      ],
+      "used_by": [
+        "libs/datastar/demo/com/biffweb/datastar/demo.clj::page-head"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com",
+      "declared_in": [
+        "libs/tasks/src/com/biffweb/tasks/impl/css.clj:32",
+        "libs/tasks/src/com/biffweb/tasks/impl/format.clj:127",
+        "libs/tasks/src/com/biffweb/tasks/impl/lint.clj:28",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:33",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj:30",
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:25",
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:38"
+      ],
+      "used_by": [
+        "libs/tasks/src/com/biffweb/tasks/impl/css.clj::ensure-tailwind-binary!",
+        "libs/tasks/src/com/biffweb/tasks/impl/format.clj::ensure-cljfmt-binary!",
+        "libs/tasks/src/com/biffweb/tasks/impl/lint.clj::ensure-clj-kondo-binary!",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::ensure-litestream-binary!",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj::ensure-sqldef-binary!",
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh"
+      ]
+    },
+    {
+      "name": "Clojars",
+      "type": "servizio o API",
+      "url": "https://clojars.org/repo",
+      "declared_in": [
+        "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:11",
+        "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:75"
+      ],
+      "used_by": [
+        "libs/tasks/src/com/biffweb/tasks/impl/publish.clj::published-version?",
+        "libs/tasks/src/com/biffweb/tasks/impl/publish.clj::deploy!"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/code-quality.yml:1",
+        "libs/fx/pending-workflows/test.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/code-quality.yml",
+        "libs/fx/pending-workflows/test.yml"
+      ]
+    },
+    {
+      "registry": "caddy",
+      "type": "gateway",
+      "declared_in": [
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:119"
+      ],
+      "used_by": [
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh"
+      ]
+    },
+    {
+      "registry": "cloudsmith",
+      "type": "servizio o API",
+      "url": "https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt",
+      "declared_in": [
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:115"
+      ],
+      "used_by": [
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh"
+      ]
+    },
+    {
+      "name": "Incus",
+      "type": "altro",
+      "declared_in": [
+        "libs/tasks/dev/com/biffweb/tasks/e2e.clj:279"
+      ],
+      "used_by": [
+        "libs/tasks/dev/com/biffweb/tasks/e2e.clj::run-production-tasks!",
+        "libs/tasks/dev/com/biffweb/tasks/e2e.clj::test-e2e"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin",
+        "literal": "\"\"",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/metrics.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/metrics.clj:122",
+        "prefix_at": "libs/admin/src/com/biffweb/admin/impl/metrics.clj:121",
+        "auth": "wrap-admin-access"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin/users",
+        "literal": "/users",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/users.clj:166",
+        "prefix_at": "libs/admin/src/com/biffweb/admin/impl/users.clj:165",
+        "auth": "wrap-admin-access"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "POST",
+        "path": "/_biff/admin/generate-signin-code",
+        "literal": "/generate-signin-code",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::generate-signin-code-handler",
+        "at": "libs/admin/src/com/biffweb/admin/impl/users.clj:167",
+        "prefix_at": "libs/admin/src/com/biffweb/admin/impl/users.clj:165",
+        "auth": "wrap-admin-access"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin/signin/:code",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::signin-handler",
+        "at": "libs/admin/src/com/biffweb/admin/impl/users.clj:164"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin/performance",
+        "literal": "/performance",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/profiling.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:138",
+        "prefix_at": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:137",
+        "auth": "wrap-admin-access"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin/errors",
+        "literal": "/errors",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:203",
+        "prefix_at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:202",
+        "auth": "wrap-admin-access"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin/stacktrace/:index",
+        "literal": "/stacktrace/:index",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::stacktrace-page-handler",
+        "at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:204",
+        "prefix_at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:202",
+        "auth": "wrap-admin-access"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "POST",
+        "path": "/_biff/admin/test-alert",
+        "literal": "/test-alert",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::test-alert-handler",
+        "at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:206",
+        "prefix_at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:202",
+        "auth": "wrap-admin-access"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin/system",
+        "literal": "/system",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/resource.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/resource.clj:70",
+        "prefix_at": "libs/admin/src/com/biffweb/admin/impl/resource.clj:69",
+        "auth": "wrap-admin-access"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin/main.css",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/ui.clj::stylesheet-handler",
+        "at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:83"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "method": "GET",
+        "path": "/_biff/admin/main.js",
+        "handler": "libs/admin/src/com/biffweb/admin/impl/ui.clj::javascript-handler",
+        "at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:84"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "method": "GET",
+        "path": "/signin",
+        "literal": "signin-page-path",
+        "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+        "at": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:221"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "method": "POST",
+        "path": "/_biff/auth/send-code",
+        "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::send-code-handler",
+        "at": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:163"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "method": "POST",
+        "path": "/_biff/auth/verify-code",
+        "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::verify-code-handler",
+        "at": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:164"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "method": "POST",
+        "path": "/_biff/auth/signout",
+        "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::signout-handler",
+        "at": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:165"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "method": "GET",
+        "path": "/",
+        "handler": "libs/authenticate/demo/demo.clj::home-page",
+        "at": "libs/authenticate/demo/demo.clj:102"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "method": "GET",
+        "path": "/app",
+        "handler": "libs/authenticate/demo/demo.clj::app-page",
+        "at": "libs/authenticate/demo/demo.clj:103",
+        "auth": "session :uid"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "method": "GET",
+        "path": "/",
+        "literal": "chat-page-path",
+        "handler": "libs/datastar/demo/com/biffweb/datastar/demo.clj::chat-page",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:339"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "method": "POST",
+        "path": "/channel",
+        "literal": "set-channel-path",
+        "handler": "libs/datastar/demo/com/biffweb/datastar/demo.clj::set-channel-handler",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:340"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "method": "POST",
+        "path": "/channels",
+        "literal": "create-channel-path",
+        "handler": "libs/datastar/demo/com/biffweb/datastar/demo.clj::create-channel-handler",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:341"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "method": "POST",
+        "path": "/messages",
+        "literal": "send-message-path",
+        "handler": "libs/datastar/demo/com/biffweb/datastar/demo.clj::send-message-handler",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:342"
+      },
+      {
+        "module": "com.biffweb/core",
+        "method": "GET",
+        "path": "/",
+        "handler": "libs/core/demo/com/example/app/landing_page.clj::landing-page",
+        "at": "libs/core/demo/com/example/app/landing_page.clj:10"
+      },
+      {
+        "module": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+        "method": "GET",
+        "path": "/",
+        "handler": "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj::handler",
+        "at": "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj:21"
+      }
+    ],
+    "page": [
+      {
+        "module": "com.biffweb/admin",
+        "title": "Admin (Metrics)",
+        "rendered_by": "libs/admin/src/com/biffweb/admin/impl/metrics.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/metrics.clj:111",
+        "route": "/_biff/admin"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "title": "Admin (Users)",
+        "rendered_by": "libs/admin/src/com/biffweb/admin/impl/users.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/users.clj:153",
+        "route": "/_biff/admin/users"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "title": "Admin (Performance)",
+        "rendered_by": "libs/admin/src/com/biffweb/admin/impl/profiling.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/profiling.clj:133",
+        "route": "/_biff/admin/performance"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "title": "Admin (Errors)",
+        "rendered_by": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:160",
+        "route": "/_biff/admin/errors"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "title": "Stack Trace",
+        "rendered_by": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::stacktrace-page-handler",
+        "at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:172",
+        "route": "/_biff/admin/stacktrace/:index"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "title": "Admin (System)",
+        "rendered_by": "libs/admin/src/com/biffweb/admin/impl/resource.clj::page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/resource.clj:65",
+        "route": "/_biff/admin/system"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "title": "Admin Setup",
+        "rendered_by": "libs/admin/src/com/biffweb/admin/impl/ui.clj::admin-setup-page",
+        "at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:55",
+        "route": null
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "title": "Sign in / sign up",
+        "rendered_by": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+        "at": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:214",
+        "route": "/signin"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "title": "Biff Auth Demo",
+        "rendered_by": "libs/authenticate/demo/demo.clj::app-page",
+        "at": "libs/authenticate/demo/demo.clj:63",
+        "route": "/app"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "title": "biff.datastar demo",
+        "rendered_by": "libs/datastar/demo/com/biffweb/datastar/demo.clj::chat-page",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:247",
+        "route": "/"
+      },
+      {
+        "module": "com.biffweb/core",
+        "title": "Core demo landing page",
+        "rendered_by": "libs/core/demo/com/example/app/landing_page.clj::landing-page",
+        "at": "libs/core/demo/com/example/app/landing_page.clj:3",
+        "route": "/"
+      }
+    ],
+    "action": [
+      {
+        "module": "com.biffweb/admin",
+        "label": "Metrics",
+        "in": "libs/admin/src/com/biffweb/admin/impl/ui.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:30",
+        "does": "GET /_biff/admin"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "label": "Users",
+        "in": "libs/admin/src/com/biffweb/admin/impl/ui.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:31",
+        "does": "GET /_biff/admin/users"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "label": "Performance",
+        "in": "libs/admin/src/com/biffweb/admin/impl/ui.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:32",
+        "does": "GET /_biff/admin/performance"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "label": "Errors",
+        "in": "libs/admin/src/com/biffweb/admin/impl/ui.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:34",
+        "does": "GET /_biff/admin/errors"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "label": "System",
+        "in": "libs/admin/src/com/biffweb/admin/impl/ui.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/ui.clj:35",
+        "does": "GET /_biff/admin/system"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "label": "Search",
+        "in": "libs/admin/src/com/biffweb/admin/impl/users.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/users.clj:96",
+        "does": "GET /_biff/admin/users?user-search="
+      },
+      {
+        "module": "com.biffweb/admin",
+        "label": "Copy sign-in link",
+        "in": "libs/admin/src/com/biffweb/admin/impl/users.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/users.clj:117",
+        "does": "POST /_biff/admin/generate-signin-code"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "label": "Test alert",
+        "in": "libs/admin/src/com/biffweb/admin/impl/alerts.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:147",
+        "does": "POST /_biff/admin/test-alert"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "label": "View stack trace",
+        "in": "libs/admin/src/com/biffweb/admin/impl/alerts.clj",
+        "at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:131",
+        "does": "GET /_biff/admin/stacktrace/:index"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "label": "Continue",
+        "in": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj",
+        "at": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:152",
+        "does": "POST /_biff/auth/send-code"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "label": "Verify",
+        "in": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj",
+        "at": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:175",
+        "does": "POST /_biff/auth/verify-code"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "label": "Use a different email",
+        "in": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj",
+        "at": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:200",
+        "does": "GET /signin"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "label": "Sign out",
+        "in": "libs/authenticate/demo/demo.clj",
+        "at": "libs/authenticate/demo/demo.clj:79",
+        "does": "POST /_biff/auth/signout"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "label": "Channel selector",
+        "in": "libs/datastar/demo/com/biffweb/datastar/demo.clj",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:129",
+        "does": "POST /channel"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "label": "Create channel",
+        "in": "libs/datastar/demo/com/biffweb/datastar/demo.clj",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:153",
+        "does": "POST /channels"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "label": "Send",
+        "in": "libs/datastar/demo/com/biffweb/datastar/demo.clj",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:220",
+        "does": "POST /messages"
+      }
+    ],
+    "main": [
+      {
+        "module": ".",
+        "symbol": "dev/tasks.clj::-main",
+        "at": "dev/tasks.clj:32",
+        "how": "clojure -M:run <task> (deps.edn:54)"
+      },
+      {
+        "module": ".",
+        "symbol": "bin/update-version",
+        "at": "bin/update-version:1",
+        "how": "bash helper replacing version strings across tracked files"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "symbol": "libs/admin/dev/tasks.clj::-main",
+        "at": "libs/admin/dev/tasks.clj:11",
+        "how": "clojure -M:run <task> inside libs/admin (libs/admin/deps.edn:15)"
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "symbol": "libs/authenticate/demo/demo.clj::-main",
+        "at": "libs/authenticate/demo/demo.clj:113",
+        "how": "clj -M:demo inside libs/authenticate (libs/authenticate/deps.edn:21)"
+      },
+      {
+        "module": "com.biffweb/core",
+        "symbol": "libs/core/demo/com/example.clj::-main",
+        "at": "libs/core/demo/com/example.clj:30",
+        "how": "clj -M:demo -m com.example or REPL (start) inside libs/core"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "symbol": "libs/datastar/demo/com/biffweb/datastar/demo.clj::-main",
+        "at": "libs/datastar/demo/com/biffweb/datastar/demo.clj:424",
+        "how": "clj -M:demo inside libs/datastar (libs/datastar/deps.edn:21)"
+      },
+      {
+        "module": "com.biffweb/graph",
+        "symbol": "libs/graph/dev/com/biffweb/graph/tasks.clj::-main",
+        "at": "libs/graph/dev/com/biffweb/graph/tasks.clj:10",
+        "how": "clojure -M:run <task> inside libs/graph (libs/graph/deps.edn:8)"
+      },
+      {
+        "module": "libs/run/demo",
+        "symbol": "libs/run/demo/dev/tasks.clj::-main",
+        "at": "libs/run/demo/dev/tasks.clj:10",
+        "how": "clj -M:run <task> inside libs/run/demo (libs/run/demo/deps.edn:4)"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "symbol": "libs/tasks/src/com/biffweb/tasks/app.clj::-main",
+        "at": "libs/tasks/src/com/biffweb/tasks/app.clj:32",
+        "how": "entrypoint for Biff application task collections"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "symbol": "libs/tasks/src/com/biffweb/tasks/lib.clj::-main",
+        "at": "libs/tasks/src/com/biffweb/tasks/lib.clj:16",
+        "how": "entrypoint for Biff library task collections"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "symbol": "libs/tasks/dev/tasks.clj::-main",
+        "at": "libs/tasks/dev/tasks.clj:11",
+        "how": "clojure -M:run <task> inside libs/tasks (libs/tasks/deps.edn:22)"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "symbol": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh",
+        "at": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:1",
+        "how": "copied and executed as root over SSH by prod-setup"
+      },
+      {
+        "module": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+        "symbol": "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj::-main",
+        "at": "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj:18",
+        "how": "clj -M:prod, clojure -M:run dev, or java -jar target/jar/app.jar"
+      },
+      {
+        "module": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+        "symbol": "libs/tasks/dev/com/biffweb/tasks/e2e-app/dev/tasks.clj::-main",
+        "at": "libs/tasks/dev/com/biffweb/tasks/e2e-app/dev/tasks.clj:9",
+        "how": "clojure -M:run <task> inside e2e-app"
+      }
+    ],
+    "command": [
+      {
+        "module": ".",
+        "what": "clojure -M:run docs",
+        "symbol": "dev/tasks/docs.clj::docs",
+        "at": "dev/tasks.clj:8"
+      },
+      {
+        "module": ".",
+        "what": "clojure -M:run profile-ns",
+        "symbol": "dev/tasks/profile_ns.clj::profile-ns",
+        "at": "dev/tasks.clj:12"
+      },
+      {
+        "module": ".",
+        "what": "clojure -M:run profile-requires",
+        "symbol": "dev/tasks/profile_requires.clj::profile-requires",
+        "at": "dev/tasks.clj:16"
+      },
+      {
+        "module": ".",
+        "what": "clojure -M:run publish [--local]",
+        "symbol": "dev/tasks/publish_all.clj::publish-all",
+        "at": "dev/tasks.clj:20"
+      },
+      {
+        "module": ".",
+        "what": "clojure -M:run sync-aliases",
+        "symbol": "dev/tasks/sync_aliases.clj::sync-aliases",
+        "at": "dev/tasks.clj:24"
+      },
+      {
+        "module": ".",
+        "what": "clojure -M:run sync-deps",
+        "symbol": "dev/tasks/sync_deps.clj::sync-deps",
+        "at": "dev/tasks.clj:28"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "what": "clojure -M:run css",
+        "symbol": "libs/tasks/src/com/biffweb/tasks/impl/css.clj::css",
+        "at": "libs/admin/dev/tasks.clj:7"
+      },
+      {
+        "module": "com.biffweb/graph",
+        "what": "clojure -M:run errors",
+        "symbol": "libs/graph/dev/com/biffweb/graph/tasks/errors.clj::error-examples",
+        "at": "libs/graph/dev/com/biffweb/graph/tasks.clj:7"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "what": "clojure -M:run test-e2e",
+        "symbol": "libs/tasks/dev/com/biffweb/tasks/e2e.clj::test-e2e",
+        "at": "libs/tasks/dev/tasks.clj:7"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "what": "clojure -M:run add|format|lint|nrepl|test|update",
+        "symbol": "libs/tasks/src/com/biffweb/tasks/impl/base.clj::base-tasks",
+        "at": "libs/tasks/src/com/biffweb/tasks/impl/base.clj:3"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "what": "clojure -M:run css|deploy|dev|prod-setup|prod-logs|prod-nrepl|prod-restart|init|uberjar|code-quality",
+        "symbol": "libs/tasks/src/com/biffweb/tasks/app.clj::tasks",
+        "at": "libs/tasks/src/com/biffweb/tasks/app.clj:5"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "what": "clojure -M:run docs|publish|code-quality",
+        "symbol": "libs/tasks/src/com/biffweb/tasks/lib.clj::tasks",
+        "at": "libs/tasks/src/com/biffweb/tasks/lib.clj:5"
+      },
+      {
+        "module": "libs/run/demo",
+        "what": "clj -M:run a|b",
+        "symbol": "libs/run/demo/dev/tasks.clj::tasks",
+        "at": "libs/run/demo/dev/tasks.clj:4"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "com.biffweb/admin",
+        "what": "flushes in-memory Tufte pstats to KV store",
+        "symbol": "libs/admin/src/com/biffweb/admin/impl/profiling.clj::flush-pstats!",
+        "at": "libs/admin/src/com/biffweb/admin/impl/module.clj:40",
+        "every": "hourly (UTC, via Chime)"
+      }
+    ],
+    "hook": [
+      {
+        "module": "com.biffweb/admin",
+        "symbol": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::handle-error",
+        "at": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:105",
+        "runs": "on Telemere :error log signals"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "symbol": "libs/admin/src/com/biffweb/admin/impl/profiling.clj::wrap-profiling",
+        "at": "libs/admin/src/com/biffweb/admin/impl/module.clj:44",
+        "runs": "around Reitit Ring handlers"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "symbol": "libs/admin/src/com/biffweb/admin/impl/profiling.clj::wrap-resolver-profiling",
+        "at": "libs/admin/src/com/biffweb/admin/impl/module.clj:42",
+        "runs": "around biff.graph resolvers"
+      },
+      {
+        "module": "com.biffweb/admin",
+        "symbol": "libs/admin/src/com/biffweb/admin/impl/util.clj::wrap-admin-access",
+        "at": "libs/admin/src/com/biffweb/admin/impl/util.clj:5",
+        "runs": "before admin dashboard routes"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "symbol": "libs/datastar/src/com/biffweb/datastar/impl.clj::wrap-sse-render",
+        "at": "libs/datastar/src/com/biffweb/datastar/impl.clj:354",
+        "runs": "on site requests to parse signals and serve SSE streams"
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "symbol": "libs/datastar/src/com/biffweb/datastar/impl.clj::refresh",
+        "at": "libs/datastar/src/com/biffweb/datastar/impl.clj:355",
+        "runs": "on :biff.core/on-tx after SQLite or XTDB writes"
+      },
+      {
+        "module": "com.biffweb/ring",
+        "symbol": "libs/ring/src/com/biffweb/ring/impl/middleware.clj::wrap-csrf-protection",
+        "at": "libs/ring/src/com/biffweb/ring/impl/middleware.clj:172",
+        "runs": "on site routes using Fetch Metadata and Origin/Host checks"
+      },
+      {
+        "module": "com.biffweb/ring",
+        "symbol": "libs/ring/src/com/biffweb/ring/impl/middleware.clj::wrap-session",
+        "at": "libs/ring/src/com/biffweb/ring/impl/middleware.clj:173",
+        "runs": "on site routes for cookie or memory sessions"
+      },
+      {
+        "module": "com.biffweb/ring",
+        "symbol": "libs/ring/src/com/biffweb/ring/impl/middleware.clj::wrap-internal-error",
+        "at": "libs/ring/src/com/biffweb/ring/impl/middleware.clj:197",
+        "runs": "around all requests to catch exceptions and render error responses"
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "symbol": "libs/tasks/src/com/biffweb/tasks/impl/dev.clj::start-file-watcher!",
+        "at": "libs/tasks/src/com/biffweb/tasks/impl/dev.clj:48",
+        "runs": "in dev mode to hot-reload changed Clojure files via Beholder"
+      }
+    ],
+    "test": [
+      {
+        "module": "com.biffweb/admin",
+        "at": "libs/admin/test/com/biffweb/admin_test.clj:1",
+        "runner": "kaocha",
+        "count": 13
+      },
+      {
+        "module": "com.biffweb/authenticate",
+        "at": "libs/authenticate/test/com/biffweb/authenticate_test.clj:1",
+        "runner": "kaocha",
+        "count": 39
+      },
+      {
+        "module": "com.biffweb/background",
+        "at": "libs/background/test/com/biffweb/background_test.clj:1",
+        "runner": "kaocha",
+        "count": 4
+      },
+      {
+        "module": "com.biffweb/config",
+        "at": "libs/config/test/com/biffweb/config_test.clj:1",
+        "runner": "kaocha",
+        "count": 5
+      },
+      {
+        "module": "com.biffweb/core",
+        "at": "libs/core/test/com/biffweb/core_test.clj:1",
+        "runner": "kaocha",
+        "count": 7
+      },
+      {
+        "module": "com.biffweb/datastar",
+        "at": "libs/datastar/test/com/biffweb/datastar_test.clj:1",
+        "runner": "kaocha",
+        "count": 14
+      },
+      {
+        "module": "com.biffweb/fx",
+        "at": "libs/fx/test/com/biffweb/fx_test.clj:1",
+        "runner": "kaocha",
+        "count": 15
+      },
+      {
+        "module": "com.biffweb/graph",
+        "at": "libs/graph/test/com/biffweb/graph_test.clj:1",
+        "runner": "kaocha",
+        "count": 17
+      },
+      {
+        "module": "com.biffweb/ring",
+        "at": "libs/ring/test/com/biffweb/ring_test.clj:1",
+        "runner": "kaocha",
+        "count": 19
+      },
+      {
+        "module": "com.biffweb/run",
+        "at": "libs/run/test/com/biffweb/run_test.clj:1",
+        "runner": "kaocha",
+        "count": 7
+      },
+      {
+        "module": "com.biffweb/sqlite",
+        "at": "libs/sqlite/test/com/biffweb/sqlite_test.clj:1",
+        "runner": "kaocha",
+        "count": 19
+      },
+      {
+        "module": "com.biffweb/sqlite",
+        "at": "libs/sqlite/test/com/biffweb/sqlite/schema_test.clj:1",
+        "runner": "kaocha",
+        "count": 1
+      },
+      {
+        "module": "com.biffweb/sqlite",
+        "at": "libs/sqlite/test/com/biffweb/sqlite/impl/litestream_test.clj:1",
+        "runner": "kaocha",
+        "count": 3
+      },
+      {
+        "module": "com.biffweb/sqlite",
+        "at": "libs/sqlite/test/com/biffweb/sqlite/impl/sqldef_test.clj:1",
+        "runner": "kaocha",
+        "count": 2
+      },
+      {
+        "module": "com.biffweb/stuff",
+        "at": "libs/stuff/test/com/biffweb/stuff_test.clj:1",
+        "runner": "kaocha",
+        "count": 7
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks_test.clj:1",
+        "runner": "kaocha",
+        "count": 3
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/add_test.clj:1",
+        "runner": "kaocha",
+        "count": 1
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/code_quality_test.clj:1",
+        "runner": "kaocha",
+        "count": 2
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/css_test.clj:1",
+        "runner": "kaocha",
+        "count": 4
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/deploy_test.clj:1",
+        "runner": "kaocha",
+        "count": 1
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/dev_test.clj:1",
+        "runner": "kaocha",
+        "count": 2
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/docs_test.clj:1",
+        "runner": "kaocha",
+        "count": 1
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/format_test.clj:1",
+        "runner": "kaocha",
+        "count": 3
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/init_test.clj:1",
+        "runner": "kaocha",
+        "count": 7
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/lint_test.clj:1",
+        "runner": "kaocha",
+        "count": 2
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/nrepl_test.clj:1",
+        "runner": "kaocha",
+        "count": 2
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/prod_test.clj:1",
+        "runner": "kaocha",
+        "count": 2
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/publish_test.clj:1",
+        "runner": "kaocha",
+        "count": 6
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/test_test.clj:1",
+        "runner": "kaocha",
+        "count": 1
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/uberjar_test.clj:1",
+        "runner": "kaocha",
+        "count": 1
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/update_test.clj:1",
+        "runner": "kaocha",
+        "count": 4
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/test/com/biffweb/tasks/impl/util_test.clj:1",
+        "runner": "kaocha",
+        "count": 8
+      },
+      {
+        "module": "com.biffweb/tasks",
+        "at": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:397",
+        "symbol": "libs/tasks/dev/com/biffweb/tasks/e2e.clj::test-e2e",
+        "runner": "com.biffweb.tasks.e2e"
+      },
+      {
+        "module": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+        "at": "libs/tasks/dev/com/biffweb/tasks/e2e-app/test/com/example/app_test.clj:1",
+        "runner": "kaocha",
+        "count": 1
+      },
+      {
+        "module": "com.biffweb/xtdb",
+        "at": "libs/xtdb/test/com/biffweb/xtdb_test.clj:1",
+        "runner": "kaocha",
+        "count": 8
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/ui.clj:20",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/main.css",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/ui.clj::stylesheet-handler"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/ui.clj:21",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/main.js",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/ui.clj::javascript-handler"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/ui.clj:30",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/metrics.clj::page"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/ui.clj:31",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/users",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::page"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/ui.clj:33",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/performance",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/profiling.clj::page"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/ui.clj:34",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/errors",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::page"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/ui.clj:35",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/system",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/resource.clj::page"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/users.clj:96",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/users",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::page"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/users.clj:82",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/users",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::page",
+      "kind": "pagination link"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/users.clj:117",
+      "module": "com.biffweb/admin",
+      "method": "POST",
+      "path": "/_biff/admin/generate-signin-code",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::generate-signin-code-handler"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/users.clj:43",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/users",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/users.clj:44",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/signin/:code",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/users.clj::signin-handler",
+      "kind": "copied sign-in URL"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:131",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/stacktrace/:index",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::stacktrace-page-handler"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:147",
+      "module": "com.biffweb/admin",
+      "method": "POST",
+      "path": "/_biff/admin/test-alert",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::test-alert-handler"
+    },
+    {
+      "caller": "libs/admin/src/com/biffweb/admin/impl/alerts.clj:199",
+      "module": "com.biffweb/admin",
+      "method": "GET",
+      "path": "/_biff/admin/errors",
+      "handler": "libs/admin/src/com/biffweb/admin/impl/alerts.clj::page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:152",
+      "module": "com.biffweb/authenticate",
+      "method": "POST",
+      "path": "/_biff/auth/send-code",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::send-code-handler"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:175",
+      "module": "com.biffweb/authenticate",
+      "method": "POST",
+      "path": "/_biff/auth/verify-code",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::verify-code-handler"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj:200",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:63",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:77",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:93",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:95",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:123",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:141",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/app",
+      "handler": "libs/authenticate/demo/demo.clj::app-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:148",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/",
+      "handler": "libs/authenticate/demo/demo.clj::home-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/demo/demo.clj:79",
+      "module": "com.biffweb/authenticate",
+      "method": "POST",
+      "path": "/_biff/auth/signout",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::signout-handler"
+    },
+    {
+      "caller": "libs/authenticate/demo/demo.clj:92",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/authenticate/demo/demo.clj:96",
+      "module": "com.biffweb/authenticate",
+      "method": "GET",
+      "path": "/signin",
+      "handler": "libs/authenticate/src/com/biffweb/authenticate/impl/frontend.clj::signin-page",
+      "kind": "redirect"
+    },
+    {
+      "caller": "libs/datastar/demo/com/biffweb/datastar/demo.clj:130",
+      "module": "com.biffweb/datastar",
+      "method": "POST",
+      "path": "/channel",
+      "handler": "libs/datastar/demo/com/biffweb/datastar/demo.clj::set-channel-handler"
+    },
+    {
+      "caller": "libs/datastar/demo/com/biffweb/datastar/demo.clj:154",
+      "module": "com.biffweb/datastar",
+      "method": "POST",
+      "path": "/channels",
+      "handler": "libs/datastar/demo/com/biffweb/datastar/demo.clj::create-channel-handler"
+    },
+    {
+      "caller": "libs/datastar/demo/com/biffweb/datastar/demo.clj:221",
+      "module": "com.biffweb/datastar",
+      "method": "POST",
+      "path": "/messages",
+      "handler": "libs/datastar/demo/com/biffweb/datastar/demo.clj::send-message-handler"
+    },
+    {
+      "caller": "libs/datastar/src/com/biffweb/datastar/impl.clj:196",
+      "module": "com.biffweb/datastar",
+      "method": "GET",
+      "path": "/",
+      "handler": "libs/datastar/demo/com/biffweb/datastar/demo.clj::chat-page",
+      "kind": "Datastar SSE reconnect GET with ?biff-datastar-sse=true"
+    },
+    {
+      "caller": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:153",
+      "module": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "method": "GET",
+      "path": "/",
+      "handler": "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj::handler",
+      "kind": "curl against uberjar on port 18081"
+    },
+    {
+      "caller": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:181",
+      "module": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "method": "GET",
+      "path": "/",
+      "handler": "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj::handler",
+      "kind": "curl against dev server on port 18080"
+    },
+    {
+      "caller": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:316",
+      "module": "libs/tasks/dev/com/biffweb/tasks/e2e-app",
+      "method": "GET",
+      "path": "/",
+      "handler": "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj::handler",
+      "kind": "curl inside Incus container on port 8080"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:13",
+      "to": "cloudflare.turnstile",
+      "method": "POST",
+      "path": "/turnstile/v0/siteverify",
+      "what": "verifies Turnstile captcha token via :biff.fx/http",
+      "used_by": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:66"
+      ]
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:28",
+      "to": "cloudflare.turnstile",
+      "method": "GET",
+      "path": "/turnstile/v0/api.js",
+      "what": "browser script tag loading Turnstile widget"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:49",
+      "to": "google.recaptcha",
+      "method": "POST",
+      "path": "/recaptcha/api/siteverify",
+      "what": "verifies reCAPTCHA v2/v3 token via :biff.fx/http",
+      "used_by": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:66"
+      ]
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:71",
+      "to": "google.recaptcha",
+      "method": "GET",
+      "path": "/recaptcha/api.js",
+      "what": "browser script tag loading reCAPTCHA widget"
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:98",
+      "to": "hcaptcha",
+      "method": "POST",
+      "path": "/siteverify",
+      "what": "verifies hCaptcha token via :biff.fx/http",
+      "used_by": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:66"
+      ]
+    },
+    {
+      "caller": "libs/authenticate/src/com/biffweb/authenticate/impl/captcha.clj:111",
+      "to": "hcaptcha",
+      "method": "GET",
+      "path": "/1/api.js",
+      "what": "browser script tag loading hCaptcha widget"
+    },
+    {
+      "caller": "libs/datastar/demo/com/biffweb/datastar/demo.clj:58",
+      "to": "jsDelivr",
+      "method": "GET",
+      "path": "/gh/starfederation/datastar@v1.0.1/bundles/datastar.js",
+      "what": "browser ES module script loading Datastar client"
+    },
+    {
+      "caller": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:85",
+      "to": "Clojars",
+      "method": "GET",
+      "path": "/api/artifacts/{group}/{lib}",
+      "what": "checks whether library version is already published on Clojars"
+    },
+    {
+      "caller": "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:164",
+      "to": "Clojars",
+      "method": "PUT",
+      "path": "/repo",
+      "what": "uploads library JAR, POM, and GPG signatures via deps-deploy"
+    },
+    {
+      "caller": "libs/tasks/src/com/biffweb/tasks/impl/css.clj:32",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads tailwindcss standalone binary from GitHub Releases"
+    },
+    {
+      "caller": "libs/tasks/src/com/biffweb/tasks/impl/format.clj:127",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads cljfmt binary or standalone jar from GitHub Releases"
+    },
+    {
+      "caller": "libs/tasks/src/com/biffweb/tasks/impl/lint.clj:28",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads clj-kondo binary archive from GitHub Releases"
+    },
+    {
+      "caller": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:33",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads litestream binary archive from GitHub Releases"
+    },
+    {
+      "caller": "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj:30",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads sqlite3def binary archive from GitHub Releases"
+    },
+    {
+      "caller": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:89",
+      "to": "aws.s3",
+      "what": "restores SQLite database from S3 replica on startup if local file is missing"
+    },
+    {
+      "caller": "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:97",
+      "to": "aws.s3",
+      "what": "continuously replicates SQLite WAL changes to S3 bucket"
+    },
+    {
+      "caller": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:37",
+      "to": "aws.s3",
+      "what": "configures XTDB remote object store on S3"
+    },
+    {
+      "caller": "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:44",
+      "to": "apache_kafka",
+      "what": "configures XTDB transaction log on Kafka topic"
+    },
+    {
+      "caller": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:25",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads Clojure CLI Linux installer script"
+    },
+    {
+      "caller": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:38",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads trenchman nREPL CLI binary"
+    },
+    {
+      "caller": "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:115",
+      "to": "cloudsmith",
+      "method": "GET",
+      "what": "downloads Caddy APT repository config and GPG key"
+    },
+    {
+      "caller": "libs/tasks/dev/com/biffweb/tasks/e2e.clj:279",
+      "to": "Incus",
+      "what": "launches privileged Debian 13 and Ubuntu 24.04 containers for e2e tests"
+    }
+  ],
+  "stores": {
+    "sqlite/biff-sqlite-kv": {
+      "node_type": "entità",
+      "kind": "SQLite table storing Nippy-frozen KV entries",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj:11"
+      ],
+      "writes": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj::set-value"
+      ],
+      "reads": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj::get-value",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/kv.clj::list-keys"
+      ]
+    },
+    "xtdb/biff-xtdb-kv": {
+      "node_type": "entità",
+      "kind": "XTDB table storing Nippy-frozen KV documents",
+      "declared_in": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/kv.clj:6"
+      ],
+      "writes": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/kv.clj::set-value"
+      ],
+      "reads": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/kv.clj::get-value",
+        "libs/xtdb/src/com/biffweb/xtdb/impl/kv.clj::list-keys"
+      ]
+    },
+    "kv/biff.auth:signin": {
+      "node_type": "entità",
+      "kind": "KV namespace holding hashed email verification codes, timestamps, failed attempts, and saved params",
+      "declared_in": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj:79"
+      ],
+      "writes": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::send-code-handler",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::verify-code-handler"
+      ],
+      "reads": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::verify-code-handler"
+      ]
+    },
+    "kv/biff.admin:pstats": {
+      "node_type": "entità",
+      "kind": "KV namespace holding daily Tufte profiling snapshots",
+      "declared_in": [
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj:76"
+      ],
+      "writes": [
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj::flush-pstats!",
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj::get-stored-pstats"
+      ],
+      "reads": [
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj::get-stored-pstats"
+      ]
+    },
+    "kv/biff.admin:errors": {
+      "node_type": "entità",
+      "kind": "KV namespace holding recent exceptions indexed by hostname",
+      "declared_in": [
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj:92"
+      ],
+      "writes": [
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj::handle-error"
+      ],
+      "reads": [
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj::stored-errors"
+      ]
+    },
+    "kv/biff.admin:signin-code": {
+      "node_type": "entità",
+      "kind": "KV namespace holding 5-minute single-use admin impersonation codes",
+      "declared_in": [
+        "libs/admin/src/com/biffweb/admin/impl/users.clj:34"
+      ],
+      "writes": [
+        "libs/admin/src/com/biffweb/admin/impl/users.clj::generate-signin-code-handler",
+        "libs/admin/src/com/biffweb/admin/impl/users.clj::signin-handler"
+      ],
+      "reads": [
+        "libs/admin/src/com/biffweb/admin/impl/users.clj::signin-handler"
+      ]
+    },
+    "memory/admin-pstats": {
+      "node_type": "entità",
+      "kind": "in-memory Clojure atom accumulating per-day Tufte pstats",
+      "declared_in": [
+        "libs/admin/src/com/biffweb/admin/impl/module.clj:36"
+      ],
+      "writes": [
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj::profile!",
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj::flush-pstats!"
+      ],
+      "reads": [
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj::current-pstats-data",
+        "libs/admin/src/com/biffweb/admin/impl/profiling.clj::flush-pstats!"
+      ]
+    },
+    "memory/admin-alert-state": {
+      "node_type": "entità",
+      "kind": "in-memory Clojure atom tracking last 20 errors and 5-minute email rate limit",
+      "declared_in": [
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj:103"
+      ],
+      "writes": [
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj::handle-error"
+      ],
+      "reads": [
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj::recent-errors",
+        "libs/admin/src/com/biffweb/admin/impl/alerts.clj::handle-error"
+      ]
+    },
+    "memory/background-queues": {
+      "node_type": "coda",
+      "kind": "in-memory PriorityBlockingQueue pool",
+      "declared_in": [
+        "libs/background/src/com/biffweb/background/impl.clj:28"
+      ],
+      "writes": [
+        "libs/background/src/com/biffweb/background/impl.clj::submit-jobs"
+      ],
+      "reads": [
+        "libs/background/src/com/biffweb/background/impl.clj::consume"
+      ]
+    },
+    "memory/datastar-sse-state": {
+      "node_type": "entità",
+      "kind": "ReentrantLock, Condition, and epoch atoms coordinating Datastar SSE connections",
+      "declared_in": [
+        "libs/datastar/src/com/biffweb/datastar/impl.clj:218"
+      ],
+      "writes": [
+        "libs/datastar/src/com/biffweb/datastar/impl.clj::refresh",
+        "libs/datastar/src/com/biffweb/datastar/impl.clj::disconnect"
+      ],
+      "reads": [
+        "libs/datastar/src/com/biffweb/datastar/impl.clj::wait-for-refresh",
+        "libs/datastar/src/com/biffweb/datastar/impl.clj::streaming-response-body"
+      ]
+    },
+    "memory/auth-demo-store": {
+      "node_type": "entità",
+      "kind": "in-memory atom storing users and KV entries for Auth demo",
+      "declared_in": [
+        "libs/authenticate/demo/demo/store.clj:4"
+      ],
+      "writes": [
+        "libs/authenticate/demo/demo/store.clj::atom-store"
+      ],
+      "reads": [
+        "libs/authenticate/demo/demo/store.clj::atom-store"
+      ]
+    },
+    "memory/datastar-demo-state": {
+      "node_type": "entità",
+      "kind": "in-memory Malli-validated atom storing channels, messages, and per-tab selection",
+      "declared_in": [
+        "libs/datastar/demo/com/biffweb/datastar/demo.clj:398"
+      ],
+      "writes": [
+        "libs/datastar/demo/com/biffweb/datastar/demo.clj::set-channel-handler",
+        "libs/datastar/demo/com/biffweb/datastar/demo.clj::create-channel-handler",
+        "libs/datastar/demo/com/biffweb/datastar/demo.clj::send-message-handler"
+      ],
+      "reads": [
+        "libs/datastar/demo/com/biffweb/datastar/demo.clj::wrap-state",
+        "libs/datastar/demo/com/biffweb/datastar/demo.clj::chat-page"
+      ]
+    },
+    "cookies/session": {
+      "node_type": "entità",
+      "kind": "Ring session (encrypted cookie store or in-memory store) holding :uid and :anon-uid",
+      "declared_in": [
+        "libs/ring/src/com/biffweb/ring/impl/middleware.clj:138"
+      ],
+      "writes": [
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::verify-code-handler",
+        "libs/authenticate/src/com/biffweb/authenticate/impl/backend.clj::signout-handler",
+        "libs/admin/src/com/biffweb/admin/impl/users.clj::signin-handler",
+        "libs/datastar/src/com/biffweb/datastar/impl.clj::ensure-scope-id"
+      ],
+      "reads": [
+        "libs/admin/src/com/biffweb/admin/impl/util.clj::wrap-admin-access",
+        "libs/authenticate/demo/demo.clj::app-page",
+        "libs/datastar/src/com/biffweb/datastar/impl.clj::ensure-scope-id"
+      ]
+    },
+    "files/sqlite-db": {
+      "node_type": "filesystem",
+      "kind": "SQLite database file (default storage/sqlite/main.db)",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/defaults.clj:4"
+      ],
+      "writes": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj::start",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj::start-write-conn",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::restore!"
+      ],
+      "reads": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/pool.clj::start-read-pool",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::start-replicate!"
+      ]
+    },
+    "files/sqlite-schema": {
+      "node_type": "filesystem",
+      "kind": "generated SQL DDL file (default resources/schema.sql)",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/defaults.clj:5"
+      ],
+      "writes": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj::start"
+      ],
+      "reads": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj::start"
+      ]
+    },
+    "files/litestream-config": {
+      "node_type": "filesystem",
+      "kind": "generated Litestream YAML config (default storage/litestream/litestream.yml)",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:65"
+      ],
+      "writes": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::write-config!"
+      ],
+      "reads": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::restore!",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::start-replicate!"
+      ]
+    },
+    "files/xtdb-storage": {
+      "node_type": "filesystem",
+      "kind": "XTDB storage, log, and remote cache folders under storage/xtdb2/",
+      "declared_in": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj:34"
+      ],
+      "writes": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj::start"
+      ],
+      "reads": [
+        "libs/xtdb/src/com/biffweb/xtdb/impl/system.clj::start"
+      ]
+    },
+    "files/target-bin": {
+      "node_type": "filesystem",
+      "kind": "downloaded CLI tool binaries in target/bin/ (tailwindcss, cljfmt, clj-kondo, litestream, sqlite3def)",
+      "declared_in": [
+        "libs/stuff/src/com/biffweb/stuff/bin.clj:15"
+      ],
+      "writes": [
+        "libs/stuff/src/com/biffweb/stuff/bin.clj::ensure-binary"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/css.clj::css",
+        "libs/tasks/src/com/biffweb/tasks/impl/format.clj::format",
+        "libs/tasks/src/com/biffweb/tasks/impl/lint.clj::lint",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj::start",
+        "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj::start"
+      ]
+    },
+    "files/config-env": {
+      "node_type": "filesystem",
+      "kind": "optional local config.env and config.prod.env files",
+      "declared_in": [
+        "libs/config/src/com/biffweb/config.clj:44",
+        "libs/tasks/src/com/biffweb/tasks/impl/init.clj:135"
+      ],
+      "writes": [
+        "libs/tasks/src/com/biffweb/tasks/impl/init.clj::ensure-config-files"
+      ],
+      "reads": [
+        "libs/config/src/com/biffweb/config.clj::get-env"
+      ]
+    },
+    "files/api-docs": {
+      "node_type": "filesystem",
+      "kind": "generated API Markdown files in docs/api/ and bundled .biff/docs/ + .agents/skills/",
+      "declared_in": [
+        "libs/tasks/src/com/biffweb/tasks/impl/docs.clj:74",
+        "libs/tasks/src/com/biffweb/tasks/impl/init.clj:75"
+      ],
+      "writes": [
+        "libs/tasks/src/com/biffweb/tasks/impl/docs.clj::docs",
+        "dev/tasks/docs.clj::docs",
+        "libs/tasks/src/com/biffweb/tasks/impl/init.clj::init"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/init.clj::ensure-docs!"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "CLOJARS_USERNAME",
+      "declared_in": [
+        "dev/config.edn:5"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:168"
+      ]
+    },
+    {
+      "key": "CLOJARS_PASSWORD",
+      "declared_in": [
+        "dev/config.edn:6"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:167"
+      ]
+    },
+    {
+      "key": "GPG_SIGN_KEY_ID",
+      "declared_in": [
+        "dev/config.edn:7"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/publish.clj:169"
+      ]
+    },
+    {
+      "key": "BIFF_PROFILE",
+      "declared_in": [
+        "libs/config/src/com/biffweb/config.clj:69"
+      ],
+      "reads": [
+        "libs/config/src/com/biffweb/config.clj:69"
+      ]
+    },
+    {
+      "key": "BIFF_ENV",
+      "declared_in": [
+        "libs/config/src/com/biffweb/config.clj:71"
+      ],
+      "reads": [
+        "libs/config/src/com/biffweb/config.clj:71"
+      ]
+    },
+    {
+      "key": "PORT",
+      "declared_in": [
+        "libs/authenticate/demo/demo.clj:114",
+        "libs/core/demo/com/example/lib/config.clj:10",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj:19",
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:69"
+      ],
+      "reads": [
+        "libs/authenticate/demo/demo.clj:114",
+        "libs/core/demo/com/example/lib/config.clj:10",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/src/com/example/app.clj:19"
+      ]
+    },
+    {
+      "key": "SERVER",
+      "declared_in": [
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/config.edn:8"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/prod.clj:25",
+        "libs/tasks/src/com/biffweb/tasks/impl/deploy.clj:108"
+      ]
+    },
+    {
+      "key": "MODE",
+      "declared_in": [
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/TEMPLATE.config.env:1",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/TEMPLATE.config.prod.env:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "LITESTREAM_ACCESS_KEY_ID",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:56"
+      ],
+      "reads": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:80"
+      ]
+    },
+    {
+      "key": "LITESTREAM_SECRET_ACCESS_KEY",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:57"
+      ],
+      "reads": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:81"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [
+        "libs/stuff/src/com/biffweb/stuff/bin.clj:56"
+      ],
+      "reads": [
+        "libs/stuff/src/com/biffweb/stuff/bin.clj:56"
+      ]
+    },
+    {
+      "key": "DEBIAN_FRONTEND",
+      "declared_in": [
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:17"
+      ],
+      "reads": [
+        "libs/tasks/resources/com/biffweb/tasks/server-setup.sh:20"
+      ]
+    },
+    {
+      "key": ":biff.tasks/tailwind-version",
+      "kind": "config default",
+      "value": "4.3.5",
+      "declared_in": [
+        "libs/tasks/src/com/biffweb/tasks/impl/util.clj:15",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/config.edn:12"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/css.clj:54"
+      ]
+    },
+    {
+      "key": ":biff.tasks/cljfmt-version",
+      "kind": "config default",
+      "value": "0.16.4",
+      "declared_in": [
+        "libs/tasks/src/com/biffweb/tasks/impl/util.clj:16",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/config.edn:3"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/format.clj:167"
+      ]
+    },
+    {
+      "key": ":biff.tasks/clj-kondo-version",
+      "kind": "config default",
+      "value": "2026.05.25",
+      "declared_in": [
+        "libs/tasks/src/com/biffweb/tasks/impl/util.clj:17",
+        "libs/tasks/dev/com/biffweb/tasks/e2e-app/resources/config.edn:2"
+      ],
+      "reads": [
+        "libs/tasks/src/com/biffweb/tasks/impl/lint.clj:52"
+      ]
+    },
+    {
+      "key": ":biff.sqlite/sqldef-version",
+      "kind": "config default",
+      "value": "3.10.1",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/defaults.clj:6"
+      ],
+      "reads": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/sqldef.clj:39"
+      ]
+    },
+    {
+      "key": ":biff.sqlite/litestream-version",
+      "kind": "config default",
+      "value": "0.5.9",
+      "declared_in": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/defaults.clj:7"
+      ],
+      "reads": [
+        "libs/sqlite/src/com/biffweb/sqlite/impl/litestream.clj:41"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "231 individual deftest functions across 34 test files are summarized per test file in entry_points.test rather than enumerated individually",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "Reitit routes in libs/admin nest under /_biff/admin in each impl namespace, and libs/authenticate binds signin-page-path via a var so route paths span two lines",
+      "class": "prefix_elsewhere"
+    },
+    {
+      "what": "biff.fx pipelines (send-code-handler, verify-code-handler, captcha verifiers, admin signin handlers) dispatch side effects dynamically via :biff.fx/handlers maps merged at runtime",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "biff.graph resolves queries dynamically via registered resolver maps and middleware rather than direct function calls",
+      "class": "dynamic_dispatch"
+    },
+    {
+      "what": "biff.authenticate and biff.admin rely on host-provided callbacks (:biff.auth/send-email, :biff.auth/get-user-id, :biff.auth/create-user, :biff.admin/send-email, :biff.admin/get-users, :biff.admin/get-usage-events, :biff.admin/get-revenue-events, :biff.core/kv-get, :biff.core/kv-set)",
+      "class": "indirect_call"
+    },
+    {
+      "what": "biff.admin routes are mounted by host apps and have no standalone server entrypoint in this repository",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "libs/core/demo GET / has no in-repo HTTP caller; it is opened manually or from the REPL",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "libs/tasks/dev/com/biffweb/tasks/e2e-app/deps.edn uses the placeholder :local/root \"TASKS_ROOT\", rewritten dynamically by libs/tasks/dev/com/biffweb/tasks/e2e.clj:89 before running tasks",
+      "class": "dynamic_config"
+    },
+    {
+      "what": "libs/defaults/deps.edn:13 sets :main-opts [\"-m\" \"tasks\"] even though libs/defaults/dev/ has no tasks.clj",
+      "class": "note"
+    },
+    {
+      "what": "libs/fx/pending-workflows/test.yml:30 invokes clojure -X:test outside .github/workflows/, and libs/fx/deps.edn defines no :test alias",
+      "class": "note"
+    },
+    {
+      "what": "deps/deps.edn lists newer dependency versions than individual libs/*/deps.edn files at this commit (sync-deps had not been run after updating deps/deps.edn)",
+      "class": "version_mismatch"
+    },
+    {
+      "what": "End-to-end tests (clojure -M:run test-e2e) require a local Incus daemon, SSH, and outbound network access for Debian/Ubuntu apt, Cloudsmith, and GitHub downloads",
+      "class": "needs_live_service"
+    }
+  ]
+}

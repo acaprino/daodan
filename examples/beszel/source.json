@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/henrygd/beszel",
+  "commit": "4c8b62b42ead4f6440a16eaca4c0d97d13ebf0a2",
+  "licence": "MIT",
+  "why": "Go PocketBase monitoring hub, cross-platform Go monitoring agent daemon (SSH and WebSocket transport, Docker/Podman, SMART, ZFS, Proxmox VE, network monitors, and Windows .NET LibreHardwareMonitor helper), embedded React/Vite/Tailwind/Lingui SPA, and Kubernetes Helm charts."
+}

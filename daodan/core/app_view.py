@@ -16,8 +16,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
-from daodan.core import file_formats
 from daodan.core import node_model
+from daodan.formats import CATALOGUE_PATH, register as file_formats
 from daodan.core.premap.suffix_table import NAMES
 from daodan.core.service_registry import load as load_registry, marked, package_key
 from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
@@ -26,9 +26,10 @@ from daodan.core.technologies import module_declaration
 
 STRUCTURE = ("file", "directory", "symbol")
 EVIDENCE = 20  # sites kept per relation, as the envelope keeps
-BUILT = ("codice", "fisico")  # the natures the app builds: files and groups, external nodes
+BUILT = ("codice", "fisico")  # default natures when none are asked and the envelope has no UI nodes
+SUPPORTED_LEVELS = ("persone", "codice", "fisico")  # natures the app builds (`logico` and `dati` wait for the system map)
 MODES = ("highlight", "hide")  # what the filter by nature does to the other nodes: dims them, or hides them
-GRADES = ("uncertain", "observed", "inferred", "confirmed")  # a relation's statuses, weakest first
+GRADES = ("uncertain", "declared", "observed", "inferred", "confirmed")  # a relation's statuses, weakest first
 BLOCK = 300  # the children a view shows of an open group at once, the view of the spec's measure
 
 
@@ -101,7 +102,7 @@ _LANGUAGE_ALIASES = {"go": "golang", "sass": "scss", "shell": "bash"}
 @functools.lru_cache(maxsize=4)
 def _linguist_single(path: Path) -> tuple[dict[str, str], dict[str, str]]:
     """Extensions and file names that Linguist names by one language alone (`linguist-catalog.json`)."""
-    catalog = json.loads(path.with_name("linguist-catalog.json").read_text(encoding="utf-8"))
+    catalog = json.loads(path.read_text(encoding="utf-8"))
     return ({key.casefold(): names[0] for key, names in (catalog.get("extensions") or {}).items() if len(names) == 1},
             {key.casefold(): names[0] for key, names in (catalog.get("filenames") or {}).items() if len(names) == 1})
 
@@ -142,7 +143,7 @@ def _file_mark(path: str, language: str | None, by_file: dict[str, str], by_name
         return by_file[path]
     pure = PurePosixPath(path)
     suffix, name = pure.suffix.casefold(), pure.name.casefold()
-    exts, names = _linguist_single(file_formats.PATH)
+    exts, names = _linguist_single(CATALOGUE_PATH)
     for candidate in (exts.get(suffix), names.get(name), NAMES.get(language or "", language or ""),
                       file_formats.STACK_SOURCES.get(suffix)):
         if candidate:
@@ -228,8 +229,21 @@ def graph(envelope: dict) -> dict:
             "meta": envelope.get("meta", {})}
 
 
+def _has_persone(envelope: dict) -> bool:
+    """Whether `envelope` carries UI nodes of nature `persone` (`applicazione` or `schermata`)."""
+    return any(item.get("type") in ("applicazione", "schermata") for item in envelope.get("entities", ()))
+
+
+def _node_level(item: dict) -> str:
+    if item["kind"] in ("applicazione", "schermata") or item.get("species") in ("applicazione", "schermata", "attore"):
+        return "persone"
+    if item["location"] == "external" and item["kind"] != "technology":
+        return "fisico"
+    return "codice"
+
+
 def levels(names: list | None) -> tuple:
-    """The natures a request names (`system_levels.natures_asked`, which still takes the old names), in their order,
+    """The natures a request names (`system_levels.natures_asked`), in their order,
     both of BUILT when it names none: another one of the list is not built in the app yet, and is refused rather than
     served as the code's; `fisico` (the external nodes and their uses) is built only beside `codice`, which gives it
     the groups that use them."""
@@ -239,15 +253,33 @@ def levels(names: list | None) -> tuple:
         raise ValueError("levels is a JSON list of levels")
     asked = natures_asked(names)
     for name in asked:
-        if name not in BUILT:
-            raise ValueError(f"the level {name!r} is not built in the app yet: it builds {' and '.join(BUILT)}")
-    if "codice" not in asked:
+        if name not in SUPPORTED_LEVELS:
+            raise ValueError(f"the level {name!r} is not built in the app yet: it builds {', '.join(SUPPORTED_LEVELS)}")
+    if "fisico" in asked and "codice" not in asked:
         raise ValueError("the level 'fisico' is built in the app only beside 'codice'")
     return tuple(name for name in NATURES if name in asked)
 
 
-def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=None, natures: list | None = None,
-         mode: str = "highlight") -> dict:
+def _envelope_profiles(envelope: dict) -> list[str]:
+    """Sorted distinct profile names declared or referenced in `envelope`."""
+    names = {item["profile"] for item in (envelope.get("profiles") or ()) if isinstance(item, dict) and item.get("profile")}
+    names.update(item["profile"] for item in (envelope.get("relations") or ()) if item.get("profile"))
+    for fl in envelope.get("flows") or ():
+        names.update(v["profile"] for v in (fl.get("variants") or ()) if v.get("profile"))
+        names.update(s["profile"] for s in (fl.get("steps") or ()) if s.get("profile"))
+    return sorted(names)
+
+
+def _check_profile(profile: str | None) -> str | None:
+    if profile is None:
+        return None
+    if not isinstance(profile, str) or not profile.strip():
+        raise ValueError("profile is a non-empty name")
+    return profile
+
+
+def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols_of=None, natures: list | None = None,
+         mode: str = "highlight", profile: str | None = None) -> dict:
     """The graph at the levels `shown` (`levels`) with `groups` open in place: the first grouping's nodes, each open
     group replaced by what it holds (a module or a directory its directories and files, `_contents`; a file its
     outermost symbols, read for that file only by `symbols_of(path)`, and a symbol those its lines hold, `_nested`),
@@ -262,19 +294,24 @@ def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=No
 
     `natures` (`system_levels.natures_asked`) filters the same view, computed with the opening and never opening a
     group (`_filter`): `mode` `highlight` keeps every node and dims the others, `hide` keeps only those of the
-    natures and contracts the arrows through the hidden ones; a nature no node has is `absent`."""
+    natures and contracts the arrows through the hidden ones; a nature no node has is `absent`.
+
+    With `profile`, only relations common to all profiles (`profile` absent/None) or matching `profile` enter the view;
+    without `profile`, every profile's relations remain visible, kept distinct per profile."""
     if mode not in MODES:
         raise ValueError(f"mode is one of {', '.join(MODES)}")
+    profile = _check_profile(profile)
     asked = None if natures is None else natures_asked(natures)
-    grouping, entities, files, nodes, owner, holder, opened, read = _open(envelope, groups, symbols_of)
+    effective_shown = (("persone", "codice", "fisico") if _has_persone(envelope) else BUILT) if shown is None else shown
+    include_ui = "persone" in effective_shown
+    grouping, entities, files, nodes, owner, holder, opened, read = _open(
+        envelope, groups, symbols_of, include_ui=include_ui
+    )
     unassigned = _unassigned(entities, files, owner)
-    nodes = {ref: {**item, "level": "fisico" if item["location"] == "external" and item["kind"] != "technology" else "codice",
-                   "group": holder[ref]} for ref, item in nodes.items()}
-    nodes = {ref: item for ref, item in nodes.items() if item["level"] in shown}
+    nodes = {ref: {**item, "level": _node_level(item), "group": holder[ref]} for ref, item in nodes.items()}
+    nodes = {ref: item for ref, item in nodes.items() if item["level"] in effective_shown}
     ends = {**nodes, **{group["id"]: group for group in opened}}
-    files_read = {f"file:{path}" for path in read}  # their calls between files are read again by symbol
-    relations = [item for item in envelope["relations"] if not (item["kind"] == "calls" and "origin" not in item and (
-        item["source"] in files_read or item["target"] in files_read))] + _calls(read)
+    relations = _view_relations(envelope, read, profile)
     edges = _edges(relations, ends, owner)
     gaps = [*envelope.get("gaps", []), *(gap for found in read.values() for gap in found["gaps"])]
     filtered = {}
@@ -282,7 +319,11 @@ def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=No
         nodes, edges, absent, lost = _filter(nodes, edges, {group["id"] for group in opened}, entities, asked, mode)
         gaps += lost
         filtered = {"natures": asked, "mode": mode, "absent": absent}
-    return {"levels": list(shown), **filtered, "grouping": grouping, "open": opened,
+    profs = _envelope_profiles(envelope)
+    return {"levels": list(effective_shown), **filtered,
+            **({"profile": profile} if profile is not None else {}),
+            **({"profiles": profs} if profs else {}),
+            "grouping": grouping, "open": opened,
             "nodes": sorted(nodes.values(), key=lambda item: item["name"]),
             "edges": edges, "files": len(files), "unassigned": unassigned, "gaps": gaps,
             "meta": envelope.get("meta", {})}
@@ -291,10 +332,10 @@ def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=No
 def _natures(node: dict, entities: dict) -> list[str]:
     """A node's natures (`node_model.natures`): «Tecnologie» and a block of a large group (`more`) have those of
     what they hold (`_held`)."""
-    if node["kind"] in ("group", "more"):
+    species = node.get("species") or node_model.species_of({"type": node["kind"], "node_type": node.get("node_type")})
+    if species == "gruppo":
         return node_model.natures("gruppo", contained=_held(node, entities))
-    return node_model.natures(node_model.species_of({"type": node["kind"], "node_type": node.get("node_type")}),
-                              node["location"])
+    return node_model.natures(species, node["location"])
 
 
 def _held(node: dict, entities: dict) -> list[list[str]]:
@@ -345,24 +386,73 @@ def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, 
     return shown, sorted(kept, key=lambda edge: edge["id"]), absent, lost
 
 
-def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None) -> dict:
+def flows_list(envelope: dict, profile: str | None = None) -> dict:
+    """Summary list of the envelope's flows (for `/api/flow` and `/api/app/flow` without `id`): ref, display name,
+    entry ref, entry_kind, complete flag, step count, plus optional site, variants and divergence count."""
+    profile = _check_profile(profile)
+    entities = {item["ref"]: item for item in envelope.get("entities", [])}
+    rows = []
+    for item in envelope.get("flows", []):
+        entry = item["entry"]
+        entry_name = entities.get(entry, {}).get("name") or entry
+        site = f"{item['site']}:{item['column']}" if item.get("site") and item.get("column") is not None else item.get("site")
+        head = item.get("event") or item.get("shape") or entry_name
+        name = item.get("label") or " · ".join(part for part in (head, site) if part)
+        variants = item.get("variants") or []
+        selected_variant = (
+            next((v for v in variants if v.get("profile") == profile), None) if profile is not None else None
+        )
+        if selected_variant is not None:
+            step_count = len(selected_variant["steps"])
+            complete = selected_variant.get("complete", item["complete"])
+        elif profile is not None:
+            step_count = sum(1 for step in item["steps"] if step.get("profile") in (None, profile))
+            complete = item["complete"]
+        else:
+            step_count = len(item["steps"])
+            complete = item["complete"]
+        rows.append({
+            "ref": item["ref"],
+            "name": name,
+            "entry": entry,
+            "entry_kind": item["entry_kind"],
+            "complete": complete,
+            "steps": step_count,
+            **({"site": site} if site else {}),
+            **({"variants": [{"name": v["name"], "profile": v.get("profile"), "condition": v.get("condition")}
+                             for v in variants]} if variants else {}),
+            **({"divergences": len(item["divergences"])} if item.get("divergences") else {}),
+        })
+    profs = _envelope_profiles(envelope)
+    return {"flows": rows,
+            **({"profile": profile} if profile is not None else {}),
+            **({"profiles": profs} if profs else {})}
+
+
+def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile: str | None = None) -> dict:
     """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
 
     Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
     now (a symbol's file, a file's closed group; the same node at both ends is a step inside it), names the step that
     reached its source (`parent`, none from the entry), and keeps the arc it was (`relation`: ends, type, origin,
-    site) and its site (`proof`). A step has a condition or a profile only where a source gives one; none of the
-    flow's steps has a source for them yet (the profiles of Compose are of services, which no step names), so the
-    keys are absent. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and leaves
-    (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
+    site) and its site (`proof`, plus any profile configuration site). A step carries `profile` and `condition` only
+    where a profile source establishes them; common steps omit both keys. With `profile`, selects the matching profile
+    variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
+    `variants` and `divergences`. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
+    leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
     enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
     the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
     rule of `system_levels._close`; with one such arc the flow follows it and the path is its steps."""
     from daodan.core.visual import _site
+    profile = _check_profile(profile)
     found = next((item for item in envelope.get("flows", []) if item["ref"] == ref), None)
     if found is None:
         raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
-    _, _, _, nodes, owner, _, _, _ = _open(envelope, groups, symbols_of)
+    _, _, _, nodes, owner, _, opened, read = _open(
+        envelope, groups, symbols_of, include_ui=_has_persone(envelope)
+    )
+    ends = {**nodes, **{group["id"]: group for group in opened}}
+    by_ends = _index_step_edges(_view_relations(envelope, read, profile), ends, owner)
 
     def seen(end: str) -> str:
         if end in owner or not end.startswith("symbol:"):
@@ -370,19 +460,47 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None) -> dict:
         file = "file:" + end[len("symbol:"):].split("::", 1)[0]
         return owner.get(file, file)
 
+    variants = found.get("variants") or []
+    selected_variant = (
+        next((v for v in variants if v.get("profile") == profile), None) if profile is not None else None
+    )
+    if selected_variant is not None:
+        raw_steps = selected_variant["steps"]
+        complete = selected_variant.get("complete", found["complete"])
+        flow_gaps = selected_variant.get("gaps", found["gaps"])
+    elif profile is not None:
+        raw_steps = [step for step in found["steps"] if step.get("profile") in (None, profile)]
+        complete = found["complete"]
+        flow_gaps = found["gaps"]
+    else:
+        raw_steps = found["steps"]
+        complete = found["complete"]
+        flow_gaps = found["gaps"]
+
     steps, reached, crossed = [], {}, {}
-    for n, step in enumerate(found["steps"], 1):
+    for n, step in enumerate(raw_steps, 1):
         source, target = seen(step["source"]), seen(step["target"])
+        proof = [_site(step["site"])]
+        if step.get("profile_site"):
+            cfg_site = _site(step["profile_site"])
+            if cfg_site not in proof:
+                proof.append(cfg_site)
+        edge_id, edge_reason = _match_step_edge(step, source, target, proof, ends, by_ends)
         steps.append({"n": n, "parent": reached.get(step["source"]), "source": source, "target": target,
-                      "relation": step, "proof": [_site(step["site"])]})
+                      "edge": edge_id,
+                      **({"edge_reason": edge_reason} if edge_id is None and edge_reason else {}),
+                      "relation": step, "proof": proof,
+                      **({"profile": step["profile"]} if step.get("profile") else {}),
+                      **({"condition": step["condition"]} if step.get("condition") else {})})
         reached.setdefault(step["target"], n)
         if source != target:
             for end, side, held in ((target, "entries", step["target"]), (source, "exits", step["source"])):
                 if end in nodes and end != held:
                     crossed.setdefault(end, {"id": end, "name": nodes[end]["name"], "entries": [], "exits": []})[side].append(
                         {"step": n, "end": held})
-    pool = list({(item["source"], item["target"], item["type"], item["site"]): item
-                 for other in envelope.get("flows", []) for item in other["steps"]}.values())
+    pool = list({(item["source"], item["target"], item["type"], item["site"], item.get("profile")): item
+                 for other in envelope.get("flows", []) for item in other["steps"]
+                 if profile is None or item.get("profile") in (None, profile)}.values())
     to_prove = []
     for group in sorted(crossed):
         inner = {end for item in pool for end in (item["source"], item["target"]) if seen(end) == group}
@@ -404,8 +522,24 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None) -> dict:
                       "leaves": sorted(path["leaves"]),
                       "reason": f"no arc inside {group} joins what enters it to what leaves it"}
                      for (start, stop), path in sorted(paths.items()) if not path["joined"]]
-    return {"flow": ref, "entry": seen(found["entry"]), "complete": found["complete"], "steps": steps,
-            "groups": [crossed[group] for group in sorted(crossed)], "to_prove": to_prove, "gaps": found["gaps"]}
+    shown_divergences = [
+        {
+            "node": div["node"],
+            "shown_node": seen(div["node"]),
+            "site": div["site"],
+            "branches": [
+                {**branch, "shown_target": seen(branch["target"])}
+                for branch in div["branches"]
+            ],
+        }
+        for div in (found.get("divergences") or ())
+    ]
+    return {"flow": ref, "entry": seen(found["entry"]), "complete": complete, "steps": steps,
+            **({"profile": profile} if profile is not None else {}),
+            **({"variants": [{"name": v["name"], "profile": v.get("profile"), "condition": v.get("condition")}
+                             for v in variants]} if variants else {}),
+            **({"divergences": shown_divergences} if shown_divergences else {}),
+            "groups": [crossed[group] for group in sorted(crossed)], "to_prove": to_prove, "gaps": flow_gaps}
 
 
 def _block(group: str, block: int, children: dict, rest: dict) -> dict:
@@ -438,13 +572,40 @@ def _joined(inside: dict, start: str, stop: str) -> bool:
     return False
 
 
-def _open(envelope: dict, groups, symbols_of) -> tuple:
+def _screen_flows(item: dict, flows_by_ref: dict[str, dict], entities: dict) -> list[dict]:
+    """Summary rows of the flows attached to a `schermata` entity, for the side inspector."""
+    rows: list[dict] = []
+    for ref in item.get("flows") or ():
+        fl = flows_by_ref.get(ref)
+        if fl is None:
+            rows.append({"ref": ref, "name": ref, "entry": "", "entry_kind": "", "complete": False, "steps": 0})
+            continue
+        entry = fl.get("entry") or ""
+        entry_name = entities.get(entry, {}).get("name") or entry
+        site = f"{fl['site']}:{fl['column']}" if fl.get("site") and fl.get("column") is not None else fl.get("site")
+        head = fl.get("event") or fl.get("shape") or entry_name
+        name = fl.get("label") or " · ".join(part for part in (head, site) if part)
+        rows.append({
+            "ref": ref,
+            "name": name,
+            "entry": entry,
+            "entry_kind": fl.get("entry_kind") or "",
+            "complete": bool(fl.get("complete")),
+            "steps": len(fl.get("steps") or ()),
+            **({"event": fl["event"]} if fl.get("event") else {}),
+            **({"site": site} if site else {}),
+        })
+    return rows
+
+
+def _open(envelope: dict, groups, symbols_of, *, include_ui: bool = False) -> tuple:
     """The first grouping's nodes with `groups` open in place (`view`): grouping, entities, files, the nodes in view,
     the node that shows each end (`owner`), the open group holding each node (`holder`), the open groups in the
     order they opened, and the files read by `symbols_of`. A group holding more than BLOCK opens on a block of them
     and a node «altri N» (`_block`), which opens on the next block in its place; its children are the group's. An
     asked id the graph does not show, or that holds nothing to open, is refused, ending with the id."""
-    grouping, entities, files, nodes, owner = _top(envelope)
+    grouping, entities, files, nodes, owner = _top(envelope, include_ui=include_ui)
+    flows_by_ref = {fl["ref"]: fl for fl in envelope.get("flows", ())} if include_ui else {}
     holder, top, opened, read, under, rest = dict.fromkeys(nodes), {ref: ref for ref in nodes}, [], {}, {}, {}
     pending = sorted(set(groups))
     while pending:
@@ -463,13 +624,20 @@ def _open(envelope: dict, groups, symbols_of) -> tuple:
                 under.update(_nested(ref, read[path], entities))
             if node["kind"] in ("file", "symbol"):
                 children = under.get(ref, {})
-            elif node["kind"] == "group":  # «Tecnologie»: the technologies it holds
-                children = {member: _node(entities[member], entities[member]["name"]) for member in node["members"]}
+            elif node["kind"] in ("group", "applicazione"):  # «Tecnologie» or a UI application's screens
+                children = {}
+                for member in node["members"]:
+                    child = _node(entities[member], entities[member]["name"])
+                    if entities[member].get("type") == "schermata":
+                        child["flows"] = _screen_flows(entities[member], flows_by_ref, entities)
+                    children[member] = child
             else:
                 children = _contents(top[ref], node["files"], entities)
             children, parent = _block(ref, 1, children, rest), ref
-            opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "parent": holder[ref],  # a module its stack
-                           **{key: node[key] for key in ("projects", "other_dependencies") if key in node}})
+            opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "species": node["species"],
+                           "parent": holder[ref],  # a module its stack, an application its UI metadata
+                           **{key: node[key] for key in ("projects", "other_dependencies", "surface", "ui_kind", "technology", "root", "analysis_name")
+                              if key in node}})
         for child, item in children.items():
             nodes[child], holder[child], top[child] = item, parent, top[ref]
             owner.update((f"file:{path}", child) for path in item["files"])
@@ -544,29 +712,39 @@ def _nested(ref: str, found: dict, entities: dict) -> dict:
 
 
 def _node(item: dict, name: str, status: str | None = None) -> dict:
-    return {"id": item["ref"], "name": name, "kind": item["type"], "location": item.get("location", "internal"),
+    species = item.get("species") or node_model.species_of(item)
+    return {"id": item["ref"], "name": name, "kind": item["type"], "species": species,
+            "location": item.get("location", "internal"),
             "node_type": item.get("node_type"), "mark": item.get("mark"), "status": item.get("status") or status,
             "provenance": item.get("provenance"), "responsibility": item.get("description") or "",
             "evidence": item.get("evidence", []), "files": [],
+            **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name") if item.get(key) is not None},
             # a name or a description chosen by hand (`project_file.applied`), and an open conflict on it
             **{key: True for key in ("manual", "conflict") if item.get(key)}}
 
 
-def _top(envelope: dict) -> tuple[str, dict, list, dict, dict]:
+CODE_GROUPS = ("component", "build", "module", "group")  # code modules and «Tecnologie»; system-map nodes stay out of the code graph
+UI_TOP_KINDS = ("applicazione", "dispositivo")  # UI applications (persone) and end-user devices (fisico) shown in `view`
+NON_SERVICE_EXTERNALS = ("attore", "dispositivo")  # actors and end-user devices belong to the system map, not external services
+
+
+def _top(envelope: dict, *, include_ui: bool = False) -> tuple[str, dict, list, dict, dict]:
     """How the graph groups files when it opens (`modules` or `directories`), the entities (with the directories it
-    groups by), the files, the groups as nodes with their files, and the group of each file. A framework, a library or
-    a tool is a node under «Tecnologie» (`group:technologies`), a group beside the others that does not choose the
-    grouping and opens into them; each group also carries the frameworks and libraries its files declare
-    (`projects`), with the declaring sites: the closed form of its arrows to them."""
+    groups by), the files, the groups as nodes with their files, and the group of each file. A framework or a tool
+    is a node under «Tecnologie» (`group:technologies`), a group beside the others that does not choose the grouping
+    and opens into them; each group also carries the frameworks and libraries its files declare (`projects`), with
+    the declaring sites: the closed form of its arrows to them."""
     entities = {item["ref"]: item for item in envelope["entities"]}
     files = sorted(ref for ref, item in entities.items() if item["type"] == "file")
-    # a virtual module is the tree no build names, not a group of its own: its files show by their directories;
-    # a store is a member of a node, not a group (the system map's «nodo»), and holds no file
-    # a technology is a member of the group «Tecnologie», not a group in itself
-    groups = [ref for ref, item in entities.items() if item["type"] not in (*STRUCTURE, "virtual", "store", "technology")]
-    # an external node holds no file, nor does «Tecnologie»: neither chooses the grouping, and both are drawn beside
-    # the groups at either one
-    outside = [ref for ref in groups if entities[ref].get("location") == "external" or entities[ref]["type"] == "group"]
+    # Only code modules, «Tecnologie», and external services/infra appear in the code graph; UI nodes (`applicazione`
+    # and `dispositivo`) enter `view` only when `include_ui` is true so `graph(envelope)` stays code-only.
+    groups = [ref for ref, item in entities.items()
+              if item["type"] in CODE_GROUPS
+              or (include_ui and item["type"] in UI_TOP_KINDS)
+              or (item["type"] == "external" and item.get("node_type") not in NON_SERVICE_EXTERNALS)]
+    # an external node holds no file, nor do «Tecnologie» and UI nodes: none chooses the grouping, and all are drawn
+    # beside the code groups at either one
+    outside = [ref for ref in groups if entities[ref].get("location") == "external" or entities[ref]["type"] in ("group", *UI_TOP_KINDS)]
     owner: dict[str, str] = {}
     if len(groups) - len(outside) >= 2:
         grouping = "modules"
@@ -578,19 +756,29 @@ def _top(envelope: dict) -> tuple[str, dict, list, dict, dict]:
                     owner[item["member"]] = item["group"]
     else:
         grouping = "directories"
+        sole_modules = [ref for ref in groups if ref not in outside]
         for ref in files:
             parent = PurePosixPath(entities[ref]["path"]).parent.as_posix()
             owner[ref] = f"directory:{parent}"
             if owner[ref] not in entities:
                 entities[owner[ref]] = {"ref": owner[ref], "type": "directory", "name": parent, "path": parent}
-        groups = sorted(set(owner.values())) + outside
+        dirs = sorted(set(owner.values()))
+        # Keep a sole module's `uses` edges (to «Tecnologie» and externals) and stack attached to its directory.
+        if len(sole_modules) == 1 and dirs:
+            sole = sole_modules[0]
+            target_dir = next((owner[f"file:{site['path']}"] for site in (entities[sole].get("evidence") or ())
+                               if site.get("path") and f"file:{site['path']}" in owner),
+                              "directory:." if "directory:." in dirs else min(dirs, key=lambda d: (d.count("/"), d)))
+            owner[sole] = target_dir
+        groups = dirs + outside
     nodes = {ref: _node(entities[ref], entities[ref]["name"] if ref in outside or grouping == "modules" else entities[ref]["path"],
                         "confirmed" if grouping == "directories" else None) for ref in groups}
     for ref in files:
         if ref in owner:
             nodes[owner[ref]]["files"].append(entities[ref]["path"])
-    for item in envelope["memberships"]:  # «Tecnologie» holds the technologies, which show by it until it is open
-        if item["group"] in nodes and entities.get(item["member"], {}).get("type") == "technology":
+    member_kinds = ("technology", "schermata") if include_ui else ("technology",)
+    for item in envelope["memberships"]:  # «Tecnologie» holds technologies; an application holds its screens until open
+        if item["group"] in nodes and entities.get(item["member"], {}).get("type") in member_kinds:
             nodes[item["group"]].setdefault("members", []).append(item["member"])
             owner[item["member"]] = item["group"]
     _stack(envelope["technologies"], entities, nodes, owner)
@@ -607,7 +795,7 @@ def _stack(technologies: list, entities: dict, nodes: dict, owner: dict) -> None
     other declared packages, known to the registry or not, neither a tile nor a service, which has its node
     (`other_dependencies`). One a line only mentions is not listed."""
     projects: dict[str, dict] = {ref: {} for ref, node in nodes.items()
-                                 if node["location"] != "external" and node["kind"] != "group"}
+                                 if node["location"] != "external" and node["kind"] not in ("group", *UI_TOP_KINDS)}
     others: dict[str, set] = {ref: set() for ref in projects}
     shown = {item["id"] for item in technologies if item["category"] in (*TILES, "service")}
     for item in technologies:
@@ -619,14 +807,33 @@ def _stack(technologies: list, entities: dict, nodes: dict, owner: dict) -> None
                                                               "evidence": []})
                 if site not in found["evidence"]:
                     found["evidence"].append(site)
+    by_tile = {item["id"]: item for item in technologies if item["category"] in TILES}
+    for entity in entities.values():
+        ref = entity["ref"] if entity["ref"] in projects else owner.get(entity["ref"])
+        if ref not in projects:
+            continue
+        for ident in entity.get("technologies") or ():
+            if ident in by_tile and ident not in projects[ref]:
+                item = by_tile[ident]
+                projects[ref][ident] = {"id": item["id"], "name": item["name"], "kind": "project",
+                                        "category": item["category"], "mark": item["id"],
+                                        "evidence": list(entity.get("evidence") or ())}
     for entity in entities.values():
         for item in entity.get("libraries") or ():
-            ref = owner.get(f"file:{item['path']}")
-            if ref in projects and item.get("id") not in shown:
-                others[ref].add((item["ecosystem"], item["name"].casefold()))
+            if isinstance(item, str):
+                ref = entity["ref"] if entity["ref"] in projects else (
+                    owner.get(f"file:{entity['evidence'][0]['path']}") if entity.get("evidence") else None) or owner.get(entity["ref"])
+                if ref in projects and item not in shown:
+                    others[ref].add(("package", item.casefold()))
+            elif isinstance(item, dict):
+                ref = owner.get(f"file:{item['path']}") if item.get("path") else None
+                if ref is None:
+                    ref = entity["ref"] if entity["ref"] in projects else owner.get(entity["ref"])
+                if ref in projects and item.get("id") not in shown:
+                    others[ref].add((item.get("ecosystem", "package"), item["name"].casefold()))
     for ref, found in projects.items():
         for item in found.values():
-            item["evidence"].sort(key=lambda site: (site["path"], site["line"] or 0))
+            item["evidence"].sort(key=lambda site: (site["path"], site.get("line") or 0))
         nodes[ref]["projects"] = sorted(found.values(), key=lambda item: (item["name"].casefold(), item["id"]))
         nodes[ref]["other_dependencies"] = len(others[ref])
 
@@ -634,6 +841,148 @@ def _stack(technologies: list, entities: dict, nodes: dict, owner: dict) -> None
 def _unassigned(entities: dict, files: list, owner: dict) -> dict:
     alone = [entities[ref]["path"] for ref in files if ref not in owner]
     return {"count": len(alone), "areas": Counter(PurePosixPath(path).parent.as_posix() for path in alone).most_common(8)}
+
+
+def _lift(end: str, nodes, owner: dict) -> str:
+    if end in owner:
+        return owner[end]
+    if end in nodes or not end.startswith("symbol:"):
+        return end
+    file_ref = "file:" + end[len("symbol:"):].split("::", 1)[0]
+    return owner.get(file_ref, file_ref)
+
+
+STEP_KINDS: dict[str, tuple[str, ...]] = {
+    "chiama": ("calls", "chiama"),
+    "scrive": ("writes", "scrive"),
+    "legge": ("reads", "legge"),
+    "usa": ("uses", "usa"),
+    "attiva": ("calls", "attiva", "triggers"),
+    "trasferisce": ("uses", "calls", "trasferisce"),
+    "importa": ("imports", "importa"),
+}
+
+
+def _view_relations(envelope: dict, read: dict, profile: str | None) -> list[dict]:
+    """The envelope's relations active for a view or flow with `read` files expanded and optional `profile`."""
+    files_read = {f"file:{path}" for path in read}  # their calls between files are read again by symbol
+    relations = [item for item in envelope["relations"] if not (item["kind"] == "calls" and "origin" not in item and (
+        item["source"] in files_read or item["target"] in files_read))] + _calls(read)
+    if profile is not None:
+        return [item for item in relations if item.get("profile") in (None, profile)]
+    return relations
+
+
+def _edge_key(relation: dict, source: str, target: str) -> tuple[str, str | None, bool, str]:
+    """Stable view edge discriminator and id shared by `_edges` and flow step-to-edge matching."""
+    status = relation["status"]
+    # Older envelopes kept the marker only on individual sites.
+    conflict = bool(relation.get("conflict") or any(site.get("conflict") for site in relation.get("evidence", [])))
+    separate = status if status in ("uncertain", "observed", "declared") else ""
+    if conflict:
+        separate = status + " conflict"
+    rel_profile = relation.get("profile")
+    edge_id = (f"{source}->{target}"
+               + (f" {separate}" if separate else "")
+               + (f" @{rel_profile}" if rel_profile else ""))
+    return separate, rel_profile, conflict, edge_id
+
+
+def _index_step_edges(relations: list[dict], ends: dict, owner: dict) -> dict[tuple[str, str], list[dict]]:
+    """Index view relations by lifted `(source, target)` with the exact edge id `_edges` assigns to each."""
+    by_ends: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for relation in relations:
+        if relation["kind"] in ("contains", "defines"):
+            continue
+        source, target = (_lift(relation[end], ends, owner) for end in ("source", "target"))
+        if source not in ends or target not in ends or source == target:
+            continue
+        _, rel_profile, conflict, edge_id = _edge_key(relation, source, target)
+        by_ends[(source, target)].append({
+            "edge_id": edge_id,
+            "kind": relation["kind"],
+            "status": relation["status"],
+            "conflict": conflict,
+            "profile": rel_profile,
+            "evidence": relation.get("evidence", []),
+        })
+    return by_ends
+
+
+def _step_status(step: dict) -> str:
+    if step.get("confidence"):
+        return step["confidence"]
+    origin = step.get("origin")
+    if origin == "osservato":
+        return "observed"
+    if origin == "dichiarato":
+        return "declared"
+    return "confirmed"
+
+
+def _site_matches(evidence: list[dict], site: dict | None, exact_line: bool) -> bool:
+    if not site or not site.get("path"):
+        return False
+    path, line = site["path"], site.get("line")
+    for item in evidence:
+        if item.get("path") != path:
+            continue
+        if exact_line:
+            if item.get("line") == line:
+                return True
+        elif item.get("line") is None or line is None:
+            return True
+    return False
+
+
+def _match_step_edge(
+    step: dict,
+    source: str,
+    target: str,
+    proof: list[dict],
+    ends: dict,
+    by_ends: dict[tuple[str, str], list[dict]],
+) -> tuple[str | None, str | None]:
+    """Match a flow step to the exact view edge id carrying it (same visible ends, kind and proof site), or a reason."""
+    if source == target:
+        return None, "interno al gruppo chiuso"
+    if source not in ends or target not in ends:
+        return None, "estremo fuori dalla vista"
+    candidates = by_ends.get((source, target), ())
+    if not candidates:
+        return None, "nessuna freccia nella vista tra questi estremi"
+    kinds = set(STEP_KINDS.get(step.get("type", ""), (step.get("type", ""),)))
+    by_kind = [item for item in candidates if item["kind"] in kinds]
+    if not by_kind:
+        return None, "nessuna freccia del tipo del passo tra questi estremi"
+    step_profile = step.get("profile")
+    if step_profile:
+        scoped = [item for item in by_kind if item["profile"] == step_profile] or [
+            item for item in by_kind if item["profile"] is None
+        ]
+    else:
+        scoped = [item for item in by_kind if item["profile"] is None]
+    pool = scoped or by_kind
+    step_site = proof[0] if proof else None
+    matched = [item for item in pool if _site_matches(item["evidence"], step_site, exact_line=True)]
+    if not matched:
+        matched = [item for item in pool if _site_matches(item["evidence"], step_site, exact_line=False)]
+    if not matched:
+        return None, "nessuna freccia nella vista con la prova del passo"
+    if len({item["edge_id"] for item in matched}) > 1:
+        step_conflict = bool(step.get("conflict"))
+        by_conflict = [item for item in matched if item["conflict"] == step_conflict]
+        if by_conflict:
+            matched = by_conflict
+    if len({item["edge_id"] for item in matched}) > 1:
+        expected_status = _step_status(step)
+        by_status = [item for item in matched if item["status"] == expected_status]
+        if by_status:
+            matched = by_status
+    ids = sorted({item["edge_id"] for item in matched})
+    if len(ids) == 1:
+        return ids[0], None
+    return None, "più frecce parallele portano lo stesso sito"
 
 
 def _edges(relations: list, nodes: dict, owner: dict) -> list:
@@ -646,24 +995,21 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
     for relation in relations:
         if relation["kind"] in ("contains", "defines"):
             continue
-        source, target = (owner.get(relation[end], relation[end]) for end in ("source", "target"))
+        source, target = (_lift(relation[end], nodes, owner) for end in ("source", "target"))
         if source not in nodes or target not in nodes or source == target:
             continue
         key = {"key": relation["key"]} if "key" in relation else {}  # a deduced link keeps its count, sites and key
-        status = relation["status"]
-        # Older envelopes kept the marker only on individual sites.
-        conflict = relation.get("conflict") or any(site.get("conflict") for site in relation.get("evidence", []))
-        pair = (not key and not conflict and status != "observed" and
+        separate, rel_profile, conflict, edge_id = _edge_key(relation, source, target)
+        pair = (not key and not conflict and relation["status"] != "observed" and
                 relation["source"].startswith("file:") and relation["target"].startswith("file:"))
         counts = {relation["kind"]: 1} if pair else relation.get("counts") or {relation["kind"]: 1}
         site = {"path": relation["source"].removeprefix("file:"), "line": None,
                 "target": relation["target"].removeprefix("file:")} if pair else None
-        separate = status if status in ("uncertain", "observed") else ""
-        if conflict:
-            separate = status + " conflict"
-        edge = edges.setdefault((source, target, separate), {
-            "id": f"{source}->{target}" + (f" {separate}" if separate else ""), "source": source, "target": target,
+        edge = edges.setdefault((source, target, separate, rel_profile), {
+            "id": edge_id, "source": source, "target": target,
             "counts": {}, "status": relation["status"], "evidence": [], "relations": [],
+            **({"profile": rel_profile} if rel_profile else {}),
+            **({"condition": relation["condition"]} if relation.get("condition") else {}),
             **({"conflict": True} if conflict else {})})
         if relation.get("ref") and relation["ref"] not in edge["relations"]:
             edge["relations"].append(relation["ref"])

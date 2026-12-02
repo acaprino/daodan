@@ -52,7 +52,7 @@ function Entries({ entries }: { entries: readonly Entry[] }) {
   const kinds = useMemo(() => whatFacet(all), [all]), modules = useMemo(() => entryModules(all), [all]);
   const rows = entriesIn(all, chosen);
   return (
-    <Board name="entries" startLabel="Filtri" endLabel="Punti di ingresso" size={240} start={<>
+    <Board name="entries" startLabel="Filtri" endLabel="Punti di ingresso" size={280} start={<>
       <Facet title="Tipo" icon="gateway" value={chosen.what} rows={kinds} onChange={what => choose({ what })} />
       <Facet title="Modulo" icon="package" value={chosen.module} rows={modules} onChange={module => choose({ module })} />
     </>}>

@@ -1,0 +1,43 @@
+{
+  "schema": "daodan/ui-dataset/v1",
+  "projects": 199,
+  "no_ui_projects": 37,
+  "targets": 325,
+  "targets_without_command": 27,
+  "surfaces": {
+    "web": 206,
+    "desktop": 23,
+    "tui": 21,
+    "android": 20,
+    "webview": 20,
+    "ios": 18,
+    "windows": 17
+  },
+  "kinds": {
+    "app": 254,
+    "docs": 55,
+    "workbench": 16
+  },
+  "splits": {
+    "train": 139,
+    "val": 33,
+    "test": 27
+  },
+  "files_fetched_total": 1826,
+  "commands_total": 298,
+  "commands_grounded": 298,
+  "grounding_pct": 100.0,
+  "commands_valid": 298,
+  "valid_pct": 100.0,
+  "est_tokens_p50": 3269,
+  "est_tokens_p90": 6726,
+  "est_tokens_max": 13344,
+  "test_sha256": "34e80df2625493b5b6531221f7e7ec2008a1967d252f6b46d51cfac9d83b6d8b",
+  "skipped_test_org_collisions": [
+    "android-architecture"
+  ],
+  "prompt_truncated_train_val": 0,
+  "tech_outside_train_val": 0,
+  "prompt_ungrounded_train_val": 0,
+  "dup_keys_train_val": 0
+}

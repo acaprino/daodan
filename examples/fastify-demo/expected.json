@@ -1,0 +1,425 @@
+{
+  "languages": [
+    {
+      "path": "src/server.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src/app.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "@types/node/environment.d.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "scripts/migrate.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "test/helper.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "eslint.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "migrations/001.do.users.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "migrations/002.do.tasks.sql",
+      "language": "SQL"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "src/plugins/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "src/routes/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "test/routes/api/tasks/fixtures/short-logo.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "fastify-demo",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src",
+        "scripts",
+        "test",
+        "@types"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "tsconfig.json",
+          "test/tsconfig.json"
+        ],
+        "entry_files": [
+          "src/server.ts",
+          "src/app.ts",
+          "scripts/create-database.ts",
+          "scripts/drop-database.ts",
+          "scripts/migrate.ts",
+          "scripts/seed-database.ts"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": "22",
+      "declared_in": ".github/workflows/ci.yml#jobs.build-and-test.strategy.matrix.node-version"
+    },
+    {
+      "tool": "node",
+      "version": "24",
+      "declared_in": ".github/workflows/ci.yml#jobs.build-and-test.strategy.matrix.node-version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/autoload",
+      "declared": "^6.4.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/cookie",
+      "declared": "^11.1.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/cors",
+      "declared": "^11.3.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/env",
+      "declared": "^7.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/helmet",
+      "declared": "^13.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/multipart",
+      "declared": "^10.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/rate-limit",
+      "declared": "^11.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/sensible",
+      "declared": "^6.0.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/session",
+      "declared": "^11.1.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/static",
+      "declared": "^10.1.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/swagger",
+      "declared": "^9.8.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/swagger-ui",
+      "declared": "^6.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/type-provider-typebox",
+      "declared": "^6.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@fastify/under-pressure",
+      "declared": "^9.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "close-with-grace",
+      "declared": "^2.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "csv-stringify",
+      "declared": "^6.8.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "fastify",
+      "declared": "^5.10.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "fastify-plugin",
+      "declared": "^6.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "knex",
+      "declared": "^3.3.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "mysql2",
+      "declared": "^3.23.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "postgrator",
+      "declared": "^8.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "sanitize-filename",
+      "declared": "^1.6.4",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "typebox",
+      "declared": "^1.3.6",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "@types/node",
+      "declared": "^26.1.1",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "c8",
+      "declared": "^12.0.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "eslint",
+      "declared": "^9.39.5",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "fastify-tsconfig",
+      "declared": "^3.0.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "form-data",
+      "declared": "^4.0.6",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "glob",
+      "declared": "^11.1.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "neostandard",
+      "declared": "^0.13.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "pino-pretty",
+      "declared": "^13.1.3",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "tsx",
+      "declared": "^4.23.1",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "fastify-demo",
+      "name": "typescript",
+      "declared": "~6.0.3",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Fastify",
+      "unit": "fastify-demo",
+      "evidence": "package.json#L55"
+    },
+    {
+      "name": "Knex",
+      "unit": "fastify-demo",
+      "evidence": "src/plugins/external/knex.ts#L3"
+    },
+    {
+      "name": "TypeBox",
+      "unit": "fastify-demo",
+      "evidence": "src/schemas/tasks.ts#L1"
+    },
+    {
+      "name": "Swagger",
+      "unit": "fastify-demo",
+      "evidence": "src/plugins/external/swagger.ts#L2"
+    }
+  ],
+  "services": [
+    {
+      "name": "MySQL",
+      "kind": "database",
+      "evidence": "docker-compose.yml#L3"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "package.json declares main as app.js, which does not exist: TypeScript compiles src/ to dist/ and npm run start launches dist/server.js while npm run dev runs src/server.ts via tsx",
+    "no lockfile is committed (.gitignore excludes package-lock.json, pnpm-lock.yaml, yarn.lock, and bun.lockb), so every dependency has resolved null",
+    "package.json declares no engines or packageManager field; the Node.js versions (22 and 24) come only from the CI workflow matrix in .github/workflows/ci.yml",
+    "tsconfig.json has a trailing comma after rootDir (JSONC syntax) and extends fastify-tsconfig from devDependencies, while test/tsconfig.json extends ../tsconfig.json and includes @types, ../src/**/*.ts, and **/*.ts",
+    "typebox and @fastify/type-provider-typebox are runtime dependencies alongside pino-pretty in devDependencies, which src/server.ts dynamically loads via Pino transport only when process.stdout.isTTY is true",
+    "routes and plugins are loaded dynamically by @fastify/autoload in src/app.ts rather than static imports, deriving URL prefixes (/api, /api/auth, /api/users, /api/tasks) from folder names and applying src/routes/api/autohooks.ts to every route under src/routes/api/",
+    "src/plugins/external/swagger.ts mounts Swagger UI at /api/docs on the root instance (before autoloading routes), so it bypasses src/routes/api/autohooks.ts; meanwhile src/routes/api/index.ts still references /documentation in its greeting text",
+    "docker-compose.yml defines only the MySQL 8.4 database service and does not run the Fastify application",
+    ".npmrc sets ignore-scripts=true and min-release-age=7; CI also runs npm i --ignore-scripts",
+    "migrations/003.do.user_tasks.sql creates a user_tasks table that no source file or script queries",
+    "test/routes/api/tasks/fixtures/one_line.csv is plain-text fixture data (not excluded), whereas test/routes/api/tasks/fixtures/short-logo.png is a binary PNG image"
+  ],
+  "cases": [
+    "no-lockfile",
+    "version-matrix",
+    "toolchain-in-dependencies",
+    "one-unit-many-parts",
+    "custom-source-roots",
+    "inherited-settings",
+    "dot-folder-facts",
+    "framework-through-plugin",
+    "service-in-infra",
+    "documentation-tree",
+    "binary-file"
+  ]
+}

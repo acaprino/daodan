@@ -1,0 +1,814 @@
+{
+  "case": "fastapi-forge",
+  "root": "fastapi-forge",
+  "scope": "sistema",
+  "commit": "2052c6e1f6de18444fc6e97e9ca46f3431444732",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "FastAPI Forge",
+      "type": "altro",
+      "members": ["."],
+      "what": "Python tool that generates containerized FastAPI projects from a NiceGUI visual designer, YAML specifications, or existing PostgreSQL schemas.",
+      "proof": [
+        {"at": "pyproject.toml:6", "has": "name = \"fastapi-forge\""},
+        {"at": "README.md:1", "has": "# FastAPI-Forge"}
+      ]
+    },
+    {
+      "name": "CLI",
+      "type": "applicazione",
+      "inside": "FastAPI Forge",
+      "members": ["fastapi_forge/__main__.py", "fastapi_forge/logger.py"],
+      "on": ["Developer workstation"],
+      "what": "Click command-line interface (fastapi-forge start) that checks uv availability, loads optional YAML/example/Postgres inputs, and launches either the visual designer or headless generation.",
+      "proof": [
+        {"at": "pyproject.toml:30", "has": "fastapi-forge = \"fastapi_forge.__main__:main\""},
+        {"at": "fastapi_forge/__main__.py:92", "has": "def start("}
+      ]
+    },
+    {
+      "name": "Visual designer",
+      "type": "applicazione",
+      "inside": "FastAPI Forge",
+      "members": ["fastapi_forge/frontend"],
+      "on": ["Browser"],
+      "what": "NiceGUI single-page web application served on an open localhost port in 8777..8999 for designing models, enums, relationships, and optional service integrations.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/main.py:41", "has": "ui.run("},
+        {"at": "fastapi_forge/frontend/main.py:44", "has": "native.find_open_port(8777, 8999)"}
+      ]
+    },
+    {
+      "name": "Project generator",
+      "type": "funzionalità",
+      "inside": "FastAPI Forge",
+      "members": [
+        "fastapi_forge/__init__.py",
+        "fastapi_forge/core",
+        "fastapi_forge/project_io",
+        "fastapi_forge/render",
+        "fastapi_forge/template",
+        "fastapi_forge/schemas.py",
+        "fastapi_forge/enums.py",
+        "fastapi_forge/type_info_registry.py",
+        "fastapi_forge/constants.py",
+        "fastapi_forge/utils",
+        "fastapi_forge/example-projects"
+      ],
+      "what": "Core schema model, YAML and PostgreSQL loaders, YAML exporter, Jinja2 artifact renderers, Cookiecutter template runner, and post-generation hook.",
+      "proof": [
+        {"at": "fastapi_forge/core/build.py:59", "has": "async def build_fastapi_project("},
+        {"at": "fastapi_forge/schemas.py:406", "has": "class ProjectSpec"}
+      ]
+    },
+    {
+      "name": "Local Postgres sample",
+      "type": "database",
+      "inside": "FastAPI Forge",
+      "members": ["docker-compose.yaml", "init.sql"],
+      "on": ["Postgres"],
+      "what": "Optional local Docker Compose PostgreSQL database seeded by init.sql with seven e-commerce tables for testing database schema introspection.",
+      "proof": [
+        {"at": "docker-compose.yaml:3", "has": "image: postgres:17.4-bookworm"},
+        {"at": "init.sql:6", "has": "CREATE TABLE users"}
+      ]
+    },
+    {
+      "name": "Unit test suite",
+      "type": "altro",
+      "inside": "FastAPI Forge",
+      "members": ["tests"],
+      "what": "Pytest unit tests covering Pydantic schemas, Jinja2 test rendering, string utilities, and the field/enum type registries.",
+      "proof": [
+        {"at": "tests/test_schemas.py:21", "has": "def test_primary_key_defaults_to_unique"},
+        {"at": "tests/test_render.py:23", "has": "def test_render_post_test"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "FastAPI Forge",
+      "members": [".github", "Makefile", "pyproject.toml", "uv.lock"],
+      "what": "GitHub Actions workflows for linting, unit tests, generated-project CLI tests, and PyPI releases, together with Makefile recipes and uv/setuptools packaging.",
+      "proof": [
+        {"at": ".github/workflows/check.yaml:1", "has": "name: Lint & Test"},
+        {"at": "Makefile:26", "has": "test:"}
+      ]
+    },
+    {
+      "name": "FastAPI Forge designer",
+      "type": "schermata",
+      "inside": "Visual designer",
+      "members": [
+        "fastapi_forge/frontend/main.py",
+        "fastapi_forge/frontend/components/header.py",
+        "fastapi_forge/frontend/notifications.py"
+      ],
+      "on": ["Browser"],
+      "routes": ["GET /"],
+      "what": "Main NiceGUI page shell with the top header bar (GitHub link, title, dark mode toggle), toast notifications, and the three designer panels.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/main.py:43", "has": "title=\"FastAPI Forge\""},
+        {"at": "fastapi_forge/frontend/components/header.py:22", "has": "ui.label(text=\"FastAPI Forge\")"}
+      ]
+    },
+    {
+      "name": "Models and enums navigation",
+      "type": "schermata",
+      "inside": "Visual designer",
+      "members": [
+        "fastapi_forge/frontend/panels/left_panel.py",
+        "fastapi_forge/frontend/components/item_create.py",
+        "fastapi_forge/frontend/components/item_row.py"
+      ],
+      "on": ["Browser"],
+      "what": "Left drawer with Models/Enums tabs, item creation, selection, inline rename, deletion, and the Export button for writing YAML.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/panels/left_panel.py:26", "has": "{\"models\": \"Models\", \"enums\": \"Enums\"}"},
+        {"at": "fastapi_forge/frontend/panels/left_panel.py:47", "has": "\"Export\""}
+      ]
+    },
+    {
+      "name": "Model editor",
+      "type": "schermata",
+      "inside": "Visual designer",
+      "members": [
+        "fastapi_forge/frontend/panels/item_editor_panel.py",
+        "fastapi_forge/frontend/panels/model_editor_panel.py",
+        "fastapi_forge/frontend/modals/field_modal.py",
+        "fastapi_forge/frontend/modals/relation_modal.py",
+        "fastapi_forge/frontend/constants.py",
+        "fastapi_forge/frontend/validation.py"
+      ],
+      "on": ["Browser"],
+      "what": "Central card for editing a selected model's fields, relationships, auth-model flag, quick-add timestamps/PK, artifact generation switches, and SQLAlchemy code preview.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/panels/model_editor_panel.py:33", "has": "class ModelEditorPanel"},
+        {"at": "fastapi_forge/frontend/modals/field_modal.py:240", "has": "class AddFieldModal"}
+      ]
+    },
+    {
+      "name": "Enum editor",
+      "type": "schermata",
+      "inside": "Visual designer",
+      "members": [
+        "fastapi_forge/frontend/panels/enum_editor_panel.py",
+        "fastapi_forge/frontend/modals/enum_modal.py"
+      ],
+      "on": ["Browser"],
+      "what": "Central card for adding, updating, deleting, and previewing Python StrEnum values of a selected custom enum.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/panels/enum_editor_panel.py:20", "has": "class EnumEditorPanel"},
+        {"at": "fastapi_forge/frontend/modals/enum_modal.py:48", "has": "class AddEnumValueModal"}
+      ]
+    },
+    {
+      "name": "Project configuration panel",
+      "type": "schermata",
+      "inside": "Visual designer",
+      "members": ["fastapi_forge/frontend/panels/project_config_panel.py"],
+      "on": ["Browser"],
+      "what": "Right drawer for project name, PostgreSQL connection-string upload menu, service integration checkboxes, auth-model setup dialog, overwrite confirmation, and Generate button.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/panels/project_config_panel.py:30", "has": "class ProjectConfigPanel"},
+        {"at": "fastapi_forge/frontend/panels/project_config_panel.py:236", "has": "\"Generate\""}
+      ]
+    },
+    {
+      "name": "Designer session state",
+      "type": "entità",
+      "inside": "Visual designer",
+      "members": ["fastapi_forge/frontend/state.py", "store:memory/ProjectState"],
+      "what": "Process-global in-memory ProjectState singleton holding active models, custom enums, feature toggles, selections, and NiceGUI refresh callbacks.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/state.py:25", "has": "class ProjectState"},
+        {"at": "fastapi_forge/frontend/state.py:289", "has": "state: ProjectState = ProjectState()"}
+      ]
+    },
+    {
+      "name": "Project specification schema",
+      "type": "entità",
+      "inside": "Project generator",
+      "members": [
+        "fastapi_forge/schemas.py",
+        "fastapi_forge/enums.py",
+        "fastapi_forge/type_info_registry.py",
+        "fastapi_forge/constants.py",
+        "fastapi_forge/utils"
+      ],
+      "what": "Validated Pydantic domain models (ProjectSpec, Model, ModelField, ModelRelationship, CustomEnum) and field/enum type-info registries.",
+      "proof": [
+        {"at": "fastapi_forge/schemas.py:406", "has": "class ProjectSpec"},
+        {"at": "fastapi_forge/type_info_registry.py:99", "has": "registry = TypeInfoRegistry()"}
+      ]
+    },
+    {
+      "name": "YAML loader",
+      "type": "funzionalità",
+      "inside": "Project generator",
+      "members": [
+        "fastapi_forge/project_io/loader/yaml_loader.py",
+        "fastapi_forge/project_io/loader/protocols.py",
+        "fastapi_forge/project_io/loader/__init__.py",
+        "fastapi_forge/project_io/__init__.py"
+      ],
+      "what": "Loads a YAML project configuration file (user file or bundled example) and parses it into a validated ProjectSpec.",
+      "proof": [
+        {"at": "fastapi_forge/project_io/loader/yaml_loader.py:11", "has": "class YamlProjectLoader"},
+        {"at": "fastapi_forge/project_io/loader/yaml_loader.py:22", "has": "yaml.safe_load(stream)[\"project\"]"}
+      ]
+    },
+    {
+      "name": "YAML exporter",
+      "type": "funzionalità",
+      "inside": "Project generator",
+      "members": [
+        "fastapi_forge/project_io/exporter",
+        "fastapi_forge/project_io/io"
+      ],
+      "what": "Dumps the active ProjectSpec without computed fields to <project_name>.yaml in the current working directory via AsyncIOWriter.",
+      "proof": [
+        {"at": "fastapi_forge/project_io/exporter/yaml_exporter.py:11", "has": "class YamlProjectExporter"},
+        {"at": "fastapi_forge/project_io/io/writer.py:10", "has": "class AsyncIOWriter"}
+      ]
+    },
+    {
+      "name": "PostgreSQL schema loader",
+      "type": "funzionalità",
+      "inside": "Project generator",
+      "members": [
+        "fastapi_forge/project_io/database",
+        "fastapi_forge/project_io/loader/database_loader.py"
+      ],
+      "what": "Connects to PostgreSQL via psycopg2, queries pg_catalog and information_schema for tables, columns, keys, foreign keys, and custom enums, and builds a ProjectSpec.",
+      "proof": [
+        {"at": "fastapi_forge/project_io/database/postgres_inspector.py:9", "has": "class PostgresInspector"},
+        {"at": "fastapi_forge/project_io/loader/database_loader.py:21", "has": "class DatabaseProjectLoader"}
+      ]
+    },
+    {
+      "name": "Artifact renderer and builder",
+      "type": "funzionalità",
+      "inside": "Project generator",
+      "members": [
+        "fastapi_forge/render",
+        "fastapi_forge/project_io/artifact_builder"
+      ],
+      "what": "Renders SQLAlchemy models, Pydantic DTOs, DAOs, FastAPI routers, custom enums, and CRUD endpoint pytest files via Jinja2 and writes them asynchronously.",
+      "proof": [
+        {"at": "fastapi_forge/project_io/artifact_builder/fastapi_builder.py:28", "has": "class FastAPIArtifactBuilder"},
+        {"at": "fastapi_forge/render/engines/jinja2_engine.py:11", "has": "class Jinja2Engine"}
+      ]
+    },
+    {
+      "name": "Build director and Cookiecutter runner",
+      "type": "funzionalità",
+      "inside": "Project generator",
+      "members": [
+        "fastapi_forge/core",
+        "fastapi_forge/template/cookiecutter.json",
+        "fastapi_forge/template/local_extensions.py"
+      ],
+      "what": "Validates project name, orchestrates artifact rendering, maps ProjectSpec into Cookiecutter context, and renders the project template scaffold.",
+      "proof": [
+        {"at": "fastapi_forge/core/build.py:20", "has": "class ProjectBuildDirector"},
+        {"at": "fastapi_forge/core/cookiecutter_adapter/adapters.py:18", "has": "cookiecutter("}
+      ]
+    },
+    {
+      "name": "Post-generation hook",
+      "type": "funzionalità",
+      "inside": "Project generator",
+      "members": ["fastapi_forge/template/hooks/post_gen_project.py"],
+      "what": "Cookiecutter hook run inside the generated project to remove disabled feature files based on forge-config.yaml and run uv lock, cp .env.example .env, and make lint.",
+      "proof": [
+        {"at": "fastapi_forge/template/hooks/post_gen_project.py:116", "has": "cleanup()"},
+        {"at": "fastapi_forge/template/hooks/post_gen_project.py:13", "has": "run_command([\"uv\", \"lock\"])"}
+      ]
+    },
+    {
+      "name": "Cookiecutter project template",
+      "type": "filesystem",
+      "inside": "Project generator",
+      "members": ["fastapi_forge/template/{{cookiecutter.project_name}}"],
+      "what": "Bundled Cookiecutter scaffold copied and rendered into generated FastAPI projects (FastAPI app, Docker Compose, Alembic, Redis, RabbitMQ, Taskiq, Prometheus, Logfire, JWT auth, tests).",
+      "proof": [
+        {"at": "fastapi_forge/core/build.py:51", "has": "parent.parent / \"template\""},
+        {"at": "fastapi_forge/template/{{cookiecutter.project_name}}/forge-config.yaml:4", "has": "paths:"}
+      ]
+    },
+    {
+      "name": "Bundled example project",
+      "type": "filesystem",
+      "inside": "Project generator",
+      "members": ["fastapi_forge/example-projects/game_zone.yaml"],
+      "what": "Prebuilt game_zone YAML specification shipped inside the package for --use-example and CI end-to-end testing.",
+      "proof": [
+        {"at": "fastapi_forge/example-projects/game_zone.yaml:2", "has": "project_name: game_zone"},
+        {"at": "fastapi_forge/__main__.py:127", "has": "game_zone.yaml"}
+      ]
+    },
+    {
+      "name": "YAML project file",
+      "type": "filesystem",
+      "inside": "Project generator",
+      "members": [
+        "fastapi_forge/project_io/loader/yaml_loader.py",
+        "fastapi_forge/project_io/exporter/yaml_exporter.py"
+      ],
+      "what": "User YAML project file on disk read via --from-yaml or exported to <cwd>/<project_name>.yaml from the designer.",
+      "proof": [
+        {"at": "fastapi_forge/project_io/loader/yaml_loader.py:21", "has": "with self.project_path.open() as stream:"},
+        {"at": "fastapi_forge/project_io/exporter/yaml_exporter.py:21", "has": "f\"{project_spec.project_name}.yaml\""}
+      ]
+    },
+    {
+      "name": "Generated FastAPI project directory",
+      "type": "filesystem",
+      "inside": "Project generator",
+      "members": [
+        "fastapi_forge/project_io/io/writer.py",
+        "fastapi_forge/core/cookiecutter_adapter/adapters.py"
+      ],
+      "what": "Generated FastAPI project directory written at <cwd>/<project_name>/ containing rendered artifacts, Cookiecutter scaffold, .env, and uv.lock.",
+      "proof": [
+        {"at": "fastapi_forge/project_io/artifact_builder/fastapi_builder.py:40", "has": "self.project_dir = self.base_path / self.project_name"},
+        {"at": "fastapi_forge/core/build.py:45", "has": "output_dir=Path.cwd().resolve()"}
+      ]
+    },
+    {
+      "name": "Lint and test workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/check.yaml"],
+      "on": ["Github Actions"],
+      "what": "GitHub Actions workflow triggered on push that syncs dependencies with uv and runs ruff, mypy, and pytest on tests/.",
+      "proof": [
+        {"at": ".github/workflows/check.yaml:1", "has": "name: Lint & Test"},
+        {"at": ".github/workflows/check.yaml:23", "has": "uv run pytest tests -s -v"}
+      ]
+    },
+    {
+      "name": "CLI generation test workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/cli_test.yaml"],
+      "on": ["Github Actions"],
+      "what": "GitHub Actions workflow triggered on push that starts a Postgres 17.4 service container, generates the game_zone project via CLI, and runs its generated pytest suite.",
+      "proof": [
+        {"at": ".github/workflows/cli_test.yaml:1", "has": "name: Test CLI Generated Project"},
+        {"at": ".github/workflows/cli_test.yaml:33", "has": "uv run -m fastapi_forge start --use-example --no-ui --yes"}
+      ]
+    },
+    {
+      "name": "PyPI release workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/release.yaml"],
+      "on": ["Github Actions"],
+      "what": "GitHub Actions workflow triggered when a GitHub Release is published that builds distributions and uploads them to PyPI with twine.",
+      "proof": [
+        {"at": ".github/workflows/release.yaml:1", "has": "name: Release"},
+        {"at": ".github/workflows/release.yaml:34", "has": "python -m twine upload dist/*"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["fastapi_forge/__main__.py:27", "fastapi_forge/frontend/panels/project_config_panel.py:236"],
+      "what": "Person who runs the CLI, designs a FastAPI project in the browser, exports/imports YAML, connects a Postgres database, or maintains the repository.",
+      "proof": [
+        {"at": "fastapi_forge/__main__.py:27", "has": "click.confirm("},
+        {"at": "README.md:76", "has": "fastapi-forge start"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["fastapi_forge/frontend/main.py:41", "README.md:79"],
+      "what": "Local web browser displaying the NiceGUI visual designer on localhost.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/main.py:41", "has": "ui.run("},
+        {"at": "README.md:79", "has": "A web browser will open automatically"}
+      ]
+    },
+    {
+      "name": "Developer workstation",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["fastapi_forge/__main__.py:47", "fastapi_forge/template/hooks/post_gen_project.py:9"],
+      "what": "Local terminal and OS environment running the Click CLI, NiceGUI process, and post-generation subprocesses (uv, cp, make).",
+      "proof": [
+        {"at": "fastapi_forge/__main__.py:47", "has": "def main("},
+        {"at": "fastapi_forge/template/hooks/post_gen_project.py:9", "has": "subprocess.run(command, check=True)"}
+      ]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "family": "piattaforma di integrazione",
+      "role": "source PostgreSQL database for schema introspection and test database for generated projects",
+      "mode": "psycopg2 SQL queries over a user-provided connection string, and Docker service containers",
+      "evidence": [
+        "fastapi_forge/project_io/database/postgres_inspector.py:13",
+        "docker-compose.yaml:3",
+        ".github/workflows/cli_test.yaml:10"
+      ],
+      "what": "External PostgreSQL server whose public schema is introspected via --conn-string or the designer Upload menu, or run in Docker for testing.",
+      "proof": [
+        {"at": "fastapi_forge/project_io/database/postgres_inspector.py:13", "has": "psycopg2.connect(connection_string)"},
+        {"at": "docker-compose.yaml:3", "has": "image: postgres:17.4-bookworm"}
+      ]
+    },
+    {
+      "name": "unpkg",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "CDN serving the Eva Icons stylesheet for the web UI",
+      "mode": "CSS stylesheet link injected into the NiceGUI HTML head",
+      "evidence": ["fastapi_forge/frontend/main.py:24"],
+      "what": "unpkg.com CDN delivering eva-icons@1.1.3/style/eva-icons.css to the designer browser page.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/main.py:24", "has": "https://unpkg.com/eva-icons@1.1.3/style/eva-icons.css"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "piattaforma di integrazione",
+      "role": "project repository linked from the UI header and source of push/release events",
+      "mode": "browser navigation link and GitHub repository events",
+      "evidence": ["fastapi_forge/frontend/components/header.py:16", "pyproject.toml:25"],
+      "what": "Repository page at github.com/mslaursen/fastapi-forge opened from the header icon and triggering CI/release workflows.",
+      "proof": [
+        {"at": "fastapi_forge/frontend/components/header.py:16", "has": "https://github.com/mslaursen/fastapi-forge"},
+        {"at": "pyproject.toml:25", "has": "https://github.com/mslaursen/fastapi-forge.git"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "runner for lint, unit test, generated-project CLI test, and release workflows",
+      "mode": "workflow YAML files triggered on push and release published",
+      "evidence": [
+        ".github/workflows/check.yaml",
+        ".github/workflows/cli_test.yaml",
+        ".github/workflows/release.yaml"
+      ],
+      "what": "Executes check.yaml, cli_test.yaml, and release.yaml on ubuntu-latest runners and holds PyPI release secrets.",
+      "proof": [
+        {"at": ".github/workflows/check.yaml:7", "has": "runs-on: ubuntu-latest"},
+        {"at": ".github/workflows/release.yaml:9", "has": "runs-on: ubuntu-latest"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container registry providing the postgres:17.4-bookworm image",
+      "mode": "image pull by Docker Compose and GitHub Actions service containers",
+      "evidence": ["docker-compose.yaml:3", ".github/workflows/cli_test.yaml:10"],
+      "what": "Default container registry supplying postgres:17.4-bookworm for local schema testing and CI CLI tests.",
+      "proof": [
+        {"at": "docker-compose.yaml:3", "has": "image: postgres:17.4-bookworm"},
+        {"at": ".github/workflows/cli_test.yaml:10", "has": "image: postgres:17.4-bookworm"}
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Python package registry for dependency resolution and package publication",
+      "mode": "uv sync/lock resolution and twine upload during releases",
+      "evidence": [
+        "uv.lock:8",
+        "fastapi_forge/template/hooks/post_gen_project.py:13",
+        ".github/workflows/release.yaml:34"
+      ],
+      "what": "Python Package Index queried by uv sync and post-generation uv lock, and target of twine upload in releases.",
+      "proof": [
+        {"at": "uv.lock:8", "has": "https://pypi.org/simple"},
+        {"at": ".github/workflows/release.yaml:34", "has": "python -m twine upload dist/*"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Visual designer startup",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "CLI", "Designer session state", "FastAPI Forge designer", "unpkg"],
+      "arrows": [
+        {"from": "Developer", "to": "CLI", "data": "fastapi-forge start command and uv confirmation", "kind": "attiva", "cite": "fastapi_forge/__main__.py:92", "has": "def start("},
+        {"from": "CLI", "to": "Designer session state", "data": "optional preloaded ProjectSpec", "kind": "scrive", "cite": "fastapi_forge/frontend/main.py:60", "has": "state.initialize_from_project(project_spec)"},
+        {"from": "CLI", "to": "FastAPI Forge designer", "data": "NiceGUI server startup on open port 8777..8999", "kind": "attiva", "cite": "fastapi_forge/frontend/main.py:41", "has": "ui.run("},
+        {"from": "FastAPI Forge designer", "to": "unpkg", "data": "Eva Icons CSS stylesheet request", "kind": "chiama", "cite": "fastapi_forge/frontend/main.py:24", "has": "eva-icons.css"},
+        {"from": "FastAPI Forge designer", "to": "Developer", "data": "interactive designer interface in browser", "kind": "trasferisce", "cite": "fastapi_forge/frontend/main.py:31", "has": "def create_ui_components()"}
+      ],
+      "entries": [{"node": "CLI", "kind": "comando", "what": "fastapi-forge start (without --no-ui)"}],
+      "effects": [
+        {"node": "Designer session state", "kind": "state change", "what": "initialized from optional ProjectSpec"},
+        {"node": "FastAPI Forge designer", "kind": "shown value", "what": "NiceGUI designer opened at http://localhost:<port>/"}
+      ]
+    },
+    {
+      "name": "Model and enum editing in the visual designer",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Models and enums navigation",
+        "Model editor",
+        "Enum editor",
+        "Designer session state",
+        "Project specification schema",
+        "Artifact renderer and builder"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Models and enums navigation", "data": "tab switch, add, select, rename, or delete model or enum", "kind": "attiva", "cite": "fastapi_forge/frontend/components/item_create.py:35", "has": "on_click=self._add_item"},
+        {"from": "Models and enums navigation", "to": "Designer session state", "data": "model or enum list and selection update", "kind": "scrive", "cite": "fastapi_forge/frontend/state.py:105", "has": "self.models.append"},
+        {"from": "Developer", "to": "Model editor", "data": "field, relationship, auth-model, or artifact switch edit", "kind": "attiva", "cite": "fastapi_forge/frontend/panels/model_editor_panel.py:213", "has": "\"Field\""},
+        {"from": "Model editor", "to": "Project specification schema", "data": "field or relationship validation", "kind": "chiama", "cite": "fastapi_forge/frontend/panels/model_editor_panel.py:469", "has": "ModelField("},
+        {"from": "Model editor", "to": "Designer session state", "data": "updated model fields, relationships, and metadata", "kind": "scrive", "cite": "fastapi_forge/frontend/panels/model_editor_panel.py:484", "has": "state.selected_model.fields.append"},
+        {"from": "Model editor", "to": "Artifact renderer and builder", "data": "selected model preview render request", "kind": "chiama", "cite": "fastapi_forge/frontend/panels/model_editor_panel.py:65", "has": "model_renderer.render("},
+        {"from": "Developer", "to": "Enum editor", "data": "enum value addition, update, deletion, or preview", "kind": "attiva", "cite": "fastapi_forge/frontend/panels/enum_editor_panel.py:57", "has": "add_value_modal.open()"},
+        {"from": "Enum editor", "to": "Project specification schema", "data": "CustomEnumValue validation and class_definition preview", "kind": "chiama", "cite": "fastapi_forge/frontend/panels/enum_editor_panel.py:130", "has": "CustomEnumValue("},
+        {"from": "Enum editor", "to": "Designer session state", "data": "updated custom enum values", "kind": "scrive", "cite": "fastapi_forge/frontend/panels/enum_editor_panel.py:135", "has": "state.selected_enum.values.append"}
+      ],
+      "entries": [
+        {"node": "Models and enums navigation", "kind": "controllo dell'interfaccia", "what": "Add/Select/Edit/Delete controls for models and enums"},
+        {"node": "Model editor", "kind": "controllo dell'interfaccia", "what": "Field, Relationship, Quick-Add, Generate switches, and Preview controls"},
+        {"node": "Enum editor", "kind": "controllo dell'interfaccia", "what": "Add/Edit/Delete value and Preview controls"}
+      ],
+      "effects": [
+        {"node": "Designer session state", "kind": "state change", "what": "in-memory models and custom enums updated"},
+        {"node": "Model editor", "kind": "shown value", "what": "refreshed tables and optional SQLAlchemy model code dialog"},
+        {"node": "Enum editor", "kind": "shown value", "what": "refreshed enum values table and optional StrEnum code dialog"}
+      ]
+    },
+    {
+      "name": "Project generation from the visual designer",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "Project configuration panel",
+        "Designer session state",
+        "Project specification schema",
+        "Build director and Cookiecutter runner",
+        "Artifact renderer and builder",
+        "Cookiecutter project template",
+        "Post-generation hook",
+        "Generated FastAPI project directory",
+        "PyPI"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Project configuration panel", "data": "project name, feature toggles, and Generate click", "kind": "attiva", "cite": "fastapi_forge/frontend/panels/project_config_panel.py:238", "has": "on_click=self._create_project"},
+        {"from": "Designer session state", "to": "Project configuration panel", "data": "models, custom enums, and configuration flags", "kind": "legge", "cite": "fastapi_forge/frontend/panels/project_config_panel.py:433", "has": "project_spec = state.get_project_spec()"},
+        {"from": "Project configuration panel", "to": "Project specification schema", "data": "ProjectSpec construction and validation", "kind": "chiama", "cite": "fastapi_forge/frontend/state.py:199", "has": "return ProjectSpec("},
+        {"from": "Project configuration panel", "to": "Build director and Cookiecutter runner", "data": "validated ProjectSpec", "kind": "chiama", "cite": "fastapi_forge/frontend/panels/project_config_panel.py:434", "has": "await build_fastapi_project(project_spec)"},
+        {"from": "Build director and Cookiecutter runner", "to": "Artifact renderer and builder", "data": "ProjectSpec for model, DTO, DAO, route, enum, and test rendering", "kind": "chiama", "cite": "fastapi_forge/core/build.py:38", "has": "await self.builder.build_artifacts()"},
+        {"from": "Artifact renderer and builder", "to": "Generated FastAPI project directory", "data": "rendered Python models, DTOs, DAOs, routes, enums, and endpoint tests", "kind": "scrive", "cite": "fastapi_forge/project_io/artifact_builder/fastapi_builder.py:89", "has": "await self.io_writer.write_file"},
+        {"from": "Cookiecutter project template", "to": "Build director and Cookiecutter runner", "data": "Cookiecutter scaffold files and cookiecutter.json", "kind": "legge", "cite": "fastapi_forge/core/build.py:51", "has": "parent.parent / \"template\""},
+        {"from": "Build director and Cookiecutter runner", "to": "Generated FastAPI project directory", "data": "expanded Cookiecutter project scaffold", "kind": "scrive", "cite": "fastapi_forge/core/cookiecutter_adapter/adapters.py:18", "has": "cookiecutter("},
+        {"from": "Build director and Cookiecutter runner", "to": "Post-generation hook", "data": "post_gen_project hook invocation", "kind": "attiva", "cite": "fastapi_forge/template/hooks/post_gen_project.py:116", "has": "cleanup()"},
+        {"from": "Post-generation hook", "to": "Generated FastAPI project directory", "data": "feature cleanup, .env copy, uv.lock creation, and ruff/mypy formatting", "kind": "scrive", "cite": "fastapi_forge/template/hooks/post_gen_project.py:21", "has": "run_command([\"cp\", \".env.example\", \".env\"])"},
+        {"from": "Post-generation hook", "to": "PyPI", "data": "uv lock dependency resolution for generated project", "kind": "chiama", "cite": "fastapi_forge/template/hooks/post_gen_project.py:13", "has": "run_command([\"uv\", \"lock\"])"}
+      ],
+      "entries": [{"node": "Project configuration panel", "kind": "controllo dell'interfaccia", "what": "Generate button"}],
+      "effects": [
+        {"node": "Generated FastAPI project directory", "kind": "state change", "what": "complete FastAPI project written, locked, env-initialized, and linted on disk"},
+        {"node": "Project configuration panel", "kind": "shown value", "what": "success or error notification toast"}
+      ]
+    },
+    {
+      "name": "Headless project generation from CLI",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "Developer",
+        "CLI",
+        "Bundled example project",
+        "YAML loader",
+        "Build director and Cookiecutter runner",
+        "Artifact renderer and builder",
+        "Cookiecutter project template",
+        "Post-generation hook",
+        "Generated FastAPI project directory",
+        "PyPI"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "CLI", "data": "fastapi-forge start --no-ui with source option and optional --dry-run", "kind": "attiva", "cite": "fastapi_forge/__main__.py:62", "has": "\"--no-ui\""},
+        {"from": "CLI", "to": "YAML loader", "data": "bundled game_zone.yaml path", "kind": "chiama", "cite": "fastapi_forge/__main__.py:128", "has": "YamlProjectLoader(project_path=path).load()"},
+        {"from": "Bundled example project", "to": "YAML loader", "data": "game_zone.yaml specification", "kind": "legge", "cite": "fastapi_forge/project_io/loader/yaml_loader.py:22", "has": "yaml.safe_load(stream)[\"project\"]"},
+        {"from": "CLI", "to": "Build director and Cookiecutter runner", "data": "loaded ProjectSpec and dry_run flag", "kind": "chiama", "cite": "fastapi_forge/frontend/main.py:57", "has": "build_fastapi_project(project_spec, dry_run=dry_run)"},
+        {"from": "Build director and Cookiecutter runner", "to": "Artifact renderer and builder", "data": "ProjectSpec for code generation", "kind": "chiama", "cite": "fastapi_forge/core/build.py:38", "has": "await self.builder.build_artifacts()"},
+        {"from": "Artifact renderer and builder", "to": "Generated FastAPI project directory", "data": "rendered artifacts (skipped in dry-run)", "kind": "scrive", "cite": "fastapi_forge/project_io/io/writer.py:13", "has": "async with aiofiles.open(path, \"w\") as file:"},
+        {"from": "Cookiecutter project template", "to": "Build director and Cookiecutter runner", "data": "Cookiecutter template files", "kind": "legge", "cite": "fastapi_forge/core/build.py:51", "has": "parent.parent / \"template\""},
+        {"from": "Build director and Cookiecutter runner", "to": "Generated FastAPI project directory", "data": "rendered project scaffold", "kind": "scrive", "cite": "fastapi_forge/core/cookiecutter_adapter/adapters.py:18", "has": "cookiecutter("},
+        {"from": "Build director and Cookiecutter runner", "to": "Post-generation hook", "data": "post-generation hook execution", "kind": "attiva", "cite": "fastapi_forge/template/hooks/post_gen_project.py:116", "has": "cleanup()"},
+        {"from": "Post-generation hook", "to": "Generated FastAPI project directory", "data": "pruned files, .env, uv.lock, and formatted code", "kind": "scrive", "cite": "fastapi_forge/template/hooks/post_gen_project.py:17", "has": "run_command([\"make\", \"lint\"])"},
+        {"from": "Post-generation hook", "to": "PyPI", "data": "uv lock dependency resolution", "kind": "chiama", "cite": "fastapi_forge/template/hooks/post_gen_project.py:13", "has": "run_command([\"uv\", \"lock\"])"}
+      ],
+      "entries": [{"node": "CLI", "kind": "comando", "what": "fastapi-forge start --no-ui (--use-example | --from-yaml | --conn-string) [--dry-run]"}],
+      "effects": [
+        {"node": "Generated FastAPI project directory", "kind": "state change", "what": "generated FastAPI project on disk, or dry-run log messages only"}
+      ]
+    },
+    {
+      "name": "YAML project configuration export",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Developer",
+        "Models and enums navigation",
+        "Designer session state",
+        "Project specification schema",
+        "YAML exporter",
+        "YAML project file"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Models and enums navigation", "data": "click on Export button", "kind": "attiva", "cite": "fastapi_forge/frontend/panels/left_panel.py:48", "has": "on_click=self._export_project"},
+        {"from": "Designer session state", "to": "Models and enums navigation", "data": "current models, enums, and project settings", "kind": "legge", "cite": "fastapi_forge/frontend/panels/left_panel.py:57", "has": "spec = state.get_project_spec()"},
+        {"from": "Models and enums navigation", "to": "Project specification schema", "data": "ProjectSpec validation", "kind": "chiama", "cite": "fastapi_forge/frontend/state.py:199", "has": "return ProjectSpec("},
+        {"from": "Models and enums navigation", "to": "YAML exporter", "data": "validated ProjectSpec", "kind": "chiama", "cite": "fastapi_forge/frontend/panels/left_panel.py:59", "has": "await exporter.export_project(spec)"},
+        {"from": "YAML exporter", "to": "YAML project file", "data": "serialized YAML under top-level project key", "kind": "scrive", "cite": "fastapi_forge/project_io/exporter/yaml_exporter.py:22", "has": "await self.io_writer.write_file("}
+      ],
+      "entries": [{"node": "Models and enums navigation", "kind": "controllo dell'interfaccia", "what": "Export button"}],
+      "effects": [
+        {"node": "YAML project file", "kind": "state change", "what": "<cwd>/<project_name>.yaml written to disk"},
+        {"node": "Models and enums navigation", "kind": "shown value", "what": "positive or error notification toast"}
+      ]
+    },
+    {
+      "name": "YAML project configuration import",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Developer",
+        "CLI",
+        "YAML project file",
+        "YAML loader",
+        "Project specification schema",
+        "Designer session state"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "CLI", "data": "fastapi-forge start --from-yaml=<path>", "kind": "attiva", "cite": "fastapi_forge/__main__.py:72", "has": "\"--from-yaml\""},
+        {"from": "CLI", "to": "YAML loader", "data": "YAML file path", "kind": "chiama", "cite": "fastapi_forge/__main__.py:122", "has": "YamlProjectLoader(project_path=from_yaml).load()"},
+        {"from": "YAML project file", "to": "YAML loader", "data": "YAML document text", "kind": "legge", "cite": "fastapi_forge/project_io/loader/yaml_loader.py:22", "has": "yaml.safe_load(stream)[\"project\"]"},
+        {"from": "YAML loader", "to": "Project specification schema", "data": "parsed project dictionary", "kind": "chiama", "cite": "fastapi_forge/project_io/loader/yaml_loader.py:25", "has": "ProjectSpec(**self._load_project_to_dict())"},
+        {"from": "CLI", "to": "Designer session state", "data": "validated ProjectSpec loaded into UI state", "kind": "scrive", "cite": "fastapi_forge/frontend/main.py:60", "has": "state.initialize_from_project(project_spec)"}
+      ],
+      "entries": [{"node": "CLI", "kind": "comando", "what": "fastapi-forge start --from-yaml=<path>"}],
+      "effects": [
+        {"node": "Designer session state", "kind": "state change", "what": "models, custom enums, and feature flags populated from YAML"}
+      ]
+    },
+    {
+      "name": "PostgreSQL schema import",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "Developer",
+        "CLI",
+        "Project configuration panel",
+        "PostgreSQL schema loader",
+        "Postgres",
+        "Project specification schema",
+        "Designer session state"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "CLI", "data": "fastapi-forge start --conn-string=<postgresql-uri>", "kind": "attiva", "cite": "fastapi_forge/__main__.py:87", "has": "\"--conn-string\""},
+        {"from": "CLI", "to": "PostgreSQL schema loader", "data": "PostgreSQL connection string", "kind": "chiama", "cite": "fastapi_forge/__main__.py:124", "has": "create_postgres_project_loader(conn_string).load()"},
+        {"from": "Developer", "to": "Project configuration panel", "data": "connection string in Upload menu and overwrite confirmation", "kind": "attiva", "cite": "fastapi_forge/frontend/panels/project_config_panel.py:103", "has": "self._load_from_conn_string("},
+        {"from": "Project configuration panel", "to": "PostgreSQL schema loader", "data": "PostgreSQL connection string", "kind": "chiama", "cite": "fastapi_forge/frontend/panels/project_config_panel.py:66", "has": "create_postgres_project_loader(conn_string=conn_string)"},
+        {"from": "Postgres", "to": "PostgreSQL schema loader", "data": "public schema tables, columns, primary/unique/foreign keys, and custom enums", "kind": "legge", "cite": "fastapi_forge/project_io/database/postgres_inspector.py:70", "has": "self.cursor.execute("},
+        {"from": "PostgreSQL schema loader", "to": "Project specification schema", "data": "mapped tables and enums with use_postgres=True", "kind": "chiama", "cite": "fastapi_forge/project_io/loader/database_loader.py:54", "has": "return ProjectSpec("},
+        {"from": "CLI", "to": "Designer session state", "data": "introspected ProjectSpec preloaded at startup", "kind": "scrive", "cite": "fastapi_forge/frontend/main.py:60", "has": "state.initialize_from_project(project_spec)"},
+        {"from": "Project configuration panel", "to": "Designer session state", "data": "introspected ProjectSpec replacing current state", "kind": "scrive", "cite": "fastapi_forge/frontend/panels/project_config_panel.py:69", "has": "state.initialize_from_project(project_spec)"}
+      ],
+      "entries": [
+        {"node": "CLI", "kind": "comando", "what": "fastapi-forge start --conn-string=postgresql://..."},
+        {"node": "Project configuration panel", "kind": "controllo dell'interfaccia", "what": "Upload from database menu button"}
+      ],
+      "effects": [
+        {"node": "Designer session state", "kind": "state change", "what": "project configuration, models, relationships, and enums loaded from Postgres schema"}
+      ]
+    },
+    {
+      "name": "Repository link navigation",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "FastAPI Forge designer", "GitHub"],
+      "arrows": [
+        {"from": "Developer", "to": "FastAPI Forge designer", "data": "click on GitHub icon button in header", "kind": "attiva", "cite": "fastapi_forge/frontend/components/header.py:13", "has": "icon=\"eva-github\""},
+        {"from": "FastAPI Forge designer", "to": "GitHub", "data": "browser navigation to mslaursen/fastapi-forge repository", "kind": "chiama", "cite": "fastapi_forge/frontend/components/header.py:16", "has": "https://github.com/mslaursen/fastapi-forge"}
+      ],
+      "entries": [{"node": "FastAPI Forge designer", "kind": "controllo dell'interfaccia", "what": "GitHub icon button in Header"}],
+      "effects": [{"node": "GitHub", "kind": "shown value", "what": "repository page opened in browser"}]
+    },
+    {
+      "name": "Local sample database provisioning",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Repository automation", "Docker Hub", "Local Postgres sample", "Postgres"],
+      "arrows": [
+        {"from": "Developer", "to": "Repository automation", "data": "make db (docker compose up)", "kind": "attiva", "cite": "Makefile:39", "has": "docker compose up"},
+        {"from": "Repository automation", "to": "Docker Hub", "data": "pull of postgres:17.4-bookworm image", "kind": "chiama", "cite": "docker-compose.yaml:3", "has": "image: postgres:17.4-bookworm"},
+        {"from": "Repository automation", "to": "Postgres", "data": "Postgres service container started on port 5432", "kind": "attiva", "cite": "docker-compose.yaml:2", "has": "postgres:"},
+        {"from": "Local Postgres sample", "to": "Postgres", "data": "init.sql DDL mounted at /docker-entrypoint-initdb.d/init.sql", "kind": "legge", "cite": "docker-compose.yaml:11", "has": "./init.sql:/docker-entrypoint-initdb.d/init.sql"}
+      ],
+      "entries": [{"node": "Repository automation", "kind": "comando", "what": "make db / docker compose up"}],
+      "effects": [{"node": "Postgres", "kind": "state change", "what": "local Postgres container listening on port 5432 with sample tables"}]
+    },
+    {
+      "name": "Continuous integration lint and unit tests",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["GitHub", "Github Actions", "Lint and test workflow", "PyPI", "Unit test suite"],
+      "arrows": [
+        {"from": "GitHub", "to": "Github Actions", "data": "push event", "kind": "attiva", "cite": ".github/workflows/check.yaml:3", "has": "on: [push]"},
+        {"from": "Github Actions", "to": "Lint and test workflow", "data": "lint job execution on ubuntu-latest", "kind": "attiva", "cite": ".github/workflows/check.yaml:7", "has": "runs-on: ubuntu-latest"},
+        {"from": "Lint and test workflow", "to": "PyPI", "data": "uv sync --all-extras --dev package download", "kind": "chiama", "cite": ".github/workflows/check.yaml:17", "has": "uv sync --all-extras --dev"},
+        {"from": "Lint and test workflow", "to": "Unit test suite", "data": "uv run pytest tests -s -v after ruff and mypy", "kind": "chiama", "cite": ".github/workflows/check.yaml:23", "has": "uv run pytest tests -s -v"}
+      ],
+      "entries": [{"node": "Lint and test workflow", "kind": "evento del repository", "what": "push to repository"}],
+      "effects": [{"node": "Lint and test workflow", "kind": "returned value", "what": "CI pass/fail status for ruff, mypy, and pytest"}]
+    },
+    {
+      "name": "Continuous integration CLI generation test",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "CLI generation test workflow",
+        "Docker Hub",
+        "PyPI",
+        "CLI",
+        "Generated FastAPI project directory",
+        "Postgres"
+      ],
+      "arrows": [
+        {"from": "GitHub", "to": "Github Actions", "data": "push event", "kind": "attiva", "cite": ".github/workflows/cli_test.yaml:3", "has": "on: [push]"},
+        {"from": "Github Actions", "to": "CLI generation test workflow", "data": "test job execution on ubuntu-latest", "kind": "attiva", "cite": ".github/workflows/cli_test.yaml:7", "has": "runs-on: ubuntu-latest"},
+        {"from": "CLI generation test workflow", "to": "Docker Hub", "data": "pull of postgres:17.4-bookworm service container", "kind": "chiama", "cite": ".github/workflows/cli_test.yaml:10", "has": "image: postgres:17.4-bookworm"},
+        {"from": "CLI generation test workflow", "to": "PyPI", "data": "uv sync --all-extras --dev package download", "kind": "chiama", "cite": ".github/workflows/cli_test.yaml:31", "has": "uv sync --all-extras --dev"},
+        {"from": "CLI generation test workflow", "to": "CLI", "data": "headless generation of game_zone example", "kind": "chiama", "cite": ".github/workflows/cli_test.yaml:33", "has": "uv run -m fastapi_forge start --use-example --no-ui --yes"},
+        {"from": "CLI", "to": "Generated FastAPI project directory", "data": "generated ./game_zone FastAPI project", "kind": "scrive", "cite": "fastapi_forge/core/build.py:45", "has": "output_dir=Path.cwd().resolve()"},
+        {"from": "Generated FastAPI project directory", "to": "CLI generation test workflow", "data": "generated pytest suite executed in ./game_zone", "kind": "legge", "cite": ".github/workflows/cli_test.yaml:42", "has": "uv run pytest ./tests -v -s"},
+        {"from": "CLI generation test workflow", "to": "Postgres", "data": "generated project endpoint test queries via GAME_ZONE_PG_* env vars", "kind": "chiama", "cite": ".github/workflows/cli_test.yaml:38", "has": "GAME_ZONE_PG_PORT"}
+      ],
+      "entries": [{"node": "CLI generation test workflow", "kind": "evento del repository", "what": "push to repository"}],
+      "effects": [{"node": "CLI generation test workflow", "kind": "returned value", "what": "end-to-end pass/fail status for generated game_zone test suite"}]
+    },
+    {
+      "name": "Package release to PyPI",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["GitHub", "Github Actions", "PyPI release workflow", "PyPI"],
+      "arrows": [
+        {"from": "GitHub", "to": "Github Actions", "data": "release published event", "kind": "attiva", "cite": ".github/workflows/release.yaml:5", "has": "types: [published]"},
+        {"from": "Github Actions", "to": "PyPI release workflow", "data": "deploy job execution", "kind": "attiva", "cite": ".github/workflows/release.yaml:9", "has": "runs-on: ubuntu-latest"},
+        {"from": "PyPI release workflow", "to": "PyPI", "data": "installation of build and twine and upload of dist/* artifacts", "kind": "scrive", "cite": ".github/workflows/release.yaml:34", "has": "python -m twine upload dist/*"}
+      ],
+      "entries": [{"node": "PyPI release workflow", "kind": "evento del repository", "what": "GitHub Release published"}],
+      "effects": [{"node": "PyPI", "kind": "state change", "what": "new fastapi-forge wheel and sdist published"}]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "pyproject.toml", "kind": "python-package"}
+  ],
+  "gaps": [
+    {"what": "README.md, LICENSE, and .gitignore at the repository root", "why": "documentation and git metadata owned only by the root FastAPI Forge node"},
+    {"what": "fastapi_forge/template/{{cookiecutter.project_name}}/ internal routes, models, JWT auth, Redis, RabbitMQ, Taskiq, Prometheus, and Logfire files", "why": "Cookiecutter template payload emitted into generated user projects, not runtime services or endpoints of fastapi-forge itself"},
+    {"what": "NiceGUI internal HTTP and Socket.IO endpoints (/_nicegui/, /_nicegui_ws/)", "why": "registered internally by NiceGUI when ui.run() starts rather than declared in project source"},
+    {"what": "Direct frontend reload entry point (fastapi_forge/frontend/main.py:67-94)", "why": "standalone development reload harness not wired to any CLI command, Makefile target, or workflow"},
+    {"what": "Disabled UI checkboxes for MySQL, Celery, and S3 in Project configuration panel", "why": "placeholders marked Coming soon! with set_enabled(False) and no backend generator logic"},
+    {"what": "fastapi_forge/project_io/__init__.py helper functions load_from_yaml and load_from_database", "why": "exported convenience wrappers with no callers inside the repository"}
+  ]
+}

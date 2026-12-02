@@ -114,7 +114,7 @@ def test_an_exact_python_the_image_does_not_hold_is_installed_at_that_version():
 
 
 def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
-    """real-app-full-stack-fastapi: a uv workspace whose backend states >=3.14,<4.0 and whose .python-version
+    """full-stack-fastapi: a uv workspace whose backend states >=3.14,<4.0 and whose .python-version
     states 3.14, neither the image's 3.13.18. uv picks the interpreter of a folder it restores as `uv sync` does (a
     version file, else requires-python; downloaded when none installed has it), so its restore may download it from
     uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
@@ -218,7 +218,7 @@ def test_an_empty_environment_is_made_for_tests_no_manifest_holds():
 
 
 def test_the_tests_dependencies_the_project_declares_are_installed_in_their_environment():
-    """mix-real-python-semver: its restore installs no test dependency (`uv sync` takes the `dev` group, which it
+    """python-semver: its restore installs no test dependency (`uv sync` takes the `dev` group, which it
     does not define); its tests' dependencies are tox's. They go in the run's environment after the restore and
     before the project: the requirements by `uv pip install` from the folder of the file that declares them, the
     groups and extras by uv sync where uv restores the folder (its lock, its workspace), else by uv pip too. A line

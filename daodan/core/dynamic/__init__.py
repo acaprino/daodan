@@ -69,11 +69,21 @@ the name `APP` (`egress.asking`), as an observer's under its own. A project that
 no container engine, an app that did not start and an exploration that failed are gaps (`no_start_command`,
 `explore_failed`, `build_failed`, `app_not_started`, ...), never silence.
 
+Non-HTTP runtime frontiers (database queries, caches, queues, server-side HTTP clients) are not instrumented via
+OpenTelemetry auto-instrumentation (`benchmarks/frontiers/README.md`, plan steps `T3.B.18`–`T3.B.19`): measured on
+Docker in Modal (`ap-urBkoEXkE43SBNwNqOYPqN`) on `js-vue-pnpm`, `py-fastapi-compose`, `node-pg-pnpm` and
+`py-fastapi-active`, official OTel auto-instrumentation produced 0 new frontiers on the primary pair, 0/50 spans with
+snapshot code locations (`code.filepath`/`code.lineno`) even on active DB/Redis/HTTP apps, omitted `db.sql.table` and
+redacted Redis keys, shadowed `python_record.py` via its `sitecustomize.py`, polluted `javascript_record.js` callees
+via monkey-patching, and weighed 70.9 MiB on Node. When an explored app runs beside configured or declared non-HTTP
+services, `app.observe` emits the explicit gap `frontiers_not_observed` instead of staying silent.
+
 See docs/specs/2026-11-12-passo-dinamico.md, sections 5 and 7.
 """
 from __future__ import annotations
 
 import collections
+import hashlib
 import json
 import posixpath
 import re
@@ -215,14 +225,24 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
     return list(found.values())
 
 
+def _start_priority(entry: dict) -> tuple:
+    """Ordering among `starts` of the same source: `start` before `dev`/`run`, native starts before container `image`
+    starts, and among `image` starts those with a declared port and Compose service first."""
+    mode = entry.get("mode")
+    tier = 0 if mode in (None, "start") else 2 if mode == "image" else 1
+    if tier != 2:
+        return (tier, False, False)
+    return (tier, entry.get("port") is None, "#services." not in str(entry.get("declared_in") or ""))
+
+
 def preselected(alternatives: list[dict]) -> list[dict]:
     """The alternative each slot arrives with: the first by `user`, `ci`, `project`, `convention` (`SOURCES`), for a
-    start `start` before `dev`; never one that is `proposto`, the assistant's or another author's (`commands.listed`).
-    A start's slot is its folder."""
+    start `start` before `dev`/`run` before `image`; never one that is `proposto`, the assistant's or another author's
+    (`commands.listed`). A start's slot is its folder."""
     from daodan.core.commands import GRADES
     first = {}
     for one in sorted((one for one in alternatives if one.get("grade") != GRADES["assistant"]),
-                      key=lambda one: (SOURCES.index(one["source"]), one.get("mode") not in (None, "start"))):
+                      key=lambda one: (SOURCES.index(one["source"]), _start_priority(one))):
         root, runner = slot(one)
         first.setdefault((one["kind"], root, runner if one["kind"] == "tests" else None), one)
     return list(first.values())
@@ -641,6 +661,264 @@ def ci_steps(record: dict, runs: list[dict]) -> dict:
     return {"steps": steps, "gaps": gaps, "env": env}
 
 
+USER_ENV = "user"  # source id for a user-written variable value (stored only in local user cache, never in `.daodan`)
+
+
+def _step_order(item: dict) -> tuple:
+    where, _, number = item["declared_in"].rpartition(".steps.")
+    return where, int(number) if number.isdigit() else 0
+
+
+def _job_prefix(declared_in: str) -> str:
+    if ".services." in declared_in:
+        return declared_in.split(".services.", 1)[0]
+    if ".steps." in declared_in:
+        return declared_in.split(".steps.", 1)[0]
+    for marker in (".script.", ".before_script."):
+        if marker in declared_in:
+            return declared_in.split(marker, 1)[0]
+    return declared_in
+
+
+def _example_files(project: Path | str | None, root: str, tracked: dict | None = None) -> list[tuple[str, dict[str, str]]]:
+    """Git-tracked example `.env` files (`container.example`) in exact folder `root`, parsed into `{name: value}`."""
+    if project is None:
+        return []
+    from daodan.core import container
+    base = Path(project)
+    if tracked is None:
+        try:
+            tracked = container.tracked(base)
+        except (container.Gap, OSError):
+            return []
+    folder = "" if root == "." else root
+    out = []
+    for rel in sorted(tracked):
+        if container.example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
+            try:
+                text = (base / rel).read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            out.append((rel, container.parse_dotenv(text)))
+    return out
+
+
+def _slot_choice(choices: list[dict] | None, kind: str, root: str, runner: str | None = None) -> dict | None:
+    """The saved choice entry for `(kind, root, runner)` (`commands.chosen`), or None."""
+    norm = posixpath.normpath(root or ".")
+    want_runner = runner if kind == "tests" else None
+    for one in choices or ():
+        if one.get("kind") == kind and posixpath.normpath(one.get("root") or ".") == norm and (
+                (one.get("runner") if kind == "tests" else None) == want_runner):
+            return one
+    return None
+
+
+def variables_of(record: dict, project: Path | str | None, kind: str, root: str, runner: str | None = None,
+                 choice: dict | None = None, user_values: dict[str, str] | None = None,
+                 tracked: dict | None = None, declared_in: str | None = None) -> dict:
+    """Every environment variable and CI pre-step found for a command slot `(kind, root, runner)` with all candidate
+    values, sources, profiles (`ci`, `example`), preselection and active choice (`T3.B.35`).
+
+    - Exact-folder CI variables (`services[*].job_env` and `ci_steps` test steps of `root`) and tracked example `.env`
+      files in `root` carry their literal values; tracked non-example `.env` files (`container.named` provenance in
+      `record`) and user-written values carry `value: None` and `hidden: True` (never exposing secrets in the plan).
+    - CI variables and pre-steps belonging to tests of another folder appear with `other_folder: True` and `folder`,
+      and are NEVER preselected.
+    - Default profile is `"ci"` where exact-folder CI gives values, else `"example"` where exact-folder example `.env`
+      files give values, else None."""
+    from daodan.core import container
+    norm = posixpath.normpath(root or ".")
+    slot_runner = runner if kind == "tests" else None
+    test_roots = {t["declared_in"]: posixpath.normpath(t.get("root") or ".")
+                  for t in record.get("tests") or () if t.get("declared_in")}
+    job_roots: dict[str, set[str]] = collections.defaultdict(set)
+    for item in record.get("ci_steps") or ():
+        if item.get("declared_in"):
+            job_roots[_job_prefix(item["declared_in"])].add(test_roots.get(item.get("tests"), "."))
+
+    by_var: dict[str, list[dict]] = {}
+
+    def add(var_name: str, option: dict) -> None:
+        opts = by_var.setdefault(var_name, [])
+        if not any(existing["id"] == option["id"] for existing in opts):
+            opts.append(option)
+
+    # 1. CI job_env from services
+    seen_jobs: set[str] = set()
+    for entry in sorted(record.get("services") or (), key=lambda item: item.get("declared_in") or ""):
+        path = entry.get("declared_in") or ""
+        job = _job_prefix(path)
+        if not job or job in seen_jobs:
+            continue
+        seen_jobs.add(job)
+        roots_for_job = job_roots.get(job)
+        is_other = bool(roots_for_job and norm not in roots_for_job)
+        other_dir = sorted(roots_for_job)[0] if is_other else None
+        computed = set(entry.get("computed") or ())
+        for key, raw_val in (entry.get("job_env") or {}).items():
+            text = None if key in computed else _given(raw_val)
+            if text is None:
+                continue
+            add(key, {"id": f"ci:{job}", "kind": "ci", "source": job, "value": text, "hidden": False,
+                      "other_folder": is_other, **({"folder": other_dir} if is_other else {})})
+
+    # 2. CI test steps env (exact folder first, other folders included with other_folder=True and never preselected)
+    seen_steps: set[str] = set()
+    pre_steps: list[dict] = []
+    explicit_steps = choice.get("ci_steps") if choice and "ci_steps" in choice else None
+    for item in sorted(record.get("ci_steps") or (), key=_step_order):
+        path = item.get("declared_in") or ""
+        if not path or path in seen_steps:
+            continue
+        seen_steps.add(path)
+        step_root = norm if (declared_in and item.get("tests") == declared_in) else test_roots.get(item.get("tests"), ".")
+        is_other = step_root != norm
+        if item.get("test"):
+            computed = set(item.get("computed") or ())
+            for key, raw_val in (item.get("env") or {}).items():
+                text = None if key in computed else _given(raw_val)
+                if text is None:
+                    continue
+                add(key, {"id": f"ci:{path}", "kind": "ci", "source": path, "value": text, "hidden": False,
+                          "other_folder": is_other, **({"folder": step_root} if is_other else {}),
+                          **({"step_name": item["name"]} if item.get("name") else {}),
+                          **({"_own": True} if declared_in and item.get("tests") == declared_in else {})})
+        elif not item.get("cause"):
+            pre_ok = not is_other
+            pre_steps.append({
+                "declared_in": path,
+                **({"name": item["name"]} if item.get("name") else {}),
+                "cwd": item.get("cwd") or ".",
+                "folder": step_root,
+                "other_folder": is_other,
+                "preselected": pre_ok,
+                "chosen": (path in explicit_steps) if explicit_steps is not None else pre_ok,
+            })
+
+    # 3. Tracked example `.env` files in exact folder
+    examples = _example_files(project, norm, tracked=tracked)
+    for rel, parsed in examples:
+        for key, val in parsed.items():
+            add(key, {"id": f"example:{rel}", "kind": "example", "source": rel, "value": val,
+                      "hidden": False, "other_folder": False})
+
+    # 4. Tracked non-example `.env` files (`container.named` provenance in `record`, never read on host)
+    for facet in ("services", "docker_builds"):
+        for item in record.get(facet) or ():
+            for key, rel in sorted((item.get("dotenv") or {}).items()):
+                if not isinstance(rel, str) or not rel or container.example(posixpath.basename(rel)):
+                    continue
+                file_root = posixpath.normpath(posixpath.dirname(rel) or ".")
+                is_other = file_root != norm
+                add(key, {"id": f"dotenv:{rel}", "kind": "dotenv", "source": rel, "value": None,
+                          "hidden": True, "other_folder": is_other,
+                          **({"folder": file_root} if is_other else {})})
+
+    # 5. User-written custom variables (local cache keys or chosen `"user"` source; never expose values in plan)
+    chosen_map = (choice or {}).get("env") or {}
+    user_keys = set(user_values or ()) | {k for k, v in chosen_map.items() if v == USER_ENV}
+    for key in sorted(user_keys):
+        add(key, {"id": USER_ENV, "kind": USER_ENV, "source": "persona", "value": None, "hidden": True,
+                  "has_value": key in (user_values or {}), "other_folder": False})
+
+    has_ci = any(opt["kind"] == "ci" and not opt["other_folder"] for opts in by_var.values() for opt in opts)
+    has_example = any(opt["kind"] == "example" and not opt["other_folder"] for opts in by_var.values() for opt in opts)
+    profiles = [p for p, ok in (("ci", has_ci), ("example", has_example)) if ok]
+    default_profile = "ci" if has_ci else "example" if has_example else None
+    active_profile = choice["env_profile"] if choice and "env_profile" in choice else default_profile
+
+    def _ci_default(opts: list[dict]) -> str | None:
+        exact = [o for o in opts if o["kind"] == "ci" and not o["other_folder"]]
+        if not exact:
+            return None
+        own_steps = [o for o in exact if o.get("_own")]
+        steps_only = own_steps or [o for o in exact if any(m in o["source"] for m in (".steps.", ".script.", ".before_script."))]
+        pool = steps_only or exact
+        vals = {o["value"] for o in pool}
+        return pool[-1]["id"] if len(vals) == 1 else None
+
+    def _example_default(opts: list[dict]) -> str | None:
+        exact = [o for o in opts if o["kind"] == "example" and not o["other_folder"]]
+        return exact[-1]["id"] if exact else None
+
+    items = []
+    for name in sorted(by_var):
+        opts = by_var[name]
+        ci_id, ex_id = _ci_default(opts), _example_default(opts)
+        pre_id = ci_id if default_profile == "ci" else ex_id if default_profile == "example" else None
+        prof_id = ci_id if active_profile == "ci" else ex_id if active_profile == "example" else None
+        if name in chosen_map:
+            want = chosen_map[name]
+            valid = want is None or want == USER_ENV or any(o["id"] == want for o in opts)
+            picked_id = want if valid else prof_id
+        else:
+            picked_id = prof_id
+        clean_opts = [{k: v for k, v in o.items() if k != "_own"} for o in opts]
+        items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts})
+
+    return {"kind": kind, "root": norm, "runner": slot_runner, "profiles": profiles,
+            "default_profile": default_profile, "profile": active_profile,
+            "items": items, "ci_steps": pre_steps}
+
+
+def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None = None,
+                example_files: list[tuple[str, dict[str, str]]] | None = None) -> dict:
+    """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution."""
+    env: dict[str, str] = {}
+    dotenv_env: list[tuple[str, str]] = []
+    secret_env: dict[str, str] = {}
+    selected_example: dict[str, set[str]] = collections.defaultdict(set)
+    for item in bundle.get("items") or ():
+        sel = item.get("chosen")
+        if not sel:
+            continue
+        name = item["name"]
+        opt = next((o for o in item.get("options") or () if o["id"] == sel), None)
+        if opt is None:
+            if sel == USER_ENV and user_values and name in user_values:
+                secret_env[name] = user_values[name]
+            continue
+        if opt["kind"] == "ci" and opt.get("value") is not None:
+            env[name] = opt["value"]
+        elif opt["kind"] == "example":
+            selected_example[opt["source"]].add(name)
+        elif opt["kind"] == "dotenv":
+            dotenv_env.append((name, opt["source"]))
+        elif opt["kind"] == USER_ENV and user_values and name in user_values:
+            secret_env[name] = user_values[name]
+
+    # Collapse a whole example file to `("*", rel)` when every variable in it is selected from it;
+    # otherwise pass only the explicitly selected `(name, rel)` pairs so unselected placeholders never leak in.
+    example_map = {rel: set(parsed) for rel, parsed in (example_files or ())}
+    for rel in sorted(selected_example):
+        chosen_names = selected_example[rel]
+        file_names = example_map.get(rel)
+        if file_names and chosen_names == file_names:
+            dotenv_env.append(("*", rel))
+        else:
+            for name in sorted(chosen_names):
+                dotenv_env.append((name, rel))
+
+    wanted_steps = {s["declared_in"] for s in bundle.get("ci_steps") or () if s.get("chosen")}
+    steps, seen = [], set()
+    for item in sorted(record.get("ci_steps") or (), key=_step_order):
+        path = item.get("declared_in")
+        if path in wanted_steps and path not in seen and not item.get("test") and not item.get("cause"):
+            seen.add(path)
+            steps.append({key: item[key] for key in ("declared_in", "name", "cwd", "run", "env", "shell")
+                          if item.get(key)})
+    return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps}
+
+
+def _env_cache_token(env: dict[str, str], dotenv_env: list[tuple[str, str]],
+                     secret_env: dict[str, str], steps: list[dict]) -> str:
+    """Hash-only cache discriminator for chosen environment variables and steps (never holds plaintext secrets)."""
+    secret_hashes = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(secret_env.items())}
+    payload = [sorted(env.items()), sorted(dotenv_env), secret_hashes, [s["declared_in"] for s in steps]]
+    return hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
 def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
     """The gaps of the CI's steps an observer's container runs ran (`container.Said.ci_steps`; or the exploration's,
     `ran` the app), once per cause: `ci_step_failed` for one that did not end with code 0, `ci_step_not_run` for one
@@ -723,6 +1001,11 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     with code_graph.Snapshot(manifest) as snapshot:
         project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
         choices = commands.chosen(project) if run_commands == "chosen" else None
+        all_user_values = commands.env_values(project)
+        try:
+            tracked_files = container.tracked(snapshot.root)
+        except (container.Gap, OSError):
+            tracked_files = {}
         skipped = None
         if run_commands == "none" or (run_commands == "chosen" and choices is None):
             skipped = ("the dynamic step is off (run_commands=none)" if run_commands == "none" else
@@ -769,7 +1052,11 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     return ""
 
             if record is None:
-                record = commands.merged(premap.ensure(manifest), project)  # the user's and the assistant's first
+                from daodan.core import ui_context
+                record = ui_context.merge_proposed_starts(
+                    commands.merged(premap.ensure(manifest), project),
+                    ui_context.recorded(manifest),
+                )  # the user's and the assistant's first, then validated ui.json proposals
             plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
 
             def plan(given: dict, files: list[str], read) -> dict:
@@ -783,10 +1070,40 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             planned = dict(plan(_planned(record, alternatives, picks), files, read))
             planned["declared"] = preparation.declared(record)  # the hosts its preparation reaches, as a CI does
             egress.declare(project, planned["declared"]["where"])  # the requests name the files
+            # Resolve command variable choices (`T3.B.35`) before computing the cache key so changing a profile,
+            # variable, secret or CI pre-step re-runs the observer without storing plaintext secrets in cache.
+            obs_env: dict[str, str] = {}
+            obs_dotenv: list[tuple[str, str]] = []
+            obs_secrets: dict[str, str] = {}
+            obs_extra_steps: list[dict] = []
+            explicit_step_choice = False
+            custom_env_active = False
+            for one in picks:
+                r_root, r_runner = slot(one)
+                c = _slot_choice(choices, "tests", r_root, r_runner)
+                uvals = all_user_values.get(commands.env_slot_key("tests", r_root, r_runner)) or {}
+                ex_files = _example_files(snapshot.root, r_root, tracked=tracked_files)
+                bundle = variables_of(record, snapshot.root, "tests", r_root, r_runner, choice=c,
+                                      user_values=uvals, tracked=tracked_files, declared_in=one.get("declared_in"))
+                resolved = resolve_env(bundle, record, uvals, ex_files)
+                obs_env.update(resolved["env"])
+                for pair in resolved["dotenv_env"]:
+                    if pair not in obs_dotenv:
+                        obs_dotenv.append(pair)
+                obs_secrets.update(resolved["secret_env"])
+                if c and "ci_steps" in c:
+                    explicit_step_choice = True
+                    for st in resolved["steps"]:
+                        if st not in obs_extra_steps:
+                            obs_extra_steps.append(st)
+                if (c and any(k in c for k in ("env_profile", "env", "ci_steps"))) or resolved["dotenv_env"] or resolved["secret_env"]:
+                    custom_env_active = True
+            cache_plan = ({**planned, "_env": _env_cache_token(obs_env, obs_dotenv, obs_secrets, obs_extra_steps)}
+                          if custom_env_active else planned)
             folder = manifest.parent / RUNS / entry
             cache_file = folder / "execution.json"
             # the key covers the whole plan, the slots not picked too: picking or leaving one keeps the runs done
-            expected = execution_cache.key(binding, graphs, wanted, module, planned)
+            expected = execution_cache.key(binding, graphs, wanted, module, cache_plan)
             cached = execution_cache.read(cache_file, expected, seen, len(planned["runs"]))
             tests = cached.get("tests", [None] * len(planned["runs"]))
             chosen = {(slot(one), one["declared_in"]) for one in picks}
@@ -841,9 +1158,12 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                 bus.progress(STEP, number, len(waiting), analyzer=entry, phase="tests",
                              message=f"{entry}: {len(planned['runs'])} runs of the tests in the container")
                 engine_for_run = asked.pop("engine", None)
+                beside_env = obs_env if (custom_env_active or obs_env) else {**declared["env"], **stepped["env"]}
+                beside_steps = obs_extra_steps if explicit_step_choice else stepped["steps"]
                 try:
-                    with container.beside(declared["services"], {**declared["env"], **stepped["env"]},
-                                          stepped["steps"]) as said, egress.asking(entry), egress.within(project):
+                    with container.beside(declared["services"], beside_env, beside_steps,
+                                          dotenv_env=obs_dotenv, secret_env=obs_secrets) as said, \
+                            egress.asking(entry), egress.within(project):
                         # Preserve the first attempt's raw per-process files and logs for audit.
                         output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
                         result = module.observe(snapshot.root, planned, output, engine_for_run)
@@ -932,7 +1252,11 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
         if record is None:  # no observer planned: the app's starts are offered all the same
-            record = commands.merged(premap.ensure(manifest), project)
+            from daodan.core import ui_context
+            record = ui_context.merge_proposed_starts(
+                commands.merged(premap.ensure(manifest), project),
+                ui_context.recorded(manifest),
+            )
         found[APP] = offered(None, record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
         _write_json_atomic(manifest.parent / RUNS / OFFERED, found)
@@ -959,12 +1283,13 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                              "detail": detail})
         bus.progress(STEP, len(waiting), len(waiting))
         explored = _app(manifest, snapshot, bus, say, record, picked(found[APP], choices),
-                        declared["gaps"] if declared else ())
+                        declared["gaps"] if declared else (), choices=choices)
     return {"languages": outcomes, "app": explored, **({"ui_controls": ui_controls} if ui_controls else {}),
             **({"ui_gaps": ui_gaps} if ui_gaps else {})}
 
 
-def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=()) -> dict:
+def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=(),
+         choices: list[dict] | None = None) -> dict:
     """The app the project declares in `record` (the pre-map with the project's commands), in the folders of `picks`
     (the starts picked, `picked`), started and explored in the container (`app.explore`), with what the CI gives the
     tests of its folder (`app.plan`'s `beside`): the controls it showed are kept beside the manifest for the entries.
@@ -992,7 +1317,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
             seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
-                               picked=picks)
+                               picked=picks, choices=choices)
     except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
         cause = f"{type(error).__name__}: {error}"
         seen = {"state": "failed", "cause": cause, "remedy": "explore again", "apps": [], "kept": 0,

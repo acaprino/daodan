@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/squidowl/halloy",
+  "commit": "72450be0f53b91ba87ca2eba360539bd4b251ae4",
+  "licence": "GPL-3.0-or-later",
+  "why": "Cross-platform native desktop IRC client in Rust (Iced GUI) built as a five-crate Cargo workspace with an embedded SQLite FTS5 history store, local IPC, OS keyring integration, IRCv3/TLS/WebSocket/Tor networking, filehost uploads, link previews, and a Bun/VitePress documentation site."
+}

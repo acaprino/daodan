@@ -1,0 +1,2155 @@
+{
+  "case": "zls",
+  "root": "zls",
+  "scope": "sistema",
+  "commit": "37a0d59803419dda5f97133cbc8fe6c68098386d",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "ZLS",
+      "type": "altro",
+      "members": [
+        "src",
+        "tests",
+        "build.zig",
+        "build.zig.zon",
+        "schema.json",
+        "flake.nix",
+        "flake.lock",
+        "deps.nix",
+        "codecov.yml",
+        ".github"
+      ],
+      "what": "Zig Language Server (ZLS): a local Language Server Protocol server for Zig over stdio, with Zig build-system integration, code-generation tools, test suites, Nix packaging, and CI/release automation.",
+      "proof": [
+        {
+          "at": "build.zig.zon:2",
+          "has": ".name = .zls"
+        },
+        {
+          "at": "src/main.zig:12",
+          "has": "ZLS - A non-official language server for Zig"
+        }
+      ]
+    },
+    {
+      "name": "Language server",
+      "type": "servizio o API",
+      "inside": "ZLS",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "src/main.zig",
+        "src/zls.zig",
+        "src/Server.zig",
+        "src/Config.zig",
+        "src/configuration.zig",
+        "src/BuildAssociatedConfig.zig",
+        "src/DocumentStore.zig",
+        "src/DocumentScope.zig",
+        "src/TrigramStore.zig",
+        "src/DiagnosticsCollection.zig",
+        "src/bsp.zig",
+        "src/analysis.zig",
+        "src/ast.zig",
+        "src/diff.zig",
+        "src/offsets.zig",
+        "src/snippets.zig",
+        "src/Uri.zig",
+        "src/tracy.zig",
+        "src/testing.zig",
+        "src/print_ast.zig",
+        "src/analyser",
+        "src/features"
+      ],
+      "what": "The Zig LSP server binary and library implementing JSON-RPC document sync, static analysis, editor intelligence features, diagnostics, and Zig Build System Protocol integration.",
+      "proof": [
+        {
+          "at": "build.zig:211",
+          "has": "const exe = b.addExecutable(.{"
+        },
+        {
+          "at": "src/Server.zig:1420",
+          "has": "pub fn loop(server: *Server)"
+        }
+      ]
+    },
+    {
+      "name": "Build and generation tools",
+      "type": "altro",
+      "inside": "ZLS",
+      "members": [
+        "build.zig",
+        "build.zig.zon",
+        "schema.json",
+        "src/tools",
+        "flake.nix",
+        "flake.lock",
+        "deps.nix"
+      ],
+      "what": "Zig build graph, package manifest, Nix flake packaging, and the build-time generator producing Config.zig, schema.json, and builtin metadata.",
+      "proof": [
+        {
+          "at": "build.zig:31",
+          "has": "pub fn build(b: *Build) !void"
+        },
+        {
+          "at": "src/tools/config_gen.zig:972",
+          "has": "pub fn main("
+        }
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "ZLS",
+      "members": [
+        "tests"
+      ],
+      "what": "LSP feature, lifecycle, utility, and annotation-based semantic analysis test suites driven by zig build test and zig build test-analysis.",
+      "proof": [
+        {
+          "at": "tests/tests.zig:1",
+          "has": "comptime {"
+        },
+        {
+          "at": "tests/analysis_check.zig:28",
+          "has": "pub fn main("
+        }
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "ZLS",
+      "members": [
+        ".github",
+        "codecov.yml"
+      ],
+      "what": "GitHub Actions workflows for native and WASI CI, kcov coverage reporting, nightly/tagged release publishing, and repository templates.",
+      "proof": [
+        {
+          "at": ".github/workflows/main.yml:1",
+          "has": "name: CI"
+        },
+        {
+          "at": ".github/workflows/artifacts.yml:1",
+          "has": "name: Deploy release artifacts"
+        }
+      ]
+    },
+    {
+      "name": "CLI and process launcher",
+      "type": "servizio o API",
+      "inside": "Language server",
+      "on": [
+        "Developer workstation"
+      ],
+      "members": [
+        "src/main.zig",
+        "src/zls.zig"
+      ],
+      "what": "Parses help, version, env, and logging/config flags, opens the log file, loads zls.json, initializes stdio JSON-RPC transport, and runs the server loop.",
+      "proof": [
+        {
+          "at": "src/main.zig:515",
+          "has": "pub fn main("
+        },
+        {
+          "at": "src/main.zig:559",
+          "has": "zls.lsp.Transport.Stdio"
+        }
+      ]
+    },
+    {
+      "name": "LSP protocol dispatcher",
+      "type": "servizio o API",
+      "inside": "Language server",
+      "members": [
+        "src/Server.zig",
+        "src/diff.zig",
+        "src/offsets.zig",
+        "src/Uri.zig",
+        "src/tracy.zig"
+      ],
+      "routes": [
+        "RPC initialize",
+        "RPC initialized",
+        "RPC shutdown",
+        "RPC exit",
+        "RPC textDocument/didOpen",
+        "RPC textDocument/didChange",
+        "RPC textDocument/didSave",
+        "RPC textDocument/didClose",
+        "RPC textDocument/willSaveWaitUntil",
+        "RPC textDocument/formatting",
+        "RPC workspace/didChangeWatchedFiles",
+        "RPC workspace/didChangeWorkspaceFolders",
+        "RPC workspace/didChangeConfiguration"
+      ],
+      "what": "Reads JSON-RPC frames, enforces LSP lifecycle state, syncs documents and workspaces, handles formatting and autofix save hooks, and schedules async request workers.",
+      "proof": [
+        {
+          "at": "src/Server.zig:1250",
+          "has": "const HandledRequestParams = union(enum)"
+        },
+        {
+          "at": "src/Server.zig:1460",
+          "has": "pub fn sendRequestSync("
+        }
+      ]
+    },
+    {
+      "name": "Configuration manager",
+      "type": "funzionalità",
+      "inside": "Language server",
+      "members": [
+        "src/configuration.zig",
+        "src/Config.zig",
+        "src/BuildAssociatedConfig.zig"
+      ],
+      "what": "Merges frontend, initialization, and workspace settings, discovers zig on PATH, queries zig env, generates cached builtin.zig, and validates filesystem paths.",
+      "proof": [
+        {
+          "at": "src/configuration.zig:10",
+          "has": "pub const Manager = struct"
+        },
+        {
+          "at": "src/configuration.zig:128",
+          "has": "pub fn resolveConfiguration("
+        }
+      ]
+    },
+    {
+      "name": "Document store and workspace index",
+      "type": "funzionalità",
+      "inside": "Language server",
+      "members": [
+        "src/DocumentStore.zig",
+        "src/DocumentScope.zig",
+        "src/TrigramStore.zig",
+        "store:memory/documents",
+        "store:memory/build_files",
+        "store:memory/trigram_index"
+      ],
+      "what": "Thread-safe in-memory store of parsed Zig/ZON ASTs, declaration scopes, trigram symbol indexes, and build.zig configurations with optional zls.build.json overrides.",
+      "proof": [
+        {
+          "at": "src/DocumentStore.zig:26",
+          "has": "handles: Uri.ArrayHashMap(*Handle.Future)"
+        },
+        {
+          "at": "src/TrigramStore.zig:33",
+          "has": "pub fn init("
+        }
+      ]
+    },
+    {
+      "name": "Build system protocol client",
+      "type": "funzionalità",
+      "inside": "Language server",
+      "members": [
+        "src/bsp.zig"
+      ],
+      "what": "Spawns zig build --listen=- over Zig's Build System Protocol to extract package module graphs and run continuous or save-triggered Build-On-Save checks.",
+      "proof": [
+        {
+          "at": "src/bsp.zig:59",
+          "has": "pub fn loadBuildConfiguration("
+        },
+        {
+          "at": "src/bsp.zig:715",
+          "has": "pub const BuildOnSave = struct"
+        }
+      ]
+    },
+    {
+      "name": "Diagnostics publisher",
+      "type": "funzionalità",
+      "inside": "Language server",
+      "members": [
+        "src/DiagnosticsCollection.zig",
+        "src/features/diagnostics.zig",
+        "store:memory/diagnostics"
+      ],
+      "what": "Aggregates parse errors, zig ast-check/AstGen/ZonGen errors, style/auto-discard hints, and Build-On-Save error bundles and publishes LSP diagnostics notifications.",
+      "proof": [
+        {
+          "at": "src/features/diagnostics.zig:21",
+          "has": "pub fn generateDiagnostics("
+        },
+        {
+          "at": "src/DiagnosticsCollection.zig:264",
+          "has": "pub fn publishDiagnostics("
+        }
+      ]
+    },
+    {
+      "name": "Semantic analysis engine",
+      "type": "funzionalità",
+      "inside": "Language server",
+      "members": [
+        "src/analysis.zig",
+        "src/ast.zig",
+        "src/analyser",
+        "src/print_ast.zig",
+        "src/testing.zig",
+        "store:memory/intern_pool"
+      ],
+      "what": "Resolves Zig types, containers, generics, imports, doc comments, and comptime values backed by InternPool and generated Zig builtin metadata.",
+      "proof": [
+        {
+          "at": "src/analysis.zig:48",
+          "has": "pub fn init("
+        },
+        {
+          "at": "src/analyser/InternPool.zig:1",
+          "has": "Based on src/InternPool.zig"
+        }
+      ]
+    },
+    {
+      "name": "Navigation and lookup features",
+      "type": "servizio o API",
+      "inside": "Language server",
+      "members": [
+        "src/features/goto.zig",
+        "src/features/references.zig",
+        "src/features/hover.zig",
+        "src/features/document_symbol.zig",
+        "src/features/workspace_symbols.zig"
+      ],
+      "routes": [
+        "RPC textDocument/definition",
+        "RPC textDocument/declaration",
+        "RPC textDocument/typeDefinition",
+        "RPC textDocument/references",
+        "RPC textDocument/documentHighlight",
+        "RPC textDocument/rename",
+        "RPC textDocument/prepareRename",
+        "RPC textDocument/hover",
+        "RPC textDocument/documentSymbol",
+        "RPC workspace/symbol"
+      ],
+      "what": "LSP handlers for go-to definition/declaration/type-definition, hover documentation, cross-file references/highlights/rename, document outlines, and workspace symbol search.",
+      "proof": [
+        {
+          "at": "src/features/goto.zig:21",
+          "has": "pub fn @\"textDocument/definition\""
+        },
+        {
+          "at": "src/features/references.zig:18",
+          "has": "pub fn @\"textDocument/rename\""
+        },
+        {
+          "at": "src/features/workspace_symbols.zig:15",
+          "has": "pub fn @\"workspace/symbol\""
+        }
+      ]
+    },
+    {
+      "name": "Editing assistance features",
+      "type": "servizio o API",
+      "inside": "Language server",
+      "members": [
+        "src/features/completions.zig",
+        "src/features/signature_help.zig",
+        "src/features/code_actions.zig",
+        "src/features/inlay_hints.zig",
+        "src/features/semantic_tokens.zig",
+        "src/features/folding_range.zig",
+        "src/features/selection_range.zig",
+        "src/snippets.zig"
+      ],
+      "routes": [
+        "RPC textDocument/completion",
+        "RPC textDocument/signatureHelp",
+        "RPC textDocument/codeAction",
+        "RPC textDocument/inlayHint",
+        "RPC textDocument/semanticTokens/full",
+        "RPC textDocument/semanticTokens/range",
+        "RPC textDocument/foldingRange",
+        "RPC textDocument/selectionRange"
+      ],
+      "what": "LSP handlers for completions with snippets, signature help, code actions and autofix edits, inlay hints, semantic token highlighting, folding ranges, and selection ranges.",
+      "proof": [
+        {
+          "at": "src/features/completions.zig:1044",
+          "has": "pub fn @\"textDocument/completion\""
+        },
+        {
+          "at": "src/features/code_actions.zig:30",
+          "has": "pub fn @\"textDocument/codeAction\""
+        },
+        {
+          "at": "src/features/semantic_tokens.zig:86",
+          "has": "pub fn @\"textDocument/semanticTokens/full\""
+        }
+      ]
+    },
+    {
+      "name": "Configuration and metadata generator",
+      "type": "altro",
+      "inside": "Build and generation tools",
+      "members": [
+        "src/tools/config_gen.zig",
+        "src/tools/config.json",
+        "src/tools/langref.html.in",
+        "schema.json"
+      ],
+      "what": "Host executable zls_gen that generates src/Config.zig, schema.json, VS Code config definitions, and the build-time version_data.zig builtin reference module.",
+      "proof": [
+        {
+          "at": "build.zig:90",
+          "has": "const gen_exe = b.addExecutable(.{"
+        },
+        {
+          "at": "src/tools/config_gen.zig:1044",
+          "has": "@embedFile(\"config.json\")"
+        }
+      ]
+    },
+    {
+      "name": "Build and packaging definitions",
+      "type": "altro",
+      "inside": "Build and generation tools",
+      "members": [
+        "build.zig",
+        "build.zig.zon",
+        "flake.nix",
+        "flake.lock",
+        "deps.nix"
+      ],
+      "what": "Declares compilation targets, test steps, release archive packaging and signing, Zig package dependencies, and the Nix flake derivation.",
+      "proof": [
+        {
+          "at": "build.zig:256",
+          "has": "b.step(\"test\""
+        },
+        {
+          "at": "flake.nix:48",
+          "has": "zls = pkgs.stdenvNoCC.mkDerivation"
+        }
+      ]
+    },
+    {
+      "name": "CI workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/main.yml"
+      ],
+      "what": "Checks formatting with zig fmt and runs zig build check test across Linux, macOS, Windows, and wasm32-wasi via Wasmtime.",
+      "proof": [
+        {
+          "at": ".github/workflows/main.yml:33",
+          "has": "zig build check test --summary all"
+        },
+        {
+          "at": ".github/workflows/main.yml:46",
+          "has": "-Dtarget=wasm32-wasi -fwasmtime"
+        }
+      ]
+    },
+    {
+      "name": "Coverage workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/coverage.yml",
+        "codecov.yml"
+      ],
+      "what": "Installs kcov, runs zig build test -Dcoverage -Duse-llvm, and uploads merged coverage reports to Codecov.",
+      "proof": [
+        {
+          "at": ".github/workflows/coverage.yml:36",
+          "has": "zig build test -Dcoverage -Duse-llvm --summary all"
+        },
+        {
+          "at": ".github/workflows/coverage.yml:39",
+          "has": "codecov/codecov-action"
+        }
+      ]
+    },
+    {
+      "name": "Release workflow",
+      "type": "lavoro a orario",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/artifacts.yml",
+        ".github/workflows/prepare_release_payload.zig"
+      ],
+      "what": "Nightly and tag-triggered workflow that cross-compiles and signs release archives, uploads them to Cloudflare R2, and publishes release metadata.",
+      "proof": [
+        {
+          "at": ".github/workflows/artifacts.yml:5",
+          "has": "cron: \"0 0 * * *\""
+        },
+        {
+          "at": ".github/workflows/artifacts.yml:68",
+          "has": "zig build release -Drelease-minisign"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:8",
+        "src/main.zig:14",
+        "CONTRIBUTING.md:13"
+      ],
+      "what": "The Zig programmer using ZLS through an editor or building, testing, and regenerating configuration files from the repository.",
+      "proof": [
+        {
+          "at": "README.md:8",
+          "has": "provides developers with IDE"
+        }
+      ]
+    },
+    {
+      "name": "Developer workstation",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "build.zig:11",
+        "src/main.zig:559"
+      ],
+      "what": "The local Linux, macOS, Windows, or WASI host running the editor, ZLS process, local filesystem, and Zig compiler.",
+      "proof": [
+        {
+          "at": "build.zig:11",
+          "has": "const release_targets"
+        }
+      ]
+    },
+    {
+      "name": "LSP editor client",
+      "type": "servizio o API",
+      "position": "external",
+      "on": [
+        "Developer workstation"
+      ],
+      "family": "piattaforma di integrazione",
+      "role": "host code editor communicating over LSP",
+      "mode": "JSON-RPC 2.0 messages over stdin and stdout",
+      "evidence": [
+        "src/main.zig:559",
+        "src/Server.zig:333",
+        "src/Server.zig:1424"
+      ],
+      "what": "An external LSP-capable editor (such as VS Code, Neovim, Sublime Text, or Emacs) that spawns ZLS, sends document/workspace events and queries, and displays results.",
+      "proof": [
+        {
+          "at": "src/Server.zig:336",
+          "has": "Visual Studio Code"
+        },
+        {
+          "at": "src/Server.zig:1424",
+          "has": "readJsonMessage"
+        }
+      ]
+    },
+    {
+      "name": "Zig compiler toolchain",
+      "type": "servizio o API",
+      "position": "external",
+      "on": [
+        "Developer workstation"
+      ],
+      "family": "provider",
+      "role": "compiler, standard library, AST checker, and build system server",
+      "mode": "local child processes over stdin/stdout pipes and Zig Build System Protocol",
+      "evidence": [
+        "src/configuration.zig:540",
+        "src/configuration.zig:272",
+        "src/features/diagnostics.zig:342",
+        "src/bsp.zig:86",
+        "src/bsp.zig:829"
+      ],
+      "what": "The locally installed zig executable invoked for zig env, builtin.zig generation, zig ast-check, and zig build --listen=-.",
+      "proof": [
+        {
+          "at": "src/configuration.zig:540",
+          "has": "zig_exe_path, \"env\""
+        },
+        {
+          "at": "src/bsp.zig:88",
+          "has": "\"build\","
+        }
+      ]
+    },
+    {
+      "name": "User configuration file (zls.json)",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Developer workstation"
+      ],
+      "evidence": [
+        "src/main.zig:356",
+        "src/main.zig:288"
+      ],
+      "what": "Optional local, global, or --config-path JSON configuration file read when ZLS starts or executes zls env.",
+      "proof": [
+        {
+          "at": "src/main.zig:356",
+          "has": "\"zls.json\""
+        }
+      ]
+    },
+    {
+      "name": "Log file (zls.log)",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Developer workstation"
+      ],
+      "evidence": [
+        "src/main.zig:131",
+        "src/main.zig:153",
+        "src/main.zig:114"
+      ],
+      "what": "Runtime log file created and appended under the user cache directory or --log-file.",
+      "proof": [
+        {
+          "at": "src/main.zig:131",
+          "has": "\"zls.log\""
+        }
+      ]
+    },
+    {
+      "name": "Global cache directory",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Developer workstation"
+      ],
+      "evidence": [
+        "src/main.zig:418",
+        "src/configuration.zig:298"
+      ],
+      "what": "User cache directory (<cache>/zls) where ZLS writes generated builtin.zig output from zig build-exe --show-builtin.",
+      "proof": [
+        {
+          "at": "src/configuration.zig:298",
+          "has": ".sub_path = \"builtin.zig\""
+        }
+      ]
+    },
+    {
+      "name": "Workspace source tree",
+      "type": "filesystem",
+      "position": "external",
+      "on": [
+        "Developer workstation"
+      ],
+      "evidence": [
+        "src/DocumentStore.zig:941",
+        "src/DocumentStore.zig:724",
+        "src/DocumentStore.zig:1288",
+        "src/DocumentStore.zig:1314"
+      ],
+      "what": "The developer's Zig project files (.zig, .zon, build.zig, optional zls.build.json) and the Zig standard library directory read from disk.",
+      "proof": [
+        {
+          "at": "src/DocumentStore.zig:1288",
+          "has": "\"zls.build.json\""
+        },
+        {
+          "at": "src/DocumentStore.zig:1314",
+          "has": "\"build.zig\""
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI, coverage, and release runner",
+      "mode": "workflow files triggered by repository events and a daily schedule",
+      "evidence": [
+        ".github/workflows/main.yml:1",
+        ".github/workflows/coverage.yml:1",
+        ".github/workflows/artifacts.yml:1"
+      ],
+      "what": "Executes the CI, Code Coverage, and Deploy release artifacts workflows and stores release secrets.",
+      "proof": [
+        {
+          "at": ".github/workflows/main.yml:19",
+          "has": "runs-on: ${{ matrix.os }}"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source host, workflow runs API, and package/tool archive host",
+      "mode": "HTTPS REST API and archive downloads",
+      "evidence": [
+        "build.zig.zon:18",
+        ".github/workflows/artifacts.yml:28",
+        ".github/workflows/main.yml:39",
+        ".github/workflows/coverage.yml:29"
+      ],
+      "what": "Hosts dependency tarballs in build.zig.zon/deps.nix, release tarballs for Wasmtime/kcov/Minisign, and the Actions API queried by the release workflow.",
+      "proof": [
+        {
+          "at": "build.zig.zon:18",
+          "has": "https://github.com/ziglibs/known-folders"
+        },
+        {
+          "at": ".github/workflows/artifacts.yml:28",
+          "has": "https://api.github.com"
+        }
+      ]
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "codecov",
+      "family": "provider",
+      "role": "test coverage reporting",
+      "mode": "GitHub Action upload of merged kcov coverage files",
+      "evidence": [
+        ".github/workflows/coverage.yml:39",
+        "codecov.yml:1"
+      ],
+      "what": "Receives merged kcov coverage reports from the Coverage workflow.",
+      "proof": [
+        {
+          "at": ".github/workflows/coverage.yml:39",
+          "has": "codecov/codecov-action"
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare R2",
+      "type": "database",
+      "position": "external",
+      "registry": "cloudflare.r2",
+      "family": "provider",
+      "role": "object storage for release archives and signatures",
+      "mode": "S3-compatible recursive upload via s3cmd",
+      "evidence": [
+        ".github/workflows/artifacts.yml:76"
+      ],
+      "what": "Stores published cross-compiled ZLS release tarballs, zip archives, and minisign signature files.",
+      "proof": [
+        {
+          "at": ".github/workflows/artifacts.yml:76",
+          "has": "r2.cloudflarestorage.com"
+        }
+      ]
+    },
+    {
+      "name": "Zigtools Releases API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "release index publishing endpoint",
+      "mode": "HTTPS POST of JSON artifact metadata with HTTP Basic authentication",
+      "evidence": [
+        ".github/workflows/artifacts.yml:87",
+        ".github/workflows/prepare_release_payload.zig:18"
+      ],
+      "what": "Accepts published release version metadata, archive SHA-256 checksums, and sizes at releases.zigtools.org/v1/zls/publish.",
+      "proof": [
+        {
+          "at": ".github/workflows/artifacts.yml:87",
+          "has": "https://releases.zigtools.org/v1/zls/publish"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Server startup and LSP handshake",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "CLI and process launcher",
+        "User configuration file (zls.json)",
+        "Log file (zls.log)",
+        "Configuration manager",
+        "LSP protocol dispatcher",
+        "Zig compiler toolchain",
+        "Global cache directory",
+        "Workspace source tree",
+        "Document store and workspace index"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "CLI and process launcher",
+          "data": "process start with CLI options and stdio pipes",
+          "kind": "attiva",
+          "cite": "src/main.zig:515",
+          "has": "pub fn main("
+        },
+        {
+          "from": "CLI and process launcher",
+          "to": "Log file (zls.log)",
+          "data": "created or opened log file handle",
+          "kind": "scrive",
+          "cite": "src/main.zig:153",
+          "has": "createFile(io, log_file_path"
+        },
+        {
+          "from": "User configuration file (zls.json)",
+          "to": "CLI and process launcher",
+          "data": "frontend JSON configuration options",
+          "kind": "legge",
+          "cite": "src/main.zig:288",
+          "has": "readFileAlloc(io, file_path"
+        },
+        {
+          "from": "CLI and process launcher",
+          "to": "Configuration manager",
+          "data": "loaded frontend configuration and default cache path",
+          "kind": "chiama",
+          "cite": "src/main.zig:421",
+          "has": "setConfiguration2(.frontend"
+        },
+        {
+          "from": "CLI and process launcher",
+          "to": "LSP protocol dispatcher",
+          "data": "initialized server instance entering main message loop",
+          "kind": "chiama",
+          "cite": "src/main.zig:596",
+          "has": "try server.loop()"
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "initialize request, workspaceFolders, and initialized notification",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1470",
+          "has": "server.initializeHandler"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP editor client",
+          "data": "server capabilities, dynamic capability registrations, and workspace/configuration request",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:664",
+          "has": "\"workspace/configuration\""
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Configuration manager",
+          "data": "merged initializationOptions and workspace/configuration settings to resolve",
+          "kind": "chiama",
+          "cite": "src/Server.zig:962",
+          "has": "config_manager.resolveConfiguration"
+        },
+        {
+          "from": "Configuration manager",
+          "to": "Zig compiler toolchain",
+          "data": "zig env and zig build-exe --show-builtin invocations",
+          "kind": "chiama",
+          "cite": "src/configuration.zig:540",
+          "has": "zig_exe_path, \"env\""
+        },
+        {
+          "from": "Configuration manager",
+          "to": "Global cache directory",
+          "data": "generated builtin.zig module source",
+          "kind": "scrive",
+          "cite": "src/configuration.zig:297",
+          "has": "writeFile(io, .{"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Document store and workspace index",
+          "data": "recursive scan of workspace .zig source files",
+          "kind": "legge",
+          "cite": "src/DocumentStore.zig:941",
+          "has": "openDir(store.io, sub_path"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Document store and workspace index",
+          "data": "workspace folder URI for initial indexing",
+          "kind": "chiama",
+          "cite": "src/Server.zig:856",
+          "has": "loadDirectoryRecursive(uri)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CLI and process launcher",
+          "kind": "avvio di un processo",
+          "what": "editor starts zls executable over stdio"
+        },
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC initialize and initialized handshake"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "advertised LSP server capabilities and dynamic registrations"
+        },
+        {
+          "node": "Log file (zls.log)",
+          "kind": "state change",
+          "what": "log file created or opened for runtime logging"
+        },
+        {
+          "node": "Global cache directory",
+          "kind": "state change",
+          "what": "builtin.zig written for @import(\"builtin\") resolution"
+        },
+        {
+          "node": "Document store and workspace index",
+          "kind": "state change",
+          "what": "workspace Zig files preloaded into handles"
+        }
+      ]
+    },
+    {
+      "name": "Environment inspection command",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "CLI and process launcher",
+        "User configuration file (zls.json)"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "CLI and process launcher",
+          "data": "zls env command invocation",
+          "kind": "attiva",
+          "cite": "src/main.zig:467",
+          "has": "std.mem.eql(u8, arg, \"env\")"
+        },
+        {
+          "from": "User configuration file (zls.json)",
+          "to": "CLI and process launcher",
+          "data": "resolved config file path and validity check",
+          "kind": "legge",
+          "cite": "src/main.zig:213",
+          "has": "loadConfigFromSystem"
+        },
+        {
+          "from": "CLI and process launcher",
+          "to": "Developer",
+          "data": "JSON object with version, cache, config, and log file paths on stdout",
+          "kind": "trasferisce",
+          "cite": "src/main.zig:243",
+          "has": "std.json.Stringify.value(env"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CLI and process launcher",
+          "kind": "comando",
+          "what": "zls env CLI subcommand"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Developer",
+          "kind": "returned value",
+          "what": "JSON environment diagnostics printed to stdout"
+        }
+      ]
+    },
+    {
+      "name": "Document editing and diagnostics publication",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Document store and workspace index",
+        "Diagnostics publisher",
+        "Editing assistance features",
+        "Zig compiler toolchain",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "LSP editor client",
+          "data": "open or edit Zig/ZON buffer",
+          "kind": "attiva",
+          "cite": "src/Server.zig:1118",
+          "has": "fn openDocumentHandler("
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "textDocument/didOpen or textDocument/didChange notification",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1508",
+          "has": "server.openDocumentHandler"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Document store and workspace index",
+          "data": "updated buffer text parsed into AST handle",
+          "kind": "scrive",
+          "cite": "src/Server.zig:1156",
+          "has": "refreshLspSyncedDocument"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Diagnostics publisher",
+          "data": "async diagnostic generation request for handle",
+          "kind": "chiama",
+          "cite": "src/Server.zig:321",
+          "has": "diagnostics_gen.generateDiagnostics"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Diagnostics publisher",
+          "data": "parsed AST, source text, and parse errors",
+          "kind": "legge",
+          "cite": "src/features/diagnostics.zig:30",
+          "has": "handle.tree.errors.len == 0"
+        },
+        {
+          "from": "Diagnostics publisher",
+          "to": "Zig compiler toolchain",
+          "data": "source code piped to zig ast-check --color off",
+          "kind": "chiama",
+          "cite": "src/features/diagnostics.zig:342",
+          "has": "\"ast-check\""
+        },
+        {
+          "from": "Diagnostics publisher",
+          "to": "Editing assistance features",
+          "data": "handle and analyser for auto-discard unused-variable diagnostics",
+          "kind": "chiama",
+          "cite": "src/features/diagnostics.zig:68",
+          "has": "collectAutoDiscardDiagnostics"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "Semantic analysis engine",
+          "data": "symbol declaration lookup for autofix discard comments",
+          "kind": "chiama",
+          "cite": "src/features/code_actions.zig:327",
+          "has": "analyser.lookupSymbolGlobal"
+        },
+        {
+          "from": "Diagnostics publisher",
+          "to": "LSP editor client",
+          "data": "textDocument/publishDiagnostics notification with merged diagnostics",
+          "kind": "trasferisce",
+          "cite": "src/DiagnosticsCollection.zig:286",
+          "has": "\"textDocument/publishDiagnostics\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/didOpen and textDocument/didChange"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Document store and workspace index",
+          "kind": "state change",
+          "what": "LSP-synced document AST and imports updated"
+        },
+        {
+          "node": "LSP editor client",
+          "kind": "shown value",
+          "what": "diagnostics squiggles and messages published for the document"
+        }
+      ]
+    },
+    {
+      "name": "Code completion and signature help",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Editing assistance features",
+        "Document store and workspace index",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "LSP editor client",
+          "data": "cursor trigger for completion or call signature",
+          "kind": "attiva",
+          "cite": "src/features/completions.zig:1044",
+          "has": "pub fn @\"textDocument/completion\""
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "textDocument/completion or textDocument/signatureHelp request",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1476",
+          "has": "features/completions.zig"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Editing assistance features",
+          "data": "document URI and cursor position",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1477",
+          "has": "features/signature_help.zig"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Editing assistance features",
+          "data": "target document handle and AST",
+          "kind": "legge",
+          "cite": "src/features/completions.zig:1049",
+          "has": "document_store.getHandle"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "Semantic analysis engine",
+          "data": "scope, field-access, or call expression resolution request",
+          "kind": "chiama",
+          "cite": "src/features/completions.zig:1054",
+          "has": "server.initAnalyser"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Semantic analysis engine",
+          "data": "imported module handles and document scopes",
+          "kind": "legge",
+          "cite": "src/analysis.zig:4853",
+          "has": "analyser.store.getOrLoadHandle"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "LSP editor client",
+          "data": "completion items with snippets or signature help information",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/completion and textDocument/signatureHelp"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "completion candidates or function signature help"
+        }
+      ]
+    },
+    {
+      "name": "Symbol navigation and hover inspection",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Navigation and lookup features",
+        "Document store and workspace index",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "LSP editor client",
+          "data": "go-to-definition, declaration, type-definition, or hover action",
+          "kind": "attiva",
+          "cite": "src/features/goto.zig:21",
+          "has": "pub fn @\"textDocument/definition\""
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "definition, declaration, typeDefinition, hover, or documentSymbol request",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1478",
+          "has": "features/goto.zig"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Navigation and lookup features",
+          "data": "document URI and cursor position",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1481",
+          "has": "features/hover.zig"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Navigation and lookup features",
+          "data": "document handle, AST, and resolved import URI",
+          "kind": "legge",
+          "cite": "src/features/goto.zig:313",
+          "has": "document_store.getHandle"
+        },
+        {
+          "from": "Navigation and lookup features",
+          "to": "Semantic analysis engine",
+          "data": "symbol declaration, type, and doc-comment lookup",
+          "kind": "chiama",
+          "cite": "src/features/hover.zig:529",
+          "has": "server.initAnalyser"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Semantic analysis engine",
+          "data": "imported dependency handles and declaration scopes",
+          "kind": "legge",
+          "cite": "src/analysis.zig:4717",
+          "has": "handle.getDocumentScope()"
+        },
+        {
+          "from": "Navigation and lookup features",
+          "to": "LSP editor client",
+          "data": "target locations, Markdown hover contents, or document symbol tree",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/definition, declaration, typeDefinition, hover, and documentSymbol"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "jump target location, hover documentation, or symbol outline"
+        }
+      ]
+    },
+    {
+      "name": "Workspace symbol search and cross-file refactoring",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Navigation and lookup features",
+        "Document store and workspace index",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "LSP editor client",
+          "data": "workspace symbol query, find references, highlight, or rename request",
+          "kind": "attiva",
+          "cite": "src/features/references.zig:18",
+          "has": "pub fn @\"textDocument/rename\""
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "workspace/symbol, references, documentHighlight, prepareRename, or rename request",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1484",
+          "has": "features/references.zig"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Navigation and lookup features",
+          "data": "symbol query or cursor target and replacement name",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1491",
+          "has": "features/workspace_symbols.zig"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Navigation and lookup features",
+          "data": "trigram symbol index and loaded workspace document handles",
+          "kind": "legge",
+          "cite": "src/features/workspace_symbols.zig:29",
+          "has": "loadTrigramStores"
+        },
+        {
+          "from": "Navigation and lookup features",
+          "to": "Semantic analysis engine",
+          "data": "declaration resolution and cross-file reference matching",
+          "kind": "chiama",
+          "cite": "src/features/references.zig:774",
+          "has": "server.initAnalyser"
+        },
+        {
+          "from": "Navigation and lookup features",
+          "to": "LSP editor client",
+          "data": "matching workspace symbols, reference locations, highlights, or WorkspaceEdit",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC workspace/symbol, textDocument/references, documentHighlight, prepareRename, and rename"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "symbol search results, reference locations, or rename edits"
+        }
+      ]
+    },
+    {
+      "name": "Code actions, autofix, and document formatting",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Document store and workspace index",
+        "Editing assistance features",
+        "Diagnostics publisher",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "LSP editor client",
+          "data": "format document, invoke code action, or save file",
+          "kind": "attiva",
+          "cite": "src/Server.zig:1233",
+          "has": "fn formattingHandler("
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "formatting, codeAction, willSaveWaitUntil, or didSave message",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1488",
+          "has": "features/code_actions.zig"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "LSP protocol dispatcher",
+          "data": "document AST rendered via Zig formatter and diffed into TextEdits",
+          "kind": "legge",
+          "cite": "src/Server.zig:1238",
+          "has": "document_store.getHandle"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Editing assistance features",
+          "data": "code action or autofix request for document handle",
+          "kind": "chiama",
+          "cite": "src/Server.zig:308",
+          "has": "builder.generateCodeAction"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "Diagnostics publisher",
+          "data": "ast-check error bundle query for fixable diagnostics",
+          "kind": "chiama",
+          "cite": "src/features/code_actions.zig:41",
+          "has": "getAstCheckDiagnostics"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "Semantic analysis engine",
+          "data": "symbol context for quick-fix and source.fixAll code actions",
+          "kind": "chiama",
+          "cite": "src/features/code_actions.zig:44",
+          "has": "server.initAnalyser"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "LSP editor client",
+          "data": "code actions list returned for textDocument/codeAction",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP editor client",
+          "data": "formatted TextEdits or workspace/applyEdit autofix request",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1179",
+          "has": "\"workspace/applyEdit\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/formatting, codeAction, willSaveWaitUntil, and didSave"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "formatting edits, code actions, or applied autofix workspace edits"
+        }
+      ]
+    },
+    {
+      "name": "Semantic highlighting and inlay hints",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Editing assistance features",
+        "Document store and workspace index",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "semanticTokens, inlayHint, foldingRange, or selectionRange request",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1473",
+          "has": "features/semantic_tokens.zig"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Editing assistance features",
+          "data": "document URI and viewport range",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1475",
+          "has": "features/inlay_hints.zig"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Editing assistance features",
+          "data": "parsed AST and source offsets",
+          "kind": "legge",
+          "cite": "src/features/inlay_hints.zig:162",
+          "has": "document_store.getHandle"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "Semantic analysis engine",
+          "data": "type, parameter-name, and semantic token classification queries",
+          "kind": "chiama",
+          "cite": "src/features/semantic_tokens.zig:1214",
+          "has": "server.initAnalyser"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "LSP editor client",
+          "data": "encoded semantic tokens, inlay hints, folding ranges, or selection ranges",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC semanticTokens/full, semanticTokens/range, inlayHint, foldingRange, and selectionRange"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "semantic highlighting, inline type/parameter hints, and structural ranges"
+        }
+      ]
+    },
+    {
+      "name": "Build graph resolution over Zig Build System Protocol",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
+      "nodes": [
+        "LSP protocol dispatcher",
+        "Document store and workspace index",
+        "Workspace source tree",
+        "Build system protocol client",
+        "Zig compiler toolchain",
+        "Diagnostics publisher",
+        "LSP editor client"
+      ],
+      "arrows": [
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Document store and workspace index",
+          "data": "build.zig open, save, or config change invalidation",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1167",
+          "has": "invalidateBuildFile(document_uri)"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Document store and workspace index",
+          "data": "per-project zls.build.json build options and build.zig discovery",
+          "kind": "legge",
+          "cite": "src/DocumentStore.zig:1291",
+          "has": "readFileAlloc("
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "LSP editor client",
+          "data": "window/workDoneProgress/create and $/progress start/end notifications",
+          "kind": "trasferisce",
+          "cite": "src/DocumentStore.zig:1074",
+          "has": "\"window/workDoneProgress/create\""
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Build system protocol client",
+          "data": "build.zig URI, Zig paths, and build options",
+          "kind": "chiama",
+          "cite": "src/DocumentStore.zig:1190",
+          "has": "bsp.loadBuildConfiguration("
+        },
+        {
+          "from": "Build system protocol client",
+          "to": "Zig compiler toolchain",
+          "data": "zig build --listen=- BSP handshake and generated-file step requests",
+          "kind": "chiama",
+          "cite": "src/bsp.zig:116",
+          "has": "std.process.spawn(io"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Zig compiler toolchain",
+          "data": "project build.zig and build.zig.zon evaluated by Zig build runner in build_root",
+          "kind": "legge",
+          "cite": "src/bsp.zig:118",
+          "has": ".cwd = .{ .dir = build_root.handle }"
+        },
+        {
+          "from": "Zig compiler toolchain",
+          "to": "Build system protocol client",
+          "data": "BSP configuration path, generated file paths, and step error bundles",
+          "kind": "trasferisce",
+          "cite": "src/bsp.zig:252",
+          "has": ".bsp_configuration =>"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Build system protocol client",
+          "data": "emitted BSP configuration file loaded from build_root",
+          "kind": "legge",
+          "cite": "src/bsp.zig:254",
+          "has": "openFile(io, configuration_file_path"
+        },
+        {
+          "from": "Build system protocol client",
+          "to": "Diagnostics publisher",
+          "data": "build configuration or step ErrorBundle diagnostics",
+          "kind": "scrive",
+          "cite": "src/bsp.zig:282",
+          "has": "diagnostics.pushErrorBundle("
+        },
+        {
+          "from": "Build system protocol client",
+          "to": "Document store and workspace index",
+          "data": "resolved BuildConfig module import tables and compilation units",
+          "kind": "scrive",
+          "cite": "src/DocumentStore.zig:1214",
+          "has": "build_file.impl.config = build_config"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "LSP editor client",
+          "data": "workspace/semanticTokens/refresh and workspace/inlayHint/refresh requests",
+          "kind": "chiama",
+          "cite": "src/DocumentStore.zig:1241",
+          "has": "\"workspace/semanticTokens/refresh\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/didSave on build.zig or lazy module import resolution"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Document store and workspace index",
+          "kind": "state change",
+          "what": "cached BuildConfig module import table updated"
+        },
+        {
+          "node": "Diagnostics publisher",
+          "kind": "state change",
+          "what": "build.zig configuration errors recorded or cleared"
+        },
+        {
+          "node": "LSP editor client",
+          "kind": "shown value",
+          "what": "progress notifications and semantic token/inlay hint refresh requests"
+        }
+      ]
+    },
+    {
+      "name": "Build-On-Save continuous compilation diagnostics",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo",
+        "funzionale"
+      ],
+      "nodes": [
+        "LSP protocol dispatcher",
+        "Build system protocol client",
+        "Zig compiler toolchain",
+        "Workspace source tree",
+        "Diagnostics publisher",
+        "LSP editor client"
+      ],
+      "arrows": [
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Build system protocol client",
+          "data": "workspace BuildOnSave start and manual save trigger on textDocument/didSave",
+          "kind": "chiama",
+          "cite": "src/Server.zig:818",
+          "has": "BuildOnSave.init("
+        },
+        {
+          "from": "Build system protocol client",
+          "to": "Zig compiler toolchain",
+          "data": "long-lived zig build --listen=- with check or default step in watch or manual mode",
+          "kind": "chiama",
+          "cite": "src/bsp.zig:856",
+          "has": "std.process.spawn(io"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Zig compiler toolchain",
+          "data": "saved workspace Zig files watched or recompiled by Zig build runner in build_root",
+          "kind": "legge",
+          "cite": "src/bsp.zig:858",
+          "has": ".cwd = .{ .dir = options.build_root.handle }"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Build system protocol client",
+          "data": "emitted BSP configuration file loaded from build_root",
+          "kind": "legge",
+          "cite": "src/bsp.zig:1050",
+          "has": "openFile(io, configuration_file_path"
+        },
+        {
+          "from": "Zig compiler toolchain",
+          "to": "Build system protocol client",
+          "data": "streamed bsp_configuration and bsp_step_completed error bundles",
+          "kind": "trasferisce",
+          "cite": "src/bsp.zig:1169",
+          "has": ".bsp_step_completed =>"
+        },
+        {
+          "from": "Build system protocol client",
+          "to": "Diagnostics publisher",
+          "data": "per-step ErrorBundle diagnostics from bsp_step_completed messages",
+          "kind": "scrive",
+          "cite": "src/bsp.zig:1197",
+          "has": "diagnostics.pushErrorBundle("
+        },
+        {
+          "from": "Diagnostics publisher",
+          "to": "LSP editor client",
+          "data": "textDocument/publishDiagnostics for all affected workspace files",
+          "kind": "trasferisce",
+          "cite": "src/bsp.zig:1204",
+          "has": "diagnostics.publishDiagnostics()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "workspace activation or RPC textDocument/didSave"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Diagnostics publisher",
+          "kind": "state change",
+          "what": "build-step ErrorBundle stored per step tag"
+        },
+        {
+          "node": "LSP editor client",
+          "kind": "shown value",
+          "what": "full compiler diagnostics published across the workspace"
+        }
+      ]
+    },
+    {
+      "name": "Runtime logging",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "LSP protocol dispatcher",
+        "CLI and process launcher",
+        "Log file (zls.log)",
+        "LSP editor client"
+      ],
+      "arrows": [
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "CLI and process launcher",
+          "data": "scoped std.log diagnostic events routed to logFn",
+          "kind": "chiama",
+          "cite": "src/main.zig:39",
+          "has": ".logFn = logFn"
+        },
+        {
+          "from": "CLI and process launcher",
+          "to": "Log file (zls.log)",
+          "data": "formatted log lines appended with file locking",
+          "kind": "scrive",
+          "cite": "src/main.zig:114",
+          "has": "writePositionalAll(io"
+        },
+        {
+          "from": "CLI and process launcher",
+          "to": "LSP editor client",
+          "data": "window/logMessage JSON-RPC notifications unless disabled",
+          "kind": "trasferisce",
+          "cite": "src/main.zig:71",
+          "has": "bufPrintLogMessage"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "avvio di un processo",
+          "what": "server runtime events logged via std.log"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Log file (zls.log)",
+          "kind": "state change",
+          "what": "log output persisted on disk"
+        },
+        {
+          "node": "LSP editor client",
+          "kind": "shown value",
+          "what": "LSP log messages displayed in editor output channel"
+        }
+      ]
+    },
+    {
+      "name": "Configuration and builtin metadata code generation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Build and packaging definitions",
+        "Configuration and metadata generator",
+        "Configuration manager",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Build and packaging definitions",
+          "data": "zig build or zig build gen command",
+          "kind": "attiva",
+          "cite": "build.zig:114",
+          "has": "b.step(\"gen\""
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Configuration and metadata generator",
+          "data": "zls_gen execution over src/tools/config.json and src/tools/langref.html.in",
+          "kind": "chiama",
+          "cite": "build.zig:100",
+          "has": "b.addRunArtifact(gen_exe)"
+        },
+        {
+          "from": "Configuration and metadata generator",
+          "to": "Configuration manager",
+          "data": "regenerated src/Config.zig struct definitions",
+          "kind": "scrive",
+          "cite": "build.zig:121",
+          "has": "\"src/Config.zig\""
+        },
+        {
+          "from": "Configuration and metadata generator",
+          "to": "Semantic analysis engine",
+          "data": "generated build-time version_data.zig builtin documentation module",
+          "kind": "scrive",
+          "cite": "build.zig:108",
+          "has": "\"version_data.zig\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Build and packaging definitions",
+          "kind": "comando",
+          "what": "zig build and zig build gen steps"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Configuration manager",
+          "kind": "state change",
+          "what": "src/Config.zig and schema.json synchronized with src/tools/config.json"
+        },
+        {
+          "node": "Semantic analysis engine",
+          "kind": "state change",
+          "what": "version_data.zig compiled into ZLS module"
+        }
+      ]
+    },
+    {
+      "name": "Continuous integration and WASI verification",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI workflow",
+        "GitHub",
+        "Build and packaging definitions",
+        "Test suite"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "push to master, pull request, or workflow dispatch",
+          "kind": "attiva",
+          "cite": ".github/workflows/main.yml:3",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "CI workflow",
+          "data": "matrix job launch on Ubuntu, macOS, and Windows",
+          "kind": "attiva",
+          "cite": ".github/workflows/main.yml:18",
+          "has": "os: [ubuntu-latest, macos-latest, windows-latest]"
+        },
+        {
+          "from": "CI workflow",
+          "to": "GitHub",
+          "data": "download of Zig package archives and Wasmtime release tarball",
+          "kind": "chiama",
+          "cite": ".github/workflows/main.yml:39",
+          "has": "github.com/bytecodealliance/wasmtime"
+        },
+        {
+          "from": "CI workflow",
+          "to": "Build and packaging definitions",
+          "data": "zig fmt --check, native zig build check test, and wasm32-wasi build",
+          "kind": "chiama",
+          "cite": ".github/workflows/main.yml:33",
+          "has": "zig build check test --summary all"
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Test suite",
+          "data": "execution of src tests, LSP feature tests, and analysis_check cases",
+          "kind": "chiama",
+          "cite": "build.zig:271",
+          "has": "test_step.dependOn(&run_tests.step)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CI workflow",
+          "kind": "evento del repository",
+          "what": "push to master, pull_request, or workflow_dispatch"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test suite",
+          "kind": "returned value",
+          "what": "pass/fail CI status across native OSes and wasm32-wasi"
+        }
+      ]
+    },
+    {
+      "name": "Code coverage collection and upload",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Coverage workflow",
+        "GitHub",
+        "Build and packaging definitions",
+        "Test suite",
+        "Codecov"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Coverage workflow",
+          "data": "push to master or pull request trigger",
+          "kind": "attiva",
+          "cite": ".github/workflows/coverage.yml:14",
+          "has": "coverage:"
+        },
+        {
+          "from": "Coverage workflow",
+          "to": "GitHub",
+          "data": "download of kcov v42 release archive",
+          "kind": "chiama",
+          "cite": ".github/workflows/coverage.yml:29",
+          "has": "SimonKagstrom/kcov/releases"
+        },
+        {
+          "from": "Coverage workflow",
+          "to": "Build and packaging definitions",
+          "data": "zig build test -Dcoverage -Duse-llvm invocation",
+          "kind": "chiama",
+          "cite": ".github/workflows/coverage.yml:36",
+          "has": "zig build test -Dcoverage -Duse-llvm"
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Test suite",
+          "data": "test binaries wrapped under kcov --collect-only and merged",
+          "kind": "chiama",
+          "cite": "build.zig:285",
+          "has": "b.findProgramLazy(.{ .names = &.{\"kcov\"} })"
+        },
+        {
+          "from": "Coverage workflow",
+          "to": "Codecov",
+          "data": "merged kcov coverage directory zig-out/coverage/kcov-merged",
+          "kind": "scrive",
+          "cite": ".github/workflows/coverage.yml:41",
+          "has": "zig-out/coverage/kcov-merged"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Coverage workflow",
+          "kind": "evento del repository",
+          "what": "push to master or pull_request in zigtools repository"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Codecov",
+          "kind": "state change",
+          "what": "updated coverage report uploaded for commit"
+        }
+      ]
+    },
+    {
+      "name": "Nightly and tagged release publication",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Release workflow",
+        "GitHub",
+        "Build and packaging definitions",
+        "Cloudflare R2",
+        "Zigtools Releases API"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Release workflow",
+          "data": "daily midnight cron, tag push, or manual workflow dispatch",
+          "kind": "attiva",
+          "cite": ".github/workflows/artifacts.yml:5",
+          "has": "cron: \"0 0 * * *\""
+        },
+        {
+          "from": "GitHub",
+          "to": "Release workflow",
+          "data": "latest successful workflow run commit SHA and Minisign release archive",
+          "kind": "legge",
+          "cite": ".github/workflows/artifacts.yml:28",
+          "has": "https://api.github.com"
+        },
+        {
+          "from": "Release workflow",
+          "to": "Build and packaging definitions",
+          "data": "zig build release -Drelease-minisign -Doptimize=ReleaseSafe",
+          "kind": "chiama",
+          "cite": ".github/workflows/artifacts.yml:68",
+          "has": "zig build release -Drelease-minisign"
+        },
+        {
+          "from": "Release workflow",
+          "to": "Cloudflare R2",
+          "data": "cross-compiled release archives and .minisig signatures via s3cmd",
+          "kind": "scrive",
+          "cite": ".github/workflows/artifacts.yml:76",
+          "has": "put ./zig-out/artifacts/"
+        },
+        {
+          "from": "Release workflow",
+          "to": "Zigtools Releases API",
+          "data": "JSON payload of version metadata, SHA-256 checksums, and archive sizes",
+          "kind": "scrive",
+          "cite": ".github/workflows/artifacts.yml:87",
+          "has": "https://releases.zigtools.org/v1/zls/publish"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Release workflow",
+          "kind": "orario",
+          "what": "daily 00:00 UTC schedule (cron: 0 0 * * *)"
+        },
+        {
+          "node": "Release workflow",
+          "kind": "evento del repository",
+          "what": "tag push (*) or manual workflow_dispatch"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cloudflare R2",
+          "kind": "state change",
+          "what": "release archives and signatures stored immutably in R2 bucket"
+        },
+        {
+          "node": "Zigtools Releases API",
+          "kind": "state change",
+          "what": "release metadata published to the ZLS release index"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "build.zig.zon",
+      "kind": "zig-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Root documentation and repository metadata files (README.md, CONTRIBUTING.md, LICENSE, .gitignore, .gitattributes)",
+      "why": "Documentation, licence, and Git configuration files rather than executable system parts."
+    },
+    {
+      "what": "Optional Tracy profiler integration (src/tracy.zig and lazy dependency tracy in build.zig.zon)",
+      "why": "Disabled by default (build.zig:78); only compiles TracyClient.cpp and streams telemetry to an external Tracy profiler when built with -Denable-tracy."
+    },
+    {
+      "what": "WASI target runtime path",
+      "why": "When compiled for wasm32-wasi, std.process.can_spawn is false so Zig compiler toolchain subprocesses (zig env, zig ast-check, BSP, Build-On-Save) are disabled and /lib and /cache WASI preopens are used instead (src/configuration.zig:146, src/DocumentStore.zig:37)."
+    },
+    {
+      "what": "Experimental analyser modules under src/analyser/",
+      "why": "src/analyser/README.md notes that most of src/analyser/ is future work; InternPool, error_msg, string_pool, and segmented_list are used by src/analysis.zig (and src/Server.zig), src/analyser/completions.zig is used by src/features/completions.zig, while src/analyser/degibberish.zig is only re-exported and tested in src/analyser/analyser.zig."
+    },
+    {
+      "what": "Standalone AST pretty-printer CLI in src/print_ast.zig",
+      "why": "Defines pub fn main at src/print_ast.zig:844 for ad-hoc AST inspection via zig run, but is not declared as an executable artifact in build.zig."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/jhj0517/Whisper-WebUI",
+ "commit": "c3bb3b18e959826b28b1192486a8d5b361b6a4e0",
+ "licence": "Apache-2.0",
+ "why": "Python Gradio web UI and companion FastAPI REST API backend for audio/video transcription, VAD, BGM separation, speaker diarization, and subtitle translation, sharing a modules package across two unnamed requirements.txt units, Docker/Compose/Nginx deployment, SQLite task polling, and external AI/media services (Hugging Face, YouTube, DeepL)."
+}

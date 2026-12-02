@@ -1,0 +1,295 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "astro-paper",
+ "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
+ "made": "2026-11-29",
+ "commands": [
+  {
+   "kind": "starts",
+   "unit": "astro-paper-v6",
+   "interface": "Blog site",
+   "root": ".",
+   "argv": ["astro", "dev"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:9",
+   "has": "\"dev\": \"astro dev\"",
+   "port": 4321,
+   "port_in": "compose.yaml:5",
+   "surface": "web",
+   "needs": {
+    "commands": [{"name": "pnpm install", "at": "README.md:121"}],
+    "tools": [{"name": "node >=22.23.4", "at": "package.json:6"}]
+   },
+   "what": "Starts Astro's development server, which serves the site and reloads it at every change.",
+   "note": "It is the dev script of package.json: it is run with pnpm run dev (pnpm dev in README.md:124). Port 4321 is Astro's own: in the project compose.yaml:5 and README.md:150 name it. The Search page shows results only after a build, which writes public/pagefind (src/pages/search.astro:70).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "astro-paper-v6",
+   "interface": "Blog site",
+   "root": ".",
+   "argv": ["astro", "preview"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:11",
+   "has": "\"preview\": \"astro preview\"",
+   "port": null,
+   "port_in": null,
+   "surface": "web",
+   "needs": {
+    "commands": [{"name": "pnpm run build", "at": "README.md:152"}],
+    "tools": [{"name": "node >=22.23.4", "at": "package.json:6"}]
+   },
+   "what": "Serves locally the site already built in the dist folder.",
+   "note": "It is the preview script of package.json: it is run with pnpm run preview (pnpm preview in README.md:152).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "interface": "Blog site",
+   "root": ".",
+   "argv": ["docker", "compose", "up"],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "compose.yaml:2",
+   "has": "app:",
+   "port": 4321,
+   "port_in": "compose.yaml:5",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "docker compose", "at": "compose.yaml:1"}]
+   },
+   "what": "Starts the one service of compose.yaml, app: a container with pnpm that installs the dependencies and runs the development server on port 4321.",
+   "note": "No file of the project writes docker compose up: it is Docker Compose's own command for the file that is there. The service mounts the project's folder on /app and keeps node_modules in a volume of its own (compose.yaml:19-21).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "astro-paper-v6",
+   "interface": "Blog site",
+   "root": ".",
+   "argv": ["bash", "-c", "pnpm runtime set node 24 -g && pnpm install --frozen-lockfile && pnpm prune && pnpm run dev --host 0.0.0.0"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "compose.yaml:8",
+   "has": "bash -c \"",
+   "inside": "compose.yaml",
+   "port": 4321,
+   "port_in": "compose.yaml:5",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "pnpm 11.3.0 (image ghcr.io/pnpm/pnpm:11.3.0)", "at": "compose.yaml:3"}]
+   },
+   "what": "The command of the service app of compose.yaml: sets Node 24, installs the dependencies from the lockfile, prunes the extraneous ones and runs pnpm run dev listening on every interface.",
+   "note": "It is written over five lines (compose.yaml:8-12) as one folded YAML scalar; it runs inside the container, in the folder /app.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "astro-paper-v6",
+   "interface": "Blog site",
+   "root": ".",
+   "argv": ["docker", "run", "-p", "80:80", "astro-paper"],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": ["Dockerfile:15", "Dockerfile:16", "Dockerfile:17"],
+   "why": "The Dockerfile has no CMD and no ENTRYPOINT: its final stage is the Nginx image with dist copied into its root and port 80 exposed, so it starts with the image's own command.",
+   "before": [
+    {"root": ".", "argv": ["docker", "build", "-t", "astro-paper", "."]}
+   ],
+   "port": 80,
+   "port_in": "Dockerfile:17",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "docker", "at": "Dockerfile:2"}]
+   },
+   "what": "Builds the production image and serves the static site with Nginx on port 80.",
+   "note": "The image name astro-paper and the host port 80 are the proposal's. .dockerignore:2 holds the pattern *.astro: which files it leaves out of the context, and so whether the image builds, is not established.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "astro-paper-v6",
+   "interface": "Blog site",
+   "root": ".",
+   "argv": ["./node_modules/.bin/astro", "dev"],
+   "launcher": {"tool": "vscode", "type": "node-terminal", "request": "launch", "name": "Development server"},
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".vscode/launch.json:5",
+   "has": "\"command\": \"./node_modules/.bin/astro dev\"",
+   "surface": "web",
+   "needs": {
+    "commands": [{"name": "pnpm install", "at": "README.md:121"}]
+   },
+   "what": "VS Code configuration that runs Astro's development server in a terminal with the Node debugger attached.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "astro-paper-v6",
+   "root": ".",
+   "argv": ["astro", "check", "&&", "astro", "build", "&&", "pagefind", "--site", "dist", "&&", "node", "copy-pagefind.mjs"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:10",
+   "has": "\"build\": \"astro check && astro build && pagefind --site dist && node copy-pagefind.mjs\"",
+   "needs": {
+    "commands": [{"name": "pnpm install", "at": "README.md:121"}],
+    "tools": [{"name": "node >=22.23.4", "at": "package.json:6"}]
+   },
+   "what": "Checks the types, builds the site into dist, indexes dist with Pagefind and copies the index to public/pagefind.",
+   "note": "It is the build script of package.json: pnpm run build calls it in the workflow and in the Dockerfile. The font provider of astro.config.ts:73 is Google's: what the build asks of Google Fonts is inside Astro.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "astro-paper-v6",
+   "root": ".",
+   "argv": ["pnpm", "run", "build"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:46",
+   "has": "run: pnpm run build",
+   "before": [
+    {"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "declared_in": ".github/workflows/ci.yml:37"},
+    {"root": ".", "argv": ["pnpm", "run", "lint"], "declared_in": ".github/workflows/ci.yml:40"},
+    {"root": ".", "argv": ["pnpm", "run", "format:check"], "declared_in": ".github/workflows/ci.yml:43"}
+   ],
+   "needs": {
+    "tools": [
+     {"name": "pnpm 11.3.0", "at": ".github/workflows/ci.yml:26"},
+     {"name": "node 24", "at": ".github/workflows/ci.yml:31"}
+    ]
+   },
+   "what": "The last step of the job Code standards & build: builds the site at every pull request.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "astro-paper-v6",
+   "root": ".",
+   "argv": ["pnpm", "run", "build"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:12",
+   "has": "RUN pnpm run build",
+   "before": [
+    {"root": ".", "argv": ["corepack", "enable", "&&", "corepack", "prepare", "pnpm@latest", "--activate"], "declared_in": "Dockerfile:6"},
+    {"root": ".", "argv": ["pnpm", "install", "--frozen-lockfile"], "declared_in": "Dockerfile:9"}
+   ],
+   "needs": {
+    "tools": [{"name": "node lts (image node:lts)", "at": "Dockerfile:2"}]
+   },
+   "what": "The build of the site in the Node stage of the Dockerfile, from which the Nginx stage copies dist.",
+   "note": "It runs in /app inside the image, on what COPY . . copies (Dockerfile:11); .dockerignore:2 holds the pattern *.astro, and which files it leaves out was not established.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "astro-paper-v6",
+   "root": ".",
+   "argv": ["pnpm", "install", "--frozen-lockfile"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:37",
+   "has": "run: pnpm install --frozen-lockfile",
+   "needs": {
+    "tools": [
+     {"name": "pnpm 11.3.0", "at": ".github/workflows/ci.yml:26"},
+     {"name": "node 24", "at": ".github/workflows/ci.yml:31"}
+    ]
+   },
+   "what": "Installs the dependencies exactly as pnpm-lock.yaml pins them.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "astro-paper-v6",
+   "root": ".",
+   "argv": ["pnpm", "install", "--frozen-lockfile"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:9",
+   "has": "RUN pnpm install --frozen-lockfile",
+   "also_in": ["compose.yaml:10"],
+   "what": "Installs the dependencies from the lockfile, in the Docker image and in the development container.",
+   "note": "pnpm-workspace.yaml:3-5 allows the install scripts of esbuild and sharp.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "astro-paper-v6",
+   "root": ".",
+   "argv": ["pnpm", "install"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "README.md:121",
+   "has": "pnpm install",
+   "from_docs": true,
+   "also_in": ["README.md:149"],
+   "configured_in": "pnpm-workspace.yaml:3",
+   "what": "Installs the dependencies for local work, as the README says.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "astro-paper-v6",
+   "root": ".",
+   "argv": ["corepack", "enable", "&&", "corepack", "prepare", "pnpm@latest", "--activate"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:6",
+   "has": "RUN corepack enable && corepack prepare pnpm@latest --activate",
+   "what": "Activates pnpm with corepack in the Node image of the Dockerfile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "astro-paper-v6",
+   "root": ".",
+   "argv": ["astro", "sync"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:12",
+   "has": "\"sync\": \"astro sync\"",
+   "what": "Generates the TypeScript types of Astro's modules, as README.md:153 says.",
+   "note": "It is the sync script of package.json (pnpm sync in README.md:153). No other command of the project calls it.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "PUBLIC_GOOGLE_SITE_VERIFICATION",
+   "secret": false,
+   "units": ["astro-paper-v6"],
+   "used_for": ["builds", "starts"],
+   "read_in": ["astro.config.ts:82", "src/config.ts:21"],
+   "required": false,
+   "feature": "verification on Google Search Console",
+   "default_in": null,
+   "set_in": [],
+   "what": "The value of the meta tag google-site-verification, used when site.googleVerification is not set in astro-paper.config.ts.",
+   "note": "Astro reads it through its env schema (astro.config.ts:80-87) and the code uses it at src/config.ts:21. No file of the project gives it a value: a post of the documentation shows how to write it in a .env file, with a sample value (src/content/posts/_releases/astro-paper-6.md:177). It is public: it ends in the HTML of every page."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {"class": "no_tests", "unit": "astro-paper-v6", "what": "The module has no tests: no runner among the dependencies, no test file, no test script.", "why": "The project says so itself (.github/CONTRIBUTING.md:74); the CI workflow only lints, checks the format and builds."},
+  {"class": "no_ui_tests", "unit": "astro-paper-v6", "what": "The interface Blog site has no tests driven by a browser.", "why": "No configuration of Playwright, Cypress or the like is in the repository."},
+  {"class": "no_login", "unit": null, "what": "The system has no login: it is a read-only static site, without accounts.", "why": "No page, route or configuration of access; the content is written as files in the repository."},
+  {"class": "other_kind", "unit": "astro-paper-v6", "what": "Declared commands that are not tests, starts, builds, prepares or debug: lint (eslint ., package.json:16; pnpm run lint in .github/workflows/ci.yml:40), format:check (prettier --check ., package.json:14; pnpm run format:check in .github/workflows/ci.yml:43), format (prettier --write ., package.json:15), astro (the pass-through to Astro's CLI, package.json:13).", "why": "Lint, format and an alias of the CLI are none of the five kinds. cz.yaml configures Commitizen for versions and the changelog, but no file writes its command."},
+  {"class": "port_not_declared", "unit": "astro-paper-v6", "what": "The port of astro preview.", "why": "No file of the project names it: compose.yaml and the README speak only of the development server."},
+  {"class": "outside_repository", "unit": "astro-paper-v6", "what": "The command the production image starts with.", "why": "The Dockerfile has no CMD: it is the one of the image nginx:mainline-alpine-slim (Dockerfile:15), outside the repository."},
+  {"class": "not_established", "unit": "astro-paper-v6", "what": "Whether the build of the Docker image succeeds.", "why": ".dockerignore:2 holds the pattern *.astro and the Dockerfile builds from COPY . . (Dockerfile:11-12): which files the pattern leaves out of the context shows only by running."},
+  {"class": "not_established", "unit": "astro-paper-v6", "what": "How the site is published in production.", "why": "The README names Cloudflare Pages (README.md:95) and no file writes a command or a workflow that publishes."},
+  {"class": "not_established", "unit": "astro-paper-v6", "what": "The version of pnpm for local work.", "why": "package.json has no packageManager: 11.3.0 is written only in the workflow and in compose.yaml (.github/workflows/ci.yml:28, compose.yaml:3), latest in the Dockerfile (Dockerfile:6)."}
+ ]
+}

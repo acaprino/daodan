@@ -304,6 +304,20 @@ def _module_files(manifest: Path) -> dict[str, list[str]]:
     return {modules.slug(m["name"]): m.get("files", []) for m in graph["modules"]}
 
 
+def _on_problem(first: dict, second: dict, evidence: dict) -> str | None:
+    """Between nodes where neither is external, `on` cites a resolved `path:line` in a file of an end with code."""
+    if "external" in (first["record"]["position"], second["record"]["position"]):
+        return None
+    entries = first["record"]["evidence"] + second["record"]["evidence"]
+    points = [evidence[e] for e in entries if evidence.get(e, {}).get("resolved") and evidence[e].get("line") is not None]
+    if not points:
+        return f"on {second['report']['name']}: cites no path:line in evidence"
+    files = set(first["report"]["files"]) | set(second["report"]["files"])
+    if files and not any(p["path"] in files for p in points):
+        return f"on {second['report']['name']}: {points[0]['path']} is not a file of an end with code"
+    return None
+
+
 def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict) -> dict[str, dict]:
     """Per node id: its report, its record and what it owns (whole files, symbols, other members)."""
     texts = sorted({m for r in records for m in r["members"] if not m.startswith(("store:", "module:"))})
@@ -347,7 +361,8 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
             report["reason"] = "; ".join(problems)
         elif absent:
             report["unlinked"] = sorted(absent)
-        out[record["id"]] = {"report": report, "record": record, "whole": whole, "symbols": symbols, "others": others}
+        out[record["id"]] = {"report": report, "record": record, "whole": whole, "symbols": symbols, "others": others,
+                             "resolved_evidence": evidence}
     for ident, item in out.items():  # `inside` climbs towards the whole system, never back to the node
         at, seen = item["record"].get("inside"), set()
         while at in out and at != ident and at not in seen:
@@ -357,6 +372,14 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
             report = item["report"]
             report.update(status="refused", reason="; ".join(filter(None, (report.get("reason"),
                                                                            "inside goes round in a circle"))))
+    for item in out.values():
+        if item["report"]["status"] != "accepted":
+            continue
+        on_problems = [problem for target in item["record"]["on"]
+                       if target in out and out[target]["report"]["status"] == "accepted"
+                       and (problem := _on_problem(item, out[target], evidence))]
+        if on_problems:
+            item["report"].update(status="refused", reason="; ".join(on_problems))
     changed = True
     while changed:  # `on` and `inside` name accepted nodes only
         changed = False
@@ -470,6 +493,20 @@ def _reachable(starts, adjacent: dict) -> set:
     return reached
 
 
+def _effect_store_proved(effect_id: str, record: dict, arrows: list[dict], items: dict) -> bool:
+    item = items[effect_id]
+    if item["report"].get("unlinked"):
+        return False
+    node_rec = item["record"]
+    stores = {m[6:] for m in node_rec["members"] if m.startswith("store:")}
+    if not stores:
+        return not (node_rec["position"] == "internal" and node_rec["type"] in ("entità", "database"))
+    proved_via = {v for raw, res in zip(record["arrows"], arrows)
+                  if res["status"] == "proved" and effect_id in (raw["from"], raw["to"])
+                  for v in res.get("via", ())}
+    return bool(stores & proved_via)
+
+
 def _flow_verdict(record: dict, arrows: list[dict], items: dict) -> dict:
     def named(ids):
         return sorted(items[i]["report"]["name"] for i in ids)
@@ -496,7 +533,8 @@ def _flow_verdict(record: dict, arrows: list[dict], items: dict) -> dict:
         if missing:
             return {**out, "status": "incomplete",
                     "reason": f"outside a directed path from an entry to an effect: {', '.join(named(missing))}"}
-        out["reachability"] = "verified"
+        if all(_effect_store_proved(e, record, arrows, items) for e in record["effects"]):
+            out["reachability"] = "verified"
     joined = {i: outs | backward[i] for i, outs in forward.items()}
     disconnected = joined.keys() - _reachable(record["nodes"][:1], joined)
     if disconnected:
@@ -554,7 +592,10 @@ def _verify(manifest: Path, links: dict, nodes: list[dict], flow_records: list[d
                 if (standing and line.isdigit() and 1 <= int(line) <= (headers.get(path) or {}).get("lines", 0)
                         and _owns(items[proposed["from"]], proof["from"]) and _owns(items[proposed["to"]], proof["to"])
                         and arrow["status"] == "proved"):
-                    arrow.update(proof=[_proof(standing)], asserts=[standing["type"]])
+                    pinned_via = [v[6:] for v in ([standing["to"]] if standing["type"] == "scrive"
+                                                  else [standing["from"]] if standing["type"] == "legge" else [])
+                                  if v.startswith("store:")]
+                    arrow.update(proof=[_proof(standing)], asserts=[standing["type"]], via=pinned_via)
                 else:
                     arrow.update(status="refused", reason="the cited directed link no longer holds at this site",
                                  proof=[], asserts=[], via=[])
@@ -745,12 +786,15 @@ def _evaluate(manifest: Path, links: dict, state: dict, headers: dict) -> dict:
     correspondences = []
     for record in nodes.values():
         for target in record["on"]:
-            cited = {e.split("#")[0] for e in record["evidence"] + nodes[target]["evidence"]}
+            first, second = items[record["id"]], items[target]
+            cited = {_site_file(e.split("#")[0]) for e in record["evidence"] + nodes[target]["evidence"]}
             changed = sorted(set(_changed(record.get("digests", {}), headers, cited))
                              | set(_changed(nodes[target].get("digests", {}), headers, cited)))
-            standing = items[record["id"]]["report"]["status"] == items[target]["report"]["status"] == "accepted"
+            problem = _on_problem(first, second, first["resolved_evidence"])
+            standing = first["report"]["status"] == second["report"]["status"] == "accepted" and problem is None
             correspondences.append({"from": record["name"], "to": nodes[target]["name"],
                                     "status": "declared" if standing else "refused",
+                                    **({"reason": problem} if problem else {}),
                                     "fresh": standing and not changed, "changed_files": changed})
     return {"schema": SCHEMA, "nodes": out_nodes, "flows": out_flows, "areas": list(state["areas"].values()),
             "refused_proposals": state["refused_proposals"],
@@ -1138,7 +1182,8 @@ def _write(manifest: Path, links: dict, headers: dict, state: dict, proposal: di
     for record_, checked_ in zip(final_nodes.values(), system["nodes"]):
         if record_ is nodes.get(record_["id"]) and record_.get("digests"):
             continue
-        record_["digests"] = _digests(set(checked_["files"]) | {e.split("#")[0] for e in record_["evidence"]}, headers)
+        record_["digests"] = _digests(set(checked_["files"]) | {_site_file(e.split("#")[0]) for e in record_["evidence"]},
+                                      headers)
     for checked_ in system["flows"]:
         record_ = final_flows[checked_["id"]]
         if "trace" in record_:

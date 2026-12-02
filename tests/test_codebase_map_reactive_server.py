@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import http.client
+import importlib
 import importlib.util
 import json
 import os
@@ -74,9 +75,11 @@ def _load_mcp_server():
         "mcp.server.mcpserver.exceptions": fake_exc,
         "mcp.types": fake_types,
     }):
+        import daodan.core as core_pkg
         sys.modules.pop("daodan.core.mcp_server", None)
-        from daodan.core import mcp_server
-        return mcp_server
+        if hasattr(core_pkg, "mcp_server"):
+            delattr(core_pkg, "mcp_server")
+        return importlib.import_module("daodan.core.mcp_server")
 
 
 def _modelling(plan: dict) -> bool:
@@ -316,3 +319,33 @@ def test_ui_http_routes_pipeline_events_stack_envelope_and_sse_stream_with_clean
             server.server_close()
             thread.join(timeout=3)
         assert not thread.is_alive()
+
+
+def test_live_view_cache_reuses_envelope_and_invalidates_when_run_data_changes(real_stack, tmp_path):
+    project = _make_project(tmp_path / "cached")
+    with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp_path / ".shared"),
+                                      "LOCALAPPDATA": str(tmp_path / ".shared")}):
+        service = mcp_service.MapService(project)
+        service.create_run(".", "r1", engine=False)
+        routes = visual.live_routes(service)
+        real_build = visual.build_envelope
+        calls = 0
+
+        def counted(*args, **kwargs):
+            nonlocal calls
+            calls += 1
+            return real_build(*args, **kwargs)
+
+        with mock.patch.object(visual, "build_envelope", side_effect=counted):
+            first = routes["/api/view"]({"run": "r1"})
+            second = routes["/api/view"]({"run": "r1"})
+            assert first == second and calls == 1
+            assert routes["/api/flow"]({"run": "r1"})["flows"] == [] and calls == 1
+            # Updating flow rules changes the run's input stamp and invalidates the cache once.
+            service.flows("r1", rules=[
+                {"callee": "scripts/cron.py::tick", "link": "scrive", "store": "db", "key": "arg0"},
+            ])
+            third = routes["/api/view"]({"run": "r1"})
+            assert calls == 2
+            fourth = routes["/api/view"]({"run": "r1"})
+            assert third == fourth and calls == 2

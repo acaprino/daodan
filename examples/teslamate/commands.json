@@ -1,0 +1,1385 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "teslamate",
+  "commit": "4f4cbfe291d7e85c03fceb02743daeb38d9f7757",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "deps.get"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml:65",
+      "has": "run: mix deps.get",
+      "needs": {
+        "files": [{"name": "elixir/mix.exs", "at": "elixir/mix.exs:1"}, {"name": "elixir/mix.lock", "at": "elixir/mix.lock:1"}],
+        "tools": [{"name": "elixir", "at": ".github/actions/setup-elixir-and-cache-deps/action.yml:7"}, {"name": "erlang", "at": ".github/actions/setup-elixir-and-cache-deps/action.yml:11"}]
+      },
+      "what": "Fetches Hex dependencies for the Elixir application in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": ".",
+      "argv": ["mix", "deps.get"],
+      "env": {"MIX_EXS": "elixir/mix.exs"},
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/flake-modules/devenv.nix:82",
+      "has": "MIX_EXS=elixir/mix.exs mix deps.get",
+      "also_in": ["nix/flake-modules/formatter.nix:174"],
+      "needs": {
+        "env": [{"name": "MIX_EXS", "at": "nix/flake-modules/devenv.nix:82"}],
+        "files": [{"name": "elixir/mix.exs", "at": "elixir/mix.exs:1"}, {"name": "elixir/mix.lock", "at": "elixir/mix.lock:1"}],
+        "tools": [{"name": "elixir", "at": "nix/flake-modules/devenv.nix:43"}]
+      },
+      "what": "Fetches Hex dependencies from the repository root inside the Nix devenv shell and lint wrapper.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "local.rebar", "--force"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:22",
+      "has": "mix local.rebar --force",
+      "needs": {"tools": [{"name": "elixir", "at": "Dockerfile:5"}]},
+      "what": "Installs a local copy of Rebar3 inside the Docker builder image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "local.hex", "--force"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:23",
+      "has": "mix local.hex --force",
+      "needs": {"tools": [{"name": "elixir", "at": "Dockerfile:5"}]},
+      "what": "Installs a local copy of Hex inside the Docker builder image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "deps.get", "--only", "$MIX_ENV"],
+      "shell": true,
+      "env": {"MIX_ENV": "prod"},
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:29",
+      "has": "mix deps.get --only $MIX_ENV",
+      "needs": {
+        "env": [{"name": "MIX_ENV", "at": "Dockerfile:25"}],
+        "files": [{"name": "elixir/mix.exs", "at": "Dockerfile:28"}, {"name": "elixir/mix.lock", "at": "Dockerfile:28"}],
+        "commands": [{"name": "mix local.hex --force", "at": "Dockerfile:23"}]
+      },
+      "what": "Fetches production-only Hex dependencies in the Docker build stage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "targets": ["teslamate", "assets"],
+      "root": "elixir",
+      "argv": ["mix", "setup"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:93",
+      "has": "setup: [\"deps.get\", \"ecto.setup\", \"cmd --cd assets npm ci --no-audit --loglevel=error\"]",
+      "also_in": ["website/docs/development.mdx:102"],
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}],
+        "tools": [{"name": "elixir", "at": "elixir/mix.exs:8"}, {"name": "node", "at": "Dockerfile:14"}]
+      },
+      "what": "Installs Hex dependencies, creates and migrates the development Postgres database, and runs npm ci in elixir/assets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "ecto.setup"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:94",
+      "has": "\"ecto.setup\": [\"ecto.create\", \"ecto.migrate\"]",
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}],
+        "commands": [{"name": "mix deps.get", "at": "elixir/mix.exs:93"}]
+      },
+      "what": "Creates the Ecto PostgreSQL database and applies all migrations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "ecto.setup"],
+      "env": {"MIX_ENV": "test"},
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "website/docs/development.mdx:105",
+      "has": "MIX_ENV=test mix ecto.setup",
+      "configured_in": "elixir/mix.exs:94",
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}],
+        "env": [{"name": "MIX_ENV", "at": "website/docs/development.mdx:105"}]
+      },
+      "what": "Creates and migrates the teslamate_test PostgreSQL database for local ExUnit runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "ecto.reset"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:95",
+      "has": "\"ecto.reset\": [\"ecto.drop\", \"ecto.setup\"]",
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}]
+      },
+      "what": "Drops, recreates, and migrates the PostgreSQL database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "ecto.create"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:94",
+      "has": "\"ecto.create\"",
+      "inside": "elixir/mix.exs",
+      "needs": {"services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}]},
+      "what": "Creates the PostgreSQL database configured for TeslaMate.Repo.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "ecto.migrate"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:94",
+      "has": "\"ecto.migrate\"",
+      "inside": "elixir/mix.exs",
+      "needs": {"services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}]},
+      "what": "Applies pending Ecto database migrations from elixir/priv/repo/migrations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": ".",
+      "argv": ["bin/teslamate", "eval", "TeslaMate.Release.wait_for_database_and_migrate()"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "entrypoint.sh:13",
+      "has": "bin/teslamate eval \"TeslaMate.Release.wait_for_database_and_migrate()\"",
+      "inside": "entrypoint.sh",
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}],
+        "env": [
+          {"name": "DATABASE_USER", "at": "elixir/config/runtime.exs:118"},
+          {"name": "DATABASE_PASS", "at": "elixir/config/runtime.exs:119"},
+          {"name": "DATABASE_HOST", "at": "elixir/config/runtime.exs:120"},
+          {"name": "DATABASE_NAME", "at": "elixir/config/runtime.exs:142"}
+        ]
+      },
+      "what": "Waits for PostgreSQL connectivity and applies Ecto migrations before starting the containerized OTP release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": ".",
+      "argv": ["teslamate", "eval", "TeslaMate.Release.migrate"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/module.nix:232",
+      "has": "ExecStartPre = ''${getExe teslamate} eval \"TeslaMate.Release.migrate\"'';",
+      "needs": {
+        "services": [{"name": "postgresql", "at": "nix/module.nix:304"}],
+        "env": [
+          {"name": "DATABASE_USER", "at": "nix/module.nix:241"},
+          {"name": "DATABASE_NAME", "at": "nix/module.nix:242"},
+          {"name": "DATABASE_HOST", "at": "nix/module.nix:243"}
+        ]
+      },
+      "what": "Runs Ecto database migrations in NixOS systemd ExecStartPre before starting TeslaMate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "dialyzer", "--plt"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir_dep_verification_and_static_analysis.yml:57",
+      "has": "run: mix dialyzer --plt",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "deps.get"], "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml:65"},
+        {"root": "elixir", "argv": ["mix", "compile", "--warnings-as-errors"], "declared_in": ".github/workflows/elixir_dep_verification_and_static_analysis.yml:35"}
+      ],
+      "what": "Builds Dialyzer Persistent Lookup Tables (PLTs) in CI when not restored from cache.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "compile", "--warnings-as-errors"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir_test.yml:48",
+      "has": "run: mix compile --warnings-as-errors",
+      "also_in": [".github/workflows/elixir_dep_verification_and_static_analysis.yml:35"],
+      "env": {"MIX_ENV": "test"},
+      "before": [
+        {"root": "elixir", "argv": ["mix", "deps.get"], "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml:65"}
+      ],
+      "needs": {
+        "env": [{"name": "MIX_ENV", "at": ".github/workflows/elixir_test.yml:24"}],
+        "tools": [{"name": "elixir", "at": ".github/actions/setup-elixir-and-cache-deps/action.yml:7"}]
+      },
+      "what": "Compiles the Elixir project in CI failing on any compiler warning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "deps.compile"],
+      "env": {"MIX_ENV": "prod"},
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:33",
+      "has": "RUN mix deps.compile",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "deps.get", "--only", "$MIX_ENV"], "declared_in": "Dockerfile:29"}
+      ],
+      "needs": {"env": [{"name": "MIX_ENV", "at": "Dockerfile:25"}]},
+      "what": "Compiles fetched Elixir dependencies in the Docker build stage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "teslamate",
+      "targets": ["teslamate", "assets"],
+      "root": "elixir",
+      "argv": ["mix", "assets.deploy"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:96",
+      "has": "\"assets.deploy\": [\"cmd --cd assets node scripts/build.js\", \"phx.digest\"]",
+      "also_in": ["Dockerfile:40"],
+      "before": [
+        {"root": "elixir", "argv": ["npm", "ci", "--prefix", "./assets", "--progress=false", "--no-audit", "--loglevel=error"], "declared_in": "Dockerfile:36"}
+      ],
+      "needs": {"tools": [{"name": "node", "at": "Dockerfile:14"}, {"name": "elixir", "at": "Dockerfile:5"}]},
+      "what": "Builds minified JS/SCSS assets via esbuild and generates Phoenix static digests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "compile"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:53",
+      "has": "RUN mix compile",
+      "also_in": ["website/docs/development.mdx:129"],
+      "needs": {
+        "env": [{"name": "TESLAMATE_REVISION", "at": "Dockerfile:52"}],
+        "files": [{"name": "VERSION", "at": "Dockerfile:46"}, {"name": "grafana/dashboards", "at": "Dockerfile:45"}]
+      },
+      "what": "Compiles TeslaMate Elixir modules, embedding VERSION, TESLAMATE_REVISION, legal files, and Grafana dashboard metadata.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "release", "--path", "/opt/built"],
+      "env": {"MIX_ENV": "prod"},
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:56",
+      "has": "RUN mix release --path /opt/built",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "deps.get", "--only", "$MIX_ENV"], "declared_in": "Dockerfile:29"},
+        {"root": "elixir", "argv": ["mix", "deps.compile"], "declared_in": "Dockerfile:33"},
+        {"root": "elixir", "argv": ["mix", "assets.deploy"], "declared_in": "Dockerfile:40"},
+        {"root": "elixir", "argv": ["mix", "compile"], "declared_in": "Dockerfile:53"}
+      ],
+      "needs": {"env": [{"name": "MIX_ENV", "at": "Dockerfile:25"}]},
+      "what": "Assembles the standalone Elixir OTP release into /opt/built for the runtime container image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "phx.digest", "--no-deps-check"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/flake-modules/package.nix:109",
+      "has": "mix phx.digest --no-deps-check",
+      "what": "Digests and compresses compiled static assets during the Nix mixRelease build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "test", "--warnings-as-errors"],
+      "env": {"MIX_ENV": "test", "ELIXIR_ASSERT_TIMEOUT": "1000"},
+      "runner": "exunit",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir_test.yml:52",
+      "has": "run: mix test --warnings-as-errors",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "deps.get"], "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml:65"},
+        {"root": "elixir", "argv": ["mix", "compile", "--warnings-as-errors"], "declared_in": ".github/workflows/elixir_test.yml:48"}
+      ],
+      "needs": {
+        "services": [{"name": "postgresql", "at": ".github/workflows/elixir_test.yml:28"}],
+        "env": [
+          {"name": "MIX_ENV", "at": ".github/workflows/elixir_test.yml:24"},
+          {"name": "ELIXIR_ASSERT_TIMEOUT", "at": ".github/workflows/elixir_test.yml:7"},
+          {"name": "POSTGRES_PASSWORD", "at": ".github/workflows/elixir_test.yml:31"}
+        ],
+        "tools": [{"name": "elixir", "at": ".github/actions/setup-elixir-and-cache-deps/action.yml:7"}]
+      },
+      "what": "Runs the ExUnit test suite (domain, telemetry state machine, LiveView, controllers, and Grafana SQL queries) against Postgres in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "test", "--warnings-as-errors"],
+      "runner": "exunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/flake-modules/devenv.nix:85",
+      "has": "mix test --warnings-as-errors",
+      "before": [
+        {"root": ".", "argv": ["mix", "deps.get"], "declared_in": "nix/flake-modules/devenv.nix:82"}
+      ],
+      "needs": {
+        "services": [{"name": "postgresql", "at": "nix/flake-modules/devenv.nix:97"}],
+        "tools": [{"name": "elixir", "at": "nix/flake-modules/devenv.nix:43"}]
+      },
+      "what": "Runs the ExUnit test suite failing on compiler warnings inside the Nix devenv enterTest hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "coveralls.github"],
+      "env": {"MIX_ENV": "test"},
+      "runner": "exunit",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir_test.yml:56",
+      "has": "run: mix coveralls.github",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "test", "--warnings-as-errors"], "declared_in": ".github/workflows/elixir_test.yml:52"}
+      ],
+      "needs": {
+        "services": [{"name": "postgresql", "at": ".github/workflows/elixir_test.yml:28"}],
+        "env": [{"name": "MIX_ENV", "at": ".github/workflows/elixir_test.yml:24"}]
+      },
+      "what": "Runs the ExUnit suite with ExCoveralls coverage reporting on main branch builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "test"],
+      "runner": "exunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:97",
+      "has": "test: [\"ecto.create --quiet\", \"ecto.migrate --quiet\", \"test --no-start\"]",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "deps.get"], "declared_in": "elixir/mix.exs:93"}
+      ],
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}]
+      },
+      "what": "Creates and migrates teslamate_test and runs ExUnit with --no-start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "teslamate",
+      "root": "elixir",
+      "argv": ["mix", "ci"],
+      "runner": "exunit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:98",
+      "has": "ci: [",
+      "also_in": ["website/docs/development.mdx:26", "website/docs/development.mdx:164"],
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}]
+      },
+      "what": "Runs formatting, unused-deps, gettext checks, and mix test --raise --warnings-as-errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "teslamate",
+      "interface": "Web app",
+      "root": "elixir",
+      "argv": ["iex", "-S", "mix", "phx.server"],
+      "interactive": true,
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "website/docs/development.mdx:113",
+      "has": "iex -S mix phx.server",
+      "configured_in": "elixir/config/runtime.exs:64",
+      "port": 4000,
+      "port_in": "elixir/config/runtime.exs:64",
+      "surface": "web",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "setup"], "declared_in": "elixir/mix.exs:93"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "postgresql", "at": "elixir/config/runtime.exs:117"},
+          {"name": "mosquitto", "at": "elixir/config/runtime.exs:191"}
+        ],
+        "tools": [{"name": "elixir", "at": "elixir/mix.exs:8"}, {"name": "node", "at": "elixir/config/dev.exs:8"}]
+      },
+      "what": "Starts the local Phoenix development server with live reload, esbuild asset watcher, and an interactive IEx shell on port 4000.",
+      "note": "MQTT can be skipped by setting DISABLE_MQTT=true (elixir/config/runtime.exs:189).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "teslamate",
+      "interface": "Web app",
+      "root": "elixir",
+      "argv": ["mix", "phx.server"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 4000,
+      "port_in": "elixir/config/runtime.exs:64",
+      "surface": "web",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "setup"], "declared_in": "elixir/mix.exs:93"}
+      ],
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}],
+        "env": [{"name": "DISABLE_MQTT", "at": "elixir/config/runtime.exs:189"}]
+      },
+      "rests_on": ["elixir/mix.exs:67", "elixir/config/runtime.exs:64", "elixir/config/dev.exs:3", "website/docs/development.mdx:113"],
+      "why": "Documentation runs iex -S mix phx.server interactively; mix phx.server is Phoenix's non-interactive local start for automated or headless execution.",
+      "what": "Starts the Phoenix LiveView web server and telemetry backend locally without an interactive IEx shell on port 4000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "teslamate",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["bin/teslamate", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:96",
+      "has": "CMD [\"bin/teslamate\", \"start\"]",
+      "port": 4000,
+      "port_in": "Dockerfile:93",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["bin/teslamate", "eval", "TeslaMate.Release.wait_for_database_and_migrate()"], "declared_in": "entrypoint.sh:13"}
+      ],
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}],
+        "env": [
+          {"name": "ENCRYPTION_KEY", "at": "elixir/config/runtime.exs:212"},
+          {"name": "DATABASE_USER", "at": "elixir/config/runtime.exs:118"},
+          {"name": "DATABASE_PASS", "at": "elixir/config/runtime.exs:119"},
+          {"name": "DATABASE_NAME", "at": "elixir/config/runtime.exs:142"},
+          {"name": "DATABASE_HOST", "at": "elixir/config/runtime.exs:120"},
+          {"name": "MQTT_HOST", "at": "elixir/config/runtime.exs:191"}
+        ]
+      },
+      "what": "Starts the compiled TeslaMate Elixir OTP release listening on port 4000 inside the Docker container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "teslamate",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["teslamate", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/module.nix:233",
+      "has": "ExecStart = \"${getExe teslamate} start\";",
+      "port": 4000,
+      "port_in": "nix/module.nix:57",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["teslamate", "eval", "TeslaMate.Release.migrate"], "declared_in": "nix/module.nix:232"}
+      ],
+      "needs": {
+        "services": [{"name": "postgresql", "at": "nix/module.nix:304"}],
+        "env": [
+          {"name": "PORT", "at": "nix/module.nix:240"},
+          {"name": "DATABASE_USER", "at": "nix/module.nix:241"},
+          {"name": "DATABASE_NAME", "at": "nix/module.nix:242"},
+          {"name": "DATABASE_HOST", "at": "nix/module.nix:243"},
+          {"name": "ENCRYPTION_KEY", "at": "nix/module.nix:36"}
+        ]
+      },
+      "what": "Starts the NixOS-packaged TeslaMate OTP release as a systemd service on port 4000.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "teslamate",
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["tini", "--", "/bin/dash", "/entrypoint.sh", "bin/teslamate", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:95",
+      "has": "ENTRYPOINT [\"tini\", \"--\", \"/bin/dash\", \"/entrypoint.sh\"]",
+      "port": 4000,
+      "port_in": "Dockerfile:93",
+      "surface": "web",
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}],
+        "env": [
+          {"name": "ULIMIT_MAX_NOFILE", "at": "entrypoint.sh:4"},
+          {"name": "ENCRYPTION_KEY", "at": "elixir/config/runtime.exs:212"},
+          {"name": "DATABASE_USER", "at": "elixir/config/runtime.exs:118"},
+          {"name": "DATABASE_PASS", "at": "elixir/config/runtime.exs:119"},
+          {"name": "DATABASE_NAME", "at": "elixir/config/runtime.exs:142"},
+          {"name": "DATABASE_HOST", "at": "elixir/config/runtime.exs:120"}
+        ]
+      },
+      "what": "Container entrypoint capping open file descriptors, waiting for Postgres, running migrations, and starting bin/teslamate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "teslamate",
+      "interface": "Web app",
+      "root": "elixir",
+      "argv": ["iex", "-S", "mix", "phx.server"],
+      "interactive": true,
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "website/docs/development.mdx:113",
+      "has": "iex -S mix phx.server",
+      "configured_in": "elixir/config/dev.exs:4",
+      "port": 4000,
+      "port_in": "elixir/config/runtime.exs:64",
+      "surface": "web",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "setup"], "declared_in": "elixir/mix.exs:93"}
+      ],
+      "needs": {
+        "services": [{"name": "postgresql", "at": "elixir/config/runtime.exs:117"}]
+      },
+      "what": "Runs the Phoenix server inside an interactive IEx shell with debug_errors enabled for live module reloading and BEAM inspection.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "prepares",
+      "unit": "assets",
+      "root": "elixir",
+      "argv": ["npm", "ci", "--prefix", "./assets", "--progress=false", "--no-audit", "--loglevel=error"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:36",
+      "has": "RUN npm ci --prefix ./assets",
+      "needs": {
+        "files": [{"name": "elixir/assets/package.json", "at": "Dockerfile:35"}, {"name": "elixir/assets/package-lock.json", "at": "Dockerfile:35"}],
+        "tools": [{"name": "node", "at": "Dockerfile:14"}]
+      },
+      "what": "Installs locked npm dependencies for the Phoenix frontend asset pipeline.",
+      "note": "elixir/assets/package.json references file:../deps/phoenix*, so mix deps.get must run first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "assets",
+      "root": "elixir/assets",
+      "argv": ["npm", "ci", "--no-audit", "--loglevel=error"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:93",
+      "has": "cmd --cd assets npm ci --no-audit --loglevel=error",
+      "inside": "elixir/mix.exs",
+      "before": [
+        {"root": "elixir", "argv": ["mix", "deps.get"], "declared_in": "elixir/mix.exs:93"}
+      ],
+      "what": "Installs frontend npm packages from within the mix setup alias.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "assets",
+      "root": "elixir/assets",
+      "argv": ["npm", "run", "deploy"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/assets/package.json:6",
+      "has": "\"deploy\": \"node scripts/build.js\"",
+      "before": [
+        {"root": "elixir/assets", "argv": ["npm", "ci", "--no-audit", "--loglevel=error"], "declared_in": "elixir/mix.exs:93"}
+      ],
+      "what": "Bundles and minifies app.js and Bulma/SCSS into elixir/priv/static/assets using esbuild.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "assets",
+      "root": "elixir",
+      "argv": ["npm", "run", "deploy", "--prefix", "./assets"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/flake-modules/package.nix:104",
+      "has": "npm run deploy --prefix ./assets",
+      "needs": {"tools": [{"name": "node", "at": "nix/flake-modules/package.nix:52"}]},
+      "what": "Bundles minified frontend assets from elixir/ during the Nix mixRelease postBuild phase.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "assets",
+      "root": "elixir/assets",
+      "argv": ["node", "scripts/build.js"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/mix.exs:96",
+      "has": "node scripts/build.js",
+      "inside": "elixir/mix.exs",
+      "also_in": ["elixir/assets/package.json:6"],
+      "what": "Runs the esbuild asset build script in production mode (default when NODE_ENV is unset).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "assets",
+      "root": "elixir/assets",
+      "argv": ["node", "scripts/build.js"],
+      "env": {"NODE_ENV": "development"},
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "elixir/config/dev.exs:8",
+      "has": "node: [",
+      "port": null,
+      "needs": {
+        "env": [{"name": "NODE_ENV", "at": "elixir/config/dev.exs:11"}],
+        "commands": [{"name": "npm ci --no-audit --loglevel=error", "at": "elixir/mix.exs:93"}]
+      },
+      "what": "Runs esbuild in watch mode with sourcemaps as a Phoenix development endpoint watcher.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "tests",
+      "unit": "teslamate-rust",
+      "root": ".",
+      "argv": ["nix", "build", ".#teslamate-rust", "--no-link", "--print-build-logs"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust_test.yml:24",
+      "has": "run: nix build .#teslamate-rust --no-link --print-build-logs",
+      "needs": {"tools": [{"name": "nix", "at": ".github/workflows/rust_test.yml:19"}]},
+      "what": "Builds the teslamate-rust Cargo crate via Nix buildRustPackage and runs its unit tests in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "teslamate-rust",
+      "root": "rust",
+      "argv": ["cargo", "test"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "rust/Cargo.toml:1",
+      "has": "[package]",
+      "evidence": ["rust/src/main.rs:51", "rust/src/cli.rs:21", "rust/src/config.rs:36", "rust/src/logging.rs:237", "rust/src/version_file.rs:25"],
+      "what": "Runs the Rust unit tests covering CLI flags, env vars, VERSION parsing, and OpenTelemetry configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "teslamate-rust",
+      "root": "rust",
+      "argv": ["cargo", "build"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "rust/Cargo.toml:1",
+      "has": "[package]",
+      "needs": {"files": [{"name": "VERSION", "at": "rust/build.rs:7"}]},
+      "what": "Compiles the teslamate-rust binary crate embedding the version from ../VERSION.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "teslamate-rust",
+      "root": "rust",
+      "argv": ["cargo", "run"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "rust/Cargo.toml:2",
+      "has": "name = \"teslamate-rust\"",
+      "port": null,
+      "what": "Builds and executes the headless teslamate-rust CLI binary.",
+      "note": "Headless CLI target; no network port or UI surface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "teslamate-rust",
+      "root": "rust",
+      "argv": ["rust-lldb", "target/debug/teslamate-rust"],
+      "interactive": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {"root": "rust", "argv": ["cargo", "build"], "declared_in": "rust/Cargo.toml:1"}
+      ],
+      "needs": {"tools": [{"name": "lldb", "at": "nix/flake-modules/devenv.nix:58"}]},
+      "rests_on": ["rust/Cargo.toml:2", "rust/src/main.rs:15", "nix/flake-modules/devenv.nix:58"],
+      "why": "nix/flake-modules/devenv.nix:58 explicitly bundles pkgs.lldb for rust-lldb and lldb-dap debugging of the Rust crate.",
+      "what": "Launches the debug binary of teslamate-rust under rust-lldb.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "prepares",
+      "unit": "teslamate",
+      "root": "website",
+      "argv": ["npm", "i"],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "website/README.md:8",
+      "has": "npm i",
+      "needs": {
+        "files": [{"name": "website/package.json", "at": "website/package.json:1"}, {"name": "website/package-lock.json", "at": "website/package-lock.json:1"}],
+        "tools": [{"name": "node", "at": ".node-version:1"}]
+      },
+      "what": "Installs Docusaurus and React dependencies for the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "teslamate",
+      "root": "website",
+      "argv": ["npm", "run", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:8",
+      "has": "\"build\": \"docusaurus build\"",
+      "also_in": ["website/README.md:22"],
+      "before": [
+        {"root": "website", "argv": ["npm", "i"], "declared_in": "website/README.md:8"}
+      ],
+      "what": "Builds the static Docusaurus documentation site into website/build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "teslamate",
+      "interface": "Documentation site",
+      "root": "website",
+      "argv": ["npm", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "website/package.json:7",
+      "has": "\"start\": \"docusaurus start\"",
+      "also_in": ["website/README.md:14"],
+      "port": null,
+      "surface": "web",
+      "before": [
+        {"root": "website", "argv": ["npm", "i"], "declared_in": "website/README.md:8"}
+      ],
+      "what": "Starts the Docusaurus local development server for the documentation site.",
+      "note": "No file declares the listening port; Docusaurus defaults to port 3000.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "builds",
+      "unit": "grafana",
+      "root": ".",
+      "argv": ["make", "grafana"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "grafana: vsn ## Build  teslamate-grafana Docker image",
+      "needs": {"tools": [{"name": "docker", "at": "Makefile:21"}]},
+      "what": "Builds the teslamate-grafana Docker image with provisioned dashboards and PostgreSQL datasource.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "grafana",
+      "root": ".",
+      "argv": ["docker", "build", "--pull", "-f", "grafana/Dockerfile", "-t", "teslamate-grafana", "."],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "docker build --pull -f grafana/Dockerfile -t teslamate-grafana .",
+      "inside": "Makefile",
+      "needs": {"files": [{"name": "grafana/Dockerfile", "at": "Makefile:21"}], "tools": [{"name": "docker", "at": "Makefile:21"}]},
+      "what": "The docker build invocation inside make grafana.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "grafana",
+      "root": ".",
+      "argv": ["./grafana/dashboards.sh", "restore"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "grafana/dashboards.sh:57",
+      "has": "restore) restore ;;",
+      "needs": {
+        "services": [{"name": "grafana", "at": "grafana/dashboards.sh:18"}],
+        "env": [
+          {"name": "URL", "at": "grafana/dashboards.sh:18"},
+          {"name": "GRAFANA_API_TOKEN", "at": "grafana/dashboards.sh:19"},
+          {"name": "DASHBOARDS_DIRECTORY", "at": "grafana/dashboards.sh:20"}
+        ],
+        "tools": [{"name": "jq", "at": "nix/flake-modules/devenv.nix:48"}]
+      },
+      "what": "Uploads dashboard JSON files from grafana/dashboards/ to a running Grafana instance via its HTTP API.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "grafana",
+      "interface": "Grafana dashboards",
+      "root": ".",
+      "argv": ["docker", "compose", "up", "grafana"],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "website/docs/development.mdx:226",
+      "has": "docker compose up grafana",
+      "configured_in": "grafana/Dockerfile:57",
+      "port": 3000,
+      "port_in": "grafana/Dockerfile:57",
+      "surface": "web",
+      "needs": {
+        "services": [{"name": "postgresql", "at": "grafana/datasource.yml:5"}],
+        "env": [
+          {"name": "DATABASE_USER", "at": "grafana/datasource.yml:7"},
+          {"name": "DATABASE_PASS", "at": "grafana/datasource.yml:13"},
+          {"name": "DATABASE_NAME", "at": "grafana/datasource.yml:17"},
+          {"name": "DATABASE_HOST", "at": "grafana/datasource.yml:6"}
+        ],
+        "tools": [{"name": "docker", "at": "website/docs/development.mdx:226"}]
+      },
+      "what": "Starts the Grafana container provisioned with TeslaMate dashboards on port 3000 for local dashboard editing.",
+      "note": "Requires creating a local docker-compose.yml from the snippet in website/docs/development.mdx:205-221.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["make", "teslamate"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:14",
+      "has": "teslamate: vsn ## Build teslamate Docker image",
+      "also_in": ["website/docs/development.mdx:196"],
+      "needs": {"tools": [{"name": "docker", "at": "Makefile:15"}]},
+      "what": "Builds the TeslaMate Docker image from Dockerfile passing the current git commit as TESLAMATE_REVISION.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["docker", "build", "--pull", "--build-arg", "TESLAMATE_REVISION=$(REVISION)", "-t", "$(APP_NAME):$(APP_VSN)-$(REVISION)", "-t", "$(APP_NAME)", "."],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:15",
+      "has": "docker build --pull",
+      "inside": "Makefile",
+      "needs": {"files": [{"name": "Dockerfile", "at": "Dockerfile:1"}], "tools": [{"name": "docker", "at": "Makefile:15"}]},
+      "what": "The docker build invocation inside make teslamate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": ["nix", "build", "--override-input", "devenv-root", "\"file+file://\"<(printf %s \"$PWD\")"],
+      "shell": true,
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "website/docs/development.mdx:330",
+      "has": "nix build --override-input devenv-root",
+      "configured_in": "nix/flake-modules/package.nix:142",
+      "needs": {"tools": [{"name": "nix", "at": "flake.nix:1"}]},
+      "what": "Builds the default Nix flake package (TeslaMate Elixir OTP release with bundled assets).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["nix", "build", ".#checks.x86_64-linux.default", "--no-link", "--print-build-logs"],
+      "runner": "nixosTest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nix_test.yml:26",
+      "has": "run: nix build .#checks.x86_64-linux.default --no-link --print-build-logs",
+      "needs": {"tools": [{"name": "nix", "at": ".github/workflows/nix_test.yml:19"}]},
+      "what": "Builds TeslaMate and boots PostgreSQL, TeslaMate, and Grafana inside a NixOS VM to verify port 4000 opens.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": ["nix", "flake", "check", "--override-input", "devenv-root", "\"file+file://\"<(printf %s \"$PWD\")", ".", "--all-systems"],
+      "shell": true,
+      "runner": "nixosTest",
+      "scope": "integration",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "website/docs/development.mdx:329",
+      "has": "nix flake check --override-input devenv-root",
+      "configured_in": "nix/flake-modules/checks.nix:100",
+      "needs": {"tools": [{"name": "nix", "at": "flake.nix:1"}]},
+      "what": "Evaluates and runs all flake checks (NixOS module test, Rust tests/Clippy, REUSE, zizmor, and treefmt.toml sync).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["devenv", "up"],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/flake-modules/devenv.nix:92",
+      "has": "devenv up",
+      "also_in": ["website/docs/development.mdx:332"],
+      "ports": [
+        {"service": "postgres", "port": 7000, "port_in": "nix/flake-modules/devenv.nix:22"},
+        {"service": "mosquitto", "port": 7001, "port_in": "nix/flake-modules/devenv.nix:23"},
+        {"service": "process-compose", "port": 7002, "port_in": "nix/flake-modules/devenv.nix:24"}
+      ],
+      "surface": "tui",
+      "needs": {"tools": [{"name": "nix", "at": "flake.nix:10"}, {"name": "devenv", "at": "nix/flake-modules/devenv.nix:4"}]},
+      "what": "Starts local PostgreSQL (port 7000) and Mosquitto MQTT (port 7001) services in a process-compose TUI for local development.",
+      "note": "Can be run non-interactively with devenv up --detached (nix/flake-modules/devenv.nix:94).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": ["mosquitto", "-p", "7001"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/flake-modules/devenv.nix:88",
+      "has": "mosquitto -p",
+      "inside": "nix/flake-modules/devenv.nix",
+      "port": 7001,
+      "port_in": "nix/flake-modules/devenv.nix:23",
+      "needs": {"tools": [{"name": "mosquitto", "at": "nix/flake-modules/devenv.nix:50"}]},
+      "what": "Starts the Mosquitto MQTT broker process managed by devenv on port 7001.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": ["docker", "compose", "up"],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "website/docs/installation/docker.md:87",
+      "has": "docker compose up",
+      "ports": [
+        {"service": "teslamate", "port": 4000, "port_in": "website/docs/installation/docker.md:39"},
+        {"service": "grafana", "port": 3000, "port_in": "website/docs/installation/docker.md:64"}
+      ],
+      "surface": "web",
+      "needs": {
+        "env": [
+          {"name": "ENCRYPTION_KEY", "at": "website/docs/installation/docker.md:32"},
+          {"name": "DATABASE_USER", "at": "website/docs/installation/docker.md:33"},
+          {"name": "DATABASE_PASS", "at": "website/docs/installation/docker.md:34"},
+          {"name": "DATABASE_NAME", "at": "website/docs/installation/docker.md:35"},
+          {"name": "DATABASE_HOST", "at": "website/docs/installation/docker.md:36"},
+          {"name": "MQTT_HOST", "at": "website/docs/installation/docker.md:37"},
+          {"name": "POSTGRES_USER", "at": "website/docs/installation/docker.md:49"},
+          {"name": "POSTGRES_PASSWORD", "at": "website/docs/installation/docker.md:50"},
+          {"name": "POSTGRES_DB", "at": "website/docs/installation/docker.md:51"}
+        ],
+        "tools": [{"name": "docker", "at": "website/docs/installation/docker.md:16"}]
+      },
+      "what": "Starts the full documented Docker Compose stack (TeslaMate on 4000, Grafana on 3000, PostgreSQL 19, and Eclipse Mosquitto 2).",
+      "note": "No docker-compose.yml is tracked in the repo; users create it from website/docs/installation/docker.md:26-83. Use -d for detached mode (line 90).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "elixir",
+      "argv": ["mix", "phx.server"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 4000,
+      "port_in": "elixir/config/runtime.exs:64",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["devenv", "up", "--detached"], "declared_in": "nix/flake-modules/devenv.nix:94"},
+        {"root": "elixir", "argv": ["mix", "setup"], "declared_in": "elixir/mix.exs:93"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "postgresql", "at": "nix/flake-modules/devenv.nix:97"},
+          {"name": "mosquitto", "at": "nix/flake-modules/devenv.nix:87"}
+        ],
+        "env": [
+          {"name": "PORT", "at": "nix/flake-modules/devenv.nix:70"},
+          {"name": "ENCRYPTION_KEY", "at": "nix/flake-modules/devenv.nix:71"},
+          {"name": "DATABASE_USER", "at": "nix/flake-modules/devenv.nix:72"},
+          {"name": "DATABASE_PASS", "at": "nix/flake-modules/devenv.nix:73"},
+          {"name": "DATABASE_NAME", "at": "nix/flake-modules/devenv.nix:74"},
+          {"name": "DATABASE_HOST", "at": "nix/flake-modules/devenv.nix:75"},
+          {"name": "DATABASE_PORT", "at": "nix/flake-modules/devenv.nix:76"},
+          {"name": "MQTT_HOST", "at": "nix/flake-modules/devenv.nix:77"},
+          {"name": "MQTT_PORT", "at": "nix/flake-modules/devenv.nix:78"}
+        ]
+      },
+      "rests_on": ["nix/flake-modules/devenv.nix:94", "elixir/mix.exs:93", "elixir/config/runtime.exs:64", "website/docs/development.mdx:113"],
+      "why": "No tracked compose file starts the full stack from source; devenv up --detached brings up Postgres and Mosquitto, mix setup prepares deps/DB/assets, and mix phx.server launches the app on port 4000.",
+      "what": "Starts local Postgres and Mosquitto via devenv, prepares the database and assets, and launches the TeslaMate Phoenix server.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {"name": "ENCRYPTION_KEY", "secret": true, "units": ["teslamate"], "used_for": ["starts", "prepares"], "read_in": ["elixir/config/runtime.exs:212", "elixir/priv/repo/migrations/20220123131732_encrypt_api_tokens.exs:25"], "required": false, "feature": "persistent encryption of Tesla API tokens across restarts", "default_in": "elixir/config/runtime.exs:212", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:71", "how": "literal"}, {"where": "docs", "at": "website/docs/installation/docker.md:32", "how": "literal"}], "what": "Key used by Cloak Vault (AES-256-GCM) to encrypt Tesla API tokens in Postgres; a random ephemeral key is generated if omitted."},
+    {"name": "DATABASE_USER", "secret": false, "units": ["teslamate", "grafana"], "used_for": ["starts", "prepares", "tests"], "read_in": ["elixir/config/runtime.exs:118", "elixir/config/runtime.exs:131", "grafana/datasource.yml:7"], "required": true, "default_in": "elixir/config/runtime.exs:118", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:72", "how": "literal"}, {"where": "deployment", "at": "nix/module.nix:241", "how": "reference"}, {"where": "docs", "at": "website/docs/installation/docker.md:33", "how": "literal"}], "what": "PostgreSQL username required in production (defaults to postgres in dev/test)."},
+    {"name": "DATABASE_PASS", "secret": true, "units": ["teslamate", "grafana"], "used_for": ["starts", "prepares", "tests"], "read_in": ["elixir/config/runtime.exs:119", "elixir/config/runtime.exs:132", "grafana/datasource.yml:13"], "required": true, "default_in": "elixir/config/runtime.exs:119", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:73", "how": "literal"}, {"where": "docs", "at": "website/docs/installation/docker.md:34", "how": "literal"}], "what": "PostgreSQL password required in production when DATABASE_SOCKET_DIR is unset."},
+    {"name": "DATABASE_NAME", "secret": false, "units": ["teslamate", "grafana"], "used_for": ["starts", "prepares", "tests"], "read_in": ["elixir/config/runtime.exs:142", "grafana/datasource.yml:17"], "required": true, "default_in": "elixir/config/runtime.exs:142", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:74", "how": "literal"}, {"where": "deployment", "at": "nix/module.nix:242", "how": "reference"}, {"where": "docs", "at": "website/docs/installation/docker.md:35", "how": "literal"}], "what": "PostgreSQL database name required in production (defaults to teslamate_dev / teslamate_test)."},
+    {"name": "DATABASE_HOST", "secret": false, "units": ["teslamate", "grafana"], "used_for": ["starts", "prepares", "tests"], "read_in": ["elixir/config/runtime.exs:120", "grafana/datasource.yml:6"], "required": true, "default_in": "elixir/config/runtime.exs:120", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:75", "how": "literal"}, {"where": "deployment", "at": "nix/module.nix:243", "how": "reference"}, {"where": "docs", "at": "website/docs/installation/docker.md:36", "how": "literal"}], "what": "PostgreSQL hostname required in production when DATABASE_SOCKET_DIR is unset (defaults to localhost in dev/test)."},
+    {"name": "DATABASE_PORT", "secret": false, "units": ["teslamate", "grafana"], "used_for": ["starts", "prepares", "tests"], "read_in": ["elixir/config/runtime.exs:121", "grafana/datasource.yml:6"], "required": false, "default_in": "elixir/config/runtime.exs:121", "set_in": [{"where": "dockerfile", "at": "grafana/Dockerfile:36", "how": "literal"}, {"where": "script", "at": "nix/flake-modules/devenv.nix:76", "how": "reference"}, {"where": "deployment", "at": "nix/module.nix:244", "how": "reference"}], "what": "PostgreSQL TCP port (defaults to 5432)."},
+    {"name": "DATABASE_SOCKET_DIR", "secret": false, "units": ["teslamate"], "used_for": ["starts", "prepares"], "read_in": "elixir/config/runtime.exs:115", "required": false, "feature": "PostgreSQL Unix domain socket connection", "default_in": null, "set_in": [{"where": "deployment", "at": "nix/module.nix:255", "how": "literal"}], "what": "Directory containing the local PostgreSQL Unix socket instead of connecting over TCP."},
+    {"name": "DATABASE_POOL_SIZE", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:140", "required": false, "default_in": "elixir/config/runtime.exs:140", "set_in": [], "what": "Ecto PostgreSQL connection pool size (defaults to 10)."},
+    {"name": "DATABASE_TIMEOUT", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:141", "required": false, "default_in": "elixir/config/runtime.exs:141", "set_in": [], "what": "Ecto query timeout in milliseconds (defaults to 60000)."},
+    {"name": "DATABASE_SSL", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:144", "required": false, "feature": "TLS encryption to PostgreSQL", "default_in": null, "set_in": [], "what": "Enables TLS for PostgreSQL (true or noverify)."},
+    {"name": "DATABASE_SSL_CA_CERT_FILE", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:147", "required": false, "feature": "verified TLS certificate chain for PostgreSQL", "default_in": null, "set_in": [], "what": "Path to CA certificate bundle required when DATABASE_SSL=true."},
+    {"name": "DATABASE_SSL_SNI", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:162", "required": false, "feature": "custom SNI hostname when DATABASE_SSL=noverify", "default_in": null, "set_in": [], "what": "Server Name Indication override for PostgreSQL TLS when DATABASE_SSL=noverify."},
+    {"name": "DATABASE_SSL_MODE", "secret": false, "units": ["grafana"], "used_for": ["starts"], "read_in": "grafana/datasource.yml:16", "required": false, "default_in": "grafana/Dockerfile:37", "set_in": [{"where": "dockerfile", "at": "grafana/Dockerfile:37", "how": "literal"}, {"where": "deployment", "at": "nix/module.nix:490", "how": "literal"}], "what": "PostgreSQL SSL mode configured in Grafana's provisioned datasource (defaults to disable)."},
+    {"name": "DATABASE_IPV6", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:172", "required": false, "feature": "IPv6 connection to PostgreSQL", "default_in": null, "set_in": [], "what": "Enables inet6 socket options for PostgreSQL when set to true."},
+    {"name": "POSTGRES_USER", "secret": false, "units": [], "used_for": ["starts"], "read_in": "website/docs/installation/docker.md:49", "required": false, "default_in": null, "set_in": [{"where": "docs", "at": "website/docs/installation/docker.md:49", "how": "literal"}], "what": "PostgreSQL superuser created by the official postgres Docker container."},
+    {"name": "POSTGRES_PASSWORD", "secret": true, "units": [], "used_for": ["starts", "tests"], "read_in": [".github/workflows/elixir_test.yml:31", "website/docs/installation/docker.md:50"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/elixir_test.yml:31", "how": "literal"}, {"where": "docs", "at": "website/docs/installation/docker.md:50", "how": "literal"}], "what": "Password for the official postgres Docker container used in CI and Docker Compose."},
+    {"name": "POSTGRES_DB", "secret": false, "units": [], "used_for": ["starts"], "read_in": "website/docs/installation/docker.md:51", "required": false, "default_in": null, "set_in": [{"where": "docs", "at": "website/docs/installation/docker.md:51", "how": "literal"}], "what": "Initial database created by the official postgres Docker container."},
+    {"name": "PORT", "secret": false, "units": ["teslamate"], "used_for": ["starts", "debug"], "read_in": "elixir/config/runtime.exs:64", "required": false, "default_in": "elixir/config/runtime.exs:64", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:70", "how": "literal"}, {"where": "deployment", "at": "nix/module.nix:240", "how": "reference"}], "what": "HTTP port listened on by TeslaMateWeb.Endpoint (defaults to 4000 in dev/prod, 4002 in test)."},
+    {"name": "HTTP_BINDING_ADDRESS", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:67", "required": false, "feature": "custom bind IP or Unix socket path", "default_in": "elixir/config/runtime.exs:67", "set_in": [{"where": "deployment", "at": "nix/module.nix:247", "how": "reference"}], "what": "IP address or Unix socket path for Phoenix HTTP binding."},
+    {"name": "SOCKET_PERM", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:86", "required": false, "default_in": "elixir/config/runtime.exs:86", "set_in": [], "what": "Octal file permissions applied when binding HTTP_BINDING_ADDRESS to a Unix socket (defaults to 755)."},
+    {"name": "VIRTUAL_HOST", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:181", "required": false, "default_in": "elixir/config/runtime.exs:181", "set_in": [{"where": "deployment", "at": "nix/module.nix:245", "how": "reference"}], "what": "Public host configured on Phoenix Endpoint URL generation (defaults to localhost)."},
+    {"name": "URL_PATH", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:182", "required": false, "default_in": "elixir/config/runtime.exs:182", "set_in": [{"where": "deployment", "at": "nix/module.nix:246", "how": "reference"}], "what": "URL path prefix when mounting TeslaMate behind a reverse proxy (defaults to /)."},
+    {"name": "SECRET_KEY_BASE", "secret": true, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:185", "required": false, "default_in": "elixir/config/runtime.exs:185", "set_in": [], "what": "Phoenix secret key base signing session cookies; randomly generated per start if unset."},
+    {"name": "SIGNING_SALT", "secret": true, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:186", "required": false, "default_in": "elixir/config/runtime.exs:186", "set_in": [], "what": "Phoenix LiveView signing salt; randomly generated per start if unset."},
+    {"name": "CHECK_ORIGIN", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:187", "required": false, "default_in": "elixir/config/runtime.exs:187", "set_in": [], "what": "WebSocket/LiveView origin validation setting (true, false, or comma-separated host list; defaults to false)."},
+    {"name": "DISABLE_MQTT", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:189", "required": false, "feature": "disables MQTT publisher supervision", "default_in": null, "set_in": [{"where": "deployment", "at": "nix/module.nix:248", "how": "literal"}], "what": "Disables the MQTT integration when set to true."},
+    {"name": "MQTT_HOST", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:191", "required": true, "default_in": "elixir/config/runtime.exs:191", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:77", "how": "literal"}, {"where": "deployment", "at": "nix/module.nix:258", "how": "reference"}, {"where": "docs", "at": "website/docs/installation/docker.md:37", "how": "literal"}], "what": "MQTT broker hostname (required in prod unless DISABLE_MQTT=true; defaults to localhost in dev/test)."},
+    {"name": "MQTT_PORT", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:192", "required": false, "default_in": "elixir/lib/teslamate/mqtt.ex:56", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:78", "how": "reference"}, {"where": "deployment", "at": "nix/module.nix:259", "how": "reference"}], "what": "MQTT broker TCP/TLS port (defaults to 1883 or 8883 with TLS)."},
+    {"name": "MQTT_USERNAME", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:193", "required": false, "feature": "MQTT broker authentication", "default_in": null, "set_in": [], "what": "Optional MQTT broker username."},
+    {"name": "MQTT_PASSWORD", "secret": true, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:194", "required": false, "feature": "MQTT broker authentication", "default_in": null, "set_in": [], "what": "Optional MQTT broker password."},
+    {"name": "MQTT_TLS", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:195", "required": false, "feature": "TLS encryption for MQTT", "default_in": null, "set_in": [], "what": "Enables TLS transport for the MQTT client when set to true."},
+    {"name": "MQTT_TLS_ACCEPT_INVALID_CERTS", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:196", "required": false, "feature": "skip MQTT TLS certificate verification", "default_in": null, "set_in": [], "what": "Disables MQTT TLS peer certificate verification when set to true."},
+    {"name": "MQTT_NAMESPACE", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:197", "required": false, "feature": "namespaced MQTT topics", "default_in": null, "set_in": [], "what": "Optional topic namespace segment inserted under teslamate/<namespace>/cars/."},
+    {"name": "MQTT_IPV6", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:198", "required": false, "feature": "IPv6 MQTT transport", "default_in": null, "set_in": [], "what": "Uses IPv6 sockets for MQTT when set to true."},
+    {"name": "MQTT_HOME_ASSISTANT_DISCOVERY", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:199", "required": false, "feature": "Home Assistant MQTT auto-discovery", "default_in": null, "set_in": [{"where": "deployment", "at": "nix/module.nix:260", "how": "literal"}], "what": "Publishes Home Assistant MQTT discovery payloads when set to true."},
+    {"name": "MQTT_HOME_ASSISTANT_DISCOVERY_URL", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:200", "required": false, "feature": "Home Assistant device configuration URL", "default_in": null, "set_in": [{"where": "deployment", "at": "nix/module.nix:262", "how": "reference"}], "what": "Optional TeslaMate base URL advertised inside Home Assistant discovery device metadata."},
+    {"name": "MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:202", "required": false, "feature": "custom Home Assistant discovery topic prefix", "default_in": "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex:16", "set_in": [{"where": "deployment", "at": "nix/module.nix:261", "how": "reference"}], "what": "Custom MQTT discovery prefix (defaults to homeassistant)."},
+    {"name": "DEFAULT_GEOFENCE", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:113", "required": false, "feature": "fallback geo-fence label", "default_in": null, "set_in": [], "what": "Optional default geo-fence name published when a vehicle is outside defined geo-fences."},
+    {"name": "IMPORT_DIR", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": ["elixir/config/runtime.exs:207", "elixir/lib/teslamate/vault.ex:131"], "required": false, "feature": "TeslaFi CSV import mode", "default_in": "elixir/config/runtime.exs:207", "set_in": [], "what": "Directory scanned at startup for TeslaFi CSV files (defaults to import)."},
+    {"name": "TESLAFI_IMPORT_VEHICLE_ID", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/import/line_parser.ex:110", "required": false, "feature": "vehicle ID assignment during CSV import", "default_in": "elixir/lib/teslamate/import/line_parser.ex:110", "set_in": [], "what": "Default vehicle_id assigned to imported TeslaFi CSV rows (defaults to 1)."},
+    {"name": "SRTM_CACHE", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:210", "required": false, "default_in": "elixir/config/runtime.exs:210", "set_in": [{"where": "dockerfile", "at": "Dockerfile:67", "how": "literal"}], "what": "Directory where SRTM elevation tiles are cached on disk (defaults to .srtm_cache)."},
+    {"name": "TZDATA_DIR", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/config/runtime.exs:214", "required": false, "default_in": "elixir/config/runtime.exs:214", "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:80", "how": "reference"}], "what": "Writable directory for Tzdata timezone files (defaults to /tmp)."},
+    {"name": "ULIMIT_MAX_NOFILE", "secret": false, "units": ["."], "used_for": ["starts"], "read_in": "entrypoint.sh:4", "required": false, "default_in": "entrypoint.sh:4", "set_in": [], "what": "Upper cap on open file descriptors applied by entrypoint.sh (defaults to 65536)."},
+    {"name": "TESLAMATE_REVISION", "secret": false, "units": ["teslamate", "."], "used_for": ["builds", "release"], "read_in": ["elixir/lib/teslamate/version/revision.ex:39", "Dockerfile:52"], "required": false, "default_in": null, "set_in": [{"where": "script", "at": "Makefile:16", "how": "reference"}, {"where": "script", "at": "nix/flake-modules/package.nix:121", "how": "reference"}, {"where": "ci", "at": ".github/actions/build/action.yml:86", "how": "reference"}], "what": "40-character git commit SHA (optionally with -dirty) embedded into the compiled Elixir version string."},
+    {"name": "MIX_ENV", "secret": false, "units": ["teslamate"], "used_for": ["prepares", "builds", "tests", "starts"], "read_in": ["Dockerfile:29", "elixir/mix.exs:14", "elixir/config/config.exs:72"], "required": false, "default_in": null, "set_in": [{"where": "dockerfile", "at": "Dockerfile:25", "how": "literal"}, {"where": "ci", "at": ".github/workflows/elixir_test.yml:24", "how": "literal"}], "what": "Mix build environment (dev, test, or prod)."},
+    {"name": "MIX_EXS", "secret": false, "units": ["teslamate", "."], "used_for": ["prepares"], "read_in": ["nix/flake-modules/devenv.nix:82", "nix/flake-modules/formatter.nix:101"], "required": false, "default_in": null, "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:82", "how": "literal"}, {"where": "script", "at": "nix/flake-modules/formatter.nix:174", "how": "literal"}], "what": "Path to elixir/mix.exs when invoking Mix from the repository root."},
+    {"name": "MIX_REBAR3", "secret": false, "units": ["teslamate", "."], "used_for": ["prepares", "builds"], "read_in": ["nix/flake-modules/devenv.nix:81", "nix/flake-modules/formatter.nix:168"], "required": false, "default_in": null, "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:81", "how": "reference"}, {"where": "script", "at": "nix/flake-modules/formatter.nix:168", "how": "reference"}], "what": "Pinned rebar3 executable path set by Nix devenv and lint scripts."},
+    {"name": "RELEASE_COOKIE", "secret": true, "units": ["teslamate"], "used_for": ["starts"], "read_in": "nix/flake-modules/devenv.nix:79", "required": false, "default_in": null, "set_in": [{"where": "script", "at": "nix/flake-modules/devenv.nix:79", "how": "literal"}], "what": "Erlang distribution cookie for OTP release RPC commands."},
+    {"name": "ELIXIR_ASSERT_TIMEOUT", "secret": false, "units": ["teslamate"], "used_for": ["tests"], "read_in": "elixir/test/test_helper.exs:28", "required": false, "default_in": "elixir/test/test_helper.exs:28", "set_in": [{"where": "ci", "at": ".github/workflows/elixir_test.yml:7", "how": "literal"}, {"where": "ci", "at": ".github/actions/setup-elixir-and-cache-deps/action.yml:19", "how": "literal"}], "what": "Timeout in milliseconds for ExUnit assert_receive calls (defaults to 300 in test_helper.exs; CI sets 1000)."},
+    {"name": "NODE_ENV", "secret": false, "units": ["assets"], "used_for": ["builds", "starts"], "read_in": "elixir/assets/scripts/build.js:9", "required": false, "default_in": "elixir/assets/scripts/build.js:9", "set_in": [{"where": "script", "at": "elixir/config/dev.exs:11", "how": "literal"}], "what": "Controls whether esbuild runs in development watch mode with sourcemaps or production minified mode."},
+    {"name": "TESLA_API_HOST", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": ["elixir/lib/tesla_api/vehicle.ex:31", "elixir/lib/teslamate/http.ex:13"], "required": false, "feature": "custom Tesla API proxy or regional host", "default_in": "elixir/lib/tesla_api/vehicle.ex:31", "set_in": [], "what": "Base URL override for the Tesla Owner API."},
+    {"name": "TESLA_API_POOL_SIZE", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/http.ex:14", "required": false, "default_in": "elixir/lib/teslamate/http.ex:14", "set_in": [], "what": "Finch HTTP connection pool size for Tesla API requests (defaults to 10)."},
+    {"name": "TESLA_AUTH_HOST", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": ["elixir/lib/tesla_api/auth.ex:16", "elixir/lib/tesla_api/auth/refresh.ex:15", "elixir/lib/teslamate/http.ex:18", "elixir/lib/teslamate_web/live/signin_live/index.ex:20"], "required": false, "feature": "custom Tesla OAuth2 host", "default_in": "elixir/lib/tesla_api/auth.ex:16", "set_in": [], "what": "Base URL override for Tesla OAuth2 authentication (defaults to https://auth.tesla.com)."},
+    {"name": "TESLA_AUTH_PATH", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": ["elixir/lib/tesla_api/auth.ex:71", "elixir/lib/tesla_api/auth/refresh.ex:18"], "required": false, "feature": "custom Tesla OAuth2 token path", "default_in": "elixir/lib/tesla_api/auth.ex:71", "set_in": [], "what": "OAuth2 path override for token refresh requests (defaults to /oauth2/v3)."},
+    {"name": "TESLA_AUTH_CLIENT_ID", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/tesla_api/auth/refresh.ex:24", "required": false, "feature": "custom Tesla OAuth2 client ID", "default_in": "elixir/lib/tesla_api/auth/refresh.ex:24", "set_in": [], "what": "OAuth2 client_id sent during token refresh."},
+    {"name": "TOKEN", "secret": true, "units": ["teslamate"], "used_for": ["starts"], "read_in": ["elixir/lib/tesla_api/middleware/fleet_auth.ex:37", "elixir/lib/teslamate_web/live/signin_live/index.ex:19"], "required": false, "feature": "third-party Fleet API proxy bearer token", "default_in": "elixir/lib/tesla_api/middleware/fleet_auth.ex:37", "set_in": [], "what": "Optional static bearer token sent by FleetAuth middleware to third-party Tesla API proxies."},
+    {"name": "TESLA_WSS_HOST", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": ["elixir/lib/tesla_api/stream.ex:41", "elixir/lib/tesla_api/stream.ex:44"], "required": false, "feature": "custom Tesla streaming WebSocket host", "default_in": "elixir/lib/tesla_api/stream.ex:44", "set_in": [], "what": "WebSocket host override for Tesla vehicle streaming."},
+    {"name": "TESLA_WSS_TLS_ACCEPT_INVALID_CERTS", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/tesla_api/stream.ex:52", "required": false, "feature": "insecure TLS for streaming WebSocket", "default_in": null, "set_in": [], "what": "Disables TLS certificate verification on the Tesla streaming WebSocket when set to true."},
+    {"name": "TESLA_WSS_USE_VIN", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/vehicles/vehicle.ex:2400", "required": false, "feature": "use VIN as WebSocket streaming tag", "default_in": null, "set_in": [], "what": "Subscribes to the streaming WebSocket using the car VIN instead of vehicle_id when set."},
+    {"name": "NOMINATIM_API_HOST", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/locations/geocoder.ex:14", "required": false, "feature": "self-hosted Nominatim geocoder", "default_in": "elixir/lib/teslamate/locations/geocoder.ex:4", "set_in": [], "what": "Custom Nominatim base URL overriding https://nominatim.openstreetmap.org."},
+    {"name": "NOMINATIM_PROXY", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/http.ex:6", "required": false, "feature": "HTTP proxy for Nominatim requests", "default_in": null, "set_in": [], "what": "Optional HTTP proxy URI (http://host:port) for Nominatim geocoding requests."},
+    {"name": "HTTP_POOL_SIZE", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/http.ex:26", "required": false, "default_in": "elixir/lib/teslamate/http.ex:26", "set_in": [], "what": "Default Finch HTTP pool size (defaults to 5)."},
+    {"name": "HTTP_POOL_TIMEOUT", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/http.ex:30", "required": false, "default_in": "elixir/lib/teslamate/http.ex:30", "set_in": [], "what": "Finch HTTP pool checkout timeout in milliseconds (defaults to 10000)."},
+    {"name": "POLLING_ASLEEP_INTERVAL", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/vehicles/vehicle.ex:124", "required": false, "default_in": "elixir/lib/teslamate/vehicles/vehicle.ex:124", "set_in": [], "what": "Minimum polling interval in seconds while the vehicle is asleep."},
+    {"name": "POLLING_DRIVING_INTERVAL", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/vehicles/vehicle.ex:125", "required": false, "default_in": "elixir/lib/teslamate/vehicles/vehicle.ex:125", "set_in": [], "what": "Minimum polling interval in seconds while driving (defaults to 2.5)."},
+    {"name": "POLLING_DEFAULT_INTERVAL", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/vehicles/vehicle.ex:126", "required": false, "default_in": "elixir/lib/teslamate/vehicles/vehicle.ex:126", "set_in": [], "what": "Default vehicle polling interval in seconds (defaults to 15)."},
+    {"name": "POLLING_ONLINE_INTERVAL", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/vehicles/vehicle.ex:127", "required": false, "default_in": "elixir/lib/teslamate/vehicles/vehicle.ex:127", "set_in": [], "what": "Polling interval in seconds when parked online (defaults to 60)."},
+    {"name": "POLLING_CHARGING_INTERVAL", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/vehicles/vehicle.ex:128", "required": false, "default_in": "elixir/lib/teslamate/vehicles/vehicle.ex:128", "set_in": [], "what": "Polling interval in seconds while charging (defaults to 5)."},
+    {"name": "POLLING_MINIMUM_INTERVAL", "secret": false, "units": ["teslamate"], "used_for": ["starts"], "read_in": "elixir/lib/teslamate/vehicles/vehicle.ex:129", "required": false, "default_in": "elixir/lib/teslamate/vehicles/vehicle.ex:129", "set_in": [], "what": "Lower bound in seconds for dynamic vehicle polling intervals (defaults to 0)."},
+    {"name": "GF_SECURITY_ADMIN_USER", "secret": false, "units": ["grafana"], "used_for": ["starts"], "read_in": "grafana/Dockerfile:20", "required": false, "default_in": "grafana/Dockerfile:20", "set_in": [{"where": "dockerfile", "at": "grafana/Dockerfile:20", "how": "literal"}], "what": "Default Grafana administrator username (admin)."},
+    {"name": "GF_SECURITY_ADMIN_PASSWORD", "secret": true, "units": ["grafana"], "used_for": ["starts"], "read_in": "grafana/Dockerfile:19", "required": false, "default_in": "grafana/Dockerfile:19", "set_in": [{"where": "dockerfile", "at": "grafana/Dockerfile:19", "how": "literal"}], "what": "Default Grafana administrator password seeded in the Grafana container image."},
+    {"name": "URL", "secret": false, "units": ["grafana"], "used_for": ["prepares"], "read_in": "grafana/dashboards.sh:18", "required": false, "default_in": "grafana/dashboards.sh:18", "set_in": [], "what": "Target Grafana base URL for grafana/dashboards.sh (defaults to http://localhost:3000)."},
+    {"name": "GRAFANA_API_TOKEN", "secret": true, "units": ["grafana"], "used_for": ["prepares"], "read_in": "grafana/dashboards.sh:19", "required": true, "default_in": null, "set_in": [], "what": "Bearer API token authenticating grafana/dashboards.sh backup and restore requests."},
+    {"name": "DASHBOARDS_DIRECTORY", "secret": false, "units": ["grafana"], "used_for": ["prepares"], "read_in": "grafana/dashboards.sh:20", "required": false, "default_in": "grafana/dashboards.sh:20", "set_in": [], "what": "Local directory read/written by grafana/dashboards.sh (defaults to ./grafana/dashboards)."},
+    {"name": "GRAFANA_ORG_NAMESPACE", "secret": false, "units": ["grafana"], "used_for": ["prepares"], "read_in": "grafana/dashboards.sh:21", "required": false, "default_in": "grafana/dashboards.sh:21", "set_in": [], "what": "Grafana organization namespace for API calls in dashboards.sh (defaults to default)."},
+    {"name": "ADD_OPERAND_A", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/config.rs:3", "required": false, "default_in": "rust/src/config.rs:3", "set_in": [], "what": "First integer CLI operand accepted via environment variable by teslamate-rust (defaults to 1)."},
+    {"name": "ADD_OPERAND_B", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/config.rs:6", "required": false, "default_in": "rust/src/config.rs:6", "set_in": [], "what": "Second integer CLI operand accepted via environment variable by teslamate-rust (defaults to 2)."},
+    {"name": "RUST_LOG", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts", "debug"], "read_in": "rust/src/logging.rs:122", "required": false, "default_in": "rust/src/logging.rs:123", "set_in": [], "what": "Tracing subscriber log filter expression for teslamate-rust."},
+    {"name": "OTEL_EXPORTER_OTLP_ENDPOINT", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/logging.rs:47", "required": false, "feature": "OpenTelemetry OTLP/gRPC export of traces, metrics, and logs", "default_in": null, "set_in": [], "what": "Base OTLP/gRPC endpoint enabling OpenTelemetry export in teslamate-rust."},
+    {"name": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/logging.rs:127", "required": false, "feature": "OpenTelemetry trace export", "default_in": null, "set_in": [], "what": "Signal-specific OTLP/gRPC endpoint for teslamate-rust traces."},
+    {"name": "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/logging.rs:130", "required": false, "feature": "OpenTelemetry metrics export", "default_in": null, "set_in": [], "what": "Signal-specific OTLP/gRPC endpoint for teslamate-rust metrics."},
+    {"name": "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/logging.rs:133", "required": false, "feature": "OpenTelemetry logs export", "default_in": null, "set_in": [], "what": "Signal-specific OTLP/gRPC endpoint for teslamate-rust logs."},
+    {"name": "OTEL_EXPORTER_OTLP_HEADERS", "secret": true, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/logging.rs:7", "required": false, "feature": "authenticated OTLP export", "default_in": null, "set_in": [], "what": "Authentication headers read by the OpenTelemetry SDK for OTLP/gRPC export."},
+    {"name": "OTEL_SERVICE_NAME", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/logging.rs:57", "required": false, "default_in": "rust/src/logging.rs:73", "set_in": [], "what": "OpenTelemetry service.name resource attribute override (defaults to teslamate-rust)."},
+    {"name": "OTEL_RESOURCE_ATTRIBUTES", "secret": false, "units": ["teslamate-rust"], "used_for": ["starts"], "read_in": "rust/src/logging.rs:57", "required": false, "feature": "custom OpenTelemetry resource attributes", "default_in": null, "set_in": [], "what": "Additional OpenTelemetry resource attributes read by the SDK."}
+  ],
+  "logins": [
+    {
+      "interface": "Web app",
+      "unit": "teslamate",
+      "method": "token",
+      "at": "elixir/lib/teslamate_web/router.ex:43",
+      "has": "live \"/sign_in\", SignInLive.Index",
+      "checked_at": "elixir/lib/teslamate/api.ex:145",
+      "external": "Tesla Auth",
+      "account": {
+        "from": "external",
+        "env": ["TOKEN"],
+        "at": "elixir/lib/teslamate_web/live/signin_live/index.ex:19",
+        "documented_in": "website/docs/installation/tokens.md:1"
+      },
+      "needed_for": [
+        "Tesla account sign-in",
+        "Vehicle telemetry polling and streaming",
+        "Live vehicle summary and logging control"
+      ],
+      "what": "Operator pastes Tesla OAuth2 access and refresh tokens into /sign_in (verified and rotated against Tesla Auth); TeslaMate itself has no local user accounts."
+    },
+    {
+      "interface": "Grafana dashboards",
+      "unit": "grafana",
+      "method": "form",
+      "at": "grafana/Dockerfile:20",
+      "has": "GF_SECURITY_ADMIN_USER=admin",
+      "account": {
+        "from": "seed",
+        "user": "admin",
+        "env": ["GF_SECURITY_ADMIN_USER", "GF_SECURITY_ADMIN_PASSWORD"],
+        "at": "grafana/Dockerfile:19",
+        "documented_in": "website/docs/development.mdx:229"
+      },
+      "needed_for": ["Grafana analytics visualization"],
+      "what": "Grafana container seeds a default admin login configured via GF_SECURITY_ADMIN_USER and GF_SECURITY_ADMIN_PASSWORD."
+    },
+    {
+      "interface": null,
+      "unit": "grafana",
+      "method": "token",
+      "at": "grafana/dashboards.sh:19",
+      "has": "readonly GRAFANA_API_TOKEN=",
+      "account": {
+        "from": "none",
+        "env": ["GRAFANA_API_TOKEN"]
+      },
+      "needed_for": ["prepares of grafana"],
+      "what": "Bearer token passed in Authorization headers by grafana/dashboards.sh when backing up or restoring dashboards."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "external_account_required",
+      "unit": "teslamate",
+      "what": "Live vehicle telemetry logging requires a real external Tesla account with valid OAuth2 access and refresh tokens",
+      "why": "TeslaMate signs in against auth.tesla.com (elixir/lib/tesla_api/auth.ex:16) and polls owner-api.teslamotors.com; ExUnit tests mock TeslaApi."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "teslamate",
+      "what": "No seeded local account can sign in past /sign_in against a live Tesla API",
+      "why": "There is no local user registration or seeded credential; signing in calls Tesla Auth refresh (elixir/lib/teslamate/api.ex:145)."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "teslamate",
+      "what": "No headless browser E2E test suite (e.g., Playwright or Wallaby) drives the Web app",
+      "why": "elixir/test/teslamate_web/live/*_test.exs tests Phoenix LiveViews server-side in ExUnit without a real browser executing Leaflet JS hooks."
+    },
+    {
+      "class": "no_tests",
+      "unit": "assets",
+      "what": "No JavaScript or CSS test suite exists in elixir/assets",
+      "why": "elixir/assets/package.json defines only the deploy script and no JS test runner or test files."
+    },
+    {
+      "class": "no_debug",
+      "unit": "assets",
+      "what": "No debug command for the esbuild asset watcher",
+      "why": "elixir/assets/scripts/build.js is an esbuild build/watch script without a debugger configuration."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "assets",
+      "what": "The esbuild dev watcher listens on no HTTP port",
+      "why": "elixir/config/dev.exs:8 invokes node scripts/build.js solely to rebuild static files into elixir/priv/static/assets."
+    },
+    {
+      "class": "no_tests",
+      "unit": "teslamate",
+      "what": "No test suite exists for the Docusaurus documentation site under website/",
+      "why": "website/package.json declares only start, build, swizzle, and deploy scripts and contains no test files."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "teslamate",
+      "what": "No browser UI tests verify the Documentation site (website/)",
+      "why": "website/ has no test runner or E2E specs."
+    },
+    {
+      "class": "no_debug",
+      "unit": "teslamate",
+      "what": "No debug command is declared for the Documentation site (website/)",
+      "why": "Docusaurus is a static documentation generator with no debugger configuration in website/."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "teslamate",
+      "what": "Listening port of npm start (docusaurus start) in website/",
+      "why": "Neither website/package.json nor website/docusaurus.config.js specifies a port; Docusaurus defaults to 3000."
+    },
+    {
+      "class": "no_tests",
+      "unit": "grafana",
+      "what": "No standalone test suite exists inside grafana/",
+      "why": "grafana/ contains only Docker packaging, provisioning YAML, dashboard JSON, and dashboards.sh; dashboard SQL queries are verified by elixir/test/teslamate/grafana/dashboard_queries_test.exs in the Elixir unit."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "grafana",
+      "what": "No browser UI tests drive the Grafana dashboards interface",
+      "why": "elixir/test/teslamate/grafana/dashboard_queries_test.exs validates the dashboard SQL queries against Postgres in ExUnit, not via a browser."
+    },
+    {
+      "class": "no_debug",
+      "unit": "grafana",
+      "what": "No debug command for the Grafana container image",
+      "why": "grafana/ packages a third-party Grafana binary image with static JSON dashboards and no application debugger."
+    },
+    {
+      "class": "no_debug",
+      "unit": ".",
+      "what": "No debug command for the root Nix/Docker packaging unit",
+      "why": "The root unit orchestrates Docker builds, Nix flake packages, and devenv services rather than application code."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "No docker-compose.yml file is committed in the repository",
+      "why": "The full four-service Docker Compose stack (teslamate, database, grafana, mosquitto) is provided as a YAML snippet in website/docs/installation/docker.md:26-83."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "teslamate",
+      "what": "Default secret_key_base (elixir/config/config.exs:8), LiveView signing_salt (elixir/config/config.exs:11), cookie signing_salt (elixir/lib/teslamate_web/endpoint.ex:7), dev/test DATABASE_PASS (elixir/config/runtime.exs:119), and test ENCRYPTION_KEY (elixir/config/runtime.exs:212)",
+      "why": "Development/test fallback secrets and cookie signing salt are written in Elixir config/endpoint files; their values were masked and not copied."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "grafana",
+      "what": "Default GF_SECURITY_ADMIN_PASSWORD in grafana/Dockerfile:19",
+      "why": "A literal default admin password is written in grafana/Dockerfile:19; its value was masked and not copied."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "Development/CI credentials in nix/flake-modules/devenv.nix:71,73,79,104, nix/module.nix:394, and .github/workflows/elixir_test.yml:31",
+      "why": "Local dev/test passwords, encryption key, release cookie, and fallback Grafana secret key are written in Nix and CI configs; their values were masked and not copied."
+    },
+    {
+      "class": "other_kind",
+      "unit": "teslamate",
+      "what": "mix format, mix format --check-formatted, mix gettext.extract --merge, mix gettext.extract --check-up-to-date, mix deps.unlock --check-unused, mix dialyzer, mix dialyzer --format github, and mix credo (elixir/mix.exs:98-101, .github/workflows/elixir_dep_verification_and_static_analysis.yml:39-70, website/docs/development.mdx:25-27,153-159); plus npm run swizzle and npm run deploy in website/package.json:9-10",
+      "why": "Formatting, translation extraction, static analysis, and documentation publishing are outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "teslamate-rust",
+      "what": "nix build .#teslamate-rust-clippy --no-link --print-build-logs and cargo clippy --all-targets --all-features -- -D warnings (.github/workflows/rust_static_analysis.yml:24, nix/flake-modules/teslamate-rust.nix:43)",
+      "why": "Static linting with Clippy is outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "grafana",
+      "what": "./grafana/dashboards.sh backup (grafana/dashboards.sh:56)",
+      "why": "Backing up dashboards from a live Grafana instance is an operational export utility outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "make help, make vsn (Makefile:8,11); treefmt, nix run .#lint -- --ci, nix build .#check-treefmt-toml --no-link, nix build .#check-reuse --no-link, nix build .#check-github-actions-security --no-link, nix run .#update-nix-hashes (.github/workflows/*.yml, nix/flake-modules/*.nix); teslamate-backup, teslamate-restore, teslamate-close-drive, teslamate-close-charge, teslamate-delete-drive, teslamate-delete-charge (nix/backup_and_restore.nix, nix/maintenance.nix)",
+      "why": "Formatting, license/security audits, hash updates, and database maintenance utilities are outside the five command kinds."
+    }
+  ]
+}

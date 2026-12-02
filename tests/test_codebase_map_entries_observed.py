@@ -141,3 +141,35 @@ def test_a_control_a_press_revealed_is_an_entry_that_says_what_opened_it():
     [row] = observed_entries.candidates(pages(opener), [], FILES)
     assert (row["label"], row["opened_by"]) == ("Settings", ["Menu"]) and row["observed_calls"] == ["src/lib/actions.ts:5 settings"]
     assert "opened_by" not in observed_entries.candidates(pages(SAVE), [], FILES)[0]
+
+
+def test_observed_entries_builds_call_tree_from_handler_and_server_calls_with_reference_ids():
+    """`T3.B.17`: each control keeps `calls`, the nested caller -> callee tree with snapshot reference IDs, cycle-safe."""
+    joined = [
+        {"caller": "src/App.tsx::onSave", "callee": "src/lib/actions.ts::save", "reference_id": 10, "file": "src/App.tsx", "line": 6, "verdict": "project-callable"},
+        {"caller": "src/lib/actions.ts::save", "callee": "src/lib/actions.ts::validate", "reference_id": 20, "file": "src/lib/actions.ts", "line": 6, "verdict": "project-callable"},
+        {"caller": "src/lib/actions.ts::validate", "callee": "src/lib/actions.ts::save", "reference_id": 21, "file": "src/lib/actions.ts", "line": 2, "verdict": "project-callable"},
+        {"caller": "server.js::handleSave", "callee": "server.js::persist", "reference_id": 30, "file": "server.js", "line": 12, "verdict": "project-callable"},
+    ]
+    handled = control("Save", calls=[call("save", "src/lib/actions.ts", 5)],
+                      handler={"name": "onSave", "url": "/src/App.tsx", "source": "/src/App.tsx", "line": 6},
+                      handler_id="src/App.tsx::onSave", joined=joined)
+    [row] = observed_entries.candidates(pages(handled), [], FILES)
+    assert [node["caller"] for node in row["calls"]] == ["src/App.tsx::onSave", "server.js::handleSave"]
+    client_root = row["calls"][0]
+    assert (client_root["callee"], client_root["reference_id"]) == ("src/lib/actions.ts::save", 10)
+    [mid] = client_root["calls"]
+    assert (mid["callee"], mid["reference_id"]) == ("src/lib/actions.ts::validate", 20)
+    [cycle_leaf] = mid["calls"]
+    assert (cycle_leaf["callee"], cycle_leaf["reference_id"]) == ("src/lib/actions.ts::save", 21)
+    assert "calls" not in cycle_leaf  # cycle stopped without infinite recursion
+    server_root = row["calls"][1]
+    assert (server_root["callee"], server_root["reference_id"]) == ("server.js::persist", 30)
+
+
+def test_a_control_whose_only_effect_is_joined_server_calls_is_an_entry():
+    link = control("Book", role="link", joined=[
+        {"caller": "server.js::answer", "callee": "src/books.js::findBook", "reference_id": 7, "file": "server.js", "line": 12, "verdict": "project-callable"},
+    ])
+    [row] = observed_entries.candidates(pages(link), [], FILES)
+    assert row["label"] == "Book" and row["calls"][0]["callee"] == "src/books.js::findBook" and row["calls"][0]["reference_id"] == 7

@@ -93,3 +93,40 @@ Due esecuzioni (`ap-pxLM0Tuqaupm0TPq2f0rNw`, `ap-7JQvqQwXyRFEaOOgiUskyp`); i tem
 - Il peso segue gli archi, non i nodi: 3.643 frecce fra 300 nodi fanno 1,3 MB, circa 360 byte per freccia; con `hide` restano 33 nodi e 8,5 kB. Non scomposto per campo (conteggi, punti citati, `relations`).
 - Il blocco fa il suo lavoro: il gruppo di 432 file si apre su 300 e «altri 132», e aprire il blocco li dà tutti, senza figli persi (il test).
 - Non misurato: il servizio HTTP (`app.App`, la sua cache delle viste), la lettura di `visual.json` dal disco e un run reale.
+
+## Pagina con 80.000 nodi in archivio
+
+Passo `T2.D.11` di [`docs/plans/refactoring.md`](../../docs/plans/refactoring.md): misura separata di preparazione della vista sul server HTTP (`/api/view`), disposizione e frecce nel worker ELK, primo disegno usabile della tela Sigrid (`GraphCanvas`) e latenza di selezione (mediana, p95 e massimo su 20 selezioni), partendo dall'apertura sul posto e a parità di involucro (`80.001` entità, `300` nodi nel primo grafo).
+
+### Parametri
+
+| Parametro | Valore |
+| --- | --- |
+| Involucro | `scale.envelope(334, files=73, wide=432)` (`tests/fixtures/benchmarks/codebase-explorer/view_scale.py`): `80.001` entità, `104.262` relazioni, `34` flussi, `38,6 MB` JSON (`541`–`609` ms di generazione; primo caricamento JSON in memoria `756`–`862` ms) |
+| Server | `visual.make_server` con `visual.export_routes` e `visual.mark_files` sulle pagine committate (`daodan/assets/viewer` al commit `f62a1f31e`) |
+| Browser | Chromium Headless `156.0.8078.4` (`playwright-core@1.64.1`), finestra `1440 × 900`, `62 fps` |
+| Renderer e versioni | `@acaprino/sigrid` `1.0.0`, `@acaprino/imago` `1.0.0`, `elkjs` `0.12.1`, React `19.3.1` (`viewer/package.json`) |
+| Macchina | Modal, `2` core e `4 GB` (`modal_page_scale.py`), Python `3.13.3` |
+| Casi | i 7 casi del passo (`primo grafo`, `gruppo aperto` `component:c0001`, `gruppo a blocchi` `component:c0000` 300 file + «altri 132», `blocco «altri N»` `more:component:c0000#1`, `filtro hide` `["logico"]`, `filtro highlight` `["logico"]`, `vista compatta`) più `filtro hide (compatta)` |
+| Cosa si misura | vista server (`/api/view` lato server e lato HTTP con peso in byte); disposizione nel worker ELK (budget `5.000 ms` di `viewer/src/layoutClient.ts`); primo disegno usabile (da inizio navigazione o clic su «Apri …» a nodi disegnati e contatore stabile per 2 frame); 20 selezioni distribuite sui nodi visibili fino al titolo aggiornato in `Dettaglio`; heap JS dopo GC CDP e nodi del DOM |
+| Comando | `modal run benchmarks/codebase-explorer/modal_page_scale.py --out benchmarks/codebase-explorer/results/page-scale.json` (Driver verificato in `tests/test_benchmark_modal_drivers_parse.py` + `tests/test_benchmark_view_scale.py`: `9 passed` in `ap-qEqK79lRh0Lr8ZYUloTMKK`) |
+
+### Risultati, 2 dicembre 2026
+
+Due esecuzioni sullo stesso driver (`ap-QFkYJDP4cLlU3rXqp3dijm` prima del bump Sigrid e `ap-lqlr4h7SonRCd8tJHABn01` sulle pagine committate `f62a1f31e`, `results/page-scale.json`, `0` errori di pagina in tutti i casi).
+
+| Caso | Nodi (attenuati) / disegnati | Archi | Vista server / HTTP (peso) | Worker ELK | Primo disegno usabile | Selezione p50, p95, max (20) | Heap / DOM |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `primo grafo` | `300` (0) / `0` | `3.643` | `369–605` ms / `955–1.073` ms (`1,36 MB`) | oltre budget `5.000 ms` (`terminated`) | nessun grafo: «Impossibile disporre il grafo» | non misurata | `12,4–12,6 MB` / `5.454` |
+| `gruppo aperto` (`component:c0001`) | `372` (0) / `0` | `3.718` | `383–483` ms / `742–798` ms (`1,40 MB`) | oltre budget `5.000 ms` (`terminated`) | nessun grafo: «Impossibile disporre il grafo» | non misurata | `16,5–16,7 MB` / `6.473` |
+| `gruppo a blocchi` (`component:c0000`) | `600` (0) / `0` | `3.997` | `387–452` ms / `872–929` ms (`1,55 MB`) | oltre budget `5.000 ms` (`terminated`) | nessun grafo: «Impossibile disporre il grafo» | non misurata | `19,4–19,8 MB` / `9.665` |
+| `blocco «altri N»` (`more:component:c0000#1`) | `731` (0) / `0` | `4.134` | `668–981` ms / `1.201–1.417` ms (`1,63 MB`) | oltre budget `5.000 ms` (`terminated`) | nessun grafo: «Impossibile disporre il grafo» | non misurata | `23,8–24,2 MB` / `11.519` |
+| `filtro hide` (`logico`) | `33` (0) / `24` | `0` | `347–410` ms / `412–458` ms (`9,4 kB`) | `356–384` ms (`ok`) | `1.292–1.304` ms | `33`, `48–53`, `56–58` ms | `10,5 MB` / `1.633` |
+| `filtro highlight` (`logico`) | `300` (`267`) / `0` | `3.643` | `327–406` ms / `795–899` ms (`1,36 MB`) | oltre budget `5.000 ms` (`terminated`) | nessun grafo: «Impossibile disporre il grafo» | non misurata | `12,4–12,6 MB` / `5.454` |
+| `vista compatta` | `300` (0) / `0` | `3.643` | `351–366` ms / `816–823` ms (`1,36 MB`) | oltre budget `5.000 ms` (`terminated`) | nessun grafo: «Impossibile disporre il grafo» | non misurata | `12,4–12,6 MB` / `5.454` |
+| `filtro hide (compatta)` | `33` (0) / `27` | `0` | `362–372` ms / `399–432` ms (`9,4 kB`) | `374–394` ms (`ok`) | `1.169–1.251` ms | `33–34`, `45–50`, `57–61` ms | `10,4–10,5 MB` / `1.576` |
+
+- **Il collo di bottiglia è ELK su grafi densi, non il servizio né Sigrid:** `/api/view` risponde in `0,33`–`0,98` s sul server su `80.001` entità e la barra laterale resta reattiva (permette di aprire `component:c0001`, `component:c0000` e il blocco `altri 132` anche quando il worker scade).
+- **Dove ELK chiude entro il budget (`filtro hide`, `33` nodi, `0` archi), gli obiettivi di pagina sono rispettati:** primo disegno usabile in `1,17`–`1,30` s (entro `2` s), selezione `p50` `33–34` ms, `p95` `45–53` ms e massimo `56–61` ms (sotto `100` ms, contro `290`/`378` ms della misura del 12 novembre), grazie alla virtualizzazione della tela (`24` nodi estesi o `27` compatti nel DOM su `33`), heap `10,4`–`10,5` MB e ~`1.600` nodi DOM.
+- **Sui `6` casi densi (`300`–`731` nodi e `3.643`–`4.134` archi), ELK `layered` supera i `5.000 ms` su `2` vCPU** sia in vista estesa sia in vista compatta (`vista compatta` dimezza il box a `144 × 32`, ma il costo di ELK segue il numero di archi e nodi). La pagina termina il worker allo scadere del timeout e mostra lo stato recuperabile `Impossibile disporre il grafo` («Riprova», «Chiudi i gruppi aperti») senza errori JS non gestiti; anche per il blocco «altri 132» l'app resta utilizzabile dalla barra laterale (`731` nodi visibili, nessun blocco perso).
+- **Non misurato:** un run reale (qui `3.643` archi densi fra `300` nodi sintetici), e il tempo oltre `5.000 ms` di ELK senza timeout.

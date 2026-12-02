@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/qarmin/czkawka",
+  "commit": "9945e3521593e5c17247062942906aa0cc04b60e",
+  "licence": "MIT AND GPL-3.0-only AND CC-BY-4.0",
+  "why": "Multi-frontend Rust Cargo workspace combining a shared core scanning engine (czkawka_core), CLI (czkawka_cli), legacy GTK4 desktop GUI (czkawka_gui), Slint desktop GUI (krokiet), and Slint/Android app (cedinia), plus excluded helper/test crates, Gradle Android packaging, build.rs code generation, and zero runtime network services."
+}

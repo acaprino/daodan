@@ -1,0 +1,360 @@
+{
+ "languages": [
+  {
+   "path": "main.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "dev.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "routes/_app.tsx",
+   "language": "TSX"
+  },
+  {
+   "path": "islands/ItemsList.tsx",
+   "language": "TSX"
+  },
+  {
+   "path": "static/styles.css",
+   "language": "CSS"
+  },
+  {
+   "path": "posts/first-post.md",
+   "language": "Markdown"
+  },
+  {
+   "path": "Dockerfile",
+   "language": "Dockerfile"
+  },
+  {
+   "path": "docker-compose.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "deno.json",
+   "language": "JSON"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "fresh.gen.ts",
+   "why": "generated"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/",
+   "why": "documentation"
+  },
+  {
+   "path": "static/cover.png",
+   "why": "binary"
+  },
+  {
+   "path": "static/favicon.ico",
+   "why": "binary"
+  },
+  {
+   "path": "static/logo.webp",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": null,
+   "kind": "deno-project",
+   "root": ".",
+   "manifest": "deno.json",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "paths": {
+     "@/": [
+      "./"
+     ]
+    },
+    "entry_files": [
+     "main.ts",
+     "dev.ts",
+     "tasks/check_license.ts",
+     "tasks/db_dump.ts",
+     "tasks/db_migrate.ts",
+     "tasks/db_reset.ts",
+     "tasks/db_restore.ts",
+     "tasks/db_seed.ts",
+     "tasks/init_stripe.ts"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [],
+ "dependencies": [
+  {
+   "unit": null,
+   "name": "fresh",
+   "declared": "1.7.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@preact-icons/tb",
+   "declared": "^1.0.14",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "preact",
+   "declared": "10.22.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@std/assert",
+   "declared": "^1.0.13",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@std/datetime",
+   "declared": "^0.225.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@std/front-matter",
+   "declared": "^1.0.9",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@std/fs",
+   "declared": "^1.0.18",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@std/http",
+   "declared": "^1.0.18",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@std/path",
+   "declared": "^1.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@std/testing",
+   "declared": "^1.0.14",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@std/ulid",
+   "declared": "^1.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "preact-render-to-string",
+   "declared": "6.2.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "@preact/signals",
+   "declared": "1.2.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "tailwindcss",
+   "declared": "3.4.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "stripe",
+   "declared": "13.5.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "deno_kv_oauth",
+   "declared": "v0.9.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "fresh_charts",
+   "declared": "0.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "deno.json"
+  },
+  {
+   "unit": null,
+   "name": "fresh_ga4",
+   "declared": "0.0.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "fresh.config.ts"
+  },
+  {
+   "unit": null,
+   "name": "feed",
+   "declared": "4.2.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "routes/feed.ts"
+  },
+  {
+   "unit": null,
+   "name": "@deno/gfm",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "routes/blog/[slug].tsx"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Fresh",
+   "unit": null,
+   "evidence": "deno.json#L22"
+  },
+  {
+   "name": "Preact",
+   "unit": null,
+   "evidence": "deno.json#L24"
+  },
+  {
+   "name": "Tailwind CSS",
+   "unit": null,
+   "evidence": "tailwind.config.ts#L2"
+  }
+ ],
+ "services": [
+  {
+   "name": "Deno KV",
+   "kind": "database",
+   "evidence": "utils/db.ts#L15"
+  },
+  {
+   "name": "GitHub OAuth",
+   "kind": "authentication",
+   "evidence": "plugins/kv_oauth.ts#L34"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "utils/github.ts#L35"
+  },
+  {
+   "name": "Stripe",
+   "kind": "payments",
+   "evidence": "utils/stripe.ts#L17"
+  },
+  {
+   "name": "Google Analytics",
+   "kind": "analytics",
+   "evidence": "fresh.config.ts#L8"
+  },
+  {
+   "name": "Deno Deploy",
+   "kind": "hosting",
+   "evidence": ".github/workflows/deploy.yml#L31"
+  },
+  {
+   "name": "Hacker News API",
+   "kind": "api",
+   "evidence": "tasks/db_seed.ts#L7"
+  },
+  {
+   "name": "Codecov",
+   "kind": "analytics",
+   "evidence": ".github/workflows/ci.yml#L35"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "deno.json has no name field: the single deno-project unit is named by its root and its dependencies and frameworks use unit null",
+  "deno.json sets lock: false so there is no deno.lock file; all dependencies have resolved null",
+  "three direct dependencies are imported inline in source files outside deno.json: https://deno.land/x/fresh_ga4@0.0.4/mod.ts in fresh.config.ts, npm:feed@4.2.2 in routes/feed.ts, and unversioned jsr:@deno/gfm in routes/blog/[slug].tsx",
+  "deno.json imports mixes JSR (jsr:), npm (npm: and npm:/), and deno.land/x URLs alongside the local path alias @/ -> ./, and maps tailwindcss under three keys (tailwindcss, tailwindcss/, tailwindcss/plugin) for one package",
+  "deno.json does not separate dev or test dependencies: @std/testing is imported only by test files while @std/assert is also imported at runtime by utils/stripe.ts",
+  "no file pins a Deno version: Dockerfile uses untagged FROM denoland/deno and both CI workflows use denoland/setup-deno@v2 without deno-version",
+  "fresh.gen.ts is generated and updated automatically by Fresh (dev.ts) and committed to version control",
+  "posts/first-post.md and posts/second-post.md are runtime blog content read by utils/posts.ts and asserted by utils/posts_test.ts, not excluded documentation",
+  "Deno KV is an unstable built-in runtime API enabled via deno.json#unstable rather than an external package, configured optionally via DENO_KV_PATH",
+  "HTTP routes come from both Fresh file-based routing under routes/ and Fresh plugin registration in plugins/kv_oauth.ts (/signin, /callback, /signout)",
+  "Stripe, Google Analytics, and GitHub OAuth are configured via environment variables read partly inside external libraries (deno_kv_oauth reads GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET; fresh_ga4 reads GA4_MEASUREMENT_ID)",
+  "e2e_test.ts exercises Fresh routes in-process via createHandler with DENO_KV_PATH=:memory: rather than launching a browser against a running server"
+ ],
+ "cases": [
+  "one-unit-many-parts",
+  "unit-no-name",
+  "path-alias",
+  "version-absent",
+  "no-lockfile",
+  "declared-in-source",
+  "generated-file",
+  "documentation-tree",
+  "binary-file",
+  "build-generates-code",
+  "framework-from-files",
+  "service-from-config",
+  "saas-service"
+ ]
+}

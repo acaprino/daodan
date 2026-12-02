@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/pocket-id/pocket-id",
+  "commit": "6f00a50bc603812d68d9e44ceed7ccd17fae9028",
+  "licence": "BSD-2-Clause",
+  "why": "Real-world repository pocket-id/pocket-id (Go BE + SvelteKit FE + OIDC/Passkeys)."
+}

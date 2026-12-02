@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/jordanbaird/Ice",
+ "commit": "11edd39115f3f43a83ae114b5348df6a0e1741cf",
+ "licence": "GPL-3.0-or-later",
+ "why": "Native macOS Swift/SwiftUI/AppKit Xcode desktop app (SwiftPM dependencies pinned in Ice.xcodeproj, no Package.swift) with menu bar control items, floating panels, Sparkle auto-updates, UserDefaults/defaults CLI stores, Accessibility and Screen Recording permissions, and no HTTP server."
+}

@@ -63,8 +63,64 @@ def _ignored(answer: dict, folder: str) -> dict:
     return {"dockerignore": _under(folder, answer["dockerignore"]), "excluded": answer.get("excluded") or []}
 
 
+def _expand_var(token: str, scope: dict[str, str]) -> str:
+    """Expand `$NAME` or `${NAME}` in a pre-recorded `EXPOSE` token using earlier stage `ARG`/`ENV` values."""
+    head, slash, proto = token.partition("/")
+    if head.startswith("${") and head.endswith("}"):
+        head = scope.get(head[2:-1], head)
+    elif head.startswith("$") and len(head) > 1:
+        head = scope.get(head[1:], head)
+    return f"{head}{slash}{proto}" if slash else head
+
+
+def _exposed_port(stages: list[dict], target: str = "") -> int | None:
+    """First TCP port declared by `EXPOSE` in `target` (or final) stage and its parent stages, as BuildKit parsed it."""
+    if not stages:
+        return None
+    idx = len(stages) - 1
+    if target:
+        wanted = target.lower()
+        for i, st in enumerate(stages):
+            if str(st.get("name") or "").lower() == wanted:
+                idx = i
+                break
+    chain, seen = [], set()
+    while idx is not None and 0 <= idx < len(stages) and idx not in seen:
+        seen.add(idx)
+        chain.append(stages[idx])
+        idx = stages[idx].get("base_stage")
+    chain.reverse()
+    scope: dict[str, str] = {}
+    for st in chain:
+        for cmd in st.get("commands") or ():
+            kind = cmd.get("kind")
+            if kind == "ARG":
+                for pair in cmd.get("args") or ():
+                    for k, v in pair.items():
+                        if v is not None:
+                            scope[k] = str(v)
+            elif kind == "ENV":
+                for pair in cmd.get("env") or ():
+                    if len(pair) == 2:
+                        scope[str(pair[0])] = str(pair[1])
+            elif kind == "EXPOSE":
+                raw_ports = cmd.get("ports")
+                if raw_ports is None:
+                    text = str(cmd.get("original") or "").strip()
+                    parts = text.split()[1:] if text.upper().startswith("EXPOSE") else []
+                    raw_ports = [_expand_var(p, scope) for p in parts]
+                for token in raw_ports:
+                    head, _, proto = str(token).strip().partition("/")
+                    if proto and proto.lower() != "tcp":
+                        continue
+                    if head.isdigit() and 1 <= int(head) <= 65535:
+                        return int(head)
+    return None
+
+
 def read(context, commands, results):
-    facts, gaps, built = [], [], set()
+    facts, starts, gaps, built = [], [], [], set()
+    compose_starts = {item.get("declared_in") for item in (getattr(context, "stated", None) or {}).get("starts") or ()}
     for command, result in zip(commands, results):
         if command["argv"][0] == "sh":  # a Compose file
             rel = command["argv"][3]
@@ -83,12 +139,25 @@ def read(context, commands, results):
                 names = dict(build.get("dotenv") or {})  # the variables of tracked .env files it reads, by file
                 build = compose._named(build, names)
                 dockerfile = _under(folder, build["dockerfile"])
+                ctx = _under(folder, build["context"])
                 built.add(dockerfile)
-                facts.append({"dockerfile": dockerfile, "context": _under(folder, build["context"]),
+                facts.append({"dockerfile": dockerfile, "context": ctx,
                               "args": build["args"], "stages": build["stages"],
                               "declared_in": f"{rel}#services.{build['service']}.build",
                               **({"target": build["target"]} if build.get("target") else {}),
                               **_ignored(build, folder), **({"dotenv": names} if names else {})})
+                svc_decl = f"{rel}#services.{build['service']}"
+                if svc_decl not in compose_starts:
+                    start_root = ctx if (ctx and not posixpath.isabs(ctx) and ctx != ".."
+                                         and not ctx.startswith("../")) else (folder or ".")
+                    starts.append({"root": start_root, "mode": "image", "runner": "docker", "argv": None,
+                                   "declared_in": svc_decl,
+                                   "port": _exposed_port(build["stages"], build.get("target") or ""),
+                                   "needs_build": False,
+                                   "image": {"compose_service": build["service"], "compose_file": rel,
+                                             "dockerfile": dockerfile, "context": ctx, "args": build["args"],
+                                             **({"target": build["target"]} if build.get("target") else {}),
+                                             **({"dotenv": names} if names else {})}})
             for error in answer.get("errors") or ():
                 error = compose._named(error, {})
                 dockerfile = _under(folder, error["dockerfile"])
@@ -104,6 +173,12 @@ def read(context, commands, results):
                          "detail": f"{NAME}: {(result['stderr'] or '').strip()[-400:]}"})
             continue
         answer = json.loads(result["stdout"])
-        facts.append({"dockerfile": rel, "context": posixpath.dirname(rel) or ".", "args": json.loads(command["argv"][2]),
+        ctx = posixpath.dirname(rel) or "."
+        args = json.loads(command["argv"][2])
+        facts.append({"dockerfile": rel, "context": ctx, "args": args,
                       "stages": answer["stages"], **_ignored(answer, "")})
-    return {"facts": {"docker_builds": facts} if facts else {}, **({"gaps": gaps} if gaps else {})}
+        starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None,
+                       "declared_in": rel, "port": _exposed_port(answer["stages"]), "needs_build": False,
+                       "image": {"dockerfile": rel, "context": ctx, "args": args}})
+    out_facts = {**({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {})}
+    return {"facts": out_facts, **({"gaps": gaps} if gaps else {})}

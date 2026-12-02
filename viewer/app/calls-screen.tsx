@@ -8,7 +8,7 @@ import { has } from './facet.ts';
 import { useFrame } from './frame.tsx';
 import { linksNote, passAlert } from './notices.ts';
 import { actionsOf, planOf } from './plan.ts';
-import { ctx } from './snapshot.ts';
+import { ctx, isOpenedFile } from './snapshot.ts';
 import type { Unlinked } from './snapshot.ts';
 import { MapNote } from './states.tsx';
 import { actionDetail } from './step-tools.tsx';
@@ -24,11 +24,12 @@ function Links() {
   const { go } = useFrame();
   const { tone, title, message, running, reason } = linksNote(s);
   const done = s.server?.links?.state === 'done', open = done ? s.unlinked?.count ?? 0 : 0;
+  const needsEngine = !s.server?.engine?.engine && !isOpenedFile(s);
   return <Column>
     <Note tone={open ? 'warning' : tone} announce={!open} title={open ? `${plural(open, 'chiamata non è collegata', 'chiamate non sono collegate')}.` : title}><Text pre id={WHY} data-selectable="">{message}</Text></Note>
     <Cluster><Button variant="outline" loading={running} disabled={!running && reason !== ''} aria-describedby={WHY} onClick={() => { model.findLinks(); }}>
       <Icon name={done ? 'refresh' : 'play'} />{done ? 'Riprova a collegarle' : 'Collega le chiamate'}</Button>
-      {reason && <Button variant="ghost" onClick={() => go(model.chooseEngine)}><Icon name="ai" />Scegli il motore</Button>}</Cluster>
+      {needsEngine && <Button variant="ghost" onClick={() => go(model.chooseEngine)}><Icon name="ai" />Scegli il motore</Button>}</Cluster>
   </Column>;
 }
 

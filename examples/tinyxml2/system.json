@@ -1,0 +1,1068 @@
+{
+  "case": "tinyxml2",
+  "root": "tinyxml2-9148bdf7-git",
+  "scope": "sistema",
+  "commit": "9148bdf719e997d1f474be6bcc7943881046dba1",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "TinyXML-2",
+      "type": "altro",
+      "members": ["."],
+      "what": "Zero-dependency C++ XML DOM parser and serializer library with its standalone test suite, HTML5 printer example, three parallel build systems, release/documentation tooling, and CI workflow.",
+      "proof": [
+        {"at": "readme.md:1", "has": "TinyXML-2"},
+        {"at": "CMakeLists.txt:2", "has": "project(tinyxml2 VERSION 11.0.0)"}
+      ]
+    },
+    {
+      "name": "Core library",
+      "type": "funzionalità",
+      "inside": "TinyXML-2",
+      "members": ["tinyxml2.h", "tinyxml2.cpp"],
+      "what": "Single-header, single-source C++ library (namespace tinyxml2) implementing UTF-8 XML parsing, pool-allocated DOM manipulation, visitor traversal, and XML serialization without STL, RTTI, or exceptions.",
+      "proof": [
+        {"at": "tinyxml2.h:114", "has": "namespace tinyxml2"},
+        {"at": "CMakeLists.txt:22", "has": "add_library(tinyxml2 tinyxml2.cpp tinyxml2.h)"}
+      ]
+    },
+    {
+      "name": "XML parser",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "tinyxml2.h::XMLDocument",
+        "tinyxml2.cpp::XMLDocument",
+        "tinyxml2.h::XMLUtil",
+        "tinyxml2.cpp::XMLUtil",
+        "tinyxml2.h::StrPair",
+        "tinyxml2.cpp::StrPair"
+      ],
+      "what": "Document facade and recursive-descent parser that loads XML from disk or memory buffers, handles UTF-8 BOM, character entities, newline/whitespace normalization, nesting-depth limits, and error diagnostics.",
+      "proof": [
+        {"at": "tinyxml2.h:1719", "has": "class TINYXML2_LIB XMLDocument"},
+        {"at": "tinyxml2.cpp:2344", "has": "XMLDocument::LoadFile( const char* filename )"},
+        {"at": "tinyxml2.cpp:2447", "has": "XMLDocument::Parse( const char* xml, size_t nBytes )"}
+      ]
+    },
+    {
+      "name": "DOM model",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": [
+        "tinyxml2.h::XMLNode",
+        "tinyxml2.cpp::XMLNode",
+        "tinyxml2.h::XMLElement",
+        "tinyxml2.cpp::XMLElement",
+        "tinyxml2.h::XMLAttribute",
+        "tinyxml2.cpp::XMLAttribute",
+        "tinyxml2.h::XMLText",
+        "tinyxml2.cpp::XMLText",
+        "tinyxml2.h::XMLComment",
+        "tinyxml2.cpp::XMLComment",
+        "tinyxml2.h::XMLDeclaration",
+        "tinyxml2.cpp::XMLDeclaration",
+        "tinyxml2.h::XMLUnknown",
+        "tinyxml2.cpp::XMLUnknown",
+        "tinyxml2.h::XMLHandle",
+        "tinyxml2.h::XMLConstHandle",
+        "tinyxml2.h::XMLVisitor",
+        "tinyxml2.h::MemPoolT"
+      ],
+      "what": "In-memory XML tree of pool-allocated nodes and attributes supporting typed attribute/text queries, tree mutation, deep cloning, null-safe handle navigation, and visitor traversal.",
+      "proof": [
+        {"at": "tinyxml2.h:670", "has": "class TINYXML2_LIB XMLNode"},
+        {"at": "tinyxml2.h:1266", "has": "class TINYXML2_LIB XMLElement"},
+        {"at": "tinyxml2.cpp:1072", "has": "XMLNode::ParseDeep("}
+      ]
+    },
+    {
+      "name": "XML printer",
+      "type": "funzionalità",
+      "inside": "Core library",
+      "members": ["tinyxml2.h::XMLPrinter", "tinyxml2.cpp::XMLPrinter"],
+      "what": "XMLVisitor implementation and standalone streaming writer that formats pretty or compact XML with entity escaping and optional UTF-8 BOM to a FILE*, stdout, or an in-memory buffer.",
+      "proof": [
+        {"at": "tinyxml2.h:2240", "has": "class TINYXML2_LIB XMLPrinter : public XMLVisitor"},
+        {"at": "tinyxml2.cpp:2580", "has": "XMLPrinter::XMLPrinter( FILE* file, bool compact, int depth )"}
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "TinyXML-2",
+      "members": ["xmltest.cpp", "resources", "test"],
+      "what": "Standalone test runner, checked-in XML fixture corpus, round-trip output directory, and downstream CMake find_package consumer test project.",
+      "proof": [
+        {"at": "xmltest.cpp:300", "has": "int main( int argc, const char ** argv )"},
+        {"at": "test/CMakeLists.txt:2", "has": "project(tinyxml2-test)"}
+      ]
+    },
+    {
+      "name": "xmltest runner",
+      "type": "altro",
+      "inside": "Test suite",
+      "members": ["xmltest.cpp"],
+      "what": "Executable that verifies parsing, DOM APIs, UTF-8 round-trips, XMLPrinter streaming, depth limits, fuzz regressions, line tracking, and benchmarks dream.xml, or times loading a single XML file passed via argv[1].",
+      "proof": [
+        {"at": "xmltest.cpp:300", "has": "int main( int argc, const char ** argv )"},
+        {"at": "xmltest.cpp:2769", "has": "Pass %d, Fail %d"}
+      ]
+    },
+    {
+      "name": "Test XML fixtures",
+      "type": "filesystem",
+      "inside": "Test suite",
+      "members": [
+        "resources/dream.xml",
+        "resources/empty.xml",
+        "resources/utf8test.xml",
+        "resources/utf8testverify.xml",
+        "resources/xmltest-5330.xml",
+        "resources/xmltest-4636783552757760.xml",
+        "resources/xmltest-5662204197076992.xml",
+        "resources/xmltest-5720541257269248.xml"
+      ],
+      "what": "Checked-in XML input and expected-output files under resources/ read by xmltest from the repository working directory.",
+      "proof": [
+        {"at": "xmltest.cpp:334", "has": "resources/dream.xml"},
+        {"at": "xmltest.cpp:670", "has": "resources/utf8test.xml"},
+        {"at": "xmltest.cpp:2438", "has": "./resources/xmltest-5330.xml"}
+      ]
+    },
+    {
+      "name": "Test output directory",
+      "type": "filesystem",
+      "inside": "Test suite",
+      "members": ["resources/out"],
+      "what": "Working directory folder (resources/out/) where xmltest writes serialized XML and text files and reads them back to verify round-trip fidelity.",
+      "proof": [
+        {"at": "resources/out/readme.txt:1", "has": "create this output directory"},
+        {"at": "xmltest.cpp:524", "has": "./resources/out/pretty.xml"}
+      ]
+    },
+    {
+      "name": "Installed package test",
+      "type": "altro",
+      "inside": "Test suite",
+      "members": ["test"],
+      "what": "Nested standalone CMake project (tinyxml2-test) that locates an installed tinyxml2 via find_package(tinyxml2 REQUIRED) and builds and runs ../xmltest.cpp against it.",
+      "proof": [
+        {"at": "test/CMakeLists.txt:2", "has": "project(tinyxml2-test)"},
+        {"at": "test/CMakeLists.txt:6", "has": "find_package(tinyxml2 REQUIRED)"}
+      ]
+    },
+    {
+      "name": "HTML5 printer example",
+      "type": "altro",
+      "inside": "TinyXML-2",
+      "members": ["contrib"],
+      "what": "Contributed standalone C++ example subclassing XMLPrinter to avoid self-closing non-void HTML5 elements (its zero-argument CloseElement() no longer overrides XMLPrinter::CloseElement(bool)); not compiled by any build definition.",
+      "proof": [
+        {"at": "contrib/html5-printer.cpp:58", "has": "class\tXMLPrinterHTML5 : public XMLPrinter"},
+        {"at": "contrib/html5-printer.cpp:93", "has": "int\tmain (void)"}
+      ]
+    },
+    {
+      "name": "Build and packaging definitions",
+      "type": "altro",
+      "inside": "TinyXML-2",
+      "members": ["CMakeLists.txt", "cmake", "meson.build", "meson_options.txt", "Makefile"],
+      "what": "Three parallel build systems (CMake with package-config and pkg-config templates, Meson, and GNU Make) building the tinyxml2 library and xmltest executable.",
+      "proof": [
+        {"at": "CMakeLists.txt:2", "has": "project(tinyxml2 VERSION 11.0.0)"},
+        {"at": "meson.build:22", "has": "project("},
+        {"at": "Makefile:24", "has": "all: xmltest staticlib"}
+      ]
+    },
+    {
+      "name": "CMake build and package config",
+      "type": "altro",
+      "inside": "Build and packaging definitions",
+      "members": ["CMakeLists.txt", "cmake"],
+      "what": "Primary CMake build defining static or shared tinyxml2, optional CTest xmltest target, install rules, CMake config/targets export scripts, and pkg-config generation.",
+      "proof": [
+        {"at": "CMakeLists.txt:22", "has": "add_library(tinyxml2 tinyxml2.cpp tinyxml2.h)"},
+        {"at": "cmake/tinyxml2-config.cmake:3", "has": "set(tinyxml2_known_comps static shared)"},
+        {"at": "cmake/tinyxml2.pc.in:6", "has": "Name: TinyXML2"}
+      ]
+    },
+    {
+      "name": "Meson build",
+      "type": "altro",
+      "inside": "Build and packaging definitions",
+      "members": ["meson.build", "meson_options.txt"],
+      "what": "Meson build defining library tinyxml2, dependency override, optional xmltest test target, header installation, and pkg-config metadata generation.",
+      "proof": [
+        {"at": "meson.build:44", "has": "lib_tinyxml2 = library("},
+        {"at": "meson_options.txt:22", "has": "option("}
+      ]
+    },
+    {
+      "name": "GNU Make build",
+      "type": "altro",
+      "inside": "Build and packaging definitions",
+      "members": ["Makefile"],
+      "what": "GNU-style Makefile building static archive libtinyxml2.a and xmltest, with strict GCC warning target effc, test/check targets, and install/uninstall rules.",
+      "proof": [
+        {"at": "Makefile:53", "has": "libtinyxml2.a: tinyxml2.o"},
+        {"at": "Makefile:44", "has": "test: xmltest"}
+      ]
+    },
+    {
+      "name": "Release and documentation tooling",
+      "type": "altro",
+      "inside": "TinyXML-2",
+      "members": ["setversion.py", "dox", "docs"],
+      "what": "Version synchronization helper script, Doxygen configuration, and checked-in HTML API reference documentation.",
+      "proof": [
+        {"at": "setversion.py:33", "has": "usage: %prog major minor build"},
+        {"at": "dox:35", "has": "PROJECT_NAME           = \"TinyXML-2\""}
+      ]
+    },
+    {
+      "name": "Version bump script",
+      "type": "altro",
+      "inside": "Release and documentation tooling",
+      "members": ["setversion.py"],
+      "what": "Python 3 release helper that rewrites major, minor, and patch version numbers in tinyxml2.h, dox, CMakeLists.txt, and meson.build.",
+      "proof": [
+        {"at": "setversion.py:69", "has": "fileProcess( \"tinyxml2.h\", engineRule )"},
+        {"at": "setversion.py:133", "has": "fileProcess(\"meson.build\", mesonRule)"}
+      ]
+    },
+    {
+      "name": "API documentation",
+      "type": "altro",
+      "inside": "Release and documentation tooling",
+      "members": ["dox", "docs"],
+      "on": ["Github Pages"],
+      "what": "Doxygen configuration (dox) and generated static HTML/JS/CSS API reference under docs/, configured with Jekyll include rules for GitHub Pages.",
+      "proof": [
+        {"at": "dox:1082", "has": "HTML_OUTPUT            = docs"},
+        {"at": "docs/_config.yml:2", "has": "\"_*.html\""}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "TinyXML-2",
+      "members": [".github"],
+      "what": "GitHub repository workflow definitions.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:1", "has": "name: Test"}
+      ]
+    },
+    {
+      "name": "CI test workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows/test.yml"],
+      "on": ["Github Actions"],
+      "what": "GitHub Actions matrix workflow building, testing, installing, and find_package-verifying static/shared Debug and Release CMake+Ninja variants across Windows, macOS, and Ubuntu.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:9", "has": "os: [ windows-2019, macos-latest, ubuntu-20.04 ]"},
+        {"at": ".github/workflows/test.yml:90", "has": "ctest --build-and-test test test-static-dbg"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["readme.md:268", "Makefile:44", "setversion.py:33", ".github/workflows/test.yml:2"],
+      "what": "The C++ developer or maintainer who integrates TinyXML-2, builds and runs xmltest or examples, updates release versions, generates docs, or pushes changes.",
+      "proof": [
+        {"at": "readme.md:268", "has": "include the tinyxml2.cpp and"},
+        {"at": "setversion.py:33", "has": "usage: %prog major minor build"}
+      ]
+    },
+    {
+      "name": "XML files on disk",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": ["tinyxml2.cpp:2353", "tinyxml2.cpp:2404", "tinyxml2.cpp:2425", "tinyxml2.cpp:2633"],
+      "what": "Arbitrary XML files on the host filesystem opened for reading by XMLDocument::LoadFile or for writing by XMLDocument::SaveFile and XMLPrinter.",
+      "proof": [
+        {"at": "tinyxml2.cpp:2353", "has": "callfopen( filename, \"rb\" )"},
+        {"at": "tinyxml2.cpp:2425", "has": "callfopen( filename, \"w\" )"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI workflow runner",
+      "mode": "workflow YAML triggered by push, pull request, and manual dispatch",
+      "evidence": [".github/workflows/test.yml:2", ".github/workflows/test.yml:31"],
+      "what": "Runs the cross-platform CMake+Ninja build, test, install, and find_package verification matrix.",
+      "proof": [
+        {"at": ".github/workflows/test.yml:31", "has": "runs-on: ${{ matrix.os }}"}
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "static hosting for generated API documentation",
+      "mode": "Jekyll configuration serving checked-in HTML files from docs/",
+      "evidence": ["docs/_config.yml:1", "readme.md:13"],
+      "what": "Hosts the online Doxygen HTML reference documentation at http://leethomason.github.io/tinyxml2/.",
+      "proof": [
+        {"at": "docs/_config.yml:1", "has": "include:"},
+        {"at": "readme.md:13", "has": "http://leethomason.github.io/tinyxml2/"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "XML file loading and parsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["XML files on disk", "XML parser", "DOM model"],
+      "arrows": [
+        {
+          "from": "XML files on disk",
+          "to": "XML parser",
+          "data": "raw UTF-8 XML bytes read via fopen/fopen_s and fread",
+          "kind": "legge",
+          "cite": "tinyxml2.cpp:2404",
+          "has": "fread( _charBuffer, 1, size, fp )"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "parsed elements, attributes, text, comments, declarations, and unknown nodes",
+          "kind": "scrive",
+          "cite": "tinyxml2.cpp:2563",
+          "has": "ParseDeep(p, 0, &_parseCurLineNum )"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML parser",
+          "kind": "comando",
+          "what": "XMLDocument::LoadFile(const char*) or XMLDocument::LoadFile(FILE*) called by a host C++ application"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DOM model",
+          "kind": "state change",
+          "what": "pool-allocated DOM tree attached to the XMLDocument, or an XMLError and line number recorded on failure"
+        }
+      ]
+    },
+    {
+      "name": "In-memory XML parsing",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["XML parser", "DOM model"],
+      "arrows": [
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "copied XML character buffer parsed after BOM and leading-whitespace handling",
+          "kind": "scrive",
+          "cite": "tinyxml2.cpp:2463",
+          "has": "Parse();"
+        },
+        {
+          "from": "DOM model",
+          "to": "XML parser",
+          "data": "node identification and nesting-depth check during recursive descent",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:1099",
+          "has": "_document->Identify( p, &node, first )"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML parser",
+          "kind": "comando",
+          "what": "XMLDocument::Parse(const char*, size_t) called by a host C++ application"
+        }
+      ],
+      "effects": [
+        {
+          "node": "DOM model",
+          "kind": "state change",
+          "what": "in-memory DOM tree populated, or memory pools cleared with an XMLError on parse error or depth limit overflow"
+        }
+      ]
+    },
+    {
+      "name": "XML document serialization to disk",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["XML parser", "DOM model", "XML printer", "XML files on disk"],
+      "arrows": [
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "document traversal request using an XMLPrinter visitor",
+          "kind": "chiama",
+          "cite": "tinyxml2.cpp:2442",
+          "has": "Print( &stream );"
+        },
+        {
+          "from": "DOM model",
+          "to": "XML printer",
+          "data": "visited document, element, attribute, text, comment, declaration, and unknown nodes",
+          "kind": "legge",
+          "cite": "tinyxml2.cpp:785",
+          "has": "visitor->VisitEnter( *this )"
+        },
+        {
+          "from": "XML printer",
+          "to": "XML files on disk",
+          "data": "pretty-printed or compact UTF-8 XML with escaped entities and optional BOM",
+          "kind": "scrive",
+          "cite": "tinyxml2.cpp:2633",
+          "has": "fwrite ( data , sizeof(char), size, _fp);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML parser",
+          "kind": "comando",
+          "what": "XMLDocument::SaveFile(const char*, bool) or XMLDocument::SaveFile(FILE*, bool)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "XML files on disk",
+          "kind": "state change",
+          "what": "serialized XML written to disk, or XML_ERROR_FILE_COULD_NOT_BE_OPENED returned when opening fails"
+        }
+      ]
+    },
+    {
+      "name": "Streaming XML serialization",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["XML printer", "XML files on disk"],
+      "arrows": [
+        {
+          "from": "XML printer",
+          "to": "XML files on disk",
+          "data": "streamed XML header, elements, attributes, text, comments, and declarations written directly without a DOM",
+          "kind": "scrive",
+          "cite": "tinyxml2.cpp:2633",
+          "has": "fwrite ( data , sizeof(char), size, _fp);"
+        }
+      ],
+      "entries": [
+        {
+          "node": "XML printer",
+          "kind": "comando",
+          "what": "XMLPrinter(FILE*, compact) with OpenElement, PushAttribute, PushText, and CloseElement"
+        }
+      ],
+      "effects": [
+        {
+          "node": "XML files on disk",
+          "kind": "state change",
+          "what": "XML written directly to the FILE* stream (or buffered in memory for CStr() when FILE* is null)"
+        }
+      ]
+    },
+    {
+      "name": "HTML5 printing example",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Developer", "HTML5 printer example", "XML parser", "DOM model", "XML printer"],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "HTML5 printer example",
+          "data": "execution of the standalone html5-printer binary",
+          "kind": "attiva",
+          "cite": "contrib/html5-printer.cpp:93",
+          "has": "int\tmain (void)"
+        },
+        {
+          "from": "HTML5 printer example",
+          "to": "XML parser",
+          "data": "inline HTML5 sample string",
+          "kind": "chiama",
+          "cite": "contrib/html5-printer.cpp:95",
+          "has": "doc.Parse (input);"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "parsed HTML5 node tree",
+          "kind": "scrive",
+          "cite": "tinyxml2.cpp:2463",
+          "has": "Parse();"
+        },
+        {
+          "from": "HTML5 printer example",
+          "to": "DOM model",
+          "data": "print requests with XMLPrinter and XMLPrinterHTML5",
+          "kind": "chiama",
+          "cite": "contrib/html5-printer.cpp:104",
+          "has": "doc.Print (&html5);"
+        },
+        {
+          "from": "DOM model",
+          "to": "XML printer",
+          "data": "visited nodes serialized into memory buffers",
+          "kind": "legge",
+          "cite": "tinyxml2.cpp:2481",
+          "has": "Accept( streamer );"
+        },
+        {
+          "from": "XML printer",
+          "to": "HTML5 printer example",
+          "data": "serialized XML strings via CStr()",
+          "kind": "legge",
+          "cite": "contrib/html5-printer.cpp:105",
+          "has": "html5.CStr()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "HTML5 printer example",
+          "kind": "avvio di un processo",
+          "what": "main() in contrib/html5-printer.cpp"
+        }
+      ],
+      "effects": [
+        {
+          "node": "HTML5 printer example",
+          "kind": "shown value",
+          "what": "prints original input, standard XMLPrinter output, and XMLPrinterHTML5 output to stdout (XMLPrinterHTML5::CloseElement() at contrib/html5-printer.cpp:66 hides rather than overrides XMLPrinter::CloseElement(bool) at tinyxml2.h:2267, so VisitExit dispatches base XMLPrinter::CloseElement)"
+        }
+      ]
+    },
+    {
+      "name": "Test suite execution",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "xmltest runner", "Test XML fixtures", "XML parser", "DOM model", "XML printer", "Test output directory"],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "xmltest runner",
+          "data": "invocation of xmltest without arguments from the repository root",
+          "kind": "attiva",
+          "cite": "Makefile:45",
+          "has": "./xmltest"
+        },
+        {
+          "from": "Test XML fixtures",
+          "to": "xmltest runner",
+          "data": "dream.xml presence check, utf8testverify.xml reference lines, and dream.xml benchmark buffer",
+          "kind": "legge",
+          "cite": "xmltest.cpp:334",
+          "has": "fopen( \"resources/dream.xml\", \"r\" )"
+        },
+        {
+          "from": "xmltest runner",
+          "to": "XML parser",
+          "data": "LoadFile and Parse calls across valid XML, malformed inputs, UTF-8, entities, and depth/fuzz regressions",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:536",
+          "has": "doc.LoadFile( \"resources/dream.xml\" )"
+        },
+        {
+          "from": "Test XML fixtures",
+          "to": "XML parser",
+          "data": "dream.xml, empty.xml, utf8test.xml, and four depth/fuzz regression XML files",
+          "kind": "legge",
+          "cite": "xmltest.cpp:2445",
+          "has": "doc.LoadFile(TESTS[i])"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "parsed DOM trees verified by assertions",
+          "kind": "scrive",
+          "cite": "tinyxml2.cpp:2563",
+          "has": "ParseDeep(p, 0, &_parseCurLineNum )"
+        },
+        {
+          "from": "xmltest runner",
+          "to": "DOM model",
+          "data": "node creation, query, mutation, deletion, deep copy, and visitor line-number checks",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:2603",
+          "has": "doc.Accept(this)"
+        },
+        {
+          "from": "xmltest runner",
+          "to": "XML printer",
+          "data": "SaveFile, Print, and direct streaming printer calls",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:969",
+          "has": "XMLPrinter printer(printerfp)"
+        },
+        {
+          "from": "DOM model",
+          "to": "XML printer",
+          "data": "DOM nodes serialized in pretty, compact, UTF-8, entity, and BOM tests",
+          "kind": "legge",
+          "cite": "tinyxml2.cpp:2481",
+          "has": "Accept( streamer );"
+        },
+        {
+          "from": "XML printer",
+          "to": "Test output directory",
+          "data": "serialized XML and text output files under resources/out/",
+          "kind": "scrive",
+          "cite": "xmltest.cpp:539",
+          "has": "doc.SaveFile( \"resources/out/dreamout.xml\" )"
+        },
+        {
+          "from": "Test output directory",
+          "to": "XML parser",
+          "data": "saved XML output files reloaded for round-trip assertions",
+          "kind": "legge",
+          "cite": "xmltest.cpp:554",
+          "has": "doc2.LoadFile( \"resources/out/dreamout.xml\" )"
+        },
+        {
+          "from": "Test output directory",
+          "to": "xmltest runner",
+          "data": "utf8testout.xml and textfile.txt read back for byte-by-byte verification",
+          "kind": "legge",
+          "cite": "xmltest.cpp:698",
+          "has": "fopen( \"resources/out/utf8testout.xml\", \"r\" )"
+        }
+      ],
+      "entries": [
+        {
+          "node": "xmltest runner",
+          "kind": "avvio di un processo",
+          "what": "xmltest run directly or via CTest, Meson test, or make test/check"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test output directory",
+          "kind": "state change",
+          "what": "nine output files written under resources/out/"
+        },
+        {
+          "node": "xmltest runner",
+          "kind": "returned value",
+          "what": "prints Pass/Fail counts to stdout and returns gFail (0 on success)"
+        }
+      ]
+    },
+    {
+      "name": "Single-file load timing via xmltest",
+      "area": "esercizio",
+      "types": ["tecnico", "devops"],
+      "nodes": ["Developer", "xmltest runner", "XML parser", "XML files on disk", "DOM model"],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "xmltest runner",
+          "data": "XML file path passed as argv[1]",
+          "kind": "attiva",
+          "cite": "xmltest.cpp:316",
+          "has": "if ( argc > 1 )"
+        },
+        {
+          "from": "xmltest runner",
+          "to": "XML parser",
+          "data": "timed LoadFile(argv[1]) call and document deletion",
+          "kind": "chiama",
+          "cite": "xmltest.cpp:319",
+          "has": "doc->LoadFile( argv[1] );"
+        },
+        {
+          "from": "XML files on disk",
+          "to": "XML parser",
+          "data": "contents of the target XML file",
+          "kind": "legge",
+          "cite": "tinyxml2.cpp:2404",
+          "has": "fread( _charBuffer, 1, size, fp )"
+        },
+        {
+          "from": "XML parser",
+          "to": "DOM model",
+          "data": "parsed DOM tree built and then deleted to measure load and delete time",
+          "kind": "scrive",
+          "cite": "tinyxml2.cpp:2563",
+          "has": "ParseDeep(p, 0, &_parseCurLineNum )"
+        }
+      ],
+      "entries": [
+        {
+          "node": "xmltest runner",
+          "kind": "comando",
+          "what": "xmltest <filename>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "xmltest runner",
+          "kind": "shown value",
+          "what": "prints ErrorID and load, delete, and total clock timings to stdout and exits 0"
+        }
+      ]
+    },
+    {
+      "name": "CI matrix build, install, and package verification",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Github Actions", "CI test workflow", "CMake build and package config", "Core library", "xmltest runner", "Installed package test"],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "push, pull request, or manual workflow dispatch",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:2",
+          "has": "on: [ push, pull_request, workflow_dispatch ]"
+        },
+        {
+          "from": "Github Actions",
+          "to": "CI test workflow",
+          "data": "six matrix jobs across windows-2019, macos-latest, and ubuntu-20.04 with CMake 3.15 and 3.x",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:9",
+          "has": "os: [ windows-2019, macos-latest, ubuntu-20.04 ]"
+        },
+        {
+          "from": "CI test workflow",
+          "to": "CMake build and package config",
+          "data": "Ninja configure, build, test, and install steps for static/shared Debug and Release variants",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:43",
+          "has": "cmake -G Ninja -S . -B build-static-dbg"
+        },
+        {
+          "from": "CMake build and package config",
+          "to": "Core library",
+          "data": "compilation of tinyxml2.cpp/tinyxml2.h and installation of library, header, CMake config, and pkg-config files",
+          "kind": "usa",
+          "cite": "CMakeLists.txt:22",
+          "has": "add_library(tinyxml2 tinyxml2.cpp tinyxml2.h)"
+        },
+        {
+          "from": "CMake build and package config",
+          "to": "xmltest runner",
+          "data": "compilation and CTest execution of xmltest against each built variant",
+          "kind": "usa",
+          "cite": "CMakeLists.txt:46",
+          "has": "add_executable(xmltest xmltest.cpp)"
+        },
+        {
+          "from": "CI test workflow",
+          "to": "Installed package test",
+          "data": "ctest --build-and-test invocations against the joint install prefix for static/shared Debug and Release",
+          "kind": "attiva",
+          "cite": ".github/workflows/test.yml:90",
+          "has": "ctest --build-and-test test test-static-dbg"
+        },
+        {
+          "from": "Installed package test",
+          "to": "CMake build and package config",
+          "data": "find_package(tinyxml2 REQUIRED) loading installed tinyxml2-config.cmake and exported targets",
+          "kind": "usa",
+          "cite": "test/CMakeLists.txt:6",
+          "has": "find_package(tinyxml2 REQUIRED)"
+        },
+        {
+          "from": "Installed package test",
+          "to": "xmltest runner",
+          "data": "build and CTest run of ../xmltest.cpp linked to installed tinyxml2::tinyxml2",
+          "kind": "usa",
+          "cite": "test/CMakeLists.txt:8",
+          "has": "add_executable(xmltest ../xmltest.cpp)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "CI test workflow",
+          "kind": "evento del repository",
+          "what": "push, pull_request, or workflow_dispatch event on GitHub"
+        }
+      ],
+      "effects": [
+        {
+          "node": "CI test workflow",
+          "kind": "returned value",
+          "what": "pass or fail across 6 OS x CMake matrix jobs, each verifying 4 build variants and 4 find_package runs"
+        }
+      ]
+    },
+    {
+      "name": "Meson library build and test",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Meson build", "Core library", "xmltest runner"],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Meson build",
+          "data": "Meson setup, compile, and test commands",
+          "kind": "attiva",
+          "cite": "meson.build:22",
+          "has": "project("
+        },
+        {
+          "from": "Meson build",
+          "to": "Core library",
+          "data": "compilation of tinyxml2.cpp, header install, and pkg-config file generation",
+          "kind": "usa",
+          "cite": "meson.build:44",
+          "has": "lib_tinyxml2 = library("
+        },
+        {
+          "from": "Meson build",
+          "to": "xmltest runner",
+          "data": "build and test execution of xmltest when the tests option is enabled",
+          "kind": "usa",
+          "cite": "meson.build:65",
+          "has": "test("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Meson build",
+          "kind": "comando",
+          "what": "meson setup, meson compile, and meson test"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Meson build",
+          "kind": "state change",
+          "what": "compiled tinyxml2 library, pkg-config metadata, and xmltest result"
+        }
+      ]
+    },
+    {
+      "name": "GNU Make static library build and test",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "GNU Make build", "Core library", "xmltest runner"],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GNU Make build",
+          "data": "make all, staticlib, effc, test, check, or install target",
+          "kind": "attiva",
+          "cite": "Makefile:24",
+          "has": "all: xmltest staticlib"
+        },
+        {
+          "from": "GNU Make build",
+          "to": "Core library",
+          "data": "compilation of tinyxml2.cpp and archiving into libtinyxml2.a",
+          "kind": "usa",
+          "cite": "Makefile:53",
+          "has": "libtinyxml2.a: tinyxml2.o"
+        },
+        {
+          "from": "GNU Make build",
+          "to": "xmltest runner",
+          "data": "compilation and execution of ./xmltest",
+          "kind": "usa",
+          "cite": "Makefile:44",
+          "has": "test: xmltest"
+        }
+      ],
+      "entries": [
+        {
+          "node": "GNU Make build",
+          "kind": "comando",
+          "what": "make all, make test, or make check"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GNU Make build",
+          "kind": "state change",
+          "what": "static archive libtinyxml2.a, xmltest binary, and test output"
+        }
+      ]
+    },
+    {
+      "name": "Version bump across release files",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Version bump script", "Core library", "API documentation", "CMake build and package config", "Meson build"],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Version bump script",
+          "data": "major, minor, and build version arguments",
+          "kind": "attiva",
+          "cite": "setversion.py:33",
+          "has": "usage: %prog major minor build"
+        },
+        {
+          "from": "Version bump script",
+          "to": "Core library",
+          "data": "TIXML2_*_VERSION constants and TINYXML2_*_VERSION macros in tinyxml2.h",
+          "kind": "scrive",
+          "cite": "setversion.py:69",
+          "has": "fileProcess( \"tinyxml2.h\", engineRule )"
+        },
+        {
+          "from": "Version bump script",
+          "to": "API documentation",
+          "data": "PROJECT_NUMBER in dox",
+          "kind": "scrive",
+          "cite": "setversion.py:107",
+          "has": "fileProcess( \"dox\", doxRule )"
+        },
+        {
+          "from": "Version bump script",
+          "to": "CMake build and package config",
+          "data": "project(tinyxml2 VERSION ...) in CMakeLists.txt",
+          "kind": "scrive",
+          "cite": "setversion.py:123",
+          "has": "fileProcess( \"CMakeLists.txt\", cmakeRule )"
+        },
+        {
+          "from": "Version bump script",
+          "to": "Meson build",
+          "data": "project version string in meson.build",
+          "kind": "scrive",
+          "cite": "setversion.py:133",
+          "has": "fileProcess(\"meson.build\", mesonRule)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Version bump script",
+          "kind": "comando",
+          "what": "python3 setversion.py <major> <minor> <build>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Core library",
+          "kind": "state change",
+          "what": "version constants and macros updated in tinyxml2.h"
+        },
+        {
+          "node": "API documentation",
+          "kind": "state change",
+          "what": "PROJECT_NUMBER updated in dox"
+        },
+        {
+          "node": "CMake build and package config",
+          "kind": "state change",
+          "what": "project version updated in CMakeLists.txt"
+        },
+        {
+          "node": "Meson build",
+          "kind": "state change",
+          "what": "project version updated in meson.build"
+        }
+      ]
+    },
+    {
+      "name": "API documentation generation and publishing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Developer", "Core library", "xmltest runner", "API documentation", "Github Pages"],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "API documentation",
+          "data": "Doxygen run against dox configuration",
+          "kind": "attiva",
+          "cite": "dox:35",
+          "has": "PROJECT_NAME           = \"TinyXML-2\""
+        },
+        {
+          "from": "Core library",
+          "to": "API documentation",
+          "data": "Doxygen docstrings and class declarations from tinyxml2.h",
+          "kind": "legge",
+          "cite": "dox:783",
+          "has": "INPUT                  = tinyxml2.h"
+        },
+        {
+          "from": "xmltest runner",
+          "to": "API documentation",
+          "data": "Example_1 through Example_4 snippets from xmltest.cpp",
+          "kind": "legge",
+          "cite": "dox:784",
+          "has": "xmltest.cpp"
+        },
+        {
+          "from": "API documentation",
+          "to": "Github Pages",
+          "data": "checked-in HTML pages and Jekyll _config.yml read and served under leethomason.github.io/tinyxml2/",
+          "kind": "legge",
+          "cite": "docs/_config.yml:2",
+          "has": "\"_*.html\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "API documentation",
+          "kind": "comando",
+          "what": "Doxygen generation from dox and commit of docs/ for GitHub Pages"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Pages",
+          "kind": "shown value",
+          "what": "static HTML API reference published at http://leethomason.github.io/tinyxml2/"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": false},
+    {"name": "integrazioni esterne", "present": false},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "CMakeLists.txt", "kind": "cmake-project"},
+    {"path": "test", "manifest": "test/CMakeLists.txt", "kind": "cmake-project"},
+    {"path": ".", "manifest": "meson.build", "kind": "meson-project"},
+    {"path": ".", "manifest": "Makefile", "kind": "make-project"}
+  ],
+  "gaps": [
+    {
+      "what": "Host C++ applications that integrate TinyXML-2 are outside this repository.",
+      "why": "TinyXML-2 is a reusable library; the core parsing and serialization flows are entered by external callers via tinyxml2.h, exercised internally by xmltest.cpp and contrib/html5-printer.cpp."
+    },
+    {
+      "what": "readme.md, LICENSE.txt, TinyXML2_small.png, and .gitignore at the repository root have no dedicated node beyond the root TinyXML-2 node.",
+      "why": "Documentation, license text, logo asset, and VCS ignore rules."
+    },
+    {
+      "what": "vcpkg is not modeled as a node of this repository.",
+      "why": "readme.md:279 documents installing TinyXML-2 via Microsoft's external vcpkg port repository, which holds no configuration files in this checkout."
+    },
+    {
+      "what": "The GitHub Pages publishing branch/folder setting and Doxygen invocation are not configured in CI.",
+      "why": "No workflow generates or deploys docs/; docs/ holds checked-in Doxygen 1.10.0 output (still showing version 10.0.0 at docs/index.html:26 while dox:41 is 11.0.0) with docs/_config.yml for Jekyll."
+    },
+    {
+      "what": "Three parallel build systems at the root (CMakeLists.txt, meson.build, Makefile) describe the same two artifacts (tinyxml2 and xmltest).",
+      "why": "Only CMake is exercised by .github/workflows/test.yml; Meson and GNU Make are maintained alongside it without CI steps."
+    },
+    {
+      "what": "No C++ language standard is declared by any build file, and no fuzz harness exists in the repository.",
+      "why": "CMakeLists.txt:26 comments out cxx_std_11, meson.build and Makefile declare no standard, and resources/xmltest-*.xml are static regression inputs rather than a live fuzz target."
+    },
+    {
+      "what": "contrib/html5-printer.cpp defines XMLPrinterHTML5::CloseElement() with no parameters, which hides rather than overrides XMLPrinter::CloseElement(bool compactMode=false).",
+      "why": "contrib/html5-printer.cpp:66 declares virtual void CloseElement () while tinyxml2.h:2267 declares virtual void CloseElement( bool compactMode=false ) and tinyxml2.cpp:2988 calls CloseElement( CompactMode(element) ), so XMLPrinterHTML5::CloseElement() is not dispatched during doc.Print(&html5)."
+    }
+  ]
+}

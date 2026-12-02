@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/teslamate-org/teslamate",
+  "commit": "4f4cbfe291d7e85c03fceb02743daeb38d9f7757",
+  "licence": "AGPL-3.0-or-later",
+  "why": "Self-hosted Tesla vehicle data logger combining an Elixir/Phoenix LiveView web app and telemetry daemon, PostgreSQL database, MQTT/Home Assistant publisher, Grafana dashboard stack, Docusaurus documentation site, Nix flake/NixOS module, and an early Rust CLI port."
+}

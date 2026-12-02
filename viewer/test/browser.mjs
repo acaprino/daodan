@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
-  askRequests, checkRequests, commandRequests, engineRequests, envelope, errors, fresh, graph, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
-  respond, run, selectRequests, stream,
+  askRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
+  releaseRequests, respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
@@ -586,6 +586,11 @@ try {
       .getByRole('radio', { name: /^start\s*File del progetto: web\/package\.json#scripts\.start · porta 3000$/, checked: true }).waitFor();
     await found.getByRole('radiogroup', { name: 'Esecuzione dei test in api: pytest', exact: true })
       .getByRole('radio', { name: /^pytest -x\s*Proposto dall’assistente$/, checked: false }).waitFor();
+    // Command variables (`T3.B.35`): profile switch and per-variable dropdown inside the web start card.
+    const webCard = found.getByRole('region', { name: 'web', exact: true });
+    await webCard.getByRole('group', { name: 'Profilo variabili: Avvio dell’app in web', exact: true })
+      .getByRole('button', { name: 'CI', exact: true, pressed: true }).waitFor();
+    await webCard.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).waitFor();
     await button(found, 'Esegui i selezionati (3)').waitFor();
     await tasks.click();
     await button(activity, 'Comando: Esplorazione dell’app in web').click();
@@ -918,7 +923,7 @@ try {
     await tab('Grafo').click();
     const unread = panel.getByRole('alert').filter({ hasText: 'Grafo non disponibile.' });
     assert.match(await unread.innerText(), /Errore[\s\S]*grafo non letto[\s\S]*Riprova/);
-    for (const control of [search, filter('Direzione'), filter('Profondità'), filter('Relazioni'), clear]) assert.ok(await control.isDisabled());
+    for (const control of [button(panel, 'Nature'), button(panel, 'Evidenzia'), button(panel, 'Nascondi'), button(panel, 'Estesa'), button(panel, 'Compatta'), search, filter('Direzione'), filter('Profondità'), filter('Relazioni'), clear]) assert.ok(await control.isDisabled());
     await page.keyboard.press('Control+f');
     await page.getByText('Questa vista non ha una ricerca.').last().waitFor();
     mode.graphStatus = 200;
@@ -970,6 +975,29 @@ try {
     await button(panel, 'Azzera filtri').last().click();
     await thing('Client').waitFor();
     assert.deepEqual([await focused(search), await search.inputValue()], [true, '']);
+    // Nature filter in the App: highlight dims non-matching nodes, absent nature shows a Note, hide empties the view and persists in daodan-app-v3.
+    await button(panel, 'Nature').click();
+    await page.getByRole('menuitemcheckbox', { name: 'Dati', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await panel.getByText('Nessun nodo di natura dati').waitFor();
+    await thing('Client').and(page.locator('[data-dimmed]')).waitFor();
+    // Server is still selected, so it stays bright until its inspector closes; closing it dims Server too.
+    assert.equal(await thing('Server').evaluate(el => el.hasAttribute('data-dimmed')), false);
+    await group.getByRole('button', { name: 'Chiudi', exact: true }).click();
+    await group.waitFor({ state: 'hidden' });
+    await thing('Server').and(page.locator('[data-dimmed]')).waitFor();
+    await button(panel, 'Nascondi').click();
+    await says(panel, 'Nessun gruppo trovato');
+    await panel.getByText('Nessun nodo di natura dati').waitFor();
+    assert.deepEqual(
+      await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('daodan-app-v3')); return [k.natures, k.natureMode]; }),
+      [['dati'], 'hide'],
+    );
+    await clear.click();
+    await button(panel, 'Evidenzia').click();
+    await thing('Client').waitFor();
+    await thing('Server').waitFor();
+    assert.equal(await canvas.locator('[data-dimmed]').count(), 0);
     await tab('Grafo').focus();
     await page.keyboard.press('F6');
     assert.ok(await inMain());
@@ -1064,6 +1092,127 @@ try {
     await thing('Client').locator('svg').waitFor({ state: 'detached' });
     assert.ok(await thing('Client').locator('img').evaluate(img => img.naturalWidth > 0));
     mode.marks = false;
+    // Large group blocks (T2.D.8): a 432-file group opens as 300 files + «altri 132», opening the block loads all 432,
+    // and closing the parent group drops its block id from graphOpen with no refusal notice.
+    mode.bigGroup = true;
+    const beforeBigApp = graphRequests.length;
+    await button(canvas, 'Apri Server').click();
+    await panel.getByText(/^Codice · 302 \/ 302 nodi/).waitFor();
+    await canvas.getByRole('button', { name: 'altri 132, contiene 132 elementi, 132 file · confermato', exact: true }).waitFor();
+    await button(canvas, 'Apri altri 132').click();
+    await panel.getByText(/^Codice · 433 \/ 433 nodi/).waitFor();
+    await button(canvas, 'Apri altri 132').waitFor({ state: 'detached' });
+    mode.bigGroup = false;
+    await button(canvas, 'Chiudi Server').click();
+    await panel.getByText(/^Codice · 2 \/ 2 nodi/).waitFor();
+    await thing('Server').waitFor();
+    assert.equal(await page.getByText(/non si può più aprire/).count(), 0);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('daodan-app-v3')).graphOpen), []);
+    assert.deepEqual(graphRequests.slice(beforeBigApp).map(r => r.open), [['Server'], ['Server', 'more:Server#1'], []]);
+    // Flows in the App (T2.D.9): step list beside the graph, parallel-edge selection in both directions, proof, closed-group boundaries and to_prove.
+    mode.appFlows = true;
+    await page.reload();
+    await thing('Client').waitFor();
+    const appFlows = panel.getByRole('list', { name: 'Flussi', exact: true });
+    await appFlows.getByRole('button', { name: /^Pagamento\b/ }).click();
+    const appFlow = detail('Flusso');
+    await appFlow.getByRole('heading', { name: 'Pagamento', exact: true }).waitFor();
+    await thing('Client, passi 1 e 2').waitFor();
+    await thing('Server, passi 1, 2 e 3').waitFor();
+    await page.getByRole('contentinfo').getByText(/Linee del flusso\s*2/).waitFor();
+    const appSteps = appFlow.getByRole('list', { name: 'Passi del flusso', exact: true }).getByRole('listitem');
+    assert.equal(await appSteps.count(), 3);
+    const appEdgeConfirmed = canvas.getByRole('button', { name: 'Client verso Server, 1 chiamata', exact: true });
+    const appEdgeObserved = canvas.getByRole('button', { name: 'Client verso Server, 1 chiamata · osservata in esecuzione', exact: true });
+    const appStep1 = appSteps.nth(0).getByRole('button', { name: /^1\. Client chiama Server/ });
+    const appStep2 = appSteps.nth(1).getByRole('button', { name: /^2\. Client chiama Server/ });
+    await appStep1.click();
+    await appEdgeConfirmed.and(page.locator('[aria-current="true"]')).waitFor({ state: 'attached' });
+    assert.deepEqual([await appEdgeObserved.getAttribute('aria-current'), await appStep1.getAttribute('aria-current')], [null, 'true']);
+    await appStep2.click();
+    await appEdgeObserved.and(page.locator('[aria-current="true"]')).waitFor({ state: 'attached' });
+    assert.deepEqual([await appEdgeConfirmed.getAttribute('aria-current'), await appStep2.getAttribute('aria-current')], [null, 'true']);
+    assert.match(await appSteps.nth(1).innerText(), /se CARD_ENABLED/);
+    await appFlow.getByRole('button', { name: 'Prova del passo 2', exact: true }).click();
+    await appFlow.getByRole('region', { name: 'Prova del passo 2', exact: true }).getByText('Client/file0.ts:3', { exact: true }).waitFor();
+    await appEdgeConfirmed.evaluate(el => el.focus());
+    await page.keyboard.press('Enter');
+    await appStep1.and(page.locator('[aria-current="true"]')).waitFor();
+    assert.ok(await appFlow.isVisible());
+    assert.equal(await appStep2.getAttribute('aria-current'), null);
+    assert.match(await appFlow.getByRole('list', { name: 'Confini dei gruppi chiusi', exact: true }).innerText(), /entra in Pagamenti da a\.py · charge \(passo 1\)[\s\S]*esce da Pagamenti da b\.py · record \(passo 3\)/);
+    await appFlow.getByText(/da dimostrare: nessun arco dentro Pagamenti lega a\.py · charge a b\.py · record/).waitFor();
+    await appFlows.getByRole('button', { name: 'Tutto il grafo', exact: true }).click();
+    await appFlow.waitFor({ state: 'hidden' });
+    mode.appFlows = false;
+    await page.reload();
+    await thing('Client').waitFor();
+    // Compact view in the App (T2.D.10): smaller boxes without second line, logo/icon kept, saved across reload.
+    await button(panel, 'Compatta').click();
+    await canvas.and(page.locator('[data-compact]')).waitFor();
+    await button(canvas, 'Client').waitFor();
+    assert.equal(await canvas.getByText('1 file · confermato', { exact: true }).count(), 0);
+    assert.equal(await button(panel, 'Compatta').getAttribute('aria-pressed'), 'true');
+    await page.reload();
+    await canvas.and(page.locator('[data-compact]')).waitFor();
+    await button(canvas, 'Client').waitFor();
+    assert.equal(await button(panel, 'Compatta').getAttribute('aria-pressed'), 'true');
+    await button(panel, 'Estesa').click();
+    await canvas.and(page.locator(':not([data-compact])')).waitFor();
+    await thing('Client').waitFor();
+    // Renamed node shows original analysis name in details and «Modifiche a mano», matches both names in search, and restores it via release (T2.D.13).
+    mode.renamedNode = { manual: 'Pagamenti', original: 'MotoreOrdini', released: false };
+    releaseRequests.length = 0;
+    await page.reload();
+    await thing('Pagamenti').waitFor();
+    await search.fill('Pagamenti');
+    await thing('Client').waitFor({ state: 'detached' });
+    await thing('Pagamenti').waitFor();
+    await search.fill('MotoreOrdini');
+    await thing('Client').waitFor({ state: 'detached' });
+    await thing('Pagamenti').waitFor();
+    await clear.click();
+    await thing('Client').waitFor();
+    await thing('Pagamenti').click();
+    await group.getByRole('heading', { name: 'Pagamenti', exact: true }).waitFor();
+    assert.match(await group.getByRole('region', { name: 'Perimetro', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
+    assert.match(await group.getByRole('region', { name: 'Modifiche a mano', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
+    const restoreName = group.getByRole('button', { name: 'Torna al nome dell’analisi', exact: true });
+    await restoreName.waitFor();
+    await restoreName.click();
+    await restoreName.waitFor({ state: 'detached' });
+    await group.getByRole('heading', { name: 'MotoreOrdini', exact: true }).waitFor();
+    await thing('MotoreOrdini').waitFor();
+    assert.deepEqual(releaseRequests, [{ ref: 'Server', field: 'name', base_rev: 2 }]);
+    assert.doesNotMatch(await group.getByRole('region', { name: 'Perimetro', exact: true }).innerText(), /Nome dell’analisi/);
+    mode.renamedNode = null;
+    // Profile selector and flow divergences in the App (T2.F.5).
+    mode.appFlows = true;
+    mode.profiles = true;
+    await page.reload();
+    await thing('Client').waitFor();
+    await filter('Profilo').waitFor();
+    assert.match(await filter('Profilo').innerText(), /Tutti i profili/);
+    const appFlowsDiv = panel.getByRole('list', { name: 'Flussi', exact: true });
+    const payWithDiv = appFlowsDiv.getByRole('listitem').filter({ hasText: '1 divergenza' }).getByRole('button', { name: /^Pagamento\b/ });
+    await payWithDiv.click();
+    const appFlowDiv = detail('Flusso');
+    const appDivList = appFlowDiv.getByRole('list', { name: 'Divergenze tra profili', exact: true });
+    await appDivList.waitFor();
+    await appDivList.getByRole('button', { name: /^Client · 2 rami/ }).click();
+    const appDivDetail = appFlowDiv.getByRole('region', { name: 'Divergenza: Client', exact: true });
+    await appDivDetail.waitFor();
+    const appDivText = await appDivDetail.innerText();
+    assert.match(appDivText, /kubernetes-manifests[\s\S]*kubernetes-manifests\/config\.yaml:28[\s\S]*dichiarata/);
+    assert.match(appDivText, /ledgermonolith[\s\S]*src\/ledgermonolith\/config\.yaml:31[\s\S]*dichiarata/);
+    await appDivDetail.getByRole('button', { name: 'Mostra profilo kubernetes-manifests', exact: true }).click();
+    await filter('Profilo').filter({ hasText: 'kubernetes-manifests' }).waitFor();
+    await appDivDetail.getByRole('button', { name: 'Tutti i profili', exact: true }).click();
+    await filter('Profilo').filter({ hasText: 'Tutti i profili' }).waitFor();
+    mode.profiles = false;
+    mode.appFlows = false;
+    await page.reload();
+    await thing('Server').waitFor();
     // The things move, by the keys too, and one button puts them back.
     await thing('Server').focus();
     await page.keyboard.press('Alt+ArrowDown');
@@ -1244,7 +1393,7 @@ try {
     await page.setViewportSize({ width: 1280, height: 850 });
   }
 
-  // The Codebase Map.
+  // The Codebase Map (served via /api/view and /api/flow, never /data/visual.json).
   const nav = page.getByRole('navigation', { name: 'Mappa' });
   const row = name => nav.getByRole('button', { name });
   const elements = nav.getByRole('list', { name: 'Elementi visibili', exact: true });
@@ -1253,17 +1402,14 @@ try {
   const details = page.getByRole('complementary', { name: 'Dettaglio' });
   const flowPanel = page.getByRole('complementary', { name: 'Flusso', exact: true });
   const infoButton = main.getByRole('button', { name: 'Informazioni sul progetto' });
-  const openOther = main.getByRole('button', { name: 'Apri altro export' });
-  const up = main.getByRole('button', { name: 'Su', exact: true });
   const search = main.getByLabel('Cerca per nome');
-  const place = path => main.getByText(new RegExp(`^${path} · \\d+ nod`));  // the line beside the panel's title
   const closeIn = region => region.getByRole('button', { name: 'Chiudi', exact: true }).click();
   // The canvas is a group named by the page; a node is a button named by its name, its step, «esterno», what it contains and its kind.
   const canvas = main.getByRole('group', { name: 'Naviga il grafo', exact: true });
   const thing = name => canvas.getByRole('button', { name: new RegExp(`^${name},`) });
-  // A group: the arrow that opens it in place, the one that closes it, its frame once open, and the → that goes into it.
+  // A group: the arrow that opens it in place, the one that closes it, and its frame once open (no Entra).
   const onGroup = action => name => canvas.getByRole('button', { name: `${action} ${name}`, exact: true });
-  const [opens, closes, enters] = ['Apri', 'Chiudi', 'Entra in'].map(onGroup);
+  const [opens, closes] = ['Apri', 'Chiudi'].map(onGroup);
   const frame = name => canvas.getByRole('group', { name: new RegExp(`^${name}, aperto, contiene`) });
   const kinds = main.getByRole('list', { name: 'Tipi di linea', exact: true });
   const kindOfLine = text => kinds.getByRole('listitem').filter({ hasText: text });
@@ -1288,11 +1434,10 @@ try {
     }, 'the canvas at rest');
   };
   const inSight = async name => {
-    const [box, node] = await Promise.all([canvas.boundingBox(), thing(name).boundingBox({ timeout: 200 }).catch(() => null)]);  // out of the view a node is not drawn
+    const [box, node] = await Promise.all([canvas.boundingBox(), thing(name).boundingBox({ timeout: 200 }).catch(() => null)]);
     return !!node && node.x >= box.x && node.x + node.width <= box.x + box.width && node.y >= box.y && node.y + node.height <= box.y + box.height;
   };
   const comes = (name, wanted = true) => until(async () => await inSight(name) === wanted, `${name} ${wanted ? 'in' : 'out of'} sight`);
-  // Where a node is in the canvas and how large: the view.
   const viewAt = async name => {
     const [box, node] = await Promise.all([canvas.boundingBox(), thing(name).boundingBox()]);
     return [node.x - box.x, node.y - box.y, node.width].map(Math.round);
@@ -1301,7 +1446,6 @@ try {
     await canvas.getByRole('button', { name: 'Inquadra tutto', exact: true }).click();
     await rest();
   };
-  // Everything out of sight, by the ground of the canvas: a drag on a thing would move the thing.
   const panAway = async () => {
     await fitAll();
     await canvas.scrollIntoViewIfNeeded();
@@ -1315,7 +1459,7 @@ try {
     }
   };
   const logoIn = async where => await where.locator('img').count() === 1 && where.locator('img').evaluate(img => img.complete && img.naturalWidth > 0);
-  const wide = 1720;  // the whole map fits beside the details at the size a name reads, which is the smallest the canvas fits to
+  const wide = 1720;
   // The layout can be held, so that a test sees what the page does while it waits for one.
   await page.addInitScript(() => {
     const post = Worker.prototype.postMessage;
@@ -1325,35 +1469,41 @@ try {
     };
   });
   await page.setViewportSize({ width: wide, height: 850 });
-  mode.exportBroken = true;  // an export that cannot be read: the page waits, then says what failed, with Riprova
-  mode.exportBusy = 1;       // and before that a busy project, which is asked again
+  mode.exportBroken = true;  // an unreadable view: the page waits, retries on 503 busy, then says what failed, with Riprova
+  mode.exportBusy = 1;
   mode.exportDelay = 1000;
   await page.goto('http://daodan.test/');
   assert.equal(await page.title(), 'Daodan · Mappa');
-  await main.getByRole('progressbar', { name: "Carico l'export…" }).waitFor();
-  await line("Carico l'export…").waitFor();
-  await nav.getByText("In attesa dell'export.").waitFor();
+  await main.getByRole('progressbar', { name: 'Carico la mappa…' }).waitFor();
+  await line('Carico la mappa…').waitFor();
+  await nav.getByText('In attesa della mappa.').waitFor();
   assert.equal(await busy.count(), 1);
   const unreadable = main.getByRole('alert');
   await page.getByText('Daodan è occupato, riprovo', { exact: true }).waitFor();
   assert.equal(await unreadable.count(), 0);
   await unreadable.waitFor();
   assert.equal(mode.exportBusy, 0);
-  assert.match(await unreadable.innerText(), /Errore[\s\S]*Export non leggibile[\s\S]*Riprova/);
-  await line('Export non leggibile').waitFor();
-  assert.ok(await selectable(unreadable.getByText('non dice il suo schema')));
-  await nav.getByText("Nessuna mappa: l'export non si legge.").waitFor();
-  assert.equal(await nav.getByText("In attesa dell'export.").count(), 0);
-  for (const control of [search, up, infoButton, openOther]) assert.ok(await control.isDisabled());  // in their place, with nothing to do
+  assert.match(await unreadable.innerText(), /Errore[\s\S]*Vista non leggibile[\s\S]*Riprova/);
+  await line('Vista non leggibile').waitFor();
+  assert.ok(await selectable(unreadable.getByText('«nodes» non è un elenco')));
+  await nav.getByText('Nessuna mappa: la vista non si legge.').waitFor();
+  assert.equal(await nav.getByText('In attesa della mappa.').count(), 0);
+  for (const control of [search, infoButton]) assert.ok(await control.isDisabled());
   assert.equal(await busy.count(), 0);
+  // Removed controls stay absent: no Logica/Fisica, no Su, no Apri altro export, no Tipo di entità.
+  assert.equal(await page.getByRole('button', { name: /^Logica$/ }).count(), 0);
+  assert.equal(await page.getByRole('button', { name: /^Fisica$/ }).count(), 0);
+  assert.equal(await main.getByRole('button', { name: 'Su', exact: true }).count(), 0);
+  assert.equal(await main.getByRole('button', { name: 'Apri altro export' }).count(), 0);
+  assert.equal(await main.getByRole('combobox', { name: 'Tipo di entità' }).count(), 0);
   mode.exportBroken = false;
   mode.exportDelay = 0;
   mode.layoutLost = true;  // a layout that does not come: the canvas waits, then says what failed, with Riprova
   await unreadable.getByRole('button', { name: 'Riprova' }).click();
   await line('shop · run fixture').waitFor();
   await main.getByRole('progressbar', { name: 'Dispongo il grafo…' }).waitFor();
-  await main.getByText('Sistema · Dispongo il grafo…', { exact: true }).waitFor();
-  await line('Dispongo il grafo…').waitFor();  // said as it is waited for
+  await main.getByText('Codice · Fisico · Dispongo il grafo…', { exact: true }).waitFor();
+  await line('Dispongo il grafo…').waitFor();
   assert.deepEqual([await unreadable.count(), await busy.count(), await canvas.count()], [0, 1, 0]);
   await unreadable.waitFor();
   assert.match(await unreadable.innerText(), /Errore[\s\S]*Impossibile disporre il grafo[\s\S]*5000 ms[\s\S]*Riprova/);
@@ -1361,35 +1511,35 @@ try {
   await unreadable.getByRole('button', { name: 'Riprova' }).click();
   await thing('web').waitFor({ timeout: 15000 });
   assert.deepEqual([await unreadable.count(), await busy.count()], [0, 0]);
-  await schemeIs(page, 'dark');  // the theme chosen on the App page
+  // The map never requests /data/visual.json to draw.
+  assert.deepEqual(visualJsonRequests, []);
+  await schemeIs(page, 'dark');
   const foot = page.getByRole('contentinfo');
-  assert.match(await foot.innerText(), /\d+ entità · \d+ relazioni/);
-  const keys = await foot.getByRole('list', { name: 'Tasti' }).innerText();  // Ctrl+K is on its button
+  assert.match(await foot.innerText(), /\d+ nodi · \d+ file/);
+  const keys = await foot.getByRole('list', { name: 'Tasti' }).innerText();
   assert.match(keys, /Ctrl\s*F[\s\S]*Cerca in questa vista[\s\S]*F6[\s\S]*Area successiva/);
   assert.doesNotMatch(keys, /Ctrl\s*K/);
   assert.match(await page.getByRole('button', { name: 'Comandi', exact: true }).innerText(), /Ctrl\s*K/);
-  // The content is one panel: the place and what is in view beside its title.
-  const panel = main.getByRole('region', { name: 'Mappa logica', exact: true });
-  await panel.getByText('Sistema · 8 nodi · 6 relazioni visibili', { exact: true }).waitFor();
-  assert.ok(await up.isDisabled());
+  // One panel, single Mappa view, with levels and counts beside its title.
+  const panel = main.getByRole('region', { name: 'Mappa', exact: true });
+  await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
   assert.ok(await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).isDisabled());
-  // The canvas, as tall as the panel leaves, with its view's buttons and the key of its lines.
   assert.ok((await canvas.boundingBox()).height >= 320);
   assert.equal(await canvas.getAttribute('aria-roledescription'), 'grafo');
   for (const name of ['Ingrandisci', 'Riduci', 'Inquadra tutto']) await canvas.getByRole('button', { name, exact: true }).waitFor();
   await canvas.getByRole('button', { name: 'web, contiene 3 elementi, componente', exact: true }).waitFor();
-  assert.match(await kinds.innerText(), /Relazioni\s*6[\s\S]*Collegamenti di dati\s*3/);
-  // The logo of a service is on its node and on its row; one that does not load leaves the icon.
+  assert.equal(await canvas.getByRole('button', { name: /^Entra in / }).count(), 0);
+  assert.match(await kinds.innerText(), /Relazioni\s*6[\s\S]*Osservata in esecuzione\s*1/);
+  // Logos on nodes and sidebar rows; missing logo falls back to species icon.
   await until(() => logoIn(thing('card payment provider')), 'the logo on its node');
   await until(() => logoIn(row(/^card payment provider/)), 'the logo on its row');
-  // So is that of the one framework a group of code declares.
   await until(() => logoIn(thing('web')), 'the logo of its framework on the node of a group');
   await until(() => logoIn(row(/^web/)), 'the logo of its framework on the row of a group');
   for (const where of [thing('API gateway'), row(/^API gateway/)]) {
     await until(async () => await where.locator('img').count() === 0 && await where.locator('svg').count() > 0, 'the icon of what has no logo');
   }
   assert.deepEqual([...new Set(marksAsked)].sort(), ['?id=gone', '?id=react', '?id=stripe']);
-  // A node pressed is in the details; Escape on it, or a press beside the nodes, leaves it.
+  // Selecting a node opens details; Escape or clicking background clears it.
   await thing('web').click();
   await details.getByRole('heading', { name: 'web', exact: true }).waitFor();
   await thing('web').and(page.locator('[aria-current="true"]')).waitFor();
@@ -1402,7 +1552,7 @@ try {
   await details.getByRole('heading', { name: 'server', exact: true }).waitFor();
   await canvas.click({ position: { x: 8, y: 8 } });
   await details.waitFor({ state: 'hidden' });
-  // By keyboard: the arrows follow the lines, Enter chooses; after a group are the arrow that opens it in place and the → that enters it.
+  // By keyboard: arrows follow lines, Enter chooses, Tab reaches Apri and opens the group in place.
   await thing('web').focus();
   for (const [key, name] of [['ArrowRight', 'server,'], ['ArrowLeft', 'web,'], ['ArrowRight', 'server,']]) {
     await page.keyboard.press(key);
@@ -1413,94 +1563,270 @@ try {
   await until(() => opens('server').evaluate(el => el.tabIndex === 0), 'the arrow of the chosen group on the way of Tab');
   await page.keyboard.press('Tab');
   await focusOn('Apri server');
-  await page.keyboard.press('Tab');
-  await focusOn('Entra in server');
   await page.keyboard.press('Enter');
-  await place('Sistema / server').waitFor();
+  await frame('server').waitFor();
+  await thing('routes.ts').waitFor();
+  await closes('server').click();
+  await frame('server').waitFor({ state: 'detached' });
+  await closeIn(details);
   await details.waitFor({ state: 'hidden' });
-  await thing('money.ts').waitFor();
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
-  await enters('web').click();  // by its →
-  await place('Sistema / web').waitFor();
-  await enters('checkout.tsx').click();
-  await place('Sistema / web / checkout.tsx').waitFor();
-  await thing('pay').waitFor();
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
-  await thing('web').waitFor();
-  await rest();
-  assert.equal(await details.count(), 0);
-  await thing('web').dblclick();  // a double press enters, also the first: the details its first press opens narrow the canvas, and move nothing on it
-  await place('Sistema / web').waitFor();
-  await thing('api.ts').waitFor();
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
-  await thing('web').click();  // and with the details open
-  await details.waitFor();
-  await thing('web').dblclick();
-  await place('Sistema / web').waitFor();
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
-  // A group opens in place by its arrow: what it holds is in its frame, and the rest is there as it was.
+  await fitAll();
+  // Opening a group asks /api/view with that group id, focuses it in place and keeps the rest in the map.
+  const askedBefore = viewRequests.length;
   await opens('web').click();
   await frame('web').waitFor();
   await rest();
+  assert.ok(viewRequests.slice(askedBefore).some(req => JSON.stringify(req.open) === '["component:web"]'), 'opening requests /api/view with component:web');
+  for (const name of ['checkout.tsx', 'api.ts', 'money.ts']) await comes(name);
+  await fitAll();
   for (const name of ['checkout.tsx', 'api.ts', 'money.ts', 'server', 'card payment provider', 'Cliente']) await thing(name).waitFor();
-  await panel.getByText(/^Sistema · 11 nodi · /).waitFor();
-  assert.deepEqual([await up.isDisabled(), await details.count()], [true, 0]);  // the place is the same, and nothing is chosen
+  await panel.getByText(/^Codice · Fisico · 10 nodi · /).waitFor();
+  assert.equal(await details.count(), 0);
   const inFrame = async (name, group) => {
     const [a, b] = await Promise.all([frame(group).boundingBox(), thing(name).boundingBox()]);
     return b.x >= a.x && b.y > a.y && b.x + b.width <= a.x + a.width + 1 && b.y + b.height <= a.y + a.height + 1;
   };
   assert.deepEqual([await inFrame('checkout.tsx', 'web'), await inFrame('money.ts', 'web'), await inFrame('server', 'web')], [true, true, false]);
   assert.equal(await elements.getByText('file · in web', { exact: true }).count(), 3);
-  await opens('checkout.tsx').click();  // a group in a group
+  await opens('checkout.tsx').click();  // nested group in place
   await frame('checkout.tsx').waitFor();
   await rest();
+  await fitAll();
   assert.ok(await inFrame('pay', 'checkout.tsx') && await inFrame('api.ts', 'web'));
   await thing('pay').click();
   await details.getByRole('heading', { name: 'pay', exact: true }).waitFor();
   await fitAll();
-  await closes('checkout.tsx').click();  // what stands for the chosen thing is chosen
+  await closes('checkout.tsx').click();  // closing lifts selection to the closed group that now stands for it
   await frame('checkout.tsx').waitFor({ state: 'detached' });
   await thing('checkout.tsx').and(page.locator('[aria-current="true"]')).waitFor();
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
-  // A search that finds nothing but a thing in it keeps its frame.
+  // A text search matching a child inside an open group keeps its frame.
   await search.fill('checkout');
   await thing('server').waitFor({ state: 'detached' });
   assert.ok(await frame('web').isVisible() && await thing('checkout.tsx').isVisible());
   await search.fill('');
+  await fitAll();
   await thing('server').waitFor();
-  // It closes by its arrow, and by keyboard opens and closes with the focus on it.
+  // Closing by arrow restores the closed view; double-click and sidebar/inspector controls also toggle in place.
   await closes('web').click();
   await frame('web').waitFor({ state: 'detached' });
   await thing('checkout.tsx').waitFor({ state: 'detached' });
-  await panel.getByText('Sistema · 8 nodi · 6 relazioni visibili', { exact: true }).waitFor();
-  await thing('web').focus();
-  for (const [action, start] of [['Apri web', 'attached'], ['Chiudi web', 'detached']]) {
-    await until(() => canvas.getByRole('button', { name: action, exact: true }).evaluate(el => el.tabIndex === 0), `${action} on the way of Tab`);
-    await page.keyboard.press('Tab');
-    await focusOn(action);
-    await page.keyboard.press('Enter');
-    await frame('web').waitFor({ state: start });
-    await focusOn('web,');
-  }
-  // An open group is entered by the row and by the command, and the way back is the same.
+  await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  await thing('web').dblclick();
+  await frame('web').waitFor();
+  await row('Chiudi web').click();
+  await frame('web').waitFor({ state: 'detached' });
+  await row('Apri web').click();
+  await frame('web').waitFor();
+  await row(/^web/).click();
+  await details.getByRole('button', { name: 'Chiudi web', exact: true }).click();
+  await frame('web').waitFor({ state: 'detached' });
+  await closeIn(details);
+  await details.waitFor({ state: 'hidden' });
+  await fitAll();
+  // Nature filter on the map (T2.D.7): highlight dims non-matching nodes with lit counts, absent nature shows a Note,
+  // inverting open/filter in hide mode produces the exact same canvas, via edges open hidden-node details, and choices persist across reloads.
+  const natureBtn = name => main.getByRole('button', { name, exact: true });
+  const pickNature = async (menuName, label) => {
+    await natureBtn(menuName).click();
+    await page.getByRole('menuitemcheckbox', { name: label, exact: true }).click();
+    await page.keyboard.press('Escape');
+  };
+  const canvasSnapshot = async () => ({
+    nodes: await canvas.locator('[data-slot="graph-node"]').evaluateAll(els => els.map(el => el.getAttribute('data-node-id')).sort()),
+    edges: await canvas.locator('.react-flow__edge').evaluateAll(els => els.map(el => el.getAttribute('data-id')).sort()),
+  });
+  const beforeNature = viewRequests.length;
+  await pickNature('Nature', 'Codice');
+  await canvas.getByRole('button', { name: 'web, contiene 3 elementi, 3 di natura codice · componente', exact: true }).waitFor();
+  assert.ok(viewRequests.slice(beforeNature).some(req => JSON.stringify(req.natures) === '["codice"]' && req.mode === 'highlight'));
+  assert.equal(await thing('web').evaluate(el => el.hasAttribute('data-dimmed')), false);
+  await thing('Cliente').and(page.locator('[data-dimmed]')).waitFor();
+  await thing('API gateway').and(page.locator('[data-dimmed]')).waitFor();
+  await pickNature('Nature (1)', 'Dati');
+  await main.getByText('Nessun nodo di natura dati').waitFor();
+  await pickNature('Nature (2)', 'Dati');
+  await main.getByText('Nessun nodo di natura dati').waitFor({ state: 'detached' });
+  // Hide mode: opening a group shows only matching children, and inverting open vs filter produces the exact same canvas.
+  await natureBtn('Nascondi').click();
+  await thing('Cliente').waitFor({ state: 'detached' });
+  await thing('web').waitFor();
+  await thing('server').waitFor();
   await opens('web').click();
   await frame('web').waitFor();
-  await row('Entra in web').click();
-  await place('Sistema / web').waitFor();
-  await up.click();
-  await place('Sistema').waitFor();
-  await details.getByRole('heading', { name: 'web', exact: true }).waitFor();
-  await comes('web');
-  await choose("Entra nell'elemento scelto");
-  await place('Sistema / web').waitFor();
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
-  // A thing moves, here from the keyboard, and the layout is put back.
+  await fitAll();
+  for (const name of ['checkout.tsx', 'api.ts', 'money.ts', 'server']) await thing(name).waitFor();
+  assert.equal(await thing('Cliente').count(), 0);
+  const filterThenOpen = await canvasSnapshot();
+  await closes('web').click();
+  await frame('web').waitFor({ state: 'detached' });
+  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await thing('Cliente').waitFor();
+  await fitAll();
+  await opens('web').click();
+  await frame('web').waitFor();
+  await pickNature('Nature', 'Codice');
+  await thing('Cliente').waitFor({ state: 'detached' });
+  await fitAll();
+  const openThenFilter = await canvasSnapshot();
+  assert.deepEqual(openThenFilter, filterThenOpen);
+  await closes('web').click();
+  await frame('web').waitFor({ state: 'detached' });
+  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await fitAll();
+  // Contracted `… via` edge in hide mode: label shows «attraverso N», selecting it opens hidden nodes and intermediate proofs in the inspector.
+  await natureBtn('Nature').click();
+  await page.getByRole('menuitemcheckbox', { name: 'Persone', exact: true }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Logico', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await thing('web').waitFor({ state: 'detached' });
+  await thing('Cliente').waitFor();
+  await thing('API gateway').waitFor();
+  await fitAll();
+  const viaEdge = canvas.getByRole('button', { name: /^Cliente verso API gateway, attraverso 1/ });
+  await viaEdge.waitFor();
+  await viaEdge.focus();
+  await page.keyboard.press('Enter');
+  const edgeDetails = page.getByRole('complementary', { name: 'Relazione', exact: true });
+  await edgeDetails.getByRole('heading', { name: 'Cliente → API gateway', exact: true }).waitFor();
+  assert.match(await edgeDetails.innerText(), /1 nodo nascosto[\s\S]*Nodi nascosti attraversati[\s\S]*web[\s\S]*Passaggi intermedi[\s\S]*web\/checkout\.tsx:12[\s\S]*web\/api\.ts:8/);
+  await closeIn(edgeDetails);
+  await edgeDetails.waitFor({ state: 'hidden' });
+  // Nature choices persist across reload (`daodan-map-v1`).
+  await page.reload();
+  await canvas.waitFor();
+  await thing('Cliente').waitFor();
+  await natureBtn('Nature (2)').waitFor();
+  assert.equal(await natureBtn('Nascondi').getAttribute('aria-pressed'), 'true');
+  assert.equal(await thing('web').count(), 0);
+  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await natureBtn('Evidenzia').click();
+  await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  await fitAll();
+  // Large group blocks on the map (T2.D.8): 432 files open as 300 + «altri 132», expanding the block loads all 432,
+  // and closing the parent group clears the block id from open with no server refusal or warning.
+  mode.bigGroup = true;
+  const beforeBigMap = viewRequests.length;
+  await opens('server').click();
+  await frame('server').waitFor();
+  await panel.getByText('Codice · Fisico · 308 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  await canvas.getByRole('button', { name: 'altri 132, contiene 132 elementi, gruppo', exact: true }).waitFor();
+  await opens('altri 132').click();
+  await panel.getByText('Codice · Fisico · 439 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  await opens('altri 132').waitFor({ state: 'detached' });
+  mode.bigGroup = false;
+  await closes('server').click();
+  await frame('server').waitFor({ state: 'detached' });
+  await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  assert.equal(await main.getByRole('alert').count(), 0);
+  assert.equal(await main.getByText(/no group to open/).count(), 0);
+  assert.deepEqual(viewRequests.slice(beforeBigMap).map(r => r.open), [['component:server'], ['component:server', 'more:component:server#1'], []]);
+  await fitAll();
+  // Compact view on the map (T2.D.10): smaller logo/icon + name nodes without second line, persisted in daodan-map-v1.
+  const compactMap = main.getByRole('button', { name: 'Compatta', exact: true });
+  const fullMap = main.getByRole('button', { name: 'Estesa', exact: true });
+  await compactMap.click();
+  await canvas.and(page.locator('[data-compact]')).waitFor();
+  await canvas.getByRole('button', { name: 'web, contiene 3 elementi', exact: true }).waitFor();
+  assert.equal(await canvas.getByText('componente', { exact: true }).count(), 0);
+  assert.equal(await compactMap.getAttribute('aria-pressed'), 'true');
+  await page.reload();
+  await canvas.and(page.locator('[data-compact]')).waitFor();
+  await canvas.getByRole('button', { name: 'web, contiene 3 elementi', exact: true }).waitFor();
+  assert.equal(await compactMap.getAttribute('aria-pressed'), 'true');
+  await fullMap.click();
+  await canvas.and(page.locator(':not([data-compact])')).waitFor();
+  await canvas.getByRole('button', { name: 'web, contiene 3 elementi, componente', exact: true }).waitFor();
+  // Renamed node on the map (T2.D.13): search finds both names and NodeDetails shows «Nome dell’analisi».
+  mode.mapRenamed = { manual: 'Pagamenti', original: 'MotoreOrdini' };
+  await page.reload();
+  await thing('Pagamenti').waitFor();
+  await search.fill('Pagamenti');
+  await thing('web').waitFor({ state: 'detached' });
+  await thing('Pagamenti').waitFor();
+  await search.fill('MotoreOrdini');
+  await thing('web').waitFor({ state: 'detached' });
+  await thing('Pagamenti').waitFor();
+  await search.fill('');
+  await thing('web').waitFor();
+  await thing('Pagamenti').click();
+  await details.getByRole('heading', { name: 'Pagamenti', exact: true }).waitFor();
+  assert.match(await details.innerText(), /Tipo\s+componente[\s\S]*Posizione\s+interno[\s\S]*Nome dell’analisi\s+MotoreOrdini/);
+  await closeIn(details);
+  await details.waitFor({ state: 'hidden' });
+  mode.mapRenamed = null;
+  // Profile selector, order invariance (architettura.md:141), and flow divergences (architettura.md:160) on the map (T2.F.5).
+  mode.profiles = true;
+  await page.reload();
+  await thing('server').waitFor();
+  const profilePicker = panel.getByRole('combobox', { name: 'Profilo', exact: true });
+  const pickProfile = async option => {
+    await profilePicker.click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+  };
+  await profilePicker.waitFor();
+  assert.match(await profilePicker.innerText(), /Tutti i profili/);
+  await canvas.locator('.react-flow__edge[data-id="e:server->stripe @kubernetes-manifests"]').waitFor({ state: 'attached' });
+  await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'attached' });
+  // Order invariance: select profile then open group === open group then select profile.
+  const fitAllUnculled = async () => {
+    await fitAll();
+    const zoomOut = canvas.getByRole('button', { name: 'Riduci', exact: true });
+    for (let n = 0; n < 3; n += 1) await zoomOut.click();
+    await rest();
+  };
+  await pickProfile('kubernetes-manifests');
+  await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'detached' });
+  await opens('web').click();
+  await frame('web').waitFor();
+  await rest();
+  await fitAllUnculled();
+  const profileThenOpen = await canvasSnapshot();
+  assert.equal(profileThenOpen.nodes.length, 11);
+  await closes('web').click();
+  await frame('web').waitFor({ state: 'detached' });
+  await rest();
+  await fitAll();
+  await pickProfile('Tutti i profili');
+  await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'attached' });
+  await opens('web').click();
+  await frame('web').waitFor();
+  await rest();
+  await pickProfile('kubernetes-manifests');
+  await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'detached' });
+  await rest();
+  await fitAllUnculled();
+  const openThenProfile = await canvasSnapshot();
+  assert.deepEqual(profileThenOpen, openThenProfile);
+  await closes('web').click();
+  await frame('web').waitFor({ state: 'detached' });
+  await rest();
+  await fitAll();
+  await pickProfile('Tutti i profili');
+  await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'attached' });
+  // Flow divergence: shows both branches' config/code sites and declared grade, and switches profile from branch action.
+  const payDiv = row(/^pay[\s\S]*1 divergenza/);
+  await payDiv.click();
+  const mapDivList = flowPanel.getByRole('list', { name: 'Divergenze tra profili', exact: true });
+  await mapDivList.waitFor();
+  await mapDivList.getByRole('button', { name: /^server · 2 rami/ }).click();
+  const mapDivDetail = flowPanel.getByRole('region', { name: 'Divergenza: server', exact: true });
+  await mapDivDetail.waitFor();
+  const mapDivText = await mapDivDetail.innerText();
+  assert.match(mapDivText, /kubernetes-manifests[\s\S]*kubernetes-manifests\/config\.yaml:28[\s\S]*server\/payments\.ts:22[\s\S]*dichiarata/);
+  assert.match(mapDivText, /ledgermonolith[\s\S]*src\/ledgermonolith\/config\.yaml:31[\s\S]*server\/payments\.ts:22[\s\S]*dichiarata/);
+  await mapDivDetail.getByRole('button', { name: 'Mostra profilo ledgermonolith', exact: true }).click();
+  await canvas.locator('.react-flow__edge[data-id="e:server->stripe @kubernetes-manifests"]').waitFor({ state: 'detached' });
+  await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'attached' });
+  assert.match(await profilePicker.innerText(), /ledgermonolith/);
+  await mapDivDetail.getByRole('button', { name: 'Tutti i profili', exact: true }).click();
+  await canvas.locator('.react-flow__edge[data-id="e:server->stripe @kubernetes-manifests"]').waitFor({ state: 'attached' });
+  mode.profiles = false;
+  await page.reload();
+  await thing('server').waitFor();
+  await fitAll();
+  // A thing moves from the keyboard, and Riordina puts it back.
   await thing('Cliente').waitFor();
   await rest();
   const reset = canvas.getByRole('button', { name: 'Riordina', exact: true });
@@ -1515,7 +1841,7 @@ try {
   await reset.waitFor({ state: 'detached' });
   await rest();
   assert.deepEqual(await viewAt('Cliente'), start);
-  // What a press moves glides, and with the system's reduced motion it jumps.
+  // Motion glides unless prefers-reduced-motion is active.
   await page.evaluate(label => document.addEventListener('transitionrun', event => {
     if (event.propertyName === 'transform' && event.target.closest(`[aria-label="${label}"]`)) window.glided = true;
   }, true), 'Naviga il grafo');
@@ -1530,38 +1856,21 @@ try {
     await frame('web').waitFor({ state: 'detached' });
     await rest();
   }
+  await fitAll();
   // The skip link goes to the content.
   await page.getByRole('link', { name: 'Vai al contenuto' }).press('Enter');
   await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN');
-  // The views are places of the bar.
-  const view = name => page.getByRole('button', { name: new RegExp(`^${name}`) });
-  assert.equal(await view('Logica').getAttribute('aria-current'), 'page');
-  await view('Fisica').click();
-  await page.getByRole('main', { name: 'Mappa fisica' }).waitFor();
-  await thing('shop').waitFor();
-  assert.equal(await view('Fisica').getAttribute('aria-current'), 'page');
-  assert.equal(await view('Logica').getAttribute('aria-current'), null);
-  await choose('Vista logica');
-  await page.getByRole('main', { name: 'Mappa logica' }).waitFor();
-  await view('Logica').press('ArrowRight');  // by keyboard: the arrows go from a view to the next, Enter goes to it
-  await page.waitForFunction(() => document.activeElement?.textContent === 'Fisica');
-  await page.keyboard.press('Enter');
-  await page.getByRole('main', { name: 'Mappa fisica' }).waitFor();
-  await page.keyboard.press('ArrowLeft');
-  await page.waitForFunction(() => document.activeElement?.textContent === 'Logica');
-  await page.keyboard.press('Enter');
-  await page.getByRole('main', { name: 'Mappa logica' }).waitFor();
   // The palette, by its key and by its button; its Escape closes it and nothing else.
   await page.getByRole('button', { name: 'Comandi', exact: true }).click();
   await palette.waitFor();
   await page.keyboard.press('Escape');
   await palette.waitFor({ state: 'detached' });
-  // What the project is, in the inspector: opened by its button or its command, closed by Escape or by its button.
+  // Project information in the inspector.
   assert.equal(await info.count(), 0);
   await infoButton.click();
   await info.waitFor();
   await main.getByRole('button', { name: 'Informazioni sul progetto', pressed: true }).waitFor();
-  assert.match(await info.innerText(), /shop[\s\S]*Collegamenti di dati[\s\S]*Tecnologie[\s\S]*React[\s\S]*framework[\s\S]*web\/checkout\.tsx/);
+  assert.match(await info.innerText(), /shop[\s\S]*File analizzati[\s\S]*Tecnologie[\s\S]*React[\s\S]*framework[\s\S]*web\/checkout\.tsx/);
   assert.ok(await selectable(info.getByText('web/checkout.tsx', { exact: true })));
   await until(() => logoIn(info.getByRole('term').filter({ hasText: 'React' })), 'the logo of a technology');
   assert.equal(await info.getByRole('list', { name: 'File di React' }).getByRole('listitem').count(), 8);
@@ -1571,7 +1880,7 @@ try {
   await palette.waitFor();
   await page.keyboard.press('Escape');
   await palette.waitFor({ state: 'detached' });
-  assert.ok(await info.isVisible());  // the palette took that Escape
+  assert.ok(await info.isVisible());
   await page.keyboard.press('Escape');
   await info.waitFor({ state: 'hidden' });
   await choose('Informazioni sul progetto');
@@ -1580,43 +1889,59 @@ try {
   await info.waitFor({ state: 'hidden' });
   await infoButton.click();
   await info.waitFor();
-  await infoButton.click();  // pressed again, it closes
+  await infoButton.click();
   await info.waitFor({ state: 'hidden' });
-  // The sidebar's places: the whole map, or a flow, whose steps are in the inspector.
+  // Flows in the sidebar, read from /api/flow.
   const current = locator => locator.getAttribute('aria-current');
   assert.equal(await current(whole), 'page');
   const pay = row(/^pay\b.*\b8\s*passi$/);
-  await page.evaluate(() => { window.holdLayout = true; });
   await pay.click();
-  // Its layout is waited for: that is said, and the last one stays, with no number of the flow just chosen.
-  await line('Dispongo il grafo…').waitFor();
-  assert.deepEqual([await thing('web').count(), await canvas.getByRole('button', { name: /, pass[oi] \d/ }).count(), await busy.count()], [1, 0, 1]);
-  await page.evaluate(() => { window.holdLayout = false; window.heldLayout(); });
-  await line('Dispongo il grafo…').waitFor({ state: 'detached' });
   await flowPanel.getByRole('heading', { name: 'pay', exact: true }).waitFor();
   assert.deepEqual([await current(pay), await pay.getAttribute('aria-pressed'), await current(whole)], ['page', null, null]);
   const steps = flowPanel.getByRole('list', { name: 'Passi del flusso', exact: true }).getByRole('listitem');
   assert.equal(await steps.count(), 8);
-  assert.match(await steps.first().innerText(), /1\. pay chiama apiPost[\s\S]*web\/checkout\.tsx:12 · diretto/);
+  assert.match(await steps.first().innerText(), /1\. web chiama web[\s\S]*web\/checkout\.tsx:12 · diretto/);
   assert.ok(await selectable(steps.first().getByText('web/checkout.tsx:12', { exact: false })));
-  await page.keyboard.press('Escape');  // closing leaves the flow chosen, and its place shows its steps again
+  // Bidirectional step <-> edge selection and openable proof (T2.D.9).
+  const webToServer = canvas.getByRole('button', { name: 'web verso server, 1 import', exact: true });
+  const serverToStripe = canvas.getByRole('button', { name: 'server verso card payment provider, 1 utilizzo', exact: true });
+  const mapStep2 = steps.nth(1).getByRole('button', { name: /^2\. web chiama server/ });
+  const mapStep5 = steps.nth(4).getByRole('button', { name: /^5\. server usa card payment provider/ });
+  await mapStep2.click();
+  await webToServer.and(page.locator('[aria-current="true"]')).waitFor({ state: 'attached' });
+  assert.deepEqual([await current(mapStep2), await current(serverToStripe)], ['true', null]);
+  await flowPanel.getByRole('button', { name: 'Prova del passo 2', exact: true }).click();
+  await flowPanel.getByRole('region', { name: 'Prova del passo 2', exact: true }).getByText('web/api.ts:4', { exact: true }).waitFor();
+  await serverToStripe.evaluate(el => el.focus());
+  await page.keyboard.press('Enter');
+  await mapStep5.and(page.locator('[aria-current="true"]')).waitFor();
+  await serverToStripe.and(page.locator('[aria-current="true"]')).waitFor({ state: 'attached' });
+  assert.ok(await flowPanel.isVisible());
+  assert.deepEqual([await current(mapStep2), await current(serverToStripe)], [null, 'true']);
+  await mapStep5.focus();
+  await page.keyboard.press('Escape');
   await flowPanel.waitFor({ state: 'hidden' });
   assert.equal(await current(pay), 'page');
-  // On the canvas its nodes have the numbers of its steps, and its lines are a kind of their own.
-  await thing('web, passi 1 e 2').waitFor();  // every step a node has a part in
+  // On the canvas its nodes have step numbers and its lines are a kind of their own.
+  await thing('web, passi 1 e 2').waitFor();
   await thing('server, passi 2, 3, 4, 5, 6, 7 e 8').waitFor();
   await thing('card payment provider, passo 5').waitFor();
   await kindOfLine('Linee del flusso').waitFor();
   assert.match(await kindOfLine('Linee del flusso').innerText(), /Linee del flusso\s*4/);
-  // Asked for again, what it goes through comes back into the view it was moved out of.
   await panAway();
   await comes('web, passi 1 e 2', false);
   await pay.click();
   await flowPanel.waitFor();
   await comes('web, passi 1 e 2');
   await comes('card payment provider, passo 5');
-  // With a group open its steps are on what it holds.
+  // Opening a group re-fetches /api/flow with open groups and keeps the prior layout visible while ELK lays out the new one.
+  await page.evaluate(() => { window.holdLayout = true; window.heldLayout = null; });
   await opens('web').click();
+  await page.waitForFunction(() => typeof window.heldLayout === 'function');
+  await line('Dispongo il grafo…').waitFor();
+  assert.deepEqual([await thing('web, passi 1 e 2').count(), await frame('web').count(), await busy.count()], [1, 0, 1]);
+  await page.evaluate(() => { window.holdLayout = false; window.heldLayout(); });
+  await line('Dispongo il grafo…').waitFor({ state: 'detached' });
   await frame('web').waitFor();
   await thing('checkout.tsx, passo 1').waitFor();
   await thing('api.ts, passi 1 e 2').waitFor();
@@ -1624,17 +1949,19 @@ try {
   await thing('web, passi 1 e 2').waitFor();
   await row(/^nightlyReconcile\b.*\bincompleto\s*2\s*passi$/).click();
   await flowPanel.getByRole('heading', { name: 'nightlyReconcile', exact: true }).waitFor();
+  assert.match(await flowPanel.getByRole('list', { name: 'Confini dei gruppi chiusi', exact: true }).innerText(), /entra in Pagamenti da a\.py · charge \(passo 1\)[\s\S]*esce da Pagamenti da b\.py · record \(passo 2\)/);
+  await flowPanel.getByText(/da dimostrare: nessun arco dentro Pagamenti lega a\.py · charge a b\.py · record/).waitFor();
   await flowPanel.getByRole('list', { name: 'Dove si ferma la prova' }).getByText('call to refund is unresolved').waitFor();
   const long = row(/^Flusso lungo\b.*\b43\s*passi$/);
   await long.click();
   await flowPanel.getByRole('heading', { name: 'Flusso lungo', exact: true }).waitFor();
-  assert.equal(await steps.count(), 40);  // the others are behind a row that says how many, and go on counting
+  assert.equal(await steps.count(), 40);
   await flowPanel.getByRole('button', { name: 'Altri 3 passi' }).click();
   const others = flowPanel.getByRole('list', { name: 'Altri 3 passi' }).getByRole('listitem');
   await others.first().waitFor();
   assert.equal(await others.count(), 3);
   assert.match(await others.first().innerText(), /^41\. /);
-  // The sidebar's things: an element chosen is in the inspector, over the flow.
+  // Selecting an element in the sidebar opens its details over the flow.
   await row(/^web/).click();
   await details.getByRole('heading', { name: 'web', exact: true }).waitFor();
   await flowPanel.waitFor({ state: 'hidden' });
@@ -1643,20 +1970,19 @@ try {
   assert.equal(await current(long), 'page');
   const listed = name => details.getByRole('list', { name, exact: true }).getByRole('listitem');
   assert.match(await details.innerText(), /Schermate del negozio[\s\S]*Tipo\s+componente\s+Posizione\s+interno[\s\S]*React[\s\S]*framework/);
-  assert.equal(await listed('Collegamenti visibili').count(), 4);
-  assert.ok((await listed('Collegamenti visibili').allInnerTexts()).includes('→ API gateway usa'));
+  assert.equal(await listed('Collegamenti visibili').count(), 3);
+  assert.ok((await listed('Collegamenti visibili').allInnerTexts()).includes('→ API gateway 1 utilizzo'));
   assert.equal(await listed('Evidenze').count(), 8);
   await details.getByRole('button', { name: '1 altra evidenza' }).click();
   await listed('1 altra evidenza').getByText('web/part8.tsx:9').waitFor();
   assert.match(await details.innerText(), /Lacune[\s\S]*shared_member/);
-  // One live region, with the name alone, which stays while what is chosen changes.
+  // One live region, with the name alone, staying connected as selection changes.
   await page.evaluate(() => { window.liveRegion = document.querySelector('aside[aria-label="Dettaglio"] [aria-live="polite"]'); });
   await row(/^server/).click();
   await details.getByRole('heading', { name: 'server', exact: true }).waitFor();
   assert.deepEqual(await page.evaluate(() => [window.liveRegion.isConnected, window.liveRegion.textContent]), [true, 'server']);
   assert.equal(await details.locator('[aria-live]').count(), 1);
-  assert.equal(await listed('Collegamenti visibili').count(), 4);  // the view's relations: not the data links, nor a flow's steps
-  assert.ok(!(await listed('Collegamenti visibili').allInnerTexts()).some(text => text.includes('db/orders')));
+  assert.equal(await listed('Collegamenti visibili').count(), 5);
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
   assert.equal(await flowPanel.count(), 0);
@@ -1665,7 +1991,7 @@ try {
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"] [aria-current="page"]').textContent === 'Tutta la mappa');
   await thing('web, contiene 3 elementi').waitFor();
   await kindOfLine('Linee del flusso').waitFor({ state: 'detached' });
-  // What is chosen in the list is brought into the view of the canvas; where it is in it already, the view stays.
+  // What is chosen in the list is brought into view; when already in sight, view stays put.
   await panAway();
   await comes('card payment provider', false);
   await row(/^card payment provider/).click();
@@ -1683,49 +2009,7 @@ try {
   assert.deepEqual(await viewAt('card payment provider'), seen);
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
-  // A group is entered by the inspector's action, by its row's own control, or by a double press; «Su» goes back.
-  const still = async () => {  // once nothing slides
-    const places = async () => [(await view('Logica').boundingBox()).x, (await up.boundingBox()).x, (await infoButton.boundingBox()).x];
-    let last = [];
-    await until(async () => {
-      const now = await places(), same = now.join() === last.join();
-      last = now;
-      if (!same) await frames(15);
-      return same;
-    }, 'the controls at rest');
-    return last;
-  };
-  const before = await still();
-  await row(/^web/).click();
-  await details.getByRole('button', { name: 'Entra in web', exact: true }).click();
-  await place('Sistema / web').waitFor();
-  await details.waitFor({ state: 'hidden' });
-  assert.deepEqual(await still(), before);  // nothing moves with the place
-  await row('Entra in checkout.tsx').click();
-  await place('Sistema / web / checkout.tsx').waitFor();
-  await up.click();
-  await place('Sistema / web').waitFor();
-  await details.getByRole('heading', { name: 'checkout.tsx', exact: true }).waitFor();  // what was left is chosen, and in sight
-  await comes('checkout.tsx');
-  await closeIn(details);
-  await details.waitFor({ state: 'hidden' });
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
-  await row(/^server/).dblclick();
-  await place('Sistema / server').waitFor();
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
-  // The project's information, left for an element, does not come back with the group entered.
-  await infoButton.click();
-  await info.waitFor();
-  await row(/^web/).click();
-  await details.waitFor();
-  await details.getByRole('button', { name: 'Entra in web', exact: true }).click();
-  await details.waitFor({ state: 'hidden' });
-  assert.equal(await info.count(), 0);
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
-  // Ctrl+F is the search of the view; a search that leaves nothing says so, with the way back.
+  // Ctrl+F is the search of the view; a search that leaves nothing says so, with Azzera filtri.
   await page.keyboard.press('Control+f');
   assert.ok(await focused(search));
   await search.fill('zzzz');
@@ -1736,25 +2020,6 @@ try {
   await main.getByText('Nessun elemento visibile.').waitFor({ state: 'detached' });
   await thing('web').waitFor();
   assert.equal(await search.inputValue(), '');
-  // The type: its choices are those of the view, whatever the search hides, and the chosen one stays said.
-  const kind = main.getByRole('combobox', { name: 'Tipo di entità' });
-  await kind.click();
-  await page.getByRole('option', { name: 'componente', exact: true }).click();
-  await place('Sistema').filter({ hasText: '2 nodi' }).waitFor();
-  await thing('Cliente').waitFor({ state: 'detached' });
-  await thing('server').waitFor();
-  await search.fill('zzzz');
-  await main.getByText('Nessun elemento visibile.').waitFor();
-  assert.match(await kind.innerText(), /componente/);
-  await kind.click();
-  await page.getByRole('option', { name: 'dato', exact: true }).waitFor();
-  assert.deepEqual((await page.getByRole('option').allInnerTexts()).map(text => text.trim()), ['Tutti i tipi', 'componente', 'esterno', 'dato']);
-  await page.waitForFunction(() => document.activeElement?.closest('[role="listbox"]'));  // the list has the keys once it is open
-  await page.keyboard.press('Escape');
-  await page.getByRole('option').first().waitFor({ state: 'hidden' });
-  await main.getByRole('button', { name: /Azzera filtri \(\d+ nascosti\)/ }).click();
-  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).waitFor();
-  assert.match(await kind.innerText(), /Tutti i tipi/);
   // F6 and Shift+F6 go from a region to the next.
   await nav.getByRole('button').first().focus();
   await page.keyboard.press('F6');
@@ -1762,7 +2027,6 @@ try {
   await page.keyboard.press('Shift+F6');
   assert.ok(await nav.evaluate(el => el.closest('aside').contains(document.activeElement)));
   // The rail is the person's choice, and from 620 to 850 the frame's.
-  // Its button is at the head, with the name of the list and its count, and the choice is kept.
   const head = page.locator('[data-slot="sidebar-row"]').filter({ hasText: /^Mappa\s*8/ });
   const smaller = page.getByRole('button', { name: 'Riduci la barra laterale' });
   assert.ok((await smaller.boundingBox()).y < (await whole.boundingBox()).y);
@@ -1771,7 +2035,7 @@ try {
   await page.getByRole('button', { name: 'Espandi la barra laterale' }).waitFor();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"]').getBoundingClientRect().width < 100);
   assert.equal(await page.evaluate(() => localStorage.getItem('daodan.sidebar')), 'collapsed');
-  assert.deepEqual([await whole.isVisible(), await elements.count()], [true, 0]);  // the places, and no things
+  assert.deepEqual([await whole.isVisible(), await elements.count()], [true, 0]);
   await page.getByRole('button', { name: 'Espandi la barra laterale' }).click();
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"]').getBoundingClientRect().width > 200);
   // Light, dark and the system's theme, kept for both pages.
@@ -1782,94 +2046,51 @@ try {
   await page.emulateMedia({ colorScheme: 'dark' });
   await schemeIs(page, 'dark');
 
-  await page.setViewportSize({ width: 700, height: 820 });  // the sidebar is the rail: the places as icons, with their names, and no things
+  await page.setViewportSize({ width: 700, height: 820 });
   await page.waitForFunction(() => document.querySelector('nav[aria-label="Mappa"]').getBoundingClientRect().width < 100);
   assert.deepEqual([await whole.isVisible(), await row(/^pay/).isVisible(), await elements.count()], [true, true, 0]);
   assert.ok(await fits());
-  // The ranks go down where the sidebar is the rail, and along where it is whole.
   const ranks = async () => {
-    const [from, to] = await Promise.all(['web', 'API gateway'].map(name => thing(name).boundingBox()));
-    return to.y > from.y + from.height ? 'down' : to.x > from.x + from.width ? 'right' : '';
+    const [from, ...targets] = await Promise.all(['server', 'db/orders', 'queue/receipts'].map(name => thing(name).boundingBox()));
+    if (!from || targets.some(box => !box)) return '';
+    if (targets.every(to => to.x > from.x + from.width)) return 'right';
+    if (targets.every(to => to.y > from.y + from.height)) return 'down';
+    return '';
   };
-  await thing('API gateway').waitFor();
+  await thing('db/orders').waitFor();
   await until(async () => await ranks() === 'down', 'the ranks down');
-  await page.setViewportSize({ width: 900, height: 820 });  // the inspector covers the end of the content, not modal
+  await page.setViewportSize({ width: 900, height: 820 });
   await until(async () => await ranks() === 'right', 'the ranks along');
+  await rest();
   await infoButton.click();
   const overlay = page.getByRole('dialog', { name: 'Informazioni sul progetto' });
   await overlay.waitFor();
   await closeIn(overlay);
   await overlay.waitFor({ state: 'detached' });
   const sheet = page.getByRole('dialog', { name: 'Dettaglio' });
-  await thing('web').waitFor();
+  await thing('server').waitFor();
   await busy.waitFor({ state: 'detached' });
-  await thing('web').click();
+  await thing('server').click();
   await sheet.waitFor();
   await closeIn(sheet);
   await sheet.waitFor({ state: 'detached' });
-  await page.setViewportSize({ width: 390, height: 820 });  // the sidebar is a drawer, and the views are at the foot
+  await page.setViewportSize({ width: 390, height: 820 });
   const drawer = page.getByRole('dialog', { name: 'Mappa' });
   await page.getByRole('button', { name: 'Apri il menu' }).click();
   await drawer.getByRole('button', { name: /^web/ }).waitFor();
   await page.keyboard.press('Escape');
   await drawer.waitFor({ state: 'detached' });
-  await page.getByRole('button', { name: 'Apri il menu' }).click();  // an element chosen there closes it and shows its details
+  await page.getByRole('button', { name: 'Apri il menu' }).click();
   await drawer.getByRole('button', { name: /^web/ }).click();
   await drawer.waitFor({ state: 'detached' });
   await sheet.waitFor();
   await closeIn(sheet);
   await sheet.waitFor({ state: 'detached' });
   assert.ok((await canvas.boundingBox()).height >= 200);
-  const footViews = page.getByRole('toolbar', { name: 'Viste', exact: true });
-  assert.equal(await view('Logica').count(), 1);
-  await footViews.getByRole('button', { name: 'Fisica' }).click();
-  await page.getByRole('main', { name: 'Mappa fisica' }).waitFor();
-  await footViews.getByRole('button', { name: 'Logica' }).click();
-  await page.getByRole('main', { name: 'Mappa logica' }).waitFor();
   assert.ok(await fits());
   await page.setViewportSize({ width: wide, height: 850 });
 
-  // Another export, chosen or dropped, takes the place of the map; a file that holds none says why, and the map stays.
-  const opener = page.getByRole('dialog', { name: 'Apri altro export' });
-  const zone = opener.getByRole('button', { name: 'Trascina qui un export, o scegli il file' });
-  const problem = text => opener.getByRole('alert').filter({ hasText: text });
-  const exported = id => JSON.stringify({ ...envelope, meta: { ...envelope.meta, run_id: id } });
-  const give = async (name, mimeType, text) => {
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), zone.click()]);
-    await chooser.setFiles({ name, mimeType, buffer: Buffer.from(text) });
-  };
-  await openOther.click();
-  await opener.waitFor();
-  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label')?.startsWith('Trascina qui'));
-  await give('mappa.png', 'image/png', 'x');
-  await problem('Serve un file JSON.').waitFor();
-  await give('altro.json', 'application/json', '{"schema":"altro"}');
-  await problem('altro.json non è un export leggibile: schema sconosciuto: altro').waitFor();
-  await give('rotto.json', 'application/json', 'not json');
-  await problem('rotto.json non è un export leggibile: non è JSON').waitFor();
-  await page.keyboard.press('Escape');
-  await opener.waitFor({ state: 'detached' });
-  await line('shop · run fixture').waitFor();
-  await openOther.click();
-  await opener.waitFor();
-  assert.equal(await opener.getByRole('alert').count(), 0);
-  await give('scelto.json', 'application/json', exported('scelto'));
-  await opener.waitFor({ state: 'detached' });
-  await line('shop · run scelto · dal file scelto.json').waitFor();
-  await thing('web').waitFor();
-  await page.waitForFunction(() => document.activeElement?.textContent === 'Apri altro export');  // the focus goes back
-  await openOther.click();
-  await opener.waitFor();
-  const dropped = await page.evaluateHandle(text => {
-    const data = new DataTransfer();
-    data.items.add(new File([text], 'lasciato.json', { type: 'application/json' }));
-    return data;
-  }, exported('lasciato'));
-  await zone.dispatchEvent('drop', { dataTransfer: dropped });
-  await opener.waitFor({ state: 'detached' });
-  await line('shop · run lasciato').waitFor();
-
-  let runsBusy = 1;  // a busy project has runs all the same: its page does not fall back on a static export
+  let runsBusy = 1;  // a busy project has runs all the same: its page does not fall back to standalone
   await context.route('**/api/runs', route => {
     runsBusy -= 1;
     return route.fulfill(runsBusy < 0 ? { json: { runs: [] } } : { status: 503, json: { error: 'project lock is held by another helper' } });
@@ -1887,16 +2108,14 @@ try {
   await page.reload();
   const noRuns = main.getByText('Creane uno qui sotto, o avvia una mappa nella sessione.');
   await page.getByText('Daodan è occupato, riprovo', { exact: true }).waitFor();
-  await main.getByRole('progressbar', { name: "Carico l'export…" }).waitFor();
+  await main.getByRole('progressbar', { name: 'Carico la mappa…' }).waitFor();
   await noRuns.waitFor();
   await line('Nessun run').waitFor();
   await nav.getByText('Nessuna mappa: non ci sono run.').waitFor();
-  await page.keyboard.press('Control+f');  // no map, no search
+  await page.keyboard.press('Control+f');
   await page.getByText('Questa vista non ha una ricerca.').waitFor();
-  // With no run the session is in sight under the words that say so, and its form makes the first run.
   const session = main.getByRole('region', { name: 'Sessione e review', exact: true });
-  // Each list is asked by itself: one that is not read says so and can be asked again, beside one that is.
-  await session.getByRole('progressbar', { name: 'Carico i finding…' }).waitFor();  // a busy one is no failure
+  await session.getByRole('progressbar', { name: 'Carico i finding…' }).waitFor();
   await session.getByText('Nessun finding: compaiono quando la sessione chiude una review.').waitFor();
   const listOf = name => session.getByRole('region', { name: new RegExp(`^${name}\\b`) });
   const unread = name => listOf(name).getByRole('alert');
@@ -1908,14 +2127,14 @@ try {
   asks.held.resolve();
   await session.getByText('Nessuna richiesta.').waitFor();
   assert.ok((await session.boundingBox()).y > (await noRuns.boundingBox()).y);
-  assert.ok(await openOther.isDisabled());
-  // Where the controls are, in the header and, on a tighter window, with the filters: nothing moves when the choice of the run comes.
+  // Header controls stay in place when the run picker arrives.
   const controls = async () => {
     const places = [];
     for (const width of [1100, wide]) {
       await page.setViewportSize({ width, height: 850 });
       await infoButton.filter({ hasText: width < 1200 ? /^Informazioni$/ : /progetto$/ }).waitFor();
-      for (const control of [openOther, up]) { const { x, y } = await control.boundingBox(); places.push(Math.round(x), Math.round(y)); }
+      const { x, y } = await infoButton.boundingBox();
+      places.push(Math.round(x), Math.round(y));
     }
     return places;
   };
@@ -1927,10 +2146,10 @@ try {
     await server.held.promise;
     return route.fulfill(server.refuses ? { status: 400, json: { error: server.refuses } } : { json: {} });
   });
-  const said = text => session.getByRole('alert').filter({ hasText: text });  // what a form says is wrong, or the server refuses
+  const said = text => session.getByRole('alert').filter({ hasText: text });
   const runName = session.getByRole('textbox', { name: 'Nome del run' });
   const create = session.getByRole('button', { name: 'Crea il run', exact: true });
-  await create.click();  // a name is needed, as the server takes it
+  await create.click();
   await said('Scrivi il nome del run.').waitFor();
   assert.ok(await focused(runName));
   await runName.fill('Primo Run');
@@ -1941,20 +2160,20 @@ try {
   await runName.fill('primo-run');
   await create.click();
   await create.and(page.locator('[aria-busy="true"]')).waitFor();
-  await runName.press('Enter');  // a form that is sending is not sent again
+  await runName.press('Enter');
   server.held.resolve();
   await said('Richiesta non riuscita').waitFor();
   assert.match(await said('Richiesta non riuscita').innerText(), /Errore[\s\S]*Richiesta non riuscita[\s\S]*run già presente/);
   assert.deepEqual([server.posted, await runName.inputValue()], [[{ target: '.', run_id: 'primo-run' }], 'primo-run']);
   Object.assign(server, { refuses: '', runs: [{ run_id: 'primo-run', readable: true }] });
   await create.click();
-  await line('shop · run fixture').waitFor();
+  await line('shop · run primo-run').waitFor();
   assert.match(await main.getByRole('combobox', { name: 'Run' }).innerText(), /Run primo-run/);
   assert.deepEqual(await controls(), withNoRun);
-  assert.equal(await session.count(), 0);  // over a map it is behind its row
+  assert.equal(await session.count(), 0);
   await context.route('**/api/runs', route => route.fulfill({ json: { runs: [{ run_id: 'prima', readable: true }, { run_id: 'rotto', readable: false }, { run_id: 'demo', readable: true }] } }));
   await context.route('**/api/events?*', route => route.fulfill({ json: { events: [{ cursor: 1, timestamp: '10:00', event: 'phase_completed', message: 'fatto', phase: 2 }], next_cursor: 1, has_more: false } }));
-  mode.exportBroken = true;  // a run in progress has no readable export yet: its live event line shows all the same
+  mode.exportBroken = true;  // a run in progress with unreadable view still displays live events
   await page.reload();
   await main.getByRole('alert').waitFor();
   await line('10:00 · Fase completata · fase 2 · fatto').waitFor();
@@ -1969,35 +2188,18 @@ try {
   });
   await page.reload();
   await line('10:00 · Fase completata · fase 2 · fatto').waitFor();
-  const runPicker = main.getByRole('combobox', { name: 'Run' });  // the last readable run is the one shown
+  const runPicker = main.getByRole('combobox', { name: 'Run' });
   assert.match(await runPicker.innerText(), /Run demo/);
   await runPicker.click();
   await page.getByRole('option', { name: 'Run prima', exact: true }).waitFor();
   assert.equal(await page.getByRole('option').count(), 2);
-  const asked = page.waitForRequest(request => request.url().includes('/data/visual.json?run=prima'));
+  const asked = page.waitForRequest(request => request.url().includes('/api/view?run=prima'));
   await page.getByRole('option', { name: 'Run prima', exact: true }).click();
   await asked;
   assert.match(await runPicker.innerText(), /Run prima/);
-  await line('shop · run fixture').waitFor();
-  // An export opened there stays until a run is chosen, also the one it took the place of: a phase that ends, here at every poll,
-  // does not take it away, and what happens in the run is not said beside it.
-  await line('Fase completata').waitFor();
-  await openOther.click();
-  await opener.waitFor();
-  await give('aperto.json', 'application/json', exported('aperto'));
-  await opener.waitFor({ state: 'detached' });
-  await line('shop · run aperto · dal file aperto.json').waitFor();
-  assert.match(await runPicker.innerText(), /File aperto/);
-  await page.waitForTimeout(2500);
-  assert.deepEqual([await line('shop · run aperto · dal file aperto.json').count(), await line('Fase completata').count()], [1, 0]);
-  await runPicker.click();
-  await page.getByRole('option', { name: 'Run prima', exact: true }).click();
-  await line('Fase completata').waitFor();
-  await line('shop · run fixture').waitFor();
-  assert.equal(await line('dal file').count(), 0);
-  assert.match(await runPicker.innerText(), /Run prima/);
+  await line('shop · run prima').waitFor();
 
-  // The session and its review, behind their row: drawn, and asked of the server, only while it is open.
+  // The session and its review, behind their disclosure row.
   const requests = [];
   let polls = 0;
   page.on('request', request => { if (new URL(request.url()).pathname === '/api/findings') polls += 1; });
@@ -2013,7 +2215,6 @@ try {
   await sessionRow.press('Enter');
   await session.getByText('Nessuna richiesta.').waitFor();
   assert.equal(await sessionRow.getAttribute('aria-expanded'), 'true');
-  // A route that has not answered yet is not asked again; one that fails at first says so, and the next poll reads it.
   await listOf('Finding').getByRole('progressbar', { name: 'Carico i finding…' }).waitFor();
   await page.waitForTimeout(2500);
   assert.equal(polls, 1);
@@ -2022,7 +2223,6 @@ try {
   assert.match(await unread('Finding').innerText(), /Finding non letti[\s\S]*risultati occupati/);
   results.refused = '';
   await session.getByRole('heading', { name: 'Finding · 2', exact: true }).waitFor();
-  // A request: what it asks, the text a feature needs, what the server refuses, and its state as the session moves it.
   const scope = session.getByRole('combobox', { name: 'Perimetro' });
   const send = session.getByRole('button', { name: 'Invia', exact: true });
   assert.match(await session.getByRole('combobox', { name: 'Cosa' }).innerText(), /Review/);
@@ -2035,13 +2235,6 @@ try {
   await said('Scrivi il nome della funzionalità.').waitFor();
   assert.deepEqual([requests, await focused(feature)], [[], true]);
   await feature.fill('Pagamenti');
-  // The other view is the same screen: the session stays open, with what was typed.
-  await choose('Vista fisica');
-  await page.getByRole('main', { name: 'Mappa fisica' }).waitFor();
-  assert.deepEqual([await sessionRow.getAttribute('aria-expanded'), await feature.inputValue()], ['true', 'Pagamenti']);
-  await choose('Vista logica');
-  await page.getByRole('main', { name: 'Mappa logica' }).waitFor();
-  assert.deepEqual([await sessionRow.getAttribute('aria-expanded'), await feature.inputValue()], ['true', 'Pagamenti']);
   server.refuses = 'troppe richieste aperte';
   await send.click();
   await said('troppe richieste aperte').waitFor();
@@ -2055,62 +2248,52 @@ try {
   assert.match(await request.innerText(), /#1 Review · Funzionalità[\s\S]*in attesa della sessione[\s\S]*Pagamenti/);
   Object.assign(requests[0], { state: 'done', message: 'Un finding' });
   await request.filter({ hasText: 'Un finding' }).filter({ hasText: 'conclusa' }).waitFor();
-  assert.deepEqual([await request.getByRole('button').count(), await selectable(request.getByText('Pagamenti'))], [0, true]);  // to read and copy
-  // The session's gaps are a note that is not announced; a finding says its severity and selects its file.
+  assert.deepEqual([await request.getByRole('button').count(), await selectable(request.getByText('Pagamenti'))], [0, true]);
   await session.getByText('Lacune · 1').waitFor();
   await session.getByText('lacuna della sessione').waitFor();
   assert.equal(await main.getByRole('alert').count(), 0);
   const findings = session.getByRole('list', { name: 'Finding', exact: true });
-  const unplaced = findings.getByRole('listitem').filter({ hasText: 'Senza file' });  // it goes nowhere: to read and copy
+  const unplaced = findings.getByRole('listitem').filter({ hasText: 'Senza file' });
   assert.match(await unplaced.innerText(), /file non indicato[\s\S]*gravità bassa[\s\S]*Senza file/);
   assert.deepEqual([await unplaced.getByRole('button').count(), await selectable(unplaced.getByText('Senza file'))], [0, true]);
   const finding = findings.getByRole('button', { name: /gravità alta/ });
   assert.match(await finding.innerText(), /web\/checkout\.tsx:12[\s\S]*Premessa[\s\S]*gravità alta/);
-  // Wherever the view is, the node that stands for the file is brought into it.
-  const zoomIn = () => canvas.getByRole('button', { name: 'Ingrandisci', exact: true }).click();
+  // Clicking a finding brings the visible node that holds the file into view and selects it.
   await row(/^card payment provider/).click();
   await details.getByRole('heading', { name: 'card payment provider', exact: true }).waitFor();
   await panAway();
   await comes('web', false);
   await finding.click();
-  await details.getByRole('heading', { name: 'checkout.tsx', exact: true }).waitFor();
+  await details.getByRole('heading', { name: 'web', exact: true }).waitFor();
   await comes('web');
   await thing('web').and(page.locator('[aria-current="true"]')).waitFor();
-  // One solid button in the whole page, the forms of the session in sight: the «Entra» of the details.
-  const enter = details.getByRole('button', { name: 'Entra in checkout.tsx', exact: true });
-  const fill = await enter.evaluate(el => getComputedStyle(el).backgroundColor);
+  // One solid button in the page while the session form is open: «Apri sul posto» in the inspector.
+  const openBtn = details.getByRole('button', { name: 'Apri web', exact: true });
+  const fill = await openBtn.evaluate(el => getComputedStyle(el).backgroundColor);
   const solid = (buttons, color) => buttons.filter(el => getComputedStyle(el).backgroundColor === color).map(el => el.getAttribute('aria-label') ?? el.textContent);
-  assert.deepEqual(await page.getByRole('button').evaluateAll(solid, fill), ['Entra in checkout.tsx']);
-  // Where the canvas draws no node of the file, the file is chosen and the view stays as the person left it.
-  await row('Entra in server').click();
-  await place('Sistema / server').waitFor();
-  await row(/^routes\.ts/).click();
-  await details.getByRole('heading', { name: 'routes.ts', exact: true }).waitFor();
-  await comes('routes.ts');
-  await rest();  // the canvas has its width beside the details
-  await zoomIn();
-  await rest();
-  const left = await viewAt('routes.ts');
+  assert.deepEqual(await page.getByRole('button').evaluateAll(solid, fill), ['Apri web']);
+  await openBtn.click();
+  await frame('web').waitFor();
   await finding.click();
   await details.getByRole('heading', { name: 'checkout.tsx', exact: true }).waitFor();
-  await frames(20);
-  await rest();
-  assert.deepEqual(await viewAt('routes.ts'), left);
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
-  await choose('Torna al sistema');
-  await place('Sistema').waitFor();
+  await closes('web').click();
+  await frame('web').waitFor({ state: 'detached' });
   await sessionRow.press('Enter');
   await session.waitFor({ state: 'detached' });
   const pollsAtClose = polls;
   await page.waitForTimeout(2500);
   assert.equal(polls, pollsAtClose);
 
+  // Confirm /data/visual.json was never requested across the whole map workflow.
+  assert.deepEqual(visualJsonRequests, []);
+
   // The theme the person picks on one page is followed live by the other one (the storage event).
   await choose('Tema chiaro');
   await schemeIs(page, 'light');
   const tab = await context.newPage(), app = await context.newPage();
-  const withToken = tab.waitForRequest(request => request.url().endsWith('/api/mark?id=stripe&token=prova'));  // a logo is asked for with the page's token
+  const withToken = tab.waitForRequest(request => request.url().endsWith('/api/mark?id=stripe&token=prova'));
   await tab.goto('http://daodan.test/?token=prova');
   await withToken;
   await schemeIs(tab, 'light');
@@ -2131,10 +2314,10 @@ try {
   await page.goto('http://daodan.test/app/?token=test');
   await page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name: /^Grafo/ }).click();
   const [popup] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Apri l’esploratore', exact: true }).click()]);
-  await popup.getByRole('main', { name: 'Mappa logica' }).waitFor();
+  await popup.getByRole('main', { name: 'Mappa', exact: true }).waitFor();
   assert.deepEqual([new URL(page.url()).pathname, popup.url(), await popup.getByRole('button', { name: says }).count()], ['/app/', 'http://daodan.test/?token=test&run=demo', 0]);
   await popup.keyboard.press('Control+k');
-  await popup.getByRole('option', { name: 'Vista logica' }).waitFor();
+  await popup.getByRole('option', { name: 'Informazioni sul progetto' }).waitFor();
   assert.equal(await popup.getByRole('option', { name: says }).count(), 0);
   await popup.close();
   // In a window of its own, what asks and an analysis that ends are said on the desktop too, until the person turns it off.
@@ -2181,7 +2364,7 @@ try {
       const link = win.getByRole('link', { name: 'Apri l’esploratore', exact: true });
       assert.equal(await link.getAttribute('target'), null);
       await link.click();
-      await win.getByRole('main', { name: 'Mappa logica' }).waitFor();
+      await win.getByRole('main', { name: 'Mappa', exact: true }).waitFor();
       assert.equal(win.url(), 'http://daodan.test/?token=test&run=demo');
     };
     const onGraph = async () => {

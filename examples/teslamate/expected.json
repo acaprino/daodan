@@ -1,0 +1,313 @@
+{
+  "languages": [
+    {"path": "elixir/lib/teslamate/application.ex", "language": "Elixir"},
+    {"path": "elixir/mix.exs", "language": "Elixir"},
+    {"path": "elixir/lib/teslamate_web/live/car_live/index.html.heex", "language": "HTML+EEX"},
+    {"path": "elixir/lib/teslamate_web/templates/drive/gpx.xml.eex", "language": "HTML+EEX"},
+    {"path": "elixir/assets/js/app.js", "language": "JavaScript"},
+    {"path": "elixir/assets/css/app.scss", "language": "SCSS"},
+    {"path": "website/src/css/custom.css", "language": "CSS"},
+    {"path": "rust/src/main.rs", "language": "Rust"},
+    {"path": "flake.nix", "language": "Nix"},
+    {"path": "entrypoint.sh", "language": "Shell"},
+    {"path": "grafana/dashboards.sh", "language": "Shell"},
+    {"path": "Dockerfile", "language": "Dockerfile"},
+    {"path": "grafana/Dockerfile", "language": "Dockerfile"},
+    {"path": "Makefile", "language": "Makefile"},
+    {"path": ".github/workflows/devops.yml", "language": "YAML"},
+    {"path": "grafana/dashboards/overview.json", "language": "JSON"},
+    {"path": "rust/Cargo.toml", "language": "TOML"},
+    {"path": "elixir/priv/gettext/default.pot", "language": "Gettext Catalog"},
+    {"path": "website/docs/development.mdx", "language": "MDX"}
+  ],
+  "excluded": [
+    {"path": "README.md", "why": "documentation"},
+    {"path": "CHANGELOG.md", "why": "documentation"},
+    {"path": "CONTRIBUTING", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "LICENSES/", "why": "documentation"},
+    {"path": "NOTICE", "why": "documentation"},
+    {"path": "SECURITY.md", "why": "documentation"},
+    {"path": "TRADEMARK.md", "why": "documentation"},
+    {"path": "website/README.md", "why": "documentation"},
+    {"path": "website/docs/", "why": "documentation"},
+    {"path": "treefmt.toml", "why": "generated"},
+    {"path": "elixir/priv/static/android-chrome-192x192.png", "why": "binary"},
+    {"path": "elixir/priv/static/android-chrome-512x512.png", "why": "binary"},
+    {"path": "elixir/priv/static/apple-touch-icon.png", "why": "binary"},
+    {"path": "elixir/priv/static/favicon-16x16.png", "why": "binary"},
+    {"path": "elixir/priv/static/favicon-32x32.png", "why": "binary"},
+    {"path": "elixir/priv/static/favicon.ico", "why": "binary"},
+    {"path": "elixir/priv/static/mstile-150x150.png", "why": "binary"},
+    {"path": "grafana/apple-touch-icon.png", "why": "binary"},
+    {"path": "grafana/favicon.png", "why": "binary"},
+    {"path": "website/static/img/favicon.ico", "why": "binary"},
+    {"path": "website/static/img/hass-dashboard.png", "why": "binary"},
+    {"path": "website/static/screenshots/", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "teslamate",
+      "kind": "mix-project",
+      "root": "elixir",
+      "manifest": "elixir/mix.exs",
+      "source_roots": ["elixir/lib"],
+      "depends_on": ["assets"],
+      "config": {
+        "entry_files": [
+          "elixir/lib/teslamate/application.ex",
+          "elixir/lib/teslamate_web/endpoint.ex",
+          "elixir/lib/teslamate/release.ex"
+        ],
+        "packages": ["TeslaMate", "TeslaMateWeb", "TeslaApi"]
+      }
+    },
+    {
+      "name": "assets",
+      "kind": "npm-package",
+      "root": "elixir/assets",
+      "manifest": "elixir/assets/package.json",
+      "source_roots": ["elixir/assets/js", "elixir/assets/css"],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "elixir/assets/js/app.js",
+          "elixir/assets/scripts/build.js"
+        ]
+      }
+    },
+    {
+      "name": "teslamate-rust",
+      "kind": "cargo-crate",
+      "root": "rust",
+      "manifest": "rust/Cargo.toml",
+      "source_roots": ["rust/src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["rust/src/main.rs", "rust/build.rs"]
+      }
+    },
+    {
+      "name": "teslamate",
+      "kind": "npm-package",
+      "root": "website",
+      "manifest": "website/package.json",
+      "source_roots": ["website/src"],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "website/docusaurus.config.js",
+          "website/src/pages/index.js"
+        ]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "grafana",
+      "manifest": null,
+      "source_roots": ["grafana"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["grafana/dashboards.sh"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": ".",
+      "manifest": null,
+      "source_roots": ["nix"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["entrypoint.sh", "flake.nix"]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "elixir", "version": "~> 1.19", "declared_in": "elixir/mix.exs#project.elixir"},
+    {"tool": "elixir", "version": "1.20.4", "declared_in": "Dockerfile"},
+    {"tool": "erlang", "version": "29", "declared_in": "Dockerfile"},
+    {"tool": "node", "version": "22", "declared_in": "Dockerfile"},
+    {"tool": "elixir", "version": "1.20.4", "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml#inputs.elixir-version"},
+    {"tool": "erlang", "version": "29", "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml#inputs.otp-version"},
+    {"tool": "node", "version": "20", "declared_in": ".node-version"},
+    {"tool": "elixir", "version": "1.20", "declared_in": "nix/flake-modules/package.nix#elixir"},
+    {"tool": "erlang", "version": "29", "declared_in": "nix/flake-modules/package.nix#beamPackages"},
+    {"tool": "rust", "version": "2024", "declared_in": "rust/Cargo.toml#package.edition"}
+  ],
+  "dependencies": [
+    {"unit": "elixir", "name": "castore", "declared": "~> 1.0", "resolved": "1.0.22", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "cloak_ecto", "declared": "~> 1.3", "resolved": "1.3.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "credo", "declared": "~> 1.7.1", "resolved": "1.7.19", "scope": "dev", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "dialyxir", "declared": "~> 1.4", "resolved": "1.4.9", "scope": "dev", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "ecto_sql", "declared": "~> 3.0", "resolved": "3.14.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "excoveralls", "declared": "~> 0.18.5", "resolved": "0.18.5", "scope": "test", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "finch", "declared": "~> 0.20", "resolved": "0.25.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "floki", "declared": "~> 0.38", "resolved": "0.38.5", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "fuse", "declared": "~> 2.5", "resolved": "2.5.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "gen_state_machine", "declared": "~> 3.0", "resolved": "3.0.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "gettext", "declared": "~> 1.0", "resolved": "1.0.2", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "jason", "declared": "~> 1.4", "resolved": "1.4.5", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "lazy_html", "declared": ">= 0.1.0", "resolved": "0.1.16", "scope": "test", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "localize", "declared": "~> 1.11", "resolved": "1.11.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "localize_web", "declared": "~> 1.0", "resolved": "1.4.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "meck", "declared": "~> 1.2", "resolved": "1.2.0", "scope": "test", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "mock", "declared": "~> 0.3", "resolved": "0.3.9", "scope": "test", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "nimble_csv", "declared": "~> 1.3", "resolved": "1.3.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix", "declared": "~> 1.8.9", "resolved": "1.8.17", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix_bakery", "declared": "~> 1.0", "resolved": "1.0.0", "scope": "build", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix_ecto", "declared": "~> 4.7", "resolved": "4.7.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix_html", "declared": "~> 4.3", "resolved": "4.4.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix_html_helpers", "declared": "~> 1.0", "resolved": "1.0.1", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix_live_reload", "declared": "~> 1.6", "resolved": "1.7.0", "scope": "dev", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix_live_view", "declared": "~> 1.2.8", "resolved": "1.2.15", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix_pubsub", "declared": "~> 2.0", "resolved": "2.4.1", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "phoenix_view", "declared": "~> 2.0", "resolved": "2.0.4", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "plug_cowboy", "declared": "~> 2.0", "resolved": "2.9.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "postgrex", "declared": ">= 0.0.0", "resolved": "0.23.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "ranch", "declared": "~> 2.2", "resolved": "2.4.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "srtm", "declared": "~> 0.9.0", "resolved": "0.9.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "tesla", "declared": "~> 1.14", "resolved": "1.23.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "timex", "declared": "~> 4.0", "resolved": "4.0.0", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "tortoise311", "declared": "~> 0.12", "resolved": "0.12.3", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "tzdata", "declared": "~> 1.1", "resolved": "1.2.2", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+    {"unit": "elixir", "name": "websockex", "declared": "~> 0.5", "resolved": "0.5.1", "scope": "runtime", "declared_in": "elixir/mix.exs"},
+
+    {"unit": "assets", "name": "@creativebulma/bulma-divider", "declared": "^1.1.0", "resolved": "1.1.0", "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "@creativebulma/bulma-tooltip", "declared": "^1.2.0", "resolved": "1.2.0", "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "@geoman-io/leaflet-geoman-free", "declared": "^2.20.8", "resolved": "2.20.8", "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "@mdi/font", "declared": "^7.4.47", "resolved": "7.4.47", "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "bulma-switch", "declared": "^2.0.4", "resolved": "2.0.4", "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "leaflet", "declared": "^1.9.4", "resolved": "1.9.4", "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "leaflet-control-geocoder", "declared": "^42.0.0", "resolved": "42.0.0", "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "phoenix", "declared": "file:../deps/phoenix", "resolved": null, "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "phoenix_html", "declared": "file:../deps/phoenix_html", "resolved": null, "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "phoenix_live_view", "declared": "file:../deps/phoenix_live_view", "resolved": null, "scope": "runtime", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "bulma", "declared": "^1.0.4", "resolved": "1.0.4", "scope": "dev", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "esbuild", "declared": "^0.28.2", "resolved": "0.28.2", "scope": "dev", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "esbuild-sass-plugin", "declared": "^3.7.0", "resolved": "3.7.0", "scope": "dev", "declared_in": "elixir/assets/package.json"},
+    {"unit": "assets", "name": "sass", "declared": "^1.108.2", "resolved": "1.108.2", "scope": "dev", "declared_in": "elixir/assets/package.json"},
+
+    {"unit": "teslamate-rust", "name": "clap", "declared": "4.6.7", "resolved": "4.6.9", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "opentelemetry", "declared": "0.33", "resolved": "0.33.1", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "opentelemetry-appender-tracing", "declared": "0.33", "resolved": "0.33.1", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "opentelemetry-otlp", "declared": "0.33", "resolved": "0.33.1", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "opentelemetry-semantic-conventions", "declared": "0.33", "resolved": "0.33.1", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "opentelemetry_sdk", "declared": "0.33", "resolved": "0.33.1", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "thiserror", "declared": "2", "resolved": "2.0.21", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "tokio", "declared": "1", "resolved": "1.54.1", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "tracing", "declared": "0.1", "resolved": "0.1.44", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "tracing-opentelemetry", "declared": "0.34", "resolved": "0.34.0", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+    {"unit": "teslamate-rust", "name": "tracing-subscriber", "declared": "0.3", "resolved": "0.3.23", "scope": "runtime", "declared_in": "rust/Cargo.toml"},
+
+    {"unit": "website", "name": "@docusaurus/core", "declared": "^3.10.2", "resolved": "3.10.2", "scope": "runtime", "declared_in": "website/package.json"},
+    {"unit": "website", "name": "@docusaurus/faster", "declared": "^3.10.2", "resolved": "3.10.2", "scope": "runtime", "declared_in": "website/package.json"},
+    {"unit": "website", "name": "@docusaurus/plugin-client-redirects", "declared": "^3.10.2", "resolved": "3.10.2", "scope": "runtime", "declared_in": "website/package.json"},
+    {"unit": "website", "name": "@docusaurus/preset-classic", "declared": "^3.10.2", "resolved": "3.10.2", "scope": "runtime", "declared_in": "website/package.json"},
+    {"unit": "website", "name": "classnames", "declared": "^2.5.1", "resolved": "2.5.1", "scope": "runtime", "declared_in": "website/package.json"},
+    {"unit": "website", "name": "react", "declared": "^19.3.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "website/package.json"},
+    {"unit": "website", "name": "react-dom", "declared": "^19.3.1", "resolved": "19.3.1", "scope": "runtime", "declared_in": "website/package.json"}
+  ],
+  "frameworks": [
+    {"name": "Phoenix", "unit": "elixir", "evidence": "elixir/mix.exs#L67"},
+    {"name": "Phoenix LiveView", "unit": "elixir", "evidence": "elixir/mix.exs#L74"},
+    {"name": "Ecto", "unit": "elixir", "evidence": "elixir/mix.exs#L53"},
+    {"name": "ExUnit", "unit": "elixir", "evidence": "elixir/test/test_helper.exs#L29"},
+    {"name": "esbuild", "unit": "assets", "evidence": "elixir/assets/scripts/build.js#L4"},
+    {"name": "Leaflet", "unit": "assets", "evidence": "elixir/assets/package.json#L14"},
+    {"name": "Bulma", "unit": "assets", "evidence": "elixir/assets/package.json#L21"},
+    {"name": "Tokio", "unit": "teslamate-rust", "evidence": "rust/Cargo.toml#L23"},
+    {"name": "Docusaurus", "unit": "website", "evidence": "website/docusaurus.config.js#L1"},
+    {"name": "React", "unit": "website", "evidence": "website/package.json#L18"}
+  ],
+  "services": [
+    {"name": "PostgreSQL", "kind": "database", "evidence": "elixir/config/runtime.exs#L117"},
+    {"name": "Grafana", "kind": "monitoring", "evidence": "grafana/Dockerfile#L11"},
+    {"name": "Eclipse Mosquitto", "kind": "queue", "evidence": "nix/flake-modules/devenv.nix#L88"},
+    {"name": "Tesla Owner API", "kind": "api", "evidence": "elixir/lib/tesla_api/vehicle.ex#L31"},
+    {"name": "Tesla Auth", "kind": "auth", "evidence": "elixir/lib/tesla_api/auth.ex#L16"},
+    {"name": "Tesla Streaming API", "kind": "streaming", "evidence": "elixir/lib/tesla_api/stream.ex#L44"},
+    {"name": "OpenStreetMap Nominatim", "kind": "geocoding", "evidence": "elixir/lib/teslamate/locations/geocoder.ex#L4"},
+    {"name": "OpenStreetMap Tile Server", "kind": "maps", "evidence": "elixir/lib/teslamate_web/components/map_components.ex#L10"},
+    {"name": "Google Maps", "kind": "maps", "evidence": "elixir/assets/js/hooks.js#L214"},
+    {"name": "Home Assistant", "kind": "iot", "evidence": "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex#L1"},
+    {"name": "GitHub", "kind": "api", "evidence": "elixir/lib/teslamate/updater.ex#L11"},
+    {"name": "OpenTelemetry Collector", "kind": "monitoring", "evidence": "rust/src/logging.rs#L127"}
+  ],
+  "connections": [
+    {
+      "kind": "asset-bundle",
+      "key": "elixir/priv/static/assets/app.js",
+      "provided_by": ["assets"],
+      "used_by": ["elixir"],
+      "evidence": ["elixir/assets/scripts/build.js", "elixir/mix.exs", "elixir/config/dev.exs"]
+    },
+    {
+      "kind": "compile-time-data",
+      "key": "grafana/dashboards/*.json",
+      "provided_by": ["grafana"],
+      "used_by": ["elixir"],
+      "evidence": ["elixir/lib/teslamate_web/views/layout_view.ex", "Dockerfile"]
+    },
+    {
+      "kind": "http-route",
+      "key": "/charge-cost/:id",
+      "provided_by": ["elixir"],
+      "used_by": ["grafana"],
+      "evidence": ["elixir/lib/teslamate_web/router.ex", "grafana/dashboards/charges.json"]
+    },
+    {
+      "kind": "http-route",
+      "key": "/drive/:id/gpx",
+      "provided_by": ["elixir"],
+      "used_by": ["grafana"],
+      "evidence": ["elixir/lib/teslamate_web/router.ex", "grafana/dashboards/internal/drive-details.json"]
+    },
+    {
+      "kind": "http-route",
+      "key": "/geo-fences/:id/edit",
+      "provided_by": ["elixir"],
+      "used_by": ["grafana"],
+      "evidence": ["elixir/lib/teslamate_web/router.ex", "grafana/dashboards/locations.json"]
+    },
+    {
+      "kind": "table",
+      "key": "postgres/cars,drives,positions,charges,charging_processes,states,updates,addresses,geofences,settings,car_settings",
+      "provided_by": ["elixir"],
+      "used_by": ["grafana"],
+      "evidence": ["elixir/lib/teslamate/repo.ex", "grafana/datasource.yml", "grafana/dashboards/overview.json"]
+    }
+  ],
+  "needs": {"container": false, "reason": ""},
+  "traps": [
+    "elixir/mix.exs (app: :teslamate) and website/package.json (name: \"teslamate\") both declare the package name \"teslamate\" for unrelated units.",
+    "elixir/assets/package.json declares file:../deps/phoenix, file:../deps/phoenix_html, and file:../deps/phoenix_live_view, which only exist after Mix fetches Hex dependencies into elixir/deps/.",
+    "elixir/mix.exs reads ../VERSION and elixir/lib/teslamate_web/views/layout_view.ex reads ../grafana/dashboards/*.json at compile time; rust/build.rs also reads ../VERSION.",
+    "Node.js version disagrees between .node-version (20, used by website/docs) and Dockerfile (NODE_MAJOR=22, used to build elixir/assets).",
+    "treefmt.toml at the repository root is generated from nix/flake-modules/formatter.nix and checked in CI via nix build .#check-treefmt-toml.",
+    "There is no committed docker-compose.yml; the four-container stack (teslamate, database, grafana, mosquitto) is documented in website/docs/installation/docker.md."
+  ],
+  "cases": [
+    "independent-units",
+    "shared-name",
+    "unit-no-name",
+    "no-build-file",
+    "version-disagree",
+    "version-range",
+    "version-in-image",
+    "locked-versions",
+    "build-only-dependency",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "service-in-infra",
+    "service-from-config",
+    "saas-service",
+    "framework-from-files",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

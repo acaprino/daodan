@@ -1,0 +1,5260 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "lldap",
+  "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+${{steps.toolchain.outputs.name}}",
+        "test",
+        "--verbose",
+        "--workspace"
+      ],
+      "shell": true,
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:47",
+      "has": "test --verbose --workspace",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "+${{steps.toolchain.outputs.name}}",
+            "build",
+            "--verbose",
+            "--workspace"
+          ],
+          "declared_in": ".github/workflows/rust.yml:45"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.91.0",
+            "at": ".github/workflows/rust.yml:40"
+          }
+        ]
+      },
+      "what": "Runs every unit and integration test of the sixteen crates.",
+      "note": "The integration tests of the server start its binary on ports 3890 and 17170.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "llvm-cov",
+        "--workspace",
+        "--no-report"
+      ],
+      "runner": "cargo llvm-cov",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:107",
+      "has": "cargo llvm-cov  --workspace --no-report",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "toolchain",
+            "install",
+            "nightly",
+            "--component",
+            "llvm-tools-preview",
+            "&&",
+            "rustup",
+            "component",
+            "add",
+            "llvm-tools-preview",
+            "--toolchain",
+            "stable-x86_64-unknown-linux-gnu"
+          ],
+          "declared_in": ".github/workflows/rust.yml:100"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-llvm-cov",
+            "at": ".github/workflows/rust.yml:102"
+          }
+        ]
+      },
+      "what": "Runs every test of the workspace with coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--workspace"
+      ],
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": ".github/copilot-instructions.md:18",
+      "has": "cargo test --workspace",
+      "also_in": [
+        "docs/nix-development.md:24",
+        "flake.nix:98"
+      ],
+      "what": "Runs every test of the workspace, as a developer does.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lldap"
+      ],
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "server/Cargo.toml:2",
+      "has": "name = \"lldap\"",
+      "evidence": [
+        "server/tests/ldap.rs:11",
+        "server/src/configuration.rs:688"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "a Unix system (the fixture uses nix and /dev/null)",
+            "at": "server/Cargo.toml:145"
+          }
+        ]
+      },
+      "port": 17170,
+      "port_in": "server/tests/common/env.rs:22",
+      "what": "Runs the ten unit tests of the server and its five integration tests, which start the binary and call it over HTTP and LDAP.",
+      "note": "The fixture sets the database address, the secrets and the administrator's password itself; the tests run one at a time (file_serial).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lldap_app"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "app/Cargo.toml:2",
+      "has": "name = \"lldap_app\"",
+      "evidence": "app/src/infra/schema.rs:28",
+      "what": "Runs the one unit test of the interface, on the host target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap_domain",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lldap_domain"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/domain/Cargo.toml:2",
+      "has": "name = \"lldap_domain\"",
+      "evidence": "crates/domain/src/types.rs:676",
+      "what": "Runs the two unit tests of the domain types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap_domain_handlers",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lldap_domain_handlers"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/domain-handlers/Cargo.toml:2",
+      "has": "name = \"lldap_domain_handlers\"",
+      "evidence": "crates/domain-handlers/src/handler.rs:196",
+      "what": "Runs the two unit tests of the handler traits.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap_graphql_server",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lldap_graphql_server"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/graphql-server/Cargo.toml:2",
+      "has": "name = \"lldap_graphql_server\"",
+      "evidence": [
+        "crates/graphql-server/src/mutation/mod.rs:575",
+        "crates/graphql-server/src/query/mod.rs:198"
+      ],
+      "what": "Runs the eleven unit tests of the GraphQL schema, on a mocked backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap_ldap",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lldap_ldap"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/ldap/Cargo.toml:2",
+      "has": "name = \"lldap_ldap\"",
+      "evidence": [
+        "crates/ldap/src/search.rs:486",
+        "crates/ldap/src/password.rs:227"
+      ],
+      "what": "Runs the unit tests of the LDAP operations, on a mocked backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap_sql_backend_handler",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lldap_sql_backend_handler"
+      ],
+      "runner": "cargo test",
+      "scope": "integration",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/sql-backend-handler/Cargo.toml:2",
+      "has": "name = \"lldap_sql_backend_handler\"",
+      "evidence": [
+        "crates/sql-backend-handler/src/sql_user_backend_handler.rs:493",
+        "crates/sql-backend-handler/src/sql_backend_handler.rs:166"
+      ],
+      "what": "Runs the tests of the SQL backend, on a SQLite database in memory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap_validation",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "lldap_validation"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "crates/validation/Cargo.toml:2",
+      "has": "name = \"lldap_validation\"",
+      "evidence": "crates/validation/src/attributes.rs:18",
+      "what": "Runs the two unit tests of the attribute name rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "bin/lldap",
+        "healthcheck"
+      ],
+      "runner": "lldap healthcheck",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:224",
+      "has": "bin/lldap healthcheck",
+      "also_in": [
+        ".github/workflows/docker-build-static.yml:237",
+        ".github/workflows/docker-build-static.yml:250",
+        ".github/workflows/docker-build-static.yml:341",
+        ".github/workflows/docker-build-static.yml:425",
+        ".github/workflows/docker-build-static.yml:436",
+        ".github/workflows/docker-build-static.yml:447"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "bin/lldap",
+            "run",
+            "&"
+          ],
+          "declared_in": ".github/workflows/docker-build-static.yml:222"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sleep",
+            "10s"
+          ],
+          "declared_in": ".github/workflows/docker-build-static.yml:223"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "mariadb",
+            "at": ".github/workflows/docker-build-static.yml:182"
+          },
+          {
+            "name": "postgresql",
+            "at": ".github/workflows/docker-build-static.yml:195"
+          }
+        ],
+        "env": [
+          {
+            "name": "LLDAP_DATABASE_URL",
+            "at": ".github/workflows/docker-build-static.yml:226"
+          },
+          {
+            "name": "LLDAP_LDAP_PORT",
+            "at": ".github/workflows/docker-build-static.yml:227"
+          },
+          {
+            "name": "LLDAP_HTTP_PORT",
+            "at": ".github/workflows/docker-build-static.yml:228"
+          },
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": ".github/workflows/docker-build-static.yml:229"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": ".github/workflows/docker-build-static.yml:230"
+          }
+        ],
+        "files": [
+          {
+            "name": "bin/lldap, the artifact of the build job",
+            "at": ".github/workflows/docker-build-static.yml:214"
+          }
+        ]
+      },
+      "what": "Checks that the server started on each database engine answers over LDAP and HTTP.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "ldapsearch",
+        "-H",
+        "ldap://localhost:3890",
+        "-LLL",
+        "-D",
+        "uid=dummyuser,ou=people,dc=example,dc=com",
+        "-w",
+        "$LDAP_BIND_PASSWORD",
+        "-s",
+        "One",
+        "-b",
+        "ou=people,dc=example,dc=com"
+      ],
+      "runner": "ldapsearch",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:358",
+      "has": "ldapsearch -H ldap://localhost:3890 -LLL",
+      "needs": {
+        "commands": [
+          {
+            "name": "bin/lldap run on SQLite, and the dummy user",
+            "at": ".github/workflows/docker-build-static.yml:339"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ldap-utils",
+            "at": ".github/workflows/docker-build-static.yml:335"
+          }
+        ]
+      },
+      "what": "Binds as the dummy user and searches the directory on SQLite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "ldapsearch",
+        "-H",
+        "ldap://localhost:3891",
+        "-LLL",
+        "-D",
+        "uid=dummyuser,ou=people,dc=example,dc=com",
+        "-w",
+        "$LDAP_BIND_PASSWORD",
+        "-s",
+        "One",
+        "-b",
+        "ou=people,dc=example,dc=com"
+      ],
+      "runner": "ldapsearch",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:455",
+      "has": "ldapsearch -H ldap://localhost:3891 -LLL",
+      "needs": {
+        "commands": [
+          {
+            "name": "bin/lldap run on PostgreSQL, after the import",
+            "at": ".github/workflows/docker-build-static.yml:423"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": ".github/workflows/docker-build-static.yml:268"
+          }
+        ]
+      },
+      "what": "Finds the dummy user after the move to PostgreSQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "ldapsearch",
+        "-H",
+        "ldap://localhost:3892",
+        "-LLL",
+        "-D",
+        "uid=dummyuser,ou=people,dc=example,dc=com",
+        "-w",
+        "$LDAP_BIND_PASSWORD",
+        "-s",
+        "One",
+        "-b",
+        "ou=people,dc=example,dc=com"
+      ],
+      "runner": "ldapsearch",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:457",
+      "has": "ldapsearch -H ldap://localhost:3892 -LLL",
+      "needs": {
+        "commands": [
+          {
+            "name": "bin/lldap run on MariaDB, after the import",
+            "at": ".github/workflows/docker-build-static.yml:434"
+          }
+        ],
+        "services": [
+          {
+            "name": "mariadb",
+            "at": ".github/workflows/docker-build-static.yml:283"
+          }
+        ]
+      },
+      "what": "Finds the dummy user after the move to MariaDB.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "ldapsearch",
+        "-H",
+        "ldap://localhost:3893",
+        "-LLL",
+        "-D",
+        "uid=dummyuser,ou=people,dc=example,dc=com",
+        "-w",
+        "$LDAP_BIND_PASSWORD",
+        "-s",
+        "One",
+        "-b",
+        "ou=people,dc=example,dc=com"
+      ],
+      "runner": "ldapsearch",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:459",
+      "has": "ldapsearch -H ldap://localhost:3893 -LLL",
+      "needs": {
+        "commands": [
+          {
+            "name": "bin/lldap run on MySQL, after the import",
+            "at": ".github/workflows/docker-build-static.yml:445"
+          }
+        ],
+        "services": [
+          {
+            "name": "mysql",
+            "at": ".github/workflows/docker-build-static.yml:297"
+          }
+        ]
+      },
+      "what": "Finds the dummy user after the move to MySQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "bin/lldap",
+        "run",
+        "&"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:222",
+      "has": "bin/lldap run &",
+      "also_in": [
+        ".github/workflows/docker-build-static.yml:235",
+        ".github/workflows/docker-build-static.yml:248",
+        ".github/workflows/docker-build-static.yml:339",
+        ".github/workflows/docker-build-static.yml:423",
+        ".github/workflows/docker-build-static.yml:434",
+        ".github/workflows/docker-build-static.yml:445"
+      ],
+      "port": 17170,
+      "port_in": ".github/workflows/docker-build-static.yml:228",
+      "ports": [
+        {
+          "service": "http",
+          "port": 17170,
+          "port_in": ".github/workflows/docker-build-static.yml:228"
+        },
+        {
+          "service": "ldap",
+          "port": 3890,
+          "port_in": ".github/workflows/docker-build-static.yml:227"
+        }
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "chmod",
+            "+x",
+            "bin/lldap"
+          ],
+          "declared_in": ".github/workflows/docker-build-static.yml:218"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_DATABASE_URL",
+            "at": ".github/workflows/docker-build-static.yml:226"
+          },
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": ".github/workflows/docker-build-static.yml:229"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": ".github/workflows/docker-build-static.yml:230"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": ".github/workflows/docker-build-static.yml:195"
+          },
+          {
+            "name": "mariadb",
+            "at": ".github/workflows/docker-build-static.yml:182"
+          }
+        ]
+      },
+      "what": "Starts the released binary on each database engine, without the front-end files.",
+      "note": "The other steps use ports 17171 to 17173 and 3891 to 3893.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "Cargo.toml:9",
+      "declared_in": "docs/install.md:389",
+      "has": "cargo run -- run",
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "ports": [
+        {
+          "service": "http",
+          "port": 17170,
+          "port_in": "server/src/configuration.rs:114"
+        },
+        {
+          "service": "ldap",
+          "port": 3890,
+          "port_in": "server/src/configuration.rs:110"
+        }
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./app/build.sh"
+          ],
+          "declared_in": "docs/install.md:399"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ],
+        "files": [
+          {
+            "name": "app/pkg, the compiled interface",
+            "at": "server/src/tcp_server.rs:159"
+          }
+        ]
+      },
+      "what": "Compiles and starts the server on a SQLite file, which also serves the web interface.",
+      "note": "Run from the root, assets_path ./app is the source folder: index.html then loads Bootstrap from the CDNs. The server starts without app/pkg, and the interface does not.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "interface": "GraphQL Playground",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "server/src/graphql_server.rs:166",
+      "declared_in": "docs/install.md:389",
+      "has": "cargo run -- run",
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ]
+      },
+      "what": "Starts the server, which offers the Playground at /api/graphql/playground.",
+      "note": "The page opens without a login; its queries need the token cookie of the web interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "interface": "GraphiQL",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "server/src/graphql_server.rs:167",
+      "declared_in": "docs/install.md:389",
+      "has": "cargo run -- run",
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ]
+      },
+      "what": "Starts the server, which offers GraphiQL at /api/graphql/graphiql.",
+      "note": "The page opens without a login; its queries need the token cookie of the web interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--",
+        "run",
+        "--config-file",
+        "lldap_config.docker_template.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "lldap_config.docker_template.toml:104",
+      "declared_in": "docs/nix-development.md:37",
+      "has": "cargo run -- run --config-file lldap_config.docker_template.toml",
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./app/build.sh"
+          ],
+          "declared_in": "docs/nix-development.md:31"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ],
+        "files": [
+          {
+            "name": "/data, a folder the template's database address names",
+            "at": "lldap_config.docker_template.toml:104"
+          }
+        ]
+      },
+      "what": "Compiles and starts the server with the container's configuration template.",
+      "note": "The template has no jwt_secret and no ldap_user_pass (both commented), and its database is in /data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--",
+        "run",
+        "--config-file",
+        "<config_file>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "server/src/cli.rs:111",
+      "declared_in": ".github/copilot-instructions.md:25",
+      "has": "cargo run -- run --config-file <config_file>",
+      "port": 17170,
+      "port_in": ".github/copilot-instructions.md:30",
+      "what": "Compiles and starts the server with a configuration file of one's own.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "/app/docker-entrypoint.sh",
+        "run",
+        "--config-file",
+        "/data/lldap_config.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:96",
+      "has": "ENTRYPOINT [\"/app/docker-entrypoint.sh\"]",
+      "port": 17170,
+      "port_in": "Dockerfile:92",
+      "ports": [
+        {
+          "service": "http",
+          "port": 17170,
+          "port_in": "Dockerfile:92"
+        },
+        {
+          "service": "ldap",
+          "port": 3890,
+          "port_in": "Dockerfile:91"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "UID",
+            "at": "docker-entrypoint.sh:25"
+          },
+          {
+            "name": "GID",
+            "at": "docker-entrypoint.sh:25"
+          },
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ],
+        "files": [
+          {
+            "name": "/data, a writable volume",
+            "at": "docker-entrypoint.sh:6"
+          }
+        ]
+      },
+      "what": "Starts the image built from the root Dockerfile (entrypoint and CMD).",
+      "note": "The words of the CMD are at Dockerfile:97. This image sets no GID, and the entrypoint runs with set -u: GID must be given.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "gosu",
+        "$UID:$GID",
+        "/app/lldap",
+        "$@"
+      ],
+      "shell": true,
+      "inside": "docker-entrypoint.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-entrypoint.sh:31",
+      "has": "exec gosu \"$UID:$GID\" /app/lldap \"$@\"",
+      "port": 17170,
+      "port_in": "Dockerfile:92",
+      "needs": {
+        "env": [
+          {
+            "name": "UID",
+            "at": "docker-entrypoint.sh:31"
+          },
+          {
+            "name": "GID",
+            "at": "docker-entrypoint.sh:31"
+          },
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ]
+      },
+      "what": "Starts the server in the container as the configured user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "/app/lldap",
+        "$@"
+      ],
+      "shell": true,
+      "inside": "docker-entrypoint-rootless.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker-entrypoint-rootless.sh:19",
+      "has": "exec /app/lldap \"$@\"",
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ]
+      },
+      "what": "Starts the server in the rootless container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "tini",
+        "--",
+        "/docker-entrypoint.sh",
+        "run",
+        "--config-file",
+        "/data/lldap_config.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Dockerfile.ci.alpine-base:87",
+      "has": "ENTRYPOINT [\"tini\", \"--\", \"/docker-entrypoint.sh\"]",
+      "also_in": [
+        ".github/workflows/Dockerfile.ci.debian-base:82"
+      ],
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ]
+      },
+      "what": "Starts the published images (entrypoint and CMD).",
+      "note": "The words of the CMD are in the next line of each file; the rootless images replace /docker-entrypoint.sh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "/opt/nitnelave/lldap",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "example_configs/lldap.service:14",
+      "has": "ExecStart=/opt/nitnelave/lldap",
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "what": "Starts an installed server as a systemd unit, an example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "/usr/sbin/daemon",
+        "-u",
+        "ldap",
+        "-o",
+        "${logfile}",
+        "-t",
+        "${name}",
+        "/usr/local/lldap_server/lldap",
+        "run"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "example_configs/freebsd/rc.d_lldap:25",
+      "has": "/usr/local/lldap_server/lldap run",
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "what": "Starts an installed server as a FreeBSD service, an example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "flake.nix:157",
+      "declared_in": "docs/nix-development.md:49",
+      "has": "nix run",
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "what": "Builds and starts the server with Nix.",
+      "note": "As written it runs the binary without a subcommand, and clap requires one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "--user",
+        "start",
+        "lldap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "example_configs/podman-quadlets/lldap.container:9",
+      "declared_in": "example_configs/podman-quadlets/readme.md:35",
+      "has": "systemctl --user start lldap",
+      "port": 17170,
+      "port_in": "example_configs/podman-quadlets/lldap.container:47",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "systemctl",
+            "--user",
+            "daemon-reload"
+          ],
+          "declared_in": "example_configs/podman-quadlets/readme.md:34"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Podman quadlets",
+            "at": "example_configs/podman-quadlets/lldap.container:2"
+          }
+        ],
+        "files": [
+          {
+            "name": "the secrets lldap-jwt-secret, lldap-key-seed and lldap-ldap-user-pass",
+            "at": "example_configs/podman-quadlets/readme.md:23"
+          }
+        ]
+      },
+      "what": "Starts the published image and its PostgreSQL with Podman, from the example quadlets.",
+      "note": "No port is published to the host; the cited line is a commented label that names the port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web interface",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--",
+        "run"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "Cargo.toml:9",
+        "server/src/cli.rs:92",
+        "server/src/configuration.rs:130",
+        "server/src/configuration.rs:144",
+        "app/build.sh:15"
+      ],
+      "why": "The server is the only process of the system: it serves the interface from ./app and keeps its data in a SQLite file, so the compiled interface and one start are the whole system.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./app/build.sh"
+          ],
+          "declared_in": "docs/install.md:399"
+        }
+      ],
+      "port": 17170,
+      "port_in": "server/src/configuration.rs:114",
+      "ports": [
+        {
+          "service": "http",
+          "port": 17170,
+          "port_in": "server/src/configuration.rs:114"
+        },
+        {
+          "service": "ldap",
+          "port": 3890,
+          "port_in": "server/src/configuration.rs:110"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": "server/src/configuration.rs:670"
+          },
+          {
+            "name": "LLDAP_LDAP_USER_PASS",
+            "at": "server/src/main.rs:54"
+          }
+        ]
+      },
+      "what": "Builds the interface and starts the server, without containers and without another database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap_set_password",
+      "root": ".",
+      "argv": [
+        "bin/lldap_set_password",
+        "--base-url",
+        "http://localhost:17170",
+        "--admin-username",
+        "admin",
+        "--admin-password",
+        "$LLDAP_LDAP_USER_PASS",
+        "--token",
+        "$TOKEN",
+        "--username",
+        "dummyuser",
+        "--password",
+        "$LLDAP_USER_PASSWORD"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:354",
+      "has": "bin/lldap_set_password --base-url http://localhost:17170",
+      "port": null,
+      "needs": {
+        "commands": [
+          {
+            "name": "bin/lldap run",
+            "at": ".github/workflows/docker-build-static.yml:339"
+          }
+        ],
+        "files": [
+          {
+            "name": "bin/lldap_set_password, the artifact of the build job",
+            "at": ".github/workflows/docker-build-static.yml:326"
+          }
+        ]
+      },
+      "what": "Sets the password of the dummy user of the database tests.",
+      "note": "The two passwords are literals in the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap_set_password",
+      "root": ".",
+      "argv": [
+        "$LLDAP_SET_PASSWORD_PATH",
+        "--base-url",
+        "$LLDAP_URL",
+        "--token",
+        "$TOKEN",
+        "--username",
+        "$id"
+      ],
+      "shell": true,
+      "inside": "scripts/bootstrap.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bootstrap.sh:717",
+      "has": "\"$LLDAP_SET_PASSWORD_PATH\" --base-url \"$LLDAP_URL\"",
+      "also_in": [
+        "scripts/bootstrap.sh:715"
+      ],
+      "port": null,
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_USER_PASSWORD",
+            "at": "scripts/bootstrap.sh:717"
+          },
+          {
+            "name": "LLDAP_SET_PASSWORD_PATH",
+            "at": "scripts/bootstrap.sh:13"
+          },
+          {
+            "name": "LLDAP_URL",
+            "at": "scripts/bootstrap.sh:6"
+          }
+        ],
+        "commands": [
+          {
+            "name": "the server",
+            "at": "scripts/bootstrap.sh:627"
+          }
+        ]
+      },
+      "what": "Sets the password of a user of the bootstrap files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lldap_migration_tool",
+      "interface": "Migration tool",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "lldap_migration_tool"
+      ],
+      "interactive": true,
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "migration-tool/Cargo.toml:2",
+      "has": "name = \"lldap_migration_tool\"",
+      "port": null,
+      "needs": {
+        "commands": [
+          {
+            "name": "the server",
+            "at": "migration-tool/src/main.rs:190"
+          }
+        ],
+        "services": [
+          {
+            "name": "the LDAP server to import from",
+            "at": "migration-tool/src/main.rs:189"
+          }
+        ]
+      },
+      "what": "Starts the interactive import from another LDAP server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+${{steps.toolchain.outputs.name}}",
+        "build",
+        "--verbose",
+        "--workspace"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:45",
+      "has": "build --verbose --workspace",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.91.0",
+            "at": ".github/workflows/rust.yml:40"
+          }
+        ]
+      },
+      "what": "Builds every crate for the host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--workspace"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": ".github/copilot-instructions.md:13",
+      "has": "cargo build --workspace",
+      "also_in": [
+        "docs/nix-development.md:21",
+        "flake.nix:97"
+      ],
+      "what": "Builds every crate, as a developer does.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target=${{ matrix.target }}",
+        "--release",
+        "-p",
+        "lldap",
+        "-p",
+        "lldap_migration_tool",
+        "-p",
+        "lldap_set_password"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:158",
+      "has": "cargo build --target=${{ matrix.target }} --release",
+      "needs": {
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/docker-build-static.yml:135"
+          }
+        ],
+        "tools": [
+          {
+            "name": "the lldap/rust-dev image",
+            "at": ".github/workflows/docker-build-static.yml:132"
+          },
+          {
+            "name": "Rust 1.91.0 with the target",
+            "at": ".github/workflows/docker-build-static.yml:142"
+          }
+        ]
+      },
+      "what": "Builds the static binaries of the server and of the two tools for three targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "lldap",
+        "-p",
+        "lldap_migration_tool",
+        "-p",
+        "lldap_set_password"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:39",
+      "has": "RUN cargo build --release -p lldap -p lldap_migration_tool -p lldap_set_password",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "chef",
+            "cook",
+            "--release",
+            "-p",
+            "lldap"
+          ],
+          "declared_in": "Dockerfile:33"
+        }
+      ],
+      "what": "Builds the three binaries in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "lldap",
+        "-p",
+        "lldap_migration_tool"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "Cargo.toml:21",
+      "declared_in": "docs/install.md:385",
+      "has": "cargo build --release -p lldap -p lldap_migration_tool",
+      "what": "Builds the release binaries of the server and of the migration tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "lldap"
+      ],
+      "inside": "prepare-release.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prepare-release.sh:7",
+      "has": "cargo build --release -p lldap",
+      "what": "Builds the release binary of the server for the host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "cross",
+        "build",
+        "--target=armv7-unknown-linux-musleabihf",
+        "-p",
+        "lldap",
+        "--release"
+      ],
+      "inside": "prepare-release.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "prepare-release.sh:10",
+      "has": "cross build --target=armv7-unknown-linux-musleabihf",
+      "also_in": [
+        "docs/install.md:422"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cross"
+          ],
+          "declared_in": "prepare-release.sh:9"
+        }
+      ],
+      "what": "Builds the release binary of the server for armv7.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "flake.nix:131",
+      "declared_in": "docs/nix-development.md:46",
+      "has": "nix build",
+      "what": "Builds the server with Nix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "make",
+        "prepare-release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:4",
+      "has": "prepare-release:",
+      "what": "Runs prepare-release.sh: the two server builds, the web build and the two archives.",
+      "note": "The script copies app/main.js, which is not in the repository, and stops there (set -e).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--tag",
+        "lldap/rust-dev",
+        "--file",
+        ".github/workflows/Dockerfile.dev",
+        "--push",
+        ".github/workflows"
+      ],
+      "inside": "Makefile",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:2",
+      "has": "docker buildx build --tag lldap/rust-dev",
+      "what": "Builds and pushes the image the build jobs run in (make build-dev-container).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "./app/build.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:113",
+      "has": "run: ./app/build.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "--locked",
+            "wasm-pack",
+            "||",
+            "true"
+          ],
+          "declared_in": ".github/workflows/docker-build-static.yml:109"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.91.0 with wasm32-unknown-unknown",
+            "at": ".github/workflows/docker-build-static.yml:96"
+          }
+        ]
+      },
+      "what": "Builds the web interface to WebAssembly.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "./app/build.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:41",
+      "has": "./app/build.sh",
+      "also_in": [
+        "prepare-release.sh:13",
+        "docs/install.md:399",
+        "docs/nix-development.md:31",
+        ".github/copilot-instructions.md:15"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "wasm-pack",
+            "at": "app/build.sh:4"
+          },
+          {
+            "name": "gzip",
+            "at": "app/build.sh:9"
+          }
+        ]
+      },
+      "what": "Builds the web interface to WebAssembly.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lldap_app",
+      "root": "app",
+      "argv": [
+        "wasm-pack",
+        "build",
+        "--target",
+        "web",
+        "--release"
+      ],
+      "inside": "app/build.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/build.sh:15",
+      "has": "wasm-pack build --target web --release",
+      "what": "Compiles the interface into app/pkg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lldap_app",
+      "root": "app",
+      "argv": [
+        "gzip",
+        "-9",
+        "-k",
+        "-f",
+        "pkg/lldap_app_bg.wasm"
+      ],
+      "inside": "app/build.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/build.sh:17",
+      "has": "gzip -9 -k -f pkg/lldap_app_bg.wasm",
+      "what": "Compresses the package the server offers as .wasm.gz.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "--locked",
+        "wasm-pack",
+        "||",
+        "true"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:109",
+      "has": "cargo install --locked wasm-pack",
+      "needs": {
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/docker-build-static.yml:111"
+          }
+        ]
+      },
+      "what": "Installs wasm-pack for the web build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "wasm-pack"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "app/build.sh:6",
+      "declared_in": "docs/install.md:394",
+      "has": "cargo install wasm-pack",
+      "also_in": [
+        ".github/copilot-instructions.md:12",
+        ".github/copilot-setup-steps.yml:19"
+      ],
+      "what": "Installs wasm-pack for the web build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "wasm-pack"
+      ],
+      "env": {
+        "RUSTFLAGS": "-Ctarget-feature=-crt-static"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/Dockerfile:21",
+      "has": "cargo install wasm-pack",
+      "what": "Installs wasm-pack in the development container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [
+        "lldap",
+        "lldap_app",
+        "lldap_migration_tool",
+        "lldap_set_password"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "wasm-pack",
+        "cargo-chef"
+      ],
+      "env": {
+        "RUSTFLAGS": "-Ctarget-feature=-crt-static"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:21",
+      "has": "cargo install wasm-pack cargo-chef",
+      "what": "Installs the build tools in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "wasm32-unknown-unknown"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:22",
+      "has": "rustup target add wasm32-unknown-unknown",
+      "also_in": [
+        ".devcontainer/Dockerfile:22"
+      ],
+      "what": "Installs the WebAssembly target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [
+        "lldap",
+        "lldap_app",
+        "lldap_migration_tool",
+        "lldap_set_password"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "chef",
+        "prepare",
+        "--recipe-path",
+        "/tmp/recipe.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:27",
+      "has": "cargo chef prepare --recipe-path /tmp/recipe.json",
+      "what": "Writes the list of dependencies to build first in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "chef",
+        "cook",
+        "--release",
+        "-p",
+        "lldap_app",
+        "--target",
+        "wasm32-unknown-unknown"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:32",
+      "has": "cargo chef cook --release -p lldap_app",
+      "what": "Builds the dependencies of the interface in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "chef",
+        "cook",
+        "--release",
+        "-p",
+        "lldap"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:33",
+      "has": "cargo chef cook --release -p lldap",
+      "what": "Builds the dependencies of the server in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_migration_tool",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "chef",
+        "cook",
+        "--release",
+        "-p",
+        "lldap_migration_tool"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:34",
+      "has": "cargo chef cook --release -p lldap_migration_tool",
+      "what": "Builds the dependencies of the migration tool in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_set_password",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "chef",
+        "cook",
+        "--release",
+        "-p",
+        "lldap_set_password"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:35",
+      "has": "cargo chef cook --release -p lldap_set_password",
+      "what": "Builds the dependencies of the password tool in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "for",
+        "file",
+        "in",
+        "$(cat app/static/libraries.txt);",
+        "do",
+        "wget",
+        "-P",
+        "app/static",
+        "\"$file\";",
+        "done"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:87",
+      "has": "$(cat app/static/libraries.txt)",
+      "what": "Downloads the web libraries that index_local.html names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "for",
+        "file",
+        "in",
+        "$(cat app/static/fonts/fonts.txt);",
+        "do",
+        "wget",
+        "-P",
+        "app/static/fonts",
+        "\"$file\";",
+        "done"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:88",
+      "has": "$(cat app/static/fonts/fonts.txt)",
+      "what": "Downloads the fonts that fonts.css names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "for",
+        "file",
+        "in",
+        "$(cat /lldap/app/static/libraries.txt);",
+        "do",
+        "wget",
+        "-P",
+        "app/static",
+        "\"$file\";",
+        "done"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Dockerfile.ci.alpine-base:61",
+      "has": "$(cat /lldap/app/static/libraries.txt)",
+      "also_in": [
+        ".github/workflows/Dockerfile.ci.debian-base:62"
+      ],
+      "what": "Downloads the web libraries in the published images.",
+      "note": "Runs under WORKDIR /lldap in the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap_app",
+      "root": ".",
+      "argv": [
+        "for",
+        "file",
+        "in",
+        "$(cat /lldap/app/static/fonts/fonts.txt);",
+        "do",
+        "wget",
+        "-P",
+        "app/static/fonts",
+        "\"$file\";",
+        "done"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Dockerfile.ci.alpine-base:62",
+      "has": "$(cat /lldap/app/static/fonts/fonts.txt)",
+      "also_in": [
+        ".github/workflows/Dockerfile.ci.debian-base:63"
+      ],
+      "what": "Downloads the fonts in the published images.",
+      "note": "Runs under WORKDIR /lldap in the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install",
+        "nightly",
+        "--component",
+        "llvm-tools-preview",
+        "&&",
+        "rustup",
+        "component",
+        "add",
+        "llvm-tools-preview",
+        "--toolchain",
+        "stable-x86_64-unknown-linux-gnu"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:100",
+      "has": "rustup toolchain install nightly",
+      "what": "Installs the toolchain of the coverage run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "update",
+        "&&",
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "sqlite3",
+        "ldap-utils"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:335",
+      "has": "sudo apt install -y sqlite3 ldap-utils",
+      "targets": [
+        "lldap"
+      ],
+      "what": "Installs the programs of the database change test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "curl",
+        "gzip",
+        "binaryen",
+        "build-essential"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-setup-steps.yml:8",
+      "has": "sudo apt-get install -y curl gzip binaryen build-essential",
+      "what": "Installs the system packages of a development machine, for a coding agent.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "curl",
+        "gzip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/install.md:379",
+      "has": "sudo apt install curl gzip",
+      "what": "Installs the system packages a build from source needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "flake.nix:89",
+      "declared_in": "docs/nix-development.md:18",
+      "has": "nix develop",
+      "what": "Opens a shell with the toolchain and the build tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [
+        "lldap"
+      ],
+      "root": ".",
+      "argv": [
+        "./generate_secrets.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "generate_secrets.sh:7",
+      "declared_in": "docs/install.md:42",
+      "has": "./generate_secrets.sh",
+      "what": "Prints random values for LLDAP_JWT_SECRET and LLDAP_KEY_SEED.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [
+        "lldap",
+        "lldap_app",
+        "lldap_migration_tool"
+      ],
+      "root": ".",
+      "argv": [
+        "./export_schema.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "export_schema.sh:5",
+      "declared_in": "docs/nix-development.md:34",
+      "has": "./export_schema.sh",
+      "also_in": [
+        ".github/copilot-instructions.md:21",
+        "README.md:218"
+      ],
+      "what": "Writes schema.graphql, which the interface, the migration tool and the server's tests are compiled against.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap",
+      "targets": [
+        "lldap",
+        "lldap_app",
+        "lldap_migration_tool"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--",
+        "export_graphql_schema",
+        "-o",
+        "schema.graphql"
+      ],
+      "inside": "export_schema.sh",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "export_schema.sh:5",
+      "has": "cargo run -- export_graphql_schema -o schema.graphql",
+      "what": "Exports the GraphQL schema of the code to schema.graphql.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lldap",
+      "root": ".",
+      "argv": [
+        "bin/lldap",
+        "create_schema"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-build-static.yml:373",
+      "has": "bin/lldap create_schema",
+      "also_in": [
+        ".github/workflows/docker-build-static.yml:393",
+        ".github/workflows/docker-build-static.yml:412"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_DATABASE_URL",
+            "at": ".github/workflows/docker-build-static.yml:370"
+          },
+          {
+            "name": "LLDAP_JWT_SECRET",
+            "at": ".github/workflows/docker-build-static.yml:371"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": ".github/workflows/docker-build-static.yml:268"
+          },
+          {
+            "name": "mariadb",
+            "at": ".github/workflows/docker-build-static.yml:283"
+          },
+          {
+            "name": "mysql",
+            "at": ".github/workflows/docker-build-static.yml:297"
+          }
+        ]
+      },
+      "what": "Creates the tables on an empty database, before the import of the data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [
+        "lldap"
+      ],
+      "root": ".",
+      "argv": [
+        "./bootstrap.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "scripts/bootstrap.sh:598",
+      "declared_in": "example_configs/bootstrap/bootstrap.md:161",
+      "has": "./bootstrap.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "LLDAP_URL",
+            "at": "scripts/bootstrap.sh:6"
+          },
+          {
+            "name": "LLDAP_ADMIN_USERNAME",
+            "at": "scripts/bootstrap.sh:7"
+          },
+          {
+            "name": "LLDAP_ADMIN_PASSWORD",
+            "at": "scripts/bootstrap.sh:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "the server",
+            "at": "scripts/bootstrap.sh:627"
+          }
+        ],
+        "files": [
+          {
+            "name": "the folders of JSON files",
+            "at": "scripts/bootstrap.sh:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "curl, jq and jo",
+            "at": "scripts/bootstrap.sh:28"
+          }
+        ]
+      },
+      "what": "Creates the users, groups and attributes of a folder of JSON files in a running server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [
+        "lldap"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "lldap",
+        "/bootstrap/bootstrap.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "example_configs/bootstrap/bootstrap.md:229",
+      "has": "docker compose exec lldap /bootstrap/bootstrap.sh",
+      "what": "Runs the bootstrap script in a running container.",
+      "note": "The compose file is a snippet of the same document.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "LLDAP_CONFIG_FILE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/cli.rs:112",
+      "required": false,
+      "default_in": "server/src/cli.rs:111",
+      "set_in": [],
+      "what": "Path of the configuration file."
+    },
+    {
+      "name": "LLDAP_VERBOSE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:137",
+      "required": false,
+      "default_in": "server/src/configuration.rs:136",
+      "set_in": [],
+      "what": "Verbose log."
+    },
+    {
+      "name": "LLDAP_LDAP_HOST",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:109",
+        "server/src/cli.rs:139"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:108",
+      "set_in": [],
+      "what": "Address the LDAP port is bound to."
+    },
+    {
+      "name": "LLDAP_LDAP_PORT",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:111",
+        "server/src/cli.rs:143",
+        "server/tests/common/env.rs:15"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:110",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:227",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:240",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:253",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:344",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:428",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:439",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:450",
+          "how": "literal"
+        }
+      ],
+      "what": "LDAP port; the integration tests read it too (server/tests/common/env.rs)."
+    },
+    {
+      "name": "LLDAP_HTTP_HOST",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:113",
+        "server/src/cli.rs:147"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:112",
+      "set_in": [],
+      "what": "Address the HTTP port is bound to."
+    },
+    {
+      "name": "LLDAP_HTTP_PORT",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:115",
+        "server/src/cli.rs:151",
+        "server/tests/common/env.rs:21"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:114",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:228",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:241",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:254",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:345",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:429",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:440",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:451",
+          "how": "literal"
+        }
+      ],
+      "what": "HTTP port; the integration tests read it too (server/tests/common/env.rs)."
+    },
+    {
+      "name": "LLDAP_HTTP_URL",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:151",
+        "server/src/cli.rs:155"
+      ],
+      "required": false,
+      "feature": "links of the reset e-mails, and a base path other than /",
+      "default_in": "server/src/configuration.rs:150",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:89",
+          "how": "literal"
+        }
+      ],
+      "what": "Public address of the server."
+    },
+    {
+      "name": "LLDAP_JWT_SECRET",
+      "secret": true,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": "server/src/configuration.rs:117",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:229",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:242",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:255",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:347",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:371",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:392",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:411",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:430",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:441",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:452",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/tests/common/fixture.rs:236",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/install.md:69",
+          "how": "empty"
+        }
+      ],
+      "what": "Secret the tokens are signed with; the configuration file can give it as jwt_secret."
+    },
+    {
+      "name": "LLDAP_JWT_SECRET_FILE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:645",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:32",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of a file that holds the signing secret."
+    },
+    {
+      "name": "LLDAP_LDAP_BASE_DN",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:119",
+        "server/tests/common/env.rs:37"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:118",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:26",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/install.md:71",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:216",
+          "how": "literal"
+        }
+      ],
+      "what": "Base DN of the directory; the integration tests read it too."
+    },
+    {
+      "name": "LLDAP_LDAP_USER_DN",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:121",
+        "server/tests/common/env.rs:27"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:120",
+      "set_in": [],
+      "what": "Name of the administrator created at the first start; the integration tests read it too."
+    },
+    {
+      "name": "LLDAP_LDAP_USER_EMAIL",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:123",
+      "required": false,
+      "default_in": "server/src/configuration.rs:122",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:28",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:214",
+          "how": "literal"
+        }
+      ],
+      "what": "E-mail of the administrator created at the first start."
+    },
+    {
+      "name": "LLDAP_LDAP_USER_PASS",
+      "secret": true,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:125",
+        "server/tests/common/env.rs:32"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:230",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:243",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:256",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:346",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/tests/common/fixture.rs:237",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/install.md:72",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:215",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the administrator, at least eight characters; needed while no administrator exists. The integration tests read it too, with a default."
+    },
+    {
+      "name": "LLDAP_LDAP_USER_PASS_FILE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:645",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of a file that holds the administrator's password."
+    },
+    {
+      "name": "LLDAP_FORCE_LDAP_USER_PASS_RESET",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:165",
+        "server/src/configuration.rs:127"
+      ],
+      "required": false,
+      "feature": "reset of the administrator's password at start",
+      "default_in": "server/src/configuration.rs:126",
+      "set_in": [],
+      "what": "Resets the administrator's password to the configured one: true, false or always."
+    },
+    {
+      "name": "LLDAP_FORCE_UPDATE_PRIVATE_KEY",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:169",
+        "server/src/configuration.rs:129"
+      ],
+      "required": false,
+      "feature": "acceptance of a new server key",
+      "default_in": "server/src/configuration.rs:128",
+      "set_in": [],
+      "what": "Accepts a changed private key, which invalidates every password."
+    },
+    {
+      "name": "LLDAP_DATABASE_URL",
+      "secret": true,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "server/src/cli.rs:159",
+        "server/src/configuration.rs:131",
+        "server/tests/common/env.rs:10"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:130",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:226",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:239",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:252",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:343",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:370",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:391",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:410",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:427",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:438",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:449",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:27",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/tests/common/fixture.rs:234",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/install.md:78",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/install.md:79",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the database, with the user and the password; the first job writes it as LLDAP_database_url, which figment reads without regard to case."
+    },
+    {
+      "name": "LLDAP_IGNORED_USER_ATTRIBUTES",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:133",
+      "required": false,
+      "default_in": "server/src/configuration.rs:132",
+      "set_in": [],
+      "what": "User attributes not to warn about when a client asks for them."
+    },
+    {
+      "name": "LLDAP_IGNORED_GROUP_ATTRIBUTES",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:135",
+      "required": false,
+      "default_in": "server/src/configuration.rs:134",
+      "set_in": [],
+      "what": "Group attributes not to warn about when a client asks for them."
+    },
+    {
+      "name": "LLDAP_KEY_FILE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:139",
+      "required": false,
+      "default_in": "server/src/configuration.rs:138",
+      "set_in": [],
+      "what": "Path of the private key file of the server, created when it is missing."
+    },
+    {
+      "name": "LLDAP_SERVER_KEY_FILE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/cli.rs:130",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the private key file, the spelling of the command line."
+    },
+    {
+      "name": "LLDAP_KEY_SEED",
+      "secret": true,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "server/src/configuration.rs:143",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "server/tests/common/fixture.rs:235",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/install.md:70",
+          "how": "empty"
+        }
+      ],
+      "what": "Seed of the private key; without it the key file is used. The container's template sets key_seed."
+    },
+    {
+      "name": "LLDAP_KEY_SEED_FILE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:645",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of a file that holds the key seed."
+    },
+    {
+      "name": "LLDAP_SERVER_KEY_SEED",
+      "secret": true,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/cli.rs:135",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Seed of the private key, the spelling of the command line."
+    },
+    {
+      "name": "LLDAP_ASSETS_PATH",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:145",
+      "required": false,
+      "default_in": "server/src/configuration.rs:144",
+      "set_in": [],
+      "what": "Folder of the front-end files."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__ENABLE_PASSWORD_RESET",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:228",
+        "server/src/configuration.rs:39"
+      ],
+      "required": false,
+      "feature": "password reset by e-mail",
+      "default_in": "server/src/configuration.rs:38",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:81",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables the password reset by e-mail."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__FROM",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:232",
+        "server/src/configuration.rs:41"
+      ],
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "server/src/mail.rs:21",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:87",
+          "how": "literal"
+        }
+      ],
+      "what": "Sender of the e-mails."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__TO",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/cli.rs:236",
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:88",
+          "how": "literal"
+        }
+      ],
+      "what": "Reply-to address of the e-mails, the spelling of the command line."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__REPLY_TO",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/configuration.rs:43",
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "server/src/configuration.rs:42",
+      "set_in": [],
+      "what": "Reply-to address of the e-mails, the name of the setting."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__SERVER",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:240",
+        "server/src/configuration.rs:45"
+      ],
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "server/src/configuration.rs:44",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:82",
+          "how": "literal"
+        }
+      ],
+      "what": "Host of the SMTP server."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__PORT",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:244",
+        "server/src/configuration.rs:47"
+      ],
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "server/src/configuration.rs:46",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:83",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the SMTP server."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__USER",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:248",
+        "server/src/configuration.rs:49"
+      ],
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "server/src/configuration.rs:48",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:85",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the SMTP server; empty, no credentials are sent."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__PASSWORD",
+      "secret": true,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:252",
+        "server/src/configuration.rs:51"
+      ],
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "server/src/configuration.rs:50",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:86",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the SMTP server."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__SMTP_ENCRYPTION",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:259",
+        "server/src/configuration.rs:53"
+      ],
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "server/src/configuration.rs:52",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:84",
+          "how": "literal"
+        }
+      ],
+      "what": "Encryption of the SMTP connection: NONE, TLS or STARTTLS."
+    },
+    {
+      "name": "LLDAP_SMTP_OPTIONS__TLS_REQUIRED",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/cli.rs:256",
+      "required": false,
+      "default_in": "server/src/configuration.rs:57",
+      "set_in": [],
+      "what": "Deprecated; it only prints a notice."
+    },
+    {
+      "name": "LLDAP_LDAPS_OPTIONS__ENABLED",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:199",
+        "server/src/configuration.rs:71"
+      ],
+      "required": false,
+      "feature": "LDAPS",
+      "default_in": "server/src/configuration.rs:70",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:74",
+          "how": "literal"
+        }
+      ],
+      "what": "Enables the LDAPS port."
+    },
+    {
+      "name": "LLDAP_LDAPS_OPTIONS__PORT",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:203",
+        "server/src/configuration.rs:73"
+      ],
+      "required": false,
+      "feature": "LDAPS",
+      "default_in": "server/src/configuration.rs:72",
+      "set_in": [],
+      "what": "LDAPS port."
+    },
+    {
+      "name": "LLDAP_LDAPS_OPTIONS__CERT_FILE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:207",
+        "server/src/configuration.rs:75"
+      ],
+      "required": false,
+      "feature": "LDAPS",
+      "default_in": "server/src/configuration.rs:74",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:75",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the LDAPS certificate."
+    },
+    {
+      "name": "LLDAP_LDAPS_OPTIONS__KEY_FILE",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/src/cli.rs:211",
+        "server/src/configuration.rs:77"
+      ],
+      "required": false,
+      "feature": "LDAPS",
+      "default_in": "server/src/configuration.rs:76",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:76",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the LDAPS private key."
+    },
+    {
+      "name": "LLDAP_HEALTHCHECK_OPTIONS__HTTP_HOST",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:90",
+        "server/src/cli.rs:274"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:89",
+      "set_in": [],
+      "what": "Host the health check asks over HTTP."
+    },
+    {
+      "name": "LLDAP_HEALTHCHECK_OPTIONS__LDAP_HOST",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "server/src/configuration.rs:92",
+        "server/src/cli.rs:278"
+      ],
+      "required": false,
+      "default_in": "server/src/configuration.rs:91",
+      "set_in": [],
+      "what": "Host the health check asks over LDAP."
+    },
+    {
+      "name": "LLDAP_TEST_EMAIL_TO",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/cli.rs:188",
+      "required": false,
+      "feature": "the send_test_email subcommand",
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of the test e-mail."
+    },
+    {
+      "name": "LLDAP_RAW_LOG",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/logging.rs:49",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When set, the raw log lines are written too."
+    },
+    {
+      "name": "RUST_LOG",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/logging.rs:39",
+      "required": false,
+      "default_in": "server/src/logging.rs:43",
+      "set_in": [],
+      "what": "Log filter, read by tracing-subscriber."
+    },
+    {
+      "name": "LLDAP_USER_PASSWORD",
+      "secret": true,
+      "units": [
+        "lldap_set_password"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "set-password/src/main.rs:108",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/bootstrap.sh:715",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "scripts/bootstrap.sh:717",
+          "how": "reference"
+        }
+      ],
+      "what": "New password, when --password is not given."
+    },
+    {
+      "name": "LLDAP_URL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:6",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:6",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:63",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:152",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:219",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:256",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the server, for the bootstrap script."
+    },
+    {
+      "name": "LLDAP_URL_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:63",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds the address of the server."
+    },
+    {
+      "name": "LLDAP_ADMIN_USERNAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:7",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:7",
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:64",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:153",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:220",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:259",
+          "how": "secret"
+        }
+      ],
+      "what": "Administrator the bootstrap script logs in as."
+    },
+    {
+      "name": "LLDAP_ADMIN_USERNAME_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:63",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of a file that holds the administrator's name."
+    },
+    {
+      "name": "LLDAP_ADMIN_PASSWORD",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:8",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:8",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:154",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:221",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:262",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the administrator the bootstrap script logs in as."
+    },
+    {
+      "name": "LLDAP_ADMIN_PASSWORD_FILE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:63",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:65",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:169",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of a file that holds the administrator's password."
+    },
+    {
+      "name": "USER_SCHEMAS_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:9",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:9",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:157",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:224",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the user attribute files."
+    },
+    {
+      "name": "GROUP_SCHEMAS_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:10",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:10",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:158",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:225",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the group attribute files."
+    },
+    {
+      "name": "USER_CONFIGS_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:11",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:11",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:155",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:222",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the user files."
+    },
+    {
+      "name": "GROUP_CONFIGS_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:12",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:12",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:156",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:223",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the group files."
+    },
+    {
+      "name": "LLDAP_SET_PASSWORD_PATH",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:13",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:13",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:159",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the password tool."
+    },
+    {
+      "name": "DO_CLEANUP",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:14",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:14",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:160",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:226",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "example_configs/bootstrap/bootstrap.md:265",
+          "how": "literal"
+        }
+      ],
+      "what": "Removes what the files do not declare."
+    },
+    {
+      "name": "DO_CLEANUP_USERS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:15",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:15",
+      "set_in": [],
+      "what": "Removes the users the files do not declare."
+    },
+    {
+      "name": "DO_CLEANUP_GROUP_MEMBERSHIP",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:16",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:16",
+      "set_in": [],
+      "what": "Removes the memberships the files do not declare."
+    },
+    {
+      "name": "DO_CLEANUP_GROUPS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/bootstrap.sh:17",
+      "required": false,
+      "default_in": "scripts/bootstrap.sh:17",
+      "set_in": [],
+      "what": "Removes the groups the files do not declare."
+    },
+    {
+      "name": "UID",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker-entrypoint.sh:25",
+      "required": false,
+      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:67",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.alpine-base:67",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.debian-base:67",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:24",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/install.md:66",
+          "how": "empty"
+        }
+      ],
+      "what": "User the server runs as in the container; in bash it always has a value."
+    },
+    {
+      "name": "GID",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker-entrypoint.sh:25",
+      "required": true,
+      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:68",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.alpine-base:68",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.debian-base:68",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap.container:25",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/install.md:67",
+          "how": "empty"
+        }
+      ],
+      "what": "Group the server runs as in the container; the published images set it, the root Dockerfile does not."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docs/install.md:68",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/install.md:68",
+          "how": "empty"
+        }
+      ],
+      "what": "Time zone of the container, read by the system library (tzdata is installed)."
+    },
+    {
+      "name": "LDAP_PORT",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:94",
+      "required": false,
+      "default_in": "Dockerfile:91",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:91",
+          "how": "literal"
+        }
+      ],
+      "what": "LDAP port the image exposes; the server does not read it."
+    },
+    {
+      "name": "HTTP_PORT",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:94",
+      "required": false,
+      "default_in": "Dockerfile:92",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:92",
+          "how": "literal"
+        }
+      ],
+      "what": "HTTP port the image exposes; the server does not read it."
+    },
+    {
+      "name": "GOSU_VERSION",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:57",
+      "required": false,
+      "default_in": "Dockerfile:46",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:46",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.alpine:3",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.debian:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of gosu in the images."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.ci.alpine-base:82",
+      "required": false,
+      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:69",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.alpine-base:69",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.debian-base:69",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the user of the published images."
+    },
+    {
+      "name": "TARGETPLATFORM",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.ci.alpine-base:15",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Build argument that buildx gives: the platform whose binaries go in the image."
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "secret": false,
+      "units": [
+        "lldap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.ci.alpine-base:2",
+      "required": false,
+      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:2",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.alpine-base:2",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.ci.debian-base:2",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument that keeps apt from asking."
+    },
+    {
+      "name": "MSRV",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/rust.yml:42",
+      "required": false,
+      "default_in": ".github/workflows/rust.yml:11",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/rust.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Rust version the workflows install."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/rust.yml:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/rust.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:26",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:134",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "flake.nix:74",
+          "how": "literal"
+        }
+      ],
+      "what": "Colours of cargo's output."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:135",
+      "required": false,
+      "default_in": "config.toml:2",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:135",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:111",
+          "how": "empty"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:21",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Compiler flags: a static C runtime for the released binaries, a dynamic one for the tools. cargo reads them; the config.toml of the root is not in .cargo."
+    },
+    {
+      "name": "CARGO_HOME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:136",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:136",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of cargo's registry and programs."
+    },
+    {
+      "name": "RUST_BACKTRACE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "flake.nix:75",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "flake.nix:75",
+          "how": "literal"
+        }
+      ],
+      "what": "Backtraces in the Nix shells, read by the Rust runtime."
+    },
+    {
+      "name": "CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.dev:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.dev:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "flake.nix:78",
+          "how": "reference"
+        }
+      ],
+      "what": "Linker of the x86_64 static build."
+    },
+    {
+      "name": "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.dev:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.dev:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "flake.nix:79",
+          "how": "reference"
+        }
+      ],
+      "what": "Linker of the aarch64 static build."
+    },
+    {
+      "name": "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABIHF_LINKER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.dev:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.dev:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "flake.nix:80",
+          "how": "reference"
+        }
+      ],
+      "what": "Linker of the armv7 static build."
+    },
+    {
+      "name": "CC_armv7_unknown_linux_musleabihf",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.dev:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.dev:13",
+          "how": "literal"
+        }
+      ],
+      "what": "C compiler of the armv7 build."
+    },
+    {
+      "name": "CC_x86_64_unknown_linux_musl",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.dev:14",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.dev:14",
+          "how": "literal"
+        }
+      ],
+      "what": "C compiler of the x86_64 build."
+    },
+    {
+      "name": "CC_aarch64_unknown_linux_musl",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.dev:15",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.dev:15",
+          "how": "literal"
+        }
+      ],
+      "what": "C compiler of the aarch64 build."
+    },
+    {
+      "name": "CARGO_REGISTRIES_CRATES_IO_PROTOCOL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.dev:8",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.dev:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Protocol of the crates.io index in the build image."
+    },
+    {
+      "name": "CARGO_NET_GIT_FETCH_WITH_CLI",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/Dockerfile.dev:9",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/Dockerfile.dev:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes cargo fetch git dependencies with the git program."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:200",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:200",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:273",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap-db.container:33",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the PostgreSQL container."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:201",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:201",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:274",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap-db.container:32",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the PostgreSQL container."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:202",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:202",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:275",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "example_configs/podman-quadlets/lldap-db.container:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Database of the PostgreSQL container."
+    },
+    {
+      "name": "MARIADB_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:187",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:187",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:288",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the MariaDB container."
+    },
+    {
+      "name": "MARIADB_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:188",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:188",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:289",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the MariaDB container."
+    },
+    {
+      "name": "MARIADB_DATABASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:189",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:189",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:290",
+          "how": "literal"
+        }
+      ],
+      "what": "Database of the MariaDB container."
+    },
+    {
+      "name": "MARIADB_ALLOW_EMPTY_ROOT_PASSWORD",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:190",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:190",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:291",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the root user of the MariaDB container have no password."
+    },
+    {
+      "name": "MYSQL_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:302",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:302",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the MySQL container."
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:303",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:303",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the MySQL container."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:304",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:304",
+          "how": "literal"
+        }
+      ],
+      "what": "Database of the MySQL container."
+    },
+    {
+      "name": "MYSQL_ALLOW_EMPTY_PASSWORD",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:305",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:305",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the root user of the MySQL container have no password."
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-build-static.yml:629",
+        ".github/workflows/docker-build-static.yml:671",
+        ".github/workflows/docker-build-static.yml:679"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:629",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:671",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:679",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub account the images are pushed with."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker-build-static.yml:630",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:630",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Docker Hub account."
+    },
+    {
+      "name": "DOCKERHUB_PASSWORD",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-build-static.yml:672",
+        ".github/workflows/docker-build-static.yml:680"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:672",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:680",
+          "how": "secret"
+        }
+      ],
+      "what": "Password of the Docker Hub account, to update the descriptions."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docker-build-static.yml:638",
+        ".github/workflows/docker-build-static.yml:771"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:638",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-build-static.yml:771",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow, for the container registry and the release."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/rust.yml:116",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/rust.yml:116",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the coverage upload, which fails the job when it fails."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Login",
+      "unit": "lldap",
+      "method": "form",
+      "at": "app/src/components/login.rs:197",
+      "has": "Msg::Submit",
+      "checked_at": "crates/sql-backend-handler/src/sql_opaque_handler.rs:150",
+      "account": {
+        "from": "seed",
+        "env": [
+          "LLDAP_LDAP_USER_DN",
+          "LLDAP_LDAP_USER_PASS"
+        ],
+        "at": "server/src/main.rs:62",
+        "user": "admin",
+        "documented_in": "docs/install.md:28"
+      },
+      "needed_for": [
+        "Login to the web interface",
+        "Session refresh",
+        "Logout",
+        "Password change",
+        "User list",
+        "User creation",
+        "User details display",
+        "User update",
+        "User deletion",
+        "Group list",
+        "Group creation",
+        "Group details display",
+        "Group update",
+        "Group deletion",
+        "Membership addition",
+        "Membership removal",
+        "User schema display",
+        "Group schema display",
+        "User attribute definition",
+        "Group attribute definition",
+        "User attribute removal",
+        "Group attribute removal"
+      ],
+      "what": "The login form of the web interface, with the administrator the server creates at its first start."
+    },
+    {
+      "interface": "Login",
+      "unit": "lldap",
+      "method": "form",
+      "at": "app/src/components/login.rs:197",
+      "has": "Msg::Submit",
+      "checked_at": "crates/sql-backend-handler/src/sql_opaque_handler.rs:150",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "scripts/bootstrap.sh:717"
+      },
+      "needed_for": [
+        "Login to the web interface",
+        "Session refresh",
+        "Logout",
+        "User details display",
+        "User update",
+        "Password change"
+      ],
+      "what": "The same form with a user who is not an administrator: there is no registration, so an administrator, the API or the bootstrap script creates the account."
+    },
+    {
+      "interface": null,
+      "unit": "lldap",
+      "method": "token",
+      "at": "server/src/graphql_server.rs:128",
+      "has": "BearerAuth::from_request",
+      "checked_at": "server/src/auth_service.rs:601",
+      "account": {
+        "from": "seed",
+        "env": [
+          "LLDAP_LDAP_USER_DN",
+          "LLDAP_LDAP_USER_PASS"
+        ],
+        "at": "server/src/main.rs:62",
+        "user": "admin"
+      },
+      "needed_for": [
+        "API request authorization",
+        "GraphQL query trial",
+        "Object class addition",
+        "Object class removal",
+        "Directory bootstrap from files",
+        "Directory import from another LDAP server"
+      ],
+      "what": "The bearer token of the GraphQL API, also taken from the token cookie; it comes from the login routes."
+    },
+    {
+      "interface": null,
+      "unit": "lldap",
+      "method": "form",
+      "at": "server/src/auth_service.rs:637",
+      "has": "/simple/login",
+      "checked_at": "server/src/auth_service.rs:440",
+      "account": {
+        "from": "fixture",
+        "env": [
+          "LLDAP_LDAP_USER_DN",
+          "LLDAP_LDAP_USER_PASS"
+        ],
+        "at": "server/tests/common/fixture.rs:237",
+        "user": "admin"
+      },
+      "needed_for": [
+        "tests of lldap"
+      ],
+      "what": "The plain login of the HTTP API, as the integration tests use it: their fixture starts the server with the administrator's password, and the client reads the two variables with its own defaults."
+    },
+    {
+      "interface": null,
+      "unit": "lldap_ldap",
+      "method": "basic",
+      "at": "crates/ldap/src/password.rs:42",
+      "has": "LdapBindCred::Simple",
+      "checked_at": "crates/sql-backend-handler/src/sql_opaque_handler.rs:74",
+      "account": {
+        "from": "seed",
+        "env": [
+          "LLDAP_LDAP_USER_DN",
+          "LLDAP_LDAP_USER_PASS",
+          "LLDAP_LDAP_BASE_DN"
+        ],
+        "at": "server/src/main.rs:62",
+        "user": "uid=admin,ou=people,dc=example,dc=com"
+      },
+      "needed_for": [
+        "LDAP authentication",
+        "LDAP directory search",
+        "LDAP attribute comparison",
+        "LDAP schema discovery",
+        "LDAP entry creation",
+        "LDAP entry deletion",
+        "LDAP password change",
+        "tests of lldap"
+      ],
+      "what": "The simple bind of the LDAP port, with the administrator; anonymous and SASL binds are refused."
+    },
+    {
+      "interface": null,
+      "unit": "lldap_ldap",
+      "method": "basic",
+      "at": ".github/workflows/docker-build-static.yml:358",
+      "has": "ldapsearch -H ldap://localhost:3890 -LLL",
+      "checked_at": "crates/sql-backend-handler/src/sql_opaque_handler.rs:74",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": ".github/workflows/docker-build-static.yml:353",
+        "user": "dummyuser"
+      },
+      "needed_for": [
+        "Database engine change test"
+      ],
+      "what": "The LDAP bind of the dummy user the pipeline creates and gives a password to."
+    },
+    {
+      "interface": "Reset your password",
+      "unit": "lldap",
+      "method": "token",
+      "at": "server/src/auth_service.rs:658",
+      "has": "/reset/step2/{token}",
+      "checked_at": "server/src/auth_service.rs:238",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "server/src/sql_tcp_backend_handler.rs:142"
+      },
+      "needed_for": [
+        "Password reset completion"
+      ],
+      "what": "The token of the e-mailed link, valid ten minutes; when the e-mail cannot be sent the server logs it."
+    },
+    {
+      "interface": "Password tool",
+      "unit": "lldap",
+      "method": "form",
+      "at": "set-password/src/main.rs:50",
+      "has": "auth/simple/login",
+      "checked_at": "server/src/auth_service.rs:440",
+      "account": {
+        "from": "seed",
+        "env": [
+          "LLDAP_LDAP_USER_DN",
+          "LLDAP_LDAP_USER_PASS"
+        ],
+        "at": "server/src/main.rs:62",
+        "user": "admin"
+      },
+      "needed_for": [
+        "Password setting from the command line"
+      ],
+      "what": "The administrator's name and password on the command line, or a token instead."
+    },
+    {
+      "interface": "Bootstrap script",
+      "unit": "lldap",
+      "method": "form",
+      "at": "scripts/bootstrap.sh:100",
+      "has": "/auth/simple/login",
+      "checked_at": "server/src/auth_service.rs:440",
+      "account": {
+        "from": "seed",
+        "env": [
+          "LLDAP_ADMIN_USERNAME",
+          "LLDAP_ADMIN_PASSWORD"
+        ],
+        "at": "server/src/main.rs:62",
+        "user": "admin",
+        "documented_in": "example_configs/bootstrap/bootstrap.md:32"
+      },
+      "needed_for": [
+        "Directory bootstrap from files"
+      ],
+      "what": "The login of the bootstrap script, with the administrator of the server."
+    },
+    {
+      "interface": "Migration tool",
+      "unit": "lldap",
+      "method": "form",
+      "at": "migration-tool/src/lldap.rs:181",
+      "has": "LLDAP_USERNAME",
+      "checked_at": "crates/sql-backend-handler/src/sql_opaque_handler.rs:150",
+      "account": {
+        "from": "seed",
+        "env": [
+          "LLDAP_LDAP_USER_DN",
+          "LLDAP_LDAP_USER_PASS"
+        ],
+        "at": "server/src/main.rs:62",
+        "user": "admin"
+      },
+      "needed_for": [
+        "Directory import from another LDAP server"
+      ],
+      "what": "The prompts of the migration tool for the administrator of the target server."
+    },
+    {
+      "interface": "Migration tool",
+      "unit": null,
+      "external": "Source LDAP server",
+      "method": "basic",
+      "at": "migration-tool/src/ldap.rs:133",
+      "has": ".simple_bind(&binddn, &password)",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "migration-tool/src/ldap.rs:95"
+      },
+      "needed_for": [
+        "Directory import from another LDAP server"
+      ],
+      "what": "The bind DN and password of the LDAP server to import from, typed by the person."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": ".",
+      "what": "the workspace has no tests of its own",
+      "why": "it is a virtual manifest; its entries run the tests of the members"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lldap_migration_tool",
+      "what": "no tests",
+      "why": "no file of migration-tool has a test attribute"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lldap_set_password",
+      "what": "no tests",
+      "why": "no file of set-password has a test attribute; the pipeline runs the binary once in the database change test"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lldap_access_control",
+      "what": "no tests",
+      "why": "no file of the crate has a test attribute"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lldap_auth",
+      "what": "no tests",
+      "why": "no file of the crate has a test attribute"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lldap_domain_model",
+      "what": "no tests",
+      "why": "no file of the crate has a test attribute"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lldap_frontend_options",
+      "what": "no tests",
+      "why": "no file of the crate has a test attribute"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lldap_opaque_handler",
+      "what": "no tests",
+      "why": "the crate only has a mock under cfg(test)"
+    },
+    {
+      "class": "no_tests",
+      "unit": "lldap_test_utils",
+      "what": "no tests",
+      "why": "the crate is the mocks and helpers of the others' tests"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "lldap_app",
+      "what": "no test drives the web interface (its screens included), the GraphQL Playground or GraphiQL",
+      "why": "CONTRIBUTING.md says frontend changes have no test infrastructure; the only test of the crate is a unit test"
+    },
+    {
+      "class": "not_started",
+      "unit": ".",
+      "what": "the workspace is not started",
+      "why": "it is a virtual manifest; default-members makes cargo run start the server"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_app",
+      "what": "the interface has no start of its own",
+      "why": "it is a WebAssembly library with no dev server: the server serves it, as the entries of lldap with the interface say. Its screens are parts of it and have no entry of their own"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_access_control",
+      "what": "not started",
+      "why": "library"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_auth",
+      "what": "not started",
+      "why": "library"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_domain",
+      "what": "not started",
+      "why": "library"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_domain_handlers",
+      "what": "not started",
+      "why": "library"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_domain_model",
+      "what": "not started",
+      "why": "library"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_frontend_options",
+      "what": "not started",
+      "why": "library"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_graphql_server",
+      "what": "not started",
+      "why": "library, part of the server's binary"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_ldap",
+      "what": "not started",
+      "why": "library, part of the server's binary"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_opaque_handler",
+      "what": "not started",
+      "why": "library"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_sql_backend_handler",
+      "what": "not started",
+      "why": "library, part of the server's binary"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_test_utils",
+      "what": "not started",
+      "why": "library of the tests"
+    },
+    {
+      "class": "not_started",
+      "unit": "lldap_validation",
+      "what": "not started",
+      "why": "library"
+    },
+    {
+      "class": "no_debug",
+      "unit": "lldap",
+      "what": "no debug command",
+      "why": "no launch configuration, and attaching to a Rust binary has no port convention; verbose and RUST_LOG are the declared means"
+    },
+    {
+      "class": "no_debug",
+      "unit": "lldap_migration_tool",
+      "what": "no debug command",
+      "why": "as for the server"
+    },
+    {
+      "class": "no_debug",
+      "unit": "lldap_set_password",
+      "what": "no debug command",
+      "why": "as for the server"
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "clippy (.github/workflows/rust.yml:69), fmt (.github/workflows/rust.yml:86), the coverage report cargo llvm-cov --no-run --lcov (.github/workflows/rust.yml:109), the images built by docker/build-push-action and the release archives (.github/workflows/docker-build-static.yml)",
+      "why": "lint, format, report and release"
+    },
+    {
+      "class": "other_kind",
+      "unit": "lldap",
+      "what": "the check of schema.graphql in the pipeline (cargo run -- export_graphql_schema -o generated_schema.graphql, then diff, .github/workflows/rust.yml:49 and 51), the HEALTHCHECK of the images (Dockerfile:98), the healthcheck and send_test_email subcommands, and the conversion of the SQLite dump (.github/workflows/docker-build-static.yml:365, 384 and 404)",
+      "why": "a check of a generated file, a probe of the container, operation of a running server and a move of data"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "lldap",
+      "what": "the signing secrets, the administrator's password, the database addresses with their passwords and the passwords of the dummy user are literals of the pipeline: .github/workflows/docker-build-static.yml:226, 229, 230, 239, 242, 243, 255, 256, 346, 347, 351, 354, 358, 370, 371, 378, 391, 392, 398, 410, 411, 417, 427, 430, 438, 441, 449, 452, 455, 457 and 459",
+      "why": "test values of service containers that live for one job; the argv of the commands replace them"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "the passwords of the database containers: .github/workflows/docker-build-static.yml:188, 201, 274, 289 and 303, example_configs/podman-quadlets/lldap-db.container:32 and lldap.container:27",
+      "why": "test and example values"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "lldap",
+      "what": "lldap_config.docker_template.toml:120 gives key_seed a value, which a container started without LLDAP_KEY_SEED uses",
+      "why": "a default of the template, the same for everyone who does not change it"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "lldap",
+      "what": "the integration tests write the seed, the secret and the administrator's password in server/tests/common/fixture.rs:235, 236 and 237, and a default password in server/tests/common/env.rs:33",
+      "why": "test values"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "scripts/bootstrap.sh:8 gives the administrator's password a default",
+      "why": "it stands where the variable is not set"
+    },
+    {
+      "class": "not_established",
+      "unit": "lldap",
+      "what": "the default administrator's password that docs/install.md:28 and 141 and .github/copilot-instructions.md:52 name",
+      "why": "the code has no such default: ldap_user_pass is empty and the first start stops without it (server/src/main.rs:54), and the template's line is commented. A distribution's package can set it"
+    },
+    {
+      "class": "not_established",
+      "unit": "lldap_app",
+      "what": "which wasm-opt wasm-pack uses",
+      "why": "app/Cargo.toml passes it flags and names no version; .github/copilot-setup-steps.yml installs binaryen"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "whether cargo reads config.toml of the root",
+      "why": "cargo reads .cargo/config.toml; the file asks for the lld linker and is in the root"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "the Kubernetes deployment and the packages of the distributions",
+      "why": "docs/install.md names other repositories; the pipeline's lldap/rust-dev image is taken from Docker Hub"
+    }
+  ]
+}

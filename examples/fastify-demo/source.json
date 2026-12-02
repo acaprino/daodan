@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/fastify/demo",
+  "commit": "895908e4e706b896aa3991f3f6507617edddb1dd",
+  "licence": "MIT",
+  "why": "Official Fastify v5 Node.js and TypeScript reference application demonstrating plugin autoloading, TypeBox schema validation, cookie session authentication with role-based access control, Knex with MySQL and Postgrator SQL migrations, multipart task image uploads, Docker Compose, and Swagger UI API documentation."
+}

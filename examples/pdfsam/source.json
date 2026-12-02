@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/torakiki/pdfsam",
+  "commit": "a47cd53637eb8e7cfecd4b86a6e755b5fbad4a88",
+  "licence": "AGPL-3.0-or-later",
+  "why": "Multi-module Java 25 and JavaFX desktop GUI application (21 Maven modules plus a nested C# WiX custom action) using JPMS, ServiceLoader SPI discovery, EventStudio messaging, Sejda/SAMBox PDF processing, Java Preferences persistence, and multi-platform packaging (MSI, MSIX, DEB, DMG)."
+}

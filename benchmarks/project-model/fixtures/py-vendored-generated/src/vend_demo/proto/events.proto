@@ -1,7 +1,0 @@
-syntax = "proto3";
-
-package vend;
-
-message Event {
-  string id = 1;
-}

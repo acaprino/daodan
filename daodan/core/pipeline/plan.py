@@ -244,10 +244,11 @@ def current(manifest) -> dict:
     asked = _asked(project)
     offers = _offers(manifest, project) if header is not None else ({}, [], None)
     offered, units, choices = offers
+    env_ctx = _env_context(manifest, project) if header is not None else None
     actions = [_node_action(node, by_step, begun, recorded, unparsed, asked,
-                            _listed(_alternatives(offered.get(node["adapter"]) or [], units, choices), choices)
+                            _listed(_alternatives(offered.get(node["adapter"]) or [], units, choices), choices, env_ctx)
                             if node["step"] == RUN_AND_OBSERVE else None) for node in planned["nodes"]]
-    found = _found(manifest, by_step, begun, recorded, asked, project, offers) if header is not None else {}
+    found = _found(manifest, by_step, begun, recorded, asked, project, offers, env_ctx) if header is not None else {}
     for kind in STEPWIDE:
         if found.get(kind) is not None:  # the actions the step's fresh record shows
             actions.extend(found[kind])
@@ -273,7 +274,7 @@ def _offers(manifest, project: str | None) -> tuple[dict, list[dict], list[dict]
             commands.chosen(project) if project else None)
 
 
-def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> list[dict]:
+def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_record: dict | None = None) -> list[dict]:
     """The alternatives of an `observe` or `explore` action as `dynamic.offered` gives them (`{kind, root, runner,
     source, declared_in, argv, ...}`), each with the module of the map that holds its folder, by exact folder
     (`unit`, `{id, name}`, None where none does: `dynamic.app.unit_root`), whether it arrives chosen (`preselected`,
@@ -284,7 +285,7 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> lis
     held: dict = {}
     for unit in units:
         held.setdefault(app.unit_root(unit), unit)
-    on = app.surfaces(units) if any(one.get("kind") == "starts" for one in offered) else {}
+    on = app.surfaces(units, ui_record=ui_record) if any(one.get("kind") == "starts" for one in offered) else {}
     first = {id(one) for one in dynamic.preselected(offered)}
     picks = {id(one) for one in dynamic.picked(offered, choices)} if choices is not None else set()
     shown = []
@@ -296,20 +297,61 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> lis
     return shown
 
 
-def _listed(shown: list[dict], choices: list[dict] | None) -> dict:
-    """What an `observe` or `explore` action says of its commands: its `alternatives` (`_alternatives`) and
+def _env_context(manifest, project: str | None, record: dict | None = None) -> dict:
+    """Shared context for listing command variables across actions (`_listed`): pre-map record, Git-tracked paths and
+    locally saved user variable keys (never exposing user values in the plan)."""
+    import json
+    from pathlib import Path
+    from daodan.core import commands, container, premap
+    if record is None:
+        try:
+            path = premap.path(manifest)
+            record = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        except (OSError, ValueError):
+            record = {}
+    tracked: dict = {}
+    if project:
+        try:
+            tracked = container.tracked(Path(project))
+        except (container.Gap, OSError):
+            tracked = {}
+    user_vals = commands.env_values(project) if project else {}
+    return {"record": record, "project": project, "tracked": tracked, "user_values": user_vals}
+
+
+def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None = None) -> dict:
+    """What an `observe` or `explore` action says of its commands: its `alternatives` (`_alternatives`),
     `none_chosen`, the slots among theirs the person chose none for (`source` None in `commands.chosen`), each
     `{kind, root, runner}` (`runner` None for a start), so the App shows them «Nessuno»; a slot the stored choice
-    leaves out arrives with its preselection."""
-    from daodan.core import dynamic
+    leaves out arrives with its preselection; and `variables`, every slot's environment variables and CI pre-steps with
+    values, sources, profiles and active choice (`dynamic.variables_of`)."""
+    from daodan.core import commands, dynamic
 
     def key(one: dict) -> tuple:  # a slot as `dynamic.preselected` keys it: a start's is its folder alone
         root, runner = dynamic.slot(one)
         return one["kind"], root, runner if one["kind"] == "tests" else None
     held = {key(one) for one in shown}
     none = {key(choice) for choice in choices or () if choice.get("source") is None} & held
-    return {"alternatives": shown, "none_chosen": [{"kind": kind, "root": root, "runner": runner} for kind, root, runner
-                                                   in sorted(none, key=lambda slot: (slot[0], slot[1], slot[2] or ""))]}
+    variables = []
+    if env_ctx is not None and held:
+        by_slot: dict[tuple, list[dict]] = {}
+        for one in shown:
+            by_slot.setdefault(key(one), []).append(one)
+        for kind, root, runner in sorted(held, key=lambda slot: (slot[0], slot[1], slot[2] or "")):
+            slot_alts = by_slot.get((kind, root, runner)) or ()
+            active_alt = next((a for a in slot_alts if a.get("chosen")), None) or next(
+                (a for a in slot_alts if a.get("preselected")), None)
+            c = dynamic._slot_choice(choices, kind, root, runner)
+            uvals = env_ctx["user_values"].get(commands.env_slot_key(kind, root, runner)) or {}
+            bundle = dynamic.variables_of(env_ctx["record"], env_ctx["project"], kind, root, runner, choice=c,
+                                          user_values=uvals, tracked=env_ctx["tracked"],
+                                          declared_in=active_alt.get("declared_in") if active_alt else None)
+            if bundle["items"] or bundle["ci_steps"]:
+                variables.append(bundle)
+    return {"alternatives": shown,
+            "none_chosen": [{"kind": kind, "root": root, "runner": runner} for kind, root, runner
+                            in sorted(none, key=lambda slot: (slot[0], slot[1], slot[2] or ""))],
+            "variables": variables}
 
 
 def _asked(project: str | None):
@@ -335,7 +377,7 @@ def _asked(project: str | None):
 
 
 def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, project: str | None = None,
-           offers: tuple | None = None) -> dict:
+           offers: tuple | None = None, env_ctx: dict | None = None) -> dict:
     """The actions `recognize_stack`, `find_modules` and `find_entry_points` find, by kind, from their records when the
     records' owners say they are fresh (a kind without one is None): the stack's tool, the pre-map's and the entry points'
     sources that are not `not_needed` (of the pre-map, those with commands; a source with no command reads files), and the apps the pre-map declares
@@ -353,6 +395,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     from daodan.core import entry_points
     from daodan.core import premap
     from daodan.core import stack_recognition
+    from daodan.core import ui_context
     from daodan.core import dynamic
     from daodan.core.dynamic import APP, app
     found = {}
@@ -373,27 +416,35 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                            for status in record.get("sources", ()) if status.get("state") != "not_needed"
                            and (kind == "entries" or status.get("tools") or status.get("rank") == "model")]
             if kind == "model":
+                ui_record = ui_context.recorded(manifest)
                 record = commands.merged(record, project) if project else record
+                record = ui_context.merge_proposed_starts(record, ui_record)
                 starts = record.get("starts", ())
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say
                 offered, units, choices = offers or _offers(manifest, project)
-                held = app.surfaces(units)
-                for gap in app.plan(record, units=units)["gaps"]:  # a folder that starts on an active surface runs
+                held = app.surfaces(units, ui_record=ui_record)
+                ui_roots = app.ui_roots(ui_record)
+                for gap in app.plan(record, units=units, ui_record=ui_record)["gaps"]:  # a folder that starts on an active surface runs
                     if gap["kind"].startswith(f"{app.DEFERRED}:") and (
                             gap["root"] not in chosen or app.surface(chosen[gap["root"]], held) not in app.ACTIVE):
                         waiting.setdefault(gap["root"], []).append(gap)
                 shown = _alternatives([one for ones in offered.values() for one in ones if one.get("kind") == "starts"]
-                                      or dynamic.offered(None, record), units, choices)
+                                      or dynamic.offered(None, record), units, choices, ui_record=ui_record)
                 # the hosts its run asked for (`dynamic._app`) first, then its events
                 state = asked({APP}) or _events(RUN_AND_OBSERVE, APP, begun, recorded)
+                ctx = {**env_ctx, "record": record} if env_ctx is not None else _env_context(manifest, project, record)
+                start_roots = {
+                    entry["root"] for entry in starts
+                    if ui_roots is None or posixpath.normpath(entry["root"] or ".") in ui_roots or entry.get("surface")
+                }
                 found["explore"] = [_action(f"{RUN_AND_OBSERVE}:{APP}:{root}", RUN_AND_OBSERVE, "explore",
                                             {"root": root, **_started(chosen.get(root), held)}, True, True,
                                             {**state, **{key: value for key, value in chosen.get(root, {}).items()
                                                          if key in ("by", "grade")}, **_deferred(waiting.get(root)),
                                              **_listed([one for one in shown
-                                                        if one["root"] == posixpath.normpath(root or ".")], choices)})
-                                    for root in sorted({entry["root"] for entry in starts} | set(waiting))]
+                                                        if one["root"] == posixpath.normpath(root or ".")], choices, ctx)})
+                                    for root in sorted(start_roots | set(waiting))]
     except (OSError, ValueError, KeyError):  # a record that cannot be read: its step's own action says the step
         pass
     return found

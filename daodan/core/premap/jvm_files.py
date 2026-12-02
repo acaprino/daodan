@@ -28,17 +28,31 @@ WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-
 JAVA_PROPERTIES = ("maven.compiler.release", "maven.compiler.source", "maven.compiler.target", "java.version",
                    "kotlin.compiler.jvmTarget")  # the last: the bytecode level kotlin-maven-plugin writes
 COMPILER_FIELDS = ("release", "source", "target")
-PLACEHOLDER = re.compile(r"^\$\{([^}]+)\}$")
 PLUGIN_VERSION = r"""(?:\s+version\s+['"]([^'"]+)['"])?"""  # `id("x") version "1.0"`, Groovy's `id 'x' version '1.0'`
 GRADLE_PLUGIN = re.compile(r"""\bid(?:\s*\(\s*['"]([^'"]+)['"]\s*\)|\s+['"]([^'"]+)['"])""" + PLUGIN_VERSION)
 KOTLIN_PLUGIN = re.compile(r"""\bkotlin\s*\(\s*['"]([^'"]+)['"]\s*\)""" + PLUGIN_VERSION)
 # Gradle's string notation `group:name[:version[:classifier]][@extension]`
 GRADLE_COORD = re.compile(r"""['"]([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+)(?::([^'"\s:@]+)[^'"\s]*)?['"]""")
-TOML_MODULE = re.compile(r"""module\s*=\s*['"]([^'"]+:[^'"]+)['"]""")
-TOML_GROUP_NAME = re.compile(r"""group\s*=\s*['"]([^'"]+)['"].*?name\s*=\s*['"]([^'"]+)['"]""")
-TOML_PLUGIN_ID = re.compile(r"""\bid\s*=\s*['"]([^'"]+)['"]""")
 CATALOG = "gradle/libs.versions.toml"  # the `libs` catalog Gradle reads beside the settings of a build
 ACCESSOR = re.compile(r"\blibs\.([A-Za-z0-9_.]+)")
+
+
+def _placeholder_name(value: str) -> str | None:
+    if value.startswith("${") and value.endswith("}") and "}" not in value[2:-1] and len(value) > 3:
+        return value[2:-1]
+    return None
+
+
+def _unescape_prop(text: str) -> str:
+    out, i = [], 0
+    while i < len(text):
+        if text[i] == "\\" and i + 1 < len(text):
+            out.append(text[i + 1])
+            i += 2
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
 
 
 def _catalog(text: str) -> dict[str, list[tuple[str, str | None]]]:
@@ -50,7 +64,7 @@ def _catalog(text: str) -> dict[str, list[tuple[str, str | None]]]:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError:
         return {}
-    key = lambda alias: re.sub(r"[-_.]", ".", alias)  # noqa: E731
+    key = lambda alias: alias.replace("-", ".").replace("_", ".")  # noqa: E731
     versions = data.get("versions") if isinstance(data.get("versions"), dict) else {}
 
     def version(value: dict):
@@ -94,10 +108,9 @@ def _properties(text: str) -> dict:
         line = line.strip()
         if not line or line[0] in "#!":
             continue
-        key, _, value = re.split(r"(?<!\\)[=:]", line, maxsplit=1)[0], None, None
         parts = re.split(r"(?<!\\)\s*[=:]\s*", line, maxsplit=1)
         if len(parts) == 2:
-            out[parts[0].strip()] = re.sub(r"\\(.)", r"\1", parts[1].strip())
+            out[parts[0].strip()] = _unescape_prop(parts[1].strip())
     return out
 
 
@@ -155,13 +168,13 @@ def _pom(rel: str, text: str, toolchains: list, gaps: list) -> None:
             wanted.append(("kotlin-maven-plugin.version", "kotlin-maven-plugin", value))
     for field, needle, value in wanted:
         tool = "kotlin" if field.startswith("kotlin") else "java"
-        named = PLACEHOLDER.match(value)
-        if named:
-            if named.group(1) not in defined or PLACEHOLDER.match(defined[named.group(1)]):
+        named = _placeholder_name(value)
+        if named is not None:
+            if named not in defined or _placeholder_name(defined[named]) is not None:
                 gaps.append({"kind": "toolchain_undeclared", "path": rel,
                              "detail": f"{field} is {value}, a property this pom does not define"})
                 continue
-            value = defined[named.group(1)]
+            value = defined[named]
         toolchains.append({"tool": tool, "version": value, "declared_in": f"{rel}#{field}", "line": _line(text, needle)})
 
 
@@ -210,20 +223,31 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
             packages.append({"ecosystem": "maven", "name": name, "declared_in": f"{rel}#L{number}",
                              **({"version": version} if version and "$" not in version else {})})
 
-    pinned = {}  # a catalog's own entries take their version from the parsed catalog, not from the line
     if base.endswith(".toml"):
+        try:
+            data = tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            return
         pinned = {name: version for found in _catalog(text).values() for name, version in found}
+        for alias, value in (data.get("libraries") or {}).items():
+            if isinstance(value, str) and ":" in value:
+                coord = ":".join(value.split(":")[:2])
+                add(coord, _line(text, coord) or _line(text, alias) or 1, pinned.get(coord))
+            elif isinstance(value, dict):
+                if isinstance(value.get("module"), str) and ":" in value["module"]:
+                    coord = value["module"]
+                    add(coord, _line(text, coord) or _line(text, alias) or 1, pinned.get(coord))
+                elif isinstance(value.get("group"), str) and isinstance(value.get("name"), str):
+                    coord = f"{value['group']}:{value['name']}"
+                    add(coord, _line(text, value["name"]) or _line(text, alias) or 1, pinned.get(coord))
+        for alias, value in (data.get("plugins") or {}).items():
+            pid = value.split(":", 1)[0] if isinstance(value, str) else (
+                value.get("id") if isinstance(value, dict) else None)
+            if isinstance(pid, str) and "." in pid:
+                add(pid, _line(text, pid) or _line(text, alias) or 1, pinned.get(pid))
+        return
     for number, line in enumerate(text.splitlines(), 1):
-        code = line.split("//" if not base.endswith(".toml") else "#", 1)[0]
-        if base.endswith(".toml"):
-            for m in TOML_MODULE.finditer(code):
-                add(m.group(1), number, pinned.get(m.group(1)))
-            for m in TOML_GROUP_NAME.finditer(code):
-                add(f"{m.group(1)}:{m.group(2)}", number, pinned.get(f"{m.group(1)}:{m.group(2)}"))
-            for m in TOML_PLUGIN_ID.finditer(code):
-                if "." in m.group(1):
-                    add(m.group(1), number, pinned.get(m.group(1)))
-            continue
+        code = line.split("//", 1)[0]
         for m in GRADLE_PLUGIN.finditer(code):
             pid = m.group(1) or m.group(2)
             if pid and "." in pid:

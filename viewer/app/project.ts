@@ -5,7 +5,10 @@ import { REPLIES } from './egress.ts';
 
 // A field's value as the file keeps it: absent is not the same as empty.
 export type Value = { present: boolean; value?: unknown };
-export type Edit = { object_id: string; key: string | null; field_path: string; action: 'set' | 'release'; base_rev: number; value: Value };
+export type Edit = {
+  object_id: string; key: string | null; field_path: string; action: 'set' | 'release'; base_rev: number;
+  base?: Value; value: Value;
+};
 export type Revision = {
   rev: number; kind: string; author: string; created_at: string; summary: string; opened: number; closed: number; edits: Edit[];
 };
@@ -63,6 +66,51 @@ export const openConflicts = (project: Project | null, key?: string): Conflict[]
 // What the person typed for a field, as the server takes it: the head it was made on, so that a change made meanwhile is refused.
 export const editBody = (project: Project | null, ref: string, field: Field, value: string) =>
   ({ ref, field, value: value.trim(), ...(project && { base_rev: project.head }) });
+
+// Letting a field follow the analysis again (`project_file.release`), checked against the head the person saw.
+export const releaseBody = (project: Project | null, ref: string, field: Field) =>
+  ({ ref, field, ...(project && { base_rev: project.head }) });
+
+// The latest `/name` edit recorded for `key` across revisions in chronological order, or null when never edited.
+function lastNameEdit(project: Project | null, key: string): Edit | null {
+  let latest: Edit | null = null;
+  for (const revision of project?.revisions ?? []) {
+    for (const edit of revision.edits) {
+      if (edit.key === key && edit.field_path === FIELDS.name.path) latest = edit;
+    }
+  }
+  return latest;
+}
+
+// The analysis name of a node currently renamed by hand (from the `/name` edit's `base_json`, falling back to the node's own
+// `analysis_name` when history has not recorded it yet); null when not renamed or identical to the current name.
+export function analysisNameOf(
+  project: Project | null,
+  key: string,
+  currentName?: string,
+  nodeAnalysisName?: string | null,
+): string | null {
+  const latest = lastNameEdit(project, key);
+  let candidate: string | null;
+  if (latest !== null) {
+    if (latest.action === 'release') return null;
+    candidate = latest.base?.present && typeof latest.base.value === 'string' && latest.base.value
+      ? latest.base.value
+      : (nodeAnalysisName ?? null);
+  } else {
+    candidate = nodeAnalysisName ?? null;
+  }
+  if (!candidate || (currentName !== undefined && candidate === currentName)) return null;
+  return candidate;
+}
+
+// Whether `/name` currently holds a manual choice that can be released back to the analysis.
+export function canReleaseName(project: Project | null, key: string, nodeAnalysisName?: string | null): boolean {
+  if (project === null) return false;
+  const latest = lastNameEdit(project, key);
+  if (latest !== null) return latest.action === 'set';
+  return Boolean(nodeAnalysisName);
+}
 
 // A path typed for «Apri» or «Salva una copia»: the file is on this computer, where the local server runs.
 export const pathError = (path: string) => (path.trim() ? '' : 'Scrivi il percorso del file .daodan.');

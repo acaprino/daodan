@@ -1,0 +1,6282 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "plausible",
+  "commit": "012522e4e6a4fe69b61a9d66c622be751aafd480",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "test",
+        "--include",
+        "slow",
+        "--include",
+        "minio",
+        "--include",
+        "migrations",
+        "--max-failures",
+        "1",
+        "--warnings-as-errors",
+        "--partitions",
+        "6"
+      ],
+      "env": {
+        "MIX_ENV": "test",
+        "MINIO_HOST_FOR_CLICKHOUSE": "172.17.0.1"
+      },
+      "runner": "ex_unit",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:108",
+      "has": "--include minio --include migrations",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": ".github/workflows/elixir.yml:38"
+          },
+          {
+            "name": "clickhouse",
+            "at": ".github/workflows/elixir.yml:44"
+          },
+          {
+            "name": "minio",
+            "at": ".github/workflows/elixir.yml:106"
+          }
+        ],
+        "tools": [
+          {
+            "name": "erlang and elixir",
+            "at": ".github/workflows/elixir.yml:59"
+          }
+        ],
+        "env": [
+          {
+            "name": "MIX_TEST_PARTITION",
+            "at": ".github/workflows/elixir.yml:112"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "./tracker"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:92"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "deploy",
+            "--prefix",
+            "./tracker"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:94"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "deps.get",
+            "--only",
+            "$MIX_ENV"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:97"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "compile",
+            "--warnings-as-errors",
+            "--all-warnings"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:98"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "do",
+            "ecto.create,",
+            "ecto.migrate"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:103"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "run",
+            "-e",
+            "Tzdata.ReleaseUpdater.poll_for_update"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:104"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "minio"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:106"
+        }
+      ],
+      "what": "Runs the server tests of the Enterprise Edition, one of six partitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "test",
+        "--include",
+        "slow",
+        "--include",
+        "migrations",
+        "--max-failures",
+        "1",
+        "--warnings-as-errors",
+        "--partitions",
+        "6"
+      ],
+      "env": {
+        "MIX_ENV": "ce_test"
+      },
+      "runner": "ex_unit",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:115",
+      "has": "--include slow --include migrations",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": ".github/workflows/elixir.yml:38"
+          },
+          {
+            "name": "clickhouse",
+            "at": ".github/workflows/elixir.yml:44"
+          }
+        ],
+        "tools": [
+          {
+            "name": "erlang and elixir",
+            "at": ".github/workflows/elixir.yml:59"
+          }
+        ],
+        "env": [
+          {
+            "name": "MIX_TEST_PARTITION",
+            "at": ".github/workflows/elixir.yml:118"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "./tracker"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:92"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "deploy",
+            "--prefix",
+            "./tracker"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:94"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "deps.get",
+            "--only",
+            "$MIX_ENV"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:97"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "compile",
+            "--warnings-as-errors",
+            "--all-warnings"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:98"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "do",
+            "ecto.create,",
+            "ecto.migrate"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:103"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "run",
+            "-e",
+            "Tzdata.ReleaseUpdater.poll_for_update"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:104"
+        }
+      ],
+      "what": "Runs the server tests of the Community Edition, one of six partitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "test"
+      ],
+      "runner": "ex_unit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:193",
+      "has": "\"clean_clickhouse\"",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "postgres"
+          ],
+          "declared_in": "Makefile:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "clickhouse"
+          ],
+          "declared_in": "Makefile:26"
+        }
+      ],
+      "what": "Alias that creates and migrates the databases, runs the tests and empties ClickHouse; the slow, minio and migrations tests are excluded.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "test"
+      ],
+      "env": {
+        "MIX_ENV": "ce_test"
+      },
+      "runner": "ex_unit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "config/ce_test.exs:3",
+      "declared_in": "CONTRIBUTING.md:65",
+      "has": "MIX_ENV=ce_test mix test",
+      "what": "Runs the server tests of the Community Edition.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "plausible",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "mix",
+        "test.e2e"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "port": 8111,
+      "port_in": ".github/workflows/elixir.yml:129",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:201",
+      "has": "\"test.e2e\": [",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ],
+        "commands": [
+          {
+            "name": "mix e2e.setup",
+            "at": "mix.exs:194"
+          }
+        ]
+      },
+      "what": "Wrapper that builds the assets, migrates and empties the databases and runs the Playwright tests of e2e.",
+      "note": "The port is the one the workflow gives; locally BASE_URL and HTTP_PORT come from config/.env.e2e_test, whose values were not read. The preferred environment is e2e_test (mix.exs:55).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "plausible",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "mix",
+        "test.e2e",
+        "--ui"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "port": 8111,
+      "port_in": ".github/workflows/elixir.yml:129",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "mix.exs:201",
+      "declared_in": "CONTRIBUTING.md:74",
+      "has": "mix test.e2e --ui",
+      "also_in": [
+        "mix.exs:199"
+      ],
+      "what": "The same tests in the window of Playwright.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "loadtest-client"
+      ],
+      "runner": "k6",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:115",
+      "has": "loadtest-client:",
+      "needs": {
+        "commands": [
+          {
+            "name": "make loadtest-server",
+            "at": "Makefile:111"
+          }
+        ],
+        "tools": [
+          {
+            "name": "k6",
+            "at": "Makefile:118"
+          }
+        ]
+      },
+      "what": "Sends load to the ingestion of a running server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "k6",
+        "run",
+        "test/load/script.js"
+      ],
+      "runner": "k6",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:118",
+      "has": "k6 run test/load/script.js",
+      "inside": "Makefile",
+      "needs": {
+        "commands": [
+          {
+            "name": "make loadtest-server",
+            "at": "Makefile:111"
+          }
+        ],
+        "tools": [
+          {
+            "name": "k6",
+            "at": "Makefile:118"
+          }
+        ]
+      },
+      "what": "Sends events to a running server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "assets",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test",
+        "--prefix",
+        "./assets"
+      ],
+      "runner": "jest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.yml:42",
+      "has": "npm run test --prefix ./assets",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "./assets"
+          ],
+          "declared_in": ".github/workflows/node.yml:36"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/node.yml:33"
+          }
+        ]
+      },
+      "what": "Runs the component tests of the dashboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "assets",
+      "root": "assets",
+      "argv": [
+        "jest"
+      ],
+      "env": {
+        "TZ": "UTC"
+      },
+      "runner": "jest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/package.json:6",
+      "has": "TZ=UTC jest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "assets"
+          ],
+          "declared_in": "Makefile:17"
+        }
+      ],
+      "what": "Runs the component tests of the dashboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "e2e",
+      "interface": "Dashboard",
+      "root": ".",
+      "argv": [
+        "npm",
+        "--prefix",
+        "./e2e",
+        "test",
+        "--",
+        "--shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}",
+        "--reporter=blob"
+      ],
+      "shell": true,
+      "env": {
+        "MIX_ENV": "e2e_test",
+        "BASE_URL": "http://localhost:8111"
+      },
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "port": 8111,
+      "port_in": ".github/workflows/elixir.yml:129",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:235",
+      "has": "npm --prefix ./e2e test",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": ".github/workflows/elixir.yml:131"
+          },
+          {
+            "name": "clickhouse",
+            "at": ".github/workflows/elixir.yml:137"
+          }
+        ],
+        "env": [
+          {
+            "name": "BASE_URL",
+            "at": ".github/workflows/elixir.yml:129"
+          }
+        ],
+        "tools": [
+          {
+            "name": "erlang and elixir",
+            "at": ".github/workflows/elixir.yml:158"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "./tracker"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:204"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "deploy",
+            "--prefix",
+            "./tracker"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:206"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "deps.get",
+            "--only",
+            "$MIX_ENV"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:208"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "compile",
+            "--warnings-as-errors",
+            "--all-warnings"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:209"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "./assets"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:210"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "assets.deploy"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:211"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "do",
+            "ecto.create,",
+            "ecto.migrate"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:216"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "download_country_database"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:217"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "run",
+            "-e",
+            "Tzdata.ReleaseUpdater.poll_for_update"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:218"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "--prefix",
+            "./e2e",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:221"
+        },
+        {
+          "root": "e2e",
+          "argv": [
+            "npx",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:232"
+        }
+      ],
+      "what": "Runs one of two shards of the end-to-end tests; Playwright starts the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "e2e",
+      "interface": "Dashboard",
+      "root": "e2e",
+      "argv": [
+        "npx",
+        "playwright",
+        "test"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "port": 8111,
+      "port_in": ".github/workflows/elixir.yml:129",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/package.json:8",
+      "has": "npx playwright test",
+      "needs": {
+        "env": [
+          {
+            "name": "BASE_URL",
+            "at": "e2e/playwright.config.ts:3"
+          }
+        ]
+      },
+      "what": "Runs the end-to-end tests; Playwright starts mix phx.server with MIX_ENV=e2e_test.",
+      "note": "The port is the one the workflow gives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tracker",
+      "interface": "Tracker",
+      "root": ".",
+      "argv": [
+        "npm",
+        "--prefix",
+        "./tracker",
+        "test",
+        "--",
+        "--shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}",
+        "--reporter=blob"
+      ],
+      "shell": true,
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "port": 3000,
+      "port_in": "tracker/playwright.config.ts:48",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tracker.yml:41",
+      "has": "npm --prefix ./tracker test",
+      "needs": {
+        "tools": [
+          {
+            "name": "mcr.microsoft.com/playwright:v1.56.1-noble",
+            "at": ".github/workflows/tracker.yml:22"
+          },
+          {
+            "name": "node 24.22.1",
+            "at": ".github/workflows/tracker.yml:35"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "--prefix",
+            "./tracker",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/tracker.yml:39"
+        }
+      ],
+      "what": "Runs one of four shards of the tracker tests in three browsers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tracker",
+      "interface": "Tracker",
+      "root": "tracker",
+      "argv": [
+        "npx",
+        "playwright",
+        "test"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "port": 3000,
+      "port_in": "tracker/playwright.config.ts:48",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tracker/package.json:9",
+      "has": "\"test\": \"npx playwright test\"",
+      "also_in": [
+        "tracker/package.json:10"
+      ],
+      "what": "Runs the tracker tests against the fixture pages of a local server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "make",
+        "server"
+      ],
+      "surface": "web",
+      "port": 8000,
+      "port_in": "config/runtime.exs:65",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "server: ## Start the web server",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ],
+        "commands": [
+          {
+            "name": "make install",
+            "at": "Makefile:12"
+          }
+        ]
+      },
+      "what": "Starts the server with its watchers of assets and tracker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "mix",
+        "phx.server"
+      ],
+      "surface": "web",
+      "port": 8000,
+      "port_in": "config/runtime.exs:65",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "mix phx.server",
+      "inside": "Makefile",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "install"
+          ],
+          "declared_in": "Makefile:12"
+        }
+      ],
+      "what": "Starts the development server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "interface": "Dashboard",
+      "root": ".",
+      "argv": [
+        "mix",
+        "phx.server"
+      ],
+      "surface": "web",
+      "port": 8000,
+      "port_in": "config/runtime.exs:65",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "mix phx.server",
+      "inside": "Makefile",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ]
+      },
+      "what": "The server serves the dashboard at the domain of a site, with esbuild watching its sources.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "interface": "Customer support panel",
+      "root": ".",
+      "argv": [
+        "mix",
+        "phx.server"
+      ],
+      "surface": "web",
+      "port": 8000,
+      "port_in": "config/runtime.exs:65",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:22",
+      "has": "mix phx.server",
+      "inside": "Makefile",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "ADMIN_USER_IDS",
+            "at": "config/runtime.exs:95"
+          }
+        ]
+      },
+      "what": "The server serves the panel at /cs in the Enterprise Edition, to the users of ADMIN_USER_IDS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "make",
+        "server"
+      ],
+      "env": {
+        "MIX_ENV": "ce_dev"
+      },
+      "surface": "web",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "config/ce_dev.exs:3",
+      "declared_in": "CONTRIBUTING.md:63",
+      "has": "MIX_ENV=ce_dev make server",
+      "what": "Starts the Community Edition for development.",
+      "note": "HTTP_PORT is in config/.env.ce_dev, whose value was not read.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "mix",
+        "phx.server"
+      ],
+      "env": {
+        "MIX_ENV": "e2e_test"
+      },
+      "surface": "web",
+      "port": 8111,
+      "port_in": ".github/workflows/elixir.yml:129",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/playwright.config.ts:74",
+      "has": "command: 'mix phx.server'",
+      "needs": {
+        "env": [
+          {
+            "name": "BASE_URL",
+            "at": "e2e/playwright.config.ts:3"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ]
+      },
+      "what": "Server that Playwright starts for the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "loadtest-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:111",
+      "has": "loadtest-server:",
+      "port": 8000,
+      "port_in": "config/runtime.exs:65",
+      "what": "Starts the server for a load test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "iex",
+        "-S",
+        "mix",
+        "do",
+        "phx.digest",
+        "+",
+        "phx.server"
+      ],
+      "env": {
+        "MIX_ENV": "load",
+        "ERL_FLAGS": "-emu_type lcnt +Mdai max"
+      },
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:113",
+      "has": "iex -S mix do phx.digest + phx.server",
+      "inside": "Makefile",
+      "port": 8000,
+      "port_in": "config/runtime.exs:65",
+      "what": "Starts the server in the load environment, inside a console.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "/entrypoint.sh",
+        "run"
+      ],
+      "surface": "web",
+      "port": 8000,
+      "port_in": "Dockerfile:92",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:91",
+      "has": "ENTRYPOINT [\"/entrypoint.sh\"]",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "BASE_URL",
+            "at": "config/runtime.exs:69"
+          },
+          {
+            "name": "SECRET_KEY_BASE",
+            "at": "config/runtime.exs:81"
+          }
+        ]
+      },
+      "what": "Starts the release inside its container image; the word run is the CMD of line 95.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "plausible",
+      "root": "/app",
+      "argv": [
+        "/app/bin/plausible",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rel/docker-entrypoint.sh:5",
+      "has": "exec /app/bin/plausible start",
+      "inside": "rel/docker-entrypoint.sh",
+      "port": 8000,
+      "port_in": "Dockerfile:92",
+      "what": "Starts the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "tracker",
+      "interface": "Tracker",
+      "root": "tracker",
+      "argv": [
+        "node",
+        "test/support/server.js"
+      ],
+      "surface": "web",
+      "port": 3000,
+      "port_in": "tracker/playwright.config.ts:48",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tracker/package.json:11",
+      "has": "node test/support/server.js",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "tracker"
+          ],
+          "declared_in": "Makefile:18"
+        }
+      ],
+      "what": "Serves the fixture pages that load the tracker script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "server"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "postgres"
+          ],
+          "declared_in": "Makefile:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "clickhouse"
+          ],
+          "declared_in": "Makefile:26"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "install"
+          ],
+          "declared_in": "Makefile:12"
+        }
+      ],
+      "port": 8000,
+      "port_in": "config/runtime.exs:65",
+      "rests_on": [
+        "Makefile:21",
+        "Makefile:26",
+        "Makefile:44",
+        "Makefile:12",
+        "config/runtime.exs:65"
+      ],
+      "why": "No file starts the databases and the server together; the server needs both databases and the installation first.",
+      "what": "Starts the databases, prepares them and starts the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "compile",
+        "--warnings-as-errors",
+        "--all-warnings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:98",
+      "has": "mix compile --warnings-as-errors",
+      "also_in": [
+        ".github/workflows/elixir.yml:209",
+        ".github/workflows/elixir.yml:305"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "deps.get",
+            "--only",
+            "$MIX_ENV"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:97"
+        }
+      ],
+      "what": "Compiles the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "assets.deploy"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:211",
+      "has": "mix assets.deploy",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "./assets"
+          ],
+          "declared_in": ".github/workflows/elixir.yml:210"
+        }
+      ],
+      "targets": [
+        "assets"
+      ],
+      "what": "Builds and digests the assets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "assets.deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:218",
+      "has": "\"assets.deploy\": [",
+      "also_in": [
+        "Dockerfile:56"
+      ],
+      "targets": [
+        "assets"
+      ],
+      "what": "Alias that builds the styles and the scripts, minified, and digests them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "assets.build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:213",
+      "has": "\"assets.build\": [",
+      "targets": [
+        "assets"
+      ],
+      "what": "Alias that builds the styles and the scripts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "phx.digest",
+        "priv/static"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:57",
+      "has": "mix phx.digest priv/static",
+      "what": "Digests the static files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "release",
+        "plausible"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:63",
+      "has": "mix release plausible",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "deploy",
+            "--prefix",
+            "./tracker"
+          ],
+          "declared_in": "Dockerfile:55"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "assets.deploy"
+          ],
+          "declared_in": "Dockerfile:56"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "phx.digest",
+            "priv/static"
+          ],
+          "declared_in": "Dockerfile:57"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "download_country_database"
+          ],
+          "declared_in": "Dockerfile:58"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "sentry.package_source_code"
+          ],
+          "declared_in": "Dockerfile:59"
+        }
+      ],
+      "what": "Builds the release of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "sentry.package_source_code"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:59",
+      "has": "mix sentry.package_source_code",
+      "what": "Packages the sources for the error log.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "docs"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-docs.yml:53",
+      "has": "mix docs",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mix",
+            "deps.get"
+          ],
+          "declared_in": ".github/workflows/publish-docs.yml:50"
+        }
+      ],
+      "what": "Builds the documentation of the code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tracker",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "deploy",
+        "--prefix",
+        "./tracker"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.yml:46",
+      "has": "npm run deploy --prefix ./tracker",
+      "also_in": [
+        ".github/workflows/elixir.yml:94",
+        ".github/workflows/elixir.yml:206"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--prefix",
+            "./tracker"
+          ],
+          "declared_in": ".github/workflows/node.yml:37"
+        }
+      ],
+      "what": "Compiles the tracker variants into priv/tracker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "node",
+        "compile.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tracker/package.json:8",
+      "has": "\"deploy\": \"node compile.js\"",
+      "what": "Compiles the tracker variants.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tracker",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "deploy",
+        "--prefix",
+        "./tracker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:55",
+      "has": "npm run deploy --prefix ./tracker",
+      "what": "Compiles the tracker variants for the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tracker",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "deploy",
+        "--prefix",
+        "tracker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:19",
+      "has": "npm run deploy --prefix tracker",
+      "inside": "Makefile",
+      "what": "Compiles the tracker variants at the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "npm",
+        "run",
+        "deploy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "config/dev.exs:16",
+      "has": "\"deploy\"",
+      "inside": "config/dev.exs",
+      "what": "Watcher of the development server that compiles the tracker once at start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tracker",
+      "root": "master-branch/tracker",
+      "argv": [
+        "node",
+        "compile.js",
+        "--suffix",
+        "master"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tracker-script-update.yml:87",
+      "has": "node compile.js --suffix master",
+      "before": [
+        {
+          "root": "master-branch/tracker",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/tracker-script-update.yml:86"
+        }
+      ],
+      "what": "Compiles the variants of the main branch, to compare the sizes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "node",
+        "compile.js",
+        "--suffix",
+        "pr"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tracker-script-update.yml:92",
+      "has": "node compile.js --suffix pr",
+      "before": [
+        {
+          "root": "tracker",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/tracker-script-update.yml:91"
+        }
+      ],
+      "what": "Compiles the variants of the pull request, to compare the sizes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "targets": [
+        "plausible",
+        "assets",
+        "tracker"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:12",
+      "has": "install: ## Run the initial setup",
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "Makefile:44"
+          },
+          {
+            "name": "clickhouse",
+            "at": "Makefile:26"
+          }
+        ]
+      },
+      "what": "Installs the dependencies, creates and migrates the databases, downloads the country database and compiles the tracker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "deps.get"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "mix deps.get",
+      "inside": "Makefile",
+      "what": "Installs the Elixir dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "ecto.create"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:14",
+      "has": "mix ecto.create",
+      "inside": "Makefile",
+      "what": "Creates both databases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "ecto.migrate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:15",
+      "has": "mix ecto.migrate",
+      "inside": "Makefile",
+      "what": "Migrates both databases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "download_country_database"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:16",
+      "has": "mix download_country_database",
+      "inside": "Makefile",
+      "also_in": [
+        "Dockerfile:58"
+      ],
+      "what": "Downloads the country database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "assets",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        "assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:17",
+      "has": "npm install --prefix assets",
+      "inside": "Makefile",
+      "what": "Installs the dependencies of the dashboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tracker",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        "tracker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:18",
+      "has": "npm install --prefix tracker",
+      "inside": "Makefile",
+      "what": "Installs the dependencies of the tracker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:190",
+      "has": "setup: [\"deps.get\"",
+      "targets": [
+        "plausible",
+        "assets"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": "config/runtime.exs:519"
+          },
+          {
+            "name": "clickhouse",
+            "at": "config/runtime.exs:120"
+          }
+        ]
+      },
+      "what": "Alias that installs the dependencies, sets up the databases with seeds and builds the assets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "ecto.setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:191",
+      "has": "\"ecto.setup\": [\"ecto.create\"",
+      "what": "Alias that creates, migrates and seeds the databases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "ecto.reset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:192",
+      "has": "\"ecto.reset\": [\"ecto.drop\"",
+      "what": "Alias that drops the databases and sets them up again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "run",
+        "priv/repo/seeds.exs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "mix.exs:191",
+      "declared_in": "CONTRIBUTING.md:29",
+      "has": "mix run priv/repo/seeds.exs",
+      "what": "Creates accounts, sites and statistics for a local run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "targets": [
+        "plausible",
+        "assets",
+        "tracker"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "env": {
+        "MIX_ENV": "ce_dev"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "config/ce_dev.exs:3",
+      "declared_in": "CONTRIBUTING.md:61",
+      "has": "MIX_ENV=ce_dev make install",
+      "what": "Initial setup of the Community Edition.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "assets.setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:211",
+      "has": "tailwind.install --if-missing",
+      "what": "Alias that downloads the tailwind and esbuild binaries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "targets": [
+        "e2e"
+      ],
+      "root": ".",
+      "argv": [
+        "mix",
+        "e2e.setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:194",
+      "has": "\"e2e.setup\": [",
+      "what": "Alias that installs the dependencies and the browser of the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "e2e",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        "./e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:195",
+      "has": "npm install --prefix ./e2e",
+      "inside": "mix.exs",
+      "what": "Installs the dependencies of the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "e2e",
+      "root": ".",
+      "argv": [
+        "npm",
+        "exec",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium",
+        "--prefix",
+        "./e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mix.exs:196",
+      "has": "npm exec playwright install --with-deps chromium",
+      "inside": "mix.exs",
+      "what": "Installs the browser of the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "deps.get",
+        "--only",
+        "$MIX_ENV"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:97",
+      "has": "mix deps.get --only $MIX_ENV",
+      "also_in": [
+        ".github/workflows/elixir.yml:208"
+      ],
+      "shell": true,
+      "what": "Installs the Elixir dependencies of one environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "deps.get"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:304",
+      "has": "mix deps.get",
+      "also_in": [
+        ".github/workflows/hex-audit.yml:37",
+        ".github/workflows/iana-registry-check.yml:29",
+        ".github/workflows/publish-docs.yml:50"
+      ],
+      "what": "Installs the Elixir dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "do",
+        "ecto.create,",
+        "ecto.migrate"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:103",
+      "has": "mix do ecto.create, ecto.migrate",
+      "also_in": [
+        ".github/workflows/elixir.yml:216"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "postgres",
+            "at": ".github/workflows/elixir.yml:38"
+          },
+          {
+            "name": "clickhouse",
+            "at": ".github/workflows/elixir.yml:44"
+          }
+        ]
+      },
+      "what": "Creates and migrates both databases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "run",
+        "-e",
+        "Tzdata.ReleaseUpdater.poll_for_update"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:104",
+      "has": "Tzdata.ReleaseUpdater.poll_for_update",
+      "also_in": [
+        ".github/workflows/elixir.yml:218"
+      ],
+      "what": "Updates the time zone data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "download_country_database"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:217",
+      "has": "mix download_country_database",
+      "what": "Downloads the country database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "minio"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:106",
+      "has": "make minio",
+      "what": "Starts the object storage of the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "assets",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        "./assets"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.yml:36",
+      "has": "npm install --prefix ./assets",
+      "also_in": [
+        ".github/workflows/elixir.yml:210"
+      ],
+      "what": "Installs the dependencies of the dashboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tracker",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        "./tracker"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.yml:37",
+      "has": "npm install --prefix ./tracker",
+      "also_in": [
+        ".github/workflows/elixir.yml:92",
+        ".github/workflows/elixir.yml:204"
+      ],
+      "what": "Installs the dependencies of the tracker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tracker",
+      "root": ".",
+      "argv": [
+        "npm",
+        "--prefix",
+        "./tracker",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tracker.yml:39",
+      "has": "npm --prefix ./tracker ci",
+      "also_in": [
+        ".github/workflows/tracker.yml:64"
+      ],
+      "what": "Installs the locked dependencies of the tracker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tracker",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        "tracker"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tracker-script-npm-release.yml:35",
+      "has": "npm install --prefix tracker",
+      "what": "Installs the dependencies of the tracker before a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "assets",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "generate-types",
+        "--prefix",
+        "./assets",
+        "&&",
+        "git",
+        "diff",
+        "--exit-code",
+        "--",
+        "./assets/js/types"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.yml:38",
+      "has": "npm run generate-types --prefix ./assets",
+      "what": "Generates the types of the query from the schema and checks that they are committed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "assets",
+      "root": "assets",
+      "argv": [
+        "npm",
+        "run",
+        "generate-types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "assets/package.json:13",
+      "has": "\"generate-types\": \"json2ts",
+      "what": "Generates the types of the query from the schema of the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "e2e",
+      "root": ".",
+      "argv": [
+        "npm",
+        "--prefix",
+        "./e2e",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:221",
+      "has": "npm --prefix ./e2e ci",
+      "also_in": [
+        ".github/workflows/elixir.yml:260"
+      ],
+      "what": "Installs the locked dependencies of the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "e2e",
+      "root": "e2e",
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/elixir.yml:232",
+      "has": "npx playwright install --with-deps chromium",
+      "what": "Installs the browser of the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "test/e2e",
+      "root": "test/e2e",
+      "argv": [
+        "terraform",
+        "init"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/terraform-e2e.yml:51",
+      "has": "terraform init",
+      "needs": {
+        "tools": [
+          {
+            "name": "terraform",
+            "at": ".github/workflows/terraform-e2e.yml:41"
+          }
+        ],
+        "env": [
+          {
+            "name": "TF_CLOUD_ORGANIZATION",
+            "at": ".github/workflows/terraform-e2e.yml:30"
+          }
+        ]
+      },
+      "what": "Initialises the Terraform workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "local.hex",
+        "--force",
+        "&&",
+        "mix",
+        "local.rebar",
+        "--force",
+        "&&",
+        "mix",
+        "deps.get",
+        "--only",
+        "${MIX_ENV}",
+        "&&",
+        "mix",
+        "deps.compile"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:38",
+      "has": "mix local.hex --force",
+      "what": "Installs and compiles the Elixir dependencies in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "targets": [
+        "assets",
+        "tracker"
+      ],
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--prefix",
+        "./assets",
+        "&&",
+        "npm",
+        "install",
+        "--prefix",
+        "./tracker"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:46",
+      "has": "npm install --prefix ./assets",
+      "what": "Installs the JavaScript dependencies in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "postgres"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:44",
+      "has": "postgres: ## Start a container",
+      "what": "Starts a Postgres container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "$(PG_FLAGS)",
+        "--volume=plausible_db:/var/lib/postgresql/docker",
+        "postgres:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:45",
+      "has": "postgres:latest",
+      "inside": "Makefile",
+      "what": "Starts a Postgres container.",
+      "note": "PG_FLAGS, on line 42, holds a password.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "postgres-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:50",
+      "has": "postgres-prod:",
+      "what": "Starts a Postgres container of the version of production.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "$(PG_FLAGS)",
+        "--volume=plausible_db_prod:/var/lib/postgresql/docker",
+        "postgres:18"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:51",
+      "has": "postgres:18",
+      "inside": "Makefile",
+      "what": "Starts a Postgres 18 container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "clickhouse"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:26",
+      "has": "clickhouse: ## Start a container",
+      "what": "Starts a ClickHouse container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "clickhouse-prod"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:32",
+      "has": "clickhouse-prod:",
+      "what": "Starts a ClickHouse container of the version of production.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "$(CH_FLAGS)",
+        "--volume=plausible_clickhouse_prod:/var/lib/clickhouse",
+        "clickhouse/clickhouse-server:25.11.5.8-alpine"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:33",
+      "has": "clickhouse-server:25.11.5.8-alpine",
+      "inside": "Makefile",
+      "what": "Starts a ClickHouse 25.11 container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "clickhouse-postgres-remote"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:38",
+      "has": "clickhouse-postgres-remote:",
+      "what": "Creates in ClickHouse a database that reads Postgres.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "browserless"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:56",
+      "has": "browserless:",
+      "what": "Starts a headless browser container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "minio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:59",
+      "has": "minio: ## Start a transient container",
+      "what": "Starts an object storage container and creates its buckets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--rm",
+        "-p",
+        "10000:10000",
+        "-p",
+        "10001:10001",
+        "--name",
+        "plausible_minio",
+        "pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372",
+        "server",
+        "/data",
+        "--address",
+        ":10000",
+        "--console-address",
+        ":10001"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:60",
+      "has": "--name plausible_minio",
+      "inside": "Makefile",
+      "what": "Starts the object storage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "plausible_minio",
+        "sh",
+        "-c",
+        "mc mb local/dev-exports && mc ilm add --expiry-days 7 local/dev-exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:62",
+      "has": "local/dev-exports",
+      "inside": "Makefile",
+      "what": "Creates the bucket of the development exports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "plausible_minio",
+        "sh",
+        "-c",
+        "mc mb local/dev-imports && mc ilm add --expiry-days 7 local/dev-imports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:63",
+      "has": "local/dev-imports",
+      "inside": "Makefile",
+      "what": "Creates the bucket of the development imports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "plausible_minio",
+        "sh",
+        "-c",
+        "mc mb local/test-exports && mc ilm add --expiry-days 7 local/test-exports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:64",
+      "has": "local/test-exports",
+      "inside": "Makefile",
+      "what": "Creates the bucket of the test exports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "plausible_minio",
+        "sh",
+        "-c",
+        "mc mb local/test-imports && mc ilm add --expiry-days 7 local/test-imports"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:65",
+      "has": "local/test-imports",
+      "inside": "Makefile",
+      "what": "Creates the bucket of the test imports.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "sso"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:71",
+      "has": "sso:",
+      "what": "Starts a SAML identity provider; it takes the parameter integration_id.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "make",
+        "mock-dns"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:107",
+      "has": "mock-dns:",
+      "needs": {
+        "files": [
+          {
+            "name": "extra/fixture/Corefile.template",
+            "at": "Makefile:103"
+          }
+        ]
+      },
+      "what": "Starts a name server that answers the verification of an SSO domain; it takes the parameter domain_id.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": "/app",
+      "argv": [
+        "/app/bin/plausible",
+        "eval",
+        "Plausible.Release.createdb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rel/overlays/createdb.sh:7",
+      "has": "eval Plausible.Release.createdb",
+      "inside": "rel/overlays/createdb.sh",
+      "what": "Creates the databases from the release.",
+      "note": "The script writes the folder as ${BIN_DIR}.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": "/app",
+      "argv": [
+        "/app/bin/plausible",
+        "eval",
+        "Plausible.Release.interweave_migrate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rel/overlays/migrate.sh:6",
+      "has": "eval Plausible.Release.interweave_migrate",
+      "inside": "rel/overlays/migrate.sh",
+      "what": "Migrates the databases from the release.",
+      "note": "The script writes the folder as ${BIN_DIR}.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": "/app",
+      "argv": [
+        "/app/bin/plausible",
+        "eval",
+        "Plausible.Release.seed"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rel/overlays/seed.sh:5",
+      "has": "eval Plausible.Release.seed",
+      "inside": "rel/overlays/seed.sh",
+      "what": "Seeds the databases from the release.",
+      "note": "The script writes the folder as ${BIN_DIR}.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plausible",
+      "root": ".",
+      "argv": [
+        "mix",
+        "send_pageview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "lib/mix/tasks/send_pageview.ex:37",
+      "declared_in": "CONTRIBUTING.md:39",
+      "has": "mix send_pageview",
+      "what": "Sends a fake pageview to the running server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "plausible",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "mix",
+        "test.e2e",
+        "--debug",
+        "segments.spec.ts"
+      ],
+      "surface": "web",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "mix.exs:201",
+      "declared_in": "mix.exs:200",
+      "has": "mix test.e2e --debug segments.spec.ts",
+      "what": "Runs one end-to-end test in the Playwright debugger; a comment of the alias writes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "tracker",
+      "root": "tracker",
+      "argv": [
+        "node",
+        "--inspect",
+        "test/support/server.js"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "tracker/package.json:11"
+      ],
+      "why": "The server is started with node, whose documented way to attach a debugger is --inspect.",
+      "what": "Starts the server of the fixture pages with the inspector.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "MIX_ENV",
+      "secret": false,
+      "units": [
+        "plausible",
+        "tracker"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        "mix.exs:12",
+        "tracker/compiler/index.js:39"
+      ],
+      "required": false,
+      "default_in": "Dockerfile:11",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:14",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:36",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:128",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:276",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-private-images-ghcr.yml:57",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-public-images-ghcr.yml:62",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:113",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/playwright.config.ts:75",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment and edition of the build: dev, test, prod and load are the Enterprise Edition, ce, ce_dev and ce_test the Community Edition, e2e_test the end-to-end tests."
+    },
+    {
+      "name": "MIX_TEST_PARTITION",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/elixir.yml:108",
+      "required": false,
+      "feature": "partitions of the tests",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:112",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:118",
+          "how": "variable"
+        }
+      ],
+      "what": "Number of the partition, read by mix test with --partitions."
+    },
+    {
+      "name": "CACHE_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/elixir.yml:75",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of the caches of the workflow."
+    },
+    {
+      "name": "CONFIG_DIR",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "config/runtime.exs:21",
+        "rel/overlays/import_extra_config.exs:4"
+      ],
+      "required": false,
+      "default_in": "rel/overlays/import_extra_config.exs:4",
+      "set_in": [],
+      "what": "Folder of files, one per variable, that win over the environment."
+    },
+    {
+      "name": "EXTRA_CONFIG_PATH",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": "rel/overlays/import_extra_config.exs:6",
+      "required": false,
+      "feature": "extra configuration of the operator",
+      "default_in": null,
+      "set_in": [],
+      "what": "Configuration file the release imports."
+    },
+    {
+      "name": "LOG_FORMAT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:24",
+      "required": false,
+      "default_in": "config/runtime.exs:24",
+      "set_in": [],
+      "what": "Format of the log, standard or json."
+    },
+    {
+      "name": "LOG_LEVEL",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:30",
+      "required": false,
+      "default_in": "config/runtime.exs:26",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Level of the log."
+    },
+    {
+      "name": "LISTEN_IP",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:51",
+      "required": false,
+      "default_in": "config/runtime.exs:51",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:90",
+          "how": "literal"
+        }
+      ],
+      "what": "Address the server listens on."
+    },
+    {
+      "name": "HTTP_PORT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:64",
+      "required": false,
+      "default_in": "config/runtime.exs:65",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.ce_dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "HTTP port; PORT is used without it."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:65",
+      "required": false,
+      "default_in": "config/runtime.exs:65",
+      "set_in": [],
+      "what": "HTTP port where HTTP_PORT is not set."
+    },
+    {
+      "name": "HTTPS_PORT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:67",
+      "required": false,
+      "feature": "automatic HTTPS of the Community Edition",
+      "default_in": null,
+      "set_in": [],
+      "what": "HTTPS port of the Community Edition."
+    },
+    {
+      "name": "BASE_URL",
+      "secret": false,
+      "units": [
+        "plausible",
+        "e2e"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "config/runtime.exs:69",
+        "e2e/playwright.config.ts:3"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.ce_dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:129",
+          "how": "literal"
+        }
+      ],
+      "what": "Public address of the server; in production (prod, ce) no file gives it and the start stops without it."
+    },
+    {
+      "name": "SECRET_KEY_BASE",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": "config/runtime.exs:81",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Key that signs sessions and tokens; in production (prod, ce) no file gives it and the start stops without it."
+    },
+    {
+      "name": "ADMIN_USER_IDS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:95",
+      "required": false,
+      "feature": "customer support panel and feature flags",
+      "default_in": "config/runtime.exs:95",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Ids of the super admins."
+    },
+    {
+      "name": "ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:104",
+      "required": false,
+      "default_in": "config/runtime.exs:104",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the environment, for the error log and for the sandbox of the payments."
+    },
+    {
+      "name": "MAILER_ADAPTER",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:105",
+      "required": false,
+      "default_in": "config/runtime.exs:105",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Adapter of outgoing e-mail."
+    },
+    {
+      "name": "MAILER_EMAIL",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:106",
+      "required": false,
+      "default_in": "config/runtime.exs:106",
+      "set_in": [],
+      "what": "Sender address of outgoing e-mail."
+    },
+    {
+      "name": "MAILER_NAME",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:109",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Sender name of outgoing e-mail."
+    },
+    {
+      "name": "APP_VERSION",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "config/runtime.exs:115",
+        "mix.exs:10"
+      ],
+      "required": false,
+      "default_in": "mix.exs:10",
+      "set_in": [],
+      "what": "Version of the application."
+    },
+    {
+      "name": "CLICKHOUSE_DATABASE_URL",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": "config/runtime.exs:120",
+      "required": false,
+      "default_in": "config/runtime.exs:121",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.ce_dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.ce_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of ClickHouse, which can hold a password."
+    },
+    {
+      "name": "CLICKHOUSE_INGEST_POOL_SIZE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:127",
+      "required": false,
+      "default_in": "config/runtime.exs:128",
+      "set_in": [],
+      "what": "Connections of the ingestion."
+    },
+    {
+      "name": "CLICKHOUSE_FLUSH_INTERVAL_MS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:134",
+      "required": false,
+      "default_in": "config/runtime.exs:134",
+      "set_in": [],
+      "what": "Interval of the write buffers."
+    },
+    {
+      "name": "CLICKHOUSE_MAX_BUFFER_SIZE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:137",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated: only a warning is logged."
+    },
+    {
+      "name": "CLICKHOUSE_MAX_BUFFER_SIZE_BYTES",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:145",
+      "required": false,
+      "default_in": "config/runtime.exs:145",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Size of the write buffers."
+    },
+    {
+      "name": "CLICKHOUSE_QUERY_TIMEOUT_MS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:148",
+      "required": false,
+      "default_in": "config/runtime.exs:148",
+      "set_in": [],
+      "what": "Timeout of a statistics query."
+    },
+    {
+      "name": "CLICKHOUSE_MAX_EXECUTION_TIME_SEC",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:156",
+      "required": false,
+      "default_in": "config/runtime.exs:157",
+      "set_in": [],
+      "what": "Server limit of a statistics query."
+    },
+    {
+      "name": "CLICKHOUSE_CACERTFILE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:655",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Certificate authority of ClickHouse."
+    },
+    {
+      "name": "CLICKHOUSE_DEFAULT_STORAGE_POLICY",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": "config/runtime.exs:712",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Storage policy of new tables."
+    },
+    {
+      "name": "PERSISTOR_BACKEND",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:161",
+      "required": false,
+      "default_in": "config/runtime.exs:161",
+      "set_in": [],
+      "what": "Where events are stored: embedded, embedded_with_relay or remote."
+    },
+    {
+      "name": "PERSISTOR_BACKEND_PERCENT_ENABLED",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:169",
+      "required": false,
+      "default_in": "config/runtime.exs:169",
+      "set_in": [],
+      "what": "Share of events sent to the chosen store."
+    },
+    {
+      "name": "PERSISTOR_URL",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:173",
+      "required": false,
+      "default_in": "config/runtime.exs:173",
+      "set_in": [],
+      "what": "Address of the remote persistor."
+    },
+    {
+      "name": "PERSISTOR_COUNT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:175",
+      "required": false,
+      "default_in": "config/runtime.exs:175",
+      "set_in": [],
+      "what": "Connections to the remote persistor."
+    },
+    {
+      "name": "PERSISTOR_TIMEOUT_MS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:177",
+      "required": false,
+      "default_in": "config/runtime.exs:177",
+      "set_in": [],
+      "what": "Timeout of the remote persistor."
+    },
+    {
+      "name": "TOTP_VAULT_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:182",
+      "required": false,
+      "default_in": "config/runtime.exs:202",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Key that encrypts the second factor secrets; derived from SECRET_KEY_BASE without it."
+    },
+    {
+      "name": "TOTP_VAULT_KEY_FALLBACK",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:206",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Second key of the second factor secrets, for a rotation."
+    },
+    {
+      "name": "BUILD_METADATA",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "config/runtime.exs:231",
+        "Dockerfile:70"
+      ],
+      "required": false,
+      "default_in": "config/runtime.exs:231",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:70",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-private-images-ghcr.yml:58",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-public-images-ghcr.yml:63",
+          "how": "variable"
+        }
+      ],
+      "what": "Labels of the image, shown by the system endpoint."
+    },
+    {
+      "name": "APP_HOST",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:252",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the host in the error log."
+    },
+    {
+      "name": "SENTRY_DSN",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:264",
+      "required": false,
+      "feature": "error log",
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of the error log."
+    },
+    {
+      "name": "SENTRY_FINCH_POOL_TIMEOUT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:960",
+      "required": false,
+      "default_in": "config/runtime.exs:960",
+      "set_in": [],
+      "what": "Timeout of a connection to the error log."
+    },
+    {
+      "name": "SENTRY_FINCH_RECEIVE_TIMEOUT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:961",
+      "required": false,
+      "default_in": "config/runtime.exs:961",
+      "set_in": [],
+      "what": "Timeout of an answer of the error log."
+    },
+    {
+      "name": "PADDLE_VENDOR_AUTH_CODE",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:265",
+      "required": false,
+      "feature": "payments",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Credential of the payments API."
+    },
+    {
+      "name": "PADDLE_VENDOR_ID",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:266",
+      "required": false,
+      "feature": "payments",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Vendor of the payments."
+    },
+    {
+      "name": "PADDLE_BILLING_API_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:267",
+      "required": false,
+      "feature": "migration to the newer payments API",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Credential of the newer payments API."
+    },
+    {
+      "name": "GOOGLE_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:268",
+      "required": false,
+      "feature": "Google integrations",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Google application."
+    },
+    {
+      "name": "GOOGLE_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:269",
+      "required": false,
+      "feature": "Google integrations",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Credential of the Google application."
+    },
+    {
+      "name": "POSTMARK_API_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/runtime.exs:270",
+        "config/runtime.exs:752"
+      ],
+      "required": false,
+      "feature": "outgoing e-mail through Postmark",
+      "default_in": null,
+      "set_in": [],
+      "what": "Credential of Postmark, needed only with its adapter."
+    },
+    {
+      "name": "POSTMARK_WEBHOOK_USERNAME",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:271",
+      "required": false,
+      "feature": "bounce notices",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the bounce webhook."
+    },
+    {
+      "name": "POSTMARK_WEBHOOK_PASSWORD",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:272",
+      "required": false,
+      "feature": "bounce notices",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the bounce webhook."
+    },
+    {
+      "name": "HELP_SCOUT_APP_ID",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:273",
+      "required": false,
+      "feature": "help desk sidebar",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Application of the help desk."
+    },
+    {
+      "name": "HELP_SCOUT_APP_SECRET",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:274",
+      "required": false,
+      "feature": "help desk sidebar",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Credential of the help desk application."
+    },
+    {
+      "name": "HELP_SCOUT_SIGNATURE_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:275",
+      "required": false,
+      "feature": "help desk sidebar",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Key that checks the calls of the help desk."
+    },
+    {
+      "name": "HELP_SCOUT_VAULT_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:276",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Key that encrypts the help desk token; required by the start of the Enterprise Edition only (lib/plausible/application.ex:258), so in production with MIX_ENV=prod, where no file gives it."
+    },
+    {
+      "name": "OTLP_ENDPOINT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:279",
+      "required": false,
+      "feature": "traces",
+      "default_in": null,
+      "set_in": [],
+      "what": "Collector of traces."
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:1033",
+      "required": false,
+      "feature": "runtime metrics",
+      "default_in": "config/runtime.exs:1033",
+      "set_in": [],
+      "what": "Collector of runtime metrics; OTLP_ENDPOINT without it."
+    },
+    {
+      "name": "BEAM_METRICS_ENABLED",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:1027",
+      "required": false,
+      "feature": "runtime metrics",
+      "default_in": "config/runtime.exs:1027",
+      "set_in": [],
+      "what": "Switches the runtime metrics on."
+    },
+    {
+      "name": "BEAM_METRICS_INTERVAL_MS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:1030",
+      "required": false,
+      "default_in": "config/runtime.exs:1030",
+      "set_in": [],
+      "what": "Interval of the runtime metrics."
+    },
+    {
+      "name": "PROMEX_DISABLED",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:1053",
+      "required": false,
+      "feature": "metrics endpoint",
+      "default_in": "config/runtime.exs:1053",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches the metrics endpoint off."
+    },
+    {
+      "name": "GEOLITE2_COUNTRY_DB",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:284",
+      "required": false,
+      "default_in": "config/runtime.exs:285",
+      "set_in": [],
+      "what": "Country database file."
+    },
+    {
+      "name": "IP_GEOLOCATION_DB",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:288",
+      "required": false,
+      "default_in": "config/runtime.exs:288",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Geolocation database file."
+    },
+    {
+      "name": "GEONAMES_SOURCE_FILE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:289",
+      "required": false,
+      "feature": "names of all cities",
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the names of cities."
+    },
+    {
+      "name": "MAXMIND_LICENSE_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:290",
+      "required": false,
+      "feature": "downloaded geolocation database",
+      "default_in": null,
+      "set_in": [],
+      "what": "Credential that downloads the geolocation database."
+    },
+    {
+      "name": "MAXMIND_EDITION",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:291",
+      "required": false,
+      "default_in": "config/runtime.exs:291",
+      "set_in": [],
+      "what": "Edition of the downloaded database."
+    },
+    {
+      "name": "DATA_DIR",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:292",
+      "required": false,
+      "default_in": "config/runtime.exs:296",
+      "set_in": [],
+      "what": "Folder of exports, imports, certificates and sockets."
+    },
+    {
+      "name": "PERSISTENT_CACHE_DIR",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:293",
+      "required": false,
+      "default_in": "config/runtime.exs:297",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the caches that survive a restart."
+    },
+    {
+      "name": "DEFAULT_DATA_DIR",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:296",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:93",
+          "how": "literal"
+        }
+      ],
+      "what": "Data folder of the container image."
+    },
+    {
+      "name": "ENABLE_SESSION_TRANSFER",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:300",
+      "required": false,
+      "feature": "transfer of open visits",
+      "default_in": "config/runtime.exs:300",
+      "set_in": [],
+      "what": "Switches the transfer of open visits on."
+    },
+    {
+      "name": "ENABLE_EMAIL_VERIFICATION",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:307",
+      "required": false,
+      "feature": "verification of e-mail addresses in a self-hosted server",
+      "default_in": "config/runtime.exs:307",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks for the verification of addresses."
+    },
+    {
+      "name": "SELFHOST",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:309",
+      "required": false,
+      "default_in": "config/runtime.exs:309",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Self-hosted server: the jobs of the hosted product do not run."
+    },
+    {
+      "name": "DISABLE_REGISTRATION",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:321",
+      "required": false,
+      "default_in": "config/runtime.exs:314",
+      "set_in": [],
+      "what": "Closes the registration, fully or but for invitations."
+    },
+    {
+      "name": "FRIENDLY_CAPTCHA_SITEKEY",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:328",
+      "required": false,
+      "feature": "captcha",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Public key of the captcha."
+    },
+    {
+      "name": "FRIENDLY_CAPTCHA_API_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:329",
+      "required": false,
+      "feature": "captcha",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Credential of the captcha."
+    },
+    {
+      "name": "CUSTOM_SCRIPT_NAME",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:333",
+      "required": false,
+      "default_in": "config/runtime.exs:333",
+      "set_in": [],
+      "what": "Name of the tracker script."
+    },
+    {
+      "name": "DISABLE_CRON",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:335",
+      "required": false,
+      "default_in": "config/runtime.exs:335",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches the jobs off."
+    },
+    {
+      "name": "LOG_FAILED_LOGIN_ATTEMPTS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:338",
+      "required": false,
+      "feature": "log of failed sign-ins",
+      "default_in": "config/runtime.exs:338",
+      "set_in": [],
+      "what": "Logs failed sign-ins."
+    },
+    {
+      "name": "WEBSOCKET_URL",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:340",
+      "required": false,
+      "default_in": "config/runtime.exs:340",
+      "set_in": [],
+      "what": "Address of the LiveView socket."
+    },
+    {
+      "name": "SECURE_COOKIE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:360",
+      "required": false,
+      "default_in": "config/runtime.exs:354",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Sends the session cookie over HTTPS only."
+    },
+    {
+      "name": "LICENSE_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:363",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Licence of the Enterprise Edition; required only in production with MIX_ENV=prod, where the server stops without it (extra/lib/license.ex:13)."
+    },
+    {
+      "name": "SSO_SAML_ADAPTER",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:366",
+      "required": false,
+      "default_in": "config/runtime.exs:366",
+      "set_in": [],
+      "what": "Real or fake single sign-on."
+    },
+    {
+      "name": "SSO_VERIFICATION_NAMESERVERS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:372",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Name servers that verify SSO domains."
+    },
+    {
+      "name": "ACME_DIRECTORY_URL",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:481",
+      "required": false,
+      "default_in": "config/runtime.exs:482",
+      "set_in": [],
+      "what": "Issuer of the certificates of the Community Edition."
+    },
+    {
+      "name": "ECTO_IPV6",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:504",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Reaches Postgres over IPv6."
+    },
+    {
+      "name": "ECTO_CH_IPV6",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:647",
+      "required": false,
+      "default_in": "config/runtime.exs:647",
+      "set_in": [],
+      "what": "Reaches ClickHouse over IPv6."
+    },
+    {
+      "name": "DATABASE_URL",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": "config/runtime.exs:519",
+      "required": false,
+      "default_in": "config/runtime.exs:520",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.ce_dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.ce_test",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of Postgres, with its password."
+    },
+    {
+      "name": "DATABASE_SOCKET_DIR",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:523",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated: only a warning is logged."
+    },
+    {
+      "name": "DATABASE_CACERTFILE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:536",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Certificate authority of Postgres."
+    },
+    {
+      "name": "IMPORTED_MAX_BUFFER_SIZE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:645",
+      "required": false,
+      "default_in": "config/runtime.exs:645",
+      "set_in": [],
+      "what": "Size of the buffer of an import."
+    },
+    {
+      "name": "OPEN_EXCHANGE_RATES_APP_ID",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:744",
+      "required": false,
+      "feature": "exchange rates of revenue",
+      "default_in": null,
+      "set_in": [],
+      "what": "Credential of the exchange rates."
+    },
+    {
+      "name": "MAILGUN_API_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:758",
+      "required": false,
+      "feature": "outgoing e-mail through Mailgun",
+      "default_in": null,
+      "set_in": [],
+      "what": "Credential of Mailgun, needed only with its adapter."
+    },
+    {
+      "name": "MAILGUN_DOMAIN",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:759",
+      "required": false,
+      "feature": "outgoing e-mail through Mailgun",
+      "default_in": null,
+      "set_in": [],
+      "what": "Domain of Mailgun."
+    },
+    {
+      "name": "MAILGUN_BASE_URI",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:761",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of the Mailgun API."
+    },
+    {
+      "name": "MANDRILL_API_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:769",
+      "required": false,
+      "feature": "outgoing e-mail through Mandrill",
+      "default_in": null,
+      "set_in": [],
+      "what": "Credential of Mandrill, needed only with its adapter."
+    },
+    {
+      "name": "SENDGRID_API_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:775",
+      "required": false,
+      "feature": "outgoing e-mail through Sendgrid",
+      "default_in": null,
+      "set_in": [],
+      "what": "Credential of Sendgrid, needed only with its adapter."
+    },
+    {
+      "name": "SMTP_MIDDLEBOX_COMP_MODE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:788",
+      "required": false,
+      "default_in": "config/runtime.exs:788",
+      "set_in": [],
+      "what": "Compatibility mode of TLS to the mail server."
+    },
+    {
+      "name": "SMTP_HOST_ADDR",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:792",
+      "required": false,
+      "feature": "mail relay",
+      "default_in": null,
+      "set_in": [],
+      "what": "Mail relay; without it messages go straight to the servers of the recipients."
+    },
+    {
+      "name": "SMTP_HOST_PORT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:793",
+      "required": false,
+      "default_in": "config/runtime.exs:793",
+      "set_in": [],
+      "what": "Port of the mail relay."
+    },
+    {
+      "name": "SMTP_HOST_SSL_ENABLED",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:794",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "TLS of the mail relay."
+    },
+    {
+      "name": "SMTP_USER_NAME",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:806",
+      "required": false,
+      "feature": "sign-in to the mail relay",
+      "default_in": null,
+      "set_in": [],
+      "what": "User of the mail relay, set together with SMTP_USER_PWD."
+    },
+    {
+      "name": "SMTP_USER_PWD",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:807",
+      "required": false,
+      "feature": "sign-in to the mail relay",
+      "default_in": null,
+      "set_in": [],
+      "what": "Password of the mail relay, set together with SMTP_USER_NAME."
+    },
+    {
+      "name": "NOLT_SSO_SECRET",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:955",
+      "required": false,
+      "feature": "sign-in to the feedback board",
+      "default_in": null,
+      "set_in": [],
+      "what": "Key that signs the link to the feedback board."
+    },
+    {
+      "name": "BUNNY_PULLZONE_ID",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:965",
+      "required": false,
+      "feature": "purge of cached scripts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Zone of the content delivery network."
+    },
+    {
+      "name": "BUNNY_API_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:966",
+      "required": false,
+      "feature": "purge of cached scripts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Credential of the content delivery network."
+    },
+    {
+      "name": "BROWSERLESS_TOKEN",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:1063",
+      "required": false,
+      "feature": "check of an installation",
+      "default_in": "config/runtime.exs:1063",
+      "set_in": [],
+      "what": "Credential of the headless browser."
+    },
+    {
+      "name": "BROWSERLESS_ENDPOINT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:1064",
+      "required": false,
+      "default_in": "config/runtime.exs:1064",
+      "set_in": [],
+      "what": "Address of the headless browser."
+    },
+    {
+      "name": "SITE_DEFAULT_INGEST_THRESHOLD",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:1068",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Rate limit of a new site in the hosted product."
+    },
+    {
+      "name": "S3_DISABLED",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:1080",
+      "required": false,
+      "feature": "object storage",
+      "default_in": "config/runtime.exs:1080",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps exports and imports on disk."
+    },
+    {
+      "name": "S3_ACCESS_KEY_ID",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:1131",
+      "required": false,
+      "feature": "object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Credential of the object storage; required where S3_DISABLED is false."
+    },
+    {
+      "name": "S3_SECRET_ACCESS_KEY",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:1132",
+      "required": false,
+      "feature": "object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Credential of the object storage; required where S3_DISABLED is false."
+    },
+    {
+      "name": "S3_REGION",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:1133",
+      "required": false,
+      "feature": "object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Region of the object storage; required where S3_DISABLED is false."
+    },
+    {
+      "name": "S3_ENDPOINT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/runtime.exs:1135",
+      "required": false,
+      "feature": "object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the object storage; required where S3_DISABLED is false."
+    },
+    {
+      "name": "S3_EXPORTS_BUCKET",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "config/runtime.exs:1143",
+        "lib/plausible/s3.ex:10"
+      ],
+      "required": false,
+      "feature": "object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Bucket of the exports; required where S3_DISABLED is false."
+    },
+    {
+      "name": "S3_IMPORTS_BUCKET",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "config/runtime.exs:1144",
+        "lib/plausible/s3.ex:25"
+      ],
+      "required": false,
+      "feature": "object storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "config/.env.dev",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.load",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.e2e_test",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "config/.env.test",
+          "how": "literal"
+        }
+      ],
+      "what": "Bucket of the imports; required where S3_DISABLED is false."
+    },
+    {
+      "name": "ALLOW_RESERVED_IPS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/runtime.exs:1152",
+      "required": false,
+      "default_in": "config/runtime.exs:1152",
+      "set_in": [],
+      "what": "Lets the development server reach reserved addresses."
+    },
+    {
+      "name": "MINIO_HOST_FOR_CLICKHOUSE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "lib/plausible/s3.ex:65",
+      "required": false,
+      "default_in": "lib/plausible/s3.ex:64",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:111",
+          "how": "literal"
+        }
+      ],
+      "what": "Host of the object storage as ClickHouse sees it, outside production."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "plausible",
+        "e2e",
+        "tracker"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "lib/plausible/s3.ex:64",
+        "e2e/playwright.config.ts:4",
+        "tracker/playwright.config.ts:6"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Tells the tests that they run in continuous integration."
+    },
+    {
+      "name": "NUMERIC_IDS_MIGRATION_DB_URL",
+      "secret": true,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "lib/plausible/data_migration/numeric_ids.ex:26",
+      "required": false,
+      "default_in": "lib/plausible/data_migration/numeric_ids.ex:27",
+      "set_in": [],
+      "what": "Address of ClickHouse for a one-off data migration."
+    },
+    {
+      "name": "NUMERIC_IDS_MIGRATION_MAX_THREADS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "lib/plausible/data_migration/numeric_ids.ex:31",
+      "required": false,
+      "default_in": "lib/plausible/data_migration/numeric_ids.ex:31",
+      "set_in": [],
+      "what": "Threads of a one-off data migration."
+    },
+    {
+      "name": "NUMERIC_IDS_TABLE_SETTINGS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "lib/plausible/data_migration/numeric_ids.ex:34",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Table settings of a one-off data migration."
+    },
+    {
+      "name": "NUMERIC_IDS_PARTITION_START_FROM",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "lib/plausible/data_migration/numeric_ids.ex:38",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "First partition of a one-off data migration."
+    },
+    {
+      "name": "NUMERIC_IDS_PARTITION_STOP_AT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "lib/plausible/data_migration/numeric_ids.ex:40",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Last partition of a one-off data migration."
+    },
+    {
+      "name": "RELEASE_ROOT",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mix.exs:25",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the release, set by the release itself."
+    },
+    {
+      "name": "ERL_FLAGS",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "Dockerfile:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:21",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:113",
+          "how": "literal"
+        }
+      ],
+      "what": "Flags of the Erlang machine."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "tracker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "tracker/compiler/index.js:45",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:15",
+          "how": "literal"
+        }
+      ],
+      "what": "With dev, the compiler skips unchanged sources."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:16",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Options of Node in the image build."
+    },
+    {
+      "name": "NODE_PATH",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "config/config.exs:25",
+      "required": false,
+      "default_in": "config/config.exs:25",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "config/config.exs:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Where esbuild finds the JavaScript of the Elixir dependencies."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "assets"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "assets/package.json:6",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "assets/package.json:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Time zone of the dashboard tests."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Dockerfile:71",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:71",
+          "how": "literal"
+        }
+      ],
+      "what": "Locale of the image."
+    },
+    {
+      "name": "npm_config_audit",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/elixir.yml:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:19",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.yml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches the npm audit off."
+    },
+    {
+      "name": "npm_config_fund",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/elixir.yml:20",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/elixir.yml:20",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/node.yml:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches the npm funding notice off."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [
+        "plausible"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "rel/prepare_release.sh:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the checkout in a workflow."
+    },
+    {
+      "name": "GHCR_REPO",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-public-images-ghcr.yml:41",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-public-images-ghcr.yml:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the public image."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-public-images-ghcr.yml:51",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-public-images-ghcr.yml:51",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-private-images-ghcr.yml:47",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docs.yml:58",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow."
+    },
+    {
+      "name": "PLAUSIBLE_BOT_GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/tracker-script-npm-release.yml:27",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/tracker-script-npm-release.yml:27",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/tracker-script-update.yml:22",
+          "how": "secret"
+        }
+      ],
+      "what": "Token that pushes the version of the tracker."
+    },
+    {
+      "name": "BUILD_NOTIFICATION_URL",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-public-images-ghcr.yml:86",
+      "required": false,
+      "feature": "notices to the team",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-public-images-ghcr.yml:86",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-private-images-ghcr.yml:67",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/iana-registry-check.yml:47",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/tracker-script-npm-release.yml:70",
+          "how": "secret"
+        }
+      ],
+      "what": "Address of the notices of the workflows."
+    },
+    {
+      "name": "TF_CLOUD_ORGANIZATION",
+      "secret": true,
+      "units": [
+        "test/e2e"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": ".github/workflows/terraform-e2e.yml:30",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/terraform-e2e.yml:30",
+          "how": "secret"
+        }
+      ],
+      "what": "Organization of the Terraform workspace, kept as a secret of the workflow."
+    },
+    {
+      "name": "TF_CLOUD_CHECKLY_API_TOKEN",
+      "secret": true,
+      "units": [
+        "test/e2e"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": ".github/workflows/terraform-e2e.yml:43",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/terraform-e2e.yml:43",
+          "how": "secret"
+        }
+      ],
+      "what": "Credential of the Terraform workspace."
+    },
+    {
+      "name": "checkly_api_key",
+      "secret": true,
+      "units": [
+        "test/e2e"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "test/e2e/main.tf:17",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Terraform input variable: credential of the checks; no file gives it."
+    },
+    {
+      "name": "checkly_account_id",
+      "secret": true,
+      "units": [
+        "test/e2e"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "test/e2e/main.tf:21",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Terraform input variable: account of the checks, declared sensitive; no file gives it."
+    },
+    {
+      "name": "checkly_alert_channel_pagerduty_service_key",
+      "secret": true,
+      "units": [
+        "test/e2e"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "test/e2e/main.tf:25",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Terraform input variable: credential of the alerts; no file gives it."
+    },
+    {
+      "name": "checkly_alert_channel_instatus_webhook_url",
+      "secret": true,
+      "units": [
+        "test/e2e"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "test/e2e/main.tf:29",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Terraform input variable: address of the status page; no file gives it."
+    },
+    {
+      "name": "checkly_alert_channel_instatus_webhook_url_ingestion",
+      "secret": true,
+      "units": [
+        "test/e2e"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "test/e2e/main.tf:33",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Terraform input variable: address of the status page of the ingestion; no file gives it."
+    },
+    {
+      "name": "COMMIT_MSG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-private-images-ghcr.yml:79",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-private-images-ghcr.yml:76",
+          "how": "variable"
+        }
+      ],
+      "what": "Message of the commit, for the notice."
+    },
+    {
+      "name": "PR_NUMBER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/comment-preview-url.yml:26",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/comment-preview-url.yml:11",
+          "how": "variable"
+        }
+      ],
+      "what": "Number of the pull request, for the address of its preview."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web app",
+      "unit": "plausible",
+      "method": "form",
+      "at": "lib/plausible_web/router.ex:476",
+      "has": "post \"/login\"",
+      "checked_at": "lib/plausible_web/controllers/auth_controller.ex:287",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "priv/repo/seeds.exs:20",
+        "user": "user@plausible.test",
+        "documented_in": "CONTRIBUTING.md:31"
+      },
+      "needed_for": [
+        "Opening of a dashboard",
+        "Query of a report",
+        "Creation of a site",
+        "Configuration of a goal"
+      ],
+      "what": "E-mail and password of the account the seeds create."
+    },
+    {
+      "interface": "Web app",
+      "unit": "plausible",
+      "method": "form",
+      "at": "lib/plausible_web/router.ex:453",
+      "has": "live \"/register\"",
+      "checked_at": "lib/plausible_web/live/register_form.ex:322",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "lib/plausible_web/live/register_form.ex:322",
+        "documented_in": "CONTRIBUTING.md:36"
+      },
+      "needed_for": [
+        "Registration of an account"
+      ],
+      "what": "A person registers; DISABLE_REGISTRATION can close it, and the address is confirmed with an e-mailed code unless the server is self-hosted without ENABLE_EMAIL_VERIFICATION."
+    },
+    {
+      "interface": "Web app",
+      "unit": "plausible",
+      "method": "form",
+      "at": "lib/plausible_web/router.ex:476",
+      "has": "post \"/login\"",
+      "checked_at": "lib/plausible_web/controllers/auth_controller.ex:287",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "e2e/tests/fixtures.ts:72"
+      },
+      "needed_for": [
+        "tests of e2e"
+      ],
+      "what": "Account that an end-to-end test registers for itself."
+    },
+    {
+      "interface": "Web app",
+      "unit": "plausible",
+      "method": "token",
+      "at": "lib/plausible_web/router.ex:489",
+      "has": "post \"/2fa/verify\"",
+      "checked_at": "lib/plausible_web/controllers/auth_controller.ex:501",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Sign-in with second factor"
+      ],
+      "what": "Second step with a code, only for an account that enabled it."
+    },
+    {
+      "interface": "Web app",
+      "unit": "plausible",
+      "method": "external provider",
+      "at": "lib/plausible_web/router.ex:222",
+      "has": "post \"/login\", SSOController",
+      "checked_at": "extra/lib/plausible_web/sso/real_saml_adapter.ex:88",
+      "external": "SAML identity provider",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "Makefile:78",
+        "user": "user@example.com",
+        "documented_in": "Makefile:93"
+      },
+      "needed_for": [
+        "Sign-in through the identity provider"
+      ],
+      "what": "Single sign-on of a team; locally make sso starts an identity provider with accounts, and SSO_SAML_ADAPTER fake, the default, skips it."
+    },
+    {
+      "interface": "Customer support panel",
+      "unit": "plausible",
+      "method": "form",
+      "at": "lib/plausible_web/router.ex:126",
+      "has": ":flags",
+      "checked_at": "lib/plausible_web/plugs/super_admin_only_plug.ex:15",
+      "account": {
+        "from": "seed",
+        "env": [
+          "ADMIN_USER_IDS"
+        ],
+        "at": "priv/repo/seeds.exs:20",
+        "user": "user@plausible.test",
+        "documented_in": "CONTRIBUTING.md:31"
+      },
+      "needed_for": [
+        "Search in the support panel",
+        "Custom plan for a team"
+      ],
+      "what": "The sign-in of the web app, with a user whose id is in ADMIN_USER_IDS."
+    },
+    {
+      "interface": "Dashboard",
+      "unit": "plausible",
+      "method": "form",
+      "at": "lib/plausible_web/router.ex:530",
+      "has": "/share/:slug/authenticate",
+      "checked_at": "lib/plausible_web/controllers/stats_controller.ex:265",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Visit of a shared dashboard"
+      ],
+      "what": "Password of a shared link, chosen by the member who creates the link."
+    },
+    {
+      "interface": null,
+      "unit": "plausible",
+      "method": "api key",
+      "at": "lib/plausible_web/router.ex:336",
+      "has": "AuthorizePublicAPI",
+      "checked_at": "lib/plausible_web/plugs/authorize_public_api.ex:69",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "lib/plausible_web/router.ex:568"
+      },
+      "needed_for": [
+        "Statistics through the API",
+        "Provision of a site through the API"
+      ],
+      "what": "Bearer key that a person creates in the API keys page."
+    },
+    {
+      "interface": null,
+      "unit": "plausible",
+      "method": "basic",
+      "at": "lib/plausible_web/router.ex:241",
+      "has": "AuthorizePluginsAPI",
+      "checked_at": "lib/plausible_web/plugs/authorize_plugins_api.ex:31",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "lib/plausible_web/live/plugins/api/token_form.ex:115"
+      },
+      "needed_for": [
+        "Configuration of a site by a plugin"
+      ],
+      "what": "Token of a plugin, sent as the password of basic authentication and created in the Integrations page."
+    },
+    {
+      "interface": null,
+      "unit": "plausible",
+      "method": "token",
+      "at": "lib/plausible_web/router.ex:517",
+      "has": "post \"/mcp\"",
+      "checked_at": "lib/plausible_web/plugs/authorize_oauth_api.ex:33",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "lib/plausible_web/router.ex:506"
+      },
+      "needed_for": [
+        "Question of an assistant"
+      ],
+      "what": "OAuth access token, given after the consent of a signed-in person."
+    },
+    {
+      "interface": null,
+      "unit": "plausible",
+      "method": "basic",
+      "at": "lib/plausible_web/router.ex:430",
+      "has": "/postmark/webhook",
+      "checked_at": "lib/plausible_web/controllers/api/postmark_controller.ex:108",
+      "external": "Postmark",
+      "account": {
+        "from": "none",
+        "env": [
+          "POSTMARK_WEBHOOK_USERNAME",
+          "POSTMARK_WEBHOOK_PASSWORD"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Bounce of an e-mail"
+      ],
+      "what": "Basic authentication of the bounce webhook."
+    },
+    {
+      "interface": "Customer support panel",
+      "unit": "plausible",
+      "method": "token",
+      "at": "lib/plausible_web/router.ex:608",
+      "has": "/helpscout/callback",
+      "checked_at": "extra/lib/plausible/help_scout.ex:47",
+      "external": "Help Scout",
+      "account": {
+        "from": "external",
+        "env": [
+          "HELP_SCOUT_SIGNATURE_KEY"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Account details in the help desk"
+      ],
+      "what": "Signature of the call of the help desk."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "assets",
+      "what": "The dashboard has no start of its own.",
+      "why": "The esbuild and tailwind of Mix bundle it into priv/static and the server serves it."
+    },
+    {
+      "class": "not_started",
+      "unit": "e2e",
+      "what": "The end-to-end tests are not started.",
+      "why": "The module holds only tests."
+    },
+    {
+      "class": "not_started",
+      "unit": "@plausible-analytics/tracker",
+      "what": "The package is not started.",
+      "why": "It is the published library."
+    },
+    {
+      "class": "not_started",
+      "unit": "test/e2e",
+      "what": "The Terraform module is not started.",
+      "why": "It declares the checks of the hosted product."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@plausible-analytics/tracker",
+      "what": "The package has no tests of its own.",
+      "why": "Its test script prints that the testing is done in the tracker folder and fails."
+    },
+    {
+      "class": "no_tests",
+      "unit": "test/e2e",
+      "what": "The Terraform module has no tests.",
+      "why": "It only declares resources."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "e2e",
+      "what": "Only interface tests.",
+      "why": "The module holds the Playwright suite."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "tracker",
+      "what": "Only tests that drive a browser.",
+      "why": "Every test file is a Playwright spec."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "plausible",
+      "what": "The Customer support panel has no interface tests.",
+      "why": "The Playwright specs cover the dashboard, the team pages, the verification and the funnel settings; the panel has only LiveView tests in ExUnit."
+    },
+    {
+      "class": "no_debug",
+      "unit": "plausible",
+      "what": "No declared way to attach a debugger to the server.",
+      "why": "The load target starts a console with iex, which is a start; the debug entry is of the end-to-end tests."
+    },
+    {
+      "class": "no_debug",
+      "unit": "assets",
+      "what": "No debug command.",
+      "why": "The module is not started."
+    },
+    {
+      "class": "no_debug",
+      "unit": "e2e",
+      "what": "No debug command of its own.",
+      "why": "The Mix alias of the root forwards the Playwright flags."
+    },
+    {
+      "class": "no_debug",
+      "unit": "@plausible-analytics/tracker",
+      "what": "No debug command.",
+      "why": "The package is not started."
+    },
+    {
+      "class": "no_debug",
+      "unit": "test/e2e",
+      "what": "No debug command.",
+      "why": "The module is not started."
+    },
+    {
+      "class": "other_kind",
+      "unit": "plausible",
+      "what": "mix format --check-formatted, mix deps.unlock --check-unused, mix generate_countries_meta with git diff, mix credo, mix dialyzer, mix hex.audit, mix download_ip_registries with git diff, mix assets.typecheck, the docker builds and pushes of two workflows, rel/prepare_release.sh, rel/release_selfhosted.sh, rel/overlays/rollback.sh, rel/overlays/pending-migrations.sh, the make targets that stop or enter a container, mix clean_postgres, mix clean_clickhouse, mix generate_referrer_favicons, the typos check.",
+      "why": "Lint, format, audit, release and maintenance."
+    },
+    {
+      "class": "other_kind",
+      "unit": "assets",
+      "what": "format, check-format, eslint, stylelint, lint, typecheck.",
+      "why": "Lint, format and type check."
+    },
+    {
+      "class": "other_kind",
+      "unit": "e2e",
+      "what": "lint, format, check-format, typecheck, and the merge of the shard reports.",
+      "why": "Lint, format, type check and report."
+    },
+    {
+      "class": "other_kind",
+      "unit": "tracker",
+      "what": "lint, typecheck, check-format, the npm:prepare_release scripts with npm:bump_version and npm:update_code_and_changelog, compiler/analyze-sizes.js, the merge of the shard reports.",
+      "why": "Lint, format, type check, release and report."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@plausible-analytics/tracker",
+      "what": "npm publish.",
+      "why": "Release."
+    },
+    {
+      "class": "other_kind",
+      "unit": "test/e2e",
+      "what": "terraform fmt -check, terraform validate, terraform plan, terraform apply.",
+      "why": "Check and release of the monitoring."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "plausible",
+      "what": "The port of the Community Edition for development, and the local port of the end-to-end tests.",
+      "why": "They are HTTP_PORT in config/.env.ce_dev and config/.env.e2e_test, whose values were not read; the workflow gives 8111 for the end-to-end tests."
+    },
+    {
+      "class": "environment_file",
+      "unit": "plausible",
+      "what": "config/.env.dev, config/.env.ce_dev, config/.env.test, config/.env.ce_test, config/.env.load and config/.env.e2e_test are tracked files of values: the names of their variables were read, their values were not.",
+      "why": "config/runtime.exs loads one or two of them by environment."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "plausible",
+      "what": "The development password of Postgres on Makefile:42, Makefile:40 and .github/workflows/elixir.yml:43 and 136, and in the default address of config/runtime.exs:520.",
+      "why": "It is written in the file."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "plausible",
+      "what": "The development token of the headless browser on Makefile:57 and its default on config/runtime.exs:1063.",
+      "why": "It is written in the file."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "plausible",
+      "what": "The default credentials of the object storage on Makefile:61 and the passwords of the local identity provider on Makefile:93 to 95; extra/fixture/authsources.php, which holds those accounts, was not opened.",
+      "why": "They are written in the file."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "plausible",
+      "what": "The signing salts of the session and of LiveView on lib/plausible_web/endpoint.ex:15 and config/config.exs:8, and the passwords of the seeded accounts in priv/repo/seeds.exs and CONTRIBUTING.md:31.",
+      "why": "They are written in the file."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "plausible",
+      "what": "The Enterprise Edition in production needs a licence, and its features need accounts of Paddle, Google, Postmark, Help Scout, Friendly Captcha and bunny.net.",
+      "why": "Development and tests use mocks and the values of the .env files; production has none."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "test/e2e",
+      "what": "terraform init and apply need the cloud workspace and a Checkly account.",
+      "why": "The workflow takes them from secrets."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "plausible",
+      "what": "The compose file of the Community Edition and the deployment of the hosted product.",
+      "why": "The configuration errors link to the wiki of plausible/community-edition; the workflows stop at the images."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "plausible",
+      "what": "The scripts of the pre-commit hooks.",
+      "why": ".pre-commit-config.yaml takes them from other repositories."
+    },
+    {
+      "class": "not_established",
+      "unit": "plausible",
+      "what": "SHOW_CITIES, VERIFICATION_ENABLED and CRON_ENABLED have no reader.",
+      "why": "They are names of the .env files; no line of config, lib, extra or test reads them, so they are not in the list."
+    },
+    {
+      "class": "not_established",
+      "unit": "plausible",
+      "what": "The words of the container commands on Makefile:27, 57, 75 to 78, 105 and 109 beyond the target that runs them.",
+      "why": "Those lines match the mask for secrets and were left out of the reading."
+    },
+    {
+      "class": "not_established",
+      "unit": "plausible",
+      "what": "Whether user@plausible.test is in ADMIN_USER_IDS of the development.",
+      "why": "The value is in config/.env.dev, which was not read."
+    }
+  ]
+}

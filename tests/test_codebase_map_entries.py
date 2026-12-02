@@ -74,7 +74,7 @@ class FixtureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.work = Path(tempfile.mkdtemp(prefix="entries-")).resolve()
-        manifest = snapshot_of(cls.work, ROOT / "benchmarks/flow-model/app")
+        manifest = snapshot_of(cls.work, ROOT / "tests/fixtures/benchmarks/flow-model/app")
         cls.links = flows.link_facts(manifest, [])
         cls.found = entries.candidates(cls.links, manifest)
 

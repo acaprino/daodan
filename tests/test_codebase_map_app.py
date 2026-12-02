@@ -629,7 +629,7 @@ def levels(real_stack, tmp_path_factory):
     framework two of them declare, a service only mentioned by a host, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
     directory whose files call each other, one holding a class with two methods."""
     from daodan.core import mcp_service
-    pets = HERE.parent / "benchmarks/connection-points/fixtures/pets"
+    pets = HERE.parent / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
     project = tmp_path_factory.mktemp("levels") / "project"
     shutil.copytree(pets / "app", project)
     files = {"web/package.json": json.dumps({"name": "web", "version": "1.0.0", "dependencies": {
@@ -797,19 +797,20 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
     one, two = opened(app, web), opened(app, web, admin, f"{web}#web/lib")
     assert next(item for item in one["open"] if item["id"] == web)["projects"] == shown[web]["projects"]
     assert next(item for item in two["open"] if item["id"] == admin)["projects"] == shown[admin]["projects"]
-    # Frameworks, libraries and tools are nodes under «Tecnologie», a group beside the modules that does not choose the
-    # grouping; a mention and a service are not among them. Closed, a module's uses go to the group.
+    # Frameworks and tools are nodes under «Tecnologie», a group beside the modules that does not choose the
+    # grouping; libraries stay in each module's stack (`projects`), and mentions/services are not under «Tecnologie».
     group = "group:technologies"
     built = {f"technology:{item['id']}" for item in stack["technologies"]
-             if item["category"] in ("framework", "library", "tool")}
-    assert {"technology:express", "technology:zod", "technology:jest", "technology:nodejs", "technology:nextjs"} <= built
+             if item["category"] in ("framework", "tool")}
+    assert {"technology:express", "technology:jest", "technology:nodejs", "technology:nextjs"} <= built
+    assert "technology:zod" not in built
     assert not built & {"technology:pushbullet", "technology:stripe"}
     assert (shown[group]["name"], shown[group]["group"], sorted(shown[group]["members"])) == ("Tecnologie", None, sorted(built))
     assert not any(node["id"].startswith("technology:") for node in top["nodes"])
     closed = arrows(top)
-    assert closed[(web, group, "confirmed")]["counts"]["uses"] >= 3  # express, zod, jest at least
+    assert closed[(web, group, "confirmed")]["counts"]["uses"] >= 2  # express, jest at least
     assert closed[(admin, group, "confirmed")]["counts"]["uses"] >= 2  # express, nextjs
-    # Open, each module uses each technology it declares, at the declaring site.
+    # Open, each module uses each framework or tool it declares, at the declaring site.
     techs = opened(app, group)
     assert {node["id"] for node in techs["nodes"] if node["group"] == group} == built
     assert {node["level"] for node in techs["nodes"] if node["group"] == group} == {"codice"}
@@ -822,7 +823,7 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
         {"kind": "uses", "path": "admin/package.json", "line": 5}]
     assert uses[(web, "technology:jest", "confirmed")]["evidence"] == [
         {"kind": "uses", "path": "web/package.json", "line": 9}]
-    assert (web, "technology:zod", "confirmed") in uses and (admin, "technology:nextjs", "confirmed") in uses
+    assert (web, "technology:zod", "confirmed") not in uses and (admin, "technology:nextjs", "confirmed") in uses
     assert not any(target == group for _source, target, _status in uses)
     for found in (top, one, two, techs):
         ends = {node["id"] for node in found["nodes"]} | {
@@ -879,18 +880,18 @@ def test_a_file_a_symbol_a_node_the_run_does_not_show_or_a_path_is_refused_as_a_
     for file in ("../server/app.py", "server/app.py", "symbol:server/store/db.py::save", server, "file:nowhere.py"):
         with pytest.raises(ValueError):
             app.symbols({"file": file})
-    # the graph is the natures codice and fisico (the old name infrastruttura still taken); codice alone has no
-    # external node nor its arrows;
-    # a level the app does not build is refused, never served as the code's
+    # the graph is the natures codice and fisico; codice alone has no
+    # external node nor its arrows; old names and unbuilt levels are refused, never served as the code's
     both = app.graph({"levels": json.dumps(["fisico", "codice"])})
     assert both == app.graph({}) and both["levels"] == ["codice", "fisico"]
-    assert app.graph({"levels": json.dumps(["infrastruttura", "codice"])}) == both
     code = app.graph({"levels": json.dumps(["codice"])})
     assert code["levels"] == ["codice"] and {node["level"] for node in code["nodes"]} == {"codice"}
     assert not any(end.startswith("external:") for edge in code["edges"] for end in (edge["source"], edge["target"]))
     assert {node["id"] for node in code["nodes"]} == {node["id"] for node in both["nodes"]} - {
         "external:stripe", "external:lemonsqueezy"}
-    for asked, why in ((["logico"], "'logico' is not built in the app yet"), (["funzioni"], "'logico' is not built"),
+    for asked, why in ((["logico"], "'logico' is not built in the app yet"),
+                       (["funzioni"], "'funzioni' ora si chiama 'logico'"),
+                       (["infrastruttura", "codice"], "'infrastruttura' ora si chiama 'fisico'"),
                        (["Funzionale"], "no level 'Funzionale'"), (["fisico"], "only beside 'codice'"), ([], "a JSON list of levels"),
                        ("codice", "a JSON list of levels")):
         with pytest.raises(ValueError, match=why):
@@ -2122,6 +2123,51 @@ def test_with_the_arc_inside_the_group_the_flow_through_it_is_proved_step_by_ste
     assert inside["relations"] == ["calls:file:pay/a.py->file:pay/b.py"]
 
 
+def test_flow_steps_resolve_exact_view_edge_ids_including_parallel_edges_cycles_and_reasons():
+    envelope = payments(linked=True)
+    # Closed: step 1 maps to build:web->build:pay, step 2 is internal, step 3 ends outside the code view.
+    closed = app_view.flow(envelope, "flow:submit")
+    assert [(s["n"], s["edge"], s.get("edge_reason")) for s in closed["steps"]] == [
+        (1, "build:web->build:pay", None),
+        (2, None, "interno al gruppo chiuso"),
+        (3, None, "estremo fuori dalla vista"),
+    ]
+    # Opened: step 1 and step 2 both resolve to their exact visible file-level arrows.
+    opened_view = app_view.view(envelope, ("build:pay",))
+    opened_flow = app_view.flow(envelope, "flow:submit", ("build:pay",))
+    edge_ids = {edge["id"] for edge in opened_view["edges"]}
+    assert opened_flow["steps"][0]["edge"] == "build:web->file:pay/a.py"
+    assert opened_flow["steps"][1]["edge"] == "file:pay/a.py->file:pay/b.py"
+    assert {opened_flow["steps"][0]["edge"], opened_flow["steps"][1]["edge"]} <= edge_ids
+
+    # Two parallel edges between the same ends (confirmed vs observed) plus a cycle revisiting the first edge.
+    parallel = payments(linked=False)
+    parallel["relations"].append({
+        "ref": "calls:file:web/app.ts->file:pay/a.py observed", "kind": "calls",
+        "source": "file:web/app.ts", "target": "file:pay/a.py", "status": "observed",
+        "counts": {"calls": 1}, "evidence": [{"path": "web/app.ts", "line": 9}],
+    })
+    parallel["flows"][0]["steps"] = [
+        {"source": "symbol:web/app.ts::submit", "target": "symbol:pay/a.py::charge",
+         "type": "chiama", "origin": "statico", "site": "web/app.ts:3"},
+        {"source": "symbol:web/app.ts::submit", "target": "symbol:pay/a.py::charge",
+         "type": "chiama", "origin": "osservato", "confidence": "observed", "site": "web/app.ts:9"},
+        {"source": "symbol:web/app.ts::submit", "target": "symbol:pay/a.py::charge",
+         "type": "chiama", "origin": "statico", "site": "web/app.ts:3"},
+        {"source": "symbol:web/app.ts::submit", "target": "symbol:pay/a.py::charge",
+         "type": "chiama", "origin": "statico", "site": "web/app.ts:99"},
+    ]
+    pview = app_view.view(parallel)
+    assert sorted(edge["id"] for edge in pview["edges"]) == ["build:web->build:pay", "build:web->build:pay observed"]
+    pflow = app_view.flow(parallel, "flow:submit")
+    assert [(s["n"], s["edge"], s.get("edge_reason")) for s in pflow["steps"]] == [
+        (1, "build:web->build:pay", None),
+        (2, "build:web->build:pay observed", None),
+        (3, "build:web->build:pay", None),
+        (4, None, "nessuna freccia nella vista con la prova del passo"),
+    ]
+
+
 def natured() -> dict:
     """Two modules, a gateway that calls one, the service it uses, and «Tecnologie» holding what the other uses."""
     def entity(ref, kind, **fields):
@@ -2349,14 +2395,23 @@ def _upload(port: int, path: str, data: bytes, token: str | None = "t", origin: 
 
 def _sample_project_file(path: Path, *, repo_uri: str | None = "https://github.com/demo/shop") -> Path:
     rows = project_rows.assign([
-        {"key": "module:api", "kind": "node", "provenance": "analysis", "evidence": [],
+        {"key": "module:api", "kind": "node", "provenance": "analysis", "evidence": [{"kind": "source", "locator": "api/pyproject.toml"}],
          "fields": {"parent_id": None, "name": "api", "species": "modulo", "position": "interno",
                     "status": "confermato", "abstraction": "concreto", "catalog_id": None,
-                    "attributes": {"identity": {"producer": "test", "key": "module:api"}, "description": "API server"}}},
+                    "attributes": {"identity": {"producer": "test", "key": "module:api"}, "description": "API server",
+                                   "technologies": ["flask", "zod"], "libraries": ["tiny-helper"]}}},
         {"key": "module:web", "kind": "node", "provenance": "analysis", "evidence": [],
          "fields": {"parent_id": None, "name": "web", "species": "modulo", "position": "interno",
                     "status": "confermato", "abstraction": "concreto", "catalog_id": None,
                     "attributes": {"identity": {"producer": "test", "key": "module:web"}}}},
+        {"key": "node:Home", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "Home", "species": "schermata", "position": "interno",
+                    "status": "confermato", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "node:Home"}}}},
+        {"key": "node:Customer", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "Customer", "species": "attore", "position": "esterno",
+                    "status": "confermato", "abstraction": "astratto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "node:Customer"}}}},
         {"key": "directory:api", "kind": "node", "provenance": "analysis", "evidence": [],
          "fields": {"parent_id": None, "name": "api", "species": "cartella", "position": "interno",
                     "status": "confermato", "abstraction": "concreto", "catalog_id": None,
@@ -2422,6 +2477,9 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         assert g_status == 200 and graph["grouping"] == "modules"
         by_id = {node["id"]: node for node in graph["nodes"]}
         assert {"module:api", "module:web", "external:postgres"} <= set(by_id)
+        assert "node:Home" not in by_id and "node:Customer" not in by_id  # system-map nodes stay out of the code modules view
+        assert {item["id"] for item in by_id["module:api"]["projects"]} == {"flask", "zod"}
+        assert by_id["module:api"]["other_dependencies"] == 1
         assert by_id["module:api"]["files"] == ["api/main.py"]
         assert {(edge["source"], edge["target"]) for edge in graph["edges"]} == {
             ("module:web", "module:api"), ("module:api", "external:postgres"),
@@ -2432,7 +2490,12 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         assert open_status == 200 and any(node["id"] == "file:api/main.py" for node in expanded["nodes"])
         assert request(port, "/api/app/project/edit", {"ref": "module:api", "field": "name", "value": "Backend"}) == (200, {"rev": 2})
         renamed = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == "module:api")
-        assert renamed["name"] == "Backend" and renamed["manual"] is True
+        assert renamed["name"] == "Backend" and renamed["manual"] is True and renamed["analysis_name"] == "api"
+        open_renamed = next(
+            group for group in request(port, "/api/app/graph?open=" + quote(json.dumps(["module:api"])))[1]["open"]
+            if group["id"] == "module:api"
+        )
+        assert open_renamed["name"] == "Backend" and open_renamed["analysis_name"] == "api"
         assert request(port, "/api/app/project/history")[1]["head"] == 2
         assert request(port, "/api/app/project/conflicts")[1]["conflicts"] == []
         assert request(port, "/api/app/project/network")[1] == {"answers": []}
@@ -2440,7 +2503,8 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         # Explorer routes serve the opened file's envelope with component roots, file-only logical memberships and flows.
         run_id = opened["state"]["context"]["run_id"]
         assert request(port, "/api/runs") == (200, {"runs": [{"run_id": run_id, "readable": True}]})
-        env_status, env = request(port, f"/data/visual.json?run={run_id}")
+        env_status, env_body = request(port, f"/data/visual.json?run={run_id}")
+        env = json.loads(env_body)
         assert env_status == 200 and env["schema"] == "daodan/visual@1" and len(env["flows"]) == 1
         entities = {item["ref"]: item for item in env["entities"]}
         assert entities["module:api"]["type"] == "component" and entities["module:web"]["type"] == "component"
@@ -2467,6 +2531,133 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         finally:
             with app._lock:
                 app._following = None
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()
+
+
+def test_single_module_directory_grouping_keeps_technologies_connected_and_stack_populated():
+    """When a single-module project groups by directories, the sole module's `uses` edges to «Tecnologie» and its
+    stack (`projects` and `other_dependencies`) attach to its directory even without a manifest file."""
+    envelope = {
+        "entities": [
+            {"ref": "module:.", "type": "component", "name": ".", "location": "internal", "status": "confirmed",
+             "technologies": ["flask", "zod"], "libraries": ["tiny-helper"], "evidence": []},
+            {"ref": "file:app/main.py", "type": "file", "name": "main.py", "path": "app/main.py", "location": "internal"},
+            {"ref": "technology:flask", "type": "technology", "name": "Flask", "location": "external", "mark": "flask"},
+            {"ref": "group:technologies", "type": "group", "name": "Tecnologie", "location": "internal"},
+        ],
+        "relations": [
+            {"ref": "uses:module:.->technology:flask", "kind": "uses", "source": "module:.", "target": "technology:flask",
+             "status": "confirmed", "counts": {"uses": 1}, "evidence": []},
+        ],
+        "memberships": [
+            {"member": "technology:flask", "group": "group:technologies", "view": "logical"},
+        ],
+        "gaps": [], "meta": {},
+        "technologies": [
+            {"id": "flask", "name": "Flask", "type": "servizio o API", "category": "framework", "mark": "flask",
+             "paths": [], "evidence": []},
+            {"id": "zod", "name": "Zod", "type": "altro", "category": "library", "paths": [], "evidence": []},
+        ],
+    }
+    closed = app_view.view(envelope)
+    assert closed["grouping"] == "directories"
+    by_id = {node["id"]: node for node in closed["nodes"]}
+    assert ("directory:app", "group:technologies") in {(e["source"], e["target"]) for e in closed["edges"]}
+    assert {p["id"] for p in by_id["directory:app"]["projects"]} == {"flask", "zod"}
+    assert by_id["directory:app"]["other_dependencies"] == 1
+    opened = app_view.view(envelope, ("group:technologies",))
+    assert ("directory:app", "technology:flask") in {(e["source"], e["target"]) for e in opened["edges"]}
+
+
+def test_every_view_node_carries_its_species_and_external_without_catalog_has_no_node_type():
+    from daodan.core import node_model
+    many_files = [f"pkg/f{i:03d}.py" for i in range(app_view.BLOCK + 5)]
+    envelope = {
+        "entities": [
+            {"ref": "build:pkg", "type": "build", "name": "pkg", "location": "internal"},
+            {"ref": "build:api", "type": "build", "name": "api", "location": "internal"},
+            {"ref": "file:api/main.py", "type": "file", "name": "main.py", "path": "api/main.py", "location": "internal"},
+            *[{"ref": f"file:{p}", "type": "file", "name": p.split("/")[-1], "path": p, "location": "internal"} for p in many_files],
+            {"ref": "external:partner", "type": "external", "name": "Partner", "location": "external"},
+            {"ref": "external:stripe", "type": "external", "name": "Stripe", "location": "external",
+             "node_type": "gateway", "provenance": "registry"},
+            {"ref": "technology:flask", "type": "technology", "name": "Flask", "location": "external",
+             "node_type": "altro", "provenance": "registry"},
+            {"ref": "group:technologies", "type": "group", "name": "Tecnologie", "location": "internal"},
+        ],
+        "relations": [],
+        "memberships": [
+            {"member": "file:api/main.py", "group": "build:api", "view": "physical"},
+            *[{"member": f"file:{p}", "group": "build:pkg", "view": "physical"} for p in many_files],
+            {"member": "technology:flask", "group": "group:technologies", "view": "logical"},
+        ],
+        "gaps": [], "meta": {}, "technologies": [],
+    }
+    top = app_view.view(envelope)
+    by_id = {node["id"]: node for node in top["nodes"]}
+    assert by_id["build:pkg"]["species"] == "modulo"
+    assert by_id["group:technologies"]["species"] == "gruppo"
+    assert by_id["external:partner"]["species"] == "servizio o API"
+    assert by_id["external:partner"]["node_type"] is None
+    assert by_id["external:stripe"]["species"] == "gateway"
+    assert by_id["external:stripe"]["node_type"] == "gateway"
+
+    opened = app_view.view(envelope, ("build:pkg", "group:technologies"))
+    for node in opened["nodes"]:
+        assert node["species"] in node_model.SPECIES, node
+    for group in opened["open"]:
+        assert group["species"] in node_model.SPECIES, group
+    opened_by_id = {node["id"]: node for node in opened["nodes"]}
+    assert opened_by_id["technology:flask"]["species"] == "tecnologia"
+    assert opened_by_id["more:build:pkg#1"]["species"] == "gruppo"
+
+
+def test_project_release_restores_analysis_name_and_clears_analysis_name_marker(levels, tmp_path):
+    """Renaming a node exposes `analysis_name` in graph/view (closed and open) and `base` in history;
+    POST `/api/app/project/release` restores the analysis name and removes `analysis_name`."""
+    app = recording(levels, tmp_path)
+    app._record(app.context)
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        initial = request(port, "/api/app/graph")[1]
+        group = group_of(initial, "server/app.py")
+        original_name = next(node["name"] for node in initial["nodes"] if node["id"] == group)
+
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "name", "value": "Il server"}) == (200, {"rev": 2})
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "name", "value": "Il backend"}) == (200, {"rev": 3})
+
+        shown = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)
+        assert shown["name"] == "Il backend" and shown["analysis_name"] == original_name and shown["manual"] is True
+        opened_group = next(
+            item for item in request(port, "/api/app/graph?open=" + quote(json.dumps([group])))[1]["open"]
+            if item["id"] == group
+        )
+        assert opened_group["name"] == "Il backend" and opened_group["analysis_name"] == original_name
+        map_node = next(node for node in request(port, "/api/view?run=levels")[1]["nodes"] if node["id"] == group)
+        assert map_node["name"] == "Il backend" and map_node["analysis_name"] == original_name
+
+        revs = request(port, "/api/app/project/history")[1]["revisions"]
+        assert revs[1]["edits"][0]["base"] == {"present": True, "value": original_name}
+        assert revs[2]["edits"][0]["base"] == {"present": True, "value": original_name}
+
+        # Invalid release requests are refused cleanly.
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "unknown"})[0] == 400
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "name", "base_rev": True})[0] == 400
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "name", "base_rev": 1})[0] == 400
+
+        # Releasing restores the analysis name, clears `analysis_name` and `manual`, and records a `release` edit.
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "name", "base_rev": 3}) == (200, {"rev": 4})
+        restored = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)
+        assert restored["name"] == original_name and "analysis_name" not in restored and "manual" not in restored
+        last_edit = request(port, "/api/app/project/history")[1]["revisions"][-1]["edits"][0]
+        assert last_edit["action"] == "release" and last_edit["base"] == {"present": True, "value": original_name}
+        # Releasing again when no manual edit holds is refused.
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "name"})[0] == 400
     finally:
         app.close()
         server.shutdown()

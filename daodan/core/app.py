@@ -48,7 +48,6 @@ import sys
 import threading
 import time
 import tomllib
-from collections import OrderedDict
 from contextlib import closing
 from pathlib import Path
 
@@ -65,6 +64,7 @@ from daodan.core import project_rows  # noqa: E402
 from daodan.core import repository  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core import view_cache  # noqa: E402
 from daodan.core import visual  # noqa: E402
 from daodan.core.llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
 from daodan.core.mcp_service import EVENT_FILE, MapService  # noqa: E402
@@ -77,7 +77,7 @@ LINKED = {"routes": "routes", "stores": "store_count", "gaps": "gap_count"}  # w
 DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the state says of the system map
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
 FINAL = ("fresh", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
-LEVELS = 64  # answers of the graph kept for the run's data (open sets, files' symbols), least recently asked dropped first
+LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
 
 
@@ -93,25 +93,8 @@ def _version() -> str:
         return "unknown"
 
 
-def _listed(query: dict, name: str, why: str) -> list | None:
-    """The JSON list of the query's `name`, None when absent; anything else is refused with `why`."""
-    if query.get(name) is None:
-        return None
-    try:
-        found = json.loads(query[name])
-    except ValueError:
-        raise ValueError(why) from None
-    if not isinstance(found, list):
-        raise ValueError(why)
-    return found
-
-
-def _opened(query: dict) -> tuple:
-    """The node ids of the query's `open` (a JSON list), sorted and once each."""
-    groups = _listed(query, "open", "open is a JSON list of node ids") or []
-    if not all(isinstance(item, str) for item in groups):
-        raise ValueError("open is a JSON list of node ids")
-    return tuple(sorted(set(groups)))
+_listed = view_cache.listed
+_opened = view_cache.opened
 
 
 def _cause(error: Exception) -> str:
@@ -144,7 +127,7 @@ class App:
         self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
         self._lock, self._stop = threading.Lock(), threading.Event()
-        self._levels, self._graphing = {}, threading.Lock()  # the graph's answers kept for the run's data: see `_kept`
+        self._views = view_cache.ViewCache(LEVELS)  # shared graph/flow/symbols cache for the active run or file
 
     # -- the repository -------------------------------------------------------------------------------------------
 
@@ -367,25 +350,37 @@ class App:
             self.offered = result
 
     def run(self, body: dict) -> dict:
-        """The button: keep what runs and start it. `{"choices": [{kind, root, runner, source, declared_in, argv}]}`
-        keeps the person's choice (`commands.choose`, `source` null for none in that slot), `{"preselected": true}`
-        each slot's preselection of what the last analysis offered (`dynamic.preselected`), and `{"choices": null}`
-        forgets the choice and starts nothing. Then the pass starts again, its fresh static steps reused, and its
-        dynamic step runs what is kept (`MapService.index`, `run_commands="chosen"`); its end is followed again
-        (`_follow`), so the links, the map and the project file follow what it observed. Refused while the analysis
-        or the engine's work on it runs."""
+        """The button: keep what runs and start it. `{"choices": [{kind, root, runner, source, declared_in, argv,
+        env_profile?, env?, ci_steps?}], "env_values"?: [{kind, root, runner?, values: {name: value | null}}]}`
+        keeps the person's choice (`commands.choose`, `source` null for none in that slot; only variable source ids
+        enter `.daodan`, while user-written custom `env_values` stay in the local per-user cache via
+        `commands.set_env_values`, never in `.daodan`), `{"preselected": true}` each slot's preselection of what the
+        last analysis offered (`dynamic.preselected`), and `{"choices": null}` forgets the choice and starts nothing.
+        Then the pass starts again, its fresh static steps reused, and its dynamic step runs what is kept
+        (`MapService.index`, `run_commands="chosen"`); its end is followed again (`_follow`), so the links, the map
+        and the project file follow what it observed. Refused while the analysis or the engine's work on it runs."""
         service, run_id = self._active()
         project, preselect = self._project(), body.get("preselected")
         if preselect not in (None, True) or (preselect is True) == ("choices" in body):
             raise ValueError('the body is {"choices": [choice, ...] | null} or {"preselected": true}')
+        if preselect is True and "env_values" in body:
+            raise ValueError('env_values cannot be sent with {"preselected": true}')
         self._idle("run the commands when it ends")
         choices = body.get("choices")
+        env_values = body.get("env_values")
         if preselect:
             from daodan.core import dynamic
             offered = service.offer(run_id, check=True)["offered"]
             choices = [one for alternatives in offered.values() for one in dynamic.preselected(alternatives)]
             if not choices:
                 raise ValueError("the last analysis offered no command to run")
+        if env_values is not None:
+            if choices is not None:
+                if not isinstance(choices, list):
+                    raise ValueError("the choices are a list, or null")
+                for one in choices:
+                    commands._choice(project, one)
+            commands.set_env_values(project, env_values)
         commands.choose(project, choices)
         if choices is None:
             return self.state({})
@@ -501,106 +496,55 @@ class App:
     def graph(self, query: dict) -> dict:
         """The run's graph at the system map's `levels` (a JSON list; `app_view.levels`: the app builds codice and
         fisico) with the groups of `open` (a JSON list of node ids) open in place, filtered by the optional `natures`
-        (a JSON list) in the optional `mode` (`highlight`, the default, or `hide`) in the same computation
-        (`app_view.view`); the explorer (`/`) shows it whole."""
-        shown = app_view.levels(_listed(query, "levels", "levels is a JSON list of levels"))
-        groups = _opened(query)
-        natures = _listed(query, "natures", "natures is a JSON list of natures")
-        natures = None if natures is None else tuple(app_view.natures_asked(natures))
-        mode = query.get("mode") or "highlight"
-        if mode not in app_view.MODES:
-            raise ValueError(f"mode is one of {', '.join(app_view.MODES)}")
-        return self._kept(("graph", shown, groups, natures, mode), lambda envelope, run_dir: app_view.view(
-            envelope, groups, shown, self._file_symbols(run_dir), None if natures is None else list(natures), mode))
+        (a JSON list) in the optional `mode` (`highlight`, the default, or `hide`) and optional `profile` in the same
+        computation (`app_view.view`); the explorer (`/`) calls the same view through `/api/view`."""
+        shown, groups, natures, mode, profile = view_cache.view_params(query)
+        return self._kept(("graph", shown, groups, natures, mode, profile), lambda envelope, symbols_of: app_view.view(
+            envelope, groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile))
 
     def flow(self, query: dict) -> dict:
         """The run's flow `id` (a `flow:` ref of the envelope) step by step with the groups of `open` open in place,
-        as the graph opens them (`app_view.flow`)."""
+        and optional `profile` (`app_view.flow`); without `id`, returns the summary list of flows (`app_view.flows_list`)."""
         ref, groups = query.get("id"), _opened(query)
+        profile = app_view._check_profile(query.get("profile") or None)
+        if ref is None or ref == "":
+            return self._kept(("flows", profile), lambda envelope, _symbols_of: app_view.flows_list(envelope, profile=profile))
         if not isinstance(ref, str):
             raise ValueError("id is the ref of a flow")
-        return self._kept(("flow", ref, groups), lambda envelope, run_dir: app_view.flow(
-            envelope, ref, groups, self._file_symbols(run_dir)))
+        return self._kept(("flow", ref, groups, profile), lambda envelope, symbols_of: app_view.flow(
+            envelope, ref, groups, symbols_of, profile=profile))
 
     def symbols(self, query: dict) -> dict:
         """The inspector's data of the run's `file` (a node id), open or not: its symbols and their calls, with lines
         (`app_view.symbols`), read for that file only."""
         file = query.get("file")
-        return self._kept(("symbols", file), lambda envelope, run_dir: app_view.symbols(
-            envelope, file, self._file_symbols(run_dir)))
+        return self._kept(("symbols", file), lambda envelope, symbols_of: app_view.symbols(envelope, file, symbols_of))
 
-    def _file_symbols(self, run_dir: Path | None):
-        """`visual.file_symbols`, read once per file and per state of the run's data, for an open file and for the
-        inspector alike; asked while `_kept` holds its lock. For an opened `.daodan` file without a run, empty."""
-        if run_dir is None:
-            return lambda path: {"entities": [], "declarations": {}, "calls": [], "gaps": []}
-        answers = self._levels["answers"]
-
-        def read(path: str) -> dict:
-            if ("file", path) not in answers:
-                answers[("file", path)] = visual.file_symbols(run_dir, path)
-            return answers[("file", path)]
-        return read
-
-    def _built(self, run_dir: Path) -> dict:
-        """The run's envelope without the files' symbols, built once per state of the data it reads
-        (`visual.inputs_stamp`); a change of that data throws away all that was kept. Asked while `_graphing` is held."""
-        from daodan.core import store_graph
-        stamp = (run_dir, visual.inputs_stamp(run_dir))
-        if self._levels.get("stamp") != stamp or not store_graph.sources_unchanged(self._levels["sources"]):
-            visual.settle(run_dir)  # the build writes what it derives: the stamp is of what it leaves
-            stamp = (run_dir, visual.inputs_stamp(run_dir))
-            with store_graph.capture_verified_sources() as sources:
-                envelope = visual.build_envelope(run_dir, symbols=False)
-            self._levels = {"stamp": stamp, "envelope": envelope, "sources": sources, "answers": OrderedDict()}
-        return self._levels["envelope"]
+    def _overlay(self, envelope: dict, state: dict) -> tuple:
+        """Apply manual edits from the selected project file's head onto `envelope`, cached by `(project_uuid, head)`."""
+        path = self._project_path(required=False)
+        mark = None
+        if path is not None and project_file.started(path):
+            with self._opened(path) as db:
+                mark = (db.execute("SELECT project_uuid FROM project").fetchone(), project_file.head(db))
+                if state.get("mark") != mark:
+                    state["applied"] = project_file.applied(envelope, db)
+        if mark is None:
+            state["applied"] = envelope
+        state["mark"] = mark
+        return mark, state["applied"]
 
     def _kept(self, key: tuple, compute):
-        """What `compute(envelope, run_dir)` answers for `key`, kept: the envelope (`_built`, or `project_rows.to_envelope`
-        when viewing an opened `.daodan` file without a run) with the choices of the project file's head on it
-        (`project_file.applied`), and each answer once on it and that head; at most LEVELS answers stay. One is
-        computed at a time: who asks meanwhile waits, and finds it kept."""
+        """What `compute(envelope, symbols_of)` answers for `key`, kept via `self._views` (`view_cache.ViewCache`):
+        handles both live runs (with `.daodan` manual edits overlaid) and opened `.daodan` files without a run."""
         with self._lock:
             service, context = self.service, self.context
         if context is None:
             raise ValueError("no repository is selected")
         if service is None:
-            path = self._project_path()
-            with self._graphing:
-                with self._opened(path) as db:
-                    mark = (db.execute("SELECT project_uuid FROM project").fetchone(), project_file.head(db))
-                    stamp = ("file", path, mark)
-                    if self._levels.get("stamp") != stamp:
-                        envelope = project_rows.to_envelope(db)
-                        self._levels = {"stamp": stamp, "envelope": envelope, "applied": envelope,
-                                        "mark": mark, "answers": OrderedDict()}
-                answers, key = self._levels["answers"], (mark, *key)
-                if key not in answers:
-                    answers[key] = compute(self._levels["applied"], None)
-                    while len(answers) > LEVELS:
-                        answers.popitem(last=False)
-                answers.move_to_end(key)
-                return answers[key]
+            return self._views.for_project_file(self._project_path(), self._opened, key, compute)
         run_dir = service.root / "runs" / context["run_id"]
-        with self._graphing:
-            envelope = self._built(run_dir)
-            path = self._project_path(required=False)
-            mark = None
-            if path is not None and project_file.started(path):
-                with self._opened(path) as db:
-                    mark = (db.execute("SELECT project_uuid FROM project").fetchone(), project_file.head(db))
-                    if self._levels.get("mark") != mark:
-                        self._levels["applied"] = project_file.applied(envelope, db)
-            if mark is None:
-                self._levels["applied"] = envelope
-            self._levels["mark"] = mark
-            answers, key = self._levels["answers"], (mark, *key)  # the file's identity and head: a choice moves it
-            if key not in answers:
-                answers[key] = compute(self._levels["applied"], run_dir)
-                while len(answers) > LEVELS:
-                    answers.popitem(last=False)
-            answers.move_to_end(key)
-            return answers[key]
+        return self._views.for_run(run_dir, key, compute, overlay=self._overlay)
 
     def mark(self, query: dict) -> Path | None:
         """The mark of the registry entry `id` (`service_registry.Marks`); an id of no entry is refused."""
@@ -627,8 +571,7 @@ class App:
         try:
             service, run = self._active()
             run_dir = service.root / "runs" / run
-            with self._graphing:
-                envelope = self._built(run_dir)
+            envelope = self._views.envelope(run_dir)
             from daodan.core.snapshot_store import resolve_run_snapshot
             manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
             hashes = project_rows.inventory(manifest)
@@ -692,6 +635,20 @@ class App:
                 raise ValueError("base_rev is a revision number")
             rev = project_file.edit(db, object_id=project_file.find(db, body["ref"]), field_path=field, value=value,
                                     author=getpass.getuser(), base_rev=base)
+        return {"rev": rev}
+
+    def project_release(self, body: dict) -> dict:
+        """Let a field follow the analysis again: `{"ref": <node or flow id of the graph>, "field": "name" |
+        "description", "base_rev": <the head it was made on, the head if left out>}`."""
+        field = project_file.FIELDS.get(body.get("field"))
+        if field is None or not isinstance(body.get("ref"), str):
+            raise ValueError(f"a release is a ref and a field ({', '.join(project_file.FIELDS)})")
+        with self._reading(write=True) as db:
+            base = body.get("base_rev", project_file.head(db))
+            if not isinstance(base, int) or isinstance(base, bool):
+                raise ValueError("base_rev is a revision number")
+            rev = project_file.release(db, object_id=project_file.find(db, body["ref"]), field_path=field,
+                                       author=getpass.getuser(), base_rev=base)
         return {"rev": rev}
 
     def project_resolve(self, body: dict) -> dict:
@@ -796,8 +753,7 @@ class App:
                 self.recorded = {"state": "done", "rev": head_rev, "cause": None}
                 self.mcp_ready = "not prepared"
                 self._following = self._followed = None
-        with self._graphing:
-            self._levels = {}
+        self._views.clear()
         return {"project": str(target), "repository": found, "state": self.state({})}
 
     def project_open(self, body: dict) -> dict:
@@ -1172,7 +1128,15 @@ class App:
                 return getattr(app.service, name)
 
         active = Active()
-        explorer_routes = visual.live_routes(active)
+        explorer_routes = visual.live_routes(active, cache=self._views)
+
+        def _is_active_run(query: dict) -> bool:
+            with self._lock:
+                service, context = self.service, self.context
+            if context is None:
+                return False
+            asked = query.get("run")
+            return service is None or asked in (None, "", context["run_id"])
 
         def runs_route(query: dict) -> dict:
             with self._lock:
@@ -1196,7 +1160,17 @@ class App:
                 return self._kept(("envelope",), lambda envelope, _: envelope)
             return explorer_routes["/data/visual.json"](query)
 
+        def view_route(query: dict) -> dict:
+            return self.graph(query) if _is_active_run(query) else explorer_routes["/api/view"](query)
+
+        def flow_route(query: dict) -> dict:
+            return self.flow(query) if _is_active_run(query) else explorer_routes["/api/flow"](query)
+
+        def symbols_route(query: dict) -> dict:
+            return self.symbols(query) if _is_active_run(query) else explorer_routes["/api/symbols"](query)
+
         routes = {**explorer_routes, "/api/runs": runs_route, "/api/events": events_route,
+                  "/api/view": view_route, "/api/flow": flow_route, "/api/symbols": symbols_route,
                   "/data/visual.json": visual_route, "/api/app/state": self.state, "/api/app/answer": self.answer,
                   "/api/app/paths": self.paths, "/api/app/premap": self.premap, "/api/app/graph": self.graph, "/api/app/symbols": self.symbols,
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
@@ -1208,6 +1182,7 @@ class App:
                    "/api/app/run": self.run,
                    "/api/app/engine": self.configure, "/api/app/probe": self.probe, "/api/app/ask": self.ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
+                   "/api/app/project/release": self.project_release,
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,
                    "/api/app/project/open": self.project_open, "/api/app/project/save": self.project_save,
                    "/api/app/project/network": self.network_confirm}

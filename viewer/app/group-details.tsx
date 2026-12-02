@@ -2,18 +2,25 @@
 import type { ReactNode } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList } from '@acaprino/sigrid/components';
+import { EdgeDetailsContent } from '../src/edge-details.tsx';
+import { FlowDetailsContent } from '../src/flow-details.tsx';
+import { shortEnd } from '../src/flow-steps.ts';
+import { FLOW_ICON } from '../src/icons.ts';
 import { Fold, FoldedList, List, Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
+import { isMoreBlock } from '../src/projection.ts';
+import type { FlowSummary } from '../src/projection.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { CATEGORY_LABEL, MORE, number } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
-import { isOpenGroup, markOf, nodeFacts, nodeName, opens, responsibilityOf, thingById } from './graph.ts';
-import type { Graph, GraphNode, Technology, Thing } from './graph.ts';
+import { endName, graphEdgeId, isOpenGroup, markOf, nodeFacts, nodeName, opens, responsibilityOf, thingById } from './graph.ts';
+import type { Graph, GraphNode, ScreenFlow, Technology, Thing } from './graph.ts';
 import {
-  callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, shortPath, siteOf, stateOf, symbolRows, whatIs,
+  callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, screenFlowRows, shortPath, siteOf, stateOf, symbolRows, whatIs,
 } from './group.ts';
 import type { Row } from './group.ts';
 import { short } from './repository.ts';
+import { analysisNameOf } from './project.ts';
 import { NodeProject } from './project-screen.tsx';
 import { iconOf } from './scene.ts';
 import { ctx } from './snapshot.ts';
@@ -94,10 +101,22 @@ function Files({ graph, n }: { graph: Graph; n: GraphNode }) {
   </Section>;
 }
 
+function ScreenFlows({ flows }: { flows: readonly ScreenFlow[] }) {
+  const rows = screenFlowRows(flows);
+  return <Section title="Flussi della schermata" level={3} icon={<Icon name={FLOW_ICON} />}>
+    {rows.length > 0
+      ? <Listed label="Flussi della schermata" items={rows.map(line)} more={MORE.flows} />
+      : muted('Nessun flusso collegato a questa schermata.')}
+  </Section>;
+}
+
+const UI_KINDS = new Set(['applicazione', 'schermata', 'dispositivo']);
+
 function GroupDetails({ id }: { id: string }) {
-  const graph = useModelSlice(s => s.graph), thing = thingById(graph, id);
+  const graph = useModelSlice(s => s.graph), project = useModelSlice(s => s.project), thing = thingById(graph, id);
   if (!graph || !thing) return muted(GONE);
   const n = isOpenGroup(thing) ? null : thing, evidence = n?.evidence ?? [];
+  const originalName = analysisNameOf(project, id, thing.name, thing.analysis_name);
   const related = relationsOf(graph, id), proven = related.filter(isProven);
   return <>
     <Column>
@@ -109,13 +128,14 @@ function GroupDetails({ id }: { id: string }) {
       {n && <Text as="p">{responsibilityOf(n)}</Text>}
     </Column>
     <Section title="Perimetro" level={3} icon={<Icon name="graph" />}>
-      <DescriptionList aria-label="Perimetro" items={perimeter(graph, thing)} />
+      <DescriptionList aria-label="Perimetro" items={perimeter(graph, thing, originalName)} />
       {related.length > 0
         && <FoldedList label={`Relazioni del gruppo (${number(related.length)})`} items={related.map(edge => line(relationRow(graph, id, edge)))} />}
       {proven.length > 0
         && <FoldedList label={`Prove delle chiamate (${number(proven.length)})`} items={proven.map(edge => line(proofRow(graph, edge)))} />}
     </Section>
-    {n && <NodeProject id={n.id} name={n.name} description={n.responsibility ?? ''} />}
+    {n && !isMoreBlock(n) && <NodeProject id={n.id} name={n.name} description={n.responsibility ?? ''} analysisName={originalName} />}
+    {n && n.kind === 'schermata' && <ScreenFlows flows={n.flows ?? []} />}
     {thing.projects && <Stack projects={thing.projects} others={thing.other_dependencies} />}
     {thing.kind === 'file' && <FileSymbols file={id} />}
     {n && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
@@ -124,22 +144,26 @@ function GroupDetails({ id }: { id: string }) {
             more={MORE.evidence} />
         : muted('Nessuna evidenza dichiarata.')}
     </Section>}
-    {n && n.kind !== 'symbol' && <Files graph={graph} n={n} />}
+    {n && n.kind !== 'symbol' && !UI_KINDS.has(n.kind) && <Files graph={graph} n={n} />}
   </>;
 }
 
 // Opens the group in place, or closes it: one button, which keeps the focus.
 function GroupToggle({ id }: { id: string }) {
-  const graph = useModelSlice(s => s.graph), thing = thingById(graph, id);
+  const graph = useModelSlice(s => s.graph), loading = useModelSlice(s => s.graphLoading), thing = thingById(graph, id);
   const open = thing !== undefined && isOpenGroup(thing);
-  return <Button size="sm" variant={open ? 'outline' : 'default'} disabled={!thing} onClick={() => model.toggleGroup(id)}>
+  return <Button size="sm" variant={open ? 'outline' : 'default'} loading={loading} disabled={!thing} onClick={() => model.toggleGroup(id)}>
     <Icon name="layers" />{open ? 'Chiudi il gruppo' : 'Apri sul posto'}
   </Button>;
 }
 
 const GROUP = 'graph.group';
+function ThingName({ id, fallback }: { id: string; fallback: string }) {
+  const thing = useModelSlice(s => thingById(s.graph, id));
+  return <>{thing ? nodeName(thing) : fallback}</>;
+}
 const face = (thing: Thing) => ({
-  id: GROUP, key: thing.id, title: 'Dettaglio del gruppo', icon: iconOf(thing), name: nodeName(thing),
+  id: GROUP, key: thing.id, title: 'Dettaglio del gruppo', icon: iconOf(thing), name: <ThingName id={thing.id} fallback={nodeName(thing)} />,
   image: model.markUrl(markOf(thing)),
 });
 // Beside the preview.
@@ -149,3 +173,54 @@ export const graphDetail = (thing: Thing): Detail =>
   ({ ...face(thing), content: <GroupDetails id={thing.id} />, footer: (isOpenGroup(thing) || opens(thing)) && <GroupToggle id={thing.id} /> });
 // The group the details are of.
 export const groupOf = (detail: Detail | null): string | null => (detail?.id === GROUP ? detail.key ?? null : null);
+
+function EdgeDetails({ id }: { id: string }) {
+  const graph = useModelSlice(s => s.graph);
+  const edge = graph?.edges.find((item, index) => graphEdgeId(item, index) === id);
+  if (!graph || !edge) return muted(GONE);
+  return <EdgeDetailsContent edge={edge} nameOf={ref => endName(graph, ref)} />;
+}
+
+const EDGE = 'graph.edge';
+export const edgeDetail = (graph: Graph, id: string): Detail | null => {
+  const edge = graph.edges.find((item, index) => graphEdgeId(item, index) === id);
+  if (!edge) return null;
+  return {
+    id: EDGE, key: id, title: 'Relazione', icon: 'link',
+    name: `${endName(graph, edge.source)} → ${endName(graph, edge.target)}`,
+    content: <EdgeDetails id={id} />,
+  };
+};
+export const edgeOf = (detail: Detail | null): string | null => (detail?.id === EDGE ? detail.key ?? null : null);
+
+function AppFlowDetails({ summary }: { summary: FlowSummary }) {
+  const graph = useModelSlice(s => s.graph);
+  const activeFlow = useModelSlice(s => s.activeFlow);
+  const flowEdge = useModelSlice(s => s.flowEdge);
+  const graphProfile = useModelSlice(s => s.kept.graphProfile);
+  const detail = activeFlow && activeFlow.flow === summary.ref ? activeFlow : null;
+  const nameOf = (id: string) => {
+    const thing = thingById(graph, id);
+    return thing ? nodeName(thing) : shortEnd(id);
+  };
+  return <FlowDetailsContent
+    summary={summary}
+    detail={detail}
+    nameOf={nameOf}
+    selectedEdge={flowEdge}
+    onSelectEdge={model.selectFlowEdge}
+    onFocusNode={id => {
+      model.selectFlowEdge(null);
+      model.selectNode(id);
+    }}
+    activeProfile={graphProfile}
+    onSelectProfile={profile => model.keep({ graphProfile: profile })}
+  />;
+}
+
+const FLOW = 'graph.flow';
+export const flowDetail = (summary: FlowSummary): Detail => ({
+  id: FLOW, key: summary.ref, title: 'Flusso', icon: FLOW_ICON, name: summary.name,
+  content: <AppFlowDetails summary={summary} />,
+});
+export const flowOf = (detail: Detail | null): string | null => (detail?.id === FLOW ? detail.key ?? null : null);

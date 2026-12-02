@@ -13,9 +13,9 @@ import subprocess
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Iterator
 
-from daodan.core import file_formats
 from daodan.core.languages import SUPPORTED_EXTENSIONS
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
+from daodan.formats import register as file_formats
 
 
 # Hashed but never parsed above this size; recorded with no symbols.
@@ -26,11 +26,11 @@ MAX_FILE_BYTES = 20_000_000
 
 # Non-source files a phase file legitimately cites. API contracts (protobuf,
 # GraphQL, Prisma, XML schemas and WSDL), build files (Gradle, CMake, make,
-# .NET project files) and infrastructure as code (Terraform) are inventoried
-# as file-level entries: a claim can cite them and a diff notices their edits,
-# with no symbols invented for them. `.properties`, `.config` and `.tfvars` stay
-# out on purpose: they routinely hold passwords, and the forbidden list below
-# filters by name, never by content.
+# .NET project files), infrastructure as code (Terraform, `.tfvars`) and
+# application config (`.properties`, `.config`) are inventoried as file-level
+# entries: a claim can cite them and a diff notices their edits, with no symbols
+# invented for them. Outbound reads and reviews pass through Secretlint
+# (`secret_mask` / `review_guard`) alongside the name-based `FORBIDDEN_GLOBS`.
 DOC_EXTENSIONS = file_formats.DOCUMENTS
 
 # Build manifests without an extension of their own. They declare the modules

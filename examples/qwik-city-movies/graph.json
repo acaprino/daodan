@@ -1,0 +1,347 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "qwik-city-movies",
+  "modules": [
+    {
+      "name": "qwik-city-movies",
+      "root": ".",
+      "tool": "pnpm",
+      "manifest": "package.json",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": ["typescript", "javascript", "css"],
+      "toolchains": [
+        {"tool": "node", "version": ">=18.0.0", "declared_in": "package.json:5"},
+        {"tool": "pnpm", "version": "lockfile 6.0", "declared_in": "pnpm-lock.yaml:1"}
+      ],
+      "technologies": [
+        "qwikjs",
+        "qwik-city",
+        "vite",
+        "typescript",
+        "tailwind",
+        "postcss",
+        "autoprefixer",
+        "clsx",
+        "zod",
+        "cloudflare.pages",
+        "wrangler",
+        "eslint",
+        "prettier",
+        "pnpm",
+        "node-fetch",
+        "undici"
+      ],
+      "start": {"command": "vite --mode ssr", "declared_in": "package.json:16", "port": null},
+      "build": {"command": "qwik build", "declared_in": "package.json:10"},
+      "lint": {"command": "eslint \"src/**/*.ts*\"", "declared_in": "package.json:20"},
+      "test": null
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "TMDb",
+      "registry": "tmdb",
+      "type": "servizio o API",
+      "url": "https://api.themoviedb.org/3",
+      "image_url": "https://image.tmdb.org/t/p",
+      "declared_in": ["src/services/tmdb.ts:18", "src/services/images.ts:3"],
+      "used_by": [
+        "src/services/tmdb.ts::fetchTMDB",
+        "src/services/images.ts::getBackdrop",
+        "src/services/images.ts::getPoster",
+        "src/services/images.ts::getImage",
+        "src/services/images.ts::getProfile"
+      ]
+    },
+    {
+      "name": "Cloudflare Pages",
+      "registry": "cloudflare.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        "adapters/cloudflare-pages/vite.config.ts:1",
+        "src/entry.cloudflare-pages.tsx:11",
+        "public/_headers:1",
+        "public/_redirects:1",
+        "package.json:15",
+        "package.json:22"
+      ],
+      "used_by": [
+        "src/entry.cloudflare-pages.tsx::fetch",
+        "src/routes/layout.tsx::onGet"
+      ]
+    },
+    {
+      "name": "Vercel Movies Proxy",
+      "registry": "vercel",
+      "type": "servizio o API",
+      "url": "https://movies-proxy.vercel.app",
+      "declared_in": ["src/routes/movie/[movieId]/videos/index.tsx:21"],
+      "used_by": ["src/routes/movie/[movieId]/videos/index.tsx"]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "url": "https://fonts.googleapis.com",
+      "declared_in": [
+        "src/components/RouterHead/RouterHead.tsx:16",
+        "src/components/RouterHead/RouterHead.tsx:17"
+      ],
+      "used_by": ["src/components/RouterHead/RouterHead.tsx::RouterHead"],
+      "note": "preconnect hints only; no font stylesheet is loaded"
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "qwik-city-movies", "method": "GET", "path": "/", "kind": "page", "handler": "src/routes/index.tsx", "at": "src/routes/index.tsx:36", "literal": "export default component$", "loader": "src/routes/index.tsx::useContentLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/movie/", "kind": "page", "handler": "src/routes/movie/(all)/index.tsx", "at": "src/routes/movie/(all)/index.tsx:26", "literal": "export default component$", "loader": "src/routes/movie/(all)/index.tsx::useAllMoviesLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/movie/categories/[name]/", "kind": "page", "handler": "src/routes/movie/categories/[name]/index.tsx", "at": "src/routes/movie/categories/[name]/index.tsx:56", "literal": "export default component$", "loader": "src/routes/movie/categories/[name]/index.tsx::useCategoryLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/", "kind": "page", "handler": "src/routes/movie/[movieId]/(overview)/index.tsx", "at": "src/routes/movie/[movieId]/(overview)/index.tsx:7", "literal": "export default component$", "loader": "src/routes/movie/[movieId]/layout.tsx::useMovieLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/videos/", "kind": "page", "handler": "src/routes/movie/[movieId]/videos/index.tsx", "at": "src/routes/movie/[movieId]/videos/index.tsx:5", "literal": "export default component$", "loader": "src/routes/movie/[movieId]/layout.tsx::useMovieLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/photos/", "kind": "page", "handler": "src/routes/movie/[movieId]/photos/index.tsx", "at": "src/routes/movie/[movieId]/photos/index.tsx:6", "literal": "export default component$", "loader": "src/routes/movie/[movieId]/layout.tsx::useMovieLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/tv/", "kind": "page", "handler": "src/routes/tv/(all)/index.tsx", "at": "src/routes/tv/(all)/index.tsx:27", "literal": "export default component$", "loader": "src/routes/tv/(all)/index.tsx::useTvShowsLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/tv/categories/[name]/", "kind": "page", "handler": "src/routes/tv/categories/[name]/index.tsx", "at": "src/routes/tv/categories/[name]/index.tsx:56", "literal": "export default component$", "loader": "src/routes/tv/categories/[name]/index.tsx::useTvShowCategoryLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/tv/[tvId]/", "kind": "page", "handler": "src/routes/tv/[tvId]/index.tsx", "at": "src/routes/tv/[tvId]/index.tsx:32", "literal": "export default component$", "loader": "src/routes/tv/[tvId]/index.tsx::useTvShowLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/genre/[genreId]/movie/", "kind": "page", "handler": "src/routes/genre/[genreId]/movie/index.tsx", "at": "src/routes/genre/[genreId]/movie/index.tsx:45", "literal": "export default component$", "loader": "src/routes/genre/[genreId]/movie/index.tsx::useGenreMovies", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/genre/[genreId]/tv/", "kind": "page", "handler": "src/routes/genre/[genreId]/tv/index.tsx", "at": "src/routes/genre/[genreId]/tv/index.tsx:45", "literal": "export default component$", "loader": "src/routes/genre/[genreId]/tv/index.tsx::useGenreTvShowsLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/person/[personId]/", "kind": "page", "handler": "src/routes/person/[personId]/index.tsx", "at": "src/routes/person/[personId]/index.tsx:28", "literal": "export default component$", "loader": "src/routes/person/[personId]/index.tsx::usePersonLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/search/", "kind": "page", "handler": "src/routes/search/index.tsx", "at": "src/routes/search/index.tsx:43", "literal": "export default component$", "loader": "src/routes/search/index.tsx::useSearchLoader", "middleware": "src/routes/layout.tsx::onGet"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/service-worker.js", "kind": "service worker", "handler": "src/routes/service-worker.ts", "at": "src/routes/service-worker.ts:13", "literal": "setupServiceWorker"},
+      {"module": "qwik-city-movies", "method": "GET", "path": "/*", "kind": "static files", "handler": null, "static": "public", "at": "public"}
+    ],
+    "page": [
+      {"module": "qwik-city-movies", "template": "src/routes/index.tsx", "route": "/", "title": "Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["TvHero", "MovieHero", "MediaCarousel", "Footer"], "rendered_by": "src/routes/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/movie/(all)/index.tsx", "route": "/movie/", "title": "Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["MovieHero", "MediaCarousel", "Footer"], "rendered_by": "src/routes/movie/(all)/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/movie/categories/[name]/index.tsx", "route": "/movie/categories/[name]/", "title": "Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["MediaGrid"], "rendered_by": "src/routes/movie/categories/[name]/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/movie/[movieId]/(overview)/index.tsx", "route": "/movie/[movieId]/", "title": "Qwik City Movies", "layout": "src/routes/movie/[movieId]/layout.tsx", "components": ["MovieInfoCard", "PersonCarousel"], "rendered_by": "src/routes/movie/[movieId]/(overview)/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/movie/[movieId]/videos/index.tsx", "route": "/movie/[movieId]/videos/", "title": "Qwik City Movies", "layout": "src/routes/movie/[movieId]/layout.tsx", "components": [], "rendered_by": "src/routes/movie/[movieId]/videos/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/movie/[movieId]/photos/index.tsx", "route": "/movie/[movieId]/photos/", "title": "Qwik City Movies", "layout": "src/routes/movie/[movieId]/layout.tsx", "components": [], "rendered_by": "src/routes/movie/[movieId]/photos/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/tv/(all)/index.tsx", "route": "/tv/", "title": "TV - Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["TvHero", "MediaCarousel", "Footer"], "rendered_by": "src/routes/tv/(all)/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/tv/categories/[name]/index.tsx", "route": "/tv/categories/[name]/", "title": "Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["MediaGrid"], "rendered_by": "src/routes/tv/categories/[name]/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/tv/[tvId]/index.tsx", "route": "/tv/[tvId]/", "title": "Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["TvHero", "MovieInfoCard", "PersonCarousel", "Footer"], "rendered_by": "src/routes/tv/[tvId]/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/genre/[genreId]/movie/index.tsx", "route": "/genre/[genreId]/movie/", "title": "{genre.name} Tv Shows - Qwik City Movies (source typo)", "layout": "src/routes/layout.tsx", "components": ["MediaGrid"], "rendered_by": "src/routes/genre/[genreId]/movie/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/genre/[genreId]/tv/index.tsx", "route": "/genre/[genreId]/tv/", "title": "{genre.name} Tv Shows - Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["MediaGrid"], "rendered_by": "src/routes/genre/[genreId]/tv/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/person/[personId]/index.tsx", "route": "/person/[personId]/", "title": "Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["PersonHero", "MediaGrid", "Footer"], "rendered_by": "src/routes/person/[personId]/index.tsx"},
+      {"module": "qwik-city-movies", "template": "src/routes/search/index.tsx", "route": "/search/", "title": "Search - Qwik City Movies", "layout": "src/routes/layout.tsx", "components": ["MediaGrid"], "rendered_by": "src/routes/search/index.tsx"}
+    ],
+    "layout": [
+      {"module": "qwik-city-movies", "template": "src/root.tsx", "at": "src/root.tsx:11", "components": ["QwikCityProvider", "RouterHead", "RouterOutlet", "ServiceWorkerRegister"]},
+      {"module": "qwik-city-movies", "template": "src/routes/layout.tsx", "at": "src/routes/layout.tsx:25", "components": ["Navbar"]},
+      {"module": "qwik-city-movies", "template": "src/routes/movie/[movieId]/layout.tsx", "at": "src/routes/movie/[movieId]/layout.tsx:32", "components": ["MovieHero", "Footer"]}
+    ],
+    "route_loader": [
+      {"module": "qwik-city-movies", "symbol": "src/routes/index.tsx::useContentLoader", "at": "src/routes/index.tsx:17", "route": "/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/movie/(all)/index.tsx::useAllMoviesLoader", "at": "src/routes/movie/(all)/index.tsx:10", "route": "/movie/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/movie/[movieId]/layout.tsx::useMovieLoader", "at": "src/routes/movie/[movieId]/layout.tsx:9", "route": "/movie/[movieId]/*"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/movie/categories/[name]/index.tsx::useCategoryLoader", "at": "src/routes/movie/categories/[name]/index.tsx:15", "route": "/movie/categories/[name]/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/tv/(all)/index.tsx::useTvShowsLoader", "at": "src/routes/tv/(all)/index.tsx:10", "route": "/tv/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/tv/[tvId]/index.tsx::useTvShowLoader", "at": "src/routes/tv/[tvId]/index.tsx:10", "route": "/tv/[tvId]/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/tv/categories/[name]/index.tsx::useTvShowCategoryLoader", "at": "src/routes/tv/categories/[name]/index.tsx:15", "route": "/tv/categories/[name]/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/genre/[genreId]/movie/index.tsx::useGenreMovies", "at": "src/routes/genre/[genreId]/movie/index.tsx:8", "route": "/genre/[genreId]/movie/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/genre/[genreId]/tv/index.tsx::useGenreTvShowsLoader", "at": "src/routes/genre/[genreId]/tv/index.tsx:8", "route": "/genre/[genreId]/tv/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/person/[personId]/index.tsx::usePersonLoader", "at": "src/routes/person/[personId]/index.tsx:9", "route": "/person/[personId]/"},
+      {"module": "qwik-city-movies", "symbol": "src/routes/search/index.tsx::useSearchLoader", "at": "src/routes/search/index.tsx:14", "route": "/search/"}
+    ],
+    "server_function": [
+      {"module": "qwik-city-movies", "symbol": "src/routes/movie/categories/[name]/index.tsx::getMore", "at": "src/routes/movie/categories/[name]/index.tsx:38", "used_by": ["src/routes/movie/categories/[name]/index.tsx:81"]},
+      {"module": "qwik-city-movies", "symbol": "src/routes/tv/categories/[name]/index.tsx::getMore", "at": "src/routes/tv/categories/[name]/index.tsx:38", "used_by": ["src/routes/tv/categories/[name]/index.tsx:81"]},
+      {"module": "qwik-city-movies", "symbol": "src/routes/genre/[genreId]/movie/index.tsx::getMore", "at": "src/routes/genre/[genreId]/movie/index.tsx:27", "used_by": ["src/routes/genre/[genreId]/movie/index.tsx:67"]},
+      {"module": "qwik-city-movies", "symbol": "src/routes/genre/[genreId]/tv/index.tsx::getMore", "at": "src/routes/genre/[genreId]/tv/index.tsx:27", "used_by": ["src/routes/genre/[genreId]/tv/index.tsx:67"]},
+      {"module": "qwik-city-movies", "symbol": "src/routes/search/index.tsx::getMore", "at": "src/routes/search/index.tsx:28", "used_by": ["src/routes/search/index.tsx:79"]}
+    ],
+    "hook": [
+      {"module": "qwik-city-movies", "symbol": "src/routes/layout.tsx::onGet", "at": "src/routes/layout.tsx:5", "runs": "sets Cache-Control and Cloudflare-CDN-Cache-Control on every GET page request"}
+    ],
+    "action": [
+      {"label": "Home", "in": "src/modules/Navbar/Navbar.tsx", "at": "src/modules/Navbar/Navbar.tsx:14", "does": "GET /"},
+      {"label": "Movies", "in": "src/modules/Navbar/Navbar.tsx", "at": "src/modules/Navbar/Navbar.tsx:19", "does": "GET /movie/"},
+      {"label": "TV", "in": "src/modules/Navbar/Navbar.tsx", "at": "src/modules/Navbar/Navbar.tsx:24", "does": "GET /tv/"},
+      {"label": "Search", "in": "src/modules/Navbar/Navbar.tsx", "at": "src/modules/Navbar/Navbar.tsx:29", "does": "GET /search/"},
+      {"label": "Featured TV hero", "in": "src/routes/index.tsx", "at": "src/routes/index.tsx:42", "does": "GET /tv/[tvId]/"},
+      {"label": "Featured movie hero", "in": "src/routes/index.tsx", "at": "src/routes/index.tsx:47", "does": "GET /movie/[movieId]/"},
+      {"label": "Featured movie hero (Movies hub)", "in": "src/routes/movie/(all)/index.tsx", "at": "src/routes/movie/(all)/index.tsx:32", "does": "GET /movie/[movieId]/"},
+      {"label": "Featured TV hero (TV hub)", "in": "src/routes/tv/(all)/index.tsx", "at": "src/routes/tv/(all)/index.tsx:32", "does": "GET /tv/[tvId]/"},
+      {"label": "Media card", "in": "src/modules/MediaGrid/MediaGrid.tsx", "at": "src/modules/MediaGrid/MediaGrid.tsx:18", "does": "GET /movie/[movieId]/ or GET /tv/[tvId]/"},
+      {"label": "Explore All (carousel header)", "in": "src/modules/MediaGrid/MediaGrid.tsx", "at": "src/modules/MediaGrid/MediaGrid.tsx:52", "does": "GET /movie/categories/[name]/ or GET /tv/categories/[name]/"},
+      {"label": "Explore All (carousel tail)", "in": "src/modules/MediaGrid/MediaGrid.tsx", "at": "src/modules/MediaGrid/MediaGrid.tsx:67", "does": "GET /movie/categories/[name]/ or GET /tv/categories/[name]/"},
+      {"label": "Infinite scroll pagination", "in": "src/modules/MediaGrid/MediaGrid.tsx", "at": "src/modules/MediaGrid/MediaGrid.tsx:113", "does": "invokes onMore$ callback calling route server$ getMore"},
+      {"label": "Overview tab", "in": "src/routes/movie/[movieId]/layout.tsx", "at": "src/routes/movie/[movieId]/layout.tsx:45", "does": "GET /movie/[movieId]/"},
+      {"label": "Videos tab", "in": "src/routes/movie/[movieId]/layout.tsx", "at": "src/routes/movie/[movieId]/layout.tsx:57", "does": "GET /movie/[movieId]/videos/"},
+      {"label": "Photos tab", "in": "src/routes/movie/[movieId]/layout.tsx", "at": "src/routes/movie/[movieId]/layout.tsx:69", "does": "GET /movie/[movieId]/photos/"},
+      {"label": "Watch video on YouTube", "in": "src/routes/movie/[movieId]/videos/index.tsx", "at": "src/routes/movie/[movieId]/videos/index.tsx:11", "does": "opens https://www.youtube.com/watch?v={video.key}"},
+      {"label": "Director link", "in": "src/modules/MovieInfoCard/MovieInfoCard.tsx", "at": "src/modules/MovieInfoCard/MovieInfoCard.tsx:71", "does": "GET /person/[personId]/"},
+      {"label": "Genre link", "in": "src/modules/MovieInfoCard/MovieInfoCard.tsx", "at": "src/modules/MovieInfoCard/MovieInfoCard.tsx:98", "does": "GET /genre/[genreId]/movie/ or GET /genre/[genreId]/tv/"},
+      {"label": "Cast member card", "in": "src/modules/PersonCarousel/PersonCarousel.tsx", "at": "src/modules/PersonCarousel/PersonCarousel.tsx:13", "does": "GET /person/[personId]/"},
+      {"label": "Search submit", "in": "src/routes/search/index.tsx", "at": "src/routes/search/index.tsx:67", "does": "GET /search/?query="},
+      {"label": "Twitter account", "in": "src/modules/ExternalLinks/ExternalLinks.tsx", "at": "src/modules/ExternalLinks/ExternalLinks.tsx:43", "does": "opens https://twitter.com/{twitter_id}"},
+      {"label": "Facebook account", "in": "src/modules/ExternalLinks/ExternalLinks.tsx", "at": "src/modules/ExternalLinks/ExternalLinks.tsx:50", "does": "opens https://facebook.com/{facebook_id}"},
+      {"label": "Instagram account", "in": "src/modules/ExternalLinks/ExternalLinks.tsx", "at": "src/modules/ExternalLinks/ExternalLinks.tsx:57", "does": "opens https://instagram.com/{instagram_id}"},
+      {"label": "IMDb account", "in": "src/modules/ExternalLinks/ExternalLinks.tsx", "at": "src/modules/ExternalLinks/ExternalLinks.tsx:64", "does": "opens https://www.imdb.com/{name|title}/{imdb_id}"},
+      {"label": "Homepage", "in": "src/modules/ExternalLinks/ExternalLinks.tsx", "at": "src/modules/ExternalLinks/ExternalLinks.tsx:73", "does": "opens external homepage URL from TMDB record"},
+      {"label": "Qwik link", "in": "src/modules/Footer/Footer.tsx", "at": "src/modules/Footer/Footer.tsx:12", "does": "opens https://qwik.builder.io/"},
+      {"label": "Nuxt Movies link", "in": "src/modules/Footer/Footer.tsx", "at": "src/modules/Footer/Footer.tsx:21", "does": "opens https://movies.nuxt.space/"},
+      {"label": "TMDB API link", "in": "src/modules/Footer/Footer.tsx", "at": "src/modules/Footer/Footer.tsx:25", "does": "opens https://www.themoviedb.org/documentation/api"},
+      {"label": "GitHub repository link", "in": "src/modules/Footer/Footer.tsx", "at": "src/modules/Footer/Footer.tsx:31", "does": "opens https://github.com/wmalarski/qwik-city-movies"}
+    ],
+    "main": [
+      {"module": "qwik-city-movies", "symbol": "src/entry.ssr.tsx", "at": "src/entry.ssr.tsx:17", "how": "streaming SSR entry point called by dev, preview, and Cloudflare Pages adapters"},
+      {"module": "qwik-city-movies", "symbol": "src/entry.cloudflare-pages.tsx::fetch", "at": "src/entry.cloudflare-pages.tsx:22", "how": "Cloudflare Pages worker fetch handler built by adapters/cloudflare-pages/vite.config.ts"},
+      {"module": "qwik-city-movies", "symbol": "src/entry.preview.tsx", "at": "src/entry.preview.tsx:20", "how": "Node middleware entry point for vite preview"},
+      {"module": "qwik-city-movies", "symbol": "src/entry.dev.tsx", "at": "src/entry.dev.tsx:15", "how": "client-only development render entry point"},
+      {"module": "qwik-city-movies", "symbol": "src/root.tsx", "at": "src/root.tsx:11", "how": "root QwikCityProvider document component"}
+    ],
+    "event": [
+      {"module": "qwik-city-movies", "what": "service worker install event calling self.skipWaiting()", "symbol": "src/routes/service-worker.ts", "at": "src/routes/service-worker.ts:15"},
+      {"module": "qwik-city-movies", "what": "service worker activate event calling self.clients.claim()", "symbol": "src/routes/service-worker.ts", "at": "src/routes/service-worker.ts:17"},
+      {"module": "qwik-city-movies", "what": "throttled document scroll listener triggering infinite scroll onMore$", "symbol": "src/modules/MediaGrid/MediaGrid.tsx::MediaGrid", "at": "src/modules/MediaGrid/MediaGrid.tsx:113"}
+    ]
+  },
+  "routes": [
+    {"caller": "src/modules/Navbar/Navbar.tsx:14", "module": "qwik-city-movies", "method": "GET", "path": "/", "handler": "src/routes/index.tsx"},
+    {"caller": "src/modules/Navbar/Navbar.tsx:19", "module": "qwik-city-movies", "method": "GET", "path": "/movie/", "handler": "src/routes/movie/(all)/index.tsx"},
+    {"caller": "src/modules/Navbar/Navbar.tsx:24", "module": "qwik-city-movies", "method": "GET", "path": "/tv/", "handler": "src/routes/tv/(all)/index.tsx"},
+    {"caller": "src/modules/Navbar/Navbar.tsx:29", "module": "qwik-city-movies", "method": "GET", "path": "/search/", "handler": "src/routes/search/index.tsx"},
+    {"caller": "src/routes/search/index.tsx:58", "module": "qwik-city-movies", "method": "GET", "path": "/search/", "handler": "src/routes/search/index.tsx", "how": "HTML form GET submission with query input"},
+    {"caller": "src/routes/index.tsx:42", "module": "qwik-city-movies", "method": "GET", "path": "/tv/[tvId]/", "handler": "src/routes/tv/[tvId]/index.tsx"},
+    {"caller": "src/routes/index.tsx:47", "module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/", "handler": "src/routes/movie/[movieId]/(overview)/index.tsx"},
+    {"caller": "src/routes/index.tsx:54", "module": "qwik-city-movies", "method": "GET", "path": "/movie/categories/[name]/", "address": "/movie/categories/trending/", "handler": "src/routes/movie/categories/[name]/index.tsx"},
+    {"caller": "src/routes/index.tsx:59", "module": "qwik-city-movies", "method": "GET", "path": "/tv/categories/[name]/", "address": "/tv/categories/trending/", "handler": "src/routes/tv/categories/[name]/index.tsx"},
+    {"caller": "src/routes/movie/(all)/index.tsx:32", "module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/", "handler": "src/routes/movie/[movieId]/(overview)/index.tsx"},
+    {"caller": "src/routes/movie/(all)/index.tsx:39", "module": "qwik-city-movies", "method": "GET", "path": "/movie/categories/[name]/", "address": "/movie/categories/popular/", "handler": "src/routes/movie/categories/[name]/index.tsx"},
+    {"caller": "src/routes/movie/(all)/index.tsx:44", "module": "qwik-city-movies", "method": "GET", "path": "/movie/categories/[name]/", "address": "/movie/categories/top_rated/", "handler": "src/routes/movie/categories/[name]/index.tsx"},
+    {"caller": "src/routes/movie/(all)/index.tsx:49", "module": "qwik-city-movies", "method": "GET", "path": "/movie/categories/[name]/", "address": "/movie/categories/now_playing/", "handler": "src/routes/movie/categories/[name]/index.tsx"},
+    {"caller": "src/routes/tv/(all)/index.tsx:32", "module": "qwik-city-movies", "method": "GET", "path": "/tv/[tvId]/", "handler": "src/routes/tv/[tvId]/index.tsx"},
+    {"caller": "src/routes/tv/(all)/index.tsx:38", "module": "qwik-city-movies", "method": "GET", "path": "/tv/categories/[name]/", "address": "/tv/categories/popular/", "handler": "src/routes/tv/categories/[name]/index.tsx"},
+    {"caller": "src/routes/tv/(all)/index.tsx:43", "module": "qwik-city-movies", "method": "GET", "path": "/tv/categories/[name]/", "address": "/tv/categories/top_rated/", "handler": "src/routes/tv/categories/[name]/index.tsx"},
+    {"caller": "src/routes/tv/(all)/index.tsx:48", "module": "qwik-city-movies", "method": "GET", "path": "/tv/categories/[name]/", "address": "/tv/categories/on_the_air/", "handler": "src/routes/tv/categories/[name]/index.tsx"},
+    {"caller": "src/routes/tv/(all)/index.tsx:53", "module": "qwik-city-movies", "method": "GET", "path": "/tv/categories/[name]/", "address": "/tv/categories/airing_today/", "handler": "src/routes/tv/categories/[name]/index.tsx"},
+    {"caller": "src/modules/MediaGrid/MediaGrid.tsx:19", "module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/", "handler": "src/routes/movie/[movieId]/(overview)/index.tsx", "how": "when media.media_type is movie"},
+    {"caller": "src/modules/MediaGrid/MediaGrid.tsx:19", "module": "qwik-city-movies", "method": "GET", "path": "/tv/[tvId]/", "handler": "src/routes/tv/[tvId]/index.tsx", "how": "when media.media_type is tv"},
+    {"caller": "src/routes/movie/[movieId]/layout.tsx:46", "module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/", "handler": "src/routes/movie/[movieId]/(overview)/index.tsx"},
+    {"caller": "src/routes/movie/[movieId]/layout.tsx:58", "module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/videos/", "handler": "src/routes/movie/[movieId]/videos/index.tsx"},
+    {"caller": "src/routes/movie/[movieId]/layout.tsx:70", "module": "qwik-city-movies", "method": "GET", "path": "/movie/[movieId]/photos/", "handler": "src/routes/movie/[movieId]/photos/index.tsx"},
+    {"caller": "src/modules/MovieInfoCard/MovieInfoCard.tsx:71", "module": "qwik-city-movies", "method": "GET", "path": "/person/[personId]/", "handler": "src/routes/person/[personId]/index.tsx"},
+    {"caller": "src/modules/PersonCarousel/PersonCarousel.tsx:13", "module": "qwik-city-movies", "method": "GET", "path": "/person/[personId]/", "handler": "src/routes/person/[personId]/index.tsx"},
+    {"caller": "src/modules/MovieInfoCard/MovieInfoCard.tsx:99", "module": "qwik-city-movies", "method": "GET", "path": "/genre/[genreId]/movie/", "handler": "src/routes/genre/[genreId]/movie/index.tsx", "how": "when media.media_type is movie"},
+    {"caller": "src/modules/MovieInfoCard/MovieInfoCard.tsx:99", "module": "qwik-city-movies", "method": "GET", "path": "/genre/[genreId]/tv/", "handler": "src/routes/genre/[genreId]/tv/index.tsx", "how": "when media.media_type is tv"},
+    {"caller": "src/root.tsx:24", "module": "qwik-city-movies", "method": "GET", "path": "/*", "address": "/manifest.json", "static": "public/manifest.json"},
+    {"caller": "src/components/RouterHead/RouterHead.tsx:14", "module": "qwik-city-movies", "method": "GET", "path": "/*", "address": "/favicon.svg", "static": "public/favicon.svg"},
+    {"caller": "src/root.tsx:29", "module": "qwik-city-movies", "method": "GET", "path": "/service-worker.js", "handler": "src/routes/service-worker.ts", "how": "registered by Qwik City ServiceWorkerRegister"}
+  ],
+  "external_calls": [
+    {"caller": "src/services/tmdb.ts:58", "to": "tmdb", "method": "GET", "path": "/3/trending/tv/week", "what": "weekly trending TV shows", "used_by": ["src/routes/index.tsx:23", "src/routes/tv/categories/[name]/index.tsx:30", "src/routes/tv/categories/[name]/index.tsx:50"]},
+    {"caller": "src/services/tmdb.ts:71", "to": "tmdb", "method": "GET", "path": "/3/trending/movie/week", "what": "weekly trending movies", "used_by": ["src/routes/index.tsx:22", "src/routes/movie/categories/[name]/index.tsx:30", "src/routes/movie/categories/[name]/index.tsx:50"]},
+    {"caller": "src/services/tmdb.ts:84", "to": "tmdb", "method": "GET", "path": "/3/movie/{id}", "what": "movie details with videos, credits, images, and external_ids", "used_by": ["src/routes/movie/[movieId]/layout.tsx:21"]},
+    {"caller": "src/services/tmdb.ts:102", "to": "tmdb", "method": "GET", "path": "/3/movie/{query}", "what": "movie list for a category (popular, top_rated, now_playing, upcoming)", "used_by": ["src/routes/movie/(all)/index.tsx:14", "src/routes/movie/(all)/index.tsx:15", "src/routes/movie/(all)/index.tsx:16", "src/routes/movie/categories/[name]/index.tsx:31", "src/routes/movie/categories/[name]/index.tsx:51"]},
+    {"caller": "src/services/tmdb.ts:120", "to": "tmdb", "method": "GET", "path": "/3/tv/{id}", "what": "TV show details with credits and external_ids", "used_by": ["src/routes/tv/[tvId]/index.tsx:22"]},
+    {"caller": "src/services/tmdb.ts:138", "to": "tmdb", "method": "GET", "path": "/3/tv/{query}", "what": "TV show list for a category (popular, top_rated, on_the_air, airing_today)", "used_by": ["src/routes/tv/(all)/index.tsx:14", "src/routes/tv/(all)/index.tsx:15", "src/routes/tv/(all)/index.tsx:16", "src/routes/tv/(all)/index.tsx:17", "src/routes/tv/categories/[name]/index.tsx:31", "src/routes/tv/categories/[name]/index.tsx:51"]},
+    {"caller": "src/services/tmdb.ts:156", "to": "tmdb", "method": "GET", "path": "/3/person/{id}", "what": "person profile with combined_credits and external_ids", "used_by": ["src/routes/person/[personId]/index.tsx:21"]},
+    {"caller": "src/services/tmdb.ts:174", "to": "tmdb", "method": "GET", "path": "/3/search/multi", "what": "multi-media search results by query string and page", "used_by": ["src/routes/search/index.tsx:23", "src/routes/search/index.tsx:38"]},
+    {"caller": "src/services/tmdb.ts:204", "to": "tmdb", "method": "GET", "path": "/3/discover/{media}", "what": "movies or TV shows discovered by with_genres id", "used_by": ["src/routes/genre/[genreId]/movie/index.tsx:19", "src/routes/genre/[genreId]/movie/index.tsx:37", "src/routes/genre/[genreId]/tv/index.tsx:19", "src/routes/genre/[genreId]/tv/index.tsx:37"]},
+    {"caller": "src/services/tmdb.ts:217", "to": "tmdb", "method": "GET", "path": "/3/{media}/{firstId}", "what": "first discovered item details used to resolve the genre display name", "used_by": ["src/services/tmdb.ts::getMediaByGenre"]},
+    {"caller": "src/services/tmdb.ts:233", "to": "tmdb", "method": "GET", "path": "/3/genre/{media}/list", "what": "genre list endpoint (unused helper getGenreList)", "used_by": []},
+    {"caller": "src/modules/MovieHero/MovieHero.tsx:22", "to": "tmdb", "method": "GET", "path": "/t/p/{size}{backdrop_path}", "what": "movie backdrop image loaded by the browser from image.tmdb.org", "built_at": "src/services/images.ts:11"},
+    {"caller": "src/modules/TvHero/TvHero.tsx:21", "to": "tmdb", "method": "GET", "path": "/t/p/{size}{backdrop_path}", "what": "TV show backdrop image loaded by the browser from image.tmdb.org", "built_at": "src/services/images.ts:11"},
+    {"caller": "src/modules/MediaGrid/MediaGrid.tsx:28", "to": "tmdb", "method": "GET", "path": "/t/p/w{size}{poster_path}", "what": "media card poster image loaded by the browser from image.tmdb.org", "built_at": "src/services/images.ts:30"},
+    {"caller": "src/modules/MovieInfoCard/MovieInfoCard.tsx:38", "to": "tmdb", "method": "GET", "path": "/t/p/w{size}{poster_path}", "what": "detail page poster image loaded by the browser from image.tmdb.org", "built_at": "src/services/images.ts:30"},
+    {"caller": "src/modules/PersonCarousel/PersonCarousel.tsx:20", "to": "tmdb", "method": "GET", "path": "/t/p/{size}{profile_path}", "what": "cast portrait image loaded by the browser from image.tmdb.org", "built_at": "src/services/images.ts:71"},
+    {"caller": "src/modules/PersonHero/PersonHero.tsx:32", "to": "tmdb", "method": "GET", "path": "/t/p/{size}{profile_path}", "what": "person hero portrait image loaded by the browser from image.tmdb.org", "built_at": "src/services/images.ts:71"},
+    {"caller": "src/routes/movie/[movieId]/photos/index.tsx:23", "to": "tmdb", "method": "GET", "path": "/t/p/w{size}{file_path}", "what": "movie backdrop gallery images loaded by the browser from image.tmdb.org", "built_at": "src/services/images.ts:48"},
+    {"caller": "src/routes/movie/[movieId]/photos/index.tsx:44", "to": "tmdb", "method": "GET", "path": "/t/p/w{size}{file_path}", "what": "movie poster gallery images loaded by the browser from image.tmdb.org", "built_at": "src/services/images.ts:48"},
+    {"caller": "src/routes/movie/[movieId]/videos/index.tsx:21", "to": "vercel", "method": "GET", "path": "/ipx/f_webp,s_400x600/youtube/vi/{key}/maxresdefault.jpg", "what": "WebP YouTube video thumbnail fetched by the browser through movies-proxy.vercel.app"},
+    {"caller": "src/components/RouterHead/RouterHead.tsx:16", "to": "Google Fonts", "what": "browser preconnect hint to https://fonts.googleapis.com"},
+    {"caller": "src/components/RouterHead/RouterHead.tsx:17", "to": "Google Fonts", "what": "browser preconnect hint to https://fonts.gstatic.com"}
+  ],
+  "stores": {
+    "http_cache/pages": {
+      "node_type": "entità",
+      "kind": "HTTP and Cloudflare CDN response cache headers",
+      "declared_in": ["src/routes/layout.tsx:6", "public/_headers:4"],
+      "holds": "cached SSR HTML responses (1d maxAge, 7d stale-while-revalidate) and immutable static public assets",
+      "writes": ["src/routes/layout.tsx::onGet"],
+      "reads": [],
+      "note": "Read by Cloudflare Pages CDN and the browser; no application code reads cached responses."
+    },
+    "url/query": {
+      "node_type": "entità",
+      "kind": "URL search parameter ?query=",
+      "declared_in": ["src/routes/search/index.tsx:15", "src/routes/search/index.tsx:64"],
+      "holds": "current catalog search query string",
+      "writes": ["src/routes/search/index.tsx:58"],
+      "reads": [
+        "src/routes/search/index.tsx::useSearchLoader",
+        "src/routes/search/index.tsx::getMore",
+        "src/routes/search/index.tsx:65"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "VITE_TMDB_API_KEY",
+      "declared_in": [],
+      "reads": ["src/services/tmdb.ts:17"],
+      "note": "TMDB v3 API key read from Qwik City event.env.get; no .env.example or default exists in the repository"
+    },
+    {
+      "key": "baseURL",
+      "kind": "literal constant",
+      "value": "https://api.themoviedb.org/3",
+      "declared_in": ["src/services/tmdb.ts:18"],
+      "reads": ["src/services/tmdb.ts:40"]
+    },
+    {
+      "key": "imageBase",
+      "kind": "literal constant",
+      "value": "https://image.tmdb.org/t/p",
+      "declared_in": ["src/services/images.ts:3"],
+      "reads": [
+        "src/services/images.ts:11",
+        "src/services/images.ts:30",
+        "src/services/images.ts:48",
+        "src/services/images.ts:71"
+      ]
+    },
+    {
+      "key": "preview.headers.Cache-Control",
+      "kind": "Vite preview configuration",
+      "value": "public, max-age=600",
+      "declared_in": ["vite.config.ts:11"],
+      "reads": []
+    },
+    {
+      "key": "Cloudflare-CDN-Cache-Control",
+      "kind": "Qwik City onGet cache control",
+      "declared_in": ["src/routes/layout.tsx:13"],
+      "reads": []
+    },
+    {
+      "key": "public/_headers Cache-Control",
+      "kind": "Cloudflare Pages static header rule",
+      "value": "public, max-age=31536000, s-maxage=31536000, immutable",
+      "declared_in": ["public/_headers:4"],
+      "reads": []
+    },
+    {
+      "key": "public/_headers X-Robots-Tag",
+      "kind": "Cloudflare Pages preview header rule",
+      "value": "noindex",
+      "declared_in": ["public/_headers:7"],
+      "reads": []
+    }
+  ],
+  "gaps": [
+    {"what": "All 13 page routes and /service-worker.js are declared by Qwik City file-based routing under src/routes/, including pathless route groups (all) and (overview) that strip from the URL path.", "class": "file_based_routing"},
+    {"what": "Five routes export server$ RPC functions named getMore whose HTTP endpoint URLs are generated by the Qwik City Vite optimizer rather than written as literal paths; callers are joined by imported/local symbol.", "class": "server_function"},
+    {"what": "Eight route loaders redirect invalid parameters or TMDB API failures to paths.notFound (/404/) (src/routes/index.tsx:32, src/routes/movie/[movieId]/layout.tsx:15, src/routes/movie/[movieId]/layout.tsx:28, src/routes/movie/categories/[name]/index.tsx:21, src/routes/movie/categories/[name]/index.tsx:34, src/routes/tv/[tvId]/index.tsx:16, src/routes/tv/[tvId]/index.tsx:28, src/routes/tv/categories/[name]/index.tsx:21, src/routes/tv/categories/[name]/index.tsx:34, src/routes/genre/[genreId]/movie/index.tsx:14, src/routes/genre/[genreId]/tv/index.tsx:14, src/routes/person/[personId]/index.tsx:15, src/routes/person/[personId]/index.tsx:24), but no src/routes/404/index.tsx route exists.", "class": "missing_route_target"},
+    {"what": "src/services/tmdb.ts::getGenreList (line 232) is exported and never called anywhere in the repository.", "class": "unused"},
+    {"what": "node-fetch and undici are declared in package.json devDependencies but never imported in src/; tmdb.ts calls global fetch.", "class": "unused"},
+    {"what": "MediaCard links (src/modules/MediaGrid/MediaGrid.tsx:19) and MovieInfoCard genre links (src/modules/MovieInfoCard/MovieInfoCard.tsx:99) compute paths dynamically via paths.media and paths.genre based on media_type, dispatching to either movie or tv routes (note: Person details passes mixed cast/crew items whose media_type is movie or tv, while Search multi-search may also return person items whose paths.media generates /person/[id]/).", "class": "dynamic_url"},
+    {"what": "Five distinct route modules each export a server$ function named getMore; joining by symbol name alone would conflate them.", "class": "forbidden_link"},
+    {"what": "The application has no database, no cookies, no localStorage/sessionStorage, and no authentication; all catalog data is read live from TMDB.", "class": "no_persistence"},
+    {"what": "src/routes/genre/[genreId]/movie/index.tsx:80 sets DocumentHead title to '{genre.name} Tv Shows - Qwik City Movies' instead of Movies.", "class": "note"},
+    {"what": "src/components/RouterHead/RouterHead.tsx:16-17 emits preconnect hints to fonts.googleapis.com and fonts.gstatic.com even though src/global.css loads no Google Fonts stylesheet.", "class": "unused"},
+    {"what": "Markup references DaisyUI utility classes (bg-base-200, bg-base-300, border-base-300, input, btn) without daisyui installed in package.json or tailwind.config.js.", "class": "configuration_missing"},
+    {"what": "Observing live routes requires a valid TMDB v3 API key in VITE_TMDB_API_KEY and network access to api.themoviedb.org, image.tmdb.org, and movies-proxy.vercel.app.", "class": "needs_live_service"},
+    {"what": "No automated tests or CI workflows exist in the repository.", "class": "no_tests"}
+  ]
+}

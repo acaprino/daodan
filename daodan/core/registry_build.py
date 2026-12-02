@@ -62,7 +62,7 @@ CATEGORIES = ("framework", "library", "tool", "service")
 # the additions, only on the frameworks and toolkits that decide it, a list on one that targets several by nature (a
 # Capacitor app is a page wrapped for Android); an app none of them decides, started at an HTTP address, is `web`.
 # `ios` stays deferred-only (macOS/iOS are outside Linux containers) so a declared iOS target emits a gap instead of silence.
-SURFACES = ("web", "webview", "desktop", "android", "ios", "windows")
+SURFACES = ("web", "webview", "desktop", "tui", "android", "ios", "windows")
 SUPPORT = ("full", "partial", "none")  # an entry's `support`, written by `support`
 # A framework or library Daodan reads beyond recognizing it, and the module of the reader, from `core/`: the framework's own tool
 # for its routes or the events of its templates (`entry_points.FRAMEWORK_SOURCES`, `entry_points.TEMPLATE_SOURCES`), its compiler
@@ -515,7 +515,8 @@ def _from_rule(rule: dict) -> dict:
     if rule["type"] not in CATEGORY_OF_TYPE:
         raise ValueError(f"{rule['tech']}: no category for the type {rule['type']}; add it to CATEGORY_OF_TYPE")
     kind = "service" if rule["type"] in SERVICES or rule["type"] in SERVICE_TYPES else "project"
-    node_type = SERVICE_TYPES.get(rule["type"], "servizio o API" if kind == "service" else "altro")
+    default_type = "servizio o API" if kind == "service" else ("schermata" if rule["type"] in ("ui_framework", "ui") else "altro")
+    node_type = SERVICE_TYPES.get(rule["type"], default_type)
     entry = {"id": rule["tech"], "name": rule["name"], "kind": kind, "type": node_type, "site": None, "mark": None,
              "from": ["stack-analyser"], "category": CATEGORY_OF_TYPE[rule["type"]]}
     if rule.get("hosts"):

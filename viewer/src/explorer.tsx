@@ -1,143 +1,140 @@
-// The content: one panel, with where the person is, its controls and filters, and the canvas as its body. The controls are
-// there in every state and never move: those that do nothing now are disabled (R14).
-import { useEffect, useMemo, useRef, useState } from 'react';
+// The content: one panel, with its controls, filters, and the canvas as its body. Controls never move: disabled when inactive (R14).
+import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { Button, Cluster, Column, Icon, Progress, Select, Text } from '@acaprino/sigrid/primitives';
+import { Button, Column, Icon, Progress, Text } from '@acaprino/sigrid/primitives';
 import { Empty, Note, SearchField } from '@acaprino/sigrid/components';
 import { Panel, useAppShell } from '@acaprino/sigrid/layout';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
-import { causeOf } from './http.ts';
-import { createLayoutClient } from './layoutClient.ts';
-import type { Layout } from './layoutClient.ts';
+import { flowEdgeIds } from './flow-steps.ts';
 import type { Model, Shown } from './model.ts';
-import { typesIn } from './projection.ts';
-import { chosenIn, graphOf, layoutKeyOf, sceneOf } from './scene.ts';
+import { levelsTitle } from './names.ts';
+import { CompactToggle, NatureControls, ProfileSelect } from './nature-controls.tsx';
+import { absentLabel } from './natures.ts';
+import { focusIdsFor, toggledGroup } from './projection.ts';
+import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
 import type { Drawing, Scene } from './scene.ts';
 import { imageOf } from './server.ts';
 import { inSight, onceDrawn } from './sight.ts';
-import { placeOf, shownDetails } from './state.ts';
+import { shownDetails } from './state.ts';
 import { Failed } from './states.tsx';
-import { plural, TYPE_LABEL } from './words.ts';
+import { useLayout } from './useLayout.ts';
+import { plural } from './words.ts';
 
 const CANVAS = 'Naviga il grafo';
 
 type ExplorerProps = {
-  model: Model; title: string; search: RefObject<HTMLInputElement | null>;
-  toShow: Shown | null;            // what was last asked for outside the canvas, to bring into its view
-  show: (asked: Shown) => void;
-  ready: boolean;                  // the map is shown: without it the body is `children` alone
-  runs: ReactNode;                 // the choice of the run, where there are runs: it comes and goes, so it is at the loose end of its row
-  openOther: ReactNode;            // the button that opens another export
-  children: ReactNode;             // over the canvas, or in its place
+  model: Model;
+  title: string;
+  search: RefObject<HTMLInputElement | null>;
+  toShow: Shown | null;
+  ready: boolean;
+  runs: ReactNode;
+  children: ReactNode;
 };
 
-// The places of what is in view, from ELK in its worker. A drawing is of one layout: until the answer for a new one comes, the
-// last one stays on the canvas, with the flow it was drawn for.
-function useLayout(drawing: Drawing, ready: boolean) {
-  const [placed, setPlaced] = useState<{ key: string; drawing: Drawing; layout: Layout } | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const client = useRef<ReturnType<typeof createLayoutClient> | null>(null);
-  const key = layoutKeyOf(drawing);
-  const wanted = ready && drawing.projection.nodes.length > 0;
-  const current = placed?.key === key;
-  useEffect(() => {
-    client.current = createLayoutClient(() => new Worker(new URL('./layout.worker.ts', import.meta.url), { type: 'module' }) as never);
-    return () => client.current?.dispose();
-  }, []);
-  useEffect(() => {
-    setFailure(null);
-    if (!ready) setPlaced(null);  // another run starts with nothing of the last one
-    if (!wanted || current) return;
-    let left = false;
-    client.current!.request(graphOf(drawing), drawing.direction === 'down' ? 'DOWN' : 'RIGHT')
-      .then(layout => { if (!left) setPlaced({ key, drawing, layout }); })
-      .catch(reason => { if (!left) setFailure(causeOf(reason)); });
-    return () => { left = true; };
-  }, [key, ready, attempt]);
-  return {
-    layout: placed?.layout, drawing: placed && !current ? placed.drawing : drawing, drawn: current,
-    waiting: wanted && !current && failure === null, failure, retry: () => setAttempt(count => count + 1),
-  };
-}
-
-export function Explorer({ model, title, search, toShow, show, ready, runs, openOther, children }: ExplorerProps) {
-  const { state, dispatch, projection, edges } = model;
-  const { envelope, view, scope, open } = state;
-  // Beside a docked inspector, and on a phone, the header has no room for the run and the other export: they go with the filters,
-  // which wrap.
+export function Explorer({ model, title, search, toShow, ready, runs, children }: ExplorerProps) {
+  const { state, dispatch, view, visible, activeFlow, viewLoading } = model;
+  const { open } = state;
   const tight = useMedia('(width < 1200px)');
-  // Where the sidebar is not whole the content is a column, and the ranks go down it.
+  // Where the sidebar is not full the content is a column, and the ranks go down it.
   const direction = useAppShell().sidebar === 'full' ? 'right' : 'down';
-  const flow = envelope.flows.find(item => item.ref === state.flow);
-  const graph = useLayout(useMemo<Drawing>(() => ({ projection, edges, direction, flow }), [projection, edges, direction, flow]), ready);
+  const drawing = useMemo<Drawing>(
+    () => ({ nodes: visible.nodes, open: visible.open, edges: visible.edges, direction, flow: activeFlow, natures: view?.natures ?? state.natures, compact: state.compact }),
+    [visible, direction, activeFlow, view?.natures, state.natures, state.compact],
+  );
+  const hasItems = drawing.nodes.length > 0 || drawing.open.length > 0;
+  const graph = useLayout(drawing, layoutKeyOf(drawing), direction === 'down' ? 'DOWN' : 'RIGHT', ready, hasItems, graphOf);
   const scene = useMemo(() => graph.layout && sceneOf(graph.drawing, graph.layout, imageOf), [graph.drawing, graph.layout]);
-  const selected = chosenIn(graph.drawing.projection, state.selected);
-  // What was asked for outside the canvas (an element, the nodes of a flow) is brought into its view once, when the canvas draws it,
-  // and only where a part of it is out of sight: a new layout shows the whole map, which is most often enough. Where it draws no node
-  // of it (outside the place, or hidden by the filters) the view stays where the person left it.
+  const selected = state.selected && scene?.ids.has(state.selected) ? state.selected : null;
+  const selectedEdge = state.selectedEdge && scene?.edges.some(edge => edge.id === state.selectedEdge) ? state.selectedEdge : null;
+  const activeFlowEdges = useMemo(() => flowEdgeIds(activeFlow), [activeFlow]);
+
   const canvas = useRef<GraphCanvasHandle>(null);
+  const before = useRef(view);
+  const pendingToggle = useRef<string | null>(null);
+  // A group just opened or closed in place is brought into view once its layout is drawn.
+  useEffect(() => {
+    const toggled = toggledGroup(before.current, view);
+    before.current = view;
+    if (toggled !== null) pendingToggle.current = toggled;
+  }, [view]);
+  useEffect(() => {
+    if (!pendingToggle.current || !graph.drawn || !scene) return;
+    const id = pendingToggle.current;
+    if (!scene.ids.has(id)) return;
+    return onceDrawn(CANVAS, () => {
+      pendingToggle.current = null;
+      canvas.current?.focus(focusIdsFor(scene.nodes, id));
+    });
+  }, [graph.drawn, scene]);
+
+  // What was asked for outside the canvas (a sidebar element, finding or flow) is brought into view when out of sight.
   const shown = useRef<Shown | null>(null);
-  const drawnFor = (asked: Shown, { steps }: Scene): readonly string[] => ('ref' in asked
-    ? (state.selected === asked.ref ? selected : [])
-    : (state.flow === asked.flow && steps ? [...steps.keys()] : []));
+  const drawnFor = (asked: Shown, current: Scene): readonly string[] => ('id' in asked
+    ? (state.selected === asked.id ? [asked.id] : [])
+    : (state.flow === asked.flow && current.steps ? [...current.steps.keys()] : []));
   useEffect(() => {
     if (!toShow || shown.current === toShow || !graph.drawn || !scene) return;
+    if ('flow' in toShow && graph.drawing.flow?.flow !== toShow.flow) return;
     return onceDrawn(CANVAS, () => {
       shown.current = toShow;
-      const ids = drawnFor(toShow, scene).filter(id => scene.refs.has(id));
+      const ids = drawnFor(toShow, scene).filter(id => scene.ids.has(id));
       if (ids.length && !inSight(CANVAS, ids)) canvas.current?.focus(ids);
     });
-  }, [toShow, graph.drawn, scene]);
-  const chosen = state.filters.types?.[0] ?? '';
-  const types = useMemo(() => typesIn(envelope, view, scope, open, chosen), [envelope, view, scope, open, chosen]);
-  const filtered = ready ? projection.counts.filtered : 0;
+  }, [toShow, graph.drawn, graph.drawing, scene]);
+
+  const filtered = ready ? visible.filtered : 0;
+  const profiles = view?.profiles ?? [];
+  const filtersActive = filtered > 0 || state.natures.length > 0 || state.profile !== null;
+  const absent = ready ? absentLabel(view?.absent) : null;
   const reset = () => dispatch({ type: 'resetFilters' });
   const info = ready && shownDetails(state) === 'project';
   const filters = <>
-    <SearchField ref={search} disabled={!ready} aria-label="Cerca per nome" placeholder="Cerca per nome" value={state.filters.text ?? ''}
-      onValueChange={text => dispatch({ type: 'filter', filters: { text } })} />
-    <Select size="sm" aria-label="Tipo di entità" disabled={!ready} value={chosen} onValueChange={type => dispatch({ type: 'filter', filters: { types: type ? [type] : [] } })}
-      options={[{ value: '', label: 'Tutti i tipi' }, ...types.map(type => ({ value: type, label: TYPE_LABEL[type] ?? type }))]} />
-    {tight && openOther}
-    <Button variant="ghost" size="sm" disabled={filtered === 0} onClick={reset}><Icon name="clearFilter" />Azzera filtri ({plural(filtered, 'nascosto', 'nascosti')})</Button>
+    <NatureControls natures={state.natures} mode={state.natureMode} disabled={!ready}
+      onToggle={nature => dispatch({ type: 'toggleNature', nature })}
+      onMode={mode => dispatch({ type: 'natureMode', mode })} />
+    <CompactToggle compact={state.compact} disabled={!ready} onCompact={compact => dispatch({ type: 'compact', compact })} />
+    <ProfileSelect profiles={profiles} profile={state.profile} disabled={!ready}
+      onProfile={profile => dispatch({ type: 'profile', profile })} />
+    <SearchField ref={search} disabled={!ready} aria-label="Cerca per nome" placeholder="Cerca per nome" value={state.filter}
+      onValueChange={text => dispatch({ type: 'filter', text })} />
+    <Button variant="ghost" size="sm" disabled={!filtersActive} onClick={reset}><Icon name="clearFilter" />Azzera filtri ({plural(filtered, 'nascosto', 'nascosti')})</Button>
     {tight && runs}
   </>;
-  // Said as it changes, also where the line is cut: that the layout is waited for, then what is in view.
-  const inView = graph.waiting ? 'Dispongo il grafo…'
-    : `${plural(projection.nodes.length, 'nodo', 'nodi')} · ${plural(projection.edges.length, 'relazione visibile', 'relazioni visibili')}`;
+
+  const levels = levelsTitle(view);
+  const busy = graph.waiting || viewLoading;
+  const inView = busy ? 'Dispongo il grafo…'
+    : `${plural(visible.nodes.length, 'nodo', 'nodi')} · ${plural(visible.edges.length, 'relazione visibile', 'relazioni visibili')}`;
+
   return <Panel title={title}
-    subtitle={ready ? <>{placeOf(state).join(' / ')} · <Text role="status">{inView}</Text></> : undefined}
+    subtitle={ready ? <>{levels && `${levels} · `}<Text role="status">{inView}</Text></> : undefined}
     actions={<>
       {!tight && runs}
-      <Button variant="ghost" size="sm" disabled={!ready || scope === null}
-        onClick={() => { if (scope !== null) { dispatch({ type: 'up' }); show({ ref: scope }); } }}><Icon name="back" />Su</Button>
-      {!tight && openOther}
       <Button variant={info ? 'secondary' : 'ghost'} size="sm" aria-label="Informazioni sul progetto" aria-pressed={info} disabled={!ready}
         onClick={() => dispatch({ type: info ? 'close' : 'info' })}>{tight ? 'Informazioni' : 'Informazioni sul progetto'}</Button>
     </>}
-    tools={tight ? filters : <Cluster wrap={false}>{filters}</Cluster>}>
+    tools={filters}>
     <Column fill>
       {children}
-      {ready && <Column fill pad="lg" aria-busy={graph.waiting || undefined}>
+      {ready && <Column fill pad="lg" aria-busy={busy || undefined}>
         {state.warning && <Note tone="warning" title={<Text data-selectable="">{state.warning}</Text>} />}
-        {!projection.nodes.length
-          ? <Empty fill title="Nessun elemento visibile." action={filtered > 0 && <Button variant="outline" size="sm" onClick={reset}>Azzera filtri</Button>} />
+        {absent && <Note tone="info" title={absent} />}
+        {!hasItems
+          ? <Empty fill title="Nessun elemento visibile." action={filtersActive && <Button variant="outline" size="sm" onClick={reset}>Azzera filtri</Button>} />
           : graph.failure !== null
-          // The canvas is not there to close a group: the groups opened on it are closed here.
           ? <Failed title="Impossibile disporre il grafo" cause={graph.failure} retry={graph.retry}
               actions={open.length > 0 && <Button variant="ghost" onClick={() => dispatch({ type: 'closeGroups' })}>Chiudi i gruppi aperti</Button>} />
           : !scene
           ? <Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} />
           : <>
-              {/* The canvas keeps what was moved, and its «Riordina» puts it back. */}
               <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill nodes={scene.nodes} edges={scene.edges} direction={scene.direction}
-                layoutKey={scene.layoutKey} selected={selected} steps={scene.steps} movable animated
-                onSelect={id => dispatch({ type: 'select', ref: id === null ? null : scene.refs.get(id) ?? null })}
-                onToggle={id => { const ref = scene.refs.get(id); if (ref !== undefined) dispatch({ type: 'toggleGroup', ref }); }}
-                onOpen={id => { const ref = scene.refs.get(id); if (ref !== undefined) dispatch({ type: 'open', ref }); }} />
+                layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} compact={Boolean(graph.drawing.compact)} movable animated
+                onSelect={id => dispatch({ type: 'select', id })}
+                onSelectEdge={id => dispatch({ type: 'selectEdge', id, keepFlow: id !== null && state.flow !== null && activeFlowEdges.has(id) })}
+                onToggle={id => dispatch({ type: 'toggleGroup', id, view })} />
               <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />
             </>}
       </Column>}

@@ -83,18 +83,26 @@ class DistributedRegistryTests(unittest.TestCase):
                 self.assertEqual((ident, self.entries[ident].get("category")), (ident, category))
 
     def test_a_surface_is_on_the_frameworks_that_decide_it_and_on_no_other(self):
-        """`webview`, `desktop`, `android` and `windows` on the frameworks and toolkits that decide the surface; a web
-        framework has none, its app is `web` by default."""
-        for surface, idents in (("webview", ("electron", "tauri", "wails")), ("desktop", ("pyqt", "tkinter", "gtk")),
+        """`webview`, `desktop`, `tui`, `android` and `windows` on the frameworks and toolkits that decide the surface; a
+        web framework has none, its app is `web` by default."""
+        for surface, idents in (("webview", ("electron", "tauri", "wails", "pywebview")),
+                                ("desktop", ("pyqt", "tkinter", "gtk", "customtkinter", "toga", "wxpython")),
+                                ("tui", ("textual", "ratatui", "tui-rs", "ink")),
                                 ("android", ("react-native", "expojs", "flutter", "dotnet-maui", "android",
                                              "apacheCordova", "jetpack-compose")),
                                 ("windows", ("winforms", "wpf", "winui")),
                                 (["web", "android"], ("capacitorjs", "ionic"))):  # a page wrapped for Android
             for ident in idents:
                 self.assertEqual((ident, self.entries[ident].get("surface")), (ident, surface))
-        for ident in ("react", "vue", "nextjs", "django", "express", "react-native-elements"):
+        for ident in ("react", "vue", "nextjs", "django", "express", "react-native-elements",
+                      "streamlit", "nicegui", "reflex", "panel", "shiny"):
             self.assertNotIn("surface", self.entries[ident], ident)
         self.assertLessEqual({e["category"] for e in self.entries.values() if "surface" in e}, {"framework", "library"})
+
+    def test_new_python_ui_frameworks_are_registered_from_stack_analyser(self):
+        for ident in ("nicegui", "reflex", "textual", "wxpython", "pywebview", "customtkinter", "toga", "panel", "shiny"):
+            self.assertEqual(self.entries[ident]["category"], "framework")
+            self.assertIn("stack-analyser", self.entries[ident]["from"], ident)
 
     def test_a_renamed_rule_leaves_no_entry_under_its_old_id_and_its_curated_data_moves_with_it(self):
         """The fork's renames (`react-email`, `kafka`, `vault`): the old id is no entry, the new one has what was curated."""
@@ -217,6 +225,18 @@ class BuildTests(unittest.TestCase):
         """No surface is derived: only a record that gives one makes it the entry's (`web` is the default of an app)."""
         entries = {e["id"]: e for e in self.build([{"id": "kernel", "surface": "webview", "by": "catalog"}])["entries"]}
         self.assertEqual((entries["kernel"]["surface"], "surface" in entries["widget"]), ("webview", False))
+
+    def test_ui_rules_default_to_schermata_node_type_and_additions_can_override_it(self):
+        rules = [*self.RULES,
+                 {"tech": "deck", "name": "Deck", "type": "ui_framework"},
+                 {"tech": "chip", "name": "Chip", "type": "ui"},
+                 {"tech": "store", "name": "Store", "type": "ui"}]
+        records = [{"id": "store", "type": "altro", "by": "catalog"}]
+        entries = {e["id"]: e for e in self.build(records, rules=rules)["entries"]}
+        self.assertEqual((entries["deck"]["category"], entries["deck"]["type"]), ("framework", "schermata"))
+        self.assertEqual((entries["chip"]["category"], entries["chip"]["type"]), ("library", "schermata"))
+        self.assertEqual(entries["store"]["type"], "altro")
+        self.assertEqual(entries["kernel"]["type"], "altro")
 
     def test_an_entry_the_fork_has_no_rule_for_stays_as_a_name(self):
         record = {"id": "legacy", "name": "Legacy", "kind": "project", "type": "altro", "site": "https://legacy.test",

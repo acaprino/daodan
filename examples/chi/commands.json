@@ -1,0 +1,541 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "chi",
+ "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
+ "made": "2026-12-01",
+ "commands": [
+  {
+   "kind": "tests",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": ".",
+   "argv": ["make", "test"],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:42",
+   "has": "make test",
+   "before": [
+    {"root": ".", "argv": ["go", "get", "-d", "-t", "./..."], "declared_in": ".github/workflows/ci.yml:41"}
+   ],
+   "needs": {
+    "env": [{"name": "GOPATH", "at": ".github/workflows/ci.yml:15"}],
+    "tools": [
+     {"name": "go", "at": ".github/workflows/ci.yml:30"},
+     {"name": "make", "at": ".github/workflows/ci.yml:42"}
+    ]
+   },
+   "what": "Runs the root router and middleware test suites with the race detector across Go 1.24.x-1.27.x on Ubuntu and Windows in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": ".",
+   "argv": ["make", "test"],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:9",
+   "has": "test:",
+   "needs": {
+    "tools": [
+     {"name": "make", "at": "Makefile:9"},
+     {"name": "go", "at": "Makefile:10"}
+    ]
+   },
+   "what": "Clears the Go test cache and runs test-router and test-middleware.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": ".",
+   "argv": ["go", "test", "-race", "-v", "."],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:14",
+   "has": "go test -race -v .",
+   "inside": "Makefile",
+   "needs": {
+    "tools": [{"name": "go", "at": "Makefile:14"}]
+   },
+   "what": "Runs the root chi router package tests with race detection.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": ".",
+   "argv": ["go", "test", "-race", "-v", "./middleware"],
+   "runner": "go test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:18",
+   "has": "go test -race -v ./middleware",
+   "inside": "Makefile",
+   "needs": {
+    "tools": [{"name": "go", "at": "Makefile:18"}]
+   },
+   "what": "Runs the middleware subpackage tests (including an HTTP/2 TLS listener on :7072 using testdata/ certificates) with race detection.",
+   "note": "TestWrapWriterHTTP2 binds :7072 over TLS using testdata/ (middleware/middleware_test.go:113,117).",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "prepares",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": ".",
+   "argv": ["go", "get", "-d", "-t", "./..."],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:41",
+   "has": "go get -d -t ./...",
+   "needs": {
+    "env": [{"name": "GOPATH", "at": ".github/workflows/ci.yml:15"}],
+    "tools": [{"name": "go", "at": ".github/workflows/ci.yml:30"}]
+   },
+   "what": "Downloads Go module dependencies for root packages before running tests in CI.",
+   "note": "Root go.mod has zero external dependencies; _examples/README.md:20 also documents go get -v -d -u ./... for fetching example dependencies.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": ".",
+   "argv": ["go", "clean", "-testcache"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:10",
+   "has": "go clean -testcache",
+   "inside": "Makefile",
+   "needs": {
+    "tools": [{"name": "go", "at": "Makefile:10"}]
+   },
+   "what": "Clears cached Go test results before running make test.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "rest-example",
+   "root": "_examples/rest",
+   "argv": ["go", "run", ".", "-routes"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/rest/main.go:5",
+   "has": "go run . -routes",
+   "from_docs": true,
+   "needs": {
+    "tools": [{"name": "go", "at": "_examples/rest/go.mod:3"}]
+   },
+   "what": "Prints docgen Markdown route documentation for the REST example to stdout.",
+   "note": "Output must be redirected manually to update _examples/rest/routes.md; docgen.JSONRoutesDoc for routes.json is commented out at _examples/rest/main.go:103.",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": ".",
+   "argv": ["make", "docs"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:21",
+   "has": "docs:",
+   "port": null,
+   "surface": "web",
+   "needs": {
+    "tools": [
+     {"name": "make", "at": "Makefile:21"},
+     {"name": "npx", "at": "Makefile:22"}
+    ]
+   },
+   "what": "Invokes the Makefile docs target to serve documentation with docsify-cli.",
+   "note": "Targets ./docs, which does not exist at this commit.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": ".",
+   "argv": ["npx", "docsify-cli", "serve", "./docs"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile:22",
+   "has": "npx docsify-cli serve ./docs",
+   "inside": "Makefile",
+   "port": null,
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "npx", "at": "Makefile:22"}]
+   },
+   "what": "Serves ./docs using docsify-cli.",
+   "note": "./docs does not exist at this commit and no Node/npm version or manifest is declared.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/fileserver",
+   "argv": ["go", "run", "main.go"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/fileserver/main.go:5",
+   "has": "go run main.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/fileserver/main.go:43",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Starts the static file server example on port 3333 serving ./data under /files.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/hello-world",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/hello-world/main.go:20",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Starts the hello-world example HTTP server on port 3333.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/custom-handler",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/custom-handler/main.go:23",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Starts the custom-handler example HTTP server on port 3333.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/custom-method",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/custom-method/main.go:32",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Starts the custom-method example HTTP server on port 3333.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/graceful",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/graceful/main.go:19",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Starts the graceful-shutdown example HTTP server on 0.0.0.0:3333.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/limits",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/limits/main.go:91",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Starts the timeout and throttle limits example HTTP server on port 3333.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/pathvalue",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/pathvalue/main.go:16",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Starts the PathValue example HTTP server on port 3333.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/todos-resource",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/todos-resource/main.go:29",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Starts the todos-resource example HTTP server on port 3333.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "github.com/go-chi/chi/v5",
+   "root": "_examples/router-walk",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": null,
+   "needs": {
+    "tools": [{"name": "go", "at": "go.mod:5"}]
+   },
+   "what": "Runs the router-walk CLI example to print registered routes via chi.Walk and exit.",
+   "note": "Command-line utility that listens on no port.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "rest-example",
+   "root": "_examples/rest",
+   "argv": ["go", "run", "main.go"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/rest/main.go:9",
+   "has": "go run main.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/rest/main.go:111",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "_examples/rest/go.mod:3"}]
+   },
+   "what": "Starts the nested rest-example HTTP API server on port 3333.",
+   "note": "_examples/README.md:22 also documents go run *.go.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "versions",
+   "root": "_examples/versions",
+   "argv": ["go", "run", "*.go"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "_examples/README.md:22",
+   "has": "go run *.go",
+   "from_docs": true,
+   "port": 3333,
+   "port_in": "_examples/versions/main.go:48",
+   "surface": "web",
+   "needs": {
+    "tools": [{"name": "go", "at": "_examples/versions/go.mod:3"}]
+   },
+   "what": "Starts the nested versions example HTTP API server on port 3333.",
+   "note": "_examples/versions/main.go:14-17 imports github.com/go-chi/chi/v5/_examples/versions/... instead of the local module name versions from _examples/versions/go.mod:1.",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "debug",
+   "unit": "rest-example",
+   "root": "_examples/rest",
+   "argv": ["dlv", "debug", "."],
+   "source": "proposal",
+   "grade": "proposto",
+   "port": 3333,
+   "port_in": "_examples/rest/main.go:111",
+   "surface": "web",
+   "needs": {
+    "tools": [
+     {"name": "go", "at": "_examples/rest/go.mod:3"},
+     {"name": "dlv", "at": "_examples/rest/go.mod:3"}
+    ]
+   },
+   "rests_on": ["_examples/rest/main.go:55", "_examples/rest/main.go:111", "_examples/rest/go.mod:1"],
+   "why": "Delve (dlv debug) is the documented Go debugging convention for a runnable main package; rest-example declares no debug configuration.",
+   "what": "Starts the rest-example HTTP server under the Delve debugger.",
+   "note": "dlv is not listed in go.mod and must be installed separately.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "versions",
+   "root": "_examples/versions",
+   "argv": ["dlv", "debug", "."],
+   "source": "proposal",
+   "grade": "proposto",
+   "port": 3333,
+   "port_in": "_examples/versions/main.go:48",
+   "surface": "web",
+   "needs": {
+    "tools": [
+     {"name": "go", "at": "_examples/versions/go.mod:3"},
+     {"name": "dlv", "at": "_examples/versions/go.mod:3"}
+    ]
+   },
+   "rests_on": ["_examples/versions/main.go:22", "_examples/versions/main.go:48", "_examples/versions/go.mod:1"],
+   "why": "Delve (dlv debug) is the documented Go debugging convention for a runnable main package; versions declares no debug configuration.",
+   "what": "Starts the versions example HTTP server under the Delve debugger.",
+   "note": "dlv must be installed separately, and _examples/versions/main.go:14-17 imports github.com/go-chi/chi/v5/_examples/versions/... rather than module versions.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "GOPATH",
+   "secret": false,
+   "units": ["github.com/go-chi/chi/v5"],
+   "used_for": ["tests", "prepares"],
+   "read_in": [".github/workflows/ci.yml:19", ".github/workflows/ci.yml:38"],
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/ci.yml:15", "how": "reference"}
+   ],
+   "what": "Workspace directory set in CI to place the checkout under src/github.com/<repository> before running go get and make test."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "not_started",
+   "unit": "github.com/go-chi/chi/v5",
+   "what": "the root module github.com/go-chi/chi/v5 is a library and is not started directly",
+   "why": "only the standalone demo programs under _examples/ define func main(); the root chi and middleware packages are imported by host Go applications"
+  },
+  {
+   "class": "not_started",
+   "unit": null,
+   "what": "no whole-system start exists",
+   "why": "chi is a router library whose runnable example servers are independent demos that all bind port 3333 and cannot run together"
+  },
+  {
+   "class": "no_debug",
+   "unit": "github.com/go-chi/chi/v5",
+   "what": "no debug command is declared for the root module or its _examples/ demos",
+   "why": "the root module is a library (no .vscode/launch.json or dlv command exists); individual demos or tests would need dlv debug or dlv test manually"
+  },
+  {
+   "class": "no_tests",
+   "unit": "rest-example",
+   "what": "rest-example has no test files",
+   "why": "_examples/rest contains no *_test.go files"
+  },
+  {
+   "class": "no_tests",
+   "unit": "versions",
+   "what": "versions has no test files",
+   "why": "_examples/versions contains no *_test.go files"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "github.com/go-chi/chi/v5",
+   "what": "port of make docs / npx docsify-cli serve ./docs (Makefile:22)",
+   "why": "Makefile:22 passes no --port flag, leaving the port to docsify-cli's default"
+  },
+  {
+   "class": "other_kind",
+   "unit": "github.com/go-chi/chi/v5",
+   "what": "Makefile:2 (all banner target) and CONTRIBUTING.md:22 (goimports -w . formatter)",
+   "why": "informational echo target and code formatting command: none of the five kinds"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "github.com/go-chi/chi/v5",
+   "what": "hardcoded Basic Auth test credentials at middleware/basic_auth_test.go:12, 34 and 39, and committed self-signed test TLS certificate and key under testdata/ read at middleware/middleware_test.go:117",
+   "why": "test fixtures committed in the repository; credential values and .pem files were not opened or copied"
+  },
+  {
+   "class": "no_login",
+   "unit": null,
+   "what": "the system has no login flow or user accounts",
+   "why": "middleware.BasicAuth is an unmounted library middleware, _examples/rest AdminOnly checks an unset acl.admin context key, and _examples/versions only checks a ?auth= query parameter stub"
+  },
+  {
+   "class": "not_established",
+   "unit": "github.com/go-chi/chi/v5",
+   "what": "whether make docs (Makefile:22: npx docsify-cli serve ./docs) can run",
+   "why": "the ./docs folder does not exist at this commit and no package.json or Node version is declared"
+  },
+  {
+   "class": "not_established",
+   "unit": "github.com/go-chi/chi/v5",
+   "what": "no CI or Makefile target compiles or verifies any _examples/ program",
+   "why": "Makefile:10 tests only . and ./middleware, and Go's ./... pattern skips underscore-prefixed _examples/"
+  },
+  {
+   "class": "not_established",
+   "unit": "versions",
+   "what": "whether _examples/versions compiles cleanly under Go module mode",
+   "why": "_examples/versions/go.mod:1 declares module versions with github.com/go-chi/chi/v5 v5.1.0 and no replace directive, while _examples/versions/main.go:14-17 imports github.com/go-chi/chi/v5/_examples/versions/..."
+  },
+  {
+   "class": "not_established",
+   "unit": "github.com/go-chi/chi/v5",
+   "what": "_examples/logging/main.go starts nothing",
+   "why": "its main() body is empty and only points readers to external github.com/go-chi/httplog"
+  }
+ ]
+}

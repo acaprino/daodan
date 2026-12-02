@@ -1,0 +1,217 @@
+id	selector	signal	fixture	expected_service	path	line
+akahu	npm	akahu	actual	Akahu	packages/sync-server/package.json	93
+alipay	maven	com.alipay.sdk:alipay-sdk-java	mall	Alipay	mall-portal/pom.xml	47
+aliyun-oss	go	github.com/aliyun/aliyun-oss-go-sdk	gin-vue-admin	Aliyun OSS	server/go.mod	6
+aliyun-oss	maven	com.aliyun.oss:aliyun-sdk-oss	mall	Aliyun OSS	pom.xml	174
+apache_kafka	docker	apache/kafka	otel-demo	Kafka	src/kafka/Dockerfile	5
+apache_kafka	docker	apache/kafka-native	quarkus-super-heroes	Apache Kafka	rest-fights/src/main/docker-compose/infra.yml	24
+apachetika	docker	docker.io/apache/tika	paperless-ngx	Apache Tika	docker/compose/docker-compose.ci-test.yml	21
+apachetika	pypi	tika-client	paperless-ngx	Apache Tika	pyproject.toml	76
+apicurio-registry	docker	quay.io/apicurio/apicurio-registry	quarkus-super-heroes	Apicurio Registry	rest-fights/src/main/docker-compose/infra.yml	15
+apple.signin	npm	apple-signin-auth	nestjs-boilerplate	Sign in with Apple	package.json	72
+atlassian.trello	hosts	api.trello.com	healthchecks	Trello	hc/integrations/trello/transport.py	10
+atuin-hub	hosts	hub.atuin.sh	atuin	Atuin Hub	crates/atuin-client/src/settings.rs	68
+atuin-sync	hosts	api.atuin.sh	atuin	Atuin Sync	crates/atuin-client/src/settings.rs	64
+aws.cloudfront	npm	@aws-sdk/cloudfront-signer	documenso	Amazon CloudFront	packages/lib/package.json	21
+aws.s3	go	github.com/aws/aws-sdk-go-v2/feature/s3/manager	gin-vue-admin	Amazon S3	server/go.mod	10
+aws.s3	hex	ex_aws_s3	hexpm	Amazon S3	mix.exs	48
+aws.ses	npm	@aws-sdk/client-sesv2	documenso	Amazon SES	packages/lib/package.json	20
+aws.sqs	hex	broadway_sqs	hexpm	Amazon SQS	mix.exs	40
+aws.sqs	hex	ex_aws_sqs	hexpm	Amazon SQS	mix.exs	49
+azure.applicationinsights	nuget	Serilog.Sinks.ApplicationInsights	ardalis-cleanarchitecture	Azure Application Insights	sample/src/NimblePros.SampleToDo.Web/NimblePros.SampleToDo.Web.csproj	26
+azure.blobstorage	npm	@azure/storage-blob	documenso	Azure Blob Storage	packages/lib/package.json	23
+azure.blobstorage	rubygems	azure-blob	docuseal	Azure Blob Storage	Gemfile	11
+azure.containerapps	nuget	Aspire.Hosting.Azure.AppContainers	eshop	Azure Container Apps	Directory.Packages.props	9
+azure.documentintelligence	pypi	azure-ai-documentintelligence	paperless-ngx	Azure AI Document Intelligence	pyproject.toml	20
+azure.keyvault	env	AZURE_KEY_VAULT_ENDPOINT	jasontaylor-cleanarchitecture	Azure Key Vault	src/Web/DependencyInjection.cs	41
+azure.keyvault	nuget	Azure.Extensions.AspNetCore.Configuration.Secrets	jasontaylor-cleanarchitecture	Azure Key Vault	src/Web/Web.csproj	20
+azure.openai	nuget	Aspire.Azure.AI.OpenAI	eshop	Azure OpenAI	Directory.Packages.props	19
+browserless	docker	ghcr.io/browserless/chromium	plausible	Browserless	Makefile	57
+browserless	env	NEXT_PRIVATE_BROWSERLESS_URL	documenso	Browserless	packages/lib/server-only/htmltopdf/get-audit-logs-pdf.ts	32
+cloudflare.turnstile	env	TURNSTILE_SECRET_KEY	wger	Cloudflare Turnstile	settings/main.py	138
+cloudflare.turnstile	env	TURNSTILE_SITE_KEY	wger	Cloudflare Turnstile	settings/main.py	137
+cloudflare.turnstile	npm	@marsidev/react-turnstile	documenso	Cloudflare Turnstile	package.json	148
+coredns	docker	coredns/coredns	plausible	CoreDNS	Makefile	109
+diagrams-net	hosts	embed.diagrams.net	bookstack	diagrams.net	app/Util/CspService.php	231
+discord.oauth	composer	socialiteproviders/discord	bookstack	Discord OAuth	composer.json	36
+dropbox	composer	spatie/flysystem-dropbox	koel	Dropbox	composer.json	33
+duckduckgo-icons	hosts	icons.duckduckgo.com	umami	DuckDuckGo Icons	src/lib/constants.ts	25
+eideasy	hosts	id.eideasy.com	docuseal	eID Easy	app/javascript/submission_form/verification_step.vue	187
+eideasy	npm	@eid-easy/eideasy-widget	docuseal	eID Easy	package.json	11
+enable-banking	hosts	api.enablebanking.com	actual	Enable Banking	packages/sync-server/src/app-enablebanking/services/enablebanking-service.ts	18
+envoy	docker	envoyproxy/envoy	otel-demo	Envoy	src/frontend-proxy/Dockerfile	4
+fastapi-cloud	env	FASTAPI_CLOUD_TOKEN	full-stack-fastapi	FastAPI Cloud	.github/workflows/deploy.yml	53
+fastly	env	HEXPM_FASTLY_KEY	hexpm	Fastly	config/runtime.exs	89
+firebase.analytics	maven	com.google.firebase:firebase-analytics	jvm-android-app-lib	Firebase Analytics	app/build.gradle.kts	46
+firebase.functions	npm	firebase-functions	mix-poly-firebase	Cloud Functions for Firebase	functions/package.json	13
+firebase.functions	pypi	firebase-functions	mix-poly-firebase	Cloud Functions for Firebase	functions-python/pyproject.toml	6
+firebase.messaging	maven	com.google.firebase:firebase-messaging	mattermost-mobile	Firebase Cloud Messaging	android/app/build.gradle	216
+firebase.messaging	maven	io.github.mirzemehdi:kmpnotifier-push-firebase	kotlinconf	Firebase Cloud Messaging	gradle/libs.versions.toml	69
+firepit	docker	ghcr.io/florianl/firepit	otel-demo	Firepit	.env	14
+flagd	crates	open-feature-flagd	otel-demo	flagd	src/shipping/Cargo.toml	21
+flagd	docker	ghcr.io/open-feature/flagd	otel-demo	flagd	.env	15
+flagd	go	github.com/open-feature/go-sdk-contrib/providers/flagd	otel-demo	flagd	src/checkout/go.mod	10
+flagd	maven	dev.openfeature.contrib.providers:flagd	otel-demo	flagd	src/ad/build.gradle	58
+fluentd	docker	fluentd	robot-shop	Fluentd	fluentd/Dockerfile	1
+friendly-captcha	env	FRIENDLY_CAPTCHA_API_KEY	plausible	Friendly Captcha	config/runtime.exs	329
+friendly-captcha	env	FRIENDLY_CAPTCHA_SITEKEY	plausible	Friendly Captcha	config/runtime.exs	328
+friendly-captcha	npm	@friendlycaptcha/sdk	plausible	Friendly Captcha	assets/package.json	16
+gcp.vertex	env	GOOGLE_VERTEX_PROJECT_ID	documenso	Google Vertex AI	.env.example	213
+geminiai	hosts	generativelanguage.googleapis.com	memos	Google Gemini	provider/ai/audiollm/gemini/gemini.go	22
+github	hosts	api.github.com	lobsters	GitHub	extras/github.rb	24
+github.oauth	npm	passport-github2	hoppscotch	GitHub OAuth	packages/hoppscotch-backend/package.json	69
+github.oauth	npm	remix-auth-github	epic-stack	GitHub OAuth	package.json	99
+gitlab.oauth	composer	socialiteproviders/gitlab	bookstack	GitLab OAuth	composer.json	37
+gocardless-bank-account-data	hosts	bankaccountdata.gocardless.com	actual	GoCardless Bank Account Data	packages/sync-server/src/app-gocardless/services/gocardless-api.ts	21
+google.analytics	hosts	analyticsadmin.googleapis.com	plausible	Google Analytics	lib/plausible/google/ga4/http.ex	304
+google.analytics	hosts	analyticsdata.googleapis.com	plausible	Google Analytics	lib/plausible/google/ga4/http.ex	303
+google.gmail	env	GMAIL_OAUTH_CLIENT_ID	paperless-ngx	Gmail	src/paperless/settings/__init__.py	1176
+google.gmail	env	PAPERLESS_GMAIL_OAUTH_CLIENT_ID	paperless-ngx	Gmail	src/paperless/settings/__init__.py	1176
+google.oauth	npm	passport-google-oauth20	hoppscotch	Google OAuth	packages/hoppscotch-backend/package.json	70
+google.recaptcha	env	RECAPTCHA_PRIVATE_KEY	wger	Google reCAPTCHA	settings/main.py	133
+google.recaptcha	env	RECAPTCHA_PUBLIC_KEY	wger	Google reCAPTCHA	settings/main.py	132
+google.recaptcha	pypi	django-recaptcha	wger	Google reCAPTCHA	pyproject.toml	43
+gotenberg	docker	docker.io/gotenberg/gotenberg	paperless-ngx	Gotenberg	docker/compose/docker-compose.ci-test.yml	7
+gotenberg	docker	gotenberg/gotenberg	paperless-ngx	Gotenberg	docker/compose/docker-compose.ci-test.yml	7
+gotenberg	pypi	gotenberg-client	paperless-ngx	Gotenberg	pyproject.toml	47
+grafana.lgtm	docker	docker.io/grafana/otel-lgtm	quarkus-super-heroes	Grafana LGTM	monitoring/docker-compose/monitoring.yml	4
+grafana.lgtm	docker	grafana/otel-lgtm	quarkus-super-heroes	Grafana LGTM	monitoring/docker-compose/monitoring.yml	4
+gravatar	env	GRAVATAR_URL	koel	Gravatar	config/services.php	55
+graylog	nuget	Serilog.Sinks.Graylog	jellyfin	Graylog	Jellyfin.Server/Jellyfin.Server.csproj	58
+greenmail	docker	docker.io/greenmail/standalone	paperless-ngx	GreenMail	docker/compose/docker-compose.ci-test.yml	27
+greenmail	docker	greenmail/standalone	paperless-ngx	GreenMail	docker/compose/docker-compose.ci-test.yml	27
+hcaptcha	env	HEXPM_HCAPTCHA_SECRET	hexpm	hCaptcha	config/runtime.exs	117
+help-scout	env	HELP_SCOUT_APP_ID	plausible	Help Scout	config/runtime.exs	273
+help-scout	env	HELP_SCOUT_SIGNATURE_KEY	plausible	Help Scout	config/runtime.exs	275
+huawei-obs	go	github.com/huaweicloud/huaweicloud-sdk-go-obs	gin-vue-admin	Huawei Cloud OBS	server/go.mod	24
+inbucket	docker	inbucket/inbucket	documenso	Inbucket	docker/development/compose.yml	22
+instana	composer	instana/instana-php-sdk	robot-shop	Instana	ratings/html/composer.json	17
+instana	docker	instana/agent	robot-shop	Instana	Swarm/instana-agent.sh	29
+instana	maven	com.instana:instana-java-sdk	robot-shop	Instana	shipping/pom.xml	41
+instana	npm	@instana/collector	robot-shop	Instana	cart/package.json	19
+instana	pypi	instana	robot-shop	Instana	payment/requirements.txt	7
+ipinfo	hosts	api.ipinfo.io	koel	IPinfo	config/koel.php	176
+jaeger	docker	quay.io/jaegertracing/jaeger	otel-demo	Jaeger	.env	17
+jhipster-control-center	docker	jhipster/jhipster-control-center	jhipster-sample	JHipster Control Center	src/main/docker/jhipster-control-center.yml	34
+keycloak	docker	quay.io/keycloak/keycloak	kuvasz	Keycloak	localdev/docker-compose.yml	34
+laravel-nightwatch	composer	laravel/nightwatch	koel	Laravel Nightwatch	composer.json	46
+lastfm	hosts	ws.audioscrobbler.com	koel	Last.fm	config/koel.php	155
+lemonsqueezy	hosts	api.lemonsqueezy.com	tududi	Lemon Squeezy	backend/modules/billing/providers/lemonsqueezy.js	16
+lets-encrypt	hosts	acme-v02.api.letsencrypt.org	plausible	Let's Encrypt	config/runtime.exs	482
+listenbrainz	hosts	api.listenbrainz.org	koel	ListenBrainz	config/koel.php	158
+listenbrainz	hosts	labs.api.listenbrainz.org	jellyfin	ListenBrainz	MediaBrowser.Providers/Plugins/ListenBrainz/Configuration/PluginConfiguration.cs	13
+litefs	docker	flyio/litefs	epic-stack	LiteFS	other/Dockerfile	90
+litefs	npm	litefs-js	epic-stack	LiteFS	package.json	88
+livekit	npm	@livekit/react-native	mattermost-mobile	LiveKit	package.json	25
+mailchannels	env	NEXT_PRIVATE_MAILCHANNELS_API_KEY	documenso	MailChannels	.env.example	135
+maildev	npm	maildev	nestjs-boilerplate	MailDev	maildev.Dockerfile	3
+mailgun	env	MAILGUN_API_KEY	ctfd	Mailgun	CTFd/config.ini	206
+mailpit	docker	axllent/mailpit	full-stack-fastapi	Mailpit	compose.override.yml	72
+majorleaguecyber	hosts	api.majorleaguecyber.org	ctfd	MajorLeagueCyber	CTFd/auth.py	580
+majorleaguecyber	hosts	auth.majorleaguecyber.org	ctfd	MajorLeagueCyber	CTFd/auth.py	521
+mandrill	env	MANDRILL_API_KEY	plausible	Mandrill	config/runtime.exs	769
+maxmind	env	MAXMIND_LICENSE_KEY	plausible	MaxMind	config/runtime.exs	290
+microsoft-entra-oauth	composer	socialiteproviders/microsoft-azure	bookstack	Microsoft Entra ID OAuth	composer.json	38
+microsoft-sql-server	go	github.com/microsoft/go-mssqldb	gin-vue-admin	Microsoft SQL Server	server/go.mod	140
+microsoft-sql-server	go	gorm.io/driver/sqlserver	gin-vue-admin	Microsoft SQL Server	server/go.mod	57
+microsoft-sql-server	nuget	Aspire.Hosting.SqlServer	ardalis-cleanarchitecture	Microsoft SQL Server	Directory.Packages.props	47
+microsoft-sql-server	nuget	Microsoft.EntityFrameworkCore.SqlServer	ardalis-cleanarchitecture	Microsoft SQL Server	Directory.Packages.props	27
+microsoft.oauth	npm	passport-microsoft	hoppscotch	Microsoft OAuth	packages/hoppscotch-backend/package.json	73
+microsoft.outlook	env	OUTLOOK_OAUTH_CLIENT_ID	paperless-ngx	Microsoft Outlook	src/paperless/settings/__init__.py	1183
+microsoft.outlook	env	PAPERLESS_OUTLOOK_OAUTH_CLIENT_ID	paperless-ngx	Microsoft Outlook	src/paperless/settings/__init__.py	1183
+minio	docker	minio/minio	mall	MinIO	document/docker/docker-compose-env.yml	89
+minio	docker	pgsty/minio	plausible	MinIO	Makefile	60
+minio	go	github.com/minio/minio-go/v7	gin-vue-admin	MinIO	server/go.mod	28
+minio	maven	io.minio:minio	mall	MinIO	pom.xml	51
+mock-oauth2-server	docker	ghcr.io/navikt/mock-oauth2-server	mealie	mock-oauth2-server	tests/e2e/docker/docker-compose.yml	4
+mongodb	go	go.mongodb.org/mongo-driver	gin-vue-admin	MongoDB	server/go.mod	46
+musicbrainz	env	MUSICBRAINZ_USER_AGENT	koel	MusicBrainz	config/koel.php	146
+mysql	go	github.com/go-sql-driver/mysql	memos	MySQL	go.mod	14
+mysql	go	gorm.io/driver/mysql	opengist	MySQL	go.mod	39
+mysql	nuget	Microting.EntityFrameworkCore.MySql	openbudgeteer	MySQL	OpenBudgeteer.Core/OpenBudgeteer.Core.csproj	14
+netbox-census	hosts	census.netbox.oss.netboxlabs.com	netbox	NetBox Census	netbox/netbox/settings.py	724
+netbox-copilot	env	NETBOX_COPILOT_URL	netbox	NetBox Copilot	netbox/netbox/settings.py	731
+netbox-copilot	hosts	static.copilot.netboxlabs.ai	netbox	NetBox Copilot	netbox/netbox/settings.py	731
+netlify	npm	@netlify/plugin-nextjs	umami	Netlify	package.json	145
+okta.oauth	composer	socialiteproviders/okta	bookstack	Okta OAuth	composer.json	39
+ollama	nuget	CommunityToolkit.Aspire.Hosting.Ollama	eshop	Ollama	Directory.Packages.props	58
+ollama	nuget	CommunityToolkit.Aspire.OllamaSharp	eshop	Ollama	Directory.Packages.props	59
+ollama	pypi	llama-index-embeddings-ollama	paperless-ngx	Ollama	pyproject.toml	55
+ollama	pypi	llama-index-llms-ollama	paperless-ngx	Ollama	pyproject.toml	57
+omdb	hosts	www.omdbapi.com	jellyfin	OMDb	MediaBrowser.Providers/Plugins/Omdb/OmdbProvider.cs	269
+open-food-facts	pypi	openfoodfacts	wger	Open Food Facts	pyproject.toml	61
+openai	go	github.com/openai/openai-go/v3	memos	OpenAI	go.mod	25
+openai	hosts	api.openai.com	memos	OpenAI	provider/ai/stt/openai/openai.go	20
+openldap	docker	rroemhild/test-openldap	mealie	OpenLDAP	tests/e2e/docker/docker-compose.yml	11
+opensearch	docker	docker.io/opensearchproject/opensearch	otel-demo	OpenSearch	src/opensearch/Dockerfile	5
+opensearch	docker	opensearchproject/opensearch	otel-demo	OpenSearch	src/opensearch/Dockerfile	5
+openstack.swift	pypi	django-storage-swift	netbox	OpenStack Swift	pyproject.toml	32
+opsgenie	hosts	api.eu.opsgenie.com	healthchecks	Opsgenie	hc/integrations/opsgenie/transport.py	70
+opsgenie	hosts	api.opsgenie.com	healthchecks	Opsgenie	hc/integrations/opsgenie/transport.py	68
+oracledatabase	go	github.com/dzwvip/gorm-oracle	gin-vue-admin	Oracle Database	server/go.mod	14
+otel-collector	docker	ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib	otel-demo	OpenTelemetry Collector	.env	12
+otel-ebpf-profiler	docker	ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-ebpf-profiler	otel-demo	OpenTelemetry eBPF Profiler	.env	13
+paddle	hosts	api.paddle.com	tududi	Paddle	backend/modules/billing/providers/paddle.js	19
+paddle	hosts	sandbox-api.paddle.com	tududi	Paddle	backend/modules/billing/providers/paddle.js	20
+pagerduty	hosts	events.pagerduty.com	healthchecks	PagerDuty	hc/integrations/pd/transport.py	12
+pagertree	env	PAGERTREE_ENABLED	healthchecks	PagerTree	hc/integrations/pagertree/transport.py	11
+papercut-smtp	docker	jijiechen/papercut	ardalis-cleanarchitecture	Papercut SMTP	src/Clean.Architecture.AspireHost/AppHost.cs	13
+plain	npm	@team-plain/typescript-sdk	documenso	Plain	packages/lib/package.json	42
+plausible	npm	next-plausible	documenso	Plausible	apps/docs/package.json	19
+pluggy	npm	pluggy-sdk	actual	Pluggy	packages/sync-server/package.json	108
+postgresql	go	github.com/jackc/pgx/v4	fiber-go-template	PostgreSQL	go.mod	15
+postgresql	go	github.com/jackc/pgx/v5	opengist	PostgreSQL	go.mod	90
+postgresql	go	gorm.io/driver/postgres	opengist	PostgreSQL	go.mod	40
+postgresql	nuget	Aspire.Hosting.PostgreSQL	eshop	PostgreSQL	Directory.Packages.props	11
+postgresql	nuget	Aspire.Npgsql	eshop	PostgreSQL	Directory.Packages.props	15
+postgresql	nuget	Aspire.Npgsql.EntityFrameworkCore.PostgreSQL	jasontaylor-cleanarchitecture	PostgreSQL	Directory.Packages.props	41
+postgresql	pypi	psycopg	py-fastapi-compose	PostgreSQL	pyproject.toml	13
+postgresql	pypi	psycopg-c	paperless-ngx	PostgreSQL	pyproject.toml	91
+postgresql	pypi	psycopg-pool	paperless-ngx	PostgreSQL	pyproject.toml	92
+postgresql	pypi	psycopg2-binary	ctfd	PostgreSQL	pyproject.toml	56
+postmark	hex	bamboo_postmark	plausible	Postmark	mix.exs	77
+powersync	env	POWERSYNC_TOKEN_LIFETIME	wger	PowerSync	settings/main.py	105
+powersync	env	POWERSYNC_URL	wger	PowerSync	settings/main.py	103
+prometheus	crates	metrics-exporter-prometheus	atuin	Prometheus	crates/atuin-server/Cargo.toml	48
+prometheus	docker	quay.io/prometheus/prometheus	otel-demo	Prometheus	.env	20
+prometheus	maven	io.prometheus:prometheus-metrics-core	otel-demo	Prometheus	src/ad/build.gradle	60
+prometheus	maven	io.prometheus:prometheus-metrics-exporter-httpserver	otel-demo	Prometheus	src/ad/build.gradle	61
+prometheus	pypi	django-prometheus	wger	Prometheus	pyproject.toml	42
+pushbullet	hosts	api.pushbullet.com	healthchecks	Pushbullet	hc/integrations/pushbullet/transport.py	11
+pushover	hosts	api.pushover.net	lobsters	Pushover	extras/pushover.rb	19
+rabbitmq	composer	php-amqplib/rabbitmq-bundle	wallabag	RabbitMQ	composer.json	106
+rabbitmq	nuget	Aspire.Hosting.RabbitMQ	eshop	RabbitMQ	Directory.Packages.props	12
+rabbitmq	nuget	Aspire.RabbitMQ.Client	eshop	RabbitMQ	Directory.Packages.props	17
+redis	nuget	Aspire.Hosting.Redis	eshop	Redis	Directory.Packages.props	13
+redis	nuget	Aspire.StackExchange.Redis	eshop	Redis	Directory.Packages.props	18
+redis	pypi	channels-redis	paperless-ngx	Redis	pyproject.toml	24
+redis	pypi	django-redis	wger	Redis	pyproject.toml	44
+schedules-direct	hosts	json.schedulesdirect.org	jellyfin	Schedules Direct	src/Jellyfin.LiveTv/Listings/SchedulesDirect.cs	38
+sentry	hex	sentry	hexpm	Sentry	mix.exs	149
+sentry	npm	@sentry/profiling-node	epic-stack	Sentry	package.json	64
+sentry	npm	@sentry/react-router	epic-stack	Sentry	package.json	65
+simplefin	hosts	bridge.simplefin.org	actual	SimpleFIN Bridge	packages/desktop-client/src/components/modals/SimpleFinInitialiseModal.tsx	117
+simplesamlphp	docker	kenchan0130/simplesamlphp	plausible	SimpleSAMLphp	Makefile	78
+simplesamlphp	env	SIMPLESAMLPHP_SP_ASSERTION_CONSUMER_SERVICE	plausible	SimpleSAMLphp	Makefile	77
+space-devs	hosts	ll.thespacedevs.com	peopleinspace	The Space Devs API	backend/src/jvmMain/kotlin/SpaceDevsPeopleRepository.kt	47
+spotify	composer	jwilsson/spotify-web-api-php	koel	Spotify	composer.json	29
+sqlite	composer	ext-pdo_sqlite	symfony-demo	SQLite	composer.json	12
+sqlite	go	github.com/glebarez/go-sqlite	opengist	SQLite	go.mod	75
+sqlite	go	github.com/glebarez/sqlite	opengist	SQLite	go.mod	11
+sqlite	go	github.com/mattn/go-sqlite3	owncast	SQLite	go.mod	24
+sqlite	go	github.com/ncruces/go-sqlite3	owncast	SQLite	tools/go.mod	186
+sqlite	go	modernc.org/sqlite	memos	SQLite	go.mod	48
+sqlite	npm	@sqlite.org/sqlite-wasm	actual	SQLite	packages/loot-core/package.json	202
+sqlite	nuget	CommunityToolkit.Aspire.Hosting.SQLite	jasontaylor-cleanarchitecture	SQLite	Directory.Packages.props	51
+sqlite	nuget	Microsoft.EntityFrameworkCore.Sqlite	ardalis-cleanarchitecture	SQLite	Directory.Packages.props	26
+telegram	hosts	api.telegram.org	healthchecks	Telegram	hc/integrations/telegram/transport.py	20
+tencent-cos	go	github.com/tencentyun/cos-go-sdk-v5	gin-vue-admin	Tencent COS	server/go.mod	43
+ticketmaster	hosts	app.ticketmaster.com	koel	Ticketmaster	config/koel.php	171
+tigris	hosts	fly.storage.tigris.dev	epic-stack	Tigris	.env.example	33
+tmdb	nuget	TMDbLib	jellyfin	TMDb	MediaBrowser.Providers/MediaBrowser.Providers.csproj	28
+twilio	hosts	api.twilio.com	healthchecks	Twilio	hc/integrations/call/transport.py	18
+twitch.oauth	composer	socialiteproviders/twitch	bookstack	Twitch OAuth	composer.json	40
+valkey	docker	docker.io/valkey/valkey	paperless-ngx	Valkey	docker/compose/docker-compose.mariadb.yml	29
+valkey	docker	ghcr.io/valkey-io/valkey	otel-demo	Valkey	.env	21
+valkey	docker	valkey/valkey	paperless-ngx	Valkey	docker/compose/docker-compose.mariadb.yml	29
+where-the-iss-at	hosts	api.wheretheiss.at	peopleinspace	Where the ISS At API	common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt	28

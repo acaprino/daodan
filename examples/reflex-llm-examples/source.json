@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/reflex-dev/reflex-llm-examples",
+  "commit": "0aa66e0026785cf26c5218c30b428df7681a5fe1",
+  "licence": "MIT",
+  "why": "Collection of 13 independent Python Reflex LLM web applications run with reflex run, spanning Gemini, Ollama, Agno, Phidata, EmbedChain, LlamaIndex, OpenAI Swarm, Browser Use, Docling, and pgvector, with a matrix GitHub Actions export workflow."
+}

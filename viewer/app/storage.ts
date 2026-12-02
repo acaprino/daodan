@@ -1,4 +1,7 @@
 // Where the person was looking: all the browser keeps. The server's state is the truth.
+import { normalizeNatureMode, normalizeNatures } from '../src/natures.ts';
+import type { Nature, NatureMode } from '../src/natures.ts';
+import { normalizeProfile } from '../src/profiles.ts';
 import type { Host } from './server.ts';
 
 export const STORAGE = 'daodan-app-v3';  // v3: the step of the analysis is an id of the plan, which the stages of v2 are not
@@ -12,17 +15,20 @@ export type Kept = {
   technologyLayout: 'grid' | 'list';
   graphList: boolean;  // the relations of the graph as a list, in place of the drawing
   graphWhole: boolean;  // the graph has the whole window: no path, no status, no foot
+  graphCompact: boolean;  // compact node face: logo/icon and name alone, smaller boxes
   requestsClosed: string[];  // what asked as the person closed the drawer of the requests (`requestKeys`)
   desktopNotices: boolean;  // what asks or an analysis that ends is said by Windows too, with Daodan not in front
   graphSearch: string; graphRoot: string; graphOpen: string[];
+  natures: Nature[]; natureMode: NatureMode;
+  graphProfile: string | null;
   graphDirection: 'out' | 'in' | 'both'; graphDepth: '1' | '2' | 'all'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
 };
 
 const PLACES: readonly string[] = ['analysis', 'graph', 'engine'];
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
-  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, requestsClosed: [], desktopNotices: true,
-  graphSearch: '', graphRoot: '', graphOpen: [], graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
+  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, graphCompact: false, requestsClosed: [], desktopNotices: true,
+  graphSearch: '', graphRoot: '', graphOpen: [], natures: [], natureMode: 'highlight', graphProfile: null, graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -39,8 +45,12 @@ export function readKept(storage: Host['storage']): { kept: Kept; available: boo
   if (!PLACES.includes(kept.screen)) kept.screen = 'analysis';
   if (typeof kept.analysisStage !== 'string' || !kept.analysisStage) kept.analysisStage = 'repository';
   if (!Array.isArray(kept.graphOpen) || kept.graphOpen.some(id => typeof id !== 'string')) kept.graphOpen = [];
+  kept.natures = normalizeNatures(kept.natures);
+  kept.natureMode = normalizeNatureMode(kept.natureMode);
+  kept.graphProfile = normalizeProfile(kept.graphProfile);
   if (!isChosen(kept.chosen)) kept.chosen = {};
   if (!Array.isArray(kept.requestsClosed) || kept.requestsClosed.some(key => typeof key !== 'string')) kept.requestsClosed = [];
+  if (typeof kept.graphCompact !== 'boolean') kept.graphCompact = false;
   if (typeof kept.desktopNotices !== 'boolean') kept.desktopNotices = true;
   return { kept, available };
 }

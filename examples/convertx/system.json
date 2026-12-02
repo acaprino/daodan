@@ -1,0 +1,3255 @@
+{
+  "case": "convertx",
+  "root": "convertx",
+  "scope": "sistema",
+  "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "ConvertX",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "Self-hosted multi-format online file converter: an Elysia web application running on Bun with an embedded SQLite database, 22 converters (21 external CLI wrappers plus an in-process VCF converter), a Bun test suite, container packaging and CI automation.",
+      "proof": [
+        {
+          "at": "README.md:3",
+          "has": "# ConvertX"
+        },
+        {
+          "at": "src/index.tsx:32",
+          "has": "const app = new Elysia("
+        }
+      ]
+    },
+    {
+      "name": "Visitor",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/pages/user.tsx:167",
+        "src/pages/user.tsx:228",
+        "src/pages/user.tsx:339"
+      ],
+      "what": "An unauthenticated person visiting the setup, registration or login screen, or using the converter when ALLOW_UNAUTHENTICATED is enabled.",
+      "proof": [
+        {
+          "at": "src/pages/user.tsx:180",
+          "has": "Welcome to ConvertX!"
+        }
+      ]
+    },
+    {
+      "name": "Signed-in user",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "src/pages/root.tsx:152",
+        "src/pages/history.tsx:60",
+        "src/pages/user.tsx:416"
+      ],
+      "what": "A signed-in (or anonymous session) person who uploads files, runs conversions, polls results, downloads outputs, deletes jobs and updates account credentials.",
+      "proof": [
+        {
+          "at": "src/pages/root.tsx:174",
+          "has": "Choose a file"
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:149",
+        "package.json:8",
+        ".github/workflows/run-bun-test.yml:6"
+      ],
+      "what": "The person who develops, tests, builds, runs locally or pushes changes and release tags to GitHub.",
+      "proof": [
+        {
+          "at": "README.md:154",
+          "has": "bun run dev"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "src/components/base.tsx:15",
+        "public/script.ts:20",
+        "package.json:17"
+      ],
+      "what": "The web browser that renders the server-generated pages, runs the bundled client scripts (script.js, results.js, history.js) and stores the auth and jobId cookies.",
+      "proof": [
+        {
+          "at": "src/components/base.tsx:15",
+          "has": "width=device-width"
+        },
+        {
+          "at": "package.json:17",
+          "has": "--target browser"
+        }
+      ]
+    },
+    {
+      "name": "Docker container",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "Dockerfile:9",
+        "entrypoint.sh:1",
+        "compose.yaml:4"
+      ],
+      "what": "The Linux container (debian:testing-slim in release) running entrypoint.sh, the compiled /app/convertx binary, /app/data storage and the installed CLI converter tools.",
+      "proof": [
+        {
+          "at": "Dockerfile:9",
+          "has": "FROM debian:testing-slim AS release"
+        },
+        {
+          "at": "Dockerfile:90",
+          "has": "EXPOSE 3000/tcp"
+        }
+      ]
+    },
+    {
+      "name": "External CLI converters",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "file format conversion command-line binaries",
+      "mode": "local child processes spawned via node:child_process execFile",
+      "evidence": [
+        "src/converters/ffmpeg.ts:910",
+        "src/converters/imagemagick.ts:482",
+        "src/converters/libreoffice.ts:186",
+        "src/converters/pandoc.ts:148",
+        "Dockerfile:17"
+      ],
+      "what": "The 21 system CLI converter binaries invoked by ConvertX adapters: assimp, ebook-convert (Calibre), dasel, ddjvu (DjVuLibre), dvisvgm, ffmpeg, gm (GraphicsMagick), magick (ImageMagick), inkscape, heif-convert (libheif), djxl/cjxl (libjxl), soffice (LibreOffice), markitdown, msgconvert, pandoc, pdftops (Poppler), potrace, resvg, vips, vtracer and latexmk/xelatex.",
+      "proof": [
+        {
+          "at": "src/converters/ffmpeg.ts:911",
+          "has": "\"ffmpeg\""
+        },
+        {
+          "at": "Dockerfile:26",
+          "has": "ffmpeg"
+        }
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI test, lint, autofix and multi-arch Docker image publishing runner",
+      "mode": "workflow files triggered by pushes, pull requests and manual dispatch",
+      "evidence": [
+        ".github/workflows/run-bun-test.yml:19",
+        ".github/workflows/check-lint.yml:19",
+        ".github/workflows/docker-publish.yml:36"
+      ],
+      "what": "Runs unit tests, linting, autofix formatting, integration tests inside the built Docker test stage, and multi-arch container image builds and publishing.",
+      "proof": [
+        {
+          "at": ".github/workflows/run-bun-test.yml:19",
+          "has": "runs-on: ubuntu-latest"
+        }
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source repository, issue tracker and release binary host",
+      "mode": "release tarball downloads during Docker build and issue/source links in pages",
+      "evidence": [
+        "Dockerfile:75",
+        ".devcontainer/Dockerfile:48",
+        "src/components/base.tsx:30",
+        "src/pages/user.tsx:217"
+      ],
+      "what": "Hosts the repository, release tarballs downloaded during image builds (VTracer 0.6.4 and devcontainer Bun 1.4.2), and linked issue reporting.",
+      "proof": [
+        {
+          "at": "Dockerfile:75",
+          "has": "github.com/visioncortex/vtracer/releases"
+        },
+        {
+          "at": "src/components/base.tsx:30",
+          "has": "https://github.com/C4illin/ConvertX"
+        }
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "base image source and published container image registry",
+      "mode": "image pull during Docker build and manifest/README push from CI",
+      "evidence": [
+        "Dockerfile:1",
+        "Dockerfile:9",
+        ".github/workflows/docker-publish.yml:167",
+        ".github/workflows/dockerhub-description.yml:23"
+      ],
+      "what": "Provides base images (oven/bun:1.4.5-slim, debian:testing-slim, debian:trixie-slim) and hosts published multi-arch ConvertX images and repository description.",
+      "proof": [
+        {
+          "at": "Dockerfile:1",
+          "has": "FROM oven/bun:1.4.5-slim AS base"
+        },
+        {
+          "at": ".github/workflows/docker-publish.yml:166",
+          "has": "Login to Docker Hub"
+        }
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "published container image registry and devcontainer features host",
+      "mode": "OCI digest/manifest push from CI and devcontainer feature pull",
+      "evidence": [
+        ".github/workflows/docker-publish.yml:73",
+        ".github/workflows/remove-docker-tag.yml:18",
+        ".devcontainer/devcontainer.json:7"
+      ],
+      "what": "Hosts published ghcr.io/c4illin/convertx container images, tag cleanup and devcontainer features.",
+      "proof": [
+        {
+          "at": ".github/workflows/docker-publish.yml:73",
+          "has": "registry: ghcr.io"
+        }
+      ]
+    },
+    {
+      "name": "Debian APT repositories",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Linux system package source for CLI converter tools",
+      "mode": "apt-get install during Docker image build",
+      "evidence": [
+        "Dockerfile:17",
+        ".devcontainer/Dockerfile:5"
+      ],
+      "what": "Supplies the Debian packages for FFmpeg, ImageMagick, GraphicsMagick, LibreOffice, Calibre, Pandoc, Inkscape, Vips, TeX Live and other CLI tools.",
+      "proof": [
+        {
+          "at": "Dockerfile:17",
+          "has": "RUN apt-get update && apt-get install -y"
+        }
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Python package index for markitdown and Brotli",
+      "mode": "pipx install during Docker image build",
+      "evidence": [
+        "Dockerfile:59",
+        "Dockerfile:63"
+      ],
+      "what": "Supplies markitdown[all] and updated Brotli/brotlicffi packages installed into /opt/pipx during release image build.",
+      "proof": [
+        {
+          "at": "Dockerfile:59",
+          "has": "pipx install \"markitdown[all]\""
+        }
+      ]
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "npm",
+      "family": "provider",
+      "role": "JavaScript and TypeScript package registry",
+      "mode": "package downloads by bun install during build and CI",
+      "evidence": [
+        "Dockerfile:4",
+        ".github/workflows/run-bun-test.yml:30",
+        "bun.lock:1"
+      ],
+      "what": "Supplies Elysia, KitaJS HTML, Tailwind CSS, ESLint, Happy DOM and the other packages pinned in bun.lock.",
+      "proof": [
+        {
+          "at": "Dockerfile:4",
+          "has": "RUN bun install --frozen-lockfile"
+        }
+      ]
+    },
+    {
+      "name": "Renovate",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "renovate",
+      "family": "provider",
+      "role": "automated dependency and lockfile updates",
+      "mode": "configuration file read by the Renovate bot",
+      "evidence": [
+        "renovate.json:2",
+        ".github/release.yml:4"
+      ],
+      "what": "Bot that proposes dependency updates and automerges lockfile maintenance according to renovate.json.",
+      "proof": [
+        {
+          "at": "renovate.json:2",
+          "has": "docs.renovatebot.com/renovate-schema.json"
+        }
+      ]
+    },
+    {
+      "name": "autofix.ci",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "automated formatting fixes on pull requests",
+      "mode": "GitHub Action step in autofix workflow",
+      "evidence": [
+        ".github/workflows/autofix.yml:30"
+      ],
+      "what": "Applies ESLint and Bun formatting diffs back to pull requests.",
+      "proof": [
+        {
+          "at": ".github/workflows/autofix.yml:30",
+          "has": "autofix-ci/action"
+        }
+      ]
+    },
+    {
+      "name": "Web app",
+      "type": "applicazione",
+      "inside": "ConvertX",
+      "on": [
+        "Browser",
+        "Docker container"
+      ],
+      "members": [
+        "src/index.tsx",
+        "src/eden.ts",
+        "src/pages",
+        "src/components",
+        "src/icons",
+        "src/services",
+        "src/converters",
+        "src/helpers",
+        "src/main.css",
+        "src/theme",
+        "public"
+      ],
+      "what": "The Bun and Elysia full-stack web application serving server-rendered JSX pages, typed Eden client scripts, file upload/conversion/download routes and periodic cleanup.",
+      "proof": [
+        {
+          "at": "src/index.tsx:32",
+          "has": "const app = new Elysia("
+        },
+        {
+          "at": "src/index.tsx:76",
+          "has": "app.listen(process.env.PORT || 3000)"
+        }
+      ]
+    },
+    {
+      "name": "Database",
+      "type": "database",
+      "inside": "ConvertX",
+      "on": [
+        "Database file"
+      ],
+      "members": [
+        "src/db/db.ts",
+        "src/db/types.ts"
+      ],
+      "what": "Embedded SQLite database opened via bun:sqlite in WAL mode, storing users, conversion jobs and converted file records.",
+      "proof": [
+        {
+          "at": "src/db/db.ts:1",
+          "has": "import { Database } from \"bun:sqlite\""
+        },
+        {
+          "at": "src/db/db.ts:50",
+          "has": "PRAGMA journal_mode = WAL;"
+        }
+      ]
+    },
+    {
+      "name": "Test suite",
+      "type": "altro",
+      "inside": "ConvertX",
+      "members": [
+        "tests",
+        "bunfig.toml"
+      ],
+      "what": "Bun unit, client-DOM (Happy DOM), route/page, database, Eden composition and Docker-only converter integration tests.",
+      "proof": [
+        {
+          "at": "bunfig.toml:1",
+          "has": "[test]"
+        },
+        {
+          "at": "tests/preload.ts:10",
+          "has": "process.env.DB_PATH"
+        }
+      ]
+    },
+    {
+      "name": "Container image",
+      "type": "altro",
+      "inside": "ConvertX",
+      "members": [
+        "Dockerfile",
+        "entrypoint.sh",
+        "compose.yaml",
+        ".dockerignore",
+        ".devcontainer"
+      ],
+      "what": "Multi-stage Docker build (base, release, test), runtime PUID/PGID/UMASK entrypoint wrapper, local compose setup and VS Code devcontainer.",
+      "proof": [
+        {
+          "at": "Dockerfile:7",
+          "has": "RUN bun run build:bin"
+        },
+        {
+          "at": "entrypoint.sh:51",
+          "has": "exec gosu convertx"
+        }
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "ConvertX",
+      "members": [
+        ".github",
+        "renovate.json"
+      ],
+      "what": "GitHub Actions workflows for testing, linting, autofix, PR labeling and multi-arch Docker publishing, plus Renovate and release changelog rules.",
+      "proof": [
+        {
+          "at": ".github/workflows/run-bun-test.yml:1",
+          "has": "name: Check Tests"
+        },
+        {
+          "at": ".github/workflows/docker-publish.yml:1",
+          "has": "name: Docker"
+        }
+      ]
+    },
+    {
+      "name": "Page frame",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/components/base.tsx",
+        "src/components/header.tsx",
+        "src/icons",
+        "src/main.css",
+        "src/theme"
+      ],
+      "what": "Shared HTML shell, navigation bar (Home, History, Account, Logout / Login, Register), SVG icons, footer version link and Tailwind CSS theme.",
+      "proof": [
+        {
+          "at": "src/components/base.tsx:3",
+          "has": "export const BaseHtml"
+        },
+        {
+          "at": "src/components/header.tsx:1",
+          "has": "export const Header"
+        }
+      ]
+    },
+    {
+      "name": "Setup and Register",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/pages/user.tsx::user"
+      ],
+      "routes": [
+        "GET /setup",
+        "GET /register"
+      ],
+      "what": "The first-run account creation screen (ConvertX | Setup) and the open registration screen (ConvertX | Register).",
+      "proof": [
+        {
+          "at": "src/pages/user.tsx:173",
+          "has": "title=\"ConvertX | Setup\""
+        },
+        {
+          "at": "src/pages/user.tsx:234",
+          "has": "title=\"ConvertX | Register\""
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/pages/user.tsx::LoginPage"
+      ],
+      "routes": [
+        "GET /login"
+      ],
+      "what": "The sign-in form with email, password, error banner and optional Register link.",
+      "proof": [
+        {
+          "at": "src/pages/user.tsx:34",
+          "has": "title=\"ConvertX | Login\""
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/pages/user.tsx::AccountPage"
+      ],
+      "routes": [
+        "GET /account"
+      ],
+      "what": "The account settings form allowing a signed-in user to update email and password after confirming current password.",
+      "proof": [
+        {
+          "at": "src/pages/user.tsx:100",
+          "has": "title=\"ConvertX | Account\""
+        }
+      ]
+    },
+    {
+      "name": "Convert",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/pages/root.tsx",
+        "public/script.ts",
+        "src/helpers/findPresetTarget.ts"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "what": "The home page with drag-and-drop file uploader, staged file table, searchable target format/converter picker (supporting ?to and ?converter presets) and Convert button.",
+      "proof": [
+        {
+          "at": "src/pages/root.tsx:152",
+          "has": "<h1 class=\"mb-4 text-xl\">Convert</h1>"
+        },
+        {
+          "at": "public/script.ts:29",
+          "has": "const api = edenFetch<App>(webroot);"
+        }
+      ]
+    },
+    {
+      "name": "Results",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/pages/results.tsx",
+        "public/results.ts",
+        "src/helpers/buildDownloadUrl.ts"
+      ],
+      "routes": [
+        "GET /results/:jobId"
+      ],
+      "what": "The job results screen showing live progress polling, per-file conversion status, preview/download icons, Download All, Tar archive download and Delete job button.",
+      "proof": [
+        {
+          "at": "src/pages/results.tsx:183",
+          "has": "title=\"ConvertX | Result\""
+        },
+        {
+          "at": "public/results.ts:15",
+          "has": "function refreshData()"
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/pages/history.tsx",
+        "public/history.ts",
+        "src/helpers/historySelection.ts"
+      ],
+      "routes": [
+        "GET /history"
+      ],
+      "what": "The conversion history screen listing the user's past jobs with expandable input-to-output details, links to results, single delete and multi-select bulk deletion.",
+      "proof": [
+        {
+          "at": "src/pages/history.tsx:43",
+          "has": "title=\"ConvertX | Results\""
+        },
+        {
+          "at": "public/history.ts:61",
+          "has": "deleteButton?.addEventListener"
+        }
+      ]
+    },
+    {
+      "name": "Converters",
+      "type": "schermata",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/pages/listConverters.tsx"
+      ],
+      "routes": [
+        "GET /converters"
+      ],
+      "what": "The reference table displaying all 22 registered converters with their supported input and output formats and counts.",
+      "proof": [
+        {
+          "at": "src/pages/listConverters.tsx:13",
+          "has": "title=\"ConvertX | Converters\""
+        }
+      ]
+    },
+    {
+      "name": "Server",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "src/index.tsx",
+        "src/eden.ts",
+        "src/helpers/env.ts",
+        "src/helpers/tailwind.ts",
+        "src/helpers/printVersions.ts"
+      ],
+      "routes": [
+        "GET /generated.css",
+        "GET /*"
+      ],
+      "what": "Elysia HTTP server bootstrap: loads environment settings, mounts static assets and route plugins under WEBROOT, serves on-the-fly Tailwind CSS in development, prints converter versions in production, starts cleanup and handles graceful shutdown.",
+      "proof": [
+        {
+          "at": "src/index.tsx:36",
+          "has": "prefix: WEBROOT"
+        },
+        {
+          "at": "src/index.tsx:69",
+          "has": "app.get(\"/generated.css\""
+        }
+      ]
+    },
+    {
+      "name": "Account routes",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "src/pages/user.tsx"
+      ],
+      "routes": [
+        "GET /setup",
+        "GET /register",
+        "POST /register",
+        "GET /login",
+        "POST /login",
+        "GET /logoff",
+        "POST /logoff",
+        "GET /account",
+        "POST /account"
+      ],
+      "what": "Handles first-run setup, account registration, login credential verification, logout cookie clearing and account email/password updates.",
+      "proof": [
+        {
+          "at": "src/pages/user.tsx:284",
+          "has": "\"/register\""
+        },
+        {
+          "at": "src/pages/user.tsx:361",
+          "has": "\"/login\""
+        }
+      ]
+    },
+    {
+      "name": "Upload and conversion routes",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "src/pages/upload.tsx",
+        "src/pages/chooseConverter.tsx",
+        "src/pages/convert.tsx",
+        "src/pages/deleteFile.tsx"
+      ],
+      "routes": [
+        "POST /upload",
+        "POST /conversions",
+        "POST /convert",
+        "POST /delete"
+      ],
+      "what": "Receives uploaded files, deletes staged files before conversion, computes compatible target format fragments and dispatches asynchronous batch conversions.",
+      "proof": [
+        {
+          "at": "src/pages/upload.tsx:10",
+          "has": "\"/upload\""
+        },
+        {
+          "at": "src/pages/convert.tsx:15",
+          "has": "\"/convert\""
+        }
+      ]
+    },
+    {
+      "name": "Results and download routes",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "src/pages/results.tsx",
+        "src/pages/download.tsx"
+      ],
+      "routes": [
+        "GET /results/:jobId",
+        "POST /progress/:jobId",
+        "GET /download/:userId/:jobId/:fileName",
+        "GET /archive/:jobId"
+      ],
+      "what": "Renders job results and progress fragments, serves individual converted files and builds deduplicated .tar archives of job outputs.",
+      "proof": [
+        {
+          "at": "src/pages/results.tsx:207",
+          "has": "\"/progress/:jobId\""
+        },
+        {
+          "at": "src/pages/download.tsx:46",
+          "has": "\"/archive/:jobId\""
+        }
+      ]
+    },
+    {
+      "name": "History and deletion routes",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "src/pages/history.tsx",
+        "src/pages/deleteJob.tsx"
+      ],
+      "routes": [
+        "GET /history",
+        "POST /delete/:jobId",
+        "POST /delete-multiple"
+      ],
+      "what": "Loads user job history and deletes individual or batches of up to 100 jobs from SQLite and disk.",
+      "proof": [
+        {
+          "at": "src/pages/deleteJob.tsx:16",
+          "has": "\"/delete/:jobId\""
+        },
+        {
+          "at": "src/pages/deleteJob.tsx:46",
+          "has": "\"/delete-multiple\""
+        }
+      ]
+    },
+    {
+      "name": "Healthcheck route",
+      "type": "servizio o API",
+      "inside": "Web app",
+      "members": [
+        "src/pages/healthcheck.tsx"
+      ],
+      "routes": [
+        "GET /healthcheck"
+      ],
+      "what": "Unauthenticated liveness endpoint returning JSON status ok.",
+      "proof": [
+        {
+          "at": "src/pages/healthcheck.tsx:6",
+          "has": "\"/healthcheck\""
+        }
+      ]
+    },
+    {
+      "name": "Session authentication",
+      "type": "autenticazione",
+      "inside": "Web app",
+      "members": [
+        "src/services/user.ts",
+        "src/helpers/isHtmlPageRequest.ts"
+      ],
+      "what": "Elysia JWT plugin and auth macro verifying the auth cookie, redirecting HTML GET/HEAD requests to /login and returning 401 JSON otherwise.",
+      "proof": [
+        {
+          "at": "src/services/user.ts:9",
+          "has": "export const userService = new Elysia"
+        },
+        {
+          "at": "src/services/user.ts:34",
+          "has": ".macro(\"auth\""
+        }
+      ]
+    },
+    {
+      "name": "Conversion engine",
+      "type": "funzionalità",
+      "inside": "Web app",
+      "members": [
+        "src/converters",
+        "src/helpers/normalizeFiletype.ts"
+      ],
+      "what": "Registry of 22 converters, file extension normalization, chunked concurrency orchestration (MAX_CONVERT_PROCESS), in-process VCF-to-CSV converter and 21 CLI converter adapters.",
+      "proof": [
+        {
+          "at": "src/converters/main.ts:170",
+          "has": "export async function handleConvert"
+        },
+        {
+          "at": "src/converters/vcf.ts:59",
+          "has": "export async function convert("
+        }
+      ]
+    },
+    {
+      "name": "Job auto-cleanup",
+      "type": "lavoro a orario",
+      "inside": "Web app",
+      "members": [
+        "src/index.tsx::clearJobs",
+        "src/helpers/scheduleDelayed.ts"
+      ],
+      "what": "Periodic scheduled task running every AUTO_DELETE_EVERY_N_HOURS (default 24h) to remove expired jobs from SQLite and delete their upload and output folders.",
+      "proof": [
+        {
+          "at": "src/index.tsx:99",
+          "has": "const clearJobs = () =>"
+        },
+        {
+          "at": "src/index.tsx:120",
+          "has": "scheduleDelayed(autoDeleteIntervalMs, clearJobs)"
+        }
+      ]
+    },
+    {
+      "name": "Session cookies",
+      "type": "entità",
+      "inside": "Web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "src/services/user.ts::userService",
+        "store:cookies/auth",
+        "store:cookies/jobId"
+      ],
+      "what": "HTTP-only browser cookies: auth (signed JWT holding user id) and jobId (current upload job id created on GET /).",
+      "proof": [
+        {
+          "at": "src/services/user.ts:25",
+          "has": "session: t.Cookie({"
+        },
+        {
+          "at": "src/pages/root.tsx:124",
+          "has": "jobId.set({"
+        }
+      ]
+    },
+    {
+      "name": "Uploads directory",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": [
+        "src/index.tsx::uploadsDir",
+        "store:files/data/uploads"
+      ],
+      "what": "Disk directory ./data/uploads/<userId>/<jobId>/ holding uploaded input files until deleted by the user or auto-cleanup.",
+      "proof": [
+        {
+          "at": "src/index.tsx:26",
+          "has": "export const uploadsDir = \"./data/uploads/\";"
+        }
+      ]
+    },
+    {
+      "name": "Output directory",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": [
+        "src/index.tsx::outputDir",
+        "store:files/data/output"
+      ],
+      "what": "Disk directory ./data/output/<userId>/<jobId>/ holding converted output files and built converted_files_<jobId>.tar archives.",
+      "proof": [
+        {
+          "at": "src/index.tsx:27",
+          "has": "export const outputDir = \"./data/output/\";"
+        }
+      ]
+    },
+    {
+      "name": "Static assets",
+      "type": "filesystem",
+      "inside": "Web app",
+      "members": [
+        "public"
+      ],
+      "what": "Public folder served by @elysiajs/static: icons, manifest, robots.txt, bundled client scripts (script.js, results.js, history.js) and generated.css.",
+      "proof": [
+        {
+          "at": "src/index.tsx:40",
+          "has": "await staticPlugin({"
+        }
+      ]
+    },
+    {
+      "name": "Database file",
+      "type": "filesystem",
+      "inside": "Database",
+      "members": [
+        "src/db/db.ts",
+        "store:files/data/mydb.sqlite"
+      ],
+      "what": "SQLite file on disk at DB_PATH or ./data/mydb.sqlite (plus WAL sidecar files).",
+      "proof": [
+        {
+          "at": "src/db/db.ts:53",
+          "has": "const dbPath = process.env.DB_PATH ?? \"./data/mydb.sqlite\";"
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "type": "entità",
+      "inside": "Database",
+      "on": [
+        "Database"
+      ],
+      "members": [
+        "src/db/types.ts::User",
+        "store:database/users"
+      ],
+      "what": "A registered user account in the users table with id, email and Bun.password hash.",
+      "proof": [
+        {
+          "at": "src/db/db.ts:11",
+          "has": "CREATE TABLE IF NOT EXISTS users"
+        },
+        {
+          "at": "src/db/types.ts:19",
+          "has": "export class User"
+        }
+      ]
+    },
+    {
+      "name": "Job",
+      "type": "entità",
+      "inside": "Database",
+      "on": [
+        "Database"
+      ],
+      "members": [
+        "src/db/types.ts::Jobs",
+        "store:database/jobs"
+      ],
+      "what": "A conversion job in the jobs table belonging to a user_id, tracking creation time, status and file count.",
+      "proof": [
+        {
+          "at": "src/db/db.ts:24",
+          "has": "CREATE TABLE IF NOT EXISTS jobs"
+        },
+        {
+          "at": "src/db/types.ts:9",
+          "has": "export class Jobs"
+        }
+      ]
+    },
+    {
+      "name": "Converted file",
+      "type": "entità",
+      "inside": "Database",
+      "on": [
+        "Database"
+      ],
+      "members": [
+        "src/db/types.ts::Filename",
+        "store:database/file_names"
+      ],
+      "what": "One converted output file record in the file_names table linked to a job_id with input name, output name and status.",
+      "proof": [
+        {
+          "at": "src/db/db.ts:16",
+          "has": "CREATE TABLE IF NOT EXISTS file_names"
+        },
+        {
+          "at": "src/db/types.ts:1",
+          "has": "export class Filename"
+        }
+      ]
+    },
+    {
+      "name": "Test workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/run-bun-test.yml"
+      ],
+      "what": "GitHub Actions workflow installing Bun from .bun-version and running bun run test on pushes and PRs to main.",
+      "proof": [
+        {
+          "at": ".github/workflows/run-bun-test.yml:33",
+          "has": "run: bun run test"
+        }
+      ]
+    },
+    {
+      "name": "Lint workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/check-lint.yml"
+      ],
+      "what": "GitHub Actions workflow running bun run lint (tsc, knip, eslint, bun fmt --check, xss-scan).",
+      "proof": [
+        {
+          "at": ".github/workflows/check-lint.yml:33",
+          "has": "run: bun run lint"
+        }
+      ]
+    },
+    {
+      "name": "Autofix workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/autofix.yml"
+      ],
+      "what": "GitHub Actions workflow running ESLint and Bun formatters and pushing fixes via autofix.ci.",
+      "proof": [
+        {
+          "at": ".github/workflows/autofix.yml:28",
+          "has": "bun run format:eslint"
+        }
+      ]
+    },
+    {
+      "name": "Docker publish workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/docker-publish.yml",
+        ".github/workflows/dockerhub-description.yml",
+        ".github/workflows/remove-docker-tag.yml"
+      ],
+      "what": "GitHub Actions workflows that build amd64/arm64 Docker images, run integration tests in convertx:test, merge and push multi-arch manifests to GHCR and Docker Hub, sync README and remove tags.",
+      "proof": [
+        {
+          "at": ".github/workflows/docker-publish.yml:91",
+          "has": "bun test tests/integration"
+        },
+        {
+          "at": ".github/workflows/docker-publish.yml:180",
+          "has": "docker buildx imagetools create"
+        }
+      ]
+    },
+    {
+      "name": "Repository metadata and bots",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": [
+        "Github Actions"
+      ],
+      "members": [
+        ".github/workflows/conventional-label.yml",
+        ".github/release.yml",
+        ".github/FUNDING.yml",
+        ".github/ISSUE_TEMPLATE",
+        "renovate.json"
+      ],
+      "what": "Conventional PR labeling workflow, release changelog categories, Renovate update settings, funding config and issue templates.",
+      "proof": [
+        {
+          "at": ".github/workflows/conventional-label.yml:13",
+          "has": "c4illin/autolabel@main"
+        },
+        {
+          "at": "renovate.json:3",
+          "has": "config:recommended"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "First-run account setup",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Setup and Register",
+        "Account routes",
+        "User",
+        "Session cookies",
+        "Convert"
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Setup and Register",
+          "data": "opening of /setup with email and password",
+          "kind": "attiva",
+          "cite": "src/pages/user.tsx:167",
+          "has": ".get(\"/setup\""
+        },
+        {
+          "from": "Setup and Register",
+          "to": "Account routes",
+          "data": "first account credentials",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:183",
+          "has": "action={`${WEBROOT}/register`}"
+        },
+        {
+          "from": "User",
+          "to": "Account routes",
+          "data": "check whether email already exists",
+          "kind": "legge",
+          "cite": "src/pages/user.tsx:294",
+          "has": "SELECT * FROM users WHERE email = ?"
+        },
+        {
+          "from": "Account routes",
+          "to": "User",
+          "data": "first user record with hashed password",
+          "kind": "scrive",
+          "cite": "src/pages/user.tsx:303",
+          "has": "INSERT INTO users (email, password)"
+        },
+        {
+          "from": "Account routes",
+          "to": "Session cookies",
+          "data": "signed 7-day JWT auth cookie",
+          "kind": "scrive",
+          "cite": "src/pages/user.tsx:326",
+          "has": "auth.set({"
+        },
+        {
+          "from": "Account routes",
+          "to": "Convert",
+          "data": "redirect to home page",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:334",
+          "has": "return redirect(`${WEBROOT}/`, 302)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Setup and Register",
+          "kind": "controllo dell'interfaccia",
+          "what": "Create account button on GET /setup"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "first user account created and FIRST_RUN cleared"
+        },
+        {
+          "node": "Session cookies",
+          "what": "HTTP-only auth cookie set"
+        },
+        {
+          "node": "Convert",
+          "what": "user redirected to converter home screen"
+        }
+      ]
+    },
+    {
+      "name": "Account registration",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Login",
+        "Setup and Register",
+        "Account routes",
+        "User",
+        "Session cookies",
+        "Convert"
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Login",
+          "data": "click on Register when ACCOUNT_REGISTRATION is enabled",
+          "kind": "attiva",
+          "cite": "src/pages/user.tsx:80",
+          "has": "href={`${WEBROOT}/register`}"
+        },
+        {
+          "from": "Login",
+          "to": "Setup and Register",
+          "data": "navigation to registration form",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:228",
+          "has": ".get(\"/register\""
+        },
+        {
+          "from": "Visitor",
+          "to": "Setup and Register",
+          "data": "email and password submission",
+          "kind": "attiva",
+          "cite": "src/pages/user.tsx:275",
+          "has": "value=\"Register\""
+        },
+        {
+          "from": "Setup and Register",
+          "to": "Account routes",
+          "data": "POST /register form data",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:284",
+          "has": "\"/register\""
+        },
+        {
+          "from": "User",
+          "to": "Account routes",
+          "data": "duplicate email lookup",
+          "kind": "legge",
+          "cite": "src/pages/user.tsx:294",
+          "has": "SELECT * FROM users WHERE email = ?"
+        },
+        {
+          "from": "Account routes",
+          "to": "User",
+          "data": "new user row with hashed password",
+          "kind": "scrive",
+          "cite": "src/pages/user.tsx:303",
+          "has": "INSERT INTO users (email, password)"
+        },
+        {
+          "from": "Account routes",
+          "to": "Session cookies",
+          "data": "signed 7-day JWT auth cookie",
+          "kind": "scrive",
+          "cite": "src/pages/user.tsx:326",
+          "has": "auth.set({"
+        },
+        {
+          "from": "Account routes",
+          "to": "Convert",
+          "data": "redirect to home page",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:334",
+          "has": "return redirect(`${WEBROOT}/`, 302)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Setup and Register",
+          "kind": "controllo dell'interfaccia",
+          "what": "Register button on GET /register"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "new user persisted in SQLite"
+        },
+        {
+          "node": "Session cookies",
+          "what": "auth JWT cookie set"
+        },
+        {
+          "node": "Convert",
+          "what": "browser redirected to /"
+        }
+      ]
+    },
+    {
+      "name": "Sign-in",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Login",
+        "Account routes",
+        "User",
+        "Session cookies",
+        "Convert"
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Login",
+          "data": "email and password",
+          "kind": "attiva",
+          "cite": "src/pages/user.tsx:88",
+          "has": "value=\"Login\""
+        },
+        {
+          "from": "Login",
+          "to": "Account routes",
+          "data": "POST /login credentials",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:361",
+          "has": "\"/login\""
+        },
+        {
+          "from": "User",
+          "to": "Account routes",
+          "data": "user row and password hash for verification",
+          "kind": "legge",
+          "cite": "src/pages/user.tsx:363",
+          "has": "SELECT * FROM users WHERE email = ?"
+        },
+        {
+          "from": "Account routes",
+          "to": "Session cookies",
+          "data": "signed 7-day JWT auth cookie",
+          "kind": "scrive",
+          "cite": "src/pages/user.tsx:389",
+          "has": "auth.set({"
+        },
+        {
+          "from": "Account routes",
+          "to": "Convert",
+          "data": "redirect to converter home",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:397",
+          "has": "return redirect(`${WEBROOT}/`, 302)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Login",
+          "kind": "controllo dell'interfaccia",
+          "what": "Login submit button on GET /login"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Session cookies",
+          "what": "HTTP-only auth cookie issued on valid password"
+        },
+        {
+          "node": "Convert",
+          "what": "browser redirected to / (or 403 LoginPage error banner on invalid credentials)"
+        }
+      ]
+    },
+    {
+      "name": "Sign-out",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Page frame",
+        "Account routes",
+        "Session cookies",
+        "Login"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Page frame",
+          "data": "click on Logout in navigation bar",
+          "kind": "attiva",
+          "cite": "src/components/header.tsx:55",
+          "has": "Logout"
+        },
+        {
+          "from": "Page frame",
+          "to": "Account routes",
+          "data": "GET /logoff request",
+          "kind": "chiama",
+          "cite": "src/components/header.tsx:53",
+          "has": "href={`${webroot}/logoff`}"
+        },
+        {
+          "from": "Account routes",
+          "to": "Session cookies",
+          "data": "removal of auth cookie",
+          "kind": "scrive",
+          "cite": "src/pages/user.tsx:403",
+          "has": "auth.remove()"
+        },
+        {
+          "from": "Account routes",
+          "to": "Login",
+          "data": "redirect to login screen",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:406",
+          "has": "return redirect(`${WEBROOT}/login`, 302)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Page frame",
+          "kind": "controllo dell'interfaccia",
+          "what": "Logout link in header"
+        },
+        {
+          "node": "Account routes",
+          "kind": "rotta",
+          "what": "GET /logoff or POST /logoff"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Session cookies",
+          "what": "auth cookie removed"
+        },
+        {
+          "node": "Login",
+          "what": "browser redirected to /login"
+        }
+      ]
+    },
+    {
+      "name": "Account profile update",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Page frame",
+        "Account",
+        "Account routes",
+        "Session authentication",
+        "Session cookies",
+        "User",
+        "Convert"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Page frame",
+          "data": "click on Account in navigation bar",
+          "kind": "attiva",
+          "cite": "src/components/header.tsx:42",
+          "has": "Account"
+        },
+        {
+          "from": "Page frame",
+          "to": "Account routes",
+          "data": "GET /account request",
+          "kind": "chiama",
+          "cite": "src/components/header.tsx:40",
+          "has": "href={`${webroot}/account`}"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth JWT cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Account routes",
+          "data": "verified user id",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:431",
+          "has": "auth: true"
+        },
+        {
+          "from": "User",
+          "to": "Account routes",
+          "data": "current user email for account form",
+          "kind": "legge",
+          "cite": "src/pages/user.tsx:422",
+          "has": "SELECT * FROM users WHERE id = ?"
+        },
+        {
+          "from": "Account routes",
+          "to": "Account",
+          "data": "account form prefilled with email",
+          "kind": "trasferisce",
+          "cite": "src/pages/user.tsx:428",
+          "has": "return <AccountPage email={userData.email} />"
+        },
+        {
+          "from": "Signed-in user",
+          "to": "Account",
+          "data": "new email, optional new password and current password",
+          "kind": "attiva",
+          "cite": "src/pages/user.tsx:155",
+          "has": "value=\"Update\""
+        },
+        {
+          "from": "Account",
+          "to": "Account routes",
+          "data": "POST /account form submission",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:435",
+          "has": "\"/account\""
+        },
+        {
+          "from": "Session cookies",
+          "to": "Account routes",
+          "data": "auth JWT token",
+          "kind": "legge",
+          "cite": "src/pages/user.tsx:441",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "User",
+          "to": "Account routes",
+          "data": "existing credentials and email uniqueness check",
+          "kind": "legge",
+          "cite": "src/pages/user.tsx:445",
+          "has": "SELECT * FROM users WHERE id = ?"
+        },
+        {
+          "from": "Account routes",
+          "to": "User",
+          "data": "updated email and/or hashed password",
+          "kind": "scrive",
+          "cite": "src/pages/user.tsx:483",
+          "has": "UPDATE users SET"
+        },
+        {
+          "from": "Account routes",
+          "to": "Convert",
+          "data": "redirect to home screen",
+          "kind": "chiama",
+          "cite": "src/pages/user.tsx:488",
+          "has": "return redirect(`${WEBROOT}/`, 302)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Account",
+          "kind": "controllo dell'interfaccia",
+          "what": "Update button on GET /account"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "email and/or password hash updated in users table"
+        },
+        {
+          "node": "Convert",
+          "what": "browser redirected to / (or error banner shown on wrong password or duplicate email)"
+        }
+      ]
+    },
+    {
+      "name": "Session initialization on home",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Visitor",
+        "Convert",
+        "Session cookies",
+        "User",
+        "Job",
+        "Setup and Register",
+        "Login"
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Convert",
+          "data": "GET / request",
+          "kind": "attiva",
+          "cite": "src/pages/root.tsx:23",
+          "has": "\"/\""
+        },
+        {
+          "from": "Convert",
+          "to": "Setup and Register",
+          "data": "redirect on first run when auth is required",
+          "kind": "chiama",
+          "cite": "src/pages/root.tsx:27",
+          "has": "return redirect(`${WEBROOT}/setup`, 302)"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Convert",
+          "data": "existing auth JWT cookie",
+          "kind": "legge",
+          "cite": "src/pages/root.tsx:41",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "User",
+          "to": "Convert",
+          "data": "check that registered user still exists",
+          "kind": "legge",
+          "cite": "src/pages/root.tsx:95",
+          "has": "SELECT * FROM users WHERE id = ?"
+        },
+        {
+          "from": "Convert",
+          "to": "Session cookies",
+          "data": "anonymous JWT auth cookie (when ALLOW_UNAUTHENTICATED) and new jobId cookie",
+          "kind": "scrive",
+          "cite": "src/pages/root.tsx:73",
+          "has": "auth.set({"
+        },
+        {
+          "from": "Convert",
+          "to": "Login",
+          "data": "redirect when unauthenticated and anonymous mode is off",
+          "kind": "chiama",
+          "cite": "src/pages/root.tsx:107",
+          "has": "return redirect(`${WEBROOT}/login`, 302)"
+        },
+        {
+          "from": "Convert",
+          "to": "Job",
+          "data": "new empty job row for the upcoming upload",
+          "kind": "scrive",
+          "cite": "src/pages/root.tsx:111",
+          "has": "INSERT INTO jobs (user_id, date_created)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Convert",
+          "kind": "rotta",
+          "what": "GET /"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Job",
+          "what": "new job row created for the session"
+        },
+        {
+          "node": "Session cookies",
+          "what": "jobId cookie (and anonymous auth cookie if configured) stored"
+        },
+        {
+          "node": "Login",
+          "what": "unauthenticated visitors redirected to /login"
+        },
+        {
+          "node": "Setup and Register",
+          "what": "first-run visitors redirected to /setup"
+        }
+      ]
+    },
+    {
+      "name": "Protected route authorization",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Session cookies",
+        "Session authentication",
+        "Login",
+        "Upload and conversion routes",
+        "Results and download routes",
+        "History and deletion routes"
+      ],
+      "arrows": [
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth cookie value",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Session cookies",
+          "data": "removal of invalid or expired auth cookie",
+          "kind": "scrive",
+          "cite": "src/services/user.ts:57",
+          "has": "auth.remove()"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Login",
+          "data": "302 redirect for unauthorized HTML page requests",
+          "kind": "chiama",
+          "cite": "src/services/user.ts:39",
+          "has": "set.headers.location = `${WEBROOT}/login`"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Upload and conversion routes",
+          "data": "verified user id passed to upload, delete and convert handlers",
+          "kind": "chiama",
+          "cite": "src/pages/upload.tsx:42",
+          "has": "auth: true"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Results and download routes",
+          "data": "verified user id passed to results, progress, download and archive handlers",
+          "kind": "chiama",
+          "cite": "src/pages/results.tsx:204",
+          "has": "{ auth: true }"
+        },
+        {
+          "from": "Session authentication",
+          "to": "History and deletion routes",
+          "data": "verified user id passed to history and job delete handlers",
+          "kind": "chiama",
+          "cite": "src/pages/history.tsx:251",
+          "has": "auth: true"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Session authentication",
+          "kind": "rotta",
+          "what": "Elysia auth macro running before protected routes"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Login",
+          "what": "browser redirected to /login for unauthenticated HTML requests"
+        },
+        {
+          "node": "Session cookies",
+          "what": "invalid JWT cookie cleared"
+        },
+        {
+          "node": "Upload and conversion routes",
+          "what": "authorized user context injected"
+        },
+        {
+          "node": "Results and download routes",
+          "what": "authorized user context injected"
+        },
+        {
+          "node": "History and deletion routes",
+          "what": "authorized user context injected"
+        }
+      ]
+    },
+    {
+      "name": "File upload and format discovery",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Convert",
+        "Upload and conversion routes",
+        "Session authentication",
+        "Session cookies",
+        "Job",
+        "Uploads directory",
+        "Conversion engine"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Convert",
+          "data": "dropped or selected files",
+          "kind": "attiva",
+          "cite": "public/script.ts:252",
+          "has": "fileInput.addEventListener(\"change\""
+        },
+        {
+          "from": "Convert",
+          "to": "Upload and conversion routes",
+          "data": "multipart file upload via XMLHttpRequest POST /upload",
+          "kind": "chiama",
+          "cite": "public/script.ts:328",
+          "has": "xhr.open(\"POST\", `${webroot}/upload`"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Upload and conversion routes",
+          "data": "authenticated user id",
+          "kind": "chiama",
+          "cite": "src/pages/upload.tsx:42",
+          "has": "auth: true"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Upload and conversion routes",
+          "data": "jobId cookie",
+          "kind": "legge",
+          "cite": "src/pages/upload.tsx:12",
+          "has": "if (!jobId?.value)"
+        },
+        {
+          "from": "Job",
+          "to": "Upload and conversion routes",
+          "data": "active job ownership verification",
+          "kind": "legge",
+          "cite": "src/pages/upload.tsx:17",
+          "has": "SELECT * FROM jobs WHERE id = ? AND user_id = ?"
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Uploads directory",
+          "data": "sanitized uploaded file bytes",
+          "kind": "scrive",
+          "cite": "src/pages/upload.tsx:30",
+          "has": "await Bun.write(`${userUploadsDir}${santizedFileName}`"
+        },
+        {
+          "from": "Convert",
+          "to": "Upload and conversion routes",
+          "data": "file extension and file name via Eden POST /conversions",
+          "kind": "chiama",
+          "cite": "public/script.ts:33",
+          "has": "api(\"/conversions\", { method: \"POST\""
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Conversion engine",
+          "data": "file name and extension lookup",
+          "kind": "chiama",
+          "cite": "src/pages/chooseConverter.tsx:12",
+          "has": "getPossibleTargets(fileType)"
+        },
+        {
+          "from": "Conversion engine",
+          "to": "Upload and conversion routes",
+          "data": "compatible converters and target formats",
+          "kind": "trasferisce",
+          "cite": "src/converters/main.ts:331",
+          "has": "return possibleTargets[fromClean] || {}"
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Convert",
+          "data": "HTML fragment of target format buttons and hidden select",
+          "kind": "trasferisce",
+          "cite": "public/script.ts:127",
+          "has": "selectContainer.innerHTML = html"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Convert",
+          "kind": "controllo dell'interfaccia",
+          "what": "Dropzone and file input on GET /"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Uploads directory",
+          "what": "uploaded files written to ./data/uploads/<userId>/<jobId>/"
+        },
+        {
+          "node": "Convert",
+          "what": "target format picker updated for the uploaded file type"
+        }
+      ]
+    },
+    {
+      "name": "Staged file removal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Convert",
+        "Upload and conversion routes",
+        "Session authentication",
+        "Session cookies",
+        "Job",
+        "Uploads directory"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Convert",
+          "data": "click on Remove button for a staged file",
+          "kind": "attiva",
+          "cite": "public/script.ts:102",
+          "has": "deleteRow(removeBtn)"
+        },
+        {
+          "from": "Convert",
+          "to": "Upload and conversion routes",
+          "data": "filename via Eden POST /delete",
+          "kind": "chiama",
+          "cite": "public/script.ts:39",
+          "has": "api(\"/delete\", { method: \"POST\""
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Upload and conversion routes",
+          "data": "verified user id",
+          "kind": "chiama",
+          "cite": "src/pages/deleteFile.tsx:46",
+          "has": "auth: true"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Upload and conversion routes",
+          "data": "jobId cookie",
+          "kind": "legge",
+          "cite": "src/pages/deleteFile.tsx:15",
+          "has": "if (!jobId?.value)"
+        },
+        {
+          "from": "Job",
+          "to": "Upload and conversion routes",
+          "data": "active job verification",
+          "kind": "legge",
+          "cite": "src/pages/deleteFile.tsx:20",
+          "has": "SELECT * FROM jobs WHERE id = ? AND user_id = ?"
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Uploads directory",
+          "data": "deletion of uploaded file on disk",
+          "kind": "scrive",
+          "cite": "src/pages/deleteFile.tsx:33",
+          "has": "await unlink(targetPath)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Convert",
+          "kind": "controllo dell'interfaccia",
+          "what": "Remove button on a staged file row"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Uploads directory",
+          "what": "staged file unlinked from ./data/uploads/<userId>/<jobId>/"
+        }
+      ]
+    },
+    {
+      "name": "File conversion",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Convert",
+        "Upload and conversion routes",
+        "Session authentication",
+        "Session cookies",
+        "Job",
+        "Output directory",
+        "Uploads directory",
+        "Conversion engine",
+        "External CLI converters",
+        "Converted file",
+        "Results"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Convert",
+          "data": "chosen target format, converter and Convert click",
+          "kind": "attiva",
+          "cite": "src/pages/root.tsx:262",
+          "has": "value=\"Convert\""
+        },
+        {
+          "from": "Convert",
+          "to": "Upload and conversion routes",
+          "data": "POST /convert with convert_to and file_names JSON",
+          "kind": "chiama",
+          "cite": "src/pages/root.tsx:186",
+          "has": "action={`${WEBROOT}/convert`}"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth JWT cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Upload and conversion routes",
+          "data": "verified user id",
+          "kind": "chiama",
+          "cite": "src/pages/convert.tsx:111",
+          "has": "auth: true"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Upload and conversion routes",
+          "data": "jobId cookie",
+          "kind": "legge",
+          "cite": "src/pages/convert.tsx:26",
+          "has": "if (!jobId?.value)"
+        },
+        {
+          "from": "Job",
+          "to": "Upload and conversion routes",
+          "data": "existing job verification",
+          "kind": "legge",
+          "cite": "src/pages/convert.tsx:31",
+          "has": "SELECT * FROM jobs WHERE id = ? AND user_id = ?"
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Output directory",
+          "data": "creation of job output directory",
+          "kind": "scrive",
+          "cite": "src/pages/convert.tsx:44",
+          "has": "await mkdir(userOutputDir"
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Job",
+          "data": "num_files and status set to pending",
+          "kind": "scrive",
+          "cite": "src/pages/convert.tsx:83",
+          "has": "UPDATE jobs SET num_files = ?1, status = 'pending'"
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Conversion engine",
+          "data": "background batch conversion dispatch",
+          "kind": "chiama",
+          "cite": "src/pages/convert.tsx:89",
+          "has": "handleConvert(fileNames"
+        },
+        {
+          "from": "Uploads directory",
+          "to": "Conversion engine",
+          "data": "uploaded source file paths and VCF content",
+          "kind": "legge",
+          "cite": "src/converters/vcf.ts:66",
+          "has": "await readFile(filePath"
+        },
+        {
+          "from": "Conversion engine",
+          "to": "External CLI converters",
+          "data": "input path, format flags and target output path",
+          "kind": "chiama",
+          "cite": "src/converters/main.ts:280",
+          "has": "await converterFunc(inputFilePath"
+        },
+        {
+          "from": "Conversion engine",
+          "to": "Output directory",
+          "data": "converted CSV/stdout output files",
+          "kind": "scrive",
+          "cite": "src/converters/vcf.ts:69",
+          "has": "await writeFile(targetPath"
+        },
+        {
+          "from": "Output directory",
+          "to": "Conversion engine",
+          "data": "listing of produced output files (including multi-page files)",
+          "kind": "legge",
+          "cite": "src/converters/main.ts:201",
+          "has": ".readdirSync(dir)"
+        },
+        {
+          "from": "Conversion engine",
+          "to": "Converted file",
+          "data": "output filenames and per-file conversion status",
+          "kind": "scrive",
+          "cite": "src/converters/main.ts:217",
+          "has": "query.run(jobId.value, fileName, outputFile, r)"
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Job",
+          "data": "status updated to completed after all files finish",
+          "kind": "scrive",
+          "cite": "src/pages/convert.tsx:93",
+          "has": "UPDATE jobs SET status = 'completed'"
+        },
+        {
+          "from": "Upload and conversion routes",
+          "to": "Results",
+          "data": "immediate 302 redirect to /results/:jobId",
+          "kind": "chiama",
+          "cite": "src/pages/convert.tsx:104",
+          "has": "return redirect(`${WEBROOT}/results/${jobId.value}`, 302)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Convert",
+          "kind": "controllo dell'interfaccia",
+          "what": "Convert submit button on GET /"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Output directory",
+          "what": "converted files created under ./data/output/<userId>/<jobId>/"
+        },
+        {
+          "node": "Converted file",
+          "what": "file_names rows recorded with status"
+        },
+        {
+          "node": "Job",
+          "what": "job status updated from pending to completed"
+        },
+        {
+          "node": "Results",
+          "what": "user redirected to job results page"
+        }
+      ]
+    },
+    {
+      "name": "Conversion progress polling",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Results",
+        "Results and download routes",
+        "Session authentication",
+        "Session cookies",
+        "Job",
+        "Converted file"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Results",
+          "data": "opening of /results/:jobId",
+          "kind": "attiva",
+          "cite": "src/pages/results.tsx:156",
+          "has": "\"/results/:jobId\""
+        },
+        {
+          "from": "Results",
+          "to": "Results and download routes",
+          "data": "1-second polling via Eden POST /progress/:jobId until completed",
+          "kind": "chiama",
+          "cite": "public/results.ts:18",
+          "has": "api(\"/progress/:jobId\""
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Results and download routes",
+          "data": "authenticated user id",
+          "kind": "chiama",
+          "cite": "src/pages/results.tsx:235",
+          "has": "{ auth: true }"
+        },
+        {
+          "from": "Job",
+          "to": "Results and download routes",
+          "data": "job status and total file count",
+          "kind": "legge",
+          "cite": "src/pages/results.tsx:215",
+          "has": "SELECT * FROM jobs WHERE user_id = ? AND id = ?"
+        },
+        {
+          "from": "Converted file",
+          "to": "Results and download routes",
+          "data": "converted files and their statuses",
+          "kind": "legge",
+          "cite": "src/pages/results.tsx:229",
+          "has": "SELECT * FROM file_names WHERE job_id = ?"
+        },
+        {
+          "from": "Results and download routes",
+          "to": "Results",
+          "data": "rendered ResultsArticle HTML fragment",
+          "kind": "trasferisce",
+          "cite": "public/results.ts:29",
+          "has": "main.innerHTML = res.data"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Results",
+          "kind": "rotta",
+          "what": "GET /results/:jobId and 1-second timer in public/results.ts"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Results",
+          "what": "progress bar, file rows and action buttons updated live"
+        }
+      ]
+    },
+    {
+      "name": "Converted file and archive download",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Results",
+        "Results and download routes",
+        "Session authentication",
+        "Session cookies",
+        "Job",
+        "Output directory"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Results",
+          "data": "click on preview/download link, All button or Tar button",
+          "kind": "attiva",
+          "cite": "src/pages/results.tsx:46",
+          "has": "href={`${WEBROOT}/archive/${job.id}`}"
+        },
+        {
+          "from": "Results",
+          "to": "Results and download routes",
+          "data": "GET /download/:userId/:jobId/:fileName or GET /archive/:jobId",
+          "kind": "chiama",
+          "cite": "src/pages/results.tsx:136",
+          "has": "buildDownloadUrl(WEBROOT, outputPath"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Results and download routes",
+          "data": "authenticated user id",
+          "kind": "chiama",
+          "cite": "src/pages/download.tsx:42",
+          "has": "auth: true"
+        },
+        {
+          "from": "Job",
+          "to": "Results and download routes",
+          "data": "job ownership check",
+          "kind": "legge",
+          "cite": "src/pages/download.tsx:22",
+          "has": "SELECT * FROM jobs WHERE user_id = ? AND id = ?"
+        },
+        {
+          "from": "Output directory",
+          "to": "Results and download routes",
+          "data": "converted output file(s)",
+          "kind": "legge",
+          "cite": "src/pages/download.tsx:33",
+          "has": "const file = Bun.file(filePath)"
+        },
+        {
+          "from": "Results and download routes",
+          "to": "Output directory",
+          "data": "atomically written converted_files_<jobId>.tar archive",
+          "kind": "scrive",
+          "cite": "src/pages/download.tsx:79",
+          "has": "await Bun.Archive.write(outputTarTemp, files)"
+        },
+        {
+          "from": "Results and download routes",
+          "to": "Signed-in user",
+          "data": "streamed converted file or .tar archive",
+          "kind": "trasferisce",
+          "cite": "src/pages/download.tsx:94",
+          "has": "return Bun.file(outputTar)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Results",
+          "kind": "controllo dell'interfaccia",
+          "what": "Preview, Download, All and Tar controls on GET /results/:jobId"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Output directory",
+          "what": "tar archive cached on disk when requested"
+        },
+        {
+          "node": "Signed-in user",
+          "what": "converted file or tar archive downloaded"
+        }
+      ]
+    },
+    {
+      "name": "Conversion history viewing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Page frame",
+        "History and deletion routes",
+        "Session authentication",
+        "Session cookies",
+        "Job",
+        "Converted file",
+        "History"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Page frame",
+          "data": "click on History in navigation bar",
+          "kind": "attiva",
+          "cite": "src/components/header.tsx:29",
+          "has": "History"
+        },
+        {
+          "from": "Page frame",
+          "to": "History and deletion routes",
+          "data": "GET /history request",
+          "kind": "chiama",
+          "cite": "src/components/header.tsx:27",
+          "has": "href={`${webroot}/history`}"
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "History and deletion routes",
+          "data": "authenticated user id",
+          "kind": "chiama",
+          "cite": "src/pages/history.tsx:251",
+          "has": "auth: true"
+        },
+        {
+          "from": "Job",
+          "to": "History and deletion routes",
+          "data": "all jobs belonging to the user",
+          "kind": "legge",
+          "cite": "src/pages/history.tsx:30",
+          "has": "SELECT * FROM jobs WHERE user_id = ?"
+        },
+        {
+          "from": "Converted file",
+          "to": "History and deletion routes",
+          "data": "file details per job",
+          "kind": "legge",
+          "cite": "src/pages/history.tsx:33",
+          "has": "SELECT * FROM file_names WHERE job_id = ?"
+        },
+        {
+          "from": "History and deletion routes",
+          "to": "History",
+          "data": "HTML table of non-empty conversion jobs",
+          "kind": "trasferisce",
+          "cite": "src/pages/history.tsx:43",
+          "has": "title=\"ConvertX | Results\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Page frame",
+          "kind": "controllo dell'interfaccia",
+          "what": "History navigation link"
+        }
+      ],
+      "effects": [
+        {
+          "node": "History",
+          "what": "past jobs and expandable input-to-output rows displayed"
+        }
+      ]
+    },
+    {
+      "name": "Supported converters listing",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Converters",
+        "Session authentication",
+        "Session cookies",
+        "Conversion engine"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Converters",
+          "data": "GET /converters request",
+          "kind": "attiva",
+          "cite": "src/pages/listConverters.tsx:10",
+          "has": "\"/converters\""
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "Converters",
+          "data": "authenticated user context",
+          "kind": "chiama",
+          "cite": "src/pages/listConverters.tsx:78",
+          "has": "auth: true"
+        },
+        {
+          "from": "Conversion engine",
+          "to": "Converters",
+          "data": "registered converters with input and target format lists",
+          "kind": "legge",
+          "cite": "src/pages/listConverters.tsx:45",
+          "has": "Object.entries(getAllTargets())"
+        },
+        {
+          "from": "Converters",
+          "to": "Signed-in user",
+          "data": "HTML table of all 22 converters and format counts",
+          "kind": "trasferisce",
+          "cite": "src/pages/listConverters.tsx:28",
+          "has": "<h1 class=\"mb-4 text-xl\">Converters</h1>"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Converters",
+          "kind": "rotta",
+          "what": "GET /converters"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Signed-in user",
+          "what": "complete list of converters and supported formats shown"
+        }
+      ]
+    },
+    {
+      "name": "Job deletion",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signed-in user",
+        "Results",
+        "History",
+        "History and deletion routes",
+        "Session authentication",
+        "Session cookies",
+        "Job",
+        "Uploads directory",
+        "Output directory"
+      ],
+      "arrows": [
+        {
+          "from": "Signed-in user",
+          "to": "Results",
+          "data": "click on Delete button for current job",
+          "kind": "attiva",
+          "cite": "src/pages/results.tsx:34",
+          "has": "action={`${WEBROOT}/delete/${job.id}`}"
+        },
+        {
+          "from": "Results",
+          "to": "History and deletion routes",
+          "data": "POST /delete/:jobId",
+          "kind": "chiama",
+          "cite": "src/pages/results.tsx:34",
+          "has": "action={`${WEBROOT}/delete/${job.id}`}"
+        },
+        {
+          "from": "Signed-in user",
+          "to": "History",
+          "data": "single job delete or Delete Selected bulk action",
+          "kind": "attiva",
+          "cite": "public/history.ts:61",
+          "has": "deleteButton?.addEventListener"
+        },
+        {
+          "from": "History",
+          "to": "History and deletion routes",
+          "data": "POST /delete/:jobId or batched Eden POST /delete-multiple",
+          "kind": "chiama",
+          "cite": "public/history.ts:71",
+          "has": "api(\"/delete-multiple\""
+        },
+        {
+          "from": "Session cookies",
+          "to": "Session authentication",
+          "data": "auth cookie",
+          "kind": "legge",
+          "cite": "src/services/user.ts:55",
+          "has": "await jwt.verify(auth.value)"
+        },
+        {
+          "from": "Session authentication",
+          "to": "History and deletion routes",
+          "data": "authenticated user id",
+          "kind": "chiama",
+          "cite": "src/pages/deleteJob.tsx:42",
+          "has": "auth: true"
+        },
+        {
+          "from": "Job",
+          "to": "History and deletion routes",
+          "data": "job ownership verification",
+          "kind": "legge",
+          "cite": "src/pages/deleteJob.tsx:19",
+          "has": "SELECT * FROM jobs WHERE user_id = ? AND id = ?"
+        },
+        {
+          "from": "History and deletion routes",
+          "to": "Output directory",
+          "data": "recursive removal of job output folder",
+          "kind": "scrive",
+          "cite": "src/pages/deleteJob.tsx:28",
+          "has": "rmSync(`${outputDir}${job.user_id}/${job.id}`"
+        },
+        {
+          "from": "History and deletion routes",
+          "to": "Uploads directory",
+          "data": "recursive removal of job uploads folder",
+          "kind": "scrive",
+          "cite": "src/pages/deleteJob.tsx:32",
+          "has": "rmSync(`${uploadsDir}${job.user_id}/${job.id}`"
+        },
+        {
+          "from": "History and deletion routes",
+          "to": "Job",
+          "data": "DELETE FROM jobs row removal",
+          "kind": "scrive",
+          "cite": "src/pages/deleteJob.tsx:38",
+          "has": "DELETE FROM jobs WHERE id = ?"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Results",
+          "kind": "controllo dell'interfaccia",
+          "what": "Delete button on GET /results/:jobId"
+        },
+        {
+          "node": "History",
+          "kind": "controllo dell'interfaccia",
+          "what": "Row Delete button and Delete Selected button on GET /history"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Uploads directory",
+          "what": "job uploads removed from disk"
+        },
+        {
+          "node": "Output directory",
+          "what": "job outputs and tar archives removed from disk"
+        },
+        {
+          "node": "Job",
+          "what": "job row deleted from SQLite"
+        }
+      ]
+    },
+    {
+      "name": "External CLI converter execution",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Conversion engine",
+        "Uploads directory",
+        "External CLI converters",
+        "Output directory"
+      ],
+      "arrows": [
+        {
+          "from": "Conversion engine",
+          "to": "External CLI converters",
+          "data": "child process command and converter-specific flags (plus FFMPEG_ARGS/FFMPEG_OUTPUT_ARGS)",
+          "kind": "chiama",
+          "cite": "src/converters/ffmpeg.ts:910",
+          "has": "execFile("
+        },
+        {
+          "from": "Uploads directory",
+          "to": "External CLI converters",
+          "data": "input file read from disk by converter binary",
+          "kind": "legge",
+          "cite": "src/converters/imagemagick.ts:484",
+          "has": "[...inputArgs, filePath, ...outputArgs, targetPath]"
+        },
+        {
+          "from": "External CLI converters",
+          "to": "Output directory",
+          "data": "converted file written to targetPath",
+          "kind": "scrive",
+          "cite": "src/converters/ffmpeg.ts:912",
+          "has": "targetPath]"
+        },
+        {
+          "from": "External CLI converters",
+          "to": "Conversion engine",
+          "data": "process exit status, stdout and stderr",
+          "kind": "trasferisce",
+          "cite": "src/converters/ffmpeg.ts:914",
+          "has": "(error, stdout, stderr) =>"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Conversion engine",
+          "kind": "comando",
+          "what": "Adapter invocation via child_process.execFile"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Output directory",
+          "what": "converted file produced on disk"
+        },
+        {
+          "node": "Conversion engine",
+          "what": "Done status or error returned"
+        }
+      ]
+    },
+    {
+      "name": "Expired job auto-cleanup",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Job auto-cleanup",
+        "Job",
+        "Output directory",
+        "Uploads directory"
+      ],
+      "arrows": [
+        {
+          "from": "Job",
+          "to": "Job auto-cleanup",
+          "data": "jobs older than AUTO_DELETE_EVERY_N_HOURS",
+          "kind": "legge",
+          "cite": "src/index.tsx:101",
+          "has": "SELECT * FROM jobs WHERE date_created < ?"
+        },
+        {
+          "from": "Job auto-cleanup",
+          "to": "Output directory",
+          "data": "recursive deletion of expired output directory",
+          "kind": "scrive",
+          "cite": "src/index.tsx:107",
+          "has": "rmSync(`${outputDir}${job.user_id}/${job.id}`"
+        },
+        {
+          "from": "Job auto-cleanup",
+          "to": "Uploads directory",
+          "data": "recursive deletion of expired uploads directory",
+          "kind": "scrive",
+          "cite": "src/index.tsx:111",
+          "has": "rmSync(`${uploadsDir}${job.user_id}/${job.id}`"
+        },
+        {
+          "from": "Job auto-cleanup",
+          "to": "Job",
+          "data": "deletion of expired job row",
+          "kind": "scrive",
+          "cite": "src/index.tsx:117",
+          "has": "DELETE FROM jobs WHERE id = ?"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Job auto-cleanup",
+          "kind": "orario",
+          "what": "Recursive scheduleDelayed timer every AUTO_DELETE_EVERY_N_HOURS (default 24h)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Output directory",
+          "what": "expired outputs removed"
+        },
+        {
+          "node": "Uploads directory",
+          "what": "expired uploads removed"
+        },
+        {
+          "node": "Job",
+          "what": "expired rows deleted from jobs table"
+        }
+      ]
+    },
+    {
+      "name": "Server startup and version check",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Developer",
+        "Container image",
+        "Server",
+        "Database",
+        "Database file",
+        "Static assets",
+        "External CLI converters",
+        "Job auto-cleanup"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Container image",
+          "data": "container launch with PUID, PGID, UMASK and app env vars",
+          "kind": "attiva",
+          "cite": "Dockerfile:94",
+          "has": "ENTRYPOINT [ \"/entrypoint.sh\" ]"
+        },
+        {
+          "from": "Container image",
+          "to": "Server",
+          "data": "exec /app/convertx (dropping privileges via gosu when PUID is non-zero)",
+          "kind": "attiva",
+          "cite": "entrypoint.sh:51",
+          "has": "exec gosu convertx"
+        },
+        {
+          "from": "Server",
+          "to": "Database",
+          "data": "schema initialization, version-1 migration and WAL pragma",
+          "kind": "chiama",
+          "cite": "src/db/db.ts:56",
+          "has": "initializeDatabase(db)"
+        },
+        {
+          "from": "Database",
+          "to": "Database file",
+          "data": "creation/opening of SQLite file",
+          "kind": "scrive",
+          "cite": "src/db/db.ts:55",
+          "has": "new Database(dbPath, { create: true })"
+        },
+        {
+          "from": "Server",
+          "to": "Static assets",
+          "data": "static file plugin mount for public/",
+          "kind": "chiama",
+          "cite": "src/index.tsx:40",
+          "has": "await staticPlugin({"
+        },
+        {
+          "from": "Server",
+          "to": "External CLI converters",
+          "data": "production version probes for 17 installed converter tools",
+          "kind": "chiama",
+          "cite": "src/helpers/printVersions.ts:20",
+          "has": "exec(\"pandoc -v\""
+        },
+        {
+          "from": "Server",
+          "to": "Job auto-cleanup",
+          "data": "initial cleanup run and recurring schedule",
+          "kind": "attiva",
+          "cite": "src/index.tsx:124",
+          "has": "clearJobs();"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Container image",
+          "kind": "avvio di un processo",
+          "what": "/entrypoint.sh /app/convertx or bun run dev"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Database file",
+          "what": "SQLite schema ready in WAL mode"
+        },
+        {
+          "node": "Server",
+          "what": "HTTP server listening on PORT (default 3000)"
+        },
+        {
+          "node": "Job auto-cleanup",
+          "what": "auto-delete schedule armed"
+        }
+      ]
+    },
+    {
+      "name": "Health check",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Docker container",
+        "Healthcheck route"
+      ],
+      "arrows": [
+        {
+          "from": "Docker container",
+          "to": "Healthcheck route",
+          "data": "GET /healthcheck probe",
+          "kind": "chiama",
+          "cite": "src/pages/healthcheck.tsx:6",
+          "has": "\"/healthcheck\""
+        },
+        {
+          "from": "Healthcheck route",
+          "to": "Docker container",
+          "data": "JSON { status: \"ok\" }",
+          "kind": "trasferisce",
+          "cite": "src/pages/healthcheck.tsx:8",
+          "has": "return { status: \"ok\" }"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Healthcheck route",
+          "kind": "rotta",
+          "what": "GET /healthcheck"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker container",
+          "what": "200 OK liveness status returned"
+        }
+      ]
+    },
+    {
+      "name": "Continuous testing and linting",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Test workflow",
+        "Lint workflow",
+        "Autofix workflow",
+        "Repository metadata and bots",
+        "npm registry",
+        "Test suite",
+        "autofix.ci",
+        "Renovate"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "push or pull request to main",
+          "kind": "attiva",
+          "cite": ".github/workflows/run-bun-test.yml:6",
+          "has": "push:"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "repository event dispatch",
+          "kind": "attiva",
+          "cite": ".github/workflows/run-bun-test.yml:5",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Test workflow",
+          "data": "unit test job execution",
+          "kind": "attiva",
+          "cite": ".github/workflows/run-bun-test.yml:17",
+          "has": "test:"
+        },
+        {
+          "from": "Test workflow",
+          "to": "npm registry",
+          "data": "bun install dependency download",
+          "kind": "chiama",
+          "cite": ".github/workflows/run-bun-test.yml:30",
+          "has": "run: bun install"
+        },
+        {
+          "from": "Test workflow",
+          "to": "Test suite",
+          "data": "bun run test execution",
+          "kind": "chiama",
+          "cite": ".github/workflows/run-bun-test.yml:33",
+          "has": "run: bun run test"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Lint workflow",
+          "data": "lint job execution",
+          "kind": "attiva",
+          "cite": ".github/workflows/check-lint.yml:17",
+          "has": "lint:"
+        },
+        {
+          "from": "Lint workflow",
+          "to": "npm registry",
+          "data": "bun install dependency download",
+          "kind": "chiama",
+          "cite": ".github/workflows/check-lint.yml:30",
+          "has": "run: bun install"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Autofix workflow",
+          "data": "format job execution",
+          "kind": "attiva",
+          "cite": ".github/workflows/autofix.yml:14",
+          "has": "autofix:"
+        },
+        {
+          "from": "Autofix workflow",
+          "to": "autofix.ci",
+          "data": "formatting diff commit back to PR",
+          "kind": "chiama",
+          "cite": ".github/workflows/autofix.yml:30",
+          "has": "autofix-ci/action"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Repository metadata and bots",
+          "data": "conventional commit PR labeling",
+          "kind": "attiva",
+          "cite": ".github/workflows/conventional-label.yml:13",
+          "has": "c4illin/autolabel@main"
+        },
+        {
+          "from": "Repository metadata and bots",
+          "to": "Renovate",
+          "data": "dependency update policy in renovate.json",
+          "kind": "legge",
+          "cite": "renovate.json:2",
+          "has": "renovate-schema.json"
+        },
+        {
+          "from": "Renovate",
+          "to": "GitHub",
+          "data": "automated dependency update pull requests",
+          "kind": "chiama",
+          "cite": "renovate.json:5",
+          "has": "\"enabled\": true"
+        }
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "push or pull_request to main"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test suite",
+          "what": "unit, client DOM and page route tests verified"
+        },
+        {
+          "node": "autofix.ci",
+          "what": "formatting fixes applied to PRs"
+        },
+        {
+          "node": "GitHub",
+          "what": "check statuses, labels and dependency PRs updated"
+        }
+      ]
+    },
+    {
+      "name": "Multi-arch container image publishing",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub",
+        "Github Actions",
+        "Docker publish workflow",
+        "Container image",
+        "Docker Hub",
+        "npm registry",
+        "Debian APT repositories",
+        "PyPI",
+        "Test suite",
+        "GitHub Container Registry"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub",
+          "data": "push to main, v*.*.* tag or README update",
+          "kind": "attiva",
+          "cite": ".github/workflows/docker-publish.yml:8",
+          "has": "tags: [\"v*.*.*\"]"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "workflow trigger",
+          "kind": "attiva",
+          "cite": ".github/workflows/docker-publish.yml:5",
+          "has": "on:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Docker publish workflow",
+          "data": "amd64/arm64 build, merge and description sync jobs",
+          "kind": "attiva",
+          "cite": ".github/workflows/docker-publish.yml:22",
+          "has": "build:"
+        },
+        {
+          "from": "Docker publish workflow",
+          "to": "Container image",
+          "data": "docker buildx build for test and release targets",
+          "kind": "chiama",
+          "cite": ".github/workflows/docker-publish.yml:82",
+          "has": "target: test"
+        },
+        {
+          "from": "Container image",
+          "to": "Docker Hub",
+          "data": "pull oven/bun:1.4.5-slim and debian:testing-slim base images",
+          "kind": "chiama",
+          "cite": "Dockerfile:1",
+          "has": "FROM oven/bun:1.4.5-slim AS base"
+        },
+        {
+          "from": "Container image",
+          "to": "npm registry",
+          "data": "bun install --frozen-lockfile",
+          "kind": "chiama",
+          "cite": "Dockerfile:4",
+          "has": "RUN bun install --frozen-lockfile"
+        },
+        {
+          "from": "Container image",
+          "to": "Debian APT repositories",
+          "data": "apt-get install of converter packages",
+          "kind": "chiama",
+          "cite": "Dockerfile:17",
+          "has": "apt-get update && apt-get install"
+        },
+        {
+          "from": "Container image",
+          "to": "PyPI",
+          "data": "pipx install markitdown[all] and Brotli upgrade",
+          "kind": "chiama",
+          "cite": "Dockerfile:59",
+          "has": "pipx install \"markitdown[all]\""
+        },
+        {
+          "from": "Container image",
+          "to": "GitHub",
+          "data": "curl download of VTracer 0.6.4 release tarball",
+          "kind": "chiama",
+          "cite": "Dockerfile:75",
+          "has": "vtracer/releases/download/0.6.4"
+        },
+        {
+          "from": "Docker publish workflow",
+          "to": "Test suite",
+          "data": "bun test tests/integration inside convertx:test on amd64",
+          "kind": "chiama",
+          "cite": ".github/workflows/docker-publish.yml:91",
+          "has": "bun test tests/integration"
+        },
+        {
+          "from": "Docker publish workflow",
+          "to": "GitHub Container Registry",
+          "data": "push per-arch digests and merged multi-arch manifest list",
+          "kind": "scrive",
+          "cite": ".github/workflows/docker-publish.yml:104",
+          "has": "ghcr.io/${{ env.REPO }}"
+        },
+        {
+          "from": "Docker publish workflow",
+          "to": "Docker Hub",
+          "data": "push merged multi-arch manifest list and README description",
+          "kind": "scrive",
+          "cite": ".github/workflows/docker-publish.yml:167",
+          "has": "docker/login-action@v4"
+        }
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "push to main, v*.*.* tag, pull request or workflow_dispatch"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Test suite",
+          "what": "all-formats and printVersions integration tests verified on amd64"
+        },
+        {
+          "node": "GitHub Container Registry",
+          "what": "multi-arch OCI image published"
+        },
+        {
+          "node": "Docker Hub",
+          "what": "multi-arch image and README description published"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Top-level documentation, screenshots and linter/formatter/editor configs (README.md, CHANGELOG.md, LICENSE, SECURITY.md, images/, biome.json, eslint.config.ts, knip.json, postcss.config.js, prettier.config.js, tsconfig.json, tsconfig.eslint.json, mise.toml, .bun-version, .vscode/, .gitignore)",
+      "why": "Documentation, binary screenshots and development/build tooling configuration owned by the root ConvertX node rather than runtime components."
+    },
+    {
+      "what": "Dead redirect target /results in src/pages/download.tsx:26, src/pages/download.tsx:54 and src/pages/deleteJob.tsx:24",
+      "why": "When a requested job is missing or not owned by the user, those handlers redirect to ${WEBROOT}/results, which is not a registered route (only /results/:jobId and /history exist)."
+    },
+    {
+      "what": "Cookie name mismatch between jobId (src/pages/root.tsx:124) and job_id (src/pages/results.tsx:157,208)",
+      "why": "GET / sets the cookie named jobId, whereas GET /results/:jobId and POST /progress/:jobId attempt to clear a cookie named job_id."
+    },
+    {
+      "what": "Deleting a job row does not cascade-delete its file_names rows (src/db/db.ts:22, src/pages/deleteJob.tsx:38, src/index.tsx:117)",
+      "why": "file_names declares FOREIGN KEY (job_id) REFERENCES jobs(id) without ON DELETE CASCADE and PRAGMA foreign_keys is not enabled; DELETE FROM jobs leaves orphaned file_names rows."
+    },
+    {
+      "what": "Unauthenticated POST /conversions route (src/pages/chooseConverter.tsx:6)",
+      "why": "Unlike upload, convert, results, history, download and delete routes, POST /conversions omits { auth: true } and is publicly reachable."
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "languages": [
+    {
+      "path": "fastapi_forge/__main__.py",
+      "language": "Python"
+    },
+    {
+      "path": "fastapi_forge/frontend/main.py",
+      "language": "Python"
+    },
+    {
+      "path": "tests/test_schemas.py",
+      "language": "Python"
+    },
+    {
+      "path": "fastapi_forge/template/hooks/post_gen_project.py",
+      "language": "Python"
+    },
+    {
+      "path": "init.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "docker-compose.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "fastapi_forge/example-projects/game_zone.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "fastapi_forge/template/cookiecutter.json",
+      "language": "JSON"
+    },
+    {
+      "path": "fastapi_forge/template/{{cookiecutter.project_name}}/pyproject.toml",
+      "language": "Jinja"
+    },
+    {
+      "path": "fastapi_forge/template/{{cookiecutter.project_name}}/Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "fastapi_forge/template/{{cookiecutter.project_name}}/migrations/script.py.mako",
+      "language": "Mako"
+    },
+    {
+      "path": "fastapi_forge/template/{{cookiecutter.project_name}}/alembic.ini",
+      "language": "INI"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "fastapi_forge/template/{{cookiecutter.project_name}}/README.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "fastapi-forge",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "fastapi_forge",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "fastapi_forge/__main__.py",
+          "fastapi_forge/frontend/main.py"
+        ],
+        "packages": [
+          "fastapi_forge"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": ">=3.12",
+      "declared_in": "pyproject.toml#project.requires-python"
+    },
+    {
+      "tool": "python",
+      "version": "py312",
+      "declared_in": "pyproject.toml#tool.ruff.target-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/check.yaml"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/cli_test.yaml"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/release.yaml"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "fastapi-forge",
+      "name": "setuptools",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#build-system.requires"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "setuptools-scm",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#build-system.requires"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "click",
+      "declared": null,
+      "resolved": "8.1.8",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "nicegui",
+      "declared": ">=3.0.0",
+      "resolved": "3.6.1",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "cookiecutter",
+      "declared": null,
+      "resolved": "2.6.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "pytest",
+      "declared": null,
+      "resolved": "8.3.5",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "ruff",
+      "declared": null,
+      "resolved": "0.11.7",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "psycopg2-binary",
+      "declared": ">=2.9.10",
+      "resolved": "2.9.10",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "inflect",
+      "declared": ">=7.5.0",
+      "resolved": "7.5.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "pytest-cov",
+      "declared": ">=6.1.1",
+      "resolved": "6.1.1",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "fastapi-forge",
+      "name": "mypy",
+      "declared": ">=1.15.0",
+      "resolved": "1.15.0",
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "NiceGUI",
+      "unit": "fastapi-forge",
+      "evidence": "fastapi_forge/frontend/main.py#L3"
+    },
+    {
+      "name": "Click",
+      "unit": "fastapi-forge",
+      "evidence": "fastapi_forge/__main__.py#L4"
+    },
+    {
+      "name": "Cookiecutter",
+      "unit": "fastapi-forge",
+      "evidence": "fastapi_forge/core/cookiecutter_adapter/adapters.py#L4"
+    },
+    {
+      "name": "Pydantic",
+      "unit": "fastapi-forge",
+      "evidence": "fastapi_forge/schemas.py#L3"
+    },
+    {
+      "name": "Jinja2",
+      "unit": "fastapi-forge",
+      "evidence": "fastapi_forge/render/engines/jinja2_engine.py#L5"
+    },
+    {
+      "name": "pytest",
+      "unit": "fastapi-forge",
+      "evidence": "tests/test_schemas.py#L1"
+    }
+  ],
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "kind": "database",
+      "evidence": "fastapi_forge/project_io/database/postgres_inspector.py#L13"
+    },
+    {
+      "name": "unpkg",
+      "kind": "cdn",
+      "evidence": "fastapi_forge/frontend/main.py#L24"
+    },
+    {
+      "name": "GitHub",
+      "kind": "code-hosting",
+      "evidence": "fastapi_forge/frontend/components/header.py#L16"
+    },
+    {
+      "name": "PyPI",
+      "kind": "registry",
+      "evidence": ".github/workflows/release.yaml#L34"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "fastapi_forge/template/{{cookiecutter.project_name}}/ holds a full Cookiecutter/Jinja2 FastAPI project scaffold (pyproject.toml, Dockerfile, Makefile, docker-compose.yaml, .github/workflows/check.yaml, .env.example, alembic.ini, migrations/, FastAPI routes, SQLAlchemy models, Redis, RabbitMQ, Taskiq, Prometheus, Logfire, JWT auth): none of those are units, dependencies, frameworks, routes, or services of fastapi-forge itself, and its pyproject.toml contains Jinja blocks and is not valid TOML",
+    "fastapi_forge/render/templates/*.py are Python modules defining Jinja2 string templates that generate SQLAlchemy, FastAPI, Pydantic, and pytest files into target projects, not runtime frameworks of fastapi-forge",
+    "pydantic, jinja2, PyYAML (imported as yaml), and aiofiles are imported directly in fastapi_forge source code but are not listed in pyproject.toml dependencies; they are resolved only transitively in uv.lock via nicegui and cookiecutter",
+    "dev and test tools (pytest, pytest-cov, ruff, mypy) are declared inside [project].dependencies rather than optional-dependencies or dependency-groups, so their manifest scope is runtime",
+    "setuptools and setuptools-scm are declared only in [build-system].requires (scope build) and do not appear in uv.lock; package version is dynamic via setuptools-scm",
+    "psycopg2-binary is imported as psycopg2; fastapi-forge provides importable package fastapi_forge and console script fastapi-forge = fastapi_forge.__main__:main",
+    "docker-compose.yaml and init.sql at the repository root define a 7-table sample PostgreSQL database for testing schema introspection (--conn-string / UI upload), not an internal persistence store for fastapi-forge",
+    "[tool.pytest] testpaths = [\"tests\", \"integration\"] names an integration directory that does not exist in the repository",
+    "fastapi_forge/template/hooks/post_gen_project.py contains a Cookiecutter Jinja string ({{cookiecutter.project_name}}) and runs subprocesses (uv lock, cp .env.example .env, make lint) inside generated projects",
+    "Makefile defines target version calling python -m fastapi_forge version, whereas fastapi_forge/__main__.py exposes --version via @click.version_option instead of a version subcommand"
+  ],
+  "cases": [
+    "one-unit-many-parts",
+    "name-mismatch",
+    "build-only-dependency",
+    "documentation-tree",
+    "ambiguous-extension",
+    "service-from-config",
+    "framework-from-files"
+  ]
+}

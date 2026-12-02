@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/sindresorhus/caprine",
+  "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
+  "licence": "MIT",
+  "why": "Real-world Electron and TypeScript desktop client for Facebook Messenger and Workplace Work Chat, featuring bidirectional main/renderer IPC, remote webview CSS and preload injection, webRequest privacy and emoji filtering, native OS menus/tray/Touch Bar/notifications, electron-store persistence, and multi-platform electron-builder CI packaging."
+}

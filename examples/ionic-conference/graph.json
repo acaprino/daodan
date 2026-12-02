@@ -1,0 +1,507 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ionic-conference",
+  "modules": [
+    {
+      "name": "ionic-angular-conference-app",
+      "root": ".",
+      "tool": "npm",
+      "manifest": "package.json",
+      "lockfile": "package-lock.json",
+      "languages": ["typescript", "javascript", "html", "scss"],
+      "toolchains": [
+        {"tool": "node", "version": "26", "declared_in": ".nvmrc"},
+        {"tool": "node", "version": "^22.22.3 || ^24.15.0 || >=26.0.0", "declared_in": "package.json"}
+      ],
+      "technologies": [
+        "angular",
+        "ionic",
+        "ionicons",
+        "capacitorjs",
+        "leaflet",
+        "rxjs",
+        "typescript",
+        "sass",
+        "pwa",
+        "vitest",
+        "jsdom",
+        "playwright",
+        "eslint",
+        "prettier",
+        "stylelint",
+        "npm",
+        "github.actions",
+        "renovate"
+      ],
+      "start": {"command": "ng serve", "declared_in": "package.json", "port": null},
+      "build": {"command": "ng build", "declared_in": "package.json"},
+      "lint": {"command": "npm run eslint && npm run lint:sass && npm run typecheck:e2e && npm run prettier -- --check", "declared_in": "package.json"},
+      "test": {"command": "npm run test:unit && npm run test:e2e", "declared_in": "package.json", "runner": "vitest+playwright"}
+    },
+    {
+      "name": ":",
+      "root": "android",
+      "tool": "gradle",
+      "manifest": "android/build.gradle",
+      "lockfile": null,
+      "languages": ["groovy", "shell", "batchfile"],
+      "toolchains": [
+        {"tool": "gradle", "version": "8.14.3", "declared_in": "android/gradle/wrapper/gradle-wrapper.properties"}
+      ],
+      "technologies": ["gradle", "android", "capacitorjs", "google-services"],
+      "start": null,
+      "build": null,
+      "test": null
+    },
+    {
+      "name": ":app",
+      "root": "android/app",
+      "tool": "gradle",
+      "manifest": "android/app/build.gradle",
+      "lockfile": null,
+      "languages": ["java", "groovy", "xml"],
+      "toolchains": [
+        {"tool": "java", "version": "21", "declared_in": "android/app/capacitor.build.gradle"}
+      ],
+      "technologies": ["android", "androidx", "capacitorjs", "gradle", "java", "junit", "espresso"],
+      "start": null,
+      "build": {"command": "./gradlew assembleDebug", "declared_in": "android/app/build.gradle"},
+      "test": {"command": "./gradlew testDebugUnitTest", "declared_in": "android/app/build.gradle", "runner": "junit", "source": "convention"}
+    },
+    {
+      "name": "App",
+      "root": "ios/App",
+      "tool": "xcode",
+      "manifest": "ios/App/App.xcodeproj/project.pbxproj",
+      "lockfile": "ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": ["swift", "xml"],
+      "toolchains": [
+        {"tool": "swift", "version": "5.0", "declared_in": "ios/App/App.xcodeproj/project.pbxproj"}
+      ],
+      "technologies": ["ios", "swift", "uikit", "xcode", "swiftpm", "capacitorjs"],
+      "start": null,
+      "build": null,
+      "test": null
+    },
+    {
+      "name": "CapApp-SPM",
+      "root": "ios/App/CapApp-SPM",
+      "tool": "swiftpm",
+      "manifest": "ios/App/CapApp-SPM/Package.swift",
+      "lockfile": "ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": ["swift"],
+      "toolchains": [
+        {"tool": "swift", "version": "5.9", "declared_in": "ios/App/CapApp-SPM/Package.swift"}
+      ],
+      "technologies": ["ios", "swift", "swiftpm", "capacitorjs"],
+      "start": null,
+      "build": null,
+      "test": null
+    }
+  ],
+  "module_edges": [
+    {"from": ":", "to": ":app", "kind": "gradle-subproject", "at": "android/settings.gradle:1"},
+    {"from": "App", "to": "CapApp-SPM", "kind": "swiftpm-local-package", "at": "ios/App/App.xcodeproj/project.pbxproj:365"},
+    {"from": ":app", "to": "ionic-angular-conference-app", "kind": "capacitor-web-bundle", "at": "capacitor.config.ts:6", "note": "npx cap sync copies www/ from angular.json into android/app/src/main/assets/public"},
+    {"from": "App", "to": "ionic-angular-conference-app", "kind": "capacitor-web-bundle", "at": "capacitor.config.ts:6", "note": "npx cap sync copies www/ from angular.json into ios/App/App/public"}
+  ],
+  "externals": [
+    {
+      "name": "OpenStreetMap",
+      "type": "servizio o API",
+      "url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      "declared_in": ["src/app/pages/map/map.ts:102"],
+      "used_by": ["src/app/pages/map/map.ts::MapPage.initializeMap"]
+    },
+    {
+      "name": "unpkg",
+      "type": "servizio o API",
+      "url": "https://unpkg.com",
+      "declared_in": ["src/app/pages/map/map.ts:92", "src/app/pages/map/map.ts:96"],
+      "used_by": ["src/app/pages/map/map.ts::MapPage.initializeMap"]
+    },
+    {
+      "name": "Gravatar",
+      "registry": "gravatar",
+      "type": "servizio o API",
+      "url": "https://www.gravatar.com/avatar?d=mm&s=140",
+      "declared_in": ["src/app/pages/account/account.html:14"],
+      "used_by": ["src/app/pages/account/account.html"]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/CI.yml", ".github/workflows/capacitor-sync.yml"],
+      "used_by": []
+    },
+    {
+      "name": "Renovate",
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": ["renovate.json"],
+      "used_by": []
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com",
+      "declared_in": ["ios/App/CapApp-SPM/Package.swift:14", ".github/workflows/capacitor-sync.yml:51"],
+      "used_by": ["ios/App/CapApp-SPM/Package.swift", ".github/workflows/capacitor-sync.yml"]
+    },
+    {
+      "name": "npm",
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": ["package.json", "package-lock.json", ".github/workflows/CI.yml:27"],
+      "used_by": [".github/workflows/CI.yml", ".github/workflows/capacitor-sync.yml"]
+    },
+    {
+      "name": "Google Maven",
+      "type": "servizio o API",
+      "declared_in": ["android/build.gradle:6", "android/build.gradle:22"],
+      "used_by": ["android/build.gradle", "android/app/build.gradle"]
+    },
+    {
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "declared_in": ["android/build.gradle:7", "android/build.gradle:23"],
+      "used_by": ["android/build.gradle", "android/app/build.gradle"]
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/", "literal": "path: ''", "kind": "redirect to /tutorial", "handler": null, "at": "src/app/app.routes.ts:9"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/tutorial", "literal": "tutorial", "kind": "client page", "handler": "src/app/pages/tutorial/tutorial.ts::TutorialPage", "at": "src/app/app.routes.ts:36", "middleware": "src/app/providers/check-tutorial.guard.ts::checkTutorialGuard"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/account", "literal": "account", "kind": "client page", "handler": "src/app/pages/account/account.ts::AccountPage", "at": "src/app/app.routes.ts:14", "middleware": "src/app/providers/check-logged-in.guard.ts::checkLoggedInGuard", "auth": "client-side Preferences hasLoggedIn"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/support", "literal": "support", "kind": "client page", "handler": "src/app/pages/support/support.ts::SupportPage", "at": "src/app/app.routes.ts:19", "middleware": "src/app/providers/can-deactivate-support.guard.ts::canDeactivateSupportPage"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/login", "literal": "login", "kind": "client page", "handler": "src/app/pages/login/login.ts::LoginPage", "at": "src/app/app.routes.ts:24"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/signup", "literal": "signup", "kind": "client page", "handler": "src/app/pages/signup/signup.ts::SignupPage", "at": "src/app/app.routes.ts:28"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs", "literal": "redirectTo: '/app/tabs/schedule'", "kind": "redirect to /app/tabs/schedule", "handler": "src/app/pages/tabs-page/tabs-page.ts::TabsPage", "at": "src/app/pages/tabs-page/routes.ts:55", "prefix_at": "src/app/app.routes.ts:32"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "literal": "schedule", "kind": "client page", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "at": "src/app/pages/tabs-page/routes.ts:11", "prefix_at": "src/app/app.routes.ts:32"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule/session/:sessionId", "literal": "session/:sessionId", "kind": "client page", "handler": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage", "at": "src/app/pages/tabs-page/routes.ts:18", "prefix_at": "src/app/app.routes.ts:32"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers", "literal": "speakers", "kind": "client page", "handler": "src/app/pages/speaker-list/speaker-list.ts::SpeakerListPage", "at": "src/app/pages/tabs-page/routes.ts:24", "prefix_at": "src/app/app.routes.ts:32"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers/session/:sessionId", "literal": "session/:sessionId", "kind": "client page", "handler": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage", "at": "src/app/pages/tabs-page/routes.ts:31", "prefix_at": "src/app/app.routes.ts:32"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers/speaker-details/:speakerId", "literal": "speaker-details/:speakerId", "kind": "client page", "handler": "src/app/pages/speaker-detail/speaker-detail.ts::SpeakerDetailPage", "at": "src/app/pages/tabs-page/routes.ts:35", "prefix_at": "src/app/app.routes.ts:32"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/map", "literal": "map", "kind": "client page", "handler": "src/app/pages/map/map.ts::MapPage", "at": "src/app/pages/tabs-page/routes.ts:41", "prefix_at": "src/app/app.routes.ts:32"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/about", "literal": "about", "kind": "client page", "handler": "src/app/pages/about/about.ts::AboutPage", "at": "src/app/pages/tabs-page/routes.ts:45", "prefix_at": "src/app/app.routes.ts:32"},
+      {"module": "ionic-angular-conference-app", "method": "GET", "path": "/assets/data/data.json", "literal": "\"input\": \"src/assets\"", "kind": "static data asset", "handler": null, "static": "src/assets/data/data.json", "at": "angular.json:64"}
+    ],
+    "page": [
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/tutorial/tutorial.html", "route": "/tutorial", "title": "Welcome to ICA", "rendered_by": "src/app/pages/tutorial/tutorial.ts::TutorialPage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/schedule/schedule.html", "route": "/app/tabs/schedule", "title": "Schedule", "layout": "TabsPage", "rendered_by": "src/app/pages/schedule/schedule.ts::SchedulePage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/schedule-filter/schedule-filter.html", "route": null, "kind": "modal", "title": "Filter Sessions", "rendered_by": "src/app/pages/schedule-filter/schedule-filter.ts::ScheduleFilterPage", "opened_by": "src/app/pages/schedule/schedule.ts::SchedulePage.presentFilter"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/session-detail/session-detail.html", "route": "/app/tabs/schedule/session/:sessionId", "also": "/app/tabs/speakers/session/:sessionId", "title": "{session.name}", "layout": "TabsPage", "rendered_by": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/speaker-list/speaker-list.html", "route": "/app/tabs/speakers", "title": "Speakers", "layout": "TabsPage", "rendered_by": "src/app/pages/speaker-list/speaker-list.ts::SpeakerListPage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/speaker-detail/speaker-detail.html", "route": "/app/tabs/speakers/speaker-details/:speakerId", "title": "{speaker.name}", "layout": "TabsPage", "rendered_by": "src/app/pages/speaker-detail/speaker-detail.ts::SpeakerDetailPage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/map/map.ts", "route": "/app/tabs/map", "title": "Map", "layout": "TabsPage", "rendered_by": "src/app/pages/map/map.ts::MapPage", "note": "inline template; src/app/pages/map/map.html is unused"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/about/about.html", "route": "/app/tabs/about", "title": "About", "layout": "TabsPage", "rendered_by": "src/app/pages/about/about.ts::AboutPage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/about-popover/about-popover.ts", "route": null, "kind": "popover", "title": null, "rendered_by": "src/app/pages/about-popover/about-popover.ts::PopoverPage", "opened_by": "src/app/pages/about/about.ts::AboutPage.presentPopover"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/login/login.html", "route": "/login", "title": "Login", "rendered_by": "src/app/pages/login/login.ts::LoginPage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/signup/signup.html", "route": "/signup", "title": "Signup", "rendered_by": "src/app/pages/signup/signup.ts::SignupPage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/account/account.html", "route": "/account", "title": "Account", "rendered_by": "src/app/pages/account/account.ts::AccountPage"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/support/support.html", "route": "/support", "title": "Support", "rendered_by": "src/app/pages/support/support.ts::SupportPage"}
+    ],
+    "layout": [
+      {"module": "ionic-angular-conference-app", "template": "src/app/app.component.html", "symbol": "src/app/app.component.ts::AppComponent", "at": "src/app/app.component.ts:67", "title": "Ionic Conference App"},
+      {"module": "ionic-angular-conference-app", "template": "src/app/pages/tabs-page/tabs-page.html", "symbol": "src/app/pages/tabs-page/tabs-page.ts::TabsPage", "at": "src/app/pages/tabs-page/tabs-page.ts:11"}
+    ],
+    "action": [
+      {"label": "Schedule / Speakers / Map / About (side menu)", "in": "src/app/app.component.html", "at": "src/app/app.component.html:9", "does": "navigates to /app/tabs/schedule, /app/tabs/speakers, /app/tabs/map, or /app/tabs/about"},
+      {"label": "Account (side menu)", "in": "src/app/app.component.html", "at": "src/app/app.component.html:22", "does": "navigates to /account (when logged in)"},
+      {"label": "Support (side menu, logged in)", "in": "src/app/app.component.html", "at": "src/app/app.component.html:29", "does": "navigates to /support"},
+      {"label": "Logout (side menu)", "in": "src/app/app.component.html", "at": "src/app/app.component.html:36", "does": "clears Preferences session and navigates to /app/tabs/schedule", "handler": "src/app/app.component.ts::AppComponent.logout"},
+      {"label": "Login (side menu)", "in": "src/app/app.component.html", "at": "src/app/app.component.html:43", "does": "navigates to /login (when logged out)"},
+      {"label": "Support (side menu, logged out)", "in": "src/app/app.component.html", "at": "src/app/app.component.html:50", "does": "navigates to /support"},
+      {"label": "Signup (side menu)", "in": "src/app/app.component.html", "at": "src/app/app.component.html:57", "does": "navigates to /signup (when logged out)"},
+      {"label": "Dark Mode", "in": "src/app/app.component.html", "at": "src/app/app.component.html:66", "does": "toggles ion-palette-dark on documentElement", "handler": "src/app/app.component.ts::AppComponent.toggleDarkMode"},
+      {"label": "Show Tutorial", "in": "src/app/app.component.html", "at": "src/app/app.component.html:73", "does": "sets ion_did_tutorial='false' and navigates to /tutorial", "handler": "src/app/app.component.ts::AppComponent.openTutorial"},
+      {"label": "Schedule tab", "in": "src/app/pages/tabs-page/tabs-page.html", "at": "src/app/pages/tabs-page/tabs-page.html:3", "does": "opens /app/tabs/schedule"},
+      {"label": "Speakers tab", "in": "src/app/pages/tabs-page/tabs-page.html", "at": "src/app/pages/tabs-page/tabs-page.html:8", "does": "opens /app/tabs/speakers"},
+      {"label": "Map tab", "in": "src/app/pages/tabs-page/tabs-page.html", "at": "src/app/pages/tabs-page/tabs-page.html:13", "does": "opens /app/tabs/map"},
+      {"label": "About tab", "in": "src/app/pages/tabs-page/tabs-page.html", "at": "src/app/pages/tabs-page/tabs-page.html:18", "does": "opens /app/tabs/about"},
+      {"label": "Skip", "in": "src/app/pages/tutorial/tutorial.html", "at": "src/app/pages/tutorial/tutorial.html:4", "does": "navigates to /app/tabs/schedule and sets ion_did_tutorial='true'", "handler": "src/app/pages/tutorial/tutorial.ts::TutorialPage.startApp"},
+      {"label": "Continue", "in": "src/app/pages/tutorial/tutorial.html", "at": "src/app/pages/tutorial/tutorial.html:44", "does": "navigates to /app/tabs/schedule and sets ion_did_tutorial='true'", "handler": "src/app/pages/tutorial/tutorial.ts::TutorialPage.startApp"},
+      {"label": "All / Favorites segment", "in": "src/app/pages/schedule/schedule.html", "at": "src/app/pages/schedule/schedule.html:8", "does": "switches timeline between all and favorited sessions", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.updateSchedule"},
+      {"label": "Search", "in": "src/app/pages/schedule/schedule.html", "at": "src/app/pages/schedule/schedule.html:15", "does": "filters timeline by session name", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.updateSchedule"},
+      {"label": "Filter", "in": "src/app/pages/schedule/schedule.html", "at": "src/app/pages/schedule/schedule.html:29", "does": "opens Filter Sessions modal", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.presentFilter"},
+      {"label": "Session item", "in": "src/app/pages/schedule/schedule.html", "at": "src/app/pages/schedule/schedule.html:70", "does": "navigates to /app/tabs/schedule/session/:sessionId"},
+      {"label": "Favorite (swipe)", "in": "src/app/pages/schedule/schedule.html", "at": "src/app/pages/schedule/schedule.html:78", "does": "adds session to favorites or prompts to remove", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.addFavorite"},
+      {"label": "Remove (swipe)", "in": "src/app/pages/schedule/schedule.html", "at": "src/app/pages/schedule/schedule.html:80", "does": "prompts to remove session from favorites", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.removeFavorite"},
+      {"label": "Share FAB (Vimeo / Instagram / Twitter / Facebook)", "in": "src/app/pages/schedule/schedule.html", "at": "src/app/pages/schedule/schedule.html:98", "does": "displays simulated 1-second Posting loading spinner", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage.openSocial"},
+      {"label": "Cancel / Reset / Done / Select All / Deselect All", "in": "src/app/pages/schedule-filter/schedule-filter.html", "at": "src/app/pages/schedule-filter/schedule-filter.html:14", "does": "updates or dismisses excluded conference tracks", "handler": "src/app/pages/schedule-filter/schedule-filter.ts::ScheduleFilterPage.applyFilters"},
+      {"label": "Favorite star (Session Detail)", "in": "src/app/pages/session-detail/session-detail.html", "at": "src/app/pages/session-detail/session-detail.html:7", "does": "toggles session in UserService.favorites", "handler": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage.toggleFavorite"},
+      {"label": "Share (Session Detail)", "in": "src/app/pages/session-detail/session-detail.html", "at": "src/app/pages/session-detail/session-detail.html:14", "does": "opens share sheet copying window.location.href to clipboard", "handler": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage.shareSession"},
+      {"label": "Watch / Add to Calendar / Mark as Unwatched / Download Video / Leave Feedback", "in": "src/app/pages/session-detail/session-detail.html", "at": "src/app/pages/session-detail/session-detail.html:38", "does": "logs placeholder action name to console", "handler": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage.sessionClick"},
+      {"label": "Speaker header / About speaker", "in": "src/app/pages/speaker-list/speaker-list.html", "at": "src/app/pages/speaker-list/speaker-list.html:27", "does": "navigates to /app/tabs/speakers/speaker-details/:speakerId"},
+      {"label": "Speaker session link", "in": "src/app/pages/speaker-list/speaker-list.html", "at": "src/app/pages/speaker-list/speaker-list.html:42", "does": "navigates to /app/tabs/speakers/session/:sessionId"},
+      {"label": "Contact (Speaker Detail)", "in": "src/app/pages/speaker-detail/speaker-detail.html", "at": "src/app/pages/speaker-detail/speaker-detail.html:10", "does": "opens action sheet with mailto: and tel: links", "handler": "src/app/pages/speaker-detail/speaker-detail.ts::SpeakerDetailPage.openContact"},
+      {"label": "Share (Speaker Detail)", "in": "src/app/pages/speaker-detail/speaker-detail.html", "at": "src/app/pages/speaker-detail/speaker-detail.html:13", "does": "opens action sheet copying Twitter URL to clipboard", "handler": "src/app/pages/speaker-detail/speaker-detail.ts::SpeakerDetailPage.openSpeakerShare"},
+      {"label": "Twitter / GitHub / Instagram chips", "in": "src/app/pages/speaker-detail/speaker-detail.html", "at": "src/app/pages/speaker-detail/speaker-detail.html:42", "does": "opens external Twitter, GitHub, or Instagram profile via window.open", "handler": "src/app/pages/speaker-detail/speaker-detail.ts::SpeakerDetailPage.openExternalUrl"},
+      {"label": "More options (About)", "in": "src/app/pages/about/about.html", "at": "src/app/pages/about/about.html:8", "does": "opens PopoverPage with Ionic links and Support shortcut", "handler": "src/app/pages/about/about.ts::AboutPage.presentPopover"},
+      {"label": "Location select / Date picker (About)", "in": "src/app/pages/about/about.html", "at": "src/app/pages/about/about.html:38", "does": "switches displayed conference city banner, date, and Wi-Fi year"},
+      {"label": "Learn Ionic / Documentation / Showcase / GitHub Repo", "in": "src/app/pages/about-popover/about-popover.ts", "at": "src/app/pages/about-popover/about-popover.ts:8", "does": "opens external ionicframework.com or github.com link via window.open", "handler": "src/app/pages/about-popover/about-popover.ts::PopoverPage.close"},
+      {"label": "Support (About popover)", "in": "src/app/pages/about-popover/about-popover.ts", "at": "src/app/pages/about-popover/about-popover.ts:20", "does": "navigates to /support", "handler": "src/app/pages/about-popover/about-popover.ts::PopoverPage.support"},
+      {"label": "Login submit", "in": "src/app/pages/login/login.html", "at": "src/app/pages/login/login.html:48", "does": "persists demo login in Preferences and navigates to /app/tabs/schedule", "handler": "src/app/pages/login/login.ts::LoginPage.onLogin"},
+      {"label": "Signup button (Login page)", "in": "src/app/pages/login/login.html", "at": "src/app/pages/login/login.html:51", "does": "navigates to /signup", "handler": "src/app/pages/login/login.ts::LoginPage.onSignup"},
+      {"label": "Create (Signup submit)", "in": "src/app/pages/signup/signup.html", "at": "src/app/pages/signup/signup.html:45", "does": "persists demo signup in Preferences and navigates to /app/tabs/schedule", "handler": "src/app/pages/signup/signup.ts::SignupPage.onSignup"},
+      {"label": "Update Picture / Change Password", "in": "src/app/pages/account/account.html", "at": "src/app/pages/account/account.html:24", "does": "logs placeholder click to console", "handler": "src/app/pages/account/account.ts::AccountPage.updatePicture"},
+      {"label": "Change Username", "in": "src/app/pages/account/account.html", "at": "src/app/pages/account/account.html:25", "does": "prompts for username and saves it in Preferences", "handler": "src/app/pages/account/account.ts::AccountPage.changeUsername"},
+      {"label": "Support (Account page)", "in": "src/app/pages/account/account.html", "at": "src/app/pages/account/account.html:27", "does": "navigates to /support", "handler": "src/app/pages/account/account.ts::AccountPage.support"},
+      {"label": "Logout (Account page)", "in": "src/app/pages/account/account.html", "at": "src/app/pages/account/account.html:28", "does": "clears Preferences session and navigates to /login", "handler": "src/app/pages/account/account.ts::AccountPage.logout"},
+      {"label": "Submit (Support page)", "in": "src/app/pages/support/support.html", "at": "src/app/pages/support/support.html:16", "does": "resets form and shows confirmation toast without network call", "handler": "src/app/pages/support/support.ts::SupportPage.submit"}
+    ],
+    "main": [
+      {"module": "ionic-angular-conference-app", "symbol": "src/main.ts::bootstrapApplication", "at": "src/main.ts:24", "what": "bootstraps standalone Angular/Ionic app, router, HttpClient, and service worker"},
+      {"module": ":app", "symbol": "android/app/src/main/java/io/ionic/conference/angular/MainActivity.java::MainActivity", "at": "android/app/src/main/java/io/ionic/conference/angular/MainActivity.java:5", "what": "Android Capacitor launcher BridgeActivity"},
+      {"module": "App", "symbol": "ios/App/App/AppDelegate.swift::AppDelegate", "at": "ios/App/App/AppDelegate.swift:5", "what": "iOS UIApplicationMain delegate"},
+      {"module": "App", "symbol": "ios/App/App/SceneDelegate.swift::SceneDelegate", "at": "ios/App/App/SceneDelegate.swift:4", "what": "iOS UISceneDelegate mounting CAPBridgeViewController"}
+    ],
+    "event": [
+      {"module": "ionic-angular-conference-app", "name": "user:login", "handler": "src/app/app.component.ts::AppComponent.listenForLoginEvents", "at": "src/app/app.component.ts:164"},
+      {"module": "ionic-angular-conference-app", "name": "user:signup", "handler": "src/app/app.component.ts::AppComponent.listenForLoginEvents", "at": "src/app/app.component.ts:168"},
+      {"module": "ionic-angular-conference-app", "name": "user:logout", "handler": "src/app/app.component.ts::AppComponent.listenForLoginEvents", "at": "src/app/app.component.ts:172"},
+      {"module": "ionic-angular-conference-app", "name": "swUpdate.versionUpdates", "handler": "src/app/app.component.ts::AppComponent.ngOnInit", "at": "src/app/app.component.ts:121"},
+      {"module": "ionic-angular-conference-app", "name": "platform.ready", "handler": "src/app/app.component.ts::AppComponent.initializeApp", "at": "src/app/app.component.ts:143"},
+      {"module": "ionic-angular-conference-app", "name": "pull_request", "at": ".github/workflows/CI.yml:7", "what": "GitHub Actions CI trigger"},
+      {"module": "ionic-angular-conference-app", "name": "push (renovate/**capacitor**)", "at": ".github/workflows/capacitor-sync.yml:7", "what": "GitHub Actions Capacitor sync trigger"}
+    ],
+    "scheduled": [
+      {"module": "ionic-angular-conference-app", "name": "Renovate dependency updates", "schedule": "* 6-10 * * 1 (America/New_York)", "at": "renovate.json:10"},
+      {"module": "ionic-angular-conference-app", "name": "Renovate lockfile maintenance", "schedule": "before 4am on monday", "at": "renovate.json:18"},
+      {"module": "ionic-angular-conference-app", "name": "Renovate Angular monthly group", "schedule": "* 6-10 1 * * (America/New_York)", "at": "renovate.json:34"}
+    ],
+    "test": [
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/app.component.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/account/account.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/login/login.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/schedule/schedule.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/schedule-filter/schedule-filter.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/session-detail/session-detail.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/signup/signup.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/speaker-detail/speaker-detail.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/speaker-list/speaker-list.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/support/support.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/tabs-page/tabs-page.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/pages/tutorial/tutorial.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/providers/can-deactivate-support.guard.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/providers/check-logged-in.guard.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/providers/check-tutorial.guard.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/providers/conference.service.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/providers/location.service.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "vitest", "at": "src/app/providers/user.service.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "playwright", "at": "e2e/account.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "playwright", "at": "e2e/navigation.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "playwright", "at": "e2e/schedule.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "playwright", "at": "e2e/session-detail.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "playwright", "at": "e2e/speakers.spec.ts"},
+      {"module": "ionic-angular-conference-app", "runner": "playwright", "at": "e2e/tutorial.spec.ts"},
+      {"module": ":app", "runner": "junit", "at": "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java"},
+      {"module": ":app", "runner": "espresso", "at": "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java"}
+    ]
+  },
+  "routes": [
+    {"caller": "src/app/providers/conference.service.ts:31", "module": "ionic-angular-conference-app", "method": "GET", "path": "/assets/data/data.json", "handler": null, "kind": "HttpClient.get static asset"},
+    {"caller": "e2e/tutorial.spec.ts:16", "module": "ionic-angular-conference-app", "method": "GET", "path": "/", "handler": null, "kind": "e2e navigation"},
+    {"caller": "src/app/app.routes.ts:10", "module": "ionic-angular-conference-app", "method": "GET", "path": "/tutorial", "handler": "src/app/pages/tutorial/tutorial.ts::TutorialPage", "kind": "redirect"},
+    {"caller": "src/app/app.component.ts:188", "module": "ionic-angular-conference-app", "method": "GET", "path": "/tutorial", "handler": "src/app/pages/tutorial/tutorial.ts::TutorialPage", "kind": "router navigation"},
+    {"caller": "src/app/app.component.ts:78", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "side menu link"},
+    {"caller": "src/app/pages/tabs-page/tabs-page.html:3", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "tab button"},
+    {"caller": "src/app/pages/tabs-page/routes.ts:55", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "redirect"},
+    {"caller": "src/app/providers/check-tutorial.guard.ts:14", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "guard redirect"},
+    {"caller": "src/app/pages/tutorial/tutorial.ts:29", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "router navigation"},
+    {"caller": "src/app/pages/tutorial/tutorial.ts:36", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "redirect"},
+    {"caller": "src/app/pages/login/login.ts:51", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "router navigation"},
+    {"caller": "src/app/pages/signup/signup.ts:51", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "router navigation"},
+    {"caller": "src/app/app.component.ts:179", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "router navigation"},
+    {"caller": "src/app/pages/session-detail/session-detail.ts:79", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "back button defaultHref"},
+    {"caller": "e2e/helpers.ts:24", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule", "handler": "src/app/pages/schedule/schedule.ts::SchedulePage", "kind": "e2e navigation"},
+    {"caller": "src/app/pages/schedule/schedule.html:70", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule/session/:sessionId", "handler": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage", "kind": "routerLink"},
+    {"caller": "e2e/session-detail.spec.ts:34", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/schedule/session/:sessionId", "handler": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage", "kind": "e2e navigation"},
+    {"caller": "src/app/app.component.ts:83", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers", "handler": "src/app/pages/speaker-list/speaker-list.ts::SpeakerListPage", "kind": "side menu link"},
+    {"caller": "src/app/pages/tabs-page/tabs-page.html:8", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers", "handler": "src/app/pages/speaker-list/speaker-list.ts::SpeakerListPage", "kind": "tab button"},
+    {"caller": "src/app/pages/speaker-detail/speaker-detail.html:5", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers", "handler": "src/app/pages/speaker-list/speaker-list.ts::SpeakerListPage", "kind": "back button defaultHref"},
+    {"caller": "src/app/pages/speaker-list/speaker-list.html:42", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers/session/:sessionId", "handler": "src/app/pages/session-detail/session-detail.ts::SessionDetailPage", "kind": "routerLink"},
+    {"caller": "src/app/pages/speaker-list/speaker-list.html:27", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers/speaker-details/:speakerId", "handler": "src/app/pages/speaker-detail/speaker-detail.ts::SpeakerDetailPage", "kind": "routerLink"},
+    {"caller": "src/app/pages/speaker-list/speaker-list.html:49", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/speakers/speaker-details/:speakerId", "handler": "src/app/pages/speaker-detail/speaker-detail.ts::SpeakerDetailPage", "kind": "routerLink"},
+    {"caller": "src/app/app.component.ts:88", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/map", "handler": "src/app/pages/map/map.ts::MapPage", "kind": "side menu link"},
+    {"caller": "src/app/pages/tabs-page/tabs-page.html:13", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/map", "handler": "src/app/pages/map/map.ts::MapPage", "kind": "tab button"},
+    {"caller": "e2e/navigation.spec.ts:90", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/map", "handler": "src/app/pages/map/map.ts::MapPage", "kind": "e2e navigation"},
+    {"caller": "src/app/app.component.ts:93", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/about", "handler": "src/app/pages/about/about.ts::AboutPage", "kind": "side menu link"},
+    {"caller": "src/app/pages/tabs-page/tabs-page.html:18", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/about", "handler": "src/app/pages/about/about.ts::AboutPage", "kind": "tab button"},
+    {"caller": "e2e/navigation.spec.ts:103", "module": "ionic-angular-conference-app", "method": "GET", "path": "/app/tabs/about", "handler": "src/app/pages/about/about.ts::AboutPage", "kind": "e2e navigation"},
+    {"caller": "src/app/app.component.html:43", "module": "ionic-angular-conference-app", "method": "GET", "path": "/login", "handler": "src/app/pages/login/login.ts::LoginPage", "kind": "routerLink"},
+    {"caller": "src/app/providers/check-logged-in.guard.ts:16", "module": "ionic-angular-conference-app", "method": "GET", "path": "/login", "handler": "src/app/pages/login/login.ts::LoginPage", "kind": "guard redirect"},
+    {"caller": "src/app/pages/account/account.ts:82", "module": "ionic-angular-conference-app", "method": "GET", "path": "/login", "handler": "src/app/pages/login/login.ts::LoginPage", "kind": "router navigation"},
+    {"caller": "e2e/helpers.ts:44", "module": "ionic-angular-conference-app", "method": "GET", "path": "/login", "handler": "src/app/pages/login/login.ts::LoginPage", "kind": "e2e navigation"},
+    {"caller": "src/app/app.component.html:57", "module": "ionic-angular-conference-app", "method": "GET", "path": "/signup", "handler": "src/app/pages/signup/signup.ts::SignupPage", "kind": "routerLink"},
+    {"caller": "src/app/pages/login/login.ts:59", "module": "ionic-angular-conference-app", "method": "GET", "path": "/signup", "handler": "src/app/pages/signup/signup.ts::SignupPage", "kind": "router navigation"},
+    {"caller": "e2e/account.spec.ts:177", "module": "ionic-angular-conference-app", "method": "GET", "path": "/signup", "handler": "src/app/pages/signup/signup.ts::SignupPage", "kind": "e2e navigation"},
+    {"caller": "src/app/app.component.html:22", "module": "ionic-angular-conference-app", "method": "GET", "path": "/account", "handler": "src/app/pages/account/account.ts::AccountPage", "kind": "routerLink"},
+    {"caller": "e2e/account.spec.ts:66", "module": "ionic-angular-conference-app", "method": "GET", "path": "/account", "handler": "src/app/pages/account/account.ts::AccountPage", "kind": "e2e navigation"},
+    {"caller": "src/app/app.component.html:29", "module": "ionic-angular-conference-app", "method": "GET", "path": "/support", "handler": "src/app/pages/support/support.ts::SupportPage", "kind": "routerLink"},
+    {"caller": "src/app/app.component.html:50", "module": "ionic-angular-conference-app", "method": "GET", "path": "/support", "handler": "src/app/pages/support/support.ts::SupportPage", "kind": "routerLink"},
+    {"caller": "src/app/pages/account/account.ts:86", "module": "ionic-angular-conference-app", "method": "GET", "path": "/support", "handler": "src/app/pages/support/support.ts::SupportPage", "kind": "router navigation"},
+    {"caller": "src/app/pages/about-popover/about-popover.ts:33", "module": "ionic-angular-conference-app", "method": "GET", "path": "/support", "handler": "src/app/pages/support/support.ts::SupportPage", "kind": "router navigation"}
+  ],
+  "external_calls": [
+    {"caller": "src/app/pages/map/map.ts:102", "to": "OpenStreetMap", "method": "GET", "path": "/{z}/{x}/{y}.png", "what": "Leaflet tile layer imagery for the Madison venue map"},
+    {"caller": "src/app/pages/map/map.ts:92", "to": "unpkg", "method": "GET", "path": "/leaflet@1.9.4/dist/images/marker-icon.png", "what": "Leaflet default marker icon PNG"},
+    {"caller": "src/app/pages/map/map.ts:96", "to": "unpkg", "method": "GET", "path": "/leaflet@1.9.4/dist/images/marker-shadow.png", "what": "Leaflet default marker shadow PNG"},
+    {"caller": "src/app/pages/account/account.html:14", "to": "Gravatar", "method": "GET", "path": "/avatar?d=mm&s=140", "what": "Default 140px mystery-person avatar image on Account page"},
+    {"caller": ".github/workflows/CI.yml:27", "to": "npm", "what": "installs locked npm packages via npm ci"},
+    {"caller": ".github/workflows/capacitor-sync.yml:34", "to": "npm", "what": "installs locked npm packages via npm ci"},
+    {"caller": "ios/App/CapApp-SPM/Package.swift:14", "to": "GitHub", "what": "SwiftPM dependency fetch of ionic-team/capacitor-swift-pm.git exact 8.6.2"},
+    {"caller": ".github/workflows/capacitor-sync.yml:51", "to": "GitHub", "what": "pushes synced android/ and ios/ changes back to the Renovate branch"},
+    {"caller": "android/build.gradle:6", "to": "Google Maven", "what": "resolves Android Gradle Plugin, Google Services plugin, and AndroidX artifacts"},
+    {"caller": "android/build.gradle:7", "to": "Maven Central", "what": "resolves JUnit and JVM build dependencies"}
+  ],
+  "stores": {
+    "capacitor-preferences/hasLoggedIn": {
+      "node_type": "entità",
+      "kind": "Capacitor Preferences key (localStorage on web, SharedPreferences on Android, UserDefaults on iOS)",
+      "declared_in": ["src/app/providers/user.service.ts:9"],
+      "writes": [
+        "src/app/providers/user.service.ts::UserService.login",
+        "src/app/providers/user.service.ts::UserService.signup",
+        "src/app/providers/user.service.ts::UserService.logout"
+      ],
+      "reads": [
+        "src/app/providers/user.service.ts::UserService.isLoggedIn"
+      ],
+      "through": {
+        "writes": [
+          "src/app/pages/login/login.ts::LoginPage.onLogin",
+          "src/app/pages/signup/signup.ts::SignupPage.onSignup",
+          "src/app/pages/account/account.ts::AccountPage.logout",
+          "src/app/app.component.ts::AppComponent.logout"
+        ],
+        "reads": [
+          "src/app/app.component.ts::AppComponent.checkLoginStatus",
+          "src/app/providers/check-logged-in.guard.ts::checkLoggedInGuard"
+        ]
+      }
+    },
+    "capacitor-preferences/username": {
+      "node_type": "entità",
+      "kind": "Capacitor Preferences key",
+      "declared_in": ["src/app/providers/user.service.ts:52"],
+      "writes": [
+        "src/app/providers/user.service.ts::UserService.setUsername",
+        "src/app/providers/user.service.ts::UserService.logout"
+      ],
+      "reads": [
+        "src/app/providers/user.service.ts::UserService.getUsername"
+      ],
+      "through": {
+        "writes": [
+          "src/app/providers/user.service.ts::UserService.login",
+          "src/app/providers/user.service.ts::UserService.signup",
+          "src/app/pages/account/account.ts::AccountPage.changeUsername"
+        ],
+        "reads": [
+          "src/app/pages/account/account.ts::AccountPage.getUsername"
+        ]
+      }
+    },
+    "capacitor-preferences/ion_did_tutorial": {
+      "node_type": "entità",
+      "kind": "Capacitor Preferences key",
+      "declared_in": [
+        "src/app/pages/tutorial/tutorial.ts:30",
+        "src/app/providers/check-tutorial.guard.ts:10"
+      ],
+      "writes": [
+        "src/app/pages/tutorial/tutorial.ts::TutorialPage.startApp",
+        "src/app/app.component.ts::AppComponent.openTutorial"
+      ],
+      "reads": [
+        "src/app/providers/check-tutorial.guard.ts::checkTutorialGuard",
+        "src/app/pages/tutorial/tutorial.ts::TutorialPage.ionViewWillEnter",
+        "src/app/app.component.ts::AppComponent.openTutorial"
+      ]
+    },
+    "memory/favorites": {
+      "node_type": "entità",
+      "kind": "In-memory string array on UserService (not persisted across reloads)",
+      "declared_in": ["src/app/providers/user.service.ts:8"],
+      "writes": [
+        "src/app/providers/user.service.ts::UserService.addFavorite",
+        "src/app/providers/user.service.ts::UserService.removeFavorite"
+      ],
+      "reads": [
+        "src/app/providers/user.service.ts::UserService.hasFavorite"
+      ],
+      "through": {
+        "writes": [
+          "src/app/pages/schedule/schedule.ts::SchedulePage.addFavorite",
+          "src/app/pages/schedule/schedule.ts::SchedulePage.removeFavorite",
+          "src/app/pages/session-detail/session-detail.ts::SessionDetailPage.toggleFavorite"
+        ],
+        "reads": [
+          "src/app/providers/conference.service.ts::ConferenceService.filterSession",
+          "src/app/pages/schedule/schedule.ts::SchedulePage.addFavorite",
+          "src/app/pages/session-detail/session-detail.ts::SessionDetailPage.ionViewWillEnter",
+          "src/app/pages/session-detail/session-detail.ts::SessionDetailPage.toggleFavorite"
+        ]
+      }
+    },
+    "memory/conference-data-cache": {
+      "node_type": "entità",
+      "kind": "In-memory cached ConferenceData object on ConferenceService",
+      "declared_in": ["src/app/providers/conference.service.ts:25"],
+      "writes": ["src/app/providers/conference.service.ts::ConferenceService.processData"],
+      "reads": ["src/app/providers/conference.service.ts::ConferenceService.load"]
+    },
+    "memory/locations-subject": {
+      "node_type": "entità",
+      "kind": "RxJS BehaviorSubject<Location[]> on LocationService",
+      "declared_in": ["src/app/providers/location.service.ts:15"],
+      "writes": ["src/app/providers/location.service.ts::LocationService.loadLocations"],
+      "reads": [
+        "src/app/providers/location.service.ts::LocationService.getLocations",
+        "src/app/providers/location.service.ts::LocationService.getCenterLocation"
+      ]
+    },
+    "assets/data.json": {
+      "node_type": "filesystem",
+      "kind": "Static JSON conference catalog bundled under www/assets/data/data.json",
+      "declared_in": ["src/assets/data/data.json", "angular.json:64"],
+      "writes": [],
+      "reads": ["src/app/providers/conference.service.ts::ConferenceService.load"]
+    },
+    "dom/dark-mode-class": {
+      "node_type": "entità",
+      "kind": "CSS class ion-palette-dark on document.documentElement and ion-app (in-memory only)",
+      "declared_in": ["src/app/app.component.ts:98", "src/app/app.component.html:1"],
+      "writes": [
+        "src/app/app.component.ts::AppComponent.toggleDarkMode",
+        "src/app/app.component.html:1"
+      ],
+      "reads": ["src/global.scss:45"]
+    }
+  },
+  "config": [
+    {"key": "CI", "declared_in": ["playwright.config.ts:8"], "reads": ["playwright.config.ts:8", "playwright.config.ts:9", "playwright.config.ts:10", "playwright.config.ts:29", "playwright.config.ts:31"], "note": "switches Playwright retries, reporters, production Angular serve configuration, and reuseExistingServer"},
+    {"key": "IONITRON_GITHUB_TOKEN", "kind": "GitHub Actions repository secret", "declared_in": [".github/workflows/capacitor-sync.yml:28"], "reads": [".github/workflows/capacitor-sync.yml:28"]},
+    {"key": "environment.production", "kind": "Angular build-time file replacement constant", "declared_in": ["src/environments/environment.ts:6", "src/environments/environment.prod.ts:2", "angular.json:41"], "reads": ["src/main.ts:20", "src/main.ts:34"]},
+    {"key": "capacitor.config.ts", "kind": "Capacitor appId, appName, webDir, and SplashScreen plugin configuration", "declared_in": ["capacitor.config.ts:3"], "reads": []},
+    {"key": "CAPACITOR_DEBUG", "kind": "Xcode build setting", "value": "true", "declared_in": ["ios/debug.xcconfig:1"], "reads": ["ios/App/App/Info.plist:5"]},
+    {"key": "android/variables.gradle", "kind": "Gradle ext version properties for Android SDK and AndroidX/JUnit/Espresso", "declared_in": ["android/variables.gradle:1"], "reads": ["android/build.gradle:18", "android/app/build.gradle:5", "android/app/build.gradle:35"]},
+    {"key": "google-services.json", "kind": "optional uncommitted Android Firebase config file", "declared_in": ["android/app/build.gradle:48"], "reads": ["android/app/build.gradle:49"]}
+  ],
+  "gaps": [
+    {"what": "tabs routes under /app/tabs/* are split across src/app/app.routes.ts ('app') and lazy-loaded src/app/pages/tabs-page/routes.ts ('tabs' and children)", "class": "prefix_elsewhere"},
+    {"what": "ScheduleFilterPage (modal) and PopoverPage (popover) are instantiated imperatively via Ionic ModalController and PopoverController rather than Angular router paths", "class": "indirect_call"},
+    {"what": "login, signup, and logout updates propagate from UserService to AppComponent through untyped window CustomEvent names ('user:login', 'user:signup', 'user:logout')", "class": "dynamic_dispatch"},
+    {"what": "UserService.HAS_SEEN_TUTORIAL ('hasSeenTutorial' at src/app/providers/user.service.ts:10) is declared but never used; tutorial completion actually uses the literal key 'ion_did_tutorial'", "class": "note"},
+    {"what": "src/app/pages/map/map.html and src/app/pages/map/map-dark-style.js are unused because MapPage declares an inline template and never imports darkStyle", "class": "no_caller_in_repository"},
+    {"what": "ConferenceService.getMap() (src/app/providers/conference.service.ts:154) has no runtime caller; LocationService.loadLocations() calls conference.load() directly", "class": "no_caller_in_repository"},
+    {"what": "@capacitor/app, @capacitor/haptics, and @capacitor/keyboard are installed and linked into Android Gradle and iOS CapApp-SPM but are never imported in src/", "class": "no_caller_in_repository"},
+    {"what": "Android Gradle (android/capacitor.settings.gradle, android/app/capacitor.build.gradle) and iOS SwiftPM (ios/App/CapApp-SPM/Package.swift) reference local plugin packages in node_modules/@capacitor/* and gitignored android/capacitor-cordova-android-plugins that only exist after npm install and npx cap sync", "class": "generated_outside_checkout"},
+    {"what": "Playwright E2E tests abort OpenStreetMap/unpkg network requests (e2e/navigation.spec.ts:89) and fulfill external Ionic/GitHub popup URLs (e2e/navigation.spec.ts:148) so the suite stays offline; observing live tiles and Gravatar avatars requires internet access", "class": "needs_live_service"},
+    {"what": "src/main.ts registers the Angular service worker ngsw-worker.js twice (ServiceWorkerModule.register at line 33 and provideServiceWorker at line 37)", "class": "note"},
+    {"what": "android/app/build.gradle:48 conditionally applies com.google.gms.google-services only when an uncommitted google-services.json file exists", "class": "note"}
+  ]
+}

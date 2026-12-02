@@ -289,6 +289,36 @@ class PassLifecycleTests(unittest.TestCase):
         self.assertEqual(resolve_edges.engine_command(self.manifest, report)[-3:],
                          ["--pass", "--report-out", str(report)])
 
+    def test_a_subfolder_run_passes_the_repository_root_to_the_stage_and_keeps_root_relative_paths(self):
+        """`T3.C.2`: a run targeting a subfolder of a repository keeps `store['root']` as `project_root` in `_stage`
+        and `code_graph.Snapshot.root`, matching the root-relative unit paths of `premap` and SCIP."""
+        from daodan.core import code_graph, mcp_service
+        git = shutil.which("git")
+        if not git:
+            self.skipTest("git required")
+        repo = Path(self.temp.name) / "subrepo"
+        (repo / "server").mkdir(parents=True)
+        (repo / "other").mkdir()
+        (repo / "server/app.py").write_text("def greet():\n    return 1\n", encoding="utf-8")
+        (repo / "other/skip.py").write_text("y = 2\n", encoding="utf-8")
+        subprocess.run([git, "-C", str(repo), "init", "-q"], check=True)
+        service = mcp_service.MapService(repo)
+        service.create_run("server", "sub", engine=False)
+        sub_manifest = repo / ".daodan/map/runs/sub/snapshot/manifest.sqlite"
+        with resolve_edges.open_snapshot(sub_manifest) as store:
+            self.assertEqual((Path(store["root"]).resolve(), store["target"]), (repo.resolve(), "server"))
+        seen = []
+        spec = engine_pass.ENGINE_LANGUAGES["python"]
+        args = resolve_edges._arguments([str(sub_manifest), "--engine", spec.name])
+        with mock.patch.object(resolve_edges, "index_stage",
+                               side_effect=lambda s, m, root, out=None: seen.append(root) or {"available": True}):
+            resolve_edges._stage(args, sub_manifest)
+        self.assertEqual(seen, [repo.resolve()])
+        with code_graph.Snapshot(sub_manifest) as snap:
+            self.assertEqual(snap.root, repo.resolve())
+            self.assertEqual(snap.checkout, {"server/app.py": "server/app.py"})
+            self.assertEqual(snap.rel, {"server/app.py": "server/app.py"})
+
     def test_a_fresh_store_starts_the_pass_only_when_asked_to_run_commands_and_tells_it_what(self):
         """With nothing to run a fresh store starts nothing; asked to run (`run_commands`), the pass starts on it and
         its command says what, so its static steps answer fresh and its dynamic step runs what is picked. A pass that

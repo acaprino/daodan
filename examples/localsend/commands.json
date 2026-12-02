@@ -1,0 +1,4485 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "localsend",
+  "commit": "d1e6198f401939a9b76854f406f7dbb27d67a808",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "test"
+      ],
+      "runner": "flutter_test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:59",
+      "has": "flutter test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter 3.41.9",
+            "at": ".github/workflows/ci.yml:43"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/ci.yml:50"
+        },
+        {
+          "root": "packages/localsend_isolates/rust_builder/cargokit/build_tool",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/ci.yml:53"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "analyze"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
+      ],
+      "what": "Runs the unit tests and the two widget tests of the app.",
+      "note": "The widget tests run in the same command without a device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "localsend_isolates",
+      "root": "packages/localsend_isolates",
+      "argv": [
+        "flutter",
+        "test"
+      ],
+      "runner": "flutter_test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:65",
+      "has": "flutter test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter 3.41.9",
+            "at": ".github/workflows/ci.yml:43"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "packages/localsend_isolates",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/ci.yml:62"
+        }
+      ],
+      "what": "Runs the tests of the isolate layer.",
+      "note": "Two of the four test files skip their tests when the library of the bridge crate was not built; CI does not build it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "localsend",
+      "root": "packages/core",
+      "argv": [
+        "cargo",
+        "test",
+        "--features",
+        "full"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:88",
+      "has": "cargo test --features full",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust of rust-toolchain.toml",
+            "at": ".github/workflows/ci.yml:73"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "toolchain",
+            "install",
+            "--profile",
+            "minimal"
+          ],
+          "declared_in": ".github/workflows/ci.yml:73"
+        },
+        {
+          "root": "packages/core",
+          "argv": [
+            "cargo",
+            "clippy",
+            "--features",
+            "full",
+            "--all-targets"
+          ],
+          "declared_in": ".github/workflows/ci.yml:85"
+        }
+      ],
+      "what": "Runs the unit tests and the ten integration test files of the core library.",
+      "note": "The feature flag is needed: without it the crate does not compile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "server",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--package",
+        "server"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:90",
+      "has": "cargo test --package server",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust of rust-toolchain.toml",
+            "at": ".github/workflows/ci.yml:73"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "toolchain",
+            "install",
+            "--profile",
+            "minimal"
+          ],
+          "declared_in": ".github/workflows/ci.yml:73"
+        }
+      ],
+      "what": "Runs the unit test of the signaling server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--package",
+        "localsend-cli"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "cli/Cargo.toml:2",
+      "has": "localsend-cli",
+      "evidence": [
+        "cli/src/main.rs:78",
+        "cli/src/storage/paired.rs:214"
+      ],
+      "what": "Runs the unit tests of the terminal client.",
+      "note": "CI only checks this crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend_app",
+      "interface": "App",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "flutter run",
+      "also_in": [
+        "CONTRIBUTING.md:23",
+        "CONTRIBUTING.md:39"
+      ],
+      "configured_in": "app/android/app/build.gradle:44",
+      "port": 53317,
+      "port_in": "packages/localsend_isolates/lib/constants.dart:14",
+      "surface": "android",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter of .fvmrc",
+            "at": ".fvmrc:2"
+          },
+          {
+            "name": "Rust",
+            "at": "README.md:157"
+          },
+          {
+            "name": "JDK 17",
+            "at": "app/android/app/build.gradle:31"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "README.md:160"
+        }
+      ],
+      "what": "Runs the app on a connected Android device, phone, tablet or TV.",
+      "note": "The words do not name the target: Flutter takes the connected device, or the one of its own -d option.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend_app",
+      "interface": "App",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "flutter run",
+      "also_in": [
+        "CONTRIBUTING.md:23",
+        "CONTRIBUTING.md:39"
+      ],
+      "configured_in": "app/windows/CMakeLists.txt:7",
+      "port": 53317,
+      "port_in": "packages/localsend_isolates/lib/constants.dart:14",
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter of .fvmrc",
+            "at": ".fvmrc:2"
+          },
+          {
+            "name": "Rust",
+            "at": "README.md:157"
+          }
+        ],
+        "files": [
+          {
+            "name": "app/windows/localsend_msix_helper.msix, built by makeappx",
+            "at": "app/windows/CMakeLists.txt:79"
+          }
+        ],
+        "env": [
+          {
+            "name": "APPDATA",
+            "at": "app/lib/provider/persistence_provider.dart:36"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "README.md:160"
+        }
+      ],
+      "what": "Runs the app on Windows.",
+      "note": "The words do not name the target: Flutter takes the host, or the one of its own -d option. The CMake install step wants the sparse package, which is not tracked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend_app",
+      "interface": "App",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "flutter run",
+      "also_in": [
+        "CONTRIBUTING.md:23",
+        "CONTRIBUTING.md:39"
+      ],
+      "configured_in": "app/linux/CMakeLists.txt:8",
+      "port": 53317,
+      "port_in": "packages/localsend_isolates/lib/constants.dart:14",
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter of .fvmrc",
+            "at": ".fvmrc:2"
+          },
+          {
+            "name": "Rust",
+            "at": "README.md:157"
+          },
+          {
+            "name": "clang, cmake, GTK 3, ninja and the app indicator library",
+            "at": ".github/workflows/build_linux_tar_x64.yml:35"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "README.md:160"
+        }
+      ],
+      "what": "Runs the app on Linux.",
+      "note": "Target: Linux. The words do not name it: Flutter takes the host, or the one of its own -d option.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend_app",
+      "interface": "App",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "flutter run",
+      "also_in": [
+        "CONTRIBUTING.md:23",
+        "CONTRIBUTING.md:39"
+      ],
+      "configured_in": "app/macos/Podfile:1",
+      "port": 53317,
+      "port_in": "packages/localsend_isolates/lib/constants.dart:14",
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter of .fvmrc",
+            "at": ".fvmrc:2"
+          },
+          {
+            "name": "Rust",
+            "at": "README.md:157"
+          },
+          {
+            "name": "CocoaPods",
+            "at": "app/macos/Podfile:1"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "README.md:160"
+        }
+      ],
+      "what": "Runs the app on macOS.",
+      "note": "Target: macOS. The words do not name it: Flutter takes the host, or the one of its own -d option.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend_app",
+      "interface": "App",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "flutter run",
+      "also_in": [
+        "CONTRIBUTING.md:23",
+        "CONTRIBUTING.md:39"
+      ],
+      "configured_in": "app/ios/Podfile:2",
+      "port": 53317,
+      "port_in": "packages/localsend_isolates/lib/constants.dart:14",
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter of .fvmrc",
+            "at": ".fvmrc:2"
+          },
+          {
+            "name": "Rust",
+            "at": "README.md:157"
+          },
+          {
+            "name": "CocoaPods",
+            "at": "app/ios/Podfile:2"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "README.md:160"
+        }
+      ],
+      "what": "Runs the app on an iPhone, an iPad or a simulator.",
+      "note": "Target: iOS, for which the list of surfaces has no word. Flutter takes the connected device, or the one of its own -d option.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend_app",
+      "interface": "App",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "flutter",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:49",
+      "has": "fvm flutter run",
+      "configured_in": ".fvmrc:2",
+      "port": 53317,
+      "port_in": "packages/localsend_isolates/lib/constants.dart:14",
+      "needs": {
+        "tools": [
+          {
+            "name": "fvm",
+            "at": "AGENTS.md:34"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "AGENTS.md:46"
+        }
+      ],
+      "what": "Runs the app with the pinned Flutter version.",
+      "note": "Every target, as the other starts of the app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "server",
+      "root": "/",
+      "argv": [
+        "/server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/Dockerfile:22",
+      "has": "ENTRYPOINT [\"/server\"]",
+      "port": 3000,
+      "port_in": "server/Dockerfile:21",
+      "needs": {
+        "commands": [
+          {
+            "name": "docker build -f server/Dockerfile .",
+            "at": "server/Dockerfile:2"
+          }
+        ]
+      },
+      "what": "Starts the signaling server in its image.",
+      "note": "The root is the one of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "server",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "server"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "server/Cargo.toml:2",
+      "has": "server",
+      "port": 3000,
+      "port_in": "server/src/main.rs:19",
+      "evidence": "server/src/main.rs:11",
+      "what": "Starts the signaling server from the source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend-cli",
+      "interface": "Event log",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "localsend-cli"
+      ],
+      "interactive": true,
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "cli/Cargo.toml:7",
+      "has": "localsend-cli",
+      "port": 53317,
+      "port_in": "cli/src/storage/config.rs:34",
+      "evidence": "cli/src/main.rs:67",
+      "what": "Starts the terminal client in the interactive mode.",
+      "note": "It writes its configuration, its identity and its pairings in the configuration folder of the user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend-cli",
+      "interface": "Device list",
+      "root": ".",
+      "argv": [
+        "localsend-cli",
+        "send",
+        "report.pdf",
+        "photo.jpg",
+        "./project-backup"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:192",
+      "has": "localsend-cli send report.pdf",
+      "configured_in": "cli/src/main.rs:18",
+      "port": 53317,
+      "port_in": "cli/src/storage/config.rs:34",
+      "what": "Opens the device list and sends the files of the command to the chosen device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "localsend-cli",
+        "send",
+        "--to",
+        "192.168.27.26",
+        "report.pdf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:203",
+      "has": "localsend-cli send --to 192.168.27.26",
+      "configured_in": "cli/src/main.rs:21",
+      "port": 53317,
+      "port_in": "cli/src/storage/config.rs:34",
+      "what": "Sends a file to a device without a keyboard, then ends.",
+      "note": "README.md:202 and 213 write the same with an alias and with a text.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend-cli",
+      "interface": "Download page",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "localsend-cli"
+      ],
+      "interactive": true,
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "cli/Cargo.toml:7",
+      "has": "localsend-cli",
+      "port": 53317,
+      "port_in": "cli/src/storage/config.rs:34",
+      "surface": "web",
+      "evidence": "cli/src/app/web_link.rs:37",
+      "what": "Serves the download page from the terminal client.",
+      "note": "The page is served after W+S and a choice of files, over plain HTTP.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend-cli",
+      "interface": "Upload page",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "localsend-cli"
+      ],
+      "interactive": true,
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "cli/Cargo.toml:7",
+      "has": "localsend-cli",
+      "port": 53317,
+      "port_in": "cli/src/storage/config.rs:34",
+      "surface": "web",
+      "evidence": "cli/src/app/web_link.rs:65",
+      "what": "Serves the upload page from the terminal client.",
+      "note": "The page is served after W+R, over plain HTTP.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend_app",
+      "interface": "Download page",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "flutter run",
+      "configured_in": "app/lib/pages/web_share_page.dart:76",
+      "port": 53317,
+      "port_in": "packages/localsend_isolates/lib/constants.dart:14",
+      "surface": "web",
+      "what": "Serves the download page from the app.",
+      "note": "The page is served while the app shows Share via link, over plain HTTP unless encryption is chosen there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend_app",
+      "interface": "Upload page",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "flutter run",
+      "configured_in": "app/lib/pages/web_share_page.dart:90",
+      "port": 53317,
+      "port_in": "packages/localsend_isolates/lib/constants.dart:14",
+      "surface": "web",
+      "what": "Serves the upload page from the app.",
+      "note": "The page is served while the app shows Receive via link, over plain HTTP unless encryption is chosen there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "app",
+      "argv": [
+        "flutter",
+        "run"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "ports": [
+        {
+          "service": "server",
+          "port": 3000,
+          "port_in": "server/src/main.rs:19"
+        },
+        {
+          "service": "localsend_app",
+          "port": 53317,
+          "port_in": "packages/localsend_isolates/lib/constants.dart:14"
+        },
+        {
+          "service": "localsend-cli",
+          "port": 53317,
+          "port_in": "cli/src/storage/config.rs:34"
+        }
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "run",
+            "--package",
+            "server"
+          ],
+          "declared_in": "server/Cargo.toml:2"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "run",
+            "--package",
+            "localsend-cli"
+          ],
+          "declared_in": "cli/Cargo.toml:7"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "README.md:160"
+        }
+      ],
+      "rests_on": [
+        "README.md:161",
+        "server/src/main.rs:32",
+        "cli/src/main.rs:67",
+        "app/lib/provider/network/webrtc/signaling_provider.dart:22"
+      ],
+      "why": "No file starts the parts together and none of them needs another: the server, the terminal client and the app are started one by one, on separate devices or with LOCALSEND_PORT changed, because the app and the terminal client share their default port.",
+      "what": "Starts the signaling server, the terminal client and the app.",
+      "note": "The app of this version does not connect to the signaling server, so the app and the terminal client are already a working system.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "targets": [
+        "localsend_app",
+        "localsend_isolates",
+        "typed_isolates"
+      ],
+      "root": "app",
+      "argv": [
+        "flutter",
+        "pub",
+        "get"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:26",
+      "has": "flutter pub get",
+      "also_in": [
+        ".github/workflows/ci.yml:50",
+        ".github/workflows/build_android_apk.yml:76",
+        ".github/workflows/build_linux_appimage_arm64.yml:58",
+        ".github/workflows/build_linux_appimage_x64.yml:57",
+        ".github/workflows/build_linux_tar_arm64.yml:55",
+        ".github/workflows/build_linux_tar_x64.yml:53",
+        ".github/workflows/build_windows_exe.yml:81",
+        ".github/workflows/build_windows_exe_unsigned.yml:49",
+        ".github/workflows/build_windows_zip_arm64.yml:74",
+        ".github/workflows/build_windows_zip_x64.yml:54"
+      ],
+      "what": "Installs the Dart dependencies of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "targets": [
+        "localsend_app",
+        "localsend_isolates",
+        "typed_isolates"
+      ],
+      "root": "app",
+      "argv": [
+        "flutter",
+        "pub",
+        "get"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:160",
+      "has": "flutter pub get",
+      "also_in": [
+        "CONTRIBUTING.md:21"
+      ],
+      "what": "Installs the Dart dependencies of the workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "targets": [
+        "localsend_app",
+        "localsend_isolates",
+        "typed_isolates"
+      ],
+      "root": ".",
+      "argv": [
+        "flutter",
+        "pub",
+        "get"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_android_apk.sh:26",
+      "has": "flutter pub get",
+      "inside": "support/scripts/compile_android_apk.sh",
+      "also_in": [
+        "support/scripts/compile_linux_appimage.sh:22"
+      ],
+      "what": "Installs the Dart dependencies before a local APK or AppImage build.",
+      "note": "The scripts run in a temporary copy of the repository root and do not enter the app folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "targets": [
+        "localsend_app",
+        "localsend_isolates",
+        "typed_isolates"
+      ],
+      "root": "app",
+      "argv": [
+        "fvm",
+        "flutter",
+        "pub",
+        "get"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_dmg.sh:9",
+      "has": "fvm flutter pub get",
+      "inside": "support/scripts/compile_mac_dmg.sh",
+      "also_in": [
+        "support/scripts/compile_mac_appstore.sh:7",
+        "support/scripts/compile_ios.sh:7",
+        "support/scripts/compile_android_appbundle.ps1:7",
+        "support/scripts/compile_windows_exe.ps1:8",
+        "support/scripts/compile_windows_zip.ps1:8",
+        "support/scripts/compile_windows_msix_signed.ps1:12",
+        "support/scripts/compile_windows_msix_store.ps1:6",
+        "AGENTS.md:46"
+      ],
+      "what": "Installs the Dart dependencies of the workspace with the pinned Flutter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "build_tool",
+      "root": "packages/localsend_isolates/rust_builder/cargokit/build_tool",
+      "argv": [
+        "flutter",
+        "pub",
+        "get"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:29",
+      "has": "flutter pub get",
+      "also_in": [
+        ".github/workflows/ci.yml:53"
+      ],
+      "what": "Installs the dependencies of the Cargokit build tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_isolates",
+      "root": "packages/localsend_isolates",
+      "argv": [
+        "flutter",
+        "pub",
+        "get"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:62",
+      "has": "flutter pub get",
+      "what": "Installs the dependencies of the isolate layer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "packages/localsend_isolates/rust",
+      "targets": [
+        "localsend_isolates"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "rust_lib_localsend_app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/localsend_isolates/test/task/server/cancel_session_repro_test.dart:39",
+      "has": "cargo build -p rust_lib_localsend_app",
+      "also_in": [
+        "packages/localsend_isolates/test/util/show_instance_test.dart:111"
+      ],
+      "what": "Builds the library that two test files of the isolate layer load.",
+      "note": "Written in the message of the skipped tests; one of them loads only a macOS library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [
+        "localsend",
+        "server",
+        "localsend-cli",
+        "packages/localsend_isolates/rust"
+      ],
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install",
+        "--profile",
+        "minimal"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:73",
+      "has": "rustup toolchain install --profile minimal",
+      "what": "Installs the Rust toolchain of rust-toolchain.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "targets": [
+        "localsend-cli"
+      ],
+      "root": ".",
+      "argv": [
+        "rustup",
+        "toolchain",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_cli.yml:38",
+      "has": "rustup toolchain install",
+      "also_in": [
+        ".github/workflows/build_windows_cli_exe.yml:45"
+      ],
+      "what": "Installs the Rust toolchain of rust-toolchain.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "packages/localsend_isolates/rust",
+      "root": "packages/localsend_isolates",
+      "argv": [
+        "rustup",
+        "show"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_tar_x64.yml:49",
+      "has": "rustup show",
+      "also_in": [
+        ".github/workflows/build_android_apk.yml:72",
+        ".github/workflows/build_linux_appimage_arm64.yml:54",
+        ".github/workflows/build_linux_appimage_x64.yml:53",
+        ".github/workflows/build_linux_deb_arm64.yml:51",
+        ".github/workflows/build_linux_deb_x64.yml:49",
+        ".github/workflows/build_linux_rpm_x64.yml:50",
+        ".github/workflows/build_linux_tar_arm64.yml:51"
+      ],
+      "what": "Makes rustup read, and install, the toolchain of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "aarch64-apple-darwin",
+        "x86_64-apple-darwin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_cli.sh:5",
+      "has": "rustup target add aarch64-apple-darwin",
+      "inside": "support/scripts/compile_mac_cli.sh",
+      "what": "Adds the two macOS targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app/linux",
+      "targets": [
+        "localsend_app"
+      ],
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "clang",
+        "cmake",
+        "libgtk-3-dev",
+        "ninja-build",
+        "libayatana-appindicator3-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_tar_x64.yml:35",
+      "has": "libayatana-appindicator3-dev",
+      "also_in": [
+        ".github/workflows/build_linux_tar_arm64.yml:35",
+        ".github/workflows/build_linux_deb_x64.yml:35",
+        ".github/workflows/build_linux_deb_arm64.yml:35"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/build_linux_tar_x64.yml:34"
+        }
+      ],
+      "what": "Installs the system libraries of the Linux build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app/linux",
+      "targets": [
+        "localsend_app"
+      ],
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "clang",
+        "cmake",
+        "libgtk-3-dev",
+        "ninja-build",
+        "libayatana-appindicator3-dev",
+        "libfuse2"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_appimage_x64.yml:39",
+      "has": "libfuse2",
+      "also_in": [
+        ".github/workflows/build_linux_appimage_arm64.yml:38"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/build_linux_appimage_x64.yml:38"
+        }
+      ],
+      "what": "Installs the system libraries of the AppImage build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app/linux",
+      "targets": [
+        "localsend_app"
+      ],
+      "root": ".",
+      "argv": [
+        "dnf",
+        "install",
+        "-y",
+        "clang",
+        "cmake",
+        "gtk3-devel",
+        "ninja-build",
+        "libappindicator-gtk3-devel",
+        "jq",
+        "findutils",
+        "which",
+        "git",
+        "patchelf",
+        "rpm-build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_rpm_x64.yml:33",
+      "has": "dnf install -y clang",
+      "what": "Installs the system libraries of the rpm build, in a Fedora container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "dart",
+        "pub",
+        "global",
+        "activate",
+        "flutter_distributor"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_deb_x64.yml:52",
+      "has": "dart pub global activate flutter_distributor",
+      "also_in": [
+        ".github/workflows/build_linux_deb_arm64.yml:54",
+        ".github/workflows/build_linux_rpm_x64.yml:53",
+        ".github/workflows/build_linux_rpm_x64.yml:65"
+      ],
+      "what": "Installs the packaging tool of the deb and rpm packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "sh",
+        "support/scripts/remove_proprietary_dependencies.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_android_apk.yml:35",
+      "has": "remove_proprietary_dependencies.sh",
+      "what": "Removes the store purchases before the Android build.",
+      "note": "It changes tracked files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "sed",
+        "-i",
+        "/# \\[FOSS_REMOVE\\]/d",
+        "pubspec.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/remove_proprietary_dependencies.sh:11",
+      "has": "FOSS_REMOVE",
+      "inside": "support/scripts/remove_proprietary_dependencies.sh",
+      "what": "Removes the purchase plugin from the manifest.",
+      "note": "Lines 14 to 21 comment out the marked blocks of three Dart files with the same tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "rm",
+        "lib/provider/purchase_provider.dart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/remove_proprietary_dependencies.sh:24",
+      "has": "rm lib/provider/purchase_provider.dart",
+      "inside": "support/scripts/remove_proprietary_dependencies.sh",
+      "what": "Removes the purchase provider.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "sed",
+        "-i",
+        "s/donationPageVmProvider/donationPageNoopVmProvider/g",
+        "lib/pages/donation/donation_page.dart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/remove_proprietary_dependencies.sh:27",
+      "has": "donationPageNoopVmProvider",
+      "inside": "support/scripts/remove_proprietary_dependencies.sh",
+      "what": "Points the donation page to its empty view model.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "dart",
+        "run",
+        "build_runner",
+        "build",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:22",
+      "has": "dart run build_runner build -d",
+      "configured_in": "app/build.yaml:1",
+      "what": "Generates the mappers, the unions, the assets and the mocks of the app.",
+      "note": "The generated files are tracked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "dart",
+        "run",
+        "build_runner",
+        "build",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_android_apk.sh:27",
+      "has": "dart run build_runner build -d",
+      "inside": "support/scripts/compile_android_apk.sh",
+      "configured_in": "app/build.yaml:1",
+      "what": "Generates the code before the local APK build.",
+      "note": "The script runs in a temporary copy of the repository root and does not enter the app folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "dart",
+        "run",
+        "build_runner",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:47",
+      "has": "fvm dart run build_runner build",
+      "configured_in": "app/build.yaml:1",
+      "what": "Generates the mappers, the unions, the assets and the mocks with the pinned Flutter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "fvm",
+        "dart",
+        "run",
+        "build_runner",
+        "build",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_msix_store.ps1:7",
+      "has": "fvm dart run build_runner build -d",
+      "inside": "support/scripts/compile_windows_msix_store.ps1",
+      "what": "Generates the code before the store package.",
+      "note": "The script does not enter the app folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "pub",
+        "run",
+        "build_runner",
+        "build",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_linux_appimage.sh:23",
+      "has": "flutter pub run build_runner build -d",
+      "inside": "support/scripts/compile_linux_appimage.sh",
+      "what": "Generates the code before the AppImage.",
+      "note": "The script runs in a copy of the repository in a temporary folder and does not enter the app folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "dart",
+        "run",
+        "slang"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:48",
+      "has": "fvm dart run slang",
+      "configured_in": "app/build.yaml:4",
+      "what": "Generates the translations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "pub",
+        "run",
+        "slang"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:38",
+      "has": "flutter pub run slang",
+      "configured_in": "app/build.yaml:4",
+      "what": "Generates the translations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_isolates",
+      "targets": [
+        "localsend_isolates",
+        "packages/localsend_isolates/rust"
+      ],
+      "root": "packages/localsend_isolates",
+      "argv": [
+        "flutter_rust_bridge_codegen",
+        "generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:75",
+      "has": "flutter_rust_bridge_codegen generate",
+      "configured_in": "packages/localsend_isolates/flutter_rust_bridge.yaml:1",
+      "what": "Generates the bindings between Dart and Rust.",
+      "note": "The generated files are tracked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "app/ios",
+      "root": "app/ios",
+      "argv": [
+        "pod",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_ios.sh:11",
+      "has": "pod update",
+      "inside": "support/scripts/compile_ios.sh",
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "precache",
+            "--ios"
+          ],
+          "declared_in": "support/scripts/compile_ios.sh:8"
+        }
+      ],
+      "what": "Updates the CocoaPods dependencies of iOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "git",
+        "submodule",
+        "update",
+        "--init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_android_apk.sh:23",
+      "has": "git submodule update --init",
+      "inside": "support/scripts/compile_android_apk.sh",
+      "also_in": [
+        "support/scripts/compile_linux_appimage.sh:18",
+        "CONTRIBUTING.md:169"
+      ],
+      "what": "Fetches the Flutter SDK of the submodule.",
+      "note": "The script then names submodules/flutter, while the submodule is in support/submodules/flutter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "apk",
+        "--split-per-abi"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_android_apk.yml:80",
+      "has": "flutter build apk --split-per-abi",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/build_android_apk.yml:58"
+          },
+          {
+            "name": "Flutter 3.41.9",
+            "at": ".github/workflows/build_android_apk.yml:61"
+          },
+          {
+            "name": "Rust",
+            "at": ".github/workflows/build_android_apk.yml:66"
+          }
+        ],
+        "files": [
+          {
+            "name": "properties and keystore of the signature, written from secrets",
+            "at": ".github/workflows/build_android_apk.yml:43"
+          }
+        ],
+        "env": [
+          {
+            "name": "APK_BUILD_DIR",
+            "at": ".github/workflows/build_android_apk.yml:79"
+          },
+          {
+            "name": "ENCODED_STRING",
+            "at": ".github/workflows/build_android_apk.yml:44"
+          },
+          {
+            "name": "ANDROID_KEY_PROPERTIES",
+            "at": ".github/workflows/build_android_apk.yml:45"
+          },
+          {
+            "name": "ANDROID_KEY_STORE",
+            "at": ".github/workflows/build_android_apk.yml:51"
+          },
+          {
+            "name": "FLUTTER_VERSION",
+            "at": ".github/workflows/build_android_apk.yml:63"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sh",
+            "support/scripts/remove_proprietary_dependencies.sh"
+          ],
+          "declared_in": ".github/workflows/build_android_apk.yml:35"
+        },
+        {
+          "root": "packages/localsend_isolates",
+          "argv": [
+            "rustup",
+            "show"
+          ],
+          "declared_in": ".github/workflows/build_android_apk.yml:72"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_android_apk.yml:76"
+        }
+      ],
+      "what": "Builds the Android packages, one per processor.",
+      "note": "It runs in a copy of the repository in the folder of APK_BUILD_DIR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "linux"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_tar_x64.yml:57",
+      "has": "flutter build linux",
+      "also_in": [
+        ".github/workflows/build_linux_tar_arm64.yml:59",
+        ".github/workflows/build_linux_appimage_x64.yml:61",
+        ".github/workflows/build_linux_appimage_arm64.yml:62"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter 3.41.9",
+            "at": ".github/workflows/build_linux_tar_x64.yml:37"
+          },
+          {
+            "name": "Rust",
+            "at": ".github/workflows/build_linux_tar_x64.yml:43"
+          },
+          {
+            "name": "system libraries",
+            "at": ".github/workflows/build_linux_tar_x64.yml:35"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "clang",
+            "cmake",
+            "libgtk-3-dev",
+            "ninja-build",
+            "libayatana-appindicator3-dev"
+          ],
+          "declared_in": ".github/workflows/build_linux_tar_x64.yml:35"
+        },
+        {
+          "root": "packages/localsend_isolates",
+          "argv": [
+            "rustup",
+            "show"
+          ],
+          "declared_in": ".github/workflows/build_linux_tar_x64.yml:49"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_linux_tar_x64.yml:53"
+        }
+      ],
+      "what": "Builds the Linux app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "windows"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_exe.yml:85",
+      "has": "flutter build windows",
+      "also_in": [
+        ".github/workflows/build_windows_exe_unsigned.yml:53",
+        ".github/workflows/build_windows_zip_x64.yml:58",
+        ".github/workflows/build_windows_zip_arm64.yml:78"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Flutter 3.41.9 (3.47.4 on arm64)",
+            "at": ".github/workflows/build_windows_exe.yml:40"
+          }
+        ],
+        "files": [
+          {
+            "name": "app/windows/localsend_msix_helper.msix",
+            "at": "app/windows/CMakeLists.txt:79"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": ".github/workflows/build_windows_exe.yml:81"
+        }
+      ],
+      "what": "Builds the Windows app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter_distributor",
+        "package",
+        "--platform",
+        "linux",
+        "--targets",
+        "deb"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_deb_x64.yml:59",
+      "has": "flutter_distributor package --platform linux --targets deb",
+      "configured_in": "app/linux/packaging/deb/make_config.yaml:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dart",
+            "pub",
+            "global",
+            "activate",
+            "flutter_distributor"
+          ],
+          "declared_in": ".github/workflows/build_linux_deb_x64.yml:52"
+        }
+      ],
+      "what": "Builds the deb package on x64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter_distributor",
+        "package",
+        "--platform",
+        "linux",
+        "--targets",
+        "deb"
+      ],
+      "shell": true,
+      "env": {
+        "PATH": "$PATH:$HOME/.pub-cache/bin"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_deb_arm64.yml:58",
+      "has": "flutter_distributor package --platform linux --targets deb",
+      "configured_in": "app/linux/packaging/deb/make_config.yaml:1",
+      "needs": {
+        "env": [
+          {
+            "name": "PATH",
+            "at": ".github/workflows/build_linux_deb_arm64.yml:58"
+          },
+          {
+            "name": "HOME",
+            "at": ".github/workflows/build_linux_deb_arm64.yml:58"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dart",
+            "pub",
+            "global",
+            "activate",
+            "flutter_distributor"
+          ],
+          "declared_in": ".github/workflows/build_linux_deb_arm64.yml:54"
+        }
+      ],
+      "what": "Builds the deb package on arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter_distributor",
+        "package",
+        "--platform",
+        "linux",
+        "--targets",
+        "rpm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_rpm_x64.yml:69",
+      "has": "flutter_distributor package --platform linux --targets rpm",
+      "configured_in": "app/linux/packaging/rpm/make_config.yaml:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dart",
+            "pub",
+            "global",
+            "activate",
+            "flutter_distributor"
+          ],
+          "declared_in": ".github/workflows/build_linux_rpm_x64.yml:53"
+        }
+      ],
+      "what": "Builds the rpm package.",
+      "note": "A step patches the packaging tool before it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "appimage-builder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_linux_appimage.sh:38",
+      "has": "appimage-builder",
+      "inside": "support/scripts/compile_linux_appimage.sh",
+      "configured_in": "support/build/appimage/AppImageBuilder_x86_64.yml:69",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_VERSION",
+            "at": "support/build/appimage/AppImageBuilder_x86_64.yml:69"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flutter",
+            "build",
+            "linux"
+          ],
+          "declared_in": "support/scripts/compile_linux_appimage.sh:24"
+        }
+      ],
+      "what": "Builds the AppImage on a maintainer's computer.",
+      "note": "CI does the same with an action (build_linux_appimage_x64.yml:81), which has no words.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "appimage-builder",
+        "--recipe",
+        "AppImageBuilder.yml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:322",
+      "has": "appimage-builder --recipe AppImageBuilder.yml",
+      "configured_in": "support/build/appimage/AppImageBuilder_x86_64.yml:69",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_VERSION",
+            "at": "support/build/appimage/AppImageBuilder_x86_64.yml:69"
+          }
+        ]
+      },
+      "what": "Builds the AppImage from its recipe.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "build",
+        "linux"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_linux_appimage.sh:24",
+      "has": "flutter build linux",
+      "inside": "support/scripts/compile_linux_appimage.sh",
+      "what": "Builds the Linux app in the AppImage script.",
+      "note": "The script does not enter the app folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "flutter",
+        "build",
+        "apk"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_android_apk.sh:28",
+      "has": "flutter build apk",
+      "inside": "support/scripts/compile_android_apk.sh",
+      "what": "Builds the Android package for F-Droid's reproducible builds.",
+      "note": "The script does not enter the app folder; README.md:270 writes the same words for the app folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "flutter",
+        "build",
+        "appbundle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_android_appbundle.ps1:8",
+      "has": "fvm flutter build appbundle",
+      "inside": "support/scripts/compile_android_appbundle.ps1",
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "clean"
+          ],
+          "declared_in": "support/scripts/compile_android_appbundle.ps1:6"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "support/scripts/compile_android_appbundle.ps1:7"
+        }
+      ],
+      "what": "Builds the Android bundle for the store.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "flutter",
+        "build",
+        "ipa"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_ios.sh:13",
+      "has": "fvm flutter build ipa",
+      "inside": "support/scripts/compile_ios.sh",
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "clean"
+          ],
+          "declared_in": "support/scripts/compile_ios.sh:6"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "support/scripts/compile_ios.sh:7"
+        },
+        {
+          "root": "app/ios",
+          "argv": [
+            "pod",
+            "update"
+          ],
+          "declared_in": "support/scripts/compile_ios.sh:11"
+        }
+      ],
+      "what": "Builds the iOS archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "flutter",
+        "build",
+        "macos"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_dmg.sh:10",
+      "has": "fvm flutter build macos",
+      "inside": "support/scripts/compile_mac_dmg.sh",
+      "also_in": [
+        "support/scripts/compile_mac_appstore.sh:8"
+      ],
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "clean"
+          ],
+          "declared_in": "support/scripts/compile_mac_dmg.sh:8"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "support/scripts/compile_mac_dmg.sh:9"
+        }
+      ],
+      "what": "Builds the macOS app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "create-dmg",
+        "--volname",
+        "LocalSend",
+        "--window-size",
+        "500",
+        "300",
+        "--background",
+        "../support/build/dmg/background.png",
+        "--icon",
+        "LocalSend.app",
+        "130",
+        "110",
+        "--app-drop-link",
+        "360",
+        "110",
+        "$DMG",
+        "build/macos/Build/Products/Release/LocalSend.app"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_dmg.sh:25",
+      "has": "create-dmg",
+      "inside": "support/scripts/compile_mac_dmg.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "create-dmg",
+            "at": "support/scripts/compile_mac_dmg.sh:2"
+          }
+        ]
+      },
+      "what": "Builds the disk image of macOS.",
+      "note": "$DMG is a variable of the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "flutter",
+        "build",
+        "windows"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_exe.ps1:9",
+      "has": "fvm flutter build windows",
+      "inside": "support/scripts/compile_windows_exe.ps1",
+      "also_in": [
+        "support/scripts/compile_windows_zip.ps1:9"
+      ],
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "clean"
+          ],
+          "declared_in": "support/scripts/compile_windows_exe.ps1:7"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "support/scripts/compile_windows_exe.ps1:8"
+        }
+      ],
+      "what": "Builds the Windows app with the pinned Flutter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "iscc",
+        "/SMySignTool=${{ runner.temp }}\\trusted-signing\\sign.cmd `$f",
+        "/DPayloadDir=${{ runner.temp }}\\inno",
+        "/DResultDir=${{ runner.temp }}\\inno-result",
+        "support\\scripts\\compile_windows_exe-inno.iss"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_exe.yml:130",
+      "has": "compile_windows_exe-inno.iss",
+      "what": "Builds the signed Windows installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "iscc",
+        "/DSkipSignTool",
+        "/DSkipMsixHelper",
+        "/DPayloadDir=${{ runner.temp }}\\inno",
+        "/DResultDir=${{ runner.temp }}\\inno-result",
+        "support\\scripts\\compile_windows_exe-inno.iss"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_exe_unsigned.yml:65",
+      "has": "iscc /DSkipSignTool",
+      "what": "Builds the unsigned Windows installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "iscc",
+        ".\\support\\scripts\\compile_windows_exe-inno.iss"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_exe.ps1:21",
+      "has": "iscc .\\support\\scripts\\compile_windows_exe-inno.iss",
+      "inside": "support/scripts/compile_windows_exe.ps1",
+      "what": "Builds the Windows installer on a maintainer's computer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "fvm",
+        "flutter",
+        "pub",
+        "run",
+        "msix:create",
+        "--store"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_msix_store.ps1:8",
+      "has": "fvm flutter pub run msix:create --store",
+      "inside": "support/scripts/compile_windows_msix_store.ps1",
+      "what": "Builds the package of the Microsoft Store.",
+      "note": "The msix package is no dependency of any manifest, and the script does not enter the app folder; README.md:308 writes it without fvm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "pub",
+        "run",
+        "msix:create"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:302",
+      "has": "flutter pub run msix:create",
+      "what": "Builds a local Windows package.",
+      "note": "The msix package is no dependency of any manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "app/windows",
+      "root": ".",
+      "argv": [
+        "& $makepri.FullName",
+        "new",
+        "/pr",
+        "support\\build\\msix\\content",
+        "/cf",
+        "support\\build\\msix\\priconfig.xml",
+        "/mn",
+        "support\\build\\msix\\content\\AppxManifest.xml",
+        "/of",
+        "support\\build\\msix\\content\\resources.pri",
+        "/o"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_exe.yml:55",
+      "has": "$makepri.FullName new",
+      "also_in": [
+        ".github/workflows/build_windows_exe_unsigned.yml:44",
+        ".github/workflows/build_windows_zip_x64.yml:49",
+        ".github/workflows/build_windows_zip_arm64.yml:69"
+      ],
+      "what": "Builds the resources of the sparse package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "app/windows",
+      "root": ".",
+      "argv": [
+        "& 'C:\\Program Files (x86)\\Windows Kits\\10\\App Certification Kit\\makeappx.exe'",
+        "pack",
+        "/o",
+        "/d",
+        "support\\build\\msix\\content",
+        "/nv",
+        "/p",
+        "app\\windows\\localsend_msix_helper.msix"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_exe.yml:56",
+      "has": "makeappx.exe' pack",
+      "also_in": [
+        ".github/workflows/build_windows_exe_unsigned.yml:45",
+        ".github/workflows/build_windows_zip_x64.yml:50",
+        ".github/workflows/build_windows_zip_arm64.yml:70"
+      ],
+      "what": "Builds the sparse package that the Windows app installs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "app/windows",
+      "root": ".",
+      "argv": [
+        "MakePri.exe",
+        "new",
+        "/pr",
+        ".\\support\\build\\msix\\content",
+        "/cf",
+        ".\\support\\build\\msix\\priconfig.xml",
+        "/mn",
+        ".\\support\\build\\msix\\content\\AppxManifest.xml",
+        "/of",
+        ".\\support\\build\\msix\\content\\resources.pri",
+        "/o"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_msix_helper.ps1:6",
+      "has": "MakePri.exe new",
+      "inside": "support/scripts/compile_windows_msix_helper.ps1",
+      "what": "Builds the resources of the sparse package on a maintainer's computer.",
+      "note": "compile_windows_exe.ps1:2 does the same with the path of the tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "app/windows",
+      "root": ".",
+      "argv": [
+        "MakeAppx.exe",
+        "pack",
+        "/o",
+        "/d",
+        ".\\support\\build\\msix\\content",
+        "/nv",
+        "/p",
+        ".\\app\\windows\\localsend_msix_helper.msix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_msix_helper.ps1:8",
+      "has": "MakeAppx.exe pack",
+      "inside": "support/scripts/compile_windows_msix_helper.ps1",
+      "what": "Builds the sparse package on a maintainer's computer.",
+      "note": "compile_windows_exe.ps1:3 does the same with the path of the tool.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--package",
+        "localsend-cli"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_cli.yml:41",
+      "has": "cargo build --release --package localsend-cli",
+      "also_in": [
+        ".github/workflows/build_windows_cli_exe.yml:48"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "toolchain",
+            "install"
+          ],
+          "declared_in": ".github/workflows/build_linux_cli.yml:38"
+        }
+      ],
+      "what": "Builds the terminal client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--package",
+        "localsend-cli",
+        "--target",
+        "aarch64-apple-darwin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_cli.sh:10",
+      "has": "--target aarch64-apple-darwin",
+      "inside": "support/scripts/compile_mac_cli.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "target",
+            "add",
+            "aarch64-apple-darwin",
+            "x86_64-apple-darwin"
+          ],
+          "declared_in": "support/scripts/compile_mac_cli.sh:5"
+        }
+      ],
+      "what": "Builds the terminal client for Apple processors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--package",
+        "localsend-cli",
+        "--target",
+        "x86_64-apple-darwin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_cli.sh:11",
+      "has": "--target x86_64-apple-darwin",
+      "inside": "support/scripts/compile_mac_cli.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "target",
+            "add",
+            "aarch64-apple-darwin",
+            "x86_64-apple-darwin"
+          ],
+          "declared_in": "support/scripts/compile_mac_cli.sh:5"
+        }
+      ],
+      "what": "Builds the terminal client for Intel Macs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "server",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "server",
+        "&&",
+        "cp",
+        "target/release/server",
+        "/server-bin"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/Dockerfile:15",
+      "has": "cargo build --release -p server",
+      "what": "Builds the signaling server inside its image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "server/Dockerfile",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "server/Dockerfile:2",
+      "has": "docker build -f server/Dockerfile .",
+      "configured_in": "server/Dockerfile:3",
+      "what": "Builds the image of the signaling server.",
+      "note": "Written in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "packages/localsend_isolates/rust_builder",
+      "targets": [
+        "packages/localsend_isolates/rust"
+      ],
+      "root": "packages/localsend_isolates/rust_builder/cargokit",
+      "argv": [
+        "run_build_tool.sh",
+        "build-gradle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:70",
+      "has": "build-gradle",
+      "needs": {
+        "env": [
+          {
+            "name": "CARGOKIT_ROOT_PROJECT_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:71"
+          },
+          {
+            "name": "CARGOKIT_TOOL_TEMP_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:72"
+          },
+          {
+            "name": "CARGOKIT_MANIFEST_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:73"
+          },
+          {
+            "name": "CARGOKIT_CONFIGURATION",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:74"
+          },
+          {
+            "name": "CARGOKIT_TARGET_TEMP_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:75"
+          },
+          {
+            "name": "CARGOKIT_OUTPUT_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:76"
+          },
+          {
+            "name": "CARGOKIT_NDK_VERSION",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:77"
+          },
+          {
+            "name": "CARGOKIT_SDK_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:78"
+          },
+          {
+            "name": "CARGOKIT_MIN_SDK_VERSION",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:80"
+          },
+          {
+            "name": "CARGOKIT_TARGET_PLATFORMS",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:81"
+          },
+          {
+            "name": "CARGOKIT_JAVA_HOME",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:82"
+          }
+        ]
+      },
+      "what": "Builds the Rust library during an Android build.",
+      "note": "Started by the Gradle build of the plugin, never by a person; on Windows the script is run_build_tool.cmd.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "packages/localsend_isolates/rust_builder",
+      "targets": [
+        "packages/localsend_isolates/rust"
+      ],
+      "root": "packages/localsend_isolates/rust_builder/cargokit",
+      "argv": [
+        "${cargokit_cmake_root}/run_build_tool${SCRIPT_EXTENSION}",
+        "build-cmake"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:74",
+      "has": "build-cmake",
+      "also_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:64"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CARGOKIT_CONFIGURATION",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:38"
+          },
+          {
+            "name": "CARGOKIT_MANIFEST_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:39"
+          },
+          {
+            "name": "CARGOKIT_TARGET_TEMP_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:40"
+          },
+          {
+            "name": "CARGOKIT_OUTPUT_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:41"
+          },
+          {
+            "name": "CARGOKIT_TARGET_PLATFORM",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:42"
+          },
+          {
+            "name": "CARGOKIT_TOOL_TEMP_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:43"
+          },
+          {
+            "name": "CARGOKIT_ROOT_PROJECT_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:44"
+          }
+        ]
+      },
+      "what": "Builds the Rust library during a Linux or Windows build.",
+      "note": "Started by the CMake build of the plugin, never by a person.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "packages/localsend_isolates/rust_builder",
+      "targets": [
+        "packages/localsend_isolates/rust"
+      ],
+      "root": "packages/localsend_isolates/rust_builder",
+      "argv": [
+        "sh",
+        "$PODS_TARGET_SRCROOT/../cargokit/build_pod.sh",
+        "../../rust",
+        "rust_lib_localsend_app"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/localsend_isolates/rust_builder/ios/rust_lib_localsend_app.podspec:32",
+      "has": "cargokit/build_pod.sh",
+      "also_in": [
+        "packages/localsend_isolates/rust_builder/macos/rust_lib_localsend_app.podspec:32"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PLATFORM_NAME",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:17"
+          },
+          {
+            "name": "ARCHS",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:20"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:23"
+          },
+          {
+            "name": "PODS_TARGET_SRCROOT",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:26"
+          },
+          {
+            "name": "TARGET_TEMP_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:29"
+          },
+          {
+            "name": "PODS_CONFIGURATION_BUILD_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32"
+          },
+          {
+            "name": "PRODUCT_NAME",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32"
+          },
+          {
+            "name": "SRCROOT",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:38"
+          },
+          {
+            "name": "PODS_ROOT",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:41"
+          },
+          {
+            "name": "OBJROOT",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+          },
+          {
+            "name": "BUILT_PRODUCTS_DIR",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+          },
+          {
+            "name": "EXECUTABLE_PATH",
+            "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:58"
+          }
+        ]
+      },
+      "what": "Builds the Rust library during an iOS or macOS build.",
+      "note": "Started by the pod of the plugin, never by a person.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "SERVER_IP",
+      "secret": false,
+      "units": [
+        "server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/main.rs:18",
+      "required": false,
+      "default_in": "server/src/main.rs:18",
+      "set_in": [],
+      "what": "Address the signaling server listens on."
+    },
+    {
+      "name": "SERVER_PORT",
+      "secret": false,
+      "units": [
+        "server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/main.rs:19",
+      "required": false,
+      "default_in": "server/src/main.rs:19",
+      "set_in": [],
+      "what": "Port the signaling server listens on."
+    },
+    {
+      "name": "MAX_CONNECTIONS_PER_IP",
+      "secret": false,
+      "units": [
+        "server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/controller/ws_controller.rs:26",
+      "required": false,
+      "default_in": "server/src/controller/ws_controller.rs:27",
+      "set_in": [],
+      "what": "Connections allowed per address."
+    },
+    {
+      "name": "MAX_REQUESTS_PER_IP_PER_HOUR",
+      "secret": false,
+      "units": [
+        "server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/src/controller/ws_controller.rs:33",
+      "required": false,
+      "default_in": "server/src/controller/ws_controller.rs:34",
+      "set_in": [],
+      "what": "Requests allowed per address and hour."
+    },
+    {
+      "name": "LOCALSEND_ALIAS",
+      "secret": false,
+      "units": [
+        "localsend-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cli/src/main.rs:38",
+      "required": false,
+      "default_in": "cli/src/storage/config.rs:54",
+      "set_in": [],
+      "what": "Name of the device in the terminal client; the host name without it."
+    },
+    {
+      "name": "LOCALSEND_PORT",
+      "secret": false,
+      "units": [
+        "localsend-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cli/src/main.rs:42",
+      "required": false,
+      "default_in": "cli/src/storage/config.rs:34",
+      "set_in": [],
+      "what": "Port of the HTTP server of the terminal client."
+    },
+    {
+      "name": "LOCALSEND_DESTINATION",
+      "secret": false,
+      "units": [
+        "localsend-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cli/src/main.rs:46",
+      "required": false,
+      "default_in": "cli/src/storage/config.rs:58",
+      "set_in": [],
+      "what": "Folder where the terminal client saves files; the downloads folder without it."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "localsend-cli",
+        "localsend_app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "cli/src/storage/mod.rs:67",
+        "app/lib/util/native/autostart_helper.dart:127"
+      ],
+      "required": false,
+      "default_in": "cli/src/storage/mod.rs:71",
+      "set_in": [],
+      "what": "Configuration folder of the user: files of the terminal client and autostart entry of the app on Linux."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [
+        "localsend_app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "app/lib/provider/persistence_provider.dart:36",
+        "app/lib/provider/persistence_provider.dart:41",
+        "app/lib/util/native/context_menu_helper.dart:63"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Profile folder of Windows, where the settings and the Send to shortcut are; Windows sets it."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "localsend_app",
+        "build_tool"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "app/lib/util/native/directories.dart:25",
+        "app/lib/util/native/directories.dart:27",
+        "app/lib/util/native/autostart_helper.dart:128",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:122",
+        ".github/workflows/build_linux_tar_arm64.yml:40",
+        ".github/workflows/build_linux_deb_arm64.yml:40",
+        ".github/workflows/build_linux_deb_arm64.yml:58",
+        ".github/workflows/build_linux_appimage_arm64.yml:43",
+        ".github/workflows/build_linux_rpm_x64.yml:60"
+      ],
+      "required": false,
+      "feature": "downloads folder when the system gives none",
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder of the user; the system sets it."
+    },
+    {
+      "name": "HOMEPATH",
+      "secret": false,
+      "units": [
+        "localsend_app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "app/lib/util/native/directories.dart:20",
+        "app/lib/util/native/directories.dart:22"
+      ],
+      "required": false,
+      "feature": "downloads folder when Windows gives none",
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder of the user on Windows; the system sets it."
+    },
+    {
+      "name": "XDG_SESSION_TYPE",
+      "secret": false,
+      "units": [
+        "localsend_app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/lib/util/native/platform_check.dart:6",
+      "required": false,
+      "feature": "first guess of a Wayland session",
+      "default_in": null,
+      "set_in": [],
+      "what": "Kind of the desktop session on Linux; the system sets it."
+    },
+    {
+      "name": "SNAP",
+      "secret": false,
+      "units": [
+        "localsend_app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/lib/util/native/tray_helper.dart:36",
+      "required": false,
+      "feature": "tray icon inside a snap",
+      "default_in": null,
+      "set_in": [],
+      "what": "Says that the app runs inside a snap; the snap sets it."
+    },
+    {
+      "name": "GTK_CSD",
+      "secret": false,
+      "units": [
+        "app/linux"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/linux/my_application.cc:56",
+      "required": false,
+      "feature": "header bar drawn by the app",
+      "default_in": null,
+      "set_in": [],
+      "what": "Asks for client side window decorations on Linux."
+    },
+    {
+      "name": "FLUTTER_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:21",
+        ".github/workflows/ci.yml:45",
+        ".github/workflows/build_android_apk.yml:63",
+        ".github/workflows/build_linux_appimage_arm64.yml:43",
+        ".github/workflows/build_linux_appimage_x64.yml:43",
+        ".github/workflows/build_linux_deb_arm64.yml:40",
+        ".github/workflows/build_linux_deb_x64.yml:39",
+        ".github/workflows/build_linux_rpm_x64.yml:37",
+        ".github/workflows/build_linux_tar_arm64.yml:40",
+        ".github/workflows/build_linux_tar_x64.yml:39",
+        ".github/workflows/build_windows_exe.yml:42",
+        ".github/workflows/build_windows_exe_unsigned.yml:37",
+        ".github/workflows/build_windows_zip_arm64.yml:44",
+        ".github/workflows/build_windows_zip_x64.yml:42"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_android_apk.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_appimage_arm64.yml:7",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_appimage_x64.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_deb_arm64.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_deb_x64.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_rpm_x64.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_tar_arm64.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_tar_x64.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_exe.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_exe_unsigned.yml:7",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_zip_arm64.yml:9",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_zip_x64.yml:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Flutter version the workflows install; every workflow that builds the app sets it."
+    },
+    {
+      "name": "APK_BUILD_DIR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build_android_apk.yml:39",
+        ".github/workflows/build_android_apk.yml:43",
+        ".github/workflows/build_android_apk.yml:79"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_android_apk.yml:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where the workflow copies the repository for the Android build."
+    },
+    {
+      "name": "APP_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "support/build/appimage/AppImageBuilder_x86_64.yml:69",
+        "support/build/appimage/AppImageBuilder_arm_64.yml:69",
+        "support/scripts/compile_linux_appimage.sh:39"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_appimage_x64.yml:83",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_appimage_arm64.yml:84",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "support/scripts/compile_linux_appimage.sh:32",
+          "how": "reference"
+        }
+      ],
+      "what": "Version in the name of the AppImage."
+    },
+    {
+      "name": "ENCODED_STRING",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build_android_apk.yml:46",
+        ".github/workflows/build_android_apk.yml:52"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_android_apk.yml:45",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_android_apk.yml:51",
+          "how": "secret"
+        }
+      ],
+      "what": "Encoded signing files of Android, in two steps: the properties and the keystore."
+    },
+    {
+      "name": "ANDROID_KEY_PROPERTIES",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/build_android_apk.yml:45",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_android_apk.yml:45",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret of the repository with the signing properties of Android."
+    },
+    {
+      "name": "ANDROID_KEY_STORE",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/build_android_apk.yml:51",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_android_apk.yml:51",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret of the repository with the keystore of Android."
+    },
+    {
+      "name": "AZURE_CLIENT_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build_windows_exe.yml:48",
+        ".github/workflows/build_windows_cli_exe.yml:56",
+        ".github/workflows/build_windows_zip_arm64.yml:83",
+        ".github/workflows/build_windows_zip_x64.yml:63"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_exe.yml:48",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_cli_exe.yml:56",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_zip_arm64.yml:83",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_zip_x64.yml:63",
+          "how": "secret"
+        }
+      ],
+      "what": "Identifier of the Azure application that signs the binaries; kept as a secret, it is no credential."
+    },
+    {
+      "name": "AZURE_TENANT_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build_windows_exe.yml:49",
+        ".github/workflows/build_windows_cli_exe.yml:57",
+        ".github/workflows/build_windows_zip_arm64.yml:84",
+        ".github/workflows/build_windows_zip_x64.yml:64"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_exe.yml:49",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_cli_exe.yml:57",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_zip_arm64.yml:84",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_zip_x64.yml:64",
+          "how": "secret"
+        }
+      ],
+      "what": "Identifier of the Azure tenant; kept as a secret, it is no credential."
+    },
+    {
+      "name": "AZURE_SUBSCRIPTION_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build_windows_exe.yml:50",
+        ".github/workflows/build_windows_cli_exe.yml:58",
+        ".github/workflows/build_windows_zip_arm64.yml:85",
+        ".github/workflows/build_windows_zip_x64.yml:65"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_exe.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_cli_exe.yml:58",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_zip_arm64.yml:85",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_windows_zip_x64.yml:65",
+          "how": "secret"
+        }
+      ],
+      "what": "Identifier of the Azure subscription; kept as a secret, it is no credential."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:92",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:161"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:92",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:110",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow run for the draft release and its files; Cargokit reads the same name to publish precompiled binaries, which nothing here asks for."
+    },
+    {
+      "name": "WINGET_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/winget.yml:22",
+        ".github/workflows/winget.yml:29"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/winget.yml:22",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/winget.yml:29",
+          "how": "secret"
+        }
+      ],
+      "what": "Token that publishes on WinGet."
+    },
+    {
+      "name": "PRIVATE_KEY",
+      "secret": true,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:157",
+      "required": false,
+      "feature": "publication of precompiled binaries by Cargokit",
+      "default_in": null,
+      "set_in": [],
+      "what": "Signing key of the precompiled binaries of Cargokit; nothing in the project uses them."
+    },
+    {
+      "name": "FLUTTER_ROOT",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:17",
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.cmd:14",
+        ".github/workflows/build_linux_rpm_x64.yml:41"
+      ],
+      "required": false,
+      "default_in": "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:18",
+      "set_in": [],
+      "what": "Flutter SDK whose Dart runs the Cargokit build tool; the Flutter build sets it."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/util.dart:154",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:118",
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:10"
+      ],
+      "required": false,
+      "default_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/util.dart:154",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_linux_deb_arm64.yml:58",
+          "how": "reference"
+        }
+      ],
+      "what": "Search path, where the build tool looks for rustup."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:121",
+        ".github/workflows/build_windows_zip_arm64.yml:44"
+      ],
+      "required": false,
+      "feature": "search of rustup in the home folder on Windows",
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder on Windows; the system sets it."
+    },
+    {
+      "name": "CARGOKIT_VERBOSE",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:33",
+      "required": false,
+      "feature": "verbose log of the native build",
+      "default_in": null,
+      "set_in": [],
+      "what": "Turns on the verbose log of Cargokit."
+    },
+    {
+      "name": "CARGOKIT_CONFIGURATION",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:13",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:74",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:38",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:23",
+          "how": "reference"
+        }
+      ],
+      "what": "Debug or release, given by the native build."
+    },
+    {
+      "name": "CARGOKIT_TARGET_TEMP_DIR",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:19",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:75",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:40",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:29",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Rust build, given by the native build."
+    },
+    {
+      "name": "CARGOKIT_OUTPUT_DIR",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:22",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:76",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:41",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the built library, given by the native build."
+    },
+    {
+      "name": "CARGOKIT_MANIFEST_DIR",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:25",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:73",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:39",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:26",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the crate, given by the native build."
+    },
+    {
+      "name": "CARGOKIT_ROOT_PROJECT_DIR",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:29",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:71",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:44",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:38",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the native project, given by the native build."
+    },
+    {
+      "name": "CARGOKIT_DARWIN_PLATFORM_NAME",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:35",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:17",
+          "how": "reference"
+        }
+      ],
+      "what": "Apple platform of the build, on iOS and macOS only."
+    },
+    {
+      "name": "CARGOKIT_DARWIN_ARCHS",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:39",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:20",
+          "how": "reference"
+        }
+      ],
+      "what": "Processors of the build, on iOS and macOS only."
+    },
+    {
+      "name": "CARGOKIT_MIN_SDK_VERSION",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:42",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:80",
+          "how": "reference"
+        }
+      ],
+      "what": "Lowest Android version, on Android only."
+    },
+    {
+      "name": "CARGOKIT_NDK_VERSION",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:43",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:77",
+          "how": "reference"
+        }
+      ],
+      "what": "Version of the Android native tools, on Android only."
+    },
+    {
+      "name": "CARGOKIT_SDK_DIR",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:44",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:78",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Android SDK, on Android only."
+    },
+    {
+      "name": "CARGOKIT_JAVA_HOME",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:45",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:82",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the JDK, on Android only."
+    },
+    {
+      "name": "CARGOKIT_TARGET_PLATFORMS",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:47",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:81",
+          "how": "reference"
+        }
+      ],
+      "what": "Android processors of the build, on Android only."
+    },
+    {
+      "name": "CARGOKIT_TARGET_PLATFORM",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/environment.dart:50",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:42",
+          "how": "reference"
+        }
+      ],
+      "what": "Platform of the build, on Linux and Windows only."
+    },
+    {
+      "name": "CARGOKIT_TOOL_TEMP_DIR",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder",
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:7",
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.cmd:8",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:151"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:72",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:43",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:35",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the build tool itself, given by the native build."
+    },
+    {
+      "name": "_CARGOKIT_NDK_LINK_TARGET",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:30",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:239"
+      ],
+      "required": false,
+      "feature": "linker step of an Android build",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:163",
+          "how": "reference"
+        }
+      ],
+      "what": "Target the build tool gives to itself when it links for Android."
+    },
+    {
+      "name": "_CARGOKIT_NDK_LINK_CLANG",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:25",
+      "required": false,
+      "feature": "linker step of an Android build",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:164",
+          "how": "reference"
+        }
+      ],
+      "what": "Compiler the build tool gives to itself when it links for Android."
+    },
+    {
+      "name": "CARGO_ENCODED_RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "build_tool"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:188",
+      "required": false,
+      "default_in": "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:188",
+      "set_in": [],
+      "what": "Extra flags of the Rust compiler, kept by the Android build."
+    },
+    {
+      "name": "PLATFORM_NAME",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:17",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Apple platform of the pod build; Xcode sets it."
+    },
+    {
+      "name": "ARCHS",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:20",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Processors of the pod build; Xcode sets it."
+    },
+    {
+      "name": "CONFIGURATION",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:23",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Debug or release of the pod build; Xcode sets it."
+    },
+    {
+      "name": "PODS_TARGET_SRCROOT",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:26",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Source folder of the pod; Xcode sets it."
+    },
+    {
+      "name": "TARGET_TEMP_DIR",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:29",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary folder of the pod build; Xcode sets it."
+    },
+    {
+      "name": "PODS_CONFIGURATION_BUILD_DIR",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Output folder of the pods; Xcode sets it."
+    },
+    {
+      "name": "PRODUCT_NAME",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the pod product; Xcode sets it."
+    },
+    {
+      "name": "SRCROOT",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:38",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the Xcode project; Xcode sets it."
+    },
+    {
+      "name": "PODS_ROOT",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:41",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the pods; Xcode sets it."
+    },
+    {
+      "name": "OBJROOT",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the intermediate files; Xcode sets it."
+    },
+    {
+      "name": "BUILT_PRODUCTS_DIR",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the built products; Xcode sets it."
+    },
+    {
+      "name": "EXECUTABLE_PATH",
+      "secret": false,
+      "units": [
+        "packages/localsend_isolates/rust_builder"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:58",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the built library; Xcode sets it."
+    },
+    {
+      "name": "CARGO_CFG_WINDOWS",
+      "secret": false,
+      "units": [
+        "localsend-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "cli/build.rs:4",
+      "required": false,
+      "feature": "icon and version of the Windows program",
+      "default_in": null,
+      "set_in": [],
+      "what": "Says that the build is for Windows; Cargo sets it."
+    }
+  ],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "localsend",
+      "method": "certificate",
+      "at": "packages/core/src/http/server/mod.rs:565",
+      "has": "with_client_cert_verifier",
+      "checked_at": "packages/core/src/http/server/common/client_cert_verifier.rs:54",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "app/lib/provider/persistence_provider.dart:177"
+      },
+      "needed_for": [
+        "File sending to a device",
+        "File reception with confirmation",
+        "Device search in the local network"
+      ],
+      "what": "Every device presents its own self-signed certificate to another one while encryption is on.",
+      "note": "The app creates the certificate at its first start, the terminal client too (cli/src/storage/identity.rs:39). It is optional while a browser page is served."
+    },
+    {
+      "interface": "Upload page",
+      "unit": "localsend",
+      "method": "form",
+      "at": "packages/core/assets/web/upload.html:249",
+      "has": "prompt(i18n.enterPin",
+      "checked_at": "packages/core/src/http/server/v2.rs:235",
+      "account": {
+        "from": "none",
+        "env": []
+      },
+      "needed_for": [],
+      "what": "The page asks for the PIN when the person who receives set one.",
+      "note": "No PIN is asked by default; the terminal client never sets one."
+    },
+    {
+      "interface": "Download page",
+      "unit": "localsend",
+      "method": "form",
+      "at": "packages/core/assets/web/download.html:155",
+      "has": "prompt(i18n.enterPin",
+      "checked_at": "packages/core/src/http/server/web.rs:328",
+      "account": {
+        "from": "none",
+        "env": []
+      },
+      "needed_for": [],
+      "what": "The page asks for the PIN when the person who shares set one.",
+      "note": "No PIN is asked by default; the terminal client never sets one."
+    },
+    {
+      "interface": "Waiting for response",
+      "unit": "localsend",
+      "method": "form",
+      "at": "app/lib/provider/network/send_provider.dart:282",
+      "has": "PinDialog",
+      "checked_at": "packages/core/src/http/server/v2.rs:235",
+      "account": {
+        "from": "none",
+        "env": []
+      },
+      "needed_for": [],
+      "what": "The app asks for the PIN of the receiver when the receiver set one.",
+      "note": "The terminal client does not support a PIN of the receiver."
+    },
+    {
+      "interface": null,
+      "unit": "localsend",
+      "method": "token",
+      "at": "packages/localsend_isolates/lib/util/show_instance.dart:44",
+      "has": "showToken",
+      "checked_at": "packages/core/src/http/server/internal.rs:59",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "app/lib/provider/persistence_provider.dart:169"
+      },
+      "needed_for": [
+        "Handover to the running instance"
+      ],
+      "what": "A second start of the app proves with a stored random token that it runs on the same profile.",
+      "note": "The app creates the token at its first start."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "_localsend_workspace",
+      "what": "The root of the pub workspace starts, tests and builds nothing.",
+      "why": "It is a virtual root with three members."
+    },
+    {
+      "class": "no_tests",
+      "unit": "_localsend_workspace",
+      "what": "No tests of its own.",
+      "why": "It is a virtual root."
+    },
+    {
+      "class": "no_debug",
+      "unit": "_localsend_workspace",
+      "what": "Nothing to debug.",
+      "why": "It is a virtual root."
+    },
+    {
+      "class": "not_started",
+      "unit": ".",
+      "what": "The root of the Cargo workspace starts nothing.",
+      "why": "It is a virtual root with four members."
+    },
+    {
+      "class": "no_tests",
+      "unit": ".",
+      "what": "No tests of its own.",
+      "why": "It is a virtual root; CI tests two members and checks two others."
+    },
+    {
+      "class": "no_debug",
+      "unit": ".",
+      "what": "Nothing to debug.",
+      "why": "It is a virtual root."
+    },
+    {
+      "class": "no_debug",
+      "unit": "localsend_app",
+      "what": "No debug configuration is tracked.",
+      "why": "No launch file is in the repository; flutter run itself starts in debug mode."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "localsend_app",
+      "what": "The screens of the app have no test that drives them on a device or in a window.",
+      "why": "No integration_test folder and no driver; the two widget tests mount single dialogs without a device."
+    },
+    {
+      "class": "not_started",
+      "unit": "localsend_isolates",
+      "what": "It is not started by itself.",
+      "why": "It is a library: the app starts its isolates."
+    },
+    {
+      "class": "no_debug",
+      "unit": "localsend_isolates",
+      "what": "No debug command.",
+      "why": "It is a library."
+    },
+    {
+      "class": "not_started",
+      "unit": "typed_isolates",
+      "what": "It is not started.",
+      "why": "It is a library."
+    },
+    {
+      "class": "no_tests",
+      "unit": "typed_isolates",
+      "what": "It has no tests.",
+      "why": "No test folder and no test dependency."
+    },
+    {
+      "class": "no_debug",
+      "unit": "typed_isolates",
+      "what": "No debug command.",
+      "why": "It is a library."
+    },
+    {
+      "class": "not_started",
+      "unit": "packages/localsend_isolates/rust_builder",
+      "what": "It is not started.",
+      "why": "It is the Flutter plugin that builds the Rust library during the build of the app."
+    },
+    {
+      "class": "no_tests",
+      "unit": "packages/localsend_isolates/rust_builder",
+      "what": "It declares flutter_test and has no tests.",
+      "why": "No test folder."
+    },
+    {
+      "class": "no_debug",
+      "unit": "packages/localsend_isolates/rust_builder",
+      "what": "No debug command.",
+      "why": "It is build machinery."
+    },
+    {
+      "class": "not_started",
+      "unit": "build_tool",
+      "what": "It is not started by a person.",
+      "why": "It is the vendored Cargokit tool the native builds call."
+    },
+    {
+      "class": "no_tests",
+      "unit": "build_tool",
+      "what": "It declares the test package and has no tests in this copy.",
+      "why": "The vendored copy has no test folder."
+    },
+    {
+      "class": "no_debug",
+      "unit": "build_tool",
+      "what": "No debug command.",
+      "why": "It is vendored build machinery."
+    },
+    {
+      "class": "not_started",
+      "unit": "localsend",
+      "what": "It is not started.",
+      "why": "It is a library."
+    },
+    {
+      "class": "no_debug",
+      "unit": "localsend",
+      "what": "No debug command.",
+      "why": "It is a library."
+    },
+    {
+      "class": "not_started",
+      "unit": "packages/localsend_isolates/rust",
+      "what": "It is not started.",
+      "why": "It is a library loaded by the app."
+    },
+    {
+      "class": "no_tests",
+      "unit": "packages/localsend_isolates/rust",
+      "what": "It has no tests.",
+      "why": "No test in its source; CI only checks it."
+    },
+    {
+      "class": "no_debug",
+      "unit": "packages/localsend_isolates/rust",
+      "what": "No debug command.",
+      "why": "It is a library."
+    },
+    {
+      "class": "no_debug",
+      "unit": "server",
+      "what": "No debug command.",
+      "why": "None is declared and no attach convention of the runtime is documented for a Rust program."
+    },
+    {
+      "class": "no_debug",
+      "unit": "localsend-cli",
+      "what": "No debug command.",
+      "why": "None is declared and no attach convention of the runtime is documented for a Rust program."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "localsend-cli",
+      "what": "The terminal screens (event log, device list, file picker) have no test that drives a terminal.",
+      "why": "The unit tests call functions only."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "localsend",
+      "what": "The download, upload and error pages have no browser test.",
+      "why": "The integration tests call the routes over HTTP and open no page."
+    },
+    {
+      "class": "not_started",
+      "unit": "app/android",
+      "what": "The Gradle build is not started by itself.",
+      "why": "Flutter starts it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "app/android",
+      "what": "It has no tests.",
+      "why": "It only includes the app project."
+    },
+    {
+      "class": "no_debug",
+      "unit": "app/android",
+      "what": "No debug command.",
+      "why": "None is declared."
+    },
+    {
+      "class": "not_started",
+      "unit": ":app",
+      "what": "The Android project is not started by itself.",
+      "why": "Flutter starts it with the app."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":app",
+      "what": "It has no tests.",
+      "why": "No test source set in app/android/app/src."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":app",
+      "what": "No debug command.",
+      "why": "None is declared."
+    },
+    {
+      "class": "not_established",
+      "unit": ":app",
+      "what": "The Gradle build commands are not listed.",
+      "why": "The wrapper script and its jar are not tracked, only their properties: Flutter runs Gradle by itself."
+    },
+    {
+      "class": "not_started",
+      "unit": "packages/localsend_isolates/rust_builder/android",
+      "what": "It is not started.",
+      "why": "It is the Android library of the plugin."
+    },
+    {
+      "class": "no_tests",
+      "unit": "packages/localsend_isolates/rust_builder/android",
+      "what": "It has no tests.",
+      "why": "It only builds the Rust library."
+    },
+    {
+      "class": "no_debug",
+      "unit": "packages/localsend_isolates/rust_builder/android",
+      "what": "No debug command.",
+      "why": "It is build machinery."
+    },
+    {
+      "class": "not_started",
+      "unit": "app/ios",
+      "what": "The Xcode project is not started by itself.",
+      "why": "Flutter starts it with the app."
+    },
+    {
+      "class": "no_tests",
+      "unit": "app/ios",
+      "what": "It has no tests.",
+      "why": "No test target files are tracked."
+    },
+    {
+      "class": "no_debug",
+      "unit": "app/ios",
+      "what": "No debug command.",
+      "why": "None is declared beyond the Xcode schemes Flutter uses."
+    },
+    {
+      "class": "not_started",
+      "unit": "app/macos",
+      "what": "The Xcode project is not started by itself.",
+      "why": "Flutter starts it with the app."
+    },
+    {
+      "class": "no_tests",
+      "unit": "app/macos",
+      "what": "It has no tests.",
+      "why": "No test target files are tracked."
+    },
+    {
+      "class": "no_debug",
+      "unit": "app/macos",
+      "what": "No debug command.",
+      "why": "None is declared beyond the Xcode schemes Flutter uses."
+    },
+    {
+      "class": "not_started",
+      "unit": "app/linux",
+      "what": "The CMake project is not started by itself.",
+      "why": "Flutter starts it with the app."
+    },
+    {
+      "class": "no_tests",
+      "unit": "app/linux",
+      "what": "It has no tests.",
+      "why": "It is the native host of the app."
+    },
+    {
+      "class": "no_debug",
+      "unit": "app/linux",
+      "what": "No debug command.",
+      "why": "None is declared."
+    },
+    {
+      "class": "not_started",
+      "unit": "app/windows",
+      "what": "The CMake project is not started by itself.",
+      "why": "Flutter starts it with the app."
+    },
+    {
+      "class": "no_tests",
+      "unit": "app/windows",
+      "what": "It has no tests.",
+      "why": "It is the native host of the app."
+    },
+    {
+      "class": "no_debug",
+      "unit": "app/windows",
+      "what": "No debug command.",
+      "why": "None is declared."
+    },
+    {
+      "class": "other_kind",
+      "unit": "localsend_app",
+      "what": "dart format and flutter analyze (CI), flutter clean, the removal of the generated folder, the copies and archives of the packages, codesign, the notarization and stapler steps, signtool and the signing actions, the release and WinGet actions.",
+      "why": "They lint, format, clean, package or release."
+    },
+    {
+      "class": "other_kind",
+      "unit": "localsend",
+      "what": "cargo clippy --features full --all-targets (CI) and the stress test example stress_send (packages/core/examples/stress_send.rs:6).",
+      "why": "The first lints; the second loads a running receiver with many files."
+    },
+    {
+      "class": "other_kind",
+      "unit": "packages/localsend_isolates/rust",
+      "what": "cargo check --package rust_lib_localsend_app --package localsend-cli (.github/workflows/ci.yml:92).",
+      "why": "It checks that the two crates compile and builds nothing to run."
+    },
+    {
+      "class": "other_kind",
+      "unit": "localsend-cli",
+      "what": "The same cargo check, the archive of the binary, codesign, notarization and the signing actions.",
+      "why": "They check, package or release."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "support/scripts/release.dart, contributions_digester.dart, verify_exe_signature.ps1, download_windows_msix.ps1 and the d2 command of support/docs/README.md.",
+      "why": "They are release and documentation tools; the two Dart scripts were not read beyond their names."
+    },
+    {
+      "class": "not_established",
+      "unit": "localsend_app",
+      "what": "The words of the signed MSIX build (support/scripts/compile_windows_msix_signed.ps1:13).",
+      "why": "The line holds a certificate password parameter and was left masked."
+    },
+    {
+      "class": "not_established",
+      "unit": "localsend_app",
+      "what": "Whether APP_PASSWORD, assigned in support/scripts/compile_mac_dmg.sh:42 and support/scripts/compile_mac_cli.sh:29, holds a real value or a placeholder.",
+      "why": "The lines were left masked; the address beside them is an example address."
+    },
+    {
+      "class": "not_established",
+      "unit": "localsend_app",
+      "what": "Two starts of the app have no surface: the one on iOS and the one with fvm.",
+      "why": "The list has web, webview, desktop, android and windows only, no word for iOS; the fvm command is one documented line for every target."
+    },
+    {
+      "class": "not_established",
+      "unit": "localsend_app",
+      "what": "Whether the app runs in a browser (app/web).",
+      "why": "It is the scaffold of Flutter's web target: no file builds it, and the app loads native libraries; no start is written for it."
+    },
+    {
+      "class": "not_established",
+      "unit": "localsend_app",
+      "what": "The names that a workflow step hands to the next one (pubspec_version, inno_version and the others of .github/workflows/ci.yml) are not in the environment.",
+      "why": "The workflow writes and reads them in the same job: nobody sets them."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "localsend_app",
+      "what": "The Flutter SDK of the submodule support/submodules/flutter is not in the checkout.",
+      "why": "The submodule is not initialised; two scripts take their flutter command from it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "localsend_app",
+      "what": "The signing properties and the keystore of Android, and local.properties with the path of the Flutter SDK.",
+      "why": "They are not tracked: CI writes the first two from secrets and Flutter writes the third."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "localsend_app",
+      "what": "The packages of Snap, Flathub, Homebrew, Scoop, Chocolatey, AUR, Nixpkgs and F-Droid.",
+      "why": "CONTRIBUTING.md names their repositories."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "server",
+      "what": "The deployment of the public signaling server and its values.",
+      "why": "The repository has only the Dockerfile."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "localsend_app",
+      "what": "A purchase in the Donate screen needs an account of the App Store or of Google Play.",
+      "why": "The purchases go through the store of the platform."
+    }
+  ]
+}

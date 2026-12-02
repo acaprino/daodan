@@ -1,0 +1,239 @@
+{
+  "languages": [
+    {
+      "path": "src/index.jsx",
+      "language": "JavaScript"
+    },
+    {
+      "path": "index.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "public/index.css",
+      "language": "CSS"
+    },
+    {
+      "path": ".prettierrc",
+      "language": "JSON"
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "language": "JSON"
+    },
+    {
+      "path": "wrangler.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "worker/script.js",
+      "why": "generated"
+    },
+    {
+      "path": "public/404.html",
+      "why": "vendored"
+    },
+    {
+      "path": "public/favicon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "public/img/",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "solid-hackernews",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/index.jsx",
+          "index.js"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [],
+  "dependencies": [
+    {
+      "unit": "solid-hackernews",
+      "name": "@solidjs/router",
+      "declared": "0.10.1",
+      "resolved": "0.10.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "solid-js",
+      "declared": "1.8.7",
+      "resolved": "1.8.7",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "@babel/core",
+      "declared": "7.23.5",
+      "resolved": "7.23.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "@cloudflare/kv-asset-handler",
+      "declared": "^0.2.0",
+      "resolved": "0.2.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "@open-wc/rollup-plugin-html",
+      "declared": "^1.2.5",
+      "resolved": "1.2.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "@rollup/plugin-alias",
+      "declared": "5.1.0",
+      "resolved": "5.1.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "@rollup/plugin-babel",
+      "declared": "6.0.4",
+      "resolved": "6.0.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "@rollup/plugin-node-resolve",
+      "declared": "15.2.3",
+      "resolved": "15.2.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "@rollup/plugin-replace",
+      "declared": "5.0.5",
+      "resolved": "5.0.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "babel-preset-solid",
+      "declared": "1.8.6",
+      "resolved": "1.8.6",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "rollup",
+      "declared": "4.7.0",
+      "resolved": "4.7.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "rollup-plugin-delete",
+      "declared": "^2.0.0",
+      "resolved": "2.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "rollup-plugin-terser",
+      "declared": "^7.0.2",
+      "resolved": "7.0.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "serve",
+      "declared": "^14.2.1",
+      "resolved": "14.2.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "solid-hackernews",
+      "name": "wrangler",
+      "declared": "^3.19.0",
+      "resolved": "3.19.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "SolidJS",
+      "unit": "solid-hackernews",
+      "evidence": "package.json#L30"
+    }
+  ],
+  "services": [
+    {
+      "name": "Cloudflare Workers",
+      "kind": "hosting",
+      "evidence": "wrangler.toml#L1"
+    },
+    {
+      "name": "node-hnapi",
+      "kind": "api",
+      "evidence": "src/lib/api.js#L1"
+    },
+    {
+      "name": "Hacker News Firebase API",
+      "kind": "api",
+      "evidence": "src/lib/api.js#L3"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "The app is client-side rendered (CSR), not SSR: index.js is a Cloudflare Workers static asset server using @cloudflare/kv-asset-handler with serveSinglePageApp.",
+    "@cloudflare/kv-asset-handler is declared under devDependencies in package.json even though it is imported at runtime by index.js.",
+    "worker/script.js is a stale pre-bundled webpack worker artifact from an older Wrangler v1 setup; wrangler.toml now sets main = 'index.js'.",
+    "public/404.html is a vendored rafgraph/spa-github-pages redirect script and public/sw.js is an inactive service worker whose registration in src/index.jsx is commented out.",
+    "public/index.html is not tracked in git: it is generated at build time by @open-wc/rollup-plugin-html inside rollup.config.js.",
+    "src/lib/api.js calls two public external Hacker News APIs (node-hnapi.herokuapp.com and hacker-news.firebaseio.com/v0), which are third-party data sources rather than project-owned Heroku or Firebase infrastructure.",
+    "package.json declares \"test\": \"test\" with no test files or test runner, and README.md mentions port 5000 while package.json start/serve scripts pass -l 3000."
+  ],
+  "cases": [
+    "generated-file",
+    "vendored-code",
+    "binary-file",
+    "saas-service"
+  ]
+}

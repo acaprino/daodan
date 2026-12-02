@@ -98,26 +98,27 @@ def _segment_grade(asked: str, offered: str) -> int | None:
 
 
 ANY_SERVICE = "*"  # the service of an offered route no rule names (the tool that declares it does not know it): it meets any
+ANY_METHOD = "*"  # the method of a declared route whose tool names no HTTP method: meets any when no explicit method does
 
 
 def _rest_meet(asked: tuple, offered: tuple) -> tuple | None:
-    """Same method and number of segments, every segment meeting, and the same service or an offered `ANY_SERVICE`
-    (the asking side names its service: it is never `*`). The service comes first: a route of the asked service
-    before one of `*`, so a declared route only fills where no route of a rule meets. Then (True, total) when no
-    hole has to equal a literal, the most literal route first; (False, 0) otherwise, so loose candidates tie; a route
-    of `*` meets only the first kind: a hole that would have to equal one of its literals is no link to a route no
-    rule vouches for."""
-    if asked[1] != offered[1] or offered[0] not in (asked[0], ANY_SERVICE):
+    """Same method (or an offered `ANY_METHOD`) and number of segments, every segment meeting, and the same service or
+    an offered `ANY_SERVICE` (the asking side names its service: it is never `*`). The service comes first: a route of
+    the asked service before one of `*`, so a declared route only fills where no route of a rule meets. Then an explicit
+    method before `ANY_METHOD`, then (True, total) when no hole has to equal a literal, the most literal route first;
+    (False, 0) otherwise, so loose candidates tie; a route of `*` meets only the first kind: a hole that would have to
+    equal one of its literals is no link to a route no rule vouches for."""
+    if offered[1] not in (asked[1], ANY_METHOD) or offered[0] not in (asked[0], ANY_SERVICE):
         return None
     calls, routes = asked[2].strip("/").split("/"), offered[2].strip("/").split("/")
     grades = [_segment_grade(call, route) for call, route in zip(calls, routes)] if len(calls) == len(routes) else [None]
     if None in grades:
         return None
-    exact, strict = offered[0] == asked[0], min(grades) >= 1
+    exact, exact_method, strict = offered[0] == asked[0], offered[1] == asked[1], min(grades) >= 1
     if not (exact or strict):
         return None
     # shortcut: the service ranks before the literal, so a rule's `/x/{}` beats a declared `/x/search`, when a measured project shows the declared route was the right one
-    return (exact, strict, sum(grades) if strict else 0)
+    return (exact, exact_method, strict, sum(grades) if strict else 0)
 
 
 REST = LinkType("rest", ("rotta", "offre"), _rest_key, _rest_meet)  # the guide's "metodo e schema del percorso"

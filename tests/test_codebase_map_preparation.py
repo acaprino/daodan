@@ -422,7 +422,7 @@ def test_the_pinned_bun_restores_the_explore_fixture_s_lockfile_and_one_out_of_d
     whose scripts the plan says do not run."""
     import subprocess
     monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
-    shutil.copytree(ROOT / "benchmarks/project-model/explore-fixtures/bun-dev", tmp_path / "good")
+    shutil.copytree(ROOT / "tests/fixtures/benchmarks/project-model/explore-fixtures/bun-dev", tmp_path / "good")
     shutil.copytree(tmp_path / "good", tmp_path / "bad")
     manifest = json.loads((tmp_path / "bad/package.json").read_text(encoding="utf-8"))
     (tmp_path / "bad/package.json").write_text(json.dumps({**manifest, "dependencies": {**manifest["dependencies"], "picocolors": "1.1.1"}}),

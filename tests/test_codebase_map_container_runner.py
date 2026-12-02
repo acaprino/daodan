@@ -168,7 +168,7 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
     assert calls[0]["memory"] == 3 * 2**30
 
 
-FIXTURE = ROOT / "benchmarks/project-model/fixtures/js-sveltekit"
+FIXTURE = ROOT / "tests/fixtures/benchmarks/project-model/fixtures/js-sveltekit"
 
 
 def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle_scripts(tmp_path, no_download):
@@ -326,7 +326,8 @@ def test_a_failed_setup_fails_the_source(tmp_path, no_download):
 
 def test_every_model_source_of_the_premap_has_a_setup():
     tools = {"go": premap.go, "cargo": premap.cargo, "uv": premap.uv, "tsc": premap.tsc, "npm": premap.npm,
-             "renovate": premap.renovate, "compose": premap.compose, "angular-workspace": premap.angular_workspace,
+             "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
+             "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,
              "bazel": premap.bazel, "make": premap.make, "gradle": premap.gradle, "maven": premap.maven,
              "sbt": premap.sbt, "dotnet": premap.dotnet, "noir": entry_points.noir, "next": entry_points.nextjs,
@@ -338,12 +339,12 @@ def test_every_model_source_of_the_premap_has_a_setup():
 # ------------------------------------------------- smoke, on a real engine
 
 SMOKE = os.environ.get("DAODAN_PREMAP_SMOKE") == "1"
-CORPUS = ROOT / "benchmarks/project-model/fixtures"
+CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 CASES = {  # tool -> (corpus fixture, or the folder of one, the source), one project each
     "noir": ("js-nextjs", entry_points.noir),
-    "next": (ROOT / "benchmarks/system-map/real-paths/next-shop", entry_points.nextjs),  # js-nextjs is Next.js 14: no typegen
-    "react-router": (ROOT / "benchmarks/react-router-routes/fixture/framework", entry_points.react_router),
-    "nuxt": (ROOT / "benchmarks/nuxt-routes/fixture/nuxt3", entry_points.nuxt),
+    "next": (ROOT / "tests/fixtures/benchmarks/system-map/real-paths/next-shop", entry_points.nextjs),  # js-nextjs is Next.js 14: no typegen
+    "react-router": (ROOT / "tests/fixtures/benchmarks/react-router-routes/fixture/framework", entry_points.react_router),
+    "nuxt": (ROOT / "tests/fixtures/benchmarks/nuxt-routes/fixture/nuxt3", entry_points.nuxt),
     "go": ("sys-go-buildtags", premap.go), "cargo": ("sys-rust-features", premap.cargo),
     "uv": ("py-uv-workspace", premap.uv), "tsc": ("js-vite-react-ts", premap.tsc),
     "npm": ("js-npm-workspaces", premap.npm), "renovate": ("js-npm-single", premap.renovate),
@@ -400,7 +401,7 @@ def test_the_stated_toolchains_are_installed_by_mise_at_their_version_and_the_re
 
 
 def test_the_go_lines_are_minimums_and_the_highest_builds_every_module():
-    """mix-real-chi states go 1.24 in go.mod, 1.22 and 1.16 in two example modules. A go line is the least Go its
+    """chi states go 1.24 in go.mod, 1.22 and 1.16 in two example modules. A go line is the least Go its
     module or workspace needs, a toolchain line (goV) the toolchain it prefers, and the go command runs its own
     toolchain when that is at least as new as both, else the newer one they name (go.dev/doc/toolchain): the
     highest of them builds every module, and a version a file pins runs only when it is newer still. sys-go-toolchain
@@ -526,7 +527,7 @@ def test_the_route_probes_install_uv_in_their_setup_before_the_restore_as_before
     import importlib.util
     from daodan.core import preparation
     monkeypatch.setattr(container_runner, "TOOLS", dict(container_runner.TOOLS))  # the probes add their entry: not for the other tests
-    bench = ROOT / "benchmarks" / f"{framework}-routes"
+    bench = ROOT / "tests/fixtures/benchmarks" / f"{framework}-routes"
     spec = importlib.util.spec_from_file_location(f"{framework}_routes_plan", bench / "plan.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -591,7 +592,7 @@ def test_the_jdk_of_the_jvm_build_tools_is_temurin_s_checked_by_the_sha256_daoda
 
 def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_project_states_or_gradle_names(
         tmp_path, no_download):
-    """real-app-kotlinconf: a plugin of the build needs JVM 21 and Gradle runs on the image's 17. The model runs
+    """kotlinconf: a plugin of the build needs JVM 21 and Gradle runs on the image's 17. The model runs
     again on the JDK the project states at or above 21 (its devcontainer's), else on the 21 Gradle's error names,
     which is a gap; the second run installs it with mise and Gradle runs on it (JAVA_HOME)."""
     _, manifest = manifest_of(tmp_path, {"settings.gradle.kts": 'rootProject.name = "k"\n'})
@@ -622,7 +623,7 @@ def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_proj
 def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_its_settings_declare(tmp_path,
                                                                                                     no_download,
                                                                                                     monkeypatch):
-    """real-app-kotlinconf: a plugin of `pluginManagement` comes from a repository the settings declare, which is
+    """kotlinconf: a plugin of `pluginManagement` comes from a repository the settings declare, which is
     no registry. The settings record names it before the configure fails (`gradle.retry` lists it, for a preventive
     request), but the runner no longer runs again reaching it by itself: the host opens only once the user approved
     it (`egress`), and the build runs once, whatever its answer."""
@@ -711,3 +712,20 @@ def test_a_tool_whose_fixed_hosts_ask_does_not_start_and_says_approval_required(
     [gap] = [gap for gap in record["gaps"] if gap["kind"] == "approval_required"]
     assert "github.com" in gap["hosts"] and "did not start" in gap["detail"]
     assert "github.com" in [row["host"] for row in egress.pending(str(project.resolve()))]
+
+
+def test_premap_runner_accepts_manifest_inside_canonical_project_store(tmp_path, no_download, monkeypatch):
+    """`T3.C.2`: when the analysis archive lives inside `<project>/.daodan/map` (`MapService`), `premap-runs/` beside the
+    manifest is accepted by `container.run_commands` instead of raising `the output folder must be outside the project`."""
+    from daodan.core import mcp_service
+    project = tmp_path / "repo"
+    project.mkdir()
+    (project / "app.py").write_text("x = 1\n", encoding="utf-8")
+    service = mcp_service.MapService(project)
+    service.create_run(".", "r1", engine=False)
+    manifest = project / ".daodan/map/runs/r1/snapshot/manifest.sqlite"
+    monkeypatch.setattr(container, "find_engine", lambda: (_ for _ in ()).throw(container.Gap("no engine", "start one")))
+    monkeypatch.setattr(container, "free_memory", lambda: 64 * 2**30)
+    with pytest.raises(container.Gap, match="no engine"):
+        container_runner.runner(manifest)([command("noir")])
+    assert (manifest.parent / "premap-runs/noir/container-runs.jsonl").is_file()

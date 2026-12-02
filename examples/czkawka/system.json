@@ -1,0 +1,1288 @@
+{
+  "case": "czkawka",
+  "root": "czkawka-9945e352-git",
+  "scope": "sistema",
+  "commit": "9945e3521593e5c17247062942906aa0cc04b60e",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Czkawka",
+      "type": "altro",
+      "members": ["."],
+      "what": "Multi-frontend file cleaning and duplicate-finding suite built around a shared Rust core engine, with Krokiet (Slint desktop GUI), legacy Czkawka (GTK4 desktop GUI), Cedinia (Slint Android app), Czkawka CLI, test harnesses, and release automation.",
+      "proof": [
+        {"at": "Cargo.toml:1", "has": "[workspace]"},
+        {"at": "README.md:3", "has": "Krokiet"}
+      ]
+    },
+
+    {
+      "name": "Krokiet GUI",
+      "type": "applicazione",
+      "inside": "Czkawka",
+      "members": [
+        "krokiet",
+        "data/io.github.qarmin.krokiet.desktop",
+        "data/io.github.qarmin.krokiet.metainfo.xml",
+        "data/icons/io.github.qarmin.krokiet.svg"
+      ],
+      "on": ["Desktop computer"],
+      "what": "Primary cross-platform desktop GUI built with Slint, exposing all 15 scanning, optimization, and disk usage tools with preset settings, image comparison, and cache cleaning.",
+      "proof": [
+        {"at": "krokiet/Cargo.toml:2", "has": "name = \"krokiet\""},
+        {"at": "krokiet/src/main.rs:148", "has": "MainWindow::new()"}
+      ]
+    },
+    {
+      "name": "Czkawka GTK GUI",
+      "type": "applicazione",
+      "inside": "Czkawka",
+      "members": [
+        "czkawka_gui",
+        "data/com.github.qarmin.czkawka.desktop",
+        "data/com.github.qarmin.czkawka.metainfo.xml",
+        "data/icons/com.github.qarmin.czkawka.svg",
+        "data/icons/com.github.qarmin.czkawka-symbolic.svg",
+        "data/icons/com.github.qarmin.czkawka.Devel.svg"
+      ],
+      "on": ["Desktop computer"],
+      "what": "Legacy GTK4 desktop GUI (deprecated after 12.0 in favour of Krokiet) hosting 11 scanning tabs, image comparison, and configuration persistence.",
+      "proof": [
+        {"at": "czkawka_gui/Cargo.toml:2", "has": "name = \"czkawka_gui\""},
+        {"at": "czkawka_gui/src/main.rs:98", "has": "Application::new("}
+      ]
+    },
+    {
+      "name": "Cedinia Android app",
+      "type": "applicazione",
+      "inside": "Czkawka",
+      "members": ["cedinia"],
+      "on": ["Android device", "Desktop computer"],
+      "what": "Touch-friendly Slint frontend for Android (compiled as libcedinia.so with embedded Java DEX and Gradle AAB packaging, plus a desktop development binary).",
+      "proof": [
+        {"at": "cedinia/Cargo.toml:2", "has": "name = \"cedinia\""},
+        {"at": "cedinia/src/lib.rs:50", "has": "fn android_main("}
+      ]
+    },
+    {
+      "name": "CLI",
+      "type": "applicazione",
+      "inside": "Czkawka",
+      "members": ["czkawka_cli"],
+      "on": ["Desktop computer"],
+      "what": "Command-line frontend exposing all 15 scanning and optimization tools, automated deletion/fixing flags, text/JSON report output, and shell completions.",
+      "proof": [
+        {"at": "czkawka_cli/Cargo.toml:2", "has": "name = \"czkawka_cli\""},
+        {"at": "czkawka_cli/src/main.rs:60", "has": "Args::parse().command"}
+      ]
+    },
+    {
+      "name": "Core scanning engine",
+      "type": "funzionalità",
+      "inside": "Czkawka",
+      "members": ["czkawka_core"],
+      "what": "Shared Rust library implementing parallel directory traversal, all 15 scanning and media optimization tools, caching, safe file deletion/linking, logging, and report export.",
+      "proof": [
+        {"at": "czkawka_core/Cargo.toml:2", "has": "name = \"czkawka_core\""},
+        {"at": "czkawka_core/src/lib.rs:8", "has": "pub mod tools;"}
+      ]
+    },
+    {
+      "name": "Krokiet E2E tests",
+      "type": "altro",
+      "inside": "Czkawka",
+      "members": ["e2e"],
+      "on": ["Desktop computer"],
+      "what": "Standalone Rust end-to-end test runner that launches Krokiet inside Xvfb and checks window sizing, Slint renderers, and CLI-triggered scans via X11 and ImageMagick screenshots.",
+      "proof": [
+        {"at": "e2e/Cargo.toml:2", "has": "name = \"e2e\""},
+        {"at": "e2e/src/krokiet.rs:34", "has": "Command::new(launch.binary)"}
+      ]
+    },
+    {
+      "name": "CLI regression tester",
+      "type": "altro",
+      "inside": "Czkawka",
+      "members": ["ci_tester"],
+      "on": ["Desktop computer"],
+      "what": "Standalone Rust integration test harness that unpacks TestFiles.zip and runs czkawka_cli across standard and advanced regression cases.",
+      "proof": [
+        {"at": "ci_tester/Cargo.toml:2", "has": "name = \"ci_tester\""},
+        {"at": "ci_tester/src/main.rs:51", "has": "load_all_test_entries(\"TestFiles.zip\")"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "Czkawka",
+      "members": [".github", "justfile", ".cargo", "misc"],
+      "what": "CI/CD workflows, Justfile recipes, Docker/Nix definitions, crates.io and packaging scripts, AI translation tools, and performance benchmark helpers.",
+      "proof": [
+        {"at": ".github/workflows/linux.yml:1", "has": "Linux"},
+        {"at": "justfile:13", "has": "build_all:"}
+      ]
+    },
+
+    {
+      "name": "Krokiet main window",
+      "type": "schermata",
+      "inside": "Krokiet GUI",
+      "members": [
+        "krokiet/ui/main_window.slint",
+        "krokiet/ui/screens/left_side_panel.slint",
+        "krokiet/ui/screens/main_lists.slint",
+        "krokiet/ui/screens/action_buttons.slint",
+        "krokiet/ui/screens/bottom_panel.slint",
+        "krokiet/ui/screens/included_paths.slint",
+        "krokiet/ui/screens/progress.slint",
+        "krokiet/ui/screens/about.slint",
+        "krokiet/ui/components/preview.slint",
+        "krokiet/src/main.rs",
+        "krokiet/src/connect_scan.rs",
+        "krokiet/src/connect_scan",
+        "krokiet/src/connect_save.rs",
+        "krokiet/src/connect_open.rs",
+        "krokiet/src/connect_row_selection",
+        "krokiet/src/connect_select",
+        "krokiet/src/connect_sort.rs",
+        "krokiet/src/connect_stop.rs",
+        "krokiet/src/connect_progress_receiver.rs",
+        "krokiet/src/connect_show_preview.rs",
+        "krokiet/src/connect_directories_changes.rs",
+        "krokiet/src/file_actions",
+        "krokiet/src/shared_models.rs",
+        "krokiet/src/audio_player.rs",
+        "krokiet/src/notification_manager.rs",
+        "krokiet/src/renderer_selection.rs",
+        "krokiet/src/clear_outdated_video_thumbnails.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "Main Slint desktop window hosting the tool sidebar, directory picker, result tables, preview pane, action confirmation popups, progress bar, and notifications.",
+      "proof": [
+        {"at": "krokiet/ui/main_window.slint:43", "has": "export component MainWindow inherits Window"},
+        {"at": "krokiet/src/connect_scan.rs:82", "has": "app.on_scan_starting("}
+      ]
+    },
+    {
+      "name": "Krokiet disk usage view",
+      "type": "schermata",
+      "inside": "Krokiet GUI",
+      "members": [
+        "krokiet/ui/screens/disk_usage.slint",
+        "krokiet/ui/components/disk_usage_tree.slint",
+        "krokiet/src/disk_usage",
+        "krokiet/src/connect_scan/disk_usage.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "Interactive treemap, sunburst ring chart, and directory tree screen showing folder and file size distribution inside Krokiet.",
+      "proof": [
+        {"at": "krokiet/ui/main_window.slint:151", "has": "DiskUsageView"},
+        {"at": "krokiet/src/connect_scan/disk_usage.rs:14", "has": "pub(crate) fn scan_disk_usage("}
+      ]
+    },
+    {
+      "name": "Krokiet image comparison overlay",
+      "type": "schermata",
+      "inside": "Krokiet GUI",
+      "members": [
+        "krokiet/ui/screens/image_compare.slint",
+        "krokiet/src/connect_compare.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "Overlay screen for comparing pairs of similar images side by side, split, overlaid, or as pixel diffs and toggling selection marks.",
+      "proof": [
+        {"at": "krokiet/ui/main_window.slint:38", "has": "ImageCompareOverlay"},
+        {"at": "krokiet/src/connect_compare.rs:96", "has": "on_compare_open("}
+      ]
+    },
+    {
+      "name": "Krokiet settings screen",
+      "type": "schermata",
+      "inside": "Krokiet GUI",
+      "members": [
+        "krokiet/ui/screens/settings_list.slint",
+        "krokiet/ui/screens/tool_settings.slint",
+        "krokiet/ui/popups/popup_tool_settings.slint",
+        "krokiet/ui/popups/popup_clean_cache.slint",
+        "krokiet/src/settings",
+        "krokiet/src/connect_clean_cache.rs",
+        "krokiet/src/connect_translation.rs",
+        "krokiet/src/tools_visibility.rs",
+        "krokiet/src/save_on_exit.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "Settings and preset panel, per-tool options popup, language selector, tool visibility toggles, and cache cleaning dialog.",
+      "proof": [
+        {"at": "krokiet/ui/screens/settings_list.slint:803", "has": "Callabler.save_current_preset()"},
+        {"at": "krokiet/src/connect_clean_cache.rs:18", "has": "on_start_cache_cleaning("}
+      ]
+    },
+    {
+      "name": "Krokiet config store",
+      "type": "filesystem",
+      "inside": "Krokiet GUI",
+      "members": [
+        "krokiet/src/settings/mod.rs",
+        "krokiet/src/connect_select/mod.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "JSON settings files (config_general.json, config_preset_N.json, and config_custom_select_state.json) stored in the Krokiet configuration folder.",
+      "proof": [
+        {"at": "krokiet/src/settings/mod.rs:262", "has": "config_general.json"},
+        {"at": "krokiet/src/settings/mod.rs:267", "has": "config_preset_{number}.json"}
+      ]
+    },
+
+    {
+      "name": "Czkawka GTK main window",
+      "type": "schermata",
+      "inside": "Czkawka GTK GUI",
+      "members": [
+        "czkawka_gui/ui/main_window.ui",
+        "czkawka_gui/ui/progress.ui",
+        "czkawka_gui/ui/about_dialog.ui",
+        "czkawka_gui/ui/popover_right_click.ui",
+        "czkawka_gui/ui/popover_select.ui",
+        "czkawka_gui/ui/popover_sort.ui",
+        "czkawka_gui/src/main.rs",
+        "czkawka_gui/src/initialize_gui.rs",
+        "czkawka_gui/src/compute_results.rs",
+        "czkawka_gui/src/connect_things",
+        "czkawka_gui/src/gui_structs",
+        "czkawka_gui/src/opening_selecting_records.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "Main GTK4 window with upper directory tabs, 11 tool result notebooks, progress window, About dialog, and file action buttons.",
+      "proof": [
+        {"at": "czkawka_gui/ui/main_window.ui:11", "has": "id=\"window_main\""},
+        {"at": "czkawka_gui/src/connect_things/connect_button_search.rs:68", "has": "buttons_search_clone.connect_clicked("}
+      ]
+    },
+    {
+      "name": "Czkawka GTK image comparison window",
+      "type": "schermata",
+      "inside": "Czkawka GTK GUI",
+      "members": [
+        "czkawka_gui/ui/compare_images.ui",
+        "czkawka_gui/src/gui_structs/gui_compare_images.rs",
+        "czkawka_gui/src/connect_things/connect_button_compare.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "GTK4 comparison dialog showing similar image groups for side-by-side inspection and selection.",
+      "proof": [
+        {"at": "czkawka_gui/src/connect_things/connect_button_compare.rs:24", "has": "pub(crate) fn connect_button_compare("}
+      ]
+    },
+    {
+      "name": "Czkawka GTK settings window",
+      "type": "schermata",
+      "inside": "Czkawka GTK GUI",
+      "members": [
+        "czkawka_gui/ui/settings.ui",
+        "czkawka_gui/src/gui_structs/gui_settings.rs",
+        "czkawka_gui/src/connect_things/connect_settings.rs",
+        "czkawka_gui/src/saving_loading.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "GTK4 settings window controlling threads, cache options, config save/load/reset, and per-tool cache clearing.",
+      "proof": [
+        {"at": "czkawka_gui/src/connect_things/connect_settings.rs:58", "has": "button_settings_save_configuration.connect_clicked("}
+      ]
+    },
+    {
+      "name": "Czkawka GTK config store",
+      "type": "filesystem",
+      "inside": "Czkawka GTK GUI",
+      "members": ["czkawka_gui/src/saving_loading.rs"],
+      "on": ["Desktop computer"],
+      "what": "JSON settings file (czkawka_gui_config.json) stored in the Czkawka configuration folder.",
+      "proof": [
+        {"at": "czkawka_gui/src/saving_loading.rs:26", "has": "czkawka_gui_config.json"}
+      ]
+    },
+
+    {
+      "name": "Cedinia home and results screens",
+      "type": "schermata",
+      "inside": "Cedinia Android app",
+      "members": [
+        "cedinia/ui/main_window.slint",
+        "cedinia/ui/screens/home_screen.slint",
+        "cedinia/ui/screens/results_list.slint",
+        "cedinia/ui/screens/similar_images_gallery.slint",
+        "cedinia/ui/screens/image_compare.slint",
+        "cedinia/ui/screens/disk_usage_screen.slint",
+        "cedinia/ui/screens/scan_progress.slint",
+        "cedinia/src/lib.rs",
+        "cedinia/src/bin/cedinia.rs",
+        "cedinia/src/app.rs",
+        "cedinia/src/scan_runner.rs",
+        "cedinia/src/scanners.rs",
+        "cedinia/src/file_actions.rs",
+        "cedinia/src/compare.rs",
+        "cedinia/src/disk_usage",
+        "cedinia/src/callbacks/scan.rs",
+        "cedinia/src/callbacks/selection.rs",
+        "cedinia/src/callbacks/selection_ops.rs",
+        "cedinia/src/callbacks/misc.rs",
+        "cedinia/src/thumbnail_loader.rs"
+      ],
+      "on": ["Android device", "Desktop computer"],
+      "what": "Touch-first Slint screens for tool selection, scan progress, result lists, similar image gallery and comparison, disk usage, file actions, and log export.",
+      "proof": [
+        {"at": "cedinia/ui/main_window.slint:20", "has": "export component MainWindow inherits Window"},
+        {"at": "cedinia/src/callbacks/scan.rs:38", "has": "on_scan_requested("}
+      ]
+    },
+    {
+      "name": "Cedinia directories and settings screens",
+      "type": "schermata",
+      "inside": "Cedinia Android app",
+      "members": [
+        "cedinia/ui/screens/directories_screen.slint",
+        "cedinia/ui/screens/settings_screen.slint",
+        "cedinia/src/callbacks/directories.rs",
+        "cedinia/src/callbacks/misc.rs",
+        "cedinia/src/settings",
+        "cedinia/src/volumes.rs"
+      ],
+      "on": ["Android device", "Desktop computer"],
+      "what": "Screens for managing included/excluded/referenced storage folders, Android storage permissions, language, theme, diagnostic log export, external links, and per-tool settings.",
+      "proof": [
+        {"at": "cedinia/ui/main_window.slint:82", "has": "SettingsScreen"},
+        {"at": "cedinia/ui/main_window.slint:87", "has": "DirectoriesScreen"}
+      ]
+    },
+    {
+      "name": "Cedinia Android JNI bridge",
+      "type": "funzionalità",
+      "inside": "Cedinia Android app",
+      "members": [
+        "cedinia/src/file_picker_android.rs",
+        "cedinia/java",
+        "cedinia/src/notifications.rs",
+        "cedinia/android"
+      ],
+      "on": ["Android device"],
+      "what": "JNI bridge and embedded DEX Java helpers (CediniaFilePicker, CediniaActivity, CediniaPickerFragment) for Android SAF folder selection, MANAGE_EXTERNAL_STORAGE checks, wake lock, notifications, and Gradle AAB packaging.",
+      "proof": [
+        {"at": "cedinia/src/file_picker_android.rs:3", "has": "android_bridge!"},
+        {"at": "cedinia/java/CediniaFilePicker.java:25", "has": "public class CediniaFilePicker"}
+      ]
+    },
+    {
+      "name": "Cedinia config and thumbnail store",
+      "type": "filesystem",
+      "inside": "Cedinia Android app",
+      "members": [
+        "cedinia/src/settings/mod.rs",
+        "cedinia/src/thumbnail_loader.rs"
+      ],
+      "on": ["Android device", "Desktop computer"],
+      "what": "App-private JSON settings and directory files (cedinia_settings.json, cedinia_dirs.json) and PNG thumbnail cache (img_thumbnails/).",
+      "proof": [
+        {"at": "cedinia/src/settings/mod.rs:243", "has": "cedinia_settings.json"},
+        {"at": "cedinia/src/settings/mod.rs:175", "has": "cedinia_dirs.json"},
+        {"at": "cedinia/src/thumbnail_loader.rs:57", "has": "img_thumbnails"}
+      ]
+    },
+
+    {
+      "name": "CLI command dispatcher",
+      "type": "funzionalità",
+      "inside": "CLI",
+      "members": [
+        "czkawka_cli/src/main.rs",
+        "czkawka_cli/src/commands.rs",
+        "czkawka_cli/src/parsers.rs",
+        "czkawka_cli/src/progress.rs"
+      ],
+      "on": ["Desktop computer"],
+      "what": "Clap subcommand parser, Ctrl+C cancellation handler, progress bar renderer, and dispatcher for all 15 tools plus shell completion generation.",
+      "proof": [
+        {"at": "czkawka_cli/src/commands.rs:63", "has": "pub enum Commands"},
+        {"at": "czkawka_cli/src/main.rs:83", "has": "match command"}
+      ]
+    },
+
+    {
+      "name": "File scanning tools",
+      "type": "funzionalità",
+      "inside": "Core scanning engine",
+      "members": [
+        "czkawka_core/src/tools/duplicate",
+        "czkawka_core/src/tools/empty_folder",
+        "czkawka_core/src/tools/big_file",
+        "czkawka_core/src/tools/empty_files",
+        "czkawka_core/src/tools/temporary",
+        "czkawka_core/src/tools/invalid_symlinks",
+        "czkawka_core/src/tools/broken_files",
+        "czkawka_core/src/tools/bad_extensions",
+        "czkawka_core/src/tools/bad_names",
+        "czkawka_core/src/tools/disk_usage",
+        "czkawka_core/src/common/dir_traversal.rs",
+        "czkawka_core/src/common/directories.rs"
+      ],
+      "what": "Parallel filesystem traversal and scanning tools for duplicates, empty folders/files, big files, temporary files, broken files, symlinks, bad extensions/names, and disk usage trees.",
+      "proof": [
+        {"at": "czkawka_core/src/tools/duplicate/core.rs:60", "has": "DirTraversalBuilder::new()"},
+        {"at": "czkawka_core/src/tools/disk_usage/traits.rs:63", "has": "fn search("}
+      ]
+    },
+    {
+      "name": "Media analysis and optimization tools",
+      "type": "funzionalità",
+      "inside": "Core scanning engine",
+      "members": [
+        "czkawka_core/src/tools/similar_images",
+        "czkawka_core/src/tools/similar_videos",
+        "czkawka_core/src/tools/same_music",
+        "czkawka_core/src/tools/exif_remover",
+        "czkawka_core/src/tools/video_optimizer",
+        "czkawka_core/src/common/image.rs",
+        "czkawka_core/src/common/audio_fingerprint.rs",
+        "czkawka_core/src/common/video_utils.rs",
+        "czkawka_core/src/common/ffmpeg_utils.rs",
+        "czkawka_core/src/helpers/ffprobe.rs"
+      ],
+      "what": "Perceptual image hashing, audio fingerprinting and tag matching, video similarity, EXIF metadata removal, and FFmpeg-backed video cropping and transcoding.",
+      "proof": [
+        {"at": "czkawka_core/src/tools/similar_videos/traits.rs:51", "has": "ensure_ffmpeg_programs_available("},
+        {"at": "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:51", "has": "pub fn process_video("}
+      ]
+    },
+    {
+      "name": "File operations and result export",
+      "type": "funzionalità",
+      "inside": "Core scanning engine",
+      "members": [
+        "czkawka_core/src/common/deletion.rs",
+        "czkawka_core/src/common/fs_ops.rs",
+        "czkawka_core/src/common/traits.rs"
+      ],
+      "what": "File and empty-folder removal, OS trash and XDG trash portal support, hardlinking/symlinking, and text/JSON scan report serialization.",
+      "proof": [
+        {"at": "czkawka_core/src/common/fs_ops.rs:111", "has": "pub fn remove_single_file"},
+        {"at": "czkawka_core/src/common/traits.rs:107", "has": "fn save_all_in_one("}
+      ]
+    },
+    {
+      "name": "Scan cache and log store",
+      "type": "filesystem",
+      "inside": "Core scanning engine",
+      "members": [
+        "czkawka_core/src/common/cache.rs",
+        "czkawka_core/src/common/cache/cleaning.rs",
+        "czkawka_core/src/common/config_cache_path.rs",
+        "czkawka_core/src/common/logger.rs"
+      ],
+      "on": ["Desktop computer", "Android device"],
+      "what": "Persistent bincode/JSON scan caches (cache_*.bin, cache_*.json, cleaning_timestamps.json), generated video thumbnails (video_thumbnails/), and rotating log files (*.log) in the OS cache directory.",
+      "proof": [
+        {"at": "czkawka_core/src/common/cache.rs:49", "has": "pub fn save_cache_to_file_generalized"},
+        {"at": "czkawka_core/src/common/logger.rs:40", "has": "format!(\"{app_name}.log\")"},
+        {"at": "czkawka_core/src/common/video_utils.rs:18", "has": "video_thumbnails"}
+      ]
+    },
+
+    {
+      "name": "CI and release workflows",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/workflows"],
+      "on": ["Github Actions"],
+      "what": "GitHub Actions workflows running formatting, Clippy, workspace tests, Krokiet E2E tests, CLI regression tests, cross-platform builds, and GitHub Releases uploads.",
+      "proof": [
+        {"at": ".github/workflows/linux.yml:259", "has": "linux-tests:"},
+        {"at": ".github/workflows/android.yml:11", "has": "build-apk:"}
+      ]
+    },
+    {
+      "name": "Build, translation, and packaging scripts",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": ["justfile", ".cargo", "misc"],
+      "what": "Justfile developer commands, Docker/Nix definitions, crates.io publishing scripts, macOS DMG/Flathub packaging scripts, Ollama-backed translation scripts, and performance benchmarks.",
+      "proof": [
+        {"at": "justfile:333", "has": "test:"},
+        {"at": "misc/cargo/PublishCore.sh:22", "has": "cargo publish"}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "krokiet/ui/main_window.slint:43",
+        "czkawka_gui/ui/main_window.ui:11",
+        "cedinia/ui/main_window.slint:20",
+        "czkawka_cli/src/main.rs:54"
+      ],
+      "what": "Person using Krokiet, Czkawka GTK GUI, Cedinia, or Czkawka CLI to inspect and clean local files.",
+      "proof": [
+        {"at": "krokiet/ui/screens/action_buttons.slint:98", "has": "root.scan_starting(GuiState.active_tab)"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["justfile:13", ".github/workflows/linux.yml:4"],
+      "what": "Maintainer who develops, tests, translates, and releases Czkawka crates and binaries.",
+      "proof": [
+        {"at": "justfile:13", "has": "build_all:"}
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "data/io.github.qarmin.krokiet.desktop:1",
+        "data/com.github.qarmin.czkawka.desktop:1",
+        ".github/workflows/linux.yml:16",
+        ".github/workflows/mac.yml:20",
+        ".github/workflows/windows.yml:16"
+      ],
+      "what": "Linux, Windows, or macOS desktop machine running Krokiet, Czkawka GTK GUI, or Czkawka CLI.",
+      "proof": [
+        {"at": "data/io.github.qarmin.krokiet.desktop:1", "has": "[Desktop Entry]"},
+        {"at": ".github/workflows/mac.yml:20", "has": "macos-latest"}
+      ]
+    },
+    {
+      "name": "Android device",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "cedinia/Cargo.toml:84",
+        "cedinia/android/app/src/main/AndroidManifest.xml:4"
+      ],
+      "what": "Android phone or tablet running Cedinia with shared and app-private storage.",
+      "proof": [
+        {"at": "cedinia/Cargo.toml:85", "has": "io.github.qarmin.cedinia"},
+        {"at": "cedinia/android/app/src/main/AndroidManifest.xml:18", "has": "android.app.NativeActivity"}
+      ]
+    },
+    {
+      "name": "User filesystem",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "czkawka_core/src/common/dir_traversal.rs:1",
+        "czkawka_core/src/common/fs_ops.rs:111",
+        "czkawka_core/src/common/traits.rs:63"
+      ],
+      "what": "User-selected local directories, files, OS trash, and exported scan reports or logs on disk.",
+      "proof": [
+        {"at": "czkawka_core/src/common/fs_ops.rs:117", "has": "fs::remove_file(&full_path)"},
+        {"at": "czkawka_core/src/common/traits.rs:69", "has": "File::create(file_name)"}
+      ]
+    },
+    {
+      "name": "FFmpeg",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "ffmpeg",
+      "family": "provider",
+      "role": "video decoding, probing, thumbnail extraction, cropping, and transcoding",
+      "mode": "local child process invocation of ffmpeg and ffprobe from PATH",
+      "evidence": [
+        "czkawka_core/src/common/ffmpeg_utils.rs:47",
+        "czkawka_core/src/helpers/ffprobe.rs:48",
+        "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:93",
+        "czkawka_core/src/tools/video_optimizer/core/video_cropper.rs:440"
+      ],
+      "what": "Optional local ffmpeg and ffprobe command-line programs invoked for video similarity, broken video checks, thumbnails, and video optimization.",
+      "proof": [
+        {"at": "czkawka_core/src/common/ffmpeg_utils.rs:47", "has": "program_starts(\"ffmpeg\")"},
+        {"at": "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:93", "has": "Command::new(\"ffmpeg\")"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI test and cross-platform release runner",
+      "mode": "workflow definitions triggered on push, pull request, and manual dispatch",
+      "evidence": [
+        ".github/workflows/quality.yml",
+        ".github/workflows/linux.yml",
+        ".github/workflows/mac.yml",
+        ".github/workflows/windows.yml",
+        ".github/workflows/android.yml"
+      ],
+      "what": "Runs quality checks, Rust unit tests, Krokiet E2E tests, CLI regression tests, and release builds for Linux, macOS, Windows, and Android.",
+      "proof": [
+        {"at": ".github/workflows/quality.yml:15", "has": "runs-on: ubuntu-26.04"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "repository host, binary release distribution, and regression test archive host",
+      "mode": "release uploads from workflows, wget archive download in tests, and browser links in Krokiet, GTK, and Cedinia UIs",
+      "evidence": [
+        ".github/workflows/linux.yml:175",
+        ".github/workflows/linux.yml:310",
+        "krokiet/ui/screens/about.slint:186",
+        "czkawka_gui/src/connect_things/connect_about_buttons.rs:8",
+        "cedinia/ui/screens/settings_screen.slint:665"
+      ],
+      "what": "Hosts the repository, Nightly and versioned binary releases, TestFiles.zip for CLI regression tests, and project/sponsor pages opened in the browser.",
+      "proof": [
+        {"at": ".github/workflows/linux.yml:175", "has": "softprops/action-gh-release"},
+        {"at": ".github/workflows/linux.yml:310", "has": "TestFiles.zip"}
+      ]
+    },
+    {
+      "name": "crates.io",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "crates-io",
+      "family": "provider",
+      "role": "Rust package registry for publishing workspace crates",
+      "mode": "cargo publish invoked by release scripts",
+      "evidence": [
+        "misc/cargo/PublishCore.sh:22",
+        "misc/cargo/PublishOther.sh:37",
+        "misc/cargo/PublishOther.sh:42"
+      ],
+      "what": "Registry where czkawka_core, czkawka_cli, and krokiet crates are published.",
+      "proof": [
+        {"at": "misc/cargo/PublishCore.sh:22", "has": "cargo publish"}
+      ]
+    },
+    {
+      "name": "Crowdin",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "crowdin",
+      "family": "piattaforma di integrazione",
+      "role": "community translation platform",
+      "mode": "browser links from Krokiet, GTK, and Cedinia UIs and zip import/export of Fluent catalogues",
+      "evidence": [
+        "krokiet/ui/screens/about.slint:229",
+        "czkawka_gui/src/connect_things/connect_about_buttons.rs:10",
+        "cedinia/ui/screens/settings_screen.slint:674",
+        "justfile:632"
+      ],
+      "what": "Localization platform linked from Krokiet, Czkawka GTK, and Cedinia UIs and fed with packaged Fluent translation archives.",
+      "proof": [
+        {"at": "krokiet/ui/screens/about.slint:229", "has": "https://crowdin.com/project/czkawka"},
+        {"at": "czkawka_gui/src/connect_things/connect_about_buttons.rs:10", "has": "https://crwd.in/czkawka"},
+        {"at": "cedinia/ui/screens/settings_screen.slint:674", "has": "https://crowdin.com/project/czkawka"}
+      ]
+    },
+    {
+      "name": "Ollama",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "ollama",
+      "family": "provider",
+      "role": "local LLM translation server at development time",
+      "mode": "Python ollama client called by misc/ai_translate/translate.py",
+      "evidence": [
+        "misc/ai_translate/translate.py:155",
+        "justfile:618"
+      ],
+      "what": "Local inference server invoked during development to translate missing Fluent i18n keys.",
+      "proof": [
+        {"at": "misc/ai_translate/translate.py:155", "has": "ollama.chat("}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "base container image registry",
+      "mode": "base image pull at Docker build time",
+      "evidence": ["misc/docker/Dockerfile:1"],
+      "what": "Default registry providing the ubuntu:26.04 base image for misc/docker/Dockerfile.",
+      "proof": [
+        {"at": "misc/docker/Dockerfile:1", "has": "FROM ubuntu:26.04"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Duplicate and file scan in Krokiet",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Krokiet main window",
+        "File scanning tools",
+        "User filesystem",
+        "Scan cache and log store"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet main window", "data": "click on Search for the active tool tab", "kind": "attiva", "cite": "krokiet/ui/screens/action_buttons.slint:98", "has": "root.scan_starting(GuiState.active_tab)"},
+        {"from": "Krokiet main window", "to": "File scanning tools", "data": "configured directories, filters, and tool parameters", "kind": "chiama", "cite": "krokiet/src/connect_scan/duplicate.rs:38", "has": "tool.search(&sd.stop_flag"},
+        {"from": "User filesystem", "to": "File scanning tools", "data": "directory entries, file metadata, and file content", "kind": "legge", "cite": "czkawka_core/src/tools/duplicate/core.rs:60", "has": "DirTraversalBuilder::new()"},
+        {"from": "Scan cache and log store", "to": "File scanning tools", "data": "cached file hashes and metadata", "kind": "legge", "cite": "czkawka_core/src/tools/duplicate/core.rs:480", "has": "load_and_split_cache_generalized_by_size("},
+        {"from": "File scanning tools", "to": "Scan cache and log store", "data": "updated bincode and optional JSON hash cache entries", "kind": "scrive", "cite": "czkawka_core/src/tools/duplicate/core.rs:531", "has": "save_cache_to_file_generalized("},
+        {"from": "File scanning tools", "to": "Krokiet main window", "data": "grouped scan findings and summary statistics", "kind": "trasferisce", "cite": "krokiet/src/connect_scan/duplicate.rs:120", "has": "app.set_duplicate_files_model("},
+        {"from": "Krokiet main window", "to": "User", "data": "grouped results list, summary text, and optional completion alert", "kind": "trasferisce", "cite": "krokiet/src/connect_scan/duplicate.rs:146", "has": "app.invoke_scan_ended("}
+      ],
+      "entries": [
+        {"node": "Krokiet main window", "kind": "controllo dell'interfaccia", "what": "Search button in the Krokiet action bar (or --scan CLI flag at startup)"}
+      ],
+      "effects": [
+        {"node": "Krokiet main window", "kind": "shown value", "what": "populated result table and summary for the active tool tab"},
+        {"node": "Scan cache and log store", "kind": "state change", "what": "updated cache files for subsequent scans"}
+      ]
+    },
+    {
+      "name": "Selected file cleanup in Krokiet",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Krokiet main window",
+        "File operations and result export",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet main window", "data": "Delete or Trash confirmation for selected result rows", "kind": "attiva", "cite": "krokiet/src/file_actions/connect_delete.rs:16", "has": "on_delete_selected_items("},
+        {"from": "Krokiet main window", "to": "File operations and result export", "data": "selected file or empty-folder paths and trash flag", "kind": "chiama", "cite": "krokiet/src/file_actions/connect_delete.rs:79", "has": "czkawka_core::common::remove_single_file("},
+        {"from": "File operations and result export", "to": "User filesystem", "data": "permanent file deletion or move to OS trash", "kind": "scrive", "cite": "czkawka_core/src/common/fs_ops.rs:117", "has": "fs::remove_file(&full_path)"}
+      ],
+      "entries": [
+        {"node": "Krokiet main window", "kind": "controllo dell'interfaccia", "what": "Delete or Trash action buttons and confirmation popups"}
+      ],
+      "effects": [
+        {"node": "User filesystem", "kind": "state change", "what": "selected files removed or moved to trash"},
+        {"node": "Krokiet main window", "kind": "shown value", "what": "processed items removed from the result model"}
+      ]
+    },
+    {
+      "name": "Disk usage analysis in Krokiet",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Krokiet disk usage view",
+        "File scanning tools",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet disk usage view", "data": "start of Disk Usage scan", "kind": "attiva", "cite": "krokiet/src/connect_scan.rs:144", "has": "ActiveTab::DiskUsage => scan_disk_usage("},
+        {"from": "Krokiet disk usage view", "to": "File scanning tools", "data": "included folders and content-detection settings", "kind": "chiama", "cite": "krokiet/src/connect_scan/disk_usage.rs:26", "has": "tool.search(&sd.stop_flag"},
+        {"from": "User filesystem", "to": "File scanning tools", "data": "recursive directory tree and file sizes", "kind": "legge", "cite": "czkawka_core/src/tools/disk_usage/traits.rs:63", "has": "fn search("},
+        {"from": "File scanning tools", "to": "Krokiet disk usage view", "data": "aggregated directory size tree and summary info", "kind": "trasferisce", "cite": "krokiet/src/connect_scan/disk_usage.rs:45", "has": "state.invoke_results_changed()"},
+        {"from": "Krokiet disk usage view", "to": "User", "data": "interactive treemap, sunburst rings, and directory tree", "kind": "trasferisce", "cite": "krokiet/src/connect_scan/disk_usage.rs:62", "has": "app.invoke_scan_ended("}
+      ],
+      "entries": [
+        {"node": "Krokiet disk usage view", "kind": "controllo dell'interfaccia", "what": "Disk Usage tab scan trigger"}
+      ],
+      "effects": [
+        {"node": "Krokiet disk usage view", "kind": "shown value", "what": "rendered treemap, sunburst chart, and file size tree"}
+      ]
+    },
+    {
+      "name": "Similar image comparison in Krokiet",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Krokiet image comparison overlay",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet image comparison overlay", "data": "open Compare overlay on a similar-images group", "kind": "attiva", "cite": "krokiet/src/connect_compare.rs:96", "has": "on_compare_open("},
+        {"from": "User filesystem", "to": "Krokiet image comparison overlay", "data": "full-resolution left and right candidate images", "kind": "legge", "cite": "krokiet/src/connect_compare.rs:525", "has": "get_dynamic_image_from_path("},
+        {"from": "Krokiet image comparison overlay", "to": "User", "data": "side-by-side, split, overlay, or diff image preview", "kind": "trasferisce", "cite": "krokiet/src/connect_compare.rs:437", "has": "gui_state.set_compare_left_image("}
+      ],
+      "entries": [
+        {"node": "Krokiet image comparison overlay", "kind": "controllo dell'interfaccia", "what": "Compare button on Similar Images results"}
+      ],
+      "effects": [
+        {"node": "Krokiet image comparison overlay", "kind": "shown value", "what": "interactive comparison images and updated selection checkboxes"}
+      ]
+    },
+    {
+      "name": "Similar video scan via FFmpeg",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "Krokiet main window",
+        "Media analysis and optimization tools",
+        "User filesystem",
+        "FFmpeg",
+        "Scan cache and log store"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet main window", "data": "click on Search on the Similar Videos tab", "kind": "attiva", "cite": "krokiet/ui/screens/action_buttons.slint:98", "has": "root.scan_starting(GuiState.active_tab)"},
+        {"from": "Krokiet main window", "to": "Media analysis and optimization tools", "data": "Similar Videos scan directories, similarity threshold, and thumbnail options", "kind": "chiama", "cite": "krokiet/src/connect_scan/similar_videos.rs:48", "has": "tool.search(&sd.stop_flag"},
+        {"from": "User filesystem", "to": "Media analysis and optimization tools", "data": "video file paths and metadata from directory traversal", "kind": "legge", "cite": "czkawka_core/src/tools/similar_videos/core.rs:69", "has": "DirTraversalBuilder::new()"},
+        {"from": "Scan cache and log store", "to": "Media analysis and optimization tools", "data": "cached video hashes and metadata", "kind": "legge", "cite": "czkawka_core/src/tools/similar_videos/core.rs:172", "has": "self.load_cache_at_start()"},
+        {"from": "Media analysis and optimization tools", "to": "FFmpeg", "data": "ffprobe stream metadata queries and ffmpeg frame extraction for thumbnails", "kind": "chiama", "cite": "czkawka_core/src/common/video_utils.rs:32", "has": "ffprobe(path)"},
+        {"from": "Media analysis and optimization tools", "to": "Scan cache and log store", "data": "updated video hash cache and generated video preview thumbnails", "kind": "scrive", "cite": "czkawka_core/src/tools/similar_videos/core.rs:292", "has": "generate_thumbnail("},
+        {"from": "Media analysis and optimization tools", "to": "Krokiet main window", "data": "grouped similar video findings and thumbnail paths", "kind": "trasferisce", "cite": "krokiet/src/connect_scan/similar_videos.rs:97", "has": "app.set_similar_videos_model("},
+        {"from": "Krokiet main window", "to": "User", "data": "similar video groups list and summary message", "kind": "trasferisce", "cite": "krokiet/src/connect_scan/similar_videos.rs:108", "has": "app.invoke_scan_ended("}
+      ],
+      "entries": [
+        {"node": "Krokiet main window", "kind": "controllo dell'interfaccia", "what": "Search button on the Similar Videos tab"}
+      ],
+      "effects": [
+        {"node": "Krokiet main window", "kind": "shown value", "what": "grouped similar video results and preview thumbnails"},
+        {"node": "Scan cache and log store", "kind": "state change", "what": "video hash cache and video_thumbnails/ previews written"}
+      ]
+    },
+    {
+      "name": "Video optimization via FFmpeg",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "Krokiet main window",
+        "Media analysis and optimization tools",
+        "User filesystem",
+        "FFmpeg"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet main window", "data": "Video Optimizer transcode or crop confirmation", "kind": "attiva", "cite": "krokiet/src/file_actions/connect_optimize_video.rs:49", "has": "on_reencode_video_items("},
+        {"from": "Krokiet main window", "to": "Media analysis and optimization tools", "data": "selected video paths and codec, quality, or cropping parameters", "kind": "chiama", "cite": "krokiet/src/file_actions/connect_optimize_video.rs:284", "has": "video_optimizer::core::process_video("},
+        {"from": "User filesystem", "to": "FFmpeg", "data": "source video file input passed to ffmpeg", "kind": "legge", "cite": "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:114", "has": "command.arg(\"-i\").arg(video_path)"},
+        {"from": "Media analysis and optimization tools", "to": "FFmpeg", "data": "ffmpeg transcode, filter, or crop command arguments", "kind": "chiama", "cite": "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:93", "has": "Command::new(\"ffmpeg\")"},
+        {"from": "FFmpeg", "to": "User filesystem", "data": "encoded temporary output video file", "kind": "scrive", "cite": "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:157", "has": ".arg(temp_output)"},
+        {"from": "Media analysis and optimization tools", "to": "User filesystem", "data": "transcoded or cropped output video replacing original file", "kind": "scrive", "cite": "czkawka_core/src/tools/video_optimizer/core/video_converter.rs:83", "has": "fs::rename(&temp_output, video_path)"}
+      ],
+      "entries": [
+        {"node": "Krokiet main window", "kind": "controllo dell'interfaccia", "what": "Optimize Video or Crop Video popup confirmation"}
+      ],
+      "effects": [
+        {"node": "User filesystem", "kind": "state change", "what": "re-encoded or cropped video files written to disk"}
+      ]
+    },
+    {
+      "name": "File scan and cleanup in Czkawka GTK GUI",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Czkawka GTK main window",
+        "File scanning tools",
+        "File operations and result export",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Czkawka GTK main window", "data": "click on Search and Delete buttons", "kind": "attiva", "cite": "czkawka_gui/src/connect_things/connect_button_search.rs:68", "has": "buttons_search_clone.connect_clicked("},
+        {"from": "Czkawka GTK main window", "to": "File scanning tools", "data": "active notebook tab scan settings", "kind": "chiama", "cite": "czkawka_gui/src/connect_things/connect_button_search.rs:277", "has": "tool.search(&stop_flag"},
+        {"from": "User filesystem", "to": "File scanning tools", "data": "directories and files to inspect", "kind": "legge", "cite": "czkawka_core/src/tools/duplicate/core.rs:60", "has": "DirTraversalBuilder::new()"},
+        {"from": "File scanning tools", "to": "Czkawka GTK main window", "data": "tool findings sent over crossbeam channel", "kind": "trasferisce", "cite": "czkawka_gui/src/compute_results.rs:130", "has": "compute_duplicate_finder("},
+        {"from": "Czkawka GTK main window", "to": "File operations and result export", "data": "selected file paths to remove or trash", "kind": "chiama", "cite": "czkawka_gui/src/connect_things/connect_button_delete.rs:265", "has": "remove_single_file(&path, use_trash)"},
+        {"from": "File operations and result export", "to": "User filesystem", "data": "file or empty-folder deletion", "kind": "scrive", "cite": "czkawka_core/src/common/fs_ops.rs:117", "has": "fs::remove_file(&full_path)"}
+      ],
+      "entries": [
+        {"node": "Czkawka GTK main window", "kind": "controllo dell'interfaccia", "what": "Search and Delete buttons in the GTK4 main window"}
+      ],
+      "effects": [
+        {"node": "Czkawka GTK main window", "kind": "shown value", "what": "scan results populated in the GTK TreeView"},
+        {"node": "User filesystem", "kind": "state change", "what": "selected files removed or moved to trash"}
+      ]
+    },
+    {
+      "name": "Similar image comparison in Czkawka GTK GUI",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Czkawka GTK image comparison window",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Czkawka GTK image comparison window", "data": "click Compare button on Similar Images tab", "kind": "attiva", "cite": "czkawka_gui/src/connect_things/connect_button_compare.rs:51", "has": "button_compare.connect_clicked("},
+        {"from": "User filesystem", "to": "Czkawka GTK image comparison window", "data": "candidate similar image files from disk", "kind": "legge", "cite": "czkawka_gui/src/connect_things/connect_button_compare.rs:390", "has": "get_dynamic_image_from_path("},
+        {"from": "Czkawka GTK image comparison window", "to": "User", "data": "side-by-side image comparison dialog", "kind": "trasferisce", "cite": "czkawka_gui/src/connect_things/connect_button_compare.rs:87", "has": "window_compare.set_visible(true)"}
+      ],
+      "entries": [
+        {"node": "Czkawka GTK image comparison window", "kind": "controllo dell'interfaccia", "what": "Compare button in GTK Similar Images tab"}
+      ],
+      "effects": [
+        {"node": "Czkawka GTK image comparison window", "kind": "shown value", "what": "side-by-side similar image previews"}
+      ]
+    },
+    {
+      "name": "Directory selection via Android SAF in Cedinia",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "User",
+        "Cedinia directories and settings screens",
+        "Cedinia Android JNI bridge",
+        "Cedinia config and thumbnail store"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Cedinia directories and settings screens", "data": "tap Add included or excluded directory", "kind": "attiva", "cite": "cedinia/src/callbacks/directories.rs:22", "has": "on_pick_include_dir("},
+        {"from": "Cedinia directories and settings screens", "to": "Cedinia Android JNI bridge", "data": "Android Storage Access Framework folder picker request", "kind": "chiama", "cite": "cedinia/src/callbacks/directories.rs:38", "has": "launch_pick_directory(true"},
+        {"from": "Cedinia Android JNI bridge", "to": "Cedinia directories and settings screens", "data": "selected folder path returned via JNI callback", "kind": "trasferisce", "cite": "cedinia/src/app.rs:38", "has": "pub fn on_directory_picked("},
+        {"from": "Cedinia directories and settings screens", "to": "Cedinia config and thumbnail store", "data": "updated included and excluded directory lists", "kind": "scrive", "cite": "cedinia/src/app.rs:54", "has": "crate::settings::save_dirs("}
+      ],
+      "entries": [
+        {"node": "Cedinia directories and settings screens", "kind": "controllo dell'interfaccia", "what": "Pick directory button on Cedinia Directories screen"}
+      ],
+      "effects": [
+        {"node": "Cedinia config and thumbnail store", "kind": "state change", "what": "cedinia_dirs.json updated with picked folder"}
+      ]
+    },
+    {
+      "name": "File scan and cleanup in Cedinia",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Cedinia home and results screens",
+        "File scanning tools",
+        "User filesystem",
+        "Cedinia config and thumbnail store"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Cedinia home and results screens", "data": "tap Scan FAB for active tool", "kind": "attiva", "cite": "cedinia/src/callbacks/scan.rs:38", "has": "on_scan_requested("},
+        {"from": "Cedinia home and results screens", "to": "File scanning tools", "data": "scan request and common filters on worker thread", "kind": "chiama", "cite": "cedinia/src/scanners.rs:76", "has": "tool.search(stop, Some(&ptx))"},
+        {"from": "User filesystem", "to": "File scanning tools", "data": "device storage files and directories", "kind": "legge", "cite": "czkawka_core/src/tools/duplicate/core.rs:60", "has": "DirTraversalBuilder::new()"},
+        {"from": "File scanning tools", "to": "Cedinia home and results screens", "data": "formatted result items and progress events", "kind": "trasferisce", "cite": "cedinia/src/app.rs:117", "has": "ScanResult::DuplicateFiles(items)"},
+        {"from": "Cedinia home and results screens", "to": "Cedinia config and thumbnail store", "data": "cached PNG thumbnails for similar image gallery", "kind": "scrive", "cite": "cedinia/src/thumbnail_loader.rs:161", "has": "try_write_png_cache("},
+        {"from": "Cedinia home and results screens", "to": "User filesystem", "data": "deletion of user-checked files", "kind": "scrive", "cite": "cedinia/src/file_actions.rs:21", "has": "std::fs::remove_file(path)"}
+      ],
+      "entries": [
+        {"node": "Cedinia home and results screens", "kind": "controllo dell'interfaccia", "what": "Scan and Delete buttons in Cedinia"}
+      ],
+      "effects": [
+        {"node": "Cedinia home and results screens", "kind": "shown value", "what": "grouped results and image thumbnails"},
+        {"node": "Cedinia config and thumbnail store", "kind": "state change", "what": "cached PNG thumbnails written to img_thumbnails/"},
+        {"node": "User filesystem", "kind": "state change", "what": "selected files deleted (permanently on Android, trash on desktop)"}
+      ]
+    },
+    {
+      "name": "Command-line scan and report output",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "CLI command dispatcher",
+        "File scanning tools",
+        "File operations and result export",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "CLI command dispatcher", "data": "czkawka_cli subcommand and arguments", "kind": "attiva", "cite": "czkawka_cli/src/main.rs:60", "has": "Args::parse().command"},
+        {"from": "CLI command dispatcher", "to": "File scanning tools", "data": "parsed tool parameters and directory filters", "kind": "chiama", "cite": "czkawka_cli/src/main.rs:161", "has": "tool.search(stop_flag"},
+        {"from": "User filesystem", "to": "File scanning tools", "data": "scanned directories and files", "kind": "legge", "cite": "czkawka_core/src/tools/duplicate/core.rs:60", "has": "DirTraversalBuilder::new()"},
+        {"from": "CLI command dispatcher", "to": "File operations and result export", "data": "text/JSON export paths and optional delete flags", "kind": "chiama", "cite": "czkawka_cli/src/main.rs:653", "has": "component.print_results_to_file(file_name)"},
+        {"from": "File operations and result export", "to": "User filesystem", "data": "written text/JSON report files and optional file deletions", "kind": "scrive", "cite": "czkawka_core/src/common/traits.rs:69", "has": "File::create(file_name)"},
+        {"from": "CLI command dispatcher", "to": "User", "data": "printed results on stdout and exit status (0 or 11)", "kind": "trasferisce", "cite": "czkawka_cli/src/main.rs:118", "has": "println!(\"{}\", cli_output.output)"}
+      ],
+      "entries": [
+        {"node": "CLI command dispatcher", "kind": "comando", "what": "czkawka_cli <subcommand> invocation"}
+      ],
+      "effects": [
+        {"node": "User filesystem", "kind": "state change", "what": "optional text/JSON result files created and optional matched files deleted or fixed"},
+        {"node": "CLI command dispatcher", "kind": "returned value", "what": "exit code 0 when no items found or 11 when items found"}
+      ]
+    },
+    {
+      "name": "Result export in Krokiet",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Krokiet main window",
+        "File operations and result export",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet main window", "data": "click Save results and pick destination directory", "kind": "attiva", "cite": "krokiet/src/connect_save.rs:12", "has": "on_save_results("},
+        {"from": "Krokiet main window", "to": "File operations and result export", "data": "active tool result state and destination folder", "kind": "chiama", "cite": "krokiet/src/shared_models.rs:69", "has": "save_all_in_one(cd"},
+        {"from": "File operations and result export", "to": "User filesystem", "data": "pretty JSON, compact JSON, and plain text report files", "kind": "scrive", "cite": "czkawka_core/src/common/traits.rs:107", "has": "fn save_all_in_one("}
+      ],
+      "entries": [
+        {"node": "Krokiet main window", "kind": "controllo dell'interfaccia", "what": "Save button in Krokiet action bar"}
+      ],
+      "effects": [
+        {"node": "User filesystem", "kind": "state change", "what": "results_*.txt, *_pretty.json, and *_compact.json written to chosen directory"}
+      ]
+    },
+    {
+      "name": "Result export in Czkawka GTK GUI",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Czkawka GTK main window",
+        "File operations and result export",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Czkawka GTK main window", "data": "click Save button in GTK bottom bar", "kind": "attiva", "cite": "czkawka_gui/src/connect_things/connect_button_save.rs:20", "has": "buttons_save.connect_clicked("},
+        {"from": "Czkawka GTK main window", "to": "File operations and result export", "data": "current tab findings and output directory path", "kind": "chiama", "cite": "czkawka_gui/src/connect_things/connect_button_save.rs:33", "has": "save_all_in_one(&current_path)"},
+        {"from": "File operations and result export", "to": "User filesystem", "data": "text, compact JSON, and pretty JSON result files", "kind": "scrive", "cite": "czkawka_core/src/common/traits.rs:107", "has": "fn save_all_in_one("}
+      ],
+      "entries": [
+        {"node": "Czkawka GTK main window", "kind": "controllo dell'interfaccia", "what": "Save button in GTK main window"}
+      ],
+      "effects": [
+        {"node": "User filesystem", "kind": "state change", "what": "results_*.txt and JSON files written to working or desktop directory"}
+      ]
+    },
+    {
+      "name": "Settings preset persistence in Krokiet",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Krokiet settings screen",
+        "Krokiet config store"
+      ],
+      "arrows": [
+        {"from": "Krokiet config store", "to": "Krokiet settings screen", "data": "general settings and selected preset JSON", "kind": "legge", "cite": "krokiet/src/settings/mod.rs:122", "has": "load_data_from_file::<BasicSettings>"},
+        {"from": "User", "to": "Krokiet settings screen", "data": "settings edits, preset switch, or Save preset click", "kind": "attiva", "cite": "krokiet/ui/screens/settings_list.slint:803", "has": "Callabler.save_current_preset()"},
+        {"from": "Krokiet settings screen", "to": "Krokiet config store", "data": "serialized BasicSettings and SettingsCustom JSON", "kind": "scrive", "cite": "krokiet/src/settings/mod.rs:247", "has": "std::fs::write(&config_file, serialized)"}
+      ],
+      "entries": [
+        {"node": "Krokiet settings screen", "kind": "avvio di un processo", "what": "initial settings load at startup and save on exit"},
+        {"node": "Krokiet settings screen", "kind": "controllo dell'interfaccia", "what": "Save/Load/Switch Preset buttons in Krokiet settings"}
+      ],
+      "effects": [
+        {"node": "Krokiet config store", "kind": "state change", "what": "config_general.json and config_preset_N.json updated on disk"}
+      ]
+    },
+    {
+      "name": "Configuration persistence in Czkawka GTK GUI",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Czkawka GTK settings window",
+        "Czkawka GTK config store"
+      ],
+      "arrows": [
+        {"from": "Czkawka GTK config store", "to": "Czkawka GTK settings window", "data": "saved GTK configuration JSON", "kind": "legge", "cite": "czkawka_gui/src/saving_loading.rs:113", "has": "std::fs::read_to_string(&json_file)"},
+        {"from": "User", "to": "Czkawka GTK settings window", "data": "click Save configuration or close window", "kind": "attiva", "cite": "czkawka_gui/src/connect_things/connect_settings.rs:58", "has": "button_settings_save_configuration.connect_clicked("},
+        {"from": "Czkawka GTK settings window", "to": "Czkawka GTK config store", "data": "serialized SettingsJson configuration", "kind": "scrive", "cite": "czkawka_gui/src/saving_loading.rs:159", "has": "std::fs::write(&json_file, json_string)"}
+      ],
+      "entries": [
+        {"node": "Czkawka GTK settings window", "kind": "avvio di un processo", "what": "load_configuration at startup and save_configuration on exit"},
+        {"node": "Czkawka GTK settings window", "kind": "controllo dell'interfaccia", "what": "Save and Load configuration buttons in GTK Settings"}
+      ],
+      "effects": [
+        {"node": "Czkawka GTK config store", "kind": "state change", "what": "czkawka_gui_config.json written to Czkawka config directory"}
+      ]
+    },
+    {
+      "name": "Settings and directory persistence in Cedinia",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Cedinia directories and settings screens",
+        "Cedinia config and thumbnail store"
+      ],
+      "arrows": [
+        {"from": "Cedinia config and thumbnail store", "to": "Cedinia directories and settings screens", "data": "saved cedinia_settings.json and cedinia_dirs.json", "kind": "legge", "cite": "cedinia/src/settings/mod.rs:257", "has": "std::fs::read_to_string(&path)"},
+        {"from": "User", "to": "Cedinia directories and settings screens", "data": "settings or directory list changes", "kind": "attiva", "cite": "cedinia/src/callbacks/misc.rs:400", "has": "on_save_settings_now("},
+        {"from": "Cedinia directories and settings screens", "to": "Cedinia config and thumbnail store", "data": "serialized CediniaSettings and DirConfig JSON", "kind": "scrive", "cite": "cedinia/src/settings/mod.rs:290", "has": "std::fs::write(&path, json)"}
+      ],
+      "entries": [
+        {"node": "Cedinia directories and settings screens", "kind": "avvio di un processo", "what": "settings and directory load on launch and save on exit"},
+        {"node": "Cedinia directories and settings screens", "kind": "controllo dell'interfaccia", "what": "settings toggle or directory edits invoking save_settings_now"}
+      ],
+      "effects": [
+        {"node": "Cedinia config and thumbnail store", "kind": "state change", "what": "cedinia_settings.json and cedinia_dirs.json updated"}
+      ]
+    },
+    {
+      "name": "Diagnostic log export in Cedinia",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "Cedinia directories and settings screens",
+        "Scan cache and log store",
+        "User filesystem"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Cedinia directories and settings screens", "data": "tap Export Logs on Settings screen", "kind": "attiva", "cite": "cedinia/ui/screens/settings_screen.slint:860", "has": "AppState.export_logs()"},
+        {"from": "Scan cache and log store", "to": "Cedinia directories and settings screens", "data": "cedinia.log file from app cache folder", "kind": "legge", "cite": "cedinia/src/callbacks/misc.rs:294", "has": "std::fs::copy(&f, dest.join(name))"},
+        {"from": "Cedinia directories and settings screens", "to": "User filesystem", "data": "exported application log and Android logcat dump", "kind": "scrive", "cite": "cedinia/src/callbacks/misc.rs:277", "has": "std::fs::write(dest, &output.stdout)"}
+      ],
+      "entries": [
+        {"node": "Cedinia directories and settings screens", "kind": "controllo dell'interfaccia", "what": "Export Logs button on Cedinia Settings screen"}
+      ],
+      "effects": [
+        {"node": "User filesystem", "kind": "state change", "what": "cedinia.log and cedinia-logcat.txt written to export folder"}
+      ]
+    },
+    {
+      "name": "External documentation and translation links",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Krokiet main window",
+        "Czkawka GTK main window",
+        "Cedinia directories and settings screens",
+        "GitHub",
+        "Crowdin"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet main window", "data": "click Repository, Instruction, Sponsor, Other Apps, or Translation button in Krokiet About screen", "kind": "attiva", "cite": "krokiet/ui/screens/about.slint:186", "has": "Callabler.open_link(\"https://github.com/qarmin/czkawka\")"},
+        {"from": "Krokiet main window", "to": "GitHub", "data": "repository, instructions, companion app, or sponsor URL opened in browser", "kind": "chiama", "cite": "krokiet/src/connect_open.rs:28", "has": "on_open_link(move |link| match open::that_detached("},
+        {"from": "Krokiet main window", "to": "Crowdin", "data": "Crowdin translation project URL opened in browser", "kind": "chiama", "cite": "krokiet/ui/screens/about.slint:229", "has": "Callabler.open_link(\"https://crowdin.com/project/czkawka\")"},
+        {"from": "User", "to": "Czkawka GTK main window", "data": "click Repository, Sponsor, Instruction, or Translation button in GTK About dialog", "kind": "attiva", "cite": "czkawka_gui/src/connect_things/connect_about_buttons.rs:16", "has": "open::that(SPONSOR_SITE)"},
+        {"from": "Czkawka GTK main window", "to": "GitHub", "data": "repository, instructions, releases, or sponsor URL opened in browser", "kind": "chiama", "cite": "czkawka_gui/src/connect_things/connect_about_buttons.rs:37", "has": "open::that(REPOSITORY_SITE)"},
+        {"from": "Czkawka GTK main window", "to": "Crowdin", "data": "translation project URL opened in browser", "kind": "chiama", "cite": "czkawka_gui/src/connect_things/connect_about_buttons.rs:44", "has": "open::that(TRANSLATION_SITE)"},
+        {"from": "User", "to": "Cedinia directories and settings screens", "data": "tap Repository, Translations, or Donate link in Cedinia Settings screen", "kind": "attiva", "cite": "cedinia/ui/screens/settings_screen.slint:665", "has": "AppState.open_url(\"https://github.com/qarmin/czkawka\")"},
+        {"from": "Cedinia directories and settings screens", "to": "GitHub", "data": "repository or sponsor URL opened via Android Intent or xdg-open", "kind": "chiama", "cite": "cedinia/src/callbacks/misc.rs:370", "has": "Command::new(\"xdg-open\")"},
+        {"from": "Cedinia directories and settings screens", "to": "Crowdin", "data": "Crowdin translation URL opened via Android Intent or xdg-open", "kind": "chiama", "cite": "cedinia/ui/screens/settings_screen.slint:674", "has": "AppState.open_url(\"https://crowdin.com/project/czkawka\")"}
+      ],
+      "entries": [
+        {"node": "Krokiet main window", "kind": "controllo dell'interfaccia", "what": "About screen and Other Apps popup links"},
+        {"node": "Czkawka GTK main window", "kind": "controllo dell'interfaccia", "what": "GTK About dialog links"},
+        {"node": "Cedinia directories and settings screens", "kind": "controllo dell'interfaccia", "what": "Settings screen project and translation links"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "shown value", "what": "GitHub project or sponsor page opened in external browser"},
+        {"node": "Crowdin", "kind": "shown value", "what": "Crowdin translation page opened in external browser"}
+      ]
+    },
+    {
+      "name": "Manual cache cleaning in Krokiet",
+      "area": "esercizio",
+      "types": ["tecnico", "funzionale"],
+      "nodes": [
+        "User",
+        "Krokiet settings screen",
+        "Scan cache and log store"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Krokiet settings screen", "data": "click Start Cache Cleaning in settings popup", "kind": "attiva", "cite": "krokiet/src/connect_clean_cache.rs:18", "has": "on_start_cache_cleaning("},
+        {"from": "Scan cache and log store", "to": "Krokiet settings screen", "data": "existing bincode (.bin) cache files and cleaning progress statistics", "kind": "legge", "cite": "czkawka_core/src/common/cache/cleaning.rs:311", "has": "fs::File::open(cache_path)"},
+        {"from": "Krokiet settings screen", "to": "Scan cache and log store", "data": "pruned bincode (.bin) cache files and updated cleaning_timestamps.json", "kind": "scrive", "cite": "czkawka_core/src/common/cache/cleaning.rs:373", "has": "fs::rename(&tmp_file_path, cache_path)"}
+      ],
+      "entries": [
+        {"node": "Krokiet settings screen", "kind": "controllo dell'interfaccia", "what": "Clean cache popup action"}
+      ],
+      "effects": [
+        {"node": "Scan cache and log store", "kind": "state change", "what": "stale cache entries removed and disk footprint reduced"}
+      ]
+    },
+    {
+      "name": "Startup purge of outdated video thumbnails",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Krokiet main window",
+        "Scan cache and log store"
+      ],
+      "arrows": [
+        {"from": "Scan cache and log store", "to": "Krokiet main window", "data": "video thumbnail file metadata and age", "kind": "legge", "cite": "krokiet/src/clear_outdated_video_thumbnails.rs:27", "has": "fs::read_dir(&thumbnails_dir)"},
+        {"from": "Krokiet main window", "to": "Scan cache and log store", "data": "deletion of video thumbnails older than 7 days", "kind": "scrive", "cite": "krokiet/src/clear_outdated_video_thumbnails.rs:73", "has": "fs::remove_file(&file)"}
+      ],
+      "entries": [
+        {"node": "Krokiet main window", "kind": "avvio di un processo", "what": "clear_outdated_video_thumbnails background thread spawned at startup"}
+      ],
+      "effects": [
+        {"node": "Scan cache and log store", "kind": "state change", "what": "expired files deleted from video_thumbnails/"}
+      ]
+    },
+    {
+      "name": "Continuous integration testing and release publishing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "CI and release workflows",
+        "Krokiet E2E tests",
+        "Krokiet main window",
+        "CLI regression tester",
+        "CLI command dispatcher",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Github Actions", "data": "git push, pull request, or workflow_dispatch", "kind": "attiva", "cite": ".github/workflows/linux.yml:4", "has": "push:"},
+        {"from": "Github Actions", "to": "CI and release workflows", "data": "CI job execution on ubuntu-26.04 and macos-latest runners", "kind": "chiama", "cite": ".github/workflows/linux.yml:16", "has": "runs-on: ubuntu-26.04"},
+        {"from": "CI and release workflows", "to": "Krokiet E2E tests", "data": "invocation against built krokiet binary under Xvfb", "kind": "chiama", "cite": ".github/workflows/linux.yml:281", "has": "cd e2e && cargo run --release"},
+        {"from": "Krokiet E2E tests", "to": "Krokiet main window", "data": "window, renderer, and CLI scan scenarios", "kind": "chiama", "cite": "e2e/src/krokiet.rs:34", "has": "Command::new(launch.binary)"},
+        {"from": "GitHub", "to": "CI and release workflows", "data": "TestFiles.zip regression test archive", "kind": "legge", "cite": ".github/workflows/linux.yml:310", "has": "TestFiles.zip"},
+        {"from": "CI and release workflows", "to": "CLI regression tester", "data": "invocation against built czkawka_cli binary", "kind": "chiama", "cite": ".github/workflows/linux.yml:315", "has": "ci_tester/target/release/ci_tester"},
+        {"from": "CLI regression tester", "to": "CLI command dispatcher", "data": "standard and advanced CLI test invocations", "kind": "chiama", "cite": "ci_tester/src/main.rs:205", "has": "Command::new(str_command[0])"},
+        {"from": "CI and release workflows", "to": "GitHub", "data": "Nightly Linux, macOS DMG, Windows, and Android APK release assets", "kind": "scrive", "cite": ".github/workflows/linux.yml:175", "has": "softprops/action-gh-release"}
+      ],
+      "entries": [
+        {"node": "CI and release workflows", "kind": "evento del repository", "what": "push/pull_request to master/main or manual workflow_dispatch"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "workflow check status updated and Nightly release assets published"}
+      ]
+    },
+    {
+      "name": "Crate publishing and translation tooling",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Build, translation, and packaging scripts",
+        "crates.io",
+        "Ollama",
+        "Docker Hub"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Build, translation, and packaging scripts", "data": "manual publish, translation, or Docker build invocation", "kind": "attiva", "cite": "justfile:621", "has": "translate:"},
+        {"from": "Build, translation, and packaging scripts", "to": "crates.io", "data": "packaged czkawka_core, czkawka_cli, and krokiet crates", "kind": "scrive", "cite": "misc/cargo/PublishCore.sh:22", "has": "cargo publish"},
+        {"from": "Build, translation, and packaging scripts", "to": "Ollama", "data": "untranslated Fluent i18n strings sent to local LLM", "kind": "chiama", "cite": "misc/ai_translate/translate.py:155", "has": "ollama.chat("},
+        {"from": "Build, translation, and packaging scripts", "to": "Docker Hub", "data": "ubuntu:26.04 base image pull", "kind": "usa", "cite": "misc/docker/Dockerfile:1", "has": "FROM ubuntu:26.04"}
+      ],
+      "entries": [
+        {"node": "Build, translation, and packaging scripts", "kind": "comando", "what": "developer scripts in misc/ and justfile recipes"}
+      ],
+      "effects": [
+        {"node": "crates.io", "kind": "state change", "what": "crate versions published to crates.io"},
+        {"node": "Build, translation, and packaging scripts", "kind": "state change", "what": "updated Fluent translation catalogues in i18n/"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": "czkawka_core", "manifest": "czkawka_core/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "czkawka_cli", "manifest": "czkawka_cli/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "czkawka_gui", "manifest": "czkawka_gui/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "krokiet", "manifest": "krokiet/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "cedinia", "manifest": "cedinia/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "ci_tester", "manifest": "ci_tester/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "e2e", "manifest": "e2e/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "misc/add_icon_exe", "manifest": "misc/add_icon_exe/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "misc/test_compilation_speed_size", "manifest": "misc/test_compilation_speed_size/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "misc/test_image_perf", "manifest": "misc/test_image_perf/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "misc/test_read_perf", "manifest": "misc/test_read_perf/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "cedinia/android", "manifest": "cedinia/android/build.gradle.kts", "kind": "gradle-project"},
+    {"path": "cedinia/android/app", "manifest": "cedinia/android/app/build.gradle.kts", "kind": "gradle-project"},
+    {"path": "misc", "manifest": "misc/pyproject.toml", "kind": "python-project"}
+  ],
+  "gaps": [
+    {"what": "instructions/, README.md, Changelog.md, AGENTS.md, CLAUDE.md, and root LICENSE_* files", "why": "documentation: prose guides, agent instructions, changelog, and license texts not executed at runtime"},
+    {"what": "misc/add_icon_exe", "why": "tooling: Cargo.toml manifest with no src/ files in the checkout"},
+    {"what": "Runtime Slint UI bindings in krokiet/src/main.rs and cedinia/src/lib.rs", "why": "generated at compile time by slint-build in build.rs via slint::include_modules!(); exact generated Rust glue is not committed in the repository"},
+    {"what": "Android Java DEX helper classes in cedinia/java/", "why": "compiled to classes.dex by cedinia/build.rs only on Android targets and loaded dynamically at runtime via jni-high"}
+  ]
+}

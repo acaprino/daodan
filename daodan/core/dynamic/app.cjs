@@ -6,6 +6,7 @@
 // `startApp`, `waitReady` and `stopApp` are the exploration's too (it opens the browser between the two).
 const fs = require('node:fs');
 const net = require('node:net');
+const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const GRACE = 10000; // ms between SIGTERM and SIGKILL of the app's process group
@@ -15,9 +16,23 @@ const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
 const COLOR = /\x1b\[[0-9;]*m/g; // the log line's colour codes, a log's too
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+function appEnv() {
+  try {
+    const parsed = JSON.parse(process.env.DAODAN_APP_ENV || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (error) { return {}; }
+}
+
 function startApp(cwd, command, more = {}) {
-  const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none', ...more };
-  const child = spawn('sh', ['-c', command], { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  const extra = { ...appEnv(), ...more };
+  const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none', ...extra };
+  for (const [key, sep] of [['NODE_OPTIONS', ' '], ['PYTHONPATH', path.delimiter]]) {
+    if (extra[key] && process.env[key]) env[key] = `${extra[key]}${sep}${process.env[key]}`;
+  }
+  if (env.DYN_INTERVAL_DIR) fs.mkdirSync(env.DYN_INTERVAL_DIR, { recursive: true });
+  // Ignore SIGUSR2 in the wrapper shell and non-recorded helpers; the recorders install their own handler.
+  const line = env.DYN_INTERVAL_DIR ? `trap '' USR2\n${command}` : command;
+  const child = spawn('sh', ['-c', line], { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
   const app = { child, text: '', ended: null };
   for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { app.text += chunk; });
   child.on('exit', (code, signal) => { app.ended = { code, signal }; });
@@ -104,19 +119,20 @@ const tail = text => text.replace(COLOR, '').trim().split('\n').slice(-8).map(li
 async function run([out, name, cwd, port, limit, command], between) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
-  const app = startApp(cwd, command);
+  const external = command === '--pod';
+  const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
   const ready = await waitReady(app, port === '-' ? null : Number(port), Number(limit));
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
   if (ready.state === 'ready' && between) {
-    try { await between(ready, out, name); } catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
+    try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
-  Object.assign(record, await stopApp(app, record.port), { tail: tail(app.text) });
+  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, record.port), { tail: tail(app.text) });
   fs.writeFileSync(`${out}/app-${name}.log`, app.text);
   fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
 }
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.
 if (require.main === module) run(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
-module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, PRINTED };
+module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED };

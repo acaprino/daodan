@@ -10,16 +10,20 @@ export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, sta
   actions: plan.actions.map(action => ({ ...action, state: 'done', hosts: undefined, cause: undefined, remedy: undefined })) };
 // What the fixture lacks for the details: evidence as the server writes it, and lists longer than what is in sight at first.
 const parts = Array.from({ length: 9 }, (_, n) => `web/part${n}.tsx`);
-envelope.technologies = [{ id: 'react', name: 'React', type: 'framework', category: 'framework', mark: 'react', paths: ['web/checkout.tsx', ...parts] }];
-// The logos the server has, and one it has not.
-for (const [ref, mark] of [['external:card payment provider', 'stripe'], ['external:api gateway', 'gone']]) envelope.entities.find(entity => entity.ref === ref).mark = mark;
+const REACT_PROJECT = {
+  mark: 'react', name: 'React', category: 'framework',
+  evidence: [{ path: 'web/checkout.tsx' }, ...parts.map(path => ({ path }))],
+};
 const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8" fill="#38a"/></svg>';
 export const marksAsked = [];
-Object.assign(envelope.entities.find(entity => entity.ref === 'component:web'), { technologies: ['react'], evidence: parts.map((path, n) => ({ path, line: n + 1 })) });
+export const viewRequests = [];
+export const graphRequests = [];
+export const visualJsonRequests = [];
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
+
 // What the fixture server does next, so that a test can make a route fail or wait.
-export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, egress: [] };
+export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -31,6 +35,317 @@ export const graph = { grouping: 'directories', nodes: groups, open: [], edges: 
   })).concat({source: 'Client', target: 'Server', counts: { calls: 1 }, status: 'observed', conflict: true, evidence: []}),
   gaps: [], files: 2, levels: ['codice'], meta: {}, unassigned: { count: 0 } };
 export const errors = [];  // what the pages threw
+
+// Server view fixture for `/api/view` and `/api/flow` matching `app_view.view` / `app_view.flow`.
+const MAP_TOP_NODES = [
+  {
+    id: 'component:web', name: 'web', kind: 'component', species: 'modulo', responsibility: 'Schermate del negozio',
+    files: ['web/checkout.tsx', 'web/api.ts', 'shared/money.ts'], location: 'internal', status: 'confirmed', provenance: 'declared',
+    group: null, projects: [REACT_PROJECT], evidence: parts.map((path, n) => ({ path, line: n + 1 })),
+  },
+  {
+    id: 'component:server', name: 'server', kind: 'component', species: 'modulo', responsibility: 'Servizio shop',
+    files: ['server/routes.ts', 'server/auth.ts', 'server/payments.ts', 'server/jobs.ts', 'shared/money.ts'], location: 'internal',
+    status: 'confirmed', provenance: 'declared', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+  {
+    id: 'store:db/orders', name: 'db/orders', kind: 'store', species: 'database', node_type: 'database',
+    files: [], location: 'internal', status: 'confirmed', group: null, evidence: [{ path: 'server/payments.ts', line: 20 }],
+  },
+  {
+    id: 'store:queue/receipts', name: 'queue/receipts', kind: 'store', species: 'coda', node_type: 'coda',
+    files: [], location: 'internal', status: 'confirmed', group: null, evidence: [{ path: 'server/payments.ts', line: 34 }],
+  },
+  {
+    id: 'external:card payment provider', name: 'card payment provider', kind: 'external', species: 'servizio o API',
+    node_type: 'servizio o API', mark: 'stripe', files: [], location: 'external', status: 'confirmed', group: null,
+    evidence: [{ path: 'server/payments.ts' }],
+  },
+  {
+    id: 'external:api gateway', name: 'API gateway', kind: 'external', species: 'gateway', node_type: 'gateway',
+    mark: 'gone', files: [], location: 'external', status: 'incomplete', group: null, evidence: [],
+  },
+  {
+    id: 'external:customer', name: 'Cliente', kind: 'external', species: 'attore', node_type: 'attore',
+    files: [], location: 'external', status: 'confirmed', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+  {
+    id: 'external:pos terminal', name: 'Terminale POS', kind: 'external', species: 'dispositivo', node_type: 'dispositivo',
+    files: [], location: 'external', status: 'confirmed', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+];
+
+const MAP_GAPS = [
+  { refs: ['file:shared/money.ts', 'component:web', 'component:server'], reason: 'shared_member' },
+  { refs: ['external:api gateway'], reason: 'esterno senza evidenza risolta' },
+];
+
+const SPECIES_NATURES = {
+  attore: ['persone'], applicazione: ['persone'], schermata: ['persone'],
+  'servizio o API': ['logico'], gateway: ['logico'], funzionalità: ['logico'], autenticazione: ['logico'], altro: ['logico'],
+  entità: ['dati'], store: ['dati'],
+  modulo: ['codice'], cartella: ['codice'], file: ['codice'], simbolo: ['codice'], tecnologia: ['codice'],
+  database: ['fisico'], coda: ['fisico'], filesystem: ['fisico'], dispositivo: ['fisico'], container: ['fisico'], rete: ['fisico'],
+};
+function nodeNatures(node) {
+  const base = SPECIES_NATURES[node.species] ?? (node.location === 'external' ? ['logico'] : ['codice']);
+  const set = new Set(base);
+  if (node.location === 'external' && (node.species === 'servizio o API' || node.species === 'gateway')) set.add('fisico');
+  return [...set];
+}
+function applyNatureFilter(nodes, open, edges, natures, mode) {
+  if (!natures || !natures.length) return { nodes, open, edges };
+  const asked = new Set(natures);
+  const own = new Map(nodes.map(n => [n.id, new Set(nodeNatures(n))]));
+  const heldCount = node => (node.kind === 'file' ? 0 : (node.files ?? []).length);
+  const lit = new Map(nodes.map(n => [n.id, asked.has('codice') ? heldCount(n) : 0]));
+  const absent = natures.filter(nature => !nodes.some(n => own.get(n.id).has(nature) || (nature === 'codice' && heldCount(n) > 0)));
+  const admitted = new Set(nodes.filter(n => [...own.get(n.id)].some(it => asked.has(it)) || lit.get(n.id) > 0).map(n => n.id));
+  const nextNodes = nodes
+    .filter(n => mode === 'highlight' || admitted.has(n.id))
+    .map(n => ({ ...n, ...(lit.get(n.id) > 0 ? { lit: lit.get(n.id) } : {}), ...(admitted.has(n.id) ? {} : { dim: true }) }));
+  if (mode === 'highlight') return { nodes: nextNodes, open, edges, natures, mode, absent };
+  const visible = new Set([...admitted, ...open.map(g => g.id)]);
+  const kept = edges.filter(e => visible.has(e.source) && visible.has(e.target));
+  const out = new Map();
+  for (const edge of edges) {
+    if (visible.has(edge.source) && visible.has(edge.target)) continue;
+    const list = out.get(edge.source) ?? [];
+    list.push(edge);
+    out.set(edge.source, list);
+  }
+  const seenVia = new Set();
+  for (const start of visible) {
+    const queue = (out.get(start) ?? []).filter(e => !visible.has(e.target)).map(e => ({ at: e.target, through: [e.target], steps: [e] }));
+    while (queue.length) {
+      const { at, through, steps } = queue.shift();
+      for (const next of out.get(at) ?? []) {
+        if (next.target === start || through.includes(next.target)) continue;
+        if (visible.has(next.target)) {
+          const id = `${start}->${next.target} via`;
+          if (seenVia.has(id)) continue;
+          seenVia.add(id);
+          const parts = [...steps, next];
+          const counts = {};
+          for (const part of parts) for (const [k, v] of Object.entries(part.counts)) counts[k] = (counts[k] ?? 0) + v;
+          kept.push({
+            id, source: start, target: next.target, counts, status: parts.some(p => p.status === 'incomplete') ? 'incomplete' : 'confirmed',
+            evidence: parts.flatMap(p => p.evidence ?? []), through, steps: parts,
+          });
+        } else {
+          queue.push({ at: next.target, through: [...through, next.target], steps: [...steps, next] });
+        }
+      }
+    }
+  }
+  return { nodes: nextNodes, open, edges: kept, natures, mode, absent };
+}
+
+const BLOCK = 300;
+const bigFiles = (prefix, count = 432) =>
+  Array.from({ length: count }, (_, n) => `${prefix}/file${String(n + 1).padStart(3, '0')}.ts`);
+
+function orphanBlock(open) {
+  const opened = new Set(open);
+  return open.find(id => id.startsWith('more:') && !opened.has(id.slice(5, id.lastIndexOf('#')))) ?? null;
+}
+
+function blockChildren(groupId, files, openSet) {
+  const all = files.map(path => ({
+    id: `file:${path}`, name: path.split('/').at(-1), kind: 'file', species: 'file',
+    files: [path], location: 'internal', status: 'confirmed', group: groupId, evidence: [],
+  }));
+  if (all.length <= BLOCK || openSet.has(`more:${groupId}#1`)) return all;
+  const left = all.slice(BLOCK);
+  return [
+    ...all.slice(0, BLOCK),
+    {
+      id: `more:${groupId}#1`, name: `altri ${left.length}`, kind: 'more', species: 'gruppo',
+      files: left.map(item => item.files[0]), location: 'internal', status: 'confirmed', group: groupId, evidence: [],
+    },
+  ];
+}
+
+const FIXTURE_PROFILES = ['kubernetes-manifests', 'ledgermonolith'];
+
+function mapView(openIds, runParam, natures = null, filterMode = 'highlight', profile = null) {
+  const opened = new Set(openIds);
+  const open = [];
+  let nodes = [...MAP_TOP_NODES];
+  const edges = [
+    { id: 'e:web->server', source: 'component:web', target: 'component:server', counts: { imports: 1 }, status: 'confirmed', evidence: [{ path: 'web/api.ts', line: 15 }] },
+    { id: 'e:web->gw', source: 'component:web', target: 'external:api gateway', counts: { uses: 1 }, status: 'incomplete', evidence: [{ path: 'web/api.ts', line: 8 }] },
+    { id: 'e:server->stripe', source: 'component:server', target: 'external:card payment provider', counts: { uses: 1 }, status: 'confirmed', evidence: [{ path: 'server/payments.ts', line: 22 }] },
+    { id: 'e:customer->web', source: 'external:customer', target: 'component:web', counts: { uses: 1 }, status: 'confirmed', evidence: [{ path: 'web/checkout.tsx', line: 12 }] },
+    { id: 'e:pos->server', source: 'external:pos terminal', target: 'component:server', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:server->orders', source: 'component:server', target: 'store:db/orders', counts: { reads: 1 }, status: 'observed', evidence: [] },
+    { id: 'e:server->receipts', source: 'component:server', target: 'store:queue/receipts', counts: { writes: 1 }, status: 'confirmed', evidence: [] },
+    ...(mode.profiles ? [
+      { id: 'e:server->stripe @kubernetes-manifests', source: 'component:server', target: 'external:card payment provider', counts: { calls: 1 }, status: 'declared', profile: 'kubernetes-manifests', condition: 'BALANCES_API_ADDR=balancereader:8080', evidence: [{ path: 'server/payments.ts', line: 22 }, { path: 'kubernetes-manifests/config.yaml', line: 28 }] },
+      { id: 'e:server->orders @ledgermonolith', source: 'component:server', target: 'store:db/orders', counts: { reads: 1 }, status: 'declared', profile: 'ledgermonolith', condition: 'BALANCES_API_ADDR=ledgermonolith:8080', evidence: [{ path: 'server/payments.ts', line: 22 }, { path: 'src/ledgermonolith/config.yaml', line: 31 }] },
+    ] : []),
+  ];
+  if (opened.has('component:web')) {
+    nodes = nodes.filter(n => n.id !== 'component:web');
+    open.push({ id: 'component:web', name: 'web', kind: 'component', species: 'modulo', parent: null, projects: [REACT_PROJECT] });
+    const webFiles = [
+      { id: 'file:web/checkout.tsx', name: 'checkout.tsx', kind: 'file', species: 'file', files: ['web/checkout.tsx'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+      { id: 'file:web/api.ts', name: 'api.ts', kind: 'file', species: 'file', files: ['web/api.ts'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+      { id: 'file:shared/money.ts', name: 'money.ts', kind: 'file', species: 'file', files: ['shared/money.ts'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+    ];
+    if (opened.has('file:web/checkout.tsx')) {
+      open.push({ id: 'file:web/checkout.tsx', name: 'checkout.tsx', kind: 'file', species: 'file', parent: 'component:web' });
+      nodes.push(
+        { id: 'symbol:web/checkout.tsx::pay', name: 'pay', kind: 'symbol', species: 'simbolo', files: ['web/checkout.tsx'], lines: [11, 15], location: 'internal', status: 'confirmed', group: 'file:web/checkout.tsx', evidence: [] },
+        ...webFiles.filter(f => f.id !== 'file:web/checkout.tsx'),
+      );
+    } else {
+      nodes.push(...webFiles);
+    }
+    edges.push(
+      { id: 'e:checkout->api', source: opened.has('file:web/checkout.tsx') ? 'symbol:web/checkout.tsx::pay' : 'file:web/checkout.tsx', target: 'file:web/api.ts', counts: { calls: 1 }, status: 'confirmed', evidence: [] },
+      { id: 'e:api->server', source: 'file:web/api.ts', target: 'component:server', counts: { calls: 1 }, status: 'confirmed', evidence: [] },
+    );
+  }
+  if (opened.has('component:server')) {
+    nodes = nodes.filter(n => n.id !== 'component:server');
+    open.push({ id: 'component:server', name: 'server', kind: 'component', species: 'modulo', parent: null });
+    if (mode.bigGroup) {
+      nodes.push(...blockChildren('component:server', bigFiles('server'), opened));
+    } else {
+      nodes.push(
+        { id: 'file:server/routes.ts', name: 'routes.ts', kind: 'file', species: 'file', files: ['server/routes.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/auth.ts', name: 'auth.ts', kind: 'file', species: 'file', files: ['server/auth.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/payments.ts', name: 'payments.ts', kind: 'file', species: 'file', files: ['server/payments.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/jobs.ts', name: 'jobs.ts', kind: 'file', species: 'file', files: ['server/jobs.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+      );
+    }
+  }
+  if (mode.mapRenamed) {
+    nodes = nodes.map(n => (n.id === 'component:server'
+      ? { ...n, name: mode.mapRenamed.manual, analysis_name: mode.mapRenamed.original, manual: true }
+      : n));
+    for (let i = 0; i < open.length; i++) {
+      if (open[i].id === 'component:server') {
+        open[i] = { ...open[i], name: mode.mapRenamed.manual, analysis_name: mode.mapRenamed.original };
+      }
+    }
+  }
+  const activeEdges = profile ? edges.filter(edge => !edge.profile || edge.profile === profile) : edges;
+  const filtered = applyNatureFilter(nodes, open, activeEdges, natures, filterMode);
+  return {
+    levels: ['codice', 'fisico'],
+    grouping: 'modules',
+    ...(mode.profiles ? { profiles: FIXTURE_PROFILES, ...(profile ? { profile } : {}) } : {}),
+    ...filtered,
+    files: 7,
+    unassigned: { count: 0 },
+    gaps: MAP_GAPS,
+    meta: { project_root: 'shop', run_id: runParam || 'fixture', target: '.' },
+  };
+}
+
+function mapFlowsList(profile = null) {
+  return {
+    ...(mode.profiles ? { profiles: FIXTURE_PROFILES, ...(profile ? { profile } : {}) } : {}),
+    flows: envelope.flows.map((flow, idx) => ({
+      ref: flow.ref,
+      name: flow.label || flow.entry.split('::').at(-1) || flow.entry,
+      entry: flow.entry,
+      entry_kind: flow.entry_kind,
+      complete: flow.complete,
+      steps: mode.profiles && idx === 0 ? flow.steps.length + (profile ? 1 : 2) : flow.steps.length,
+      ...(mode.profiles && idx === 0 ? {
+        divergences: 1,
+        variants: FIXTURE_PROFILES.map(name => ({ name, profile: name })),
+      } : {}),
+    })),
+  };
+}
+
+function mapFlowDetail(id, openIds, profile = null) {
+  const found = envelope.flows.find(item => item.ref === id);
+  if (!found) return null;
+  const opened = new Set(openIds);
+  const view = mapView(openIds, '', null, 'highlight', profile);
+  const seen = ref => {
+    if (ref.startsWith('symbol:web/checkout.tsx::')) {
+      return opened.has('file:web/checkout.tsx') ? ref : opened.has('component:web') ? 'file:web/checkout.tsx' : 'component:web';
+    }
+    if (ref.startsWith('symbol:web/')) {
+      return opened.has('component:web') ? `file:${ref.slice('symbol:'.length).split('::')[0]}` : 'component:web';
+    }
+    if (ref.startsWith('symbol:server/')) {
+      return opened.has('component:server') ? `file:${ref.slice('symbol:'.length).split('::')[0]}` : 'component:server';
+    }
+    return ref;
+  };
+  const edgeOf = (src, tgt) => {
+    if (src === tgt) return { edge: null, edge_reason: 'interno al gruppo chiuso' };
+    const matched = view.edges.find(item => item.source === src && item.target === tgt);
+    return matched ? { edge: matched.id } : { edge: null, edge_reason: 'nessuna freccia nella vista tra questi estremi' };
+  };
+  const reconcile = found.ref === 'flow:symbol:server/jobs.ts::nightlyReconcile';
+  const withProfiles = mode.profiles && found === envelope.flows[0];
+  const baseSteps = found.steps.map((step, index) => {
+    const source = seen(step.source);
+    const target = seen(step.target);
+    return {
+      n: index + 1,
+      parent: index === 0 ? null : index,
+      source,
+      target,
+      ...edgeOf(source, target),
+      relation: step,
+      proof: step.site ? [{ path: step.site.split(':')[0], line: Number(step.site.split(':')[1]) || undefined }] : [],
+    };
+  });
+  const profileSteps = withProfiles ? [
+    {
+      n: baseSteps.length + 1, parent: baseSteps.length, source: seen('symbol:server/payments.ts::charge'), target: 'external:card payment provider',
+      edge: 'e:server->stripe @kubernetes-manifests', profile: 'kubernetes-manifests', condition: 'BALANCES_API_ADDR=balancereader:8080',
+      relation: { source: 'symbol:server/payments.ts::charge', target: 'external:card payment provider', type: 'chiama', origin: 'dichiarato', confidence: 'declared', site: 'server/payments.ts:22', profile: 'kubernetes-manifests', condition: 'BALANCES_API_ADDR=balancereader:8080' },
+      proof: [{ path: 'server/payments.ts', line: 22 }, { path: 'kubernetes-manifests/config.yaml', line: 28 }],
+    },
+    {
+      n: baseSteps.length + 2, parent: baseSteps.length, source: seen('symbol:server/payments.ts::charge'), target: 'store:db/orders',
+      edge: 'e:server->orders @ledgermonolith', profile: 'ledgermonolith', condition: 'BALANCES_API_ADDR=ledgermonolith:8080',
+      relation: { source: 'symbol:server/payments.ts::charge', target: 'store:db/orders', type: 'legge', origin: 'dichiarato', confidence: 'declared', site: 'server/payments.ts:22', profile: 'ledgermonolith', condition: 'BALANCES_API_ADDR=ledgermonolith:8080' },
+      proof: [{ path: 'server/payments.ts', line: 22 }, { path: 'src/ledgermonolith/config.yaml', line: 31 }],
+    },
+  ].filter(step => !profile || step.profile === profile) : [];
+  const steps = [...baseSteps, ...profileSteps].map((step, index) => ({ ...step, n: index + 1 }));
+  return {
+    flow: found.ref,
+    entry: seen(found.entry),
+    complete: found.complete,
+    ...(withProfiles ? {
+      ...(profile ? { profile } : {}),
+      variants: FIXTURE_PROFILES.map(name => ({ name, profile: name })),
+      divergences: [{
+        node: 'symbol:server/payments.ts::charge',
+        shown_node: seen('symbol:server/payments.ts::charge'),
+        site: 'server/payments.ts:22',
+        branches: [
+          { profile: 'kubernetes-manifests', target: 'external:card payment provider', shown_target: 'external:card payment provider', code_site: 'server/payments.ts:22', config_site: 'kubernetes-manifests/config.yaml:28', condition: 'BALANCES_API_ADDR=balancereader:8080', grade: 'declared' },
+          { profile: 'ledgermonolith', target: 'store:db/orders', shown_target: 'store:db/orders', code_site: 'server/payments.ts:22', config_site: 'src/ledgermonolith/config.yaml:31', condition: 'BALANCES_API_ADDR=ledgermonolith:8080', grade: 'declared' },
+        ],
+      }],
+    } : {}),
+    steps,
+    groups: reconcile ? [{
+      id: 'component:server', name: 'Pagamenti',
+      entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
+      exits: [{ step: 2, end: 'symbol:pay/b.py::record' }],
+    }] : [],
+    to_prove: reconcile ? [{
+      group: 'component:server', from: 'component:server', to: 'store:db/orders',
+      enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
+      reason: 'nessun arco interno collega entrata e uscita',
+    }] : [],
+    gaps: found.gaps ?? [],
+  };
+}
 
 export const respond = async route => {
   const url = new URL(route.request().url()), path = url.pathname;
@@ -97,8 +412,190 @@ export const respond = async route => {
   if (path === '/api/app/graph') {
     if (mode.graphStatus !== 200) return route.fulfill({ status: mode.graphStatus, json: { error: 'grafo non letto' } });
     const open = JSON.parse(url.searchParams.get('open') || '[]');
-    return route.fulfill({ json: open.length ? { ...graph, open: [{ ...groups[0], parent: null }],
-      nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] } : graph });
+    graphRequests.push({ open });
+    const bad = orphanBlock(open);
+    if (bad) return route.fulfill({ status: 400, json: { error: `the graph shows no group to open: ${JSON.stringify(bad)}` } });
+    const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
+    const filterMode = url.searchParams.get('mode') || 'highlight';
+    const profile = url.searchParams.get('profile') || null;
+    const openSet = new Set(open);
+    let base = graph;
+    if (mode.bigGroup && openSet.has('Server')) {
+      const files = bigFiles('Server');
+      base = { ...graph, open: [{ ...groups[1], files, parent: null }], nodes: [groups[0], ...blockChildren('Server', files, openSet)] };
+    } else if (openSet.has('Client')) {
+      base = { ...graph, open: [{ ...groups[0], parent: null }],
+        nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] };
+    }
+    if (mode.profiles) {
+      const profEdges = [
+        { id: 'Client->Server declared @kubernetes-manifests', source: 'Client', target: 'Server', counts: { calls: 1 }, status: 'declared', profile: 'kubernetes-manifests', condition: 'BALANCES_API_ADDR=balancereader:8080', evidence: [{ path: 'kubernetes-manifests/config.yaml', line: 28 }] },
+        { id: 'Client->Server declared @ledgermonolith', source: 'Client', target: 'Server', counts: { calls: 1 }, status: 'declared', profile: 'ledgermonolith', condition: 'BALANCES_API_ADDR=ledgermonolith:8080', evidence: [{ path: 'src/ledgermonolith/config.yaml', line: 31 }] },
+      ].filter(edge => !profile || edge.profile === profile);
+      base = {
+        ...base,
+        profiles: FIXTURE_PROFILES,
+        ...(profile ? { profile } : {}),
+        edges: [...base.edges, ...profEdges],
+      };
+    }
+    if (mode.renamedNode) {
+      const { manual, original, released } = mode.renamedNode;
+      base = {
+        ...base,
+        nodes: base.nodes.map(n => (n.id === 'Server'
+          ? (released ? { ...n, name: original } : { ...n, name: manual, analysis_name: original, manual: true })
+          : n)),
+      };
+    }
+    return route.fulfill({ json: { ...base, ...applyNatureFilter(base.nodes, base.open, base.edges, natures, filterMode) } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/history') {
+    const { manual, original, released } = mode.renamedNode;
+    const baseRev = { rev: 1, kind: 'analysis', author: 'daodan', created_at: '2026-12-02T09:00:00+00:00', summary: 'analisi', opened: 2, closed: 0, edits: [] };
+    const setEdit = { object_id: 'o1', key: 'Server', field_path: '/name', action: 'set', base_rev: 1, base: { present: true, value: original }, value: { present: true, value: manual } };
+    const revisions = [
+      baseRev,
+      { rev: 2, kind: 'manual', author: 'ada', created_at: '2026-12-02T09:05:00+00:00', summary: 'modifica di /name', opened: 1, closed: 1, edits: [setEdit] },
+      ...(released ? [{ rev: 3, kind: 'manual', author: 'ada', created_at: '2026-12-02T09:06:00+00:00', summary: "/name torna all'analisi", opened: 1, closed: 1,
+        edits: [{ ...setEdit, action: 'release', base_rev: 2, value: { present: false } }] }] : []),
+    ];
+    return route.fulfill({ json: { head: released ? 3 : 2, revisions } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/conflicts') {
+    return route.fulfill({ json: { head: mode.renamedNode.released ? 3 : 2, conflicts: [], proposals: [] } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/network') {
+    return route.fulfill({ json: { answers: [] } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/release') {
+    releaseRequests.push(route.request().postDataJSON());
+    mode.renamedNode.released = true;
+    return route.fulfill({ json: { rev: 3 } });
+  }
+  if (path === '/api/app/flow') {
+    if (!mode.appFlows) return route.fulfill({ json: { flows: [] } });
+    const id = url.searchParams.get('id');
+    const profile = url.searchParams.get('profile') || null;
+    if (!id) {
+      return route.fulfill({
+        json: {
+          ...(mode.profiles ? { profiles: FIXTURE_PROFILES, ...(profile ? { profile } : {}) } : {}),
+          flows: [{
+            ref: 'flow:checkout', name: 'Pagamento', entry: 'Client', entry_kind: 'azione', site: 'Client/file0.ts:3', complete: true,
+            steps: mode.profiles ? (profile ? 2 : 3) : 3,
+            ...(mode.profiles ? { divergences: 1, variants: FIXTURE_PROFILES.map(name => ({ name, profile: name })) } : {}),
+          }],
+        },
+      });
+    }
+    if (id !== 'flow:checkout') return route.fulfill({ status: 400, json: { error: `unknown flow ${id}` } });
+    const openSet = new Set(JSON.parse(url.searchParams.get('open') || '[]'));
+    const clientEnd = openSet.has('Client') ? 'child' : 'Client';
+    return route.fulfill({
+      json: {
+        flow: 'flow:checkout',
+        entry: clientEnd,
+        complete: true,
+        ...(mode.profiles ? {
+          ...(profile ? { profile } : {}),
+          variants: FIXTURE_PROFILES.map(name => ({ name, profile: name })),
+          divergences: [{
+            node: 'symbol:Client/file0.ts::buy',
+            shown_node: clientEnd,
+            site: 'Client/file0.ts:10',
+            branches: [
+              { profile: 'kubernetes-manifests', target: 'Server', shown_target: 'Server', code_site: 'Client/file0.ts:10', config_site: 'kubernetes-manifests/config.yaml:28', condition: 'BALANCES_API_ADDR=balancereader:8080', grade: 'declared' },
+              { profile: 'ledgermonolith', target: 'Server', shown_target: 'Server', code_site: 'Client/file0.ts:10', config_site: 'src/ledgermonolith/config.yaml:31', condition: 'BALANCES_API_ADDR=ledgermonolith:8080', grade: 'declared' },
+            ],
+          }],
+        } : {}),
+        steps: [
+          {
+            n: 1, parent: null, source: clientEnd, target: 'Server',
+            edge: openSet.has('Client') ? null : '0',
+            ...(openSet.has('Client') ? { edge_reason: 'estremo fuori dalla vista' } : {}),
+            relation: { source: 'symbol:Client/file0.ts::buy', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'diretto', site: 'Client/file0.ts:10' },
+            proof: [{ path: 'Client/file0.ts', line: 10 }],
+          },
+          {
+            n: 2, parent: 1, source: clientEnd, target: 'Server',
+            edge: openSet.has('Client') ? null : '1',
+            ...(openSet.has('Client') ? { edge_reason: 'estremo fuori dalla vista' } : {}),
+            condition: 'CARD_ENABLED',
+            relation: { source: 'symbol:Client/file0.ts::buy', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'osservato', site: 'Client/file0.ts:3' },
+            proof: [{ path: 'Client/file0.ts', line: 3 }],
+          },
+          {
+            n: 3, parent: 2, source: 'Server', target: 'Server',
+            edge: null, edge_reason: 'interno al gruppo chiuso',
+            relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'Server/file1.ts:22' },
+            proof: [{ path: 'Server/file1.ts', line: 22 }],
+          },
+        ],
+        groups: [{
+          id: 'Server', name: 'Pagamenti',
+          entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
+          exits: [{ step: 3, end: 'symbol:pay/b.py::record' }],
+        }],
+        to_prove: [{
+          group: 'Server', from: 'Client', to: 'Server',
+          enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
+          reason: 'nessun arco interno collega entrata e uscita',
+        }],
+        gaps: [],
+      },
+    });
+  }
+  if (path === '/api/app/flow') {
+    if (!mode.appFlows) return route.fulfill({ json: { flows: [] } });
+    const id = url.searchParams.get('id');
+    if (!id) {
+      return route.fulfill({
+        json: {
+          flows: [{
+            ref: 'flow:checkout', name: 'Pagamento', entry: 'Client', entry_kind: 'azione',
+            site: 'Client/file0.ts:3', complete: true, steps: 3,
+          }],
+        },
+      });
+    }
+    if (id !== 'flow:checkout') return route.fulfill({ status: 400, json: { error: `unknown flow ${id}` } });
+    return route.fulfill({
+      json: {
+        flow: 'flow:checkout',
+        entry: 'Client',
+        complete: true,
+        steps: [
+          {
+            n: 1, parent: null, source: 'Client', target: 'Server', edge: '0',
+            relation: { source: 'symbol:Client/file0.ts::submit', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'diretto', site: 'Client/file0.ts:10' },
+            proof: [{ path: 'Client/file0.ts', line: 10 }],
+          },
+          {
+            n: 2, parent: 1, source: 'Client', target: 'Server', edge: '1', condition: 'CARD_ENABLED',
+            relation: { source: 'symbol:Client/file0.ts::pay', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'osservato', site: 'Client/file0.ts:3' },
+            proof: [{ path: 'Client/file0.ts', line: 3 }],
+          },
+          {
+            n: 3, parent: 2, source: 'Server', target: 'Server', edge: null, edge_reason: 'interno al gruppo chiuso',
+            relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'Server/file1.ts:22' },
+            proof: [{ path: 'Server/file1.ts', line: 22 }],
+          },
+        ],
+        groups: [{
+          id: 'Server', name: 'Pagamenti',
+          entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
+          exits: [{ step: 3, end: 'symbol:pay/b.py::record' }],
+        }],
+        to_prove: [{
+          group: 'Server', from: 'Client', to: 'Server',
+          enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
+          reason: 'nessun arco interno collega entrata e uscita',
+        }],
+        gaps: [],
+      },
+    });
   }
   if (path === '/api/app/premap') {
     await new Promise(resolve => setTimeout(resolve, mode.premapDelay));
@@ -116,13 +613,32 @@ export const respond = async route => {
     { id: 'api', name: 'api', kind: 'npm', root: 'server', manifest: null, status: 'inferred', parent: 'web', dependencies: [] }],
     } });
   }
-  if (path === '/data/visual.json') {
+  if (path === '/api/view') {
+    const open = JSON.parse(url.searchParams.get('open') || '[]');
+    const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
+    const filterMode = url.searchParams.get('mode') || 'highlight';
+    const profile = url.searchParams.get('profile') || null;
+    viewRequests.push({ run: url.searchParams.get('run') ?? '', open, natures, mode: filterMode, profile });
+    const bad = orphanBlock(open);
+    if (bad) return route.fulfill({ status: 400, json: { error: `the graph shows no group to open: ${JSON.stringify(bad)}` } });
     await new Promise(resolve => setTimeout(resolve, mode.exportDelay));
     if (mode.exportBusy > 0) {
       mode.exportBusy -= 1;
       return route.fulfill({ status: 503, json: { error: 'project lock is held by another helper' } });
     }
-    return route.fulfill(mode.exportBroken ? { body: 'not json', contentType: 'text/plain' } : { json: envelope });
+    return route.fulfill(mode.exportBroken ? { json: {} } : { json: mapView(open, url.searchParams.get('run') ?? '', natures, filterMode, profile) });
+  }
+  if (path === '/api/flow') {
+    const id = url.searchParams.get('id');
+    const profile = url.searchParams.get('profile') || null;
+    if (!id) return route.fulfill({ json: mapFlowsList(profile) });
+    const open = JSON.parse(url.searchParams.get('open') || '[]');
+    const detail = mapFlowDetail(id, open, profile);
+    return route.fulfill(detail ? { json: detail } : { status: 400, json: { error: `unknown flow ${id}` } });
+  }
+  if (path === '/data/visual.json') {
+    visualJsonRequests.push(url.search);
+    return route.fulfill({ json: envelope });
   }
   if (path === '/api/mark') {
     marksAsked.push(url.search);
@@ -170,7 +686,7 @@ const fakeWindow = () => {
 };
 
 // Nothing fails or waits.
-export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true });
+export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null });
 
 // A page of its own, with the choices it starts from.
 export const opened = async (browser, { width, scheme = 'dark', own = false }) => {
