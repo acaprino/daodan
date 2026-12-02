@@ -226,5 +226,5 @@
   "ci_scripts/ci_pre_xcodebuild.sh writes OPENAI_SECRET and DEEPL_SECRET into a Secret.plist that is not in the repository and that no Swift file reads",
   "Package.swift and project.pbxproj declare different Swift versions: tools 6.2 in every package, SWIFT_VERSION 6.0 in the app targets"
  ],
- "cases": ["targets-as-units", "platform-sdk", "internal-link", "locked-versions", "transitive-not-direct", "version-range", "git-dependency", "file-in-several-units", "name-mismatch", "missing-file", "symlinks", "saas-service", "dot-folder-facts", "needs-build"]
+ "cases": ["targets-as-units", "platform-sdk", "internal-link", "locked-versions", "transitive-not-direct", "version-range", "git-dependency", "file-in-several-units", "name-mismatch", "missing-file", "symlinks", "saas-service", "dot-folder-facts", "needs-build", "documentation-tree", "binary-file"]
 }
