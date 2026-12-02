@@ -1,0 +1,87 @@
+{
+ "languages": [
+  {"path": "source/index.js", "language": "JavaScript"},
+  {"path": "source/index.d.ts", "language": "TypeScript"},
+  {"path": "source/vendor/supports-color/browser.d.ts", "language": "TypeScript"},
+  {"path": ".github/workflows/main.yml", "language": "YAML"}
+ ],
+ "excluded": [
+  {"path": "source/vendor/", "why": "vendored"},
+  {"path": "readme.md", "why": "documentation"},
+  {"path": "contributing.md", "why": "documentation"},
+  {"path": "code-of-conduct.md", "why": "documentation"},
+  {"path": "license", "why": "documentation"},
+  {"path": ".github/security.md", "why": "documentation"},
+  {"path": "media/logo.svg", "why": "documentation"},
+  {"path": "media/logo.png", "why": "binary"},
+  {"path": "media/screenshot.png", "why": "binary"}
+ ],
+ "units": [
+  {
+   "name": "chalk",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": ["source", "test", "examples"],
+   "depends_on": [],
+   "config": {
+    "entry_files": ["source/index.js", "examples/rainbow.js", "examples/screenshot.js", "benchmark.js"],
+    "paths": {
+     "#ansi-styles": ["source/vendor/ansi-styles/index.js"],
+     "#supports-color": ["source/vendor/supports-color/index.js", "source/vendor/supports-color/browser.js"]
+    },
+    "type": "module",
+    "types": "source/index.d.ts"
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {"tool": "node", "version": ">=22", "declared_in": "package.json#engines"},
+  {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml#jobs.test.strategy.matrix.node-version"},
+  {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml#jobs.test.strategy.matrix.node-version"}
+ ],
+ "dependencies": [
+  {"unit": "chalk", "name": "@types/node", "declared": "^26.6.3", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "chalk", "name": "ansi-styles", "declared": "^7.0.0", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "chalk", "name": "c8", "declared": "^12.0.0", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "chalk", "name": "color-convert", "declared": "^3.1.3", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "chalk", "name": "execa", "declared": "^10.0.1", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "chalk", "name": "log-update", "declared": "^8.0.0", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "chalk", "name": "typescript", "declared": "^6.0.3", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "chalk", "name": "xo", "declared": "^5.0.1", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "chalk", "name": "yoctodelay", "declared": "^2.0.0", "resolved": null, "scope": "dev", "declared_in": "package.json"}
+ ],
+ "frameworks": [
+  {"name": "node:test", "unit": "chalk", "evidence": "test/chalk.js#L2"}
+ ],
+ "services": [],
+ "needs": {"container": false, "reason": ""},
+ "traps": [
+  "one npm package, chalk 6.0.1, with no runtime dependency at all: every entry of package.json is a devDependency",
+  ".npmrc sets package-lock=false and .gitignore drops yarn.lock, so there is no lockfile and every resolved version is null",
+  "source/vendor/ holds copies of ansi-styles and supports-color; source/index.js reaches them through the package.json subpath imports #ansi-styles and #supports-color, not through node_modules, and xo and c8 both ignore source/vendor",
+  "#supports-color is conditional: the node condition resolves to source/vendor/supports-color/index.js (TTY, environment and flags), the default condition to browser.js (navigator user agent)",
+  "ansi-styles is also a devDependency, but only examples/screenshot.js imports the npm package; the library uses the vendored copy",
+  "source/index.d.ts is hand-written source exposed through the types condition of exports, not output of a build: tsc --noEmit only type-checks it",
+  "the tests use the built-in node:test runner, which no manifest declares; the npm test script runs xo, then c8 node --test 'test/[!_]*.js', then tsc, so test/_fixture.js and test/_force-color-fixture.js are child-process fixtures spawned with execa, not test files",
+  "the bench script runs node --experimental-bench on benchmark.js with node:bench, a built-in module",
+  "engines asks node >=22 while CI runs a matrix of Node 26 and 22"
+ ],
+ "cases": [
+  "no-lockfile",
+  "version-matrix",
+  "version-range",
+  "version-disagree",
+  "vendored-code",
+  "documentation-tree",
+  "binary-file",
+  "dot-folder-facts",
+  "path-alias",
+  "build-variants",
+  "false-generated",
+  "test-only-framework",
+  "framework-from-files",
+  "one-unit-many-parts"
+ ]
+}

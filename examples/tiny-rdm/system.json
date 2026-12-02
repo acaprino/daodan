@@ -7,7 +7,7 @@
  "nodes": [
   {"name": "Tiny RDM", "type": "altro", "members": ["."],
    "what": "Redis desktop manager: one Go module built either as a Wails desktop app or, with the web build tag, as a Gin web server behind nginx, both serving the same Vue user interface.",
-   "proof": [{"at": "main.go:34", "has": "const appName = \"Tiny RDM\""}, {"at": "main_web.go:1", "has": "//go:build web"}]},
+   "proof": [{"at": "main.go:33", "has": "const appName = \"Tiny RDM\""}, {"at": "main_web.go:1", "has": "//go:build web"}]},
 
   {"name": "Desktop shell", "type": "applicazione", "inside": "Tiny RDM", "on": ["Desktop computer"],
    "members": ["main.go", "wails.json", "build/darwin", "build/windows", "build/appicon.png"],
@@ -277,7 +277,7 @@
   {"name": "Desktop computer", "type": "dispositivo", "position": "external",
    "evidence": ["main.go:62", "build/windows/info.json", "build/darwin/Info.plist"],
    "what": "Windows, macOS or Linux computer that runs the desktop build in a native web view.",
-   "proof": [{"at": "main.go:51", "has": "isMacOS := runtime.GOOS == \"darwin\""}]},
+   "proof": [{"at": "main.go:53", "has": "isMacOS := runtime.GOOS == \"darwin\""}]},
 
   {"name": "Browser", "type": "dispositivo", "position": "external",
    "evidence": ["docker/nginx.conf:2", "frontend/src/utils/platform.js:18"],

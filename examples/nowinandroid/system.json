@@ -292,10 +292,11 @@
    "effects": [{"node": "Topic page", "kind": "valore mostrato", "what": "topic description, follow state and news"}]},
 
   {"name": "Article opening", "area": "funzioni principali", "types": ["funzionale"],
-   "nodes": ["Reader", "Design system", "Content websites", "For you", "Data repositories", "User preferences"],
+   "nodes": ["Reader", "Design system", "Content websites", "For you", "Data repositories", "User preferences", "Analytics"],
    "arrows": [
     {"from": "Reader", "to": "Design system", "data": "tap on a news card", "kind": "attiva", "cite": "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:74", "has": "launchCustomChromeTab(context, Uri.parse(userNewsResource.url)"},
     {"from": "Design system", "to": "Content websites", "data": "article URL in a Chrome Custom Tab", "kind": "chiama", "cite": "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:102", "has": "customTabsIntent.launchUrl(context, uri)"},
+    {"from": "Design system", "to": "Analytics", "data": "news resource opened event", "kind": "chiama", "cite": "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:71", "has": "analyticsHelper.logNewsResourceOpened("},
     {"from": "Design system", "to": "For you", "data": "id of the opened news", "kind": "chiama", "cite": "core/ui/src/main/kotlin/com/google/samples/apps/nowinandroid/core/ui/NewsFeed.kt:76", "has": "onNewsResourceViewed(userNewsResource.id)"},
     {"from": "For you", "to": "Data repositories", "data": "news id marked viewed", "kind": "chiama", "cite": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt:130", "has": "setNewsResourceViewed(newsResourceId, viewed)"},
     {"from": "Data repositories", "to": "User preferences", "data": "viewed news ids", "kind": "scrive", "cite": "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:54", "has": "niaPreferencesDataSource.setNewsResourceViewed"}
@@ -326,7 +327,8 @@
     {"from": "Settings", "to": "Data repositories", "data": "theme brand, dark mode or dynamic color choice", "kind": "chiama", "cite": "feature/settings/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/settings/impl/SettingsViewModel.kt:58", "has": "userDataRepository.setThemeBrand(themeBrand)"},
     {"from": "Data repositories", "to": "User preferences", "data": "theme settings", "kind": "scrive", "cite": "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:57", "has": "niaPreferencesDataSource.setThemeBrand"},
     {"from": "Data repositories", "to": "Analytics", "data": "theme changed event", "kind": "chiama", "cite": "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:58", "has": "logThemeChanged"},
-    {"from": "User preferences", "to": "App shell and navigation", "data": "theme brand, dark mode and dynamic color", "kind": "legge", "cite": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivityViewModel.kt:38", "has": "userDataRepository.userData.map"}
+    {"from": "User preferences", "to": "Data repositories", "data": "theme brand, dark mode and dynamic color", "kind": "legge", "cite": "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:34", "has": "niaPreferencesDataSource.userData"},
+    {"from": "Data repositories", "to": "App shell and navigation", "data": "theme brand, dark mode and dynamic color", "kind": "legge", "cite": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivityViewModel.kt:38", "has": "userDataRepository.userData.map"}
    ],
    "entries": [{"node": "Reader", "kind": "controllo dell'interfaccia", "what": "opens Settings and changes a theme option"}],
    "effects": [{"node": "App shell and navigation", "kind": "valore mostrato", "what": "app redrawn with the chosen theme"}]},
@@ -369,17 +371,18 @@
    "effects": [{"node": "Sync worker", "kind": "cambio di stato", "what": "sync work enqueued again"}]},
 
   {"name": "News notification opening", "area": "comunicazioni", "types": ["funzionale"],
-   "nodes": ["Reader", "Android phone", "App shell and navigation", "For you", "Data repositories", "User preferences", "Analytics"],
+   "nodes": ["Reader", "Android phone", "App shell and navigation", "For you", "Data repositories", "User preferences", "Analytics", "Content websites"],
    "arrows": [
     {"from": "Reader", "to": "Android phone", "data": "tap on a news notification", "kind": "attiva", "cite": "core/notifications/src/main/kotlin/com/google/samples/apps/nowinandroid/core/notifications/SystemTrayNotifier.kt:74", "has": "setContentIntent(newsPendingIntent(newsResource))"},
     {"from": "Android phone", "to": "App shell and navigation", "data": "deep link with the news id", "kind": "attiva", "cite": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivity.kt:146", "has": "intent.data?.let"},
     {"from": "App shell and navigation", "to": "For you", "data": "For you key with the linked news id", "kind": "chiama", "cite": "app/src/main/kotlin/com/google/samples/apps/nowinandroid/MainActivity.kt:158", "has": "deepLinkKey = deepLinkKey"},
     {"from": "For you", "to": "Analytics", "data": "deep link opened event", "kind": "chiama", "cite": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt:138", "has": "logNewsDeepLinkOpen"},
     {"from": "For you", "to": "Data repositories", "data": "linked news marked viewed", "kind": "chiama", "cite": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt:140", "has": "setNewsResourceViewed("},
-    {"from": "Data repositories", "to": "User preferences", "data": "viewed news ids", "kind": "scrive", "cite": "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:54", "has": "niaPreferencesDataSource.setNewsResourceViewed"}
+    {"from": "Data repositories", "to": "User preferences", "data": "viewed news ids", "kind": "scrive", "cite": "core/data/src/main/kotlin/com/google/samples/apps/nowinandroid/core/data/repository/OfflineFirstUserDataRepository.kt:54", "has": "niaPreferencesDataSource.setNewsResourceViewed"},
+    {"from": "For you", "to": "Content websites", "data": "URL of the linked news in a Chrome Custom Tab", "kind": "chiama", "cite": "feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouScreen.kt:473", "has": "launchCustomChromeTab("}
    ],
    "entries": [{"node": "Reader", "kind": "evento del sistema operativo", "what": "taps a notification of new news"}],
-   "effects": [{"node": "For you", "kind": "valore mostrato", "what": "the linked news shown"}, {"node": "User preferences", "kind": "cambio di stato", "what": "news marked viewed"}]},
+   "effects": [{"node": "Content websites", "kind": "valore mostrato", "what": "the linked article opened in a Custom Tab"}, {"node": "User preferences", "kind": "cambio di stato", "what": "news marked viewed"}]},
 
   {"name": "Usage analytics", "area": "integrazioni esterne", "types": ["tecnico"],
    "nodes": ["Data repositories", "Search", "Analytics", "Firebase Analytics"],
@@ -542,7 +545,7 @@
   {"what": "Who publishes the Firebase Cloud Messaging messages on /topics/sync", "why": "the sender is outside the repository (presumably the backend); the app only subscribes and reacts"},
   {"what": "The sync notification shown while the sync worker runs in the foreground", "why": "SyncWorkHelpers.kt builds it for getForegroundInfo; it is a side effect of the expedited work, not modelled as a flow"},
   {"what": "The Roborazzi screenshot tests, Jacoco coverage, Spotless, Dependency Guard, badging and module-graph tasks", "why": "they are steps of the Pull request checks flow folded into its arrows to Build logic and Android app, not separate flows"},
-  {"what": ".run/Generate Demo Baseline Profile.run.xml", "why": "it runs :benchmark:pixel6Api31atdDemoBenchmarkAndroidTest, but no project :benchmark and no device pixel6Api31atd exist at this commit"},
+  {"what": ".run/Generate Demo Baseline Profile.run.xml", "why": "it runs :benchmark:pixel6Api31atdDemoBenchmarkAndroidTest; Gradle's name abbreviation resolves :benchmark to :benchmarks, but no managed device pixel6Api31atd exists at this commit (GradleManagedDevices.kt:30-32 declares pixel4api30aospatd, pixel6api31aosp and pixelcapi30aospatd, benchmarks/build.gradle.kts:49 adds pixel6Api33)"},
   {"what": "The Renovate configuration local>android/.github:renovate-config", "why": "it lives in another repository, outside the checkout"},
   {"what": "feature/foryou/src/test/screenshots/", "why": "screenshots under the intermediate project :feature:foryou, which has no build file; no test writes or reads them at this commit"},
   {"what": "docs/, the README files and .idea/", "why": "documentation and IDE settings, not parts of the running system"}
