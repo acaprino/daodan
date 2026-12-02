@@ -1770,13 +1770,20 @@ try {
   await canvas.locator('.react-flow__edge[data-id="e:server->stripe @kubernetes-manifests"]').waitFor({ state: 'attached' });
   await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'attached' });
   // Order invariance: select profile then open group === open group then select profile.
+  const fitAllUnculled = async () => {
+    await fitAll();
+    const zoomOut = canvas.getByRole('button', { name: 'Riduci', exact: true });
+    for (let n = 0; n < 3; n += 1) await zoomOut.click();
+    await rest();
+  };
   await pickProfile('kubernetes-manifests');
   await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'detached' });
   await opens('web').click();
   await frame('web').waitFor();
   await rest();
-  await fitAll();
+  await fitAllUnculled();
   const profileThenOpen = await canvasSnapshot();
+  assert.equal(profileThenOpen.nodes.length, 11);
   await closes('web').click();
   await frame('web').waitFor({ state: 'detached' });
   await rest();
@@ -1789,7 +1796,7 @@ try {
   await pickProfile('kubernetes-manifests');
   await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'detached' });
   await rest();
-  await fitAll();
+  await fitAllUnculled();
   const openThenProfile = await canvasSnapshot();
   assert.deepEqual(profileThenOpen, openThenProfile);
   await closes('web').click();
