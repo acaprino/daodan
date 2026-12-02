@@ -10,14 +10,14 @@
     {"tool": "macos-deployment-target", "version": "10.12", "declared_in": "Makefile:39"},
     {"tool": "wix", "version": "4.0.5", "declared_in": ".github/workflows/release.yml:59"}
    ],
-   "technologies": ["rust", "cargo", "cargo-features", "build-script", "winit", "glutin", "opengl", "glsl", "egl", "glx", "wgl", "x11", "wayland", "crossfont", "freetype", "fontconfig", "clap", "clap_complete", "serde", "serde_json", "serde_yaml", "toml", "toml_edit", "notify", "polling", "signal-hook", "unix-socket-ipc", "copypasta", "xdg", "png", "objc2", "appkit", "windows-sys", "win32", "embed-resource", "gl_generator", "tempfile", "terminfo", "scdoc", "make", "wix", "dmg", "github-actions", "sourcehut-builds"]},
+   "technologies": ["rust", "cargo", "cargo-features", "build-script", "winit", "glutin", "opengl", "glsl", "egl", "glx", "wgl", "x11", "wayland", "crossfont", "freetype", "fontconfig", "clap", "clap_complete", "serde", "serde_json", "serde_yaml", "toml", "toml_edit", "notify", "polling", "signal-hook", "unix-socket-ipc", "copypasta", "xdg", "png", "objc2", "appkit", "windows-sys", "win32", "embed-resource", "gl_generator", "tempfile", "log", "parking_lot", "unicode-width", "terminfo", "scdoc", "make", "wix", "dmg", "cargo-test", "github-actions", "sourcehut-builds"]},
   {"name": "alacritty_terminal", "root": "alacritty_terminal", "tool": "cargo", "manifest": "alacritty_terminal/Cargo.toml", "lockfile": "Cargo.lock",
    "languages": ["rust", "json"],
    "toolchains": [
     {"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"},
     {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}
    ],
-   "technologies": ["rust", "cargo", "cargo-features", "vte", "ansi-escape-sequences", "regex-automata", "parking_lot", "polling", "rustix", "rustix-openpty", "pty", "conpty", "windows-sys", "miow", "piper", "signal-hook", "serde", "base64", "unicode-width", "cargo-test"]},
+   "technologies": ["rust", "cargo", "cargo-features", "vte", "ansi-escape-sequences", "regex-automata", "parking_lot", "polling", "rustix", "rustix-openpty", "pty", "conpty", "windows-sys", "miow", "piper", "signal-hook", "serde", "base64", "unicode-width", "log", "serde_json", "cargo-test"]},
   {"name": "alacritty_config", "root": "alacritty_config", "tool": "cargo", "manifest": "alacritty_config/Cargo.toml", "lockfile": "Cargo.lock",
    "languages": ["rust"],
    "toolchains": [
@@ -31,7 +31,7 @@
     {"tool": "rust", "version": "1.85.0", "declared_in": "Cargo.toml:12"},
     {"tool": "rust-edition", "version": "2024", "declared_in": "Cargo.toml:11"}
    ],
-   "technologies": ["rust", "cargo", "proc-macro", "syn", "quote", "proc-macro2", "serde", "toml", "cargo-test"]}
+   "technologies": ["rust", "cargo", "proc-macro", "syn", "quote", "proc-macro2", "serde", "toml", "log", "cargo-test"]}
  ],
  "module_edges": [
   {"from": "alacritty", "to": "alacritty_terminal", "kind": "dependency", "at": "alacritty/Cargo.toml:13", "note": "path dependency ../alacritty_terminal"},

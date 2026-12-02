@@ -191,12 +191,14 @@
    "effects": [{"node": "Desktop computer", "kind": "shown value", "what": "the shell's output drawn in the window"}]},
 
   {"name": "Terminal window opening at startup", "area": "funzioni principali", "types": ["funzionale", "tecnico"],
-   "nodes": ["Entry point and options", "Logger", "Log file", "Configuration loader", "Configuration file", "Event processor", "Terminal window", "Desktop computer", "Pseudoterminal", "Shell", "PTY event loop"],
+   "nodes": ["Entry point and options", "Logger", "Log file", "Configuration loader", "Configuration file", "IPC and signal listener", "IPC socket file", "Event processor", "Terminal window", "Desktop computer", "Pseudoterminal", "Shell", "PTY event loop"],
    "arrows": [
     {"from": "Entry point and options", "to": "Logger", "data": "log level and event proxy", "kind": "chiama", "cite": "alacritty/src/main.rs:141", "has": "logging::initialize(&options"},
     {"from": "Logger", "to": "Log file", "data": "log records", "kind": "scrive", "cite": "alacritty/src/logging.rs:217", "has": "create_new(true).open(&self.path)"},
     {"from": "Entry point and options", "to": "Configuration loader", "data": "command-line options", "kind": "chiama", "cite": "alacritty/src/main.rs:163", "has": "config::load(&mut options)"},
     {"from": "Configuration file", "to": "Configuration loader", "data": "TOML configuration", "kind": "legge", "cite": "alacritty/src/config/mod.rs:212", "has": "fs::read_to_string(path)"},
+    {"from": "Entry point and options", "to": "IPC and signal listener", "data": "configuration, options and event proxy for the I/O thread", "kind": "chiama", "cite": "alacritty/src/main.rs:190", "has": "IoListener::spawn(&config, &options"},
+    {"from": "IPC and signal listener", "to": "IPC socket file", "data": "bound Unix socket", "kind": "scrive", "cite": "alacritty/src/polling/ipc.rs:38", "has": "UnixListener::bind(path)"},
     {"from": "Entry point and options", "to": "Event processor", "data": "loaded configuration and options", "kind": "chiama", "cite": "alacritty/src/main.rs:208", "has": "Processor::new(config, options"},
     {"from": "Event processor", "to": "Terminal window", "data": "initial window options", "kind": "chiama", "cite": "alacritty/src/event.rs:156", "has": "WindowContext::initial("},
     {"from": "Terminal window", "to": "Desktop computer", "data": "window and OpenGL display request", "kind": "chiama", "cite": "alacritty/src/window_context.rs:95", "has": "create_gl_display("},
@@ -205,7 +207,7 @@
     {"from": "Terminal window", "to": "PTY event loop", "data": "terminal and PTY handed to the I/O thread", "kind": "chiama", "cite": "alacritty/src/window_context.rs:214", "has": "PtyEventLoop::new("}
    ],
    "entries": [{"node": "Entry point and options", "kind": "avvio di un processo", "what": "alacritty started without a subcommand"}],
-   "effects": [{"node": "Desktop computer", "kind": "shown value", "what": "a terminal window opened"}, {"node": "Shell", "kind": "state change", "what": "the shell running in the window"}, {"node": "Log file", "kind": "state change", "what": "the log file written in the temporary directory"}]},
+   "effects": [{"node": "Desktop computer", "kind": "shown value", "what": "a terminal window opened"}, {"node": "Shell", "kind": "state change", "what": "the shell running in the window"}, {"node": "Log file", "kind": "state change", "what": "the log file written in the temporary directory"}, {"node": "IPC socket file", "kind": "state change", "what": "the IPC socket created (Unix only)"}]},
 
   {"name": "Configuration reload on file change", "area": "dati dell'utente", "types": ["funzionale", "tecnico"],
    "nodes": ["Configuration file", "Configuration watcher", "Event processor", "Configuration loader", "Terminal window"],
@@ -385,6 +387,7 @@
   {"what": "the Windows ConPTY path of the shell session is not drawn as its own flow", "why": "alacritty_terminal/src/tty/windows/ replaces openpty with ConPTY behind the same Pty interface; the arrows cite the Unix implementation"},
   {"what": "keyboard events reach Input handling through winit and the window context, not drawn arrow by arrow", "why": "the Event processor forwards WindowEvent to WindowContext::handle_event (alacritty/src/event.rs:271), which calls the input processor; the flow draws the user acting on Input handling directly"},
   {"what": "the bell command, OSC 52 clipboard access, paste, search, vi mode and new-instance spawning are not drawn as flows", "why": "they are further actions of the same terminal window built from the nodes already present (alacritty/src/event.rs:1879, :1902, :1369, :881); left out to keep the map at the level a user names"},
-  {"what": "the macOS app bundle and DMG step of the release is part of the Release workflow node, not its own node", "why": "release.yml:26 runs make dmg-universal, whose recipe is in the Makefile; it is one step of the same release flow"}
+  {"what": "the macOS app bundle and DMG step of the release is part of the Release workflow node, not its own node", "why": "release.yml:26 runs make dmg-universal, whose recipe is in the Makefile; it is one step of the same release flow"},
+  {"what": "the Reference test recording flow writes into the working directory, not into alacritty_terminal/tests/ref", "why": "alacritty --ref-test creates ./alacritty.recording, ./grid.json, ./size.json and ./config.json (alacritty_terminal/src/event_loop.rs:222, alacritty/src/window_context.rs:516); the developer copies them by hand into tests/ref/NEW_TEST_NAME and adds the name to ref_tests! (CONTRIBUTING.md:66-69), a step no code performs"}
  ]
 }
