@@ -58,6 +58,7 @@ function drawing(opts: Partial<Drawing> = {}): Drawing {
     direction: opts.direction ?? 'right',
     flow: opts.flow ?? null,
     ...(opts.natures ? { natures: opts.natures } : {}),
+    ...(opts.compact ? { compact: opts.compact } : {}),
   };
 }
 
