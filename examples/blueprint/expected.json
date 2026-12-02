@@ -309,7 +309,9 @@
   "scripts/pack-npm, circle-publish-npm, publish-npm-semver-tagged and revert-lerna-publish are bash scripts with no extension",
   "the documentation app's dev server port comes from PORT or 9001 in webpack-build-scripts; demo-app sets PORT=9002 in its dev script; CONTRIBUTING.md says 9000",
   "CI is CircleCI (.circleci/config.yml); the only GitHub workflow posts preview links when CircleCI reports a status",
-  "@blueprintjs/tslint-config, @blueprintjs/test-commons and @blueprintjs/webpack-build-scripts are private yet versioned by the release tooling"
+  "@blueprintjs/tslint-config, @blueprintjs/test-commons and @blueprintjs/webpack-build-scripts are private yet versioned by the release tooling",
+  "@blueprintjs/stylelint-plugin lists itself among its devDependencies (workspace:^), and @blueprintjs/datetime2 lists @blueprintjs/colors both as a dependency and as a dev dependency",
+  "the root eslint.config.js requires packages/eslint-config/index.js by path, and .storybook aliases the libraries to their src folders: links that no manifest declares"
  ],
  "unknown": [
   {"facet": "dependencies", "known": ["@blueprintjs/colors", "@blueprintjs/core", "@blueprintjs/select", "@blueprintjs/docs-data"]}

@@ -2661,7 +2661,7 @@
   {
    "path": ".",
    "manifest": "pyproject.toml",
-   "kind": "python-package"
+   "kind": "python-project"
   }
  ],
  "gaps": [
