@@ -1,0 +1,81 @@
+{
+ "languages": [
+  {"path": "index.js", "language": "JavaScript"},
+  {"path": "index.d.ts", "language": "TypeScript"},
+  {"path": ".github/workflows/main.yml", "language": "YAML"}
+ ],
+ "excluded": [
+  {"path": "readme.md", "why": "documentation"},
+  {"path": "license", "why": "documentation"},
+  {"path": ".github/security.md", "why": "documentation"},
+  {"path": "screenshot.svg", "why": "documentation"},
+  {"path": "screenshot.json", "why": "documentation"},
+  {"path": "screenshot-2.gif", "why": "binary"},
+  {"path": "screenshot-spinner.gif", "why": "binary"}
+ ],
+ "units": [
+  {
+   "name": "ora",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": ["."],
+   "depends_on": [],
+   "config": {
+    "entry_files": ["index.js", "example.js", "example-overflow.js", "example-console-integration.js"],
+    "type": "module",
+    "types": "index.d.ts"
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {"tool": "node", "version": ">=22", "declared_in": "package.json#engines"},
+  {"tool": "node", "version": "26", "declared_in": ".github/workflows/main.yml#jobs.test.strategy.matrix.node-version"},
+  {"tool": "node", "version": "22", "declared_in": ".github/workflows/main.yml#jobs.test.strategy.matrix.node-version"}
+ ],
+ "dependencies": [
+  {"unit": "ora", "name": "chalk", "declared": "^6.0.1", "resolved": null, "scope": "runtime", "declared_in": "package.json"},
+  {"unit": "ora", "name": "cli-cursor", "declared": "^5.0.0", "resolved": null, "scope": "runtime", "declared_in": "package.json"},
+  {"unit": "ora", "name": "cli-spinners", "declared": "^3.4.0", "resolved": null, "scope": "runtime", "declared_in": "package.json"},
+  {"unit": "ora", "name": "is-interactive", "declared": "^2.0.0", "resolved": null, "scope": "runtime", "declared_in": "package.json"},
+  {"unit": "ora", "name": "is-unicode-supported", "declared": "^2.1.0", "resolved": null, "scope": "runtime", "declared_in": "package.json"},
+  {"unit": "ora", "name": "log-symbols", "declared": "^7.0.1", "resolved": null, "scope": "runtime", "declared_in": "package.json"},
+  {"unit": "ora", "name": "stdin-discarder", "declared": "^0.3.2", "resolved": null, "scope": "runtime", "declared_in": "package.json"},
+  {"unit": "ora", "name": "string-width", "declared": "^8.3.0", "resolved": null, "scope": "runtime", "declared_in": "package.json"},
+  {"unit": "ora", "name": "@types/node", "declared": "^26.6.3", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "ora", "name": "get-stream", "declared": "^9.0.1", "resolved": null, "scope": "dev", "declared_in": "package.json"},
+  {"unit": "ora", "name": "xo", "declared": "^5.0.1", "resolved": null, "scope": "dev", "declared_in": "package.json"}
+ ],
+ "frameworks": [
+  {"name": "node:test", "unit": "ora", "evidence": "test.js#L9"}
+ ],
+ "services": [],
+ "needs": {"container": false, "reason": ""},
+ "traps": [
+  "one npm package, ora 10.0.0, whose code sits at the repository root with no src folder: index.js and index.d.ts are the only published files (files in package.json), test.js and the three example-*.js scripts stay in the repository",
+  ".npmrc sets package-lock=false and .gitignore drops yarn.lock, so there is no lockfile and every resolved version is null",
+  "index.d.ts is hand-written source exposed through the types condition of exports, not output of a build; nothing type-checks it in the test script",
+  "the tests use the built-in node:test runner, which no manifest declares; the npm test script runs xo, then NODE_ENV=test node --test test.js, and NODE_ENV=test makes index.js define private-state accessors (_linesToClear, _frameIndex, ...) the tests read",
+  "test.js holds 210 top-level tests and its own fake terminal (TerminalState) driven through PassThrough streams; no real terminal or browser is involved",
+  "example.js, example-overflow.js and example-console-integration.js are runnable demos, not tests or entry points of the package; example-overflow.js has a #!/usr/bin/env node line but its git mode is 100644, so it is not executable as it is checked in",
+  "example.js takes the cli-spinners name from its first argument (comment at example.js:76: node example.js nameOfSpinner)",
+  "the examples import chalk and log-symbols directly; both are runtime dependencies of ora, so the examples need no extra devDependency",
+  "screenshot.json is an asciinema recording behind the readme's screenshot.svg, not data or configuration read by the code",
+  "index.js re-exports cli-spinners as spinners: the spinner frames come from a dependency, not from this repository",
+  "engines asks node >=22 while CI runs a matrix of Node 26 and 22"
+ ],
+ "cases": [
+  "no-lockfile",
+  "version-matrix",
+  "version-range",
+  "version-disagree",
+  "documentation-tree",
+  "binary-file",
+  "dot-folder-facts",
+  "false-generated",
+  "test-only-framework",
+  "framework-from-files",
+  "one-unit-many-parts"
+ ]
+}

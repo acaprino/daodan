@@ -1468,7 +1468,9 @@
   "vscode-graphql's env:source script reads .envrc, which is not in the repository",
   "the GraphQL compatibility workflow still runs on ubuntu-20.04 and swaps graphql with scripts/set-resolution.mts before installing again without a frozen lockfile",
   ".vscode/launch.json starts with // comments",
-  "the vscode engine ^1.63.0 of the three extensions is a requirement on VS Code, not on Node"
+  "the vscode engine ^1.63.0 of the three extensions is a requirement on VS Code, not on Node",
+  "examples/monaco-graphql-react-vite/src/editor.tsx, constants.ts and globals.css are symbolic links into examples/monaco-graphql-nextjs/src, so the same source compiles in two units; the __mocks__ of the history and doc explorer plugins are symbolic links too",
+  "vscode-graphql-syntax declares types:check as tsc --noEmit but has no tsconfig.json"
  ],
  "unknown": [
   {
@@ -1605,6 +1607,8 @@
   "dot-folder-facts",
   "build-generates-code",
   "missing-file",
+  "symlinks",
+  "file-in-several-units",
   "saas-service",
   "service-from-config",
   "framework-from-files",

@@ -259,7 +259,256 @@
    "family": "piattaforma di integrazione", "role": "sample data of asynchronous demos", "mode": "fetch from the browser",
    "proof": [{"at": "apps/docs/src/demos/en/select/asynchronous-loading.tsx:14", "has": "pokeapi.co"}]}
  ],
- "flows": [],
+ "flows": [
+  {"name": "Component rendering", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Caller application", "Components", "Component style variants", "Component CSS", "Default theme", "Browser"],
+   "arrows": [
+    {"from": "Caller application", "to": "Components", "data": "component props and children", "kind": "chiama", "cite": "packages/react/package.json:31", "has": "\"import\": \"./src/index.ts\""},
+    {"from": "Components", "to": "Component style variants", "data": "variant props (size, variant, state)", "kind": "chiama", "cite": "packages/react/src/components/button/button.tsx:48", "has": "buttonVariants({"},
+    {"from": "Caller application", "to": "Component CSS", "data": "the @heroui/styles stylesheet import", "kind": "usa", "cite": "packages/styles/package.json:19", "has": "\"style\": \"./index.css\""},
+    {"from": "Default theme", "to": "Component CSS", "data": "theme variables in the theme layer", "kind": "legge", "cite": "packages/styles/index.css:18", "has": "./themes/default/index.css"},
+    {"from": "Components", "to": "Browser", "data": "accessible DOM elements with the recipe's class names", "kind": "scrive", "cite": "packages/react/src/components/button/button.tsx:59", "has": "<ButtonPrimitive"},
+    {"from": "Component CSS", "to": "Browser", "data": "class rules of the components", "kind": "trasferisce", "cite": "packages/styles/components/button.css:4", "has": ".button {"}],
+   "entries": [{"node": "Caller application", "kind": "comando", "what": "a React tree renders a HeroUI component"}],
+   "effects": [{"node": "Browser", "kind": "state change", "what": "styled, accessible elements on the page"}]},
+
+  {"name": "Documentation reading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Site visitor", "Browser", "Website app", "Request proxy", "Documentation pages", "Documentation content", "Component demos", "Components", "DigitalOcean Spaces"],
+   "arrows": [
+    {"from": "Site visitor", "to": "Browser", "data": "address of a documentation page", "kind": "attiva", "cite": "apps/docs/src/proxy.ts:94", "has": "const {pathname} = request.nextUrl;"},
+    {"from": "Browser", "to": "Website app", "data": "request to heroui.com", "kind": "chiama", "cite": "apps/docs/next.config.ts:34", "has": "heroui.com is served by the website app"},
+    {"from": "Website app", "to": "Request proxy", "data": "a path the website app does not own", "kind": "chiama", "cite": "apps/docs/next.config.ts:35", "has": "Next.js multi-zones"},
+    {"from": "Request proxy", "to": "Documentation pages", "data": "redirect to the locale-prefixed page", "kind": "chiama", "cite": "apps/docs/src/proxy.ts:160", "has": "NextResponse.redirect(url"},
+    {"from": "Documentation content", "to": "Documentation pages", "data": "the compiled MDX page and its metadata", "kind": "legge", "cite": "apps/docs/src/app/[lang]/docs/[[...slug]]/page.tsx:62", "has": "source.getPage(params.slug, params.lang)"},
+    {"from": "Component demos", "to": "Documentation pages", "data": "the demo component of a preview", "kind": "legge", "cite": "apps/docs/src/components/component-preview.tsx:47", "has": "getDemo(name, locale)"},
+    {"from": "Component demos", "to": "Components", "data": "component props of the demo", "kind": "chiama", "cite": "apps/docs/src/demos/en/button/basic.tsx:5", "has": "import {Button} from \"@heroui/react\";"},
+    {"from": "DigitalOcean Spaces", "to": "Documentation pages", "data": "images of pages and demos", "kind": "legge", "cite": "apps/docs/next.config.ts:103", "has": "heroui-assets.nyc3.cdn.digitaloceanspaces.com"},
+    {"from": "Documentation pages", "to": "Browser", "data": "the rendered page with live previews", "kind": "trasferisce", "cite": "apps/docs/src/app/[lang]/docs/[[...slug]]/page.tsx:60", "has": "export default async function Page"}],
+   "entries": [{"node": "Site visitor", "kind": "controllo dell'interfaccia", "what": "opens a documentation address"}],
+   "effects": [{"node": "Browser", "kind": "value shown", "what": "the documentation page with its component previews"}]},
+
+  {"name": "Documentation search", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Browser", "Search dialog", "Search route", "Documentation content"],
+   "arrows": [
+    {"from": "Browser", "to": "Search dialog", "data": "⌘K and the typed query", "kind": "attiva", "cite": "apps/docs/src/components/search-dialog.tsx:197", "has": "export default function CustomSearchDialog"},
+    {"from": "Search dialog", "to": "Search route", "data": "query, locale and framework tag", "kind": "chiama", "cite": "apps/docs/src/components/search-dialog.tsx:218", "has": "type: \"fetch\""},
+    {"from": "Documentation content", "to": "Search route", "data": "titles, descriptions and structured data of every page", "kind": "legge", "cite": "apps/docs/src/app/api/search/route.ts:8", "has": "source.getLanguages()"}],
+   "entries": [{"node": "Browser", "kind": "controllo dell'interfaccia", "what": "a visitor types in the search dialog"}],
+   "effects": [{"node": "Search dialog", "kind": "value shown", "what": "the matching pages"}]},
+
+  {"name": "Docs agent conversation", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["Browser", "Docs agent", "Agent token route", "HeroUI Agent", "Docs agent API", "Documentation content"],
+   "arrows": [
+    {"from": "Browser", "to": "Docs agent", "data": "⌘I or the navbar AI button", "kind": "attiva", "cite": "apps/docs/src/components/ai/heroui-docs-agent.tsx:76", "has": "event.key.toLowerCase() !== \"i\""},
+    {"from": "Docs agent", "to": "Agent token route", "data": "anonymous visitor id and agent id", "kind": "chiama", "cite": "apps/docs/src/components/ai/heroui-docs-agent.tsx:26", "has": "fetch(\"/api/heroui-agent/auth-token\""},
+    {"from": "Agent token route", "to": "HeroUI Agent", "data": "agent id and anonymous identity, with the agent API key", "kind": "chiama", "cite": "apps/docs/src/app/api/heroui-agent/auth-token/route.ts:39", "has": "createAuthToken("},
+    {"from": "Docs agent", "to": "HeroUI Agent", "data": "the conversation, page context and client tools", "kind": "chiama", "cite": "apps/docs/src/components/ai/heroui-docs-agent.tsx:89", "has": "<HeroUIAgent"},
+    {"from": "Docs agent", "to": "Docs agent API", "data": "search queries and page URLs of the client tools", "kind": "chiama", "cite": "apps/docs/src/components/ai/docs-agent-tools.ts:479", "has": "/api/agent/search?q="},
+    {"from": "Documentation content", "to": "Docs agent API", "data": "pages and their Markdown", "kind": "legge", "cite": "apps/docs/src/lib/agent-api.ts:90", "has": "source.getPages(locale)"}],
+   "entries": [{"node": "Browser", "kind": "controllo dell'interfaccia", "what": "a visitor opens the agent and asks a question"}],
+   "effects": [{"node": "Docs agent", "kind": "value shown", "what": "the agent's answer in the sidebar"}]},
+
+  {"name": "Newsletter subscription", "area": "comunicazioni", "types": ["funzionale"],
+   "nodes": ["Browser", "Newsletter form", "Newsletter routes", "Loops"],
+   "arrows": [
+    {"from": "Browser", "to": "Newsletter form", "data": "the submitted e-mail", "kind": "attiva", "cite": "apps/docs/src/components/newsletter-form.tsx:106", "has": "onSubmit={handleSubmit}"},
+    {"from": "Newsletter form", "to": "Newsletter routes", "data": "e-mail and source", "kind": "chiama", "cite": "apps/docs/src/components/newsletter-form.tsx:58", "has": "fetch(\"/api/newsletter\""},
+    {"from": "Newsletter routes", "to": "Loops", "data": "a new contact with e-mail and source", "kind": "chiama", "cite": "apps/docs/src/app/api/newsletter/route.ts:22", "has": "/contacts/create"}],
+   "entries": [{"node": "Browser", "kind": "controllo dell'interfaccia", "what": "a visitor submits the newsletter form"}],
+   "effects": [{"node": "Loops", "kind": "state change", "what": "the contact exists in the newsletter list"}]},
+
+  {"name": "Changelog subscription", "area": "comunicazioni", "types": ["funzionale"],
+   "nodes": ["Newsletter routes", "Featurebase"],
+   "arrows": [
+    {"from": "Newsletter routes", "to": "Featurebase", "data": "the e-mail as a changelog subscriber", "kind": "chiama", "cite": "apps/docs/src/app/api/changelog/route.ts:22", "has": "/changelog/subscribers"}],
+   "entries": [{"node": "Newsletter routes", "kind": "rotta", "what": "POST /api/changelog with an e-mail"}],
+   "effects": [{"node": "Featurebase", "kind": "state change", "what": "the e-mail is subscribed to the changelog"}]},
+
+  {"name": "Theme building", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Browser", "Theme builder", "Components", "Browser preferences"],
+   "arrows": [
+    {"from": "Browser", "to": "Theme builder", "data": "colour, radius and font choices kept in the URL", "kind": "attiva", "cite": "apps/docs/src/app/[lang]/themes/hooks/use-variables-state.ts:15", "has": "useQueryStates("},
+    {"from": "Theme builder", "to": "Components", "data": "preview components under the edited variables", "kind": "chiama", "cite": "apps/docs/src/app/[lang]/themes/components/theme-builder-content.tsx:3", "has": "import {ScrollShadow} from \"@heroui/react\";"},
+    {"from": "Theme builder", "to": "Browser preferences", "data": "custom fonts", "kind": "scrive", "cite": "apps/docs/src/app/[lang]/themes/hooks/use-custom-fonts.ts:65", "has": "localStorage.setItem(CUSTOM_FONTS_STORAGE_KEY"},
+    {"from": "Theme builder", "to": "Browser", "data": "the generated CSS variables to copy", "kind": "trasferisce", "cite": "apps/docs/src/app/[lang]/themes/components/theme-code-panel.tsx:13", "has": "useVariablesState()"}],
+   "entries": [{"node": "Browser", "kind": "controllo dell'interfaccia", "what": "a visitor changes a control of the theme builder"}],
+   "effects": [{"node": "Browser", "kind": "value shown", "what": "the themed preview and its CSS"}]},
+
+  {"name": "Design theme selection", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Browser", "Documentation pages", "Browser preferences"],
+   "arrows": [
+    {"from": "Browser", "to": "Documentation pages", "data": "the chosen design theme", "kind": "attiva", "cite": "apps/docs/src/components/design-theme-selector.tsx:98", "has": "onSelectionChange={handleSelect}"},
+    {"from": "Documentation pages", "to": "Browser preferences", "data": "design theme id", "kind": "scrive", "cite": "apps/docs/src/utils/design-theme.ts:35", "has": "window.localStorage.setItem(DESIGN_THEME_STORAGE_KEY, themeId)"},
+    {"from": "Browser preferences", "to": "Documentation pages", "data": "the stored theme, applied before the first paint", "kind": "legge", "cite": "apps/docs/src/components/design-theme-script.tsx:16", "has": "localStorage.getItem("}],
+   "entries": [{"node": "Browser", "kind": "controllo dell'interfaccia", "what": "a visitor picks a design theme"}],
+   "effects": [{"node": "Documentation pages", "kind": "state change", "what": "the site shows the chosen theme on every visit"}]},
+
+  {"name": "Default theme values", "area": "funzioni principali", "types": ["dati"],
+   "nodes": ["Default theme", "Theme builder"],
+   "arrows": [
+    {"from": "Default theme", "to": "Theme builder", "data": "the default theme's colour values and formulas", "kind": "stessa informazione", "cite": "apps/docs/src/app/[lang]/themes/utils/generate-theme-colors.ts:10", "has": "packages/styles/themes/default/variables.css"}],
+   "entries": [{"node": "Default theme", "kind": "cambio di un dato", "what": "a variable of the default theme changes"}],
+   "effects": [{"node": "Theme builder", "kind": "state change", "what": "its copied defaults must change with it"}]},
+
+  {"name": "Documentation export for language models", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["Coding agent", "Request proxy", "LLM text routes", "Documentation content", "Component demos"],
+   "arrows": [
+    {"from": "Coding agent", "to": "LLM text routes", "data": "GET /llms.txt, /llms-full.txt or a page's .mdx", "kind": "chiama", "cite": "apps/docs/src/app/llms.txt/route.ts:20", "has": "export async function GET()"},
+    {"from": "Coding agent", "to": "Request proxy", "data": "a page request that accepts Markdown", "kind": "chiama", "cite": "apps/docs/src/proxy.ts:122", "has": "acceptsMarkdown(request)"},
+    {"from": "Request proxy", "to": "LLM text routes", "data": "rewrite to /agent-markdown with the page path", "kind": "chiama", "cite": "apps/docs/src/proxy.ts:126", "has": "url.pathname = \"/agent-markdown\";"},
+    {"from": "Documentation content", "to": "LLM text routes", "data": "every page", "kind": "legge", "cite": "apps/docs/src/app/llms-full.txt/route.ts:9", "has": "source.getPages()"},
+    {"from": "Component demos", "to": "LLM text routes", "data": "the source of each demo a page shows", "kind": "legge", "cite": "apps/docs/src/lib/get-llm-text.ts:153", "has": "getDemo(demoName, lang)"}],
+   "entries": [{"node": "Coding agent", "kind": "rotta", "what": "GET /llms.txt, /llms.mdx/... or a page with Accept: text/markdown"}],
+   "effects": [{"node": "Coding agent", "kind": "value returned", "what": "the documentation as plain text or Markdown"}]},
+
+  {"name": "Documentation lookup through the agent API", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["Coding agent", "Agent discovery routes", "Docs agent API", "Documentation content"],
+   "arrows": [
+    {"from": "Coding agent", "to": "Agent discovery routes", "data": "GET /openapi.json and the well-known catalogue", "kind": "chiama", "cite": "apps/docs/src/app/openapi.json/route.ts:7", "has": "export function GET(request: Request)"},
+    {"from": "Coding agent", "to": "Docs agent API", "data": "GET /api/agent/search?q= and /api/agent/page?url=", "kind": "chiama", "cite": "apps/docs/src/app/api/agent/search/route.ts:9", "has": "export async function GET(request: NextRequest)"},
+    {"from": "Documentation content", "to": "Docs agent API", "data": "pages of the requested platform and locale", "kind": "legge", "cite": "apps/docs/src/lib/agent-api.ts:147", "has": "source.getPage(slug, locale)"}],
+   "entries": [{"node": "Coding agent", "kind": "rotta", "what": "GET /api/agent/search"}],
+   "effects": [{"node": "Coding agent", "kind": "value returned", "what": "JSON results or one page as Markdown"}]},
+
+  {"name": "Skill installation", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["Developer", "Skill distribution routes", "PostHog", "Skill tarballs", "Project files"],
+   "arrows": [
+    {"from": "Developer", "to": "Skill distribution routes", "data": "curl of /install piped to bash", "kind": "chiama", "cite": "apps/docs/skills/install.sh:3", "has": "curl -sSL https://heroui.com/install | bash"},
+    {"from": "Skill distribution routes", "to": "PostHog", "data": "heroui_skill_installed with location, referer and user agent", "kind": "chiama", "cite": "apps/docs/src/app/install/route.ts:13", "has": "await captureEvent({"},
+    {"from": "Skill tarballs", "to": "Skill distribution routes", "data": "the skill's tar.gz", "kind": "legge", "cite": "apps/docs/src/app/skills/[skill]/route.ts:50", "has": "fs.readFileSync(tarFilePath)"},
+    {"from": "Skill distribution routes", "to": "Project files", "data": "the unpacked skill", "kind": "scrive", "cite": "apps/docs/skills/install.sh:51", "has": "tar xz -C \"$target_dir\""}],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "curl -sSL https://heroui.com/install | bash -s [skill]"}],
+   "effects": [{"node": "Project files", "kind": "state change", "what": "the skill in the agent's skills folder"}]},
+
+  {"name": "Skill documentation lookup", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["Coding agent", "Agent skills", "HeroUI MCP API", "LLM text routes"],
+   "arrows": [
+    {"from": "Coding agent", "to": "Agent skills", "data": "a skill script with a component name", "kind": "attiva", "cite": "skills/heroui-react/scripts/get_component_docs.mjs:20", "has": "HEROUI_API_BASE"},
+    {"from": "Agent skills", "to": "HeroUI MCP API", "data": "requests for component docs, source, styles and theme", "kind": "chiama", "cite": "skills/heroui-react/scripts/get_component_docs.mjs:85", "has": "fetch(url, options)"},
+    {"from": "Agent skills", "to": "LLM text routes", "data": "GET /native/llms.txt as a fallback list", "kind": "chiama", "cite": "skills/heroui-native/scripts/list_components.mjs:48", "has": "fetch(LLMS_TXT_URL"}],
+   "entries": [{"node": "Coding agent", "kind": "comando", "what": "runs a script of an installed skill"}],
+   "effects": [{"node": "Agent skills", "kind": "value returned", "what": "component documentation printed for the agent"}]},
+
+  {"name": "Pro component promotion", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["Documentation site", "Home page", "HeroUI Pro", "Search dialog"],
+   "arrows": [
+    {"from": "Documentation site", "to": "HeroUI Pro", "data": "request for the Pro component catalogue", "kind": "chiama", "cite": "apps/docs/src/lib/pro-components.ts:57", "has": "/docs/api/pro-components"},
+    {"from": "Documentation site", "to": "Search dialog", "data": "Pro components as search items", "kind": "trasferisce", "cite": "apps/docs/src/app/[lang]/layout.tsx:72", "has": "proComponents={proComponents}"},
+    {"from": "Home page", "to": "HeroUI Pro", "data": "request for the current prices", "kind": "chiama", "cite": "apps/docs/src/app/[lang]/(home)/components/pro-banner.tsx:47", "has": "/api/prices"}],
+   "entries": [{"node": "Documentation site", "kind": "rotta", "what": "a page request renders the root layout"}, {"node": "Home page", "kind": "rotta", "what": "GET /"}],
+   "effects": [{"node": "Search dialog", "kind": "value shown", "what": "Pro components among the results"}, {"node": "Home page", "kind": "value shown", "what": "the Pro banner with prices"}]},
+
+  {"name": "Repository statistics display", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["Documentation pages", "GitHub", "Browser preferences"],
+   "arrows": [
+    {"from": "Browser preferences", "to": "Documentation pages", "data": "cached repository data", "kind": "legge", "cite": "apps/docs/src/components/github-link.tsx:26", "has": "localStorage.getItem(cacheKey)"},
+    {"from": "Documentation pages", "to": "GitHub", "data": "GET /repos/{repo}", "kind": "chiama", "cite": "apps/docs/src/components/github-link.tsx:175", "has": "fetch(`${GITHUB_API_URL}/repos/${currentRepo}`)"},
+    {"from": "Documentation pages", "to": "Browser preferences", "data": "the star count with its time", "kind": "scrive", "cite": "apps/docs/src/components/github-link.tsx:58", "has": "localStorage.setItem(cacheKey"}],
+   "entries": [{"node": "Documentation pages", "kind": "rotta", "what": "a page with the GitHub link is shown"}],
+   "effects": [{"node": "Documentation pages", "kind": "value shown", "what": "the star count beside the GitHub link"}]},
+
+  {"name": "Asynchronous demo loading", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Browser", "Component demos", "SWAPI", "PokeAPI"],
+   "arrows": [
+    {"from": "Browser", "to": "Component demos", "data": "filter text or a scroll to the end of the list", "kind": "attiva", "cite": "apps/docs/src/demos/en/autocomplete/asynchronous-filtering.tsx:14", "has": "filterText"},
+    {"from": "Component demos", "to": "SWAPI", "data": "people search", "kind": "chiama", "cite": "apps/docs/src/demos/en/autocomplete/asynchronous-filtering.tsx:14", "has": "swapi.py4e.com/api/people/?search="},
+    {"from": "Component demos", "to": "PokeAPI", "data": "next page of Pokémon", "kind": "chiama", "cite": "apps/docs/src/demos/en/select/asynchronous-loading.tsx:14", "has": "pokeapi.co/api/v2/pokemon"}],
+   "entries": [{"node": "Browser", "kind": "controllo dell'interfaccia", "what": "a visitor types in an asynchronous demo"}],
+   "effects": [{"node": "Component demos", "kind": "value shown", "what": "the loaded options"}]},
+
+  {"name": "Page view analytics", "area": "esercizio", "types": ["tecnico"],
+   "nodes": ["Browser", "Documentation site", "Plausible", "Vercel Analytics"],
+   "arrows": [
+    {"from": "Browser", "to": "Documentation site", "data": "a page view", "kind": "attiva", "cite": "apps/docs/src/app/[lang]/layout.tsx:79", "has": "<PlausibleAnalytics />"},
+    {"from": "Documentation site", "to": "Plausible", "data": "pageviews, outbound clicks and downloads on heroui.com", "kind": "chiama", "cite": "apps/docs/src/components/plausible-analytics.tsx:41", "has": "init({"},
+    {"from": "Documentation site", "to": "Vercel Analytics", "data": "page views", "kind": "chiama", "cite": "apps/docs/src/app/[lang]/layout.tsx:78", "has": "<Analytics />"}],
+   "entries": [{"node": "Browser", "kind": "controllo dell'interfaccia", "what": "a visitor opens or navigates a page"}],
+   "effects": [{"node": "Plausible", "kind": "state change", "what": "the visit counted"}, {"node": "Vercel Analytics", "kind": "state change", "what": "the visit counted"}]},
+
+  {"name": "Component story browsing", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["Developer", "Storybook", "Components", "Component CSS", "Browser"],
+   "arrows": [
+    {"from": "Developer", "to": "Storybook", "data": "pnpm dev", "kind": "attiva", "cite": "package.json:16", "has": "turbo dev --filter=@heroui/storybook"},
+    {"from": "Components", "to": "Storybook", "data": "the stories of every component", "kind": "legge", "cite": "packages/storybook/.storybook/main.ts:19", "has": "../../react/src/**/*.stories.@(ts|tsx)"},
+    {"from": "Component CSS", "to": "Storybook", "data": "the HeroUI stylesheet", "kind": "legge", "cite": "packages/storybook/styles/globals.css:1", "has": "@import \"@heroui/styles\";"},
+    {"from": "Storybook", "to": "Browser", "data": "the story canvas on 127.0.0.1:6006", "kind": "trasferisce", "cite": "packages/storybook/package.json:7", "has": "--port 6006"}],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm dev"}],
+   "effects": [{"node": "Browser", "kind": "value shown", "what": "the stories of the components"}]},
+
+  {"name": "Component scaffolding", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "Library build scripts", "Components"],
+   "arrows": [
+    {"from": "Developer", "to": "Library build scripts", "data": "pnpm add:component with a name", "kind": "attiva", "cite": "packages/react/package.json:52", "has": "node scripts/add-component.mjs"},
+    {"from": "Library build scripts", "to": "Components", "data": "component, styles, stories and index files", "kind": "scrive", "cite": "packages/react/scripts/add-component.mjs:128", "has": "fs.writeFile(path.join(componentDir"}],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm --filter @heroui/react add:component"}],
+   "effects": [{"node": "Components", "kind": "state change", "what": "a new component folder exported from the index"}]},
+
+  {"name": "Package build", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "Workspace tasks", "Library build scripts", "Styles build scripts", "Components", "Component CSS", "Build output folders"],
+   "arrows": [
+    {"from": "Developer", "to": "Workspace tasks", "data": "pnpm build", "kind": "attiva", "cite": "package.json:18", "has": "turbo build --filter=@heroui/styles --filter=@heroui/react"},
+    {"from": "Workspace tasks", "to": "Styles build scripts", "data": "build of @heroui/styles", "kind": "chiama", "cite": "packages/styles/package.json:51", "has": "node scripts/build.mjs --tsc"},
+    {"from": "Workspace tasks", "to": "Library build scripts", "data": "build of @heroui/react after its dependency", "kind": "chiama", "cite": "packages/react/package.json:49", "has": "node scripts/build.mjs --tsc"},
+    {"from": "Components", "to": "Library build scripts", "data": "one entry per component folder", "kind": "legge", "cite": "packages/react/rollup.config.mjs:33", "has": "src/components/${dir}/index.ts"},
+    {"from": "Component CSS", "to": "Styles build scripts", "data": "the CSS folders to copy", "kind": "legge", "cite": "packages/styles/scripts/copy-css.mjs:60", "has": "const directories = [\"base\", \"components\", \"themes\", \"utilities\", \"variants\"];"},
+    {"from": "Library build scripts", "to": "Build output folders", "data": "dist bundles, styles.css, declarations and bundle sizes", "kind": "scrive", "cite": "packages/react/scripts/build.mjs:22", "has": "rollup -c rollup.config.mjs"},
+    {"from": "Styles build scripts", "to": "Build output folders", "data": "dist modules, CSS and heroui.min.css", "kind": "scrive", "cite": "packages/styles/scripts/build.mjs:36", "has": "dist/heroui.min.css"}],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm build"}],
+   "effects": [{"node": "Build output folders", "kind": "state change", "what": "the built packages in dist"}]},
+
+  {"name": "Documentation site build", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "Workspace tasks", "Docs build scripts", "Agent skills", "Skill tarballs", "Documentation site", "Google Fonts"],
+   "arrows": [
+    {"from": "Developer", "to": "Workspace tasks", "data": "pnpm build:docs", "kind": "attiva", "cite": "package.json:19", "has": "turbo build --filter=@heroui/docs"},
+    {"from": "Workspace tasks", "to": "Docs build scripts", "data": "the prebuild script of the site", "kind": "chiama", "cite": "apps/docs/package.json:9", "has": "\"prebuild\""},
+    {"from": "Agent skills", "to": "Docs build scripts", "data": "each skill folder", "kind": "legge", "cite": "apps/docs/scripts/build-skills.mjs:14", "has": "path.join(repoRoot, \"..\", \"skills\")"},
+    {"from": "Docs build scripts", "to": "Skill tarballs", "data": "one tar.gz per skill", "kind": "scrive", "cite": "apps/docs/scripts/build-skills.mjs:35", "has": "file: outputFile"},
+    {"from": "Docs build scripts", "to": "Documentation site", "data": "the theme preset CSS", "kind": "scrive", "cite": "apps/docs/scripts/build-theme-presets.mjs:493", "has": "writeFileSync(OUTPUT, css)"},
+    {"from": "Google Fonts", "to": "Documentation site", "data": "Inter and Geist Mono", "kind": "legge", "cite": "apps/docs/src/app/[lang]/layout.tsx:25", "has": "const inter = Inter({"}],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "pnpm build:docs"}],
+   "effects": [{"node": "Skill tarballs", "kind": "state change", "what": "the skill tarballs served by the site"}, {"node": "Documentation site", "kind": "state change", "what": "the built site"}]},
+
+  {"name": "Continuous integration checks", "area": "esercizio", "types": ["devops"],
+   "nodes": ["GitHub", "Quality workflow", "Workspace tasks", "Library tests", "Test harness", "Components", "pkg.pr.new"],
+   "arrows": [
+    {"from": "GitHub", "to": "Quality workflow", "data": "a pull request to canary, v3, beta or rc branches", "kind": "attiva", "cite": ".github/workflows/QA.yaml:4", "has": "pull_request:"},
+    {"from": "Quality workflow", "to": "Workspace tasks", "data": "pnpm build, lint and typecheck", "kind": "chiama", "cite": ".github/workflows/QA.yaml:27", "has": "run: pnpm build"},
+    {"from": "Quality workflow", "to": "Library tests", "data": "pnpm test:browser and test:coverage", "kind": "chiama", "cite": ".github/workflows/QA.yaml:59", "has": "run: pnpm test:browser"},
+    {"from": "Test harness", "to": "Library tests", "data": "jsdom and Playwright configurations and helpers", "kind": "legge", "cite": "packages/react/vitest.config.ts:4", "has": "@heroui/testing/configs/browser"},
+    {"from": "Library tests", "to": "Components", "data": "rendered components and user events", "kind": "chiama", "cite": "packages/react/tests/components/button/button.test.tsx:3", "has": "import {Button} from \"@/components/button\";"},
+    {"from": "Quality workflow", "to": "pkg.pr.new", "data": "preview packages of styles and react", "kind": "scrive", "cite": ".github/workflows/QA.yaml:95", "has": "pkg-pr-new publish"}],
+   "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "pull request opened or updated"}],
+   "effects": [{"node": "Quality workflow", "kind": "value returned", "what": "the checks' verdict"}, {"node": "pkg.pr.new", "kind": "state change", "what": "installable preview packages"}]},
+
+  {"name": "Package release", "area": "esercizio", "types": ["devops"],
+   "nodes": ["GitHub", "Release workflow", "Workspace tasks", "Docs tests", "Library build scripts", "Documentation content", "npm registry"],
+   "arrows": [
+    {"from": "GitHub", "to": "Release workflow", "data": "a pushed v* tag", "kind": "attiva", "cite": ".github/workflows/release.yml:6", "has": "\"v*\""},
+    {"from": "Release workflow", "to": "Workspace tasks", "data": "pnpm lint, typecheck, test and build", "kind": "chiama", "cite": ".github/workflows/release.yml:43", "has": "run: pnpm test"},
+    {"from": "Workspace tasks", "to": "Docs tests", "data": "the test task of the site", "kind": "chiama", "cite": "apps/docs/package.json:12", "has": "\"test\": \"vitest run\""},
+    {"from": "Release workflow", "to": "Library build scripts", "data": "pnpm pack, whose prepack writes the agent docs and rewrites the exports", "kind": "chiama", "cite": ".github/workflows/release.yml:83", "has": "pnpm pack --pack-destination"},
+    {"from": "Documentation content", "to": "Library build scripts", "data": "React documentation pages for packages/react/docs", "kind": "legge", "cite": "packages/react/scripts/build-docs.mjs:18", "has": "content/docs/en/react"},
+    {"from": "Release workflow", "to": "GitHub", "data": "a release with the changelog since the previous tag", "kind": "scrive", "cite": ".github/workflows/release.yml:63", "has": "npx changelogithub"},
+    {"from": "Release workflow", "to": "npm registry", "data": "the @heroui/styles then @heroui/react tarballs", "kind": "scrive", "cite": ".github/workflows/release.yml:84", "has": "npm publish"}],
+   "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "a v* tag is pushed"}],
+   "effects": [{"node": "npm registry", "kind": "state change", "what": "the new versions published"}, {"node": "GitHub", "kind": "state change", "what": "the GitHub release"}]},
+
+  {"name": "Documentation extraction after deployment", "area": "esercizio", "types": ["operativo", "devops"],
+   "nodes": ["Vercel", "MCP extraction trigger", "HeroUI MCP API"],
+   "arrows": [
+    {"from": "Vercel", "to": "MCP extraction trigger", "data": "deployment success or promotion of the v3 branch", "kind": "attiva", "cite": ".github/workflows/trigger-mcp-extraction.yml:6", "has": "vercel.deployment.success"},
+    {"from": "MCP extraction trigger", "to": "HeroUI MCP API", "data": "native-docs-deployed and react-docs-deployed dispatches with the deployment URL", "kind": "chiama", "cite": ".github/workflows/trigger-mcp-extraction.yml:21", "has": "repository: heroui-inc/heroui-mcp"}],
+   "entries": [{"node": "Vercel", "kind": "evento del repository", "what": "repository_dispatch of a deployment"}],
+   "effects": [{"node": "HeroUI MCP API", "kind": "event emitted", "what": "the docs extraction starts in heroui-mcp"}]},
+
+  {"name": "Commit checks", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "Git hooks", "Code standards"],
+   "arrows": [
+    {"from": "Developer", "to": "Git hooks", "data": "git commit", "kind": "attiva", "cite": ".husky/pre-commit:1", "has": "pnpm lint-staged"},
+    {"from": "Code standards", "to": "Git hooks", "data": "the ESLint rules lint-staged applies", "kind": "legge", "cite": "eslint.config.mjs:1", "has": "@heroui/standard/eslint/base.mjs"}],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "git commit"}],
+   "effects": [{"node": "Git hooks", "kind": "value returned", "what": "fixed staged files or a refused commit"}]}
+ ],
  "areas": [
   {"name": "accesso e identità", "present": false},
   {"name": "funzioni principali", "present": true},
@@ -279,5 +528,15 @@
   {"path": "packages/standard", "manifest": "packages/standard/package.json", "kind": "npm-package"},
   {"path": "apps/docs", "manifest": "apps/docs/package.json", "kind": "npm-package"}
  ],
- "gaps": []
+ "gaps": [
+  {"what": "prompts/, .claude/, the skill SKILL.md files and skills/heroui-theming/references, and the README, CHANGELOG, CONTRIBUTING, CODE_OF_CONDUCT, AGENTS and CLAUDE files", "why": "documentation and agent instructions, owned only by the root node"},
+  {"what": ".vscode/, .editorconfig, .npmrc, .nvmrc, .prettierignore, LICENSE, .github/ISSUE_TEMPLATE, .github/FUNDING.yml, .github/CODEOWNERS, patches/", "why": "editor settings, repository metadata and a dependency patch with no runtime role; the patch applies to @rollup/plugin-node-resolve at install"},
+  {"what": "where a page places the Newsletter form", "why": "mdx-components.tsx:176 offers NewsletterForm to MDX, but no file of apps/docs/content uses it at this commit"},
+  {"what": "a caller of POST /api/changelog", "why": "the only call, in newsletter-form.tsx:77, is commented out; the route is reachable only by a direct request"},
+  {"what": "how Vercel builds and deploys the site and whether Storybook is deployed", "why": "the Vercel project settings (build command, environment) are outside the repository; vercel.json sets only autoJobCancelation, and STORYBOOK_READY_ONLY in turbo.json hints at a hosted Storybook that no file names"},
+  {"what": "the routing of heroui.com by the Website app", "why": "only a comment of next.config.ts:34 and the asset prefix describe it; the app lives in another repository"},
+  {"what": "the path the search dialog calls", "why": "useDocsSearch with type fetch uses Fumadocs' default /api/search; no line of the project writes it"},
+  {"what": "the 538 files of apps/docs/content and the about 1,570 demo files of apps/docs/src/demos", "why": "kept as two nodes; one node per page or per demo would be one node per file"},
+  {"what": "apps/docs/src/components/ai/docs-agent-tools.browser.test.ts", "why": "no Vitest configuration includes it (apps/docs/vitest.config.ts includes tests/** only), so no command runs it"}
+ ]
 }

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/mRemoteNG/mRemoteNG",
+ "commit": "647e51342c41d7c8f609f5fef50ef5238ab1e9ff",
+ "licence": "GPL-2.0-only",
+ "why": "Windows Forms and .NET 11 multi-protocol remote connections manager split over two solutions under central package management (the app with its connectors, vendored ObjectListView, NUnit tests and a WiX installer; and a separate plugin solution whose assemblies the app loads by reflection), proving a large native desktop GUI with a COM ActiveX RDP reference, bundled PuTTY binary, file, SQL Server/MySQL and SQLite stores, password-vault integrations, no declared test or start command and a CI that only builds and releases."
+}

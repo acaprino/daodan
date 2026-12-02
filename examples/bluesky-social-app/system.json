@@ -314,7 +314,7 @@
    "nodes": ["Bluesky user", "Home", "Bluesky AppView"],
    "arrows": [
     {"from": "Bluesky user", "to": "Home", "data": "opening or scrolling the timeline", "kind": "attiva", "cite": "src/features/followingV2/home/PostFeed.tsx:361", "has": "usePostFeedQuery"},
-    {"from": "Home", "to": "Bluesky AppView", "data": "getTimeline request, proxied by the PDS", "kind": "chiama", "cite": "src/features/followingV2/home/api/following.ts:14", "has": "app.bsky.feed.getTimeline"}
+    {"from": "Home", "to": "Bluesky AppView", "data": "getTimeline request, proxied by the PDS", "kind": "chiama", "cite": "src/features/followingV2/home/api/following.ts:35", "has": "app.bsky.feed.getTimeline"}
    ],
    "entries": [{"node": "Bluesky user", "kind": "controllo dell'interfaccia", "what": "the Home tab"}],
    "effects": [{"node": "Home", "kind": "valore mostrato", "what": "the following timeline"}]},
@@ -426,7 +426,6 @@
    "arrows": [
     {"from": "Browser", "to": "Embed snippet", "data": "a page with a data-bluesky-uri blockquote and embed.js", "kind": "attiva", "cite": "bskyembed/snippet/embed.ts:62", "has": "data-bluesky-uri"},
     {"from": "Embed snippet", "to": "Embed server", "data": "the iframe URL of the post", "kind": "chiama", "cite": "bskyembed/snippet/embed.ts:87", "has": "/embed/"},
-    {"from": "Embed server", "to": "Bluesky AppView", "data": "getPostThread of the embedded post", "kind": "chiama", "cite": "bskyweb/cmd/embedr/handlers.go:25", "has": "FeedGetPostThread"},
     {"from": "Embed server", "to": "Post embed", "data": "the post embed page", "kind": "trasferisce", "cite": "bskyweb/cmd/embedr/handlers.go:219", "has": "postEmbed.html"},
     {"from": "Post embed", "to": "Bluesky AppView", "data": "getPosts of the post", "kind": "chiama", "cite": "bskyembed/src/screens/post.tsx:45", "has": "app.bsky.feed.getPosts"}
    ],
@@ -470,6 +469,8 @@
    "arrows": [
     {"from": "CI workflows", "to": "AWS Container Registry", "data": "the bskyweb image built from Dockerfile", "kind": "scrive", "cite": ".github/workflows/build-and-push-bskyweb-aws.yaml:83", "has": "file: ./Dockerfile"},
     {"from": "CI workflows", "to": "AWS Container Registry", "data": "the bskylink image", "kind": "scrive", "cite": ".github/workflows/build-and-push-link-aws.yaml:59", "has": "Dockerfile.bskylink"},
+    {"from": "CI workflows", "to": "AWS Container Registry", "data": "the embedr image", "kind": "scrive", "cite": ".github/workflows/build-and-push-embedr-aws.yaml:59", "has": "Dockerfile.embedr"},
+    {"from": "CI workflows", "to": "AWS Container Registry", "data": "the bskyogcard image", "kind": "scrive", "cite": ".github/workflows/build-and-push-ogcard-aws.yaml:59", "has": "Dockerfile.bskyogcard"},
     {"from": "CI workflows", "to": "GitHub Container Registry", "data": "the bskyweb image", "kind": "scrive", "cite": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:106", "has": "file: ./Dockerfile"}
    ],
    "entries": [{"node": "CI workflows", "kind": "evento del repository", "what": "a push to a release branch or to main"}],
