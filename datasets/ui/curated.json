@@ -750,6 +750,7 @@
         "README.md",
         "docker-compose.yml",
         "go.mod",
+        "main.go",
         "test/Dockerfile",
         "test/docker-compose.yml"
       ],
@@ -1572,9 +1573,8 @@
           "root": "packages/app",
           "command": {
             "argv": [
-              "sh",
-              "-c",
-              "node tools/generate.mjs && electron-forge start"
+              "yarn",
+              "start"
             ],
             "cwd": "packages/app"
           }

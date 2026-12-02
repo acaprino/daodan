@@ -321,15 +321,24 @@ def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
 
     report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
     assert report["schema"] == builder.DATASET_SCHEMA
-    assert report["projects"] >= 100
+    assert report["projects"] >= 107
     assert report["no_ui_projects"] >= 20
     assert set(report["surfaces"]) == set(ui.SURFACES)
     for rare in ("tui", "desktop", "webview", "ios", "android"):
         assert report["surfaces"][rare] >= 8, rare
-    assert report["surfaces"]["windows"] >= 4
+    assert report["surfaces"]["windows"] >= 5
     assert set(report["kinds"]) == set(ui.UI_KINDS)
-    assert report["grounding_pct"] >= 98.0
+    assert report["grounding_pct"] == 100.0
+    assert report["valid_pct"] == 100.0
+    assert report["commands_valid"] == report["commands_total"]
     assert sum(report["splits"].values()) == report["projects"]
+
+    all_ids = {
+        json.loads(ln)["id"]
+        for ln in (out_dir / "all.jsonl").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    }
+    assert {"codex-monitor", "geolibre", "tududi"} <= all_ids
 
     for split_name in ("train", "val", "test"):
         recs = [json.loads(ln) for ln in (out_dir / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -346,12 +355,89 @@ def test_dataset_builder_helpers_trim_manifests_and_fix_surface_labels():
     assert builder._infer_missing_surface("actual", {"interface": "iOS app", "surface": None, "argv": ["cap", "run", "ios"]}) == "ios"
     assert builder._is_secret_path(".env") is True
     assert builder._is_secret_path(".env.example") is False
+    assert builder._path_tier("src-tauri/tauri.windows.conf.json", set()) == 3
+    assert builder._path_tier("src/services/tauri.ts", set()) is None
+    assert builder._path_tier("Procfile.dev", set()) == 1
 
     pkg = json.dumps({"name": "web", "description": "long text", "scripts": {"dev": "vite"}, "dependencies": {"react": "19"}})
     trimmed = json.loads(builder._trim_package_json(pkg))
     assert "description" not in trimmed
     assert trimmed["scripts"] == {"dev": "vite"}
     assert trimmed["dependencies"] == ["react"]
+
+    large_pkg = json.dumps({
+        "name": "big",
+        "scripts": {f"s{i}": f"echo {'x' * 50}" for i in range(25)},
+        "dependencies": {f"dep-{i}": "1.0.0" for i in range(30)},
+        "devDependencies": {f"dev-dep-very-long-package-name-{i}": "1.0.0" for i in range(30)},
+    })
+    large_trimmed = builder._trim_package_json(large_pkg)
+    assert len(large_trimmed) <= builder.MAX_GENERIC_CHARS
+    assert json.loads(large_trimmed)["scripts"]["s0"].startswith("echo ")
+
+
+def test_dataset_builder_resolves_package_scripts_ranking_and_cross_platform_tech():
+    builder = _load_dataset_builder()
+    pkg_text = json.dumps({
+        "name": "desktop-app",
+        "scripts": {"tauri:dev:win": "npm run doctor:win && tauri dev --config src-tauri/tauri.windows.conf.json"},
+    })
+    mod = builder.ModuleRecord(
+        node=ui.ModuleNode(name="desktop-app", root=".", tool="npm", manifest="package.json", technologies=("react", "tauri")),
+        catalog_techs=frozenset({"react", "tauri"}),
+    )
+    packet = ui.ContextPacket(
+        stack=ui.normalize_stack(["react", "tauri"]),
+        modules=(mod.node,),
+        paths=("package.json", "src-tauri/tauri.windows.conf.json"),
+        files=(ui.FileSnippet(path="package.json", content=pkg_text),),
+    )
+    shell_cand = builder.CandidateStart(
+        interface="Tauri shell", surface="windows", unit="desktop-app", root=".",
+        argv=("npm", "run", "doctor:win", "&&", "tauri", "dev", "--config", "src-tauri/tauri.windows.conf.json"),
+        port=1420, declared_in="package.json:34", grade="dichiarato", whole_system=False, shell=True,
+    )
+    rewritten = builder._resolve_package_script(shell_cand, packet, [mod])
+    assert rewritten.argv == ("npm", "run", "tauri:dev:win")
+    assert rewritten.shell is False
+
+    # Ranking: numeric line order (:7 before :11), dev over preview, non-placeholder over <TEAM_ID>.
+    vite_dev = builder.CandidateStart(
+        interface="Web app", surface="web", unit="web", root="apps/web",
+        argv=("vite",), port=5173, declared_in="apps/web/package.json:7", grade="dichiarato", whole_system=False, shell=False,
+    )
+    vite_preview = builder.CandidateStart(
+        interface="Web app", surface="web", unit="web", root="apps/web",
+        argv=("vite", "preview"), port=4173, declared_in="apps/web/package.json:11", grade="dichiarato", whole_system=False, shell=False,
+    )
+    assert builder._command_rank(vite_dev, valid=True) < builder._command_rank(vite_preview, valid=True)
+
+    ios_clean = builder.CandidateStart(
+        interface="Tauri shell", surface="ios", unit="app", root=".",
+        argv=("./scripts/build_run_ios.sh",), port=None, declared_in="scripts/build_run_ios.sh:18",
+        grade="dichiarato", whole_system=False, shell=False,
+    )
+    ios_placeholder = builder.CandidateStart(
+        interface="Tauri shell", surface="ios", unit="app", root=".",
+        argv=("./scripts/build_run_ios_device.sh", "--team", "<TEAM_ID>"), port=None, declared_in="README.md:182",
+        grade="dichiarato", whole_system=False, shell=False,
+    )
+    assert builder._command_rank(ios_clean, valid=True) < builder._command_rank(ios_placeholder, valid=True)
+
+    # Technology resolution: Tauri on desktop/windows/ios; local Vite on non-shell webview; never script filename.
+    mcp_mod = builder.ModuleRecord(
+        node=ui.ModuleNode(name="mcp-app", root="apps/mcp", tool="npm", manifest="apps/mcp/package.json", technologies=("vite",)),
+        catalog_techs=frozenset({"vite"}),
+    )
+    mcp_cand = builder.CandidateStart(
+        interface="MCP preview", surface="webview", unit="mcp-app", root="apps/mcp",
+        argv=("npx", "vite"), port=None, declared_in=None, grade="proposto", whole_system=False, shell=False,
+    )
+    stack = list(ui.normalize_stack(["react", "tauri", "vite"]))
+    assert builder._resolve_technology(rewritten, "app", mod, [mod, mcp_mod], stack) == "tauri"
+    assert builder._resolve_technology(ios_clean, "app", mod, [mod, mcp_mod], stack) == "tauri"
+    assert builder._resolve_technology(mcp_cand, "app", mcp_mod, [mod, mcp_mod], stack) == "vite"
+    assert builder._resolve_technology(ios_clean, "app", None, [], []) == "ios"
 
 
 @pytest.mark.parametrize(
