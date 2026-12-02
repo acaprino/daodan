@@ -254,9 +254,11 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
 // counted from the group chosen.
 export function useVisible(graph: Graph | null): Visible | null {
   const { graphSearch, graphRoot, graphDirection, graphDepth, graphKind } = useModelSlice(s => s.kept);
+  const project = useModelSlice(s => s.project);
   const root = graphDepth === 'all' ? '' : graphRoot;
-  return useMemo(() => graph && visibleGraph(graph, { graphSearch, graphRoot: root, graphDirection, graphDepth, graphKind }),
-    [graph, graphSearch, root, graphDirection, graphDepth, graphKind]);
+  const searchProject = graphSearch.trim() ? project : null;
+  return useMemo(() => graph && visibleGraph(graph, { graphSearch, graphRoot: root, graphDirection, graphDepth, graphKind }, searchProject),
+    [graph, graphSearch, root, graphDirection, graphDepth, graphKind, searchProject]);
 }
 
 export function GraphScreen() {

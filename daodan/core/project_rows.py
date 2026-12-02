@@ -411,6 +411,7 @@ def to_envelope(db) -> dict:
     config = json.loads(config_json) if config_json else {}
     rows = project_file.state(db, head_rev)
     opened_conflicts = {item["object_id"] for item in project_file.conflicts(db, head_rev) if item["open"]}
+    base_names = project_file.analysis_names(db, head_rev)
 
     ref_of: dict[str, str] = {}
     used_refs: dict[str, set[str]] = {"node": set(), "flow": set()}
@@ -469,6 +470,8 @@ def to_envelope(db) -> dict:
                 entity[extra] = attrs[extra]
         if row["provenance"] == "manual":
             entity["manual"] = True
+        if oid in base_names and base_names[oid] != f["name"]:
+            entity["analysis_name"] = base_names[oid]
         if oid in opened_conflicts:
             entity["conflict"] = True
         entities.append(entity)
@@ -665,6 +668,8 @@ def to_envelope(db) -> dict:
                 flow_dict[extra] = attrs[extra]
         if row["provenance"] == "manual":
             flow_dict["manual"] = True
+        if oid in base_names and base_names[oid] != f["name"]:
+            flow_dict["analysis_name"] = base_names[oid]
         if oid in opened_conflicts:
             flow_dict["conflict"] = True
         flows.append(flow_dict)

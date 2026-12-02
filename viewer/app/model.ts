@@ -17,7 +17,7 @@ import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen } from '.
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError, releaseBody } from './project.ts';
 import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
@@ -355,6 +355,14 @@ export function createModel(host: Host) {
   }
   async function changeNode(ref: string, field: Field, value: string): Promise<boolean> {
     const ok = await projectWork('edit', '/api/app/project/edit', editBody(now.project, ref, field, value), 'Modifica salvata nel file di progetto.');
+    if (ok) reread();
+    return ok;
+  }
+  async function releaseNode(ref: string, field: Field): Promise<boolean> {
+    const done = field === 'name'
+      ? 'Nome ripristinato a quello dell’analisi.'
+      : 'Descrizione ripristinata a quella dell’analisi.';
+    const ok = await projectWork('release', '/api/app/project/release', releaseBody(now.project, ref, field), done);
     if (ok) reread();
     return ok;
   }
@@ -730,6 +738,6 @@ export function createModel(host: Host) {
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, runCommands,
-    changeNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

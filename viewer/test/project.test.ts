@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from '../app/model.ts';
 import {
-  answerRow, answersKey, confirmAnswersBody, confirmedAnswersWords, editBody, historyOf, KEEPS, openConflicts, pathError, provenanceText, recordedText,
-  revisionRow, valueText,
+  analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, historyOf, KEEPS, openConflicts, pathError,
+  provenanceText, recordedText, releaseBody, revisionRow, valueText,
 } from '../app/project.ts';
 import type { Conflict, NetworkAnswer, Project, Revision } from '../app/project.ts';
 import { STORAGE } from '../app/storage.ts';
@@ -12,7 +12,7 @@ const revision = (rev: number, more: Partial<Revision> = {}): Revision => ({
   rev, kind: 'analysis', author: 'daodan', created_at: '2026-11-28T09:00:00+00:00', summary: 'analisi', opened: 0, closed: 0, edits: [], ...more,
 });
 const renamed = revision(2, { kind: 'manual', author: 'ada', summary: 'modifica di /name',
-  edits: [{ object_id: 'o1', key: 'component:server', field_path: '/name', action: 'set', base_rev: 1, value: { present: true, value: 'Il server' } }] });
+  edits: [{ object_id: 'o1', key: 'component:server', field_path: '/name', action: 'set', base_rev: 1, base: { present: true, value: 'server' }, value: { present: true, value: 'Il server' } }] });
 const conflict = (more: Partial<Conflict> = {}): Conflict => ({
   conflict_id: 1, detected_rev: 3, resolved_rev: null, open: true, incoming: { present: true, value: 'kernel' },
   provenance: { analysis: 3, origin: 'declared', producer: 'daodan/visual@1' }, edit_id: 1, object_id: 'o1', key: 'component:server',
@@ -56,6 +56,39 @@ test('an edit carries the head it was made on; a path must be written; the state
   assert.equal(recordedText(undefined), 'Il file di progetto si scrive alla fine dell’analisi.');
 });
 
+test('a renamed node derives its original analysis name from base_json across renames and clears it on release', () => {
+  assert.equal(analysisNameOf(project, 'component:server', 'Il server'), 'server');
+  assert.equal(canReleaseName(project, 'component:server'), true);
+  assert.equal(analysisNameOf(project, 'component:web', 'web'), null);
+  assert.equal(canReleaseName(project, 'component:web'), false);
+  // Chained rename keeps the original analysis name; release clears it.
+  const chained: Project = {
+    ...project,
+    head: 4,
+    revisions: [
+      ...project.revisions,
+      revision(4, { kind: 'manual', author: 'ada', edits: [{ ...renamed.edits[0], base_rev: 3, value: { present: true, value: 'Il backend' } }] }),
+    ],
+  };
+  assert.equal(analysisNameOf(chained, 'component:server', 'Il backend'), 'server');
+  const released: Project = {
+    ...chained,
+    head: 5,
+    revisions: [
+      ...chained.revisions,
+      revision(5, { kind: 'manual', author: 'ada', edits: [{ ...renamed.edits[0], action: 'release', base_rev: 4, value: { present: false } }] }),
+    ],
+  };
+  assert.equal(analysisNameOf(released, 'component:server', 'server', 'server'), null);
+  assert.equal(canReleaseName(released, 'component:server', 'server'), false);
+  // Falls back to node.analysis_name when history is absent or omits base, unless identical to current name.
+  assert.equal(analysisNameOf(null, 'component:server', 'Il backend', 'server'), 'server');
+  assert.equal(analysisNameOf(null, 'component:server', 'server', 'server'), null);
+  assert.equal(canReleaseName(null, 'component:server', 'server'), false);
+  assert.deepEqual(releaseBody(project, 'component:server', 'name'), { ref: 'component:server', field: 'name', base_rev: 3 });
+  assert.deepEqual(releaseBody(null, 'component:server', 'name'), { ref: 'component:server', field: 'name' });
+});
+
 test('the network answers of a received file say host, answer, author and date, and are confirmed all or none', () => {
   assert.deepEqual(received.map(answerRow), [
     { name: 'git.example.com', about: 'Consenti sempre per il progetto · bob · 2026-11-28 09:00:00 UTC' },  // the words of the answer
@@ -86,6 +119,7 @@ test('the project is read with the graph, and a change made by hand is sent with
     '/api/app/project/conflicts': { head: 3, conflicts: project.conflicts },
     '/api/app/project/network': { answers: project.answers },
     '/api/app/project/edit': { rev: 4 },
+    '/api/app/project/release': { rev: 5 },
   };
   const model = createModel({
     token: 't',
@@ -111,6 +145,15 @@ test('the project is read with the graph, and a change made by hand is sent with
     { ref: 'component:server', field: 'name', value: 'Il backend', base_rev: 3 });
   assert.deepEqual([asked('/api/app/graph'), asked('/api/app/project/history')], [before[0] + 1, before[1] + 1]);
   assert.ok(notices.includes('Modifica salvata nel file di progetto.'));
+  assert.equal(model.snapshot().projectBusy, '');
+  // Releasing a renamed node sends its head to /api/app/project/release and reloads graph and history.
+  const beforeRelease = [asked('/api/app/graph'), asked('/api/app/project/history')];
+  assert.equal(await model.releaseNode('component:server', 'name'), true);
+  for (let i = 0; i < 5; i++) await turn();
+  assert.deepEqual(calls.find(call => call.path === '/api/app/project/release')?.body,
+    { ref: 'component:server', field: 'name', base_rev: 3 });
+  assert.deepEqual([asked('/api/app/graph'), asked('/api/app/project/history')], [beforeRelease[0] + 1, beforeRelease[1] + 1]);
+  assert.ok(notices.includes('Nome ripristinato a quello dell’analisi.'));
   assert.equal(model.snapshot().projectBusy, '');
   // the answers of someone else, confirmed all: the server is told their hosts, and the file's answers are read again
   const network = asked('/api/app/project/network');

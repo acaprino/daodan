@@ -5,6 +5,7 @@ import {
   shownNatures, shownOpen, thingById, toggledGroup, visibleGraph,
 } from '../app/graph.ts';
 import type { Graph, GraphNode } from '../app/graph.ts';
+import type { Project } from '../app/project.ts';
 import { DEFAULTS, readKept, STORAGE } from '../app/storage.ts';
 import { proofLabel } from '../src/words.ts';
 
@@ -122,4 +123,25 @@ test('persone UI nodes expose expandable applications, screen flow counts, level
   assert.equal(nodeFacts(screenNode), '1 flusso · confermato');
   assert.equal(levelsName({ ...graph, levels: ['persone', 'codice', 'fisico'] }), 'Persone · Codice · Fisico');
   assert.equal(relationWords({ counts: { on: 1, triggers: 2 } }), '1 esecuzione su, 2 attivazioni');
+});
+
+test('search finds a renamed node by either its manual name or its original analysis name', () => {
+  const renamed: Graph = {
+    ...graph,
+    nodes: [node('a'), node('b', { name: 'Pagamenti', analysis_name: 'MotoreOrdini', manual: true })],
+  };
+  assert.deepEqual(visibleGraph(renamed, { ...DEFAULTS, graphSearch: 'pagamenti' }).nodes.map(n => n.id), ['b']);
+  assert.deepEqual(visibleGraph(renamed, { ...DEFAULTS, graphSearch: 'motoreordini' }).nodes.map(n => n.id), ['b']);
+  // Also resolves original name from project history base_json even if node.analysis_name is omitted.
+  const withoutField: Graph = { ...graph, nodes: [node('a'), node('b', { name: 'Pagamenti', manual: true })] };
+  const project: Project = {
+    head: 2,
+    conflicts: [],
+    answers: [],
+    revisions: [{
+      rev: 2, kind: 'manual', author: 'ada', created_at: '2026-12-02T09:00:00+00:00', summary: 'modifica di /name', opened: 1, closed: 1,
+      edits: [{ object_id: 'o1', key: 'b', field_path: '/name', action: 'set', base_rev: 1, base: { present: true, value: 'MotoreOrdini' }, value: { present: true, value: 'Pagamenti' } }],
+    }],
+  };
+  assert.deepEqual(visibleGraph(withoutField, { ...DEFAULTS, graphSearch: 'MotoreOrdini' }, project).nodes.map(n => n.id), ['b']);
 });

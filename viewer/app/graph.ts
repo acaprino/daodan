@@ -5,6 +5,8 @@ import type { Nature } from '../src/natures.ts';
 import { isMoreBlock, openWithout as openWithoutShared, toggledGroup as toggledGroupShared } from '../src/projection.ts';
 import type { ScreenFlow } from '../src/projection.ts';
 import { number, plural, proofLabel, relationCounts, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
+import { analysisNameOf } from './project.ts';
+import type { Project } from './project.ts';
 import type { Kept } from './storage.ts';
 
 export type { ScreenFlow };
@@ -17,7 +19,7 @@ export type GraphNode = {
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
   lit?: number; dim?: boolean;
-  manual?: boolean; conflict?: boolean;  // a name or a description chosen by hand in the project file, and an open conflict on it
+  manual?: boolean; conflict?: boolean; analysis_name?: string;  // manual edit, open conflict, and original analysis name when renamed
 };
 export type GraphEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[];
@@ -26,7 +28,7 @@ export type GraphEdge = {
 // A group open in place: `parent` is the open group that holds it, which comes before it.
 export type OpenGroup = {
   id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number;
-  surface?: string; ui_kind?: string; technology?: string; root?: string;
+  surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;
 };
 export type Graph = {
   grouping: string; nodes: GraphNode[]; open: OpenGroup[]; edges: GraphEdge[]; files: number; levels?: string[];
@@ -78,7 +80,7 @@ export function rootOf(graph: Graph, kept: string): string {
 type Filters = Pick<Kept, 'graphSearch' | 'graphRoot' | 'graphDirection' | 'graphDepth' | 'graphKind'>;
 export const filtersOn = (kept: Filters & Partial<Pick<Kept, 'natures'>>) =>
   kept.graphSearch !== '' || kept.graphDirection !== 'both' || kept.graphDepth !== 'all' || kept.graphKind !== 'all' || (kept.natures?.length ?? 0) > 0;
-export function visibleGraph(graph: Graph, kept: Filters): { nodes: GraphNode[]; edges: GraphEdge[] } {
+export function visibleGraph(graph: Graph, kept: Filters, project: Project | null = null): { nodes: GraphNode[]; edges: GraphEdge[] } {
   let nodes = graph.nodes;
   const edges = graph.edges.filter(e => kept.graphKind === 'all' || (e.counts[kept.graphKind] || 0) > 0);
   const start = nodeById(graph, kept.graphRoot);
@@ -96,7 +98,12 @@ export function visibleGraph(graph: Graph, kept: Filters): { nodes: GraphNode[];
     nodes = nodes.filter(n => found.has(n.id));
   }
   const query = kept.graphSearch.trim().toLowerCase();
-  if (query) nodes = nodes.filter(n => [n.name, n.id, n.responsibility, ...n.files].join(' ').toLowerCase().includes(query));
+  if (query) {
+    nodes = nodes.filter(n => {
+      const original = analysisNameOf(project, n.id, n.name, n.analysis_name);
+      return [n.name, original ?? '', n.id, n.responsibility, ...n.files].join(' ').toLowerCase().includes(query);
+    });
+  }
   const ids = new Set([...nodes.map(n => n.id), ...graph.open.map(group => group.id)]);  // an open group holds the arrows of its own
   return { nodes, edges: edges.filter(e => ids.has(e.source) && ids.has(e.target)) };
 }

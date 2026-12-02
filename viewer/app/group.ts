@@ -32,8 +32,10 @@ const ORIGIN: Record<string, string> = {
   directory: 'Directory del checkout', file: 'File del checkout', symbol: 'Outline del file',
   applicazione: 'Rilevazione UI', schermata: 'Rilevazione UI', dispositivo: 'Rilevazione UI',
 };
-export function perimeter(graph: Graph, thing: Thing): { name: string; value: string }[] {
+export function perimeter(graph: Graph, thing: Thing, analysisName?: string | null): { name: string; value: string }[] {
   const fact = (name: string, count: number) => ({ name, value: number(count) });
+  const baseName = analysisName === undefined ? thing.analysis_name : analysisName;
+  const original = baseName && baseName !== thing.name ? [{ name: 'Nome dell’analisi', value: baseName }] : [];
   const relations = fact('Relazioni nel grafo', relationsOf(graph, thing.id).length);
   const uiMeta = [
     ...(thing.surface ? [{ name: 'Superficie', value: SURFACE_LABEL[thing.surface] ?? thing.surface }] : []),
@@ -43,10 +45,11 @@ export function perimeter(graph: Graph, thing: Thing): { name: string; value: st
   ];
   if (isOpenGroup(thing)) {
     const held = graph.nodes.filter(n => n.group === thing.id).length + graph.open.filter(group => group.parent === thing.id).length;
-    return [fact('Elementi dentro', held), ...uiMeta, relations];
+    return [...original, fact('Elementi dentro', held), ...uiMeta, relations];
   }
   if (thing.kind === 'applicazione') {
     return [
+      ...original,
       fact('Schermate', thing.members?.length ?? 0),
       ...uiMeta,
       relations,
@@ -55,6 +58,7 @@ export function perimeter(graph: Graph, thing: Thing): { name: string; value: st
   }
   if (thing.kind === 'schermata') {
     return [
+      ...original,
       fact('Flussi', thing.flows?.length ?? 0),
       ...uiMeta,
       relations,
@@ -62,11 +66,11 @@ export function perimeter(graph: Graph, thing: Thing): { name: string; value: st
     ];
   }
   if (thing.kind === 'dispositivo') {
-    return [relations, { name: 'Provenienza', value: PROVENANCE_LABEL[thing.provenance ?? ''] || thing.provenance || ORIGIN.dispositivo }];
+    return [...original, relations, { name: 'Provenienza', value: PROVENANCE_LABEL[thing.provenance ?? ''] || thing.provenance || ORIGIN.dispositivo }];
   }
   const size = thing.kind !== 'symbol' ? [fact('File assegnati', thing.files.length)]
     : [{ name: 'Righe', value: span(thing.lines) || '—' }, ...(thing.members ? [fact('Simboli dentro', thing.members.length)] : [])];
-  return [...size, relations, { name: 'Provenienza', value: PROVENANCE_LABEL[thing.provenance ?? ''] || thing.provenance || ORIGIN[thing.kind] || 'Non registrata' }];
+  return [...original, ...size, relations, { name: 'Provenienza', value: PROVENANCE_LABEL[thing.provenance ?? ''] || thing.provenance || ORIGIN[thing.kind] || 'Non registrata' }];
 }
 
 export const screenFlowRows = (flows: readonly ScreenFlow[] = []): Row[] => flows.map(flow => ({

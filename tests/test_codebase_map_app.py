@@ -2490,7 +2490,12 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         assert open_status == 200 and any(node["id"] == "file:api/main.py" for node in expanded["nodes"])
         assert request(port, "/api/app/project/edit", {"ref": "module:api", "field": "name", "value": "Backend"}) == (200, {"rev": 2})
         renamed = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == "module:api")
-        assert renamed["name"] == "Backend" and renamed["manual"] is True
+        assert renamed["name"] == "Backend" and renamed["manual"] is True and renamed["analysis_name"] == "api"
+        open_renamed = next(
+            group for group in request(port, "/api/app/graph?open=" + quote(json.dumps(["module:api"])))[1]["open"]
+            if group["id"] == "module:api"
+        )
+        assert open_renamed["name"] == "Backend" and open_renamed["analysis_name"] == "api"
         assert request(port, "/api/app/project/history")[1]["head"] == 2
         assert request(port, "/api/app/project/conflicts")[1]["conflicts"] == []
         assert request(port, "/api/app/project/network")[1] == {"answers": []}
@@ -2608,3 +2613,52 @@ def test_every_view_node_carries_its_species_and_external_without_catalog_has_no
     opened_by_id = {node["id"]: node for node in opened["nodes"]}
     assert opened_by_id["technology:flask"]["species"] == "tecnologia"
     assert opened_by_id["more:build:pkg#1"]["species"] == "gruppo"
+
+
+def test_project_release_restores_analysis_name_and_clears_analysis_name_marker(levels, tmp_path):
+    """Renaming a node exposes `analysis_name` in graph/view (closed and open) and `base` in history;
+    POST `/api/app/project/release` restores the analysis name and removes `analysis_name`."""
+    app = recording(levels, tmp_path)
+    app._record(app.context)
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        initial = request(port, "/api/app/graph")[1]
+        group = group_of(initial, "server/app.py")
+        original_name = next(node["name"] for node in initial["nodes"] if node["id"] == group)
+
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "name", "value": "Il server"}) == (200, {"rev": 2})
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "name", "value": "Il backend"}) == (200, {"rev": 3})
+
+        shown = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)
+        assert shown["name"] == "Il backend" and shown["analysis_name"] == original_name and shown["manual"] is True
+        opened_group = next(
+            item for item in request(port, "/api/app/graph?open=" + quote(json.dumps([group])))[1]["open"]
+            if item["id"] == group
+        )
+        assert opened_group["name"] == "Il backend" and opened_group["analysis_name"] == original_name
+        map_node = next(node for node in request(port, "/api/view?run=levels")[1]["nodes"] if node["id"] == group)
+        assert map_node["name"] == "Il backend" and map_node["analysis_name"] == original_name
+
+        revs = request(port, "/api/app/project/history")[1]["revisions"]
+        assert revs[1]["edits"][0]["base"] == {"present": True, "value": original_name}
+        assert revs[2]["edits"][0]["base"] == {"present": True, "value": original_name}
+
+        # Invalid release requests are refused cleanly.
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "unknown"})[0] == 400
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "name", "base_rev": True})[0] == 400
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "name", "base_rev": 1})[0] == 400
+
+        # Releasing restores the analysis name, clears `analysis_name` and `manual`, and records a `release` edit.
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "name", "base_rev": 3}) == (200, {"rev": 4})
+        restored = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)
+        assert restored["name"] == original_name and "analysis_name" not in restored and "manual" not in restored
+        last_edit = request(port, "/api/app/project/history")[1]["revisions"][-1]["edits"][0]
+        assert last_edit["action"] == "release" and last_edit["base"] == {"present": True, "value": original_name}
+        # Releasing again when no manual edit holds is refused.
+        assert request(port, "/api/app/project/release", {"ref": group, "field": "name"})[0] == 400
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()

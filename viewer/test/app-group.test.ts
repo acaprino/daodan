@@ -37,6 +37,10 @@ test('its perimeter is its files, or its lines, or what it holds open', () => {
   assert.equal(values(node('m', { kind: 'build', provenance: 'build' })).at(-1), 'Provenienza: strumento di build');
   assert.deepEqual(values(node('m', { kind: 'component' })).at(-1), 'Provenienza: Non registrata');
   assert.deepEqual(values(web), ['Elementi dentro: 2', 'Relazioni nel grafo: 1']);
+  assert.equal(perimeter(graph, node('api', { name: 'Pagamenti', analysis_name: 'MotoreOrdini' }))[0].value, 'MotoreOrdini');
+  assert.equal(perimeter(graph, node('api', { name: 'Pagamenti' }), 'MotoreOrdini')[0].name, 'Nome dell’analisi');
+  assert.equal(perimeter(graph, { ...web, name: 'Interfaccia', analysis_name: 'web' })[0].value, 'web');
+  assert.equal(perimeter(graph, node('api', { name: 'api', analysis_name: 'api' })).some(f => f.name === 'Nome dell’analisi'), false);
 });
 
 test('its relations are read from where it is, and those proven at run time are apart', () => {

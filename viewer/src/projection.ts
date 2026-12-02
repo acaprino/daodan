@@ -16,7 +16,7 @@ export type ViewNode = {
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
   lit?: number; dim?: boolean;
-  manual?: boolean; conflict?: boolean;
+  manual?: boolean; conflict?: boolean; analysis_name?: string;
 };
 export type ViewEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean;
@@ -26,7 +26,7 @@ export type ViewEdge = {
 export type OpenGroup = {
   id: string; name: string; kind?: string; species?: string; parent: string | null;
   projects?: Technology[]; other_dependencies?: number;
-  surface?: string; ui_kind?: string; technology?: string; root?: string;
+  surface?: string; ui_kind?: string; technology?: string; root?: string; analysis_name?: string;
 };
 export type ViewGap = { refs?: string[]; reason: string; site?: string };
 export type View = {
@@ -227,10 +227,10 @@ export function findNodeForFile(view: View, file: string): string | null {
 }
 
 const matchesNode = (node: ViewNode, query: string): boolean =>
-  [node.name, node.id, node.responsibility ?? '', ...node.files].join(' ').toLocaleLowerCase().includes(query);
+  [node.name, node.analysis_name ?? '', node.id, node.responsibility ?? '', ...node.files].join(' ').toLocaleLowerCase().includes(query);
 
 const matchesOpen = (group: OpenGroup, query: string): boolean =>
-  [group.name, group.id].join(' ').toLocaleLowerCase().includes(query);
+  [group.name, group.analysis_name ?? '', group.id].join(' ').toLocaleLowerCase().includes(query);
 
 // Client-side text search on the current server view: keeps the selected node and keeps open-group frames that enclose matches.
 export function filterView(view: View, text: string, selected: string | null = null): FilteredView {

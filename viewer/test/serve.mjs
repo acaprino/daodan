@@ -22,8 +22,8 @@ export const visualJsonRequests = [];
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
 
 // What the fixture server does next, so that a test can make a route fail or wait.
-export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, egress: [] };
+export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, renamedNode: null, mapRenamed: null, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -215,6 +215,16 @@ function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
       );
     }
   }
+  if (mode.mapRenamed) {
+    nodes = nodes.map(n => (n.id === 'component:server'
+      ? { ...n, name: mode.mapRenamed.manual, analysis_name: mode.mapRenamed.original, manual: true }
+      : n));
+    for (let i = 0; i < open.length; i++) {
+      if (open[i].id === 'component:server') {
+        open[i] = { ...open[i], name: mode.mapRenamed.manual, analysis_name: mode.mapRenamed.original };
+      }
+    }
+  }
   const filtered = applyNatureFilter(nodes, open, edges, natures, filterMode);
   return {
     levels: ['codice', 'fisico'],
@@ -373,7 +383,39 @@ export const respond = async route => {
       base = { ...graph, open: [{ ...groups[0], parent: null }],
         nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] };
     }
+    if (mode.renamedNode) {
+      const { manual, original, released } = mode.renamedNode;
+      base = {
+        ...base,
+        nodes: base.nodes.map(n => (n.id === 'Server'
+          ? (released ? { ...n, name: original } : { ...n, name: manual, analysis_name: original, manual: true })
+          : n)),
+      };
+    }
     return route.fulfill({ json: { ...base, ...applyNatureFilter(base.nodes, base.open, base.edges, natures, filterMode) } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/history') {
+    const { manual, original, released } = mode.renamedNode;
+    const baseRev = { rev: 1, kind: 'analysis', author: 'daodan', created_at: '2026-12-02T09:00:00+00:00', summary: 'analisi', opened: 2, closed: 0, edits: [] };
+    const setEdit = { object_id: 'o1', key: 'Server', field_path: '/name', action: 'set', base_rev: 1, base: { present: true, value: original }, value: { present: true, value: manual } };
+    const revisions = [
+      baseRev,
+      { rev: 2, kind: 'manual', author: 'ada', created_at: '2026-12-02T09:05:00+00:00', summary: 'modifica di /name', opened: 1, closed: 1, edits: [setEdit] },
+      ...(released ? [{ rev: 3, kind: 'manual', author: 'ada', created_at: '2026-12-02T09:06:00+00:00', summary: "/name torna all'analisi", opened: 1, closed: 1,
+        edits: [{ ...setEdit, action: 'release', base_rev: 2, value: { present: false } }] }] : []),
+    ];
+    return route.fulfill({ json: { head: released ? 3 : 2, revisions } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/conflicts') {
+    return route.fulfill({ json: { head: mode.renamedNode.released ? 3 : 2, conflicts: [], proposals: [] } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/network') {
+    return route.fulfill({ json: { answers: [] } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/release') {
+    releaseRequests.push(route.request().postDataJSON());
+    mode.renamedNode.released = true;
+    return route.fulfill({ json: { rev: 3 } });
   }
   if (path === '/api/app/flow') {
     if (!mode.appFlows) return route.fulfill({ json: { flows: [] } });
@@ -567,7 +609,7 @@ const fakeWindow = () => {
 };
 
 // Nothing fails or waits.
-export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false, appFlows: false });
+export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false, appFlows: false, renamedNode: null, mapRenamed: null });
 
 // A page of its own, with the choices it starts from.
 export const opened = async (browser, { width, scheme = 'dark', own = false }) => {

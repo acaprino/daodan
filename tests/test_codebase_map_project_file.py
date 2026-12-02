@@ -493,3 +493,35 @@ def test_a_declared_module_renamed_by_hand_keeps_its_name_until_the_declaration_
     edit = {"field_path": "/name"}
     assert project_file.incoming(edit, {"provenance": "declared", "fields": {"name": "kernel", "attributes": {}}}) == \
         ({"present": True, "value": "kernel"}, {"origin": "declared", "producer": None})
+
+
+def test_renamed_node_exposes_analysis_name_in_history_applied_and_envelope_until_released(tmp_path):
+    path = _analysed(tmp_path)
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        project_file.edit(db, object_id=module, field_path="/name", value="Nucleo", author="ada", base_rev=1)
+        project_file.edit(db, object_id=module, field_path="/name", value="Il nucleo", author="ada", base_rev=2)
+        project_file.edit(db, object_id=module, field_path="/attributes/description", value="Scritto a mano",
+                          author="ada", base_rev=3)
+
+        revs = project_file.history(db)
+        assert revs[1]["edits"][0]["base"] == {"present": True, "value": "core"}
+        assert revs[2]["edits"][0]["base"] == {"present": True, "value": "core"}
+
+        applied_env = project_file.applied(_envelope(), db)
+        core_applied = next(item for item in applied_env["entities"] if item["ref"] == "module:core")
+        other_applied = next(item for item in applied_env["entities"] if item["ref"] == "file:src/a.py")
+        assert core_applied["name"] == "Il nucleo" and core_applied["analysis_name"] == "core" and core_applied["manual"] is True
+        assert "analysis_name" not in other_applied
+
+        rebuilt = project_rows.to_envelope(db)
+        core_rebuilt = next(item for item in rebuilt["entities"] if item["ref"] == "module:core")
+        assert core_rebuilt["name"] == "Il nucleo" and core_rebuilt["analysis_name"] == "core" and core_rebuilt["manual"] is True
+
+        project_file.release(db, object_id=module, field_path="/name", author="ada", base_rev=4)
+        after_applied = next(item for item in project_file.applied(_envelope(), db)["entities"] if item["ref"] == "module:core")
+        after_rebuilt = next(item for item in project_rows.to_envelope(db)["entities"] if item["ref"] == "module:core")
+        assert after_applied["name"] == "core" and after_applied["manual"] is True and "analysis_name" not in after_applied
+        assert after_rebuilt["name"] == "core" and after_rebuilt["manual"] is True and "analysis_name" not in after_rebuilt
+        last_edit = project_file.history(db)[-1]["edits"][0]
+        assert last_edit["action"] == "release" and last_edit["base"] == {"present": True, "value": "core"}

@@ -637,6 +637,20 @@ class App:
                                     author=getpass.getuser(), base_rev=base)
         return {"rev": rev}
 
+    def project_release(self, body: dict) -> dict:
+        """Let a field follow the analysis again: `{"ref": <node or flow id of the graph>, "field": "name" |
+        "description", "base_rev": <the head it was made on, the head if left out>}`."""
+        field = project_file.FIELDS.get(body.get("field"))
+        if field is None or not isinstance(body.get("ref"), str):
+            raise ValueError(f"a release is a ref and a field ({', '.join(project_file.FIELDS)})")
+        with self._reading(write=True) as db:
+            base = body.get("base_rev", project_file.head(db))
+            if not isinstance(base, int) or isinstance(base, bool):
+                raise ValueError("base_rev is a revision number")
+            rev = project_file.release(db, object_id=project_file.find(db, body["ref"]), field_path=field,
+                                       author=getpass.getuser(), base_rev=base)
+        return {"rev": rev}
+
     def project_resolve(self, body: dict) -> dict:
         """Settle a conflict: `{"conflict_id": <id>, "keep": "manual" | "incoming" | "analysis"}`."""
         if type(body.get("conflict_id")) is not int or not isinstance(body.get("keep"), str):
@@ -1168,6 +1182,7 @@ class App:
                    "/api/app/run": self.run,
                    "/api/app/engine": self.configure, "/api/app/probe": self.probe, "/api/app/ask": self.ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
+                   "/api/app/project/release": self.project_release,
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,
                    "/api/app/project/open": self.project_open, "/api/app/project/save": self.project_save,
                    "/api/app/project/network": self.network_confirm}

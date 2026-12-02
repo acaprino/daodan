@@ -20,6 +20,7 @@ import {
 } from './group.ts';
 import type { Row } from './group.ts';
 import { short } from './repository.ts';
+import { analysisNameOf } from './project.ts';
 import { NodeProject } from './project-screen.tsx';
 import { iconOf } from './scene.ts';
 import { ctx } from './snapshot.ts';
@@ -112,9 +113,10 @@ function ScreenFlows({ flows }: { flows: readonly ScreenFlow[] }) {
 const UI_KINDS = new Set(['applicazione', 'schermata', 'dispositivo']);
 
 function GroupDetails({ id }: { id: string }) {
-  const graph = useModelSlice(s => s.graph), thing = thingById(graph, id);
+  const graph = useModelSlice(s => s.graph), project = useModelSlice(s => s.project), thing = thingById(graph, id);
   if (!graph || !thing) return muted(GONE);
   const n = isOpenGroup(thing) ? null : thing, evidence = n?.evidence ?? [];
+  const originalName = analysisNameOf(project, id, thing.name, thing.analysis_name);
   const related = relationsOf(graph, id), proven = related.filter(isProven);
   return <>
     <Column>
@@ -126,13 +128,13 @@ function GroupDetails({ id }: { id: string }) {
       {n && <Text as="p">{responsibilityOf(n)}</Text>}
     </Column>
     <Section title="Perimetro" level={3} icon={<Icon name="graph" />}>
-      <DescriptionList aria-label="Perimetro" items={perimeter(graph, thing)} />
+      <DescriptionList aria-label="Perimetro" items={perimeter(graph, thing, originalName)} />
       {related.length > 0
         && <FoldedList label={`Relazioni del gruppo (${number(related.length)})`} items={related.map(edge => line(relationRow(graph, id, edge)))} />}
       {proven.length > 0
         && <FoldedList label={`Prove delle chiamate (${number(proven.length)})`} items={proven.map(edge => line(proofRow(graph, edge)))} />}
     </Section>
-    {n && !isMoreBlock(n) && <NodeProject id={n.id} name={n.name} description={n.responsibility ?? ''} />}
+    {n && !isMoreBlock(n) && <NodeProject id={n.id} name={n.name} description={n.responsibility ?? ''} analysisName={originalName} />}
     {n && n.kind === 'schermata' && <ScreenFlows flows={n.flows ?? []} />}
     {thing.projects && <Stack projects={thing.projects} others={thing.other_dependencies} />}
     {thing.kind === 'file' && <FileSymbols file={id} />}
@@ -156,8 +158,12 @@ function GroupToggle({ id }: { id: string }) {
 }
 
 const GROUP = 'graph.group';
+function ThingName({ id, fallback }: { id: string; fallback: string }) {
+  const thing = useModelSlice(s => thingById(s.graph, id));
+  return <>{thing ? nodeName(thing) : fallback}</>;
+}
 const face = (thing: Thing) => ({
-  id: GROUP, key: thing.id, title: 'Dettaglio del gruppo', icon: iconOf(thing), name: nodeName(thing),
+  id: GROUP, key: thing.id, title: 'Dettaglio del gruppo', icon: iconOf(thing), name: <ThingName id={thing.id} fallback={nodeName(thing)} />,
   image: model.markUrl(markOf(thing)),
 });
 // Beside the preview.

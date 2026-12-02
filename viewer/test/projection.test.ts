@@ -63,6 +63,16 @@ test('filterView filters visible nodes by text, keeps open-group frames around m
   // Empty result counts every hidden node.
   const none = filterView(SAMPLE_VIEW, 'zzzz');
   assert.deepEqual([none.nodes.length, none.open.length, none.filtered], [0, 0, 4]);
+
+  // Renamed nodes and renamed open groups match by either their manual name or their analysis_name.
+  const renamed: View = {
+    ...SAMPLE_VIEW,
+    open: [{ id: 'component:web', name: 'Negozio', analysis_name: 'StoreFront', kind: 'component', species: 'modulo', parent: null }],
+    nodes: SAMPLE_VIEW.nodes.map(n => (n.id === 'component:server' ? { ...n, name: 'Pagamenti', analysis_name: 'MotoreOrdini', manual: true } : n)),
+  };
+  assert.deepEqual(filterView(renamed, 'Pagamenti').nodes.map(n => n.id), ['component:server']);
+  assert.deepEqual(filterView(renamed, 'MotoreOrdini').nodes.map(n => n.id), ['component:server']);
+  assert.deepEqual(filterView(renamed, 'StoreFront').open.map(g => g.id), ['component:web']);
 });
 
 test('openWithout removes nested open groups, their more: blocks, and toggledGroup reports the outermost change', () => {

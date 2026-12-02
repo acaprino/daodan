@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
   askRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
-  respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
+  releaseRequests, respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
@@ -1160,6 +1160,34 @@ try {
     await button(panel, 'Estesa').click();
     await canvas.and(page.locator(':not([data-compact])')).waitFor();
     await thing('Client').waitFor();
+    // Renamed node shows original analysis name in details and «Modifiche a mano», matches both names in search, and restores it via release (T2.D.13).
+    mode.renamedNode = { manual: 'Pagamenti', original: 'MotoreOrdini', released: false };
+    releaseRequests.length = 0;
+    await page.reload();
+    await thing('Pagamenti').waitFor();
+    await search.fill('Pagamenti');
+    await thing('Client').waitFor({ state: 'detached' });
+    await thing('Pagamenti').waitFor();
+    await search.fill('MotoreOrdini');
+    await thing('Client').waitFor({ state: 'detached' });
+    await thing('Pagamenti').waitFor();
+    await clear.click();
+    await thing('Client').waitFor();
+    await thing('Pagamenti').click();
+    await group.getByRole('heading', { name: 'Pagamenti', exact: true }).waitFor();
+    assert.match(await group.getByRole('region', { name: 'Perimetro', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
+    assert.match(await group.getByRole('region', { name: 'Modifiche a mano', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
+    const restoreName = group.getByRole('button', { name: 'Torna al nome dell’analisi', exact: true });
+    await restoreName.waitFor();
+    await restoreName.click();
+    await restoreName.waitFor({ state: 'detached' });
+    await group.getByRole('heading', { name: 'MotoreOrdini', exact: true }).waitFor();
+    await thing('MotoreOrdini').waitFor();
+    assert.deepEqual(releaseRequests, [{ ref: 'Server', field: 'name', base_rev: 2 }]);
+    assert.doesNotMatch(await group.getByRole('region', { name: 'Perimetro', exact: true }).innerText(), /Nome dell’analisi/);
+    mode.renamedNode = null;
+    await page.reload();
+    await thing('Server').waitFor();
     // The things move, by the keys too, and one button puts them back.
     await thing('Server').focus();
     await page.keyboard.press('Alt+ArrowDown');
@@ -1685,6 +1713,26 @@ try {
   await fullMap.click();
   await canvas.and(page.locator(':not([data-compact])')).waitFor();
   await canvas.getByRole('button', { name: 'web, contiene 3 elementi, componente', exact: true }).waitFor();
+  // Renamed node on the map (T2.D.13): search finds both names and NodeDetails shows «Nome dell’analisi».
+  mode.mapRenamed = { manual: 'Pagamenti', original: 'MotoreOrdini' };
+  await page.reload();
+  await thing('Pagamenti').waitFor();
+  await search.fill('Pagamenti');
+  await thing('web').waitFor({ state: 'detached' });
+  await thing('Pagamenti').waitFor();
+  await search.fill('MotoreOrdini');
+  await thing('web').waitFor({ state: 'detached' });
+  await thing('Pagamenti').waitFor();
+  await search.fill('');
+  await thing('web').waitFor();
+  await thing('Pagamenti').click();
+  await details.getByRole('heading', { name: 'Pagamenti', exact: true }).waitFor();
+  assert.match(await details.innerText(), /Tipo\s+componente[\s\S]*Posizione\s+interno[\s\S]*Nome dell’analisi\s+MotoreOrdini/);
+  await closeIn(details);
+  await details.waitFor({ state: 'hidden' });
+  mode.mapRenamed = null;
+  await page.reload();
+  await thing('server').waitFor();
   await fitAll();
   // A thing moves from the keyboard, and Riordina puts it back.
   await thing('Cliente').waitFor();

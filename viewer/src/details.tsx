@@ -106,6 +106,7 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
   if (!view) return null;
   const open = isOpenGroup(thing);
   const node = open ? null : thing;
+  const originalName = thing.analysis_name && thing.analysis_name !== thing.name ? thing.analysis_name : null;
   const lines = node?.lines?.filter(Boolean).join('–');
   const related = visible.edges.filter(edge => edge.source === thing.id || edge.target === thing.id);
   const gaps = (view.gaps ?? []).filter(gap => gap.refs?.includes(thing.id));
@@ -117,6 +118,7 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
     <DescriptionList items={[
       { name: 'Tipo', value: kindOf(thing) },
       node ? { name: 'Posizione', value: node.location === 'external' ? 'esterno' : 'interno' } : null,
+      originalName ? { name: 'Nome dell’analisi', value: originalName } : null,
       thing.surface ? { name: 'Superficie', value: SURFACE_LABEL[thing.surface] ?? thing.surface } : null,
       thing.ui_kind ? { name: 'Ruolo UI', value: UI_KIND_LABEL[thing.ui_kind] ?? thing.ui_kind } : null,
       thing.technology ? { name: 'Tecnologia UI', value: thing.technology } : null,
