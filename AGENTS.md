@@ -56,8 +56,8 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - `sigrid-check`, con la regola `own-class`, è pulito su `src` e su `app` (`npx --no sigrid-check src`, `npx --no sigrid-check app`, una cartella per volta). `imago-check` (`npx --no imago-check`, da `viewer/`) è pulito: li esegue il workflow Viewer.
 - Una release di Sigrid o di Imago arriva in `develop` con `.github/workflows/suite.yml` (lo stesso file in Imago, Mukade,
   Xiox, Muro, Daodan e Chrysalis, con `.github/scripts/suite.mjs`): ogni giorno, o con `gh workflow run suite.yml`, riscrive
-  le voci dei loro tarball nei lockfile e il commit di `imago-shell`, le porta in `develop` con un commit e avvia i controlli
-  che `.github/suite.json` nomina. Un lockfile non si aggiorna mai con un'installazione sul computer del proprietario.
+  le voci dei loro tarball nei lockfile e il commit di `imago-shell`, ricostruisce le pagine committate del viewer (`after` di
+  `.github/suite.json`), porta tutto in `develop` con un commit e avvia i controlli che lo stesso file nomina (`verify`). Un lockfile non si aggiorna mai con un'installazione sul computer del proprietario.
 
 ## Come rispondere
 

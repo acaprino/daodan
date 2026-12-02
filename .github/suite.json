@@ -1,3 +1,4 @@
 {
+  "after": ["npm ci --prefix viewer", "npm run build --prefix viewer"],
   "verify": ["viewer.yml", "desktop.yml"]
 }
