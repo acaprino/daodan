@@ -10,7 +10,7 @@ import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
 import { flowEdgeIds } from './flow-steps.ts';
 import type { Model, Shown } from './model.ts';
 import { levelsTitle } from './names.ts';
-import { CompactToggle, NatureControls } from './nature-controls.tsx';
+import { CompactToggle, NatureControls, ProfileSelect } from './nature-controls.tsx';
 import { absentLabel } from './natures.ts';
 import { focusIdsFor, toggledGroup } from './projection.ts';
 import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
@@ -86,7 +86,8 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
   }, [toShow, graph.drawn, graph.drawing, scene]);
 
   const filtered = ready ? visible.filtered : 0;
-  const filtersActive = filtered > 0 || state.natures.length > 0;
+  const profiles = view?.profiles ?? [];
+  const filtersActive = filtered > 0 || state.natures.length > 0 || state.profile !== null;
   const absent = ready ? absentLabel(view?.absent) : null;
   const reset = () => dispatch({ type: 'resetFilters' });
   const info = ready && shownDetails(state) === 'project';
@@ -95,6 +96,8 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
       onToggle={nature => dispatch({ type: 'toggleNature', nature })}
       onMode={mode => dispatch({ type: 'natureMode', mode })} />
     <CompactToggle compact={state.compact} disabled={!ready} onCompact={compact => dispatch({ type: 'compact', compact })} />
+    <ProfileSelect profiles={profiles} profile={state.profile} disabled={!ready}
+      onProfile={profile => dispatch({ type: 'profile', profile })} />
     <SearchField ref={search} disabled={!ready} aria-label="Cerca per nome" placeholder="Cerca per nome" value={state.filter}
       onValueChange={text => dispatch({ type: 'filter', text })} />
     <Button variant="ghost" size="sm" disabled={!filtersActive} onClick={reset}><Icon name="clearFilter" />Azzera filtri ({plural(filtered, 'nascosto', 'nascosti')})</Button>

@@ -4,6 +4,7 @@ import { causeOf } from './http.ts';
 import { readMapKept, writeMapKept } from './kept.ts';
 import { natureParams } from './natures.ts';
 import type { Nature, NatureMode } from './natures.ts';
+import { profileParam } from './profiles.ts';
 import { filterView, parseFlowDetail, parseFlowList, parseView } from './projection.ts';
 import type { FilteredView, FlowDetail, FlowSummary, View } from './projection.ts';
 import { initialState, reduce } from './state.ts';
@@ -15,24 +16,36 @@ export type Model = ReturnType<typeof useExplorer>;
 export type Shown = { id: string } | { flow: string };
 export type Reader = <T>(url: string, wanted?: () => boolean) => Promise<T | undefined>;
 
-export function viewUrl(run: string, open: readonly string[], natures: readonly Nature[] = [], mode: NatureMode = 'highlight'): string {
+export function viewUrl(
+  run: string,
+  open: readonly string[],
+  natures: readonly Nature[] = [],
+  mode: NatureMode = 'highlight',
+  profile: string | null = null,
+): string {
   const params = new URLSearchParams();
   if (run) params.set('run', run);
   if (open.length) params.set('open', JSON.stringify([...open].sort()));
   for (const [key, value] of Object.entries(natureParams(natures, mode))) params.set(key, value);
+  for (const [key, value] of Object.entries(profileParam(profile))) params.set(key, value);
   const query = params.toString();
   return query ? `./api/view?${query}` : './api/view';
 }
 
-export function flowListUrl(run: string): string {
-  return run ? `./api/flow?run=${encodeURIComponent(run)}` : './api/flow';
+export function flowListUrl(run: string, profile: string | null = null): string {
+  const params = new URLSearchParams();
+  if (run) params.set('run', run);
+  for (const [key, value] of Object.entries(profileParam(profile))) params.set(key, value);
+  const query = params.toString();
+  return query ? `./api/flow?${query}` : './api/flow';
 }
 
-export function flowDetailUrl(run: string, id: string, open: readonly string[]): string {
+export function flowDetailUrl(run: string, id: string, open: readonly string[], profile: string | null = null): string {
   const params = new URLSearchParams();
   if (run) params.set('run', run);
   params.set('id', id);
   if (open.length) params.set('open', JSON.stringify([...open].sort()));
+  for (const [key, value] of Object.entries(profileParam(profile))) params.set(key, value);
   return `./api/flow?${params.toString()}`;
 }
 
@@ -81,7 +94,7 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     const natures: Nature[] = parsedNatures.natures ? JSON.parse(parsedNatures.natures) : [];
     const mode: NatureMode = parsedNatures.mode === 'hide' ? 'hide' : 'highlight';
     setViewLoading(true);
-    readRef.current<unknown>(viewUrl(run, openIds, natures, mode), wanted)
+    readRef.current<unknown>(viewUrl(run, openIds, natures, mode, state.profile), wanted)
       .then(json => {
         if (!wanted() || json === undefined) return;
         const parsed = parseView(json);
@@ -104,15 +117,15 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
         setFailure(cause);
       });
     return () => { viewAsk.current += 1; };
-  }, [enabled, run, settledRun, openKey, natureQuery, version, reload]);
+  }, [enabled, run, settledRun, openKey, natureQuery, state.profile, version, reload]);
 
-  // Fetch `/api/flow` list for the current run.
+  // Fetch `/api/flow` list for the current run and active profile.
   const flowsAsk = useRef(0);
   useEffect(() => {
     if (!enabled || settledRun !== run) return;
     const mine = (flowsAsk.current += 1);
     const wanted = () => mine === flowsAsk.current;
-    readRef.current<unknown>(flowListUrl(run), wanted)
+    readRef.current<unknown>(flowListUrl(run, state.profile), wanted)
       .then(json => {
         if (!wanted() || json === undefined) return;
         const list = parseFlowList(json).flows;
@@ -123,9 +136,9 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
         if (wanted()) setFlows([]);
       });
     return () => { flowsAsk.current += 1; };
-  }, [enabled, run, settledRun, version, reload]);
+  }, [enabled, run, settledRun, state.profile, version, reload]);
 
-  // Fetch `/api/flow?id=...&open=...` when a flow is active.
+  // Fetch `/api/flow?id=...&open=...&profile=...` when a flow is active.
   const detailAsk = useRef(0);
   useEffect(() => {
     if (!enabled || settledRun !== run || state.flow === null) {
@@ -135,7 +148,7 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     const mine = (detailAsk.current += 1);
     const wanted = () => mine === detailAsk.current;
     const openIds: string[] = JSON.parse(openKey);
-    readRef.current<unknown>(flowDetailUrl(run, state.flow, openIds), wanted)
+    readRef.current<unknown>(flowDetailUrl(run, state.flow, openIds, state.profile), wanted)
       .then(json => {
         if (!wanted() || json === undefined) return;
         setFlowDetail(parseFlowDetail(json));
@@ -144,7 +157,7 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
         if (wanted()) setFlowDetail(null);
       });
     return () => { detailAsk.current += 1; };
-  }, [enabled, run, settledRun, state.flow, openKey, version, reload]);
+  }, [enabled, run, settledRun, state.flow, openKey, state.profile, version, reload]);
 
   const retry = useCallback(() => {
     setFailure('');

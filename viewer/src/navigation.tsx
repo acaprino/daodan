@@ -7,6 +7,7 @@ import { FLOW_ICON } from './icons.ts';
 import { Mark } from './mark.tsx';
 import type { Model, Phase, Shown } from './model.ts';
 import { entryName, nodeMeta, nodeName, thingIcon } from './names.ts';
+import { divergenceSummary } from './profiles.ts';
 import { isOpenGroup, markOf, opens } from './projection.ts';
 import { inOrder } from './scene.ts';
 import { imageOf } from './server.ts';
@@ -38,10 +39,12 @@ export function Navigation({ model, phase, show, sidebar }: NavigationProps) {
     {phase === 'ready' ? <>
       <SidebarGroup label="Flussi" icon={<Icon name={FLOW_ICON} />}>
         <NavItem icon={<Icon name="all" />} current={state.flow === null} onClick={() => dispatch({ type: 'flow', ref: null })}>Tutta la mappa</NavItem>
-        {flows.map(flow =>
-          <NavItem key={flow.ref} icon={<Icon name={FLOW_ICON} />} current={flow.ref === state.flow} description={entryName(flow.entry_kind)} onClick={() => toFlow(flow.ref)}
-            end={<>{!flow.complete && <Badge variant="secondary">incompleto</Badge>}<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve /></>}>
-            {flow.name}</NavItem>)}
+        {flows.map(flow => {
+          const divLabel = divergenceSummary(flow.divergences);
+          return <NavItem key={flow.ref} icon={<Icon name={FLOW_ICON} />} current={flow.ref === state.flow} description={entryName(flow.entry_kind)} onClick={() => toFlow(flow.ref)}
+            end={<>{divLabel && <Badge variant="secondary">{divLabel}</Badge>}{!flow.complete && <Badge variant="secondary">incompleto</Badge>}<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve /></>}>
+            {flow.name}</NavItem>;
+        })}
       </SidebarGroup>
       {!flows.length && !rail && <Text as="p" variant="muted">Nessun flusso: questo run non ha regole di collegamento (codebase_map_flows).</Text>}
       {!rail && things.length > 0 && <SidebarGroup label="Elementi visibili" icon={<Icon name="bulletList" />}>{things.map(thing => {

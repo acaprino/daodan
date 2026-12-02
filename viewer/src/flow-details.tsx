@@ -1,13 +1,15 @@
 // Shared flow inspector body for both the map and the App: interactive step list (`ItemList`/`ItemRow`), openable proof
-// (`file:riga`), closed-group entries/exits, unproved paths (`Note`), gaps and bidirectional step <-> edge selection.
+// (`file:riga`), profile divergences with code/config sites (`T2.F.5`), closed-group entries/exits, unproved paths (`Note`),
+// gaps and bidirectional step <-> edge selection.
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Icon, Section, Text } from '@acaprino/sigrid/primitives';
+import { Badge, Button, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, ItemList, ItemRow, Note } from '@acaprino/sigrid/components';
 import type { ItemFact } from '@acaprino/sigrid/components';
 import { groupCrossings, stepMetaText, stepRows, stepsForEdge, toProveLines } from './flow-steps.ts';
 import type { StepRow } from './flow-steps.ts';
 import { List, LongFold } from './listed.tsx';
 import { entryName } from './names.ts';
+import { divergenceRows } from './profiles.ts';
 import type { FlowDetail, FlowSummary } from './projection.ts';
 import { Loading } from './states.tsx';
 import { MORE } from './words.ts';
@@ -21,6 +23,8 @@ type FlowDetailsContentProps = {
   selectedEdge: string | null;
   onSelectEdge: (edgeId: string | null) => void;
   onFocusNode?: (id: string) => void;
+  activeProfile?: string | null;
+  onSelectProfile?: (profile: string | null) => void;
 };
 
 function stepFacts(row: StepRow): ItemFact[] | undefined {
@@ -31,13 +35,17 @@ function stepFacts(row: StepRow): ItemFact[] | undefined {
   return facts.length > 0 ? facts : undefined;
 }
 
-export function FlowDetailsContent({ summary, detail, nameOf, selectedEdge, onSelectEdge, onFocusNode }: FlowDetailsContentProps) {
+export function FlowDetailsContent({
+  summary, detail, nameOf, selectedEdge, onSelectEdge, onFocusNode, activeProfile = null, onSelectProfile,
+}: FlowDetailsContentProps) {
   const [pickedStep, setPickedStep] = useState<number | null>(null);
   const [openProof, setOpenProof] = useState<number | null>(null);
+  const [openDivergence, setOpenDivergence] = useState<string | null>(null);
 
   useEffect(() => {
     setPickedStep(null);
     setOpenProof(null);
+    setOpenDivergence(null);
   }, [summary.ref]);
 
   useEffect(() => {
@@ -48,13 +56,16 @@ export function FlowDetailsContent({ summary, detail, nameOf, selectedEdge, onSe
   const highlighted = useMemo(() => stepsForEdge(detail, selectedEdge), [detail, selectedEdge]);
   const crossings = useMemo(() => groupCrossings(detail), [detail]);
   const toProve = useMemo(() => toProveLines(detail, nameOf), [detail, nameOf]);
+  const divergences = useMemo(() => divergenceRows(detail, nameOf), [detail, nameOf]);
 
   // Canvas edge selection overrides a previously clicked step that pointed to another (or no) edge.
   const activeStep = selectedEdge && highlighted.size > 0 ? null : pickedStep;
   const proofRow = openProof !== null ? rows.find(row => row.n === openProof) ?? null : null;
+  const selectedDiv = openDivergence !== null ? divergences.find(item => item.key === openDivergence) ?? null : null;
 
   const complete = detail ? detail.complete : summary.complete;
   const stepCount = detail ? detail.steps.length : summary.steps;
+  const hasProfiles = Boolean(activeProfile || (detail?.variants?.length ?? 0) > 0 || divergences.length > 0);
 
   const chooseStep = (row: StepRow) => {
     setPickedStep(row.n);
@@ -93,11 +104,69 @@ export function FlowDetailsContent({ summary, detail, nameOf, selectedEdge, onSe
     <DescriptionList items={[
       { name: 'Ingresso', value: entryName(summary.entry_kind) },
       summary.site ? { name: 'Sito', value: summary.site, code: true } : null,
+      hasProfiles ? { name: 'Profilo', value: activeProfile ?? 'Tutti i profili' } : null,
       { name: 'Passi', value: stepCount },
+      divergences.length > 0 ? { name: 'Divergenze', value: divergences.length } : null,
       detail && detail.groups.length > 0 ? { name: 'Gruppi attraversati', value: detail.groups.length } : null,
       complete ? null : { name: 'Stato', value: 'incompleto' },
     ]} />
     {!detail ? <Loading label="Carico i passi…" /> : <>
+      {divergences.length > 0 && (
+        <Section title="Divergenze tra profili" level={3} icon={<Icon name="branch" />}>
+          <ItemList aria-label="Divergenze tra profili">
+            {divergences.map(div => (
+              <ItemRow
+                key={div.key}
+                title={`${div.nodeLabel} · ${div.branches.length} rami`}
+                description={div.codeSite ? <Text variant="note" pre data-selectable="">{div.codeSite}</Text> : undefined}
+                facts={div.branches.map(branch => ({ text: `${branch.profile} → ${branch.targetLabel}` }))}
+                current={openDivergence === div.key}
+                onClick={() => setOpenDivergence(current => (current === div.key ? null : div.key))}
+              />
+            ))}
+          </ItemList>
+        </Section>
+      )}
+      {selectedDiv && (
+        <Section title={`Divergenza: ${selectedDiv.nodeLabel}`} level={3} icon={<Icon name="code" />}>
+          <DescriptionList aria-label="Punto di divergenza" items={[
+            { name: 'Nodo', value: selectedDiv.nodeLabel },
+            selectedDiv.codeSite ? { name: 'Codice', value: selectedDiv.codeSite, code: true } : null,
+          ]} />
+          <Column gap="sm">
+            {selectedDiv.branches.map(branch => (
+              <Column key={`${branch.profile}:${branch.target}`} gap="xs">
+                <Cluster>
+                  <Text variant="strong">{branch.profile}</Text>
+                  {branch.gradeLabel && <Badge variant="secondary">{branch.gradeLabel}</Badge>}
+                  {onSelectProfile && (
+                    <Button size="xs" variant={activeProfile === branch.profile ? 'secondary' : 'ghost'}
+                      aria-label={`Mostra profilo ${branch.profile}`}
+                      onClick={() => onSelectProfile(branch.profile)}>
+                      Mostra profilo
+                    </Button>
+                  )}
+                </Cluster>
+                <DescriptionList aria-label={`Ramo ${branch.profile}`} items={[
+                  { name: 'Destinazione', value: branch.targetLabel },
+                  branch.configSite ? { name: 'Configurazione', value: branch.configSite, code: true } : null,
+                  branch.codeSite ? { name: 'Codice', value: branch.codeSite, code: true } : null,
+                  branch.condition ? { name: 'Condizione', value: branch.condition } : null,
+                  branch.gradeLabel ? { name: 'Grado', value: branch.gradeLabel } : null,
+                ]} />
+              </Column>
+            ))}
+            <Cluster>
+              {onSelectProfile && activeProfile !== null && (
+                <Button size="xs" variant="ghost" onClick={() => onSelectProfile(null)}>Tutti i profili</Button>
+              )}
+              {onFocusNode && (
+                <Button size="xs" variant="ghost" onClick={() => onFocusNode(selectedDiv.shownNode)}>Mostra nodo</Button>
+              )}
+            </Cluster>
+          </Column>
+        </Section>
+      )}
       {rows.length > 0 && (
         <Section title="Passi" level={3} icon={<Icon name="listOrdered" />}>
           <ItemList aria-label="Passi del flusso">

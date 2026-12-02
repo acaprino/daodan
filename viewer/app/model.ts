@@ -3,6 +3,7 @@
 import type { Notify } from '@acaprino/imago';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
+import { reconcileProfile } from '../src/profiles.ts';
 import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
@@ -13,7 +14,7 @@ import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { isAsking } from './engine.ts';
-import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen } from './graph.ts';
+import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownProfile } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
@@ -101,7 +102,7 @@ export function createModel(host: Host) {
     const first = firstStep({ server: found });  // the first step of the plan, once the state has one
     if (c && kept.runId !== c.run_id) {  // what the browser kept belongs to another run
       kept = { ...kept, analysisStage: kept.runId && kept.analysisStage !== REPOSITORY ? first ?? REPOSITORY : kept.analysisStage,
-        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [] };
+        runId: c.run_id, treeSelected: '', treeOpen: {}, chosen: {}, graphSearch: '', graphRoot: '', graphOpen: [], graphProfile: null };
     }
     if (!c && kept.runId) kept = { ...kept, runId: '' };
     if (now.selecting && !choosing && found.job?.state !== 'preparing') {  // until the choice is answered, a frame is of what was before it
@@ -151,9 +152,10 @@ export function createModel(host: Host) {
     const c = ctx(now);
     if (c && graphRun !== graphKey(c.run_id, now.kept) && drawsGraph()) loadGraph();
     if (c && now.kept.screen === 'graph') {
-      if (flowsRun !== c.run_id) loadFlows();
+      const profileKey = shownProfile(now.kept) ?? '';
+      if (flowsRun !== `${c.run_id} ${profileKey}`) loadFlows();
       if (now.activeFlowRef !== null) {
-        const wantKey = `${c.run_id} ${now.activeFlowRef} ${JSON.stringify(shownOpen(now.kept))}`;
+        const wantKey = `${c.run_id} ${now.activeFlowRef} ${JSON.stringify(shownOpen(now.kept))} ${profileKey}`;
         if (flowDetailKey !== wantKey) loadFlowDetail(now.activeFlowRef);
       }
     }
@@ -233,7 +235,9 @@ export function createModel(host: Host) {
       if (!found || !wanted()) return;
       graphRun = key;
       const graphRoot = rootOf(found, now.kept.graphRoot);  // a group just opened keeps the focus inside it
-      set({ graph: found, graphError: '', symbols: null, ...(graphRoot !== now.kept.graphRoot && { kept: { ...now.kept, graphRoot } }) });
+      const graphProfile = reconcileProfile(now.kept.graphProfile, found.profiles);
+      const keptChanged = graphRoot !== now.kept.graphRoot || graphProfile !== now.kept.graphProfile;
+      set({ graph: found, graphError: '', symbols: null, ...(keptChanged && { kept: { ...now.kept, graphRoot, graphProfile } }) });
       loadProject();
     } catch (error) {
       if (!wanted()) return;
@@ -251,14 +255,19 @@ export function createModel(host: Host) {
     if (wanted() && graphRun !== graphKey(run, now.kept)) return loadGraph();  // the groups wanted changed meanwhile
   }
 
-  // Flows of the active run, read from `/api/app/flow` once on the graph screen, and re-projected when open groups change.
+  // Flows of the active run, read from `/api/app/flow` once on the graph screen, and re-projected when open groups or profile change.
   async function loadFlows(): Promise<void> {
     const run = ctx(now)?.run_id;
-    if (!run || flowsRun === run) return;
+    const profile = shownProfile(now.kept);
+    const key = `${run ?? ''} ${profile ?? ''}`;
+    if (!run || flowsRun === key) return;
     const mine = ++flowsAsked, wanted = () => mine === flowsAsked && ctx(now)?.run_id === run;
-    flowsRun = run;
+    flowsRun = key;
+    const params = new URLSearchParams();
+    if (profile) params.set('profile', profile);
+    const query = params.toString();
     try {
-      const json = await whenFree(() => get<unknown>('/api/app/flow'), () => undefined, wanted);
+      const json = await whenFree(() => get<unknown>('/api/app/flow' + (query ? `?${query}` : '')), () => undefined, wanted);
       if (json === undefined || !wanted()) return;
       const list = parseFlowList(json).flows;
       const still = now.activeFlowRef !== null && list.some(item => item.ref === now.activeFlowRef);
@@ -275,12 +284,14 @@ export function createModel(host: Host) {
     const run = ctx(now)?.run_id;
     if (!run) return;
     const open = shownOpen(now.kept);
-    const key = `${run} ${ref} ${JSON.stringify(open)}`;
+    const profile = shownProfile(now.kept);
+    const key = `${run} ${ref} ${JSON.stringify(open)} ${profile ?? ''}`;
     const mine = ++flowDetailAsked, wanted = () => mine === flowDetailAsked && now.activeFlowRef === ref && ctx(now)?.run_id === run;
     flowDetailKey = key;
     set({ flowLoading: true, ...(now.activeFlow?.flow !== ref ? { activeFlow: null } : {}) });
     const params = new URLSearchParams({ id: ref });
     if (open.length) params.set('open', JSON.stringify(open));
+    if (profile) params.set('profile', profile);
     try {
       const json = await whenFree(() => get<unknown>(`/api/app/flow?${params}`), sayBusy, wanted);
       if (json === undefined || !wanted()) return;
@@ -494,10 +505,13 @@ export function createModel(host: Host) {
 
   // -- where the person looks, and the graph ---------------------------------------------------------------------------
 
-  // What the person chose on a screen: other groups open or another nature filter are another server view.
+  // What the person chose on a screen: other groups open, another nature filter or another profile are another server view.
   function choose(patch: Partial<Kept>) {
     keep(patch);
-    if (patch.graphOpen || patch.natures || patch.natureMode) loadViews();
+    if (patch.graphOpen || patch.natures || patch.natureMode || 'graphProfile' in patch) {
+      if ('graphProfile' in patch) set({ flowEdge: null });
+      loadViews();
+    }
   }
   function navigate(screen: Place) {
     set({ kept: { ...now.kept, screen }, groupWanted: false, engineFromStep: false });
@@ -539,7 +553,7 @@ export function createModel(host: Host) {
     navigate('graph');
   }
   function clearGraphFilters() {
-    choose({ graphSearch: '', graphDepth: 'all', graphDirection: 'both', graphKind: 'all', natures: [] });
+    choose({ graphSearch: '', graphDepth: 'all', graphDirection: 'both', graphKind: 'all', natures: [], graphProfile: null });
     say('Filtri azzerati: tutti i gruppi del grafo sono visibili.');
   }
 

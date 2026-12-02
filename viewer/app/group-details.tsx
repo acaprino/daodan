@@ -197,6 +197,7 @@ function AppFlowDetails({ summary }: { summary: FlowSummary }) {
   const graph = useModelSlice(s => s.graph);
   const activeFlow = useModelSlice(s => s.activeFlow);
   const flowEdge = useModelSlice(s => s.flowEdge);
+  const graphProfile = useModelSlice(s => s.kept.graphProfile);
   const detail = activeFlow && activeFlow.flow === summary.ref ? activeFlow : null;
   const nameOf = (id: string) => {
     const thing = thingById(graph, id);
@@ -212,6 +213,8 @@ function AppFlowDetails({ summary }: { summary: FlowSummary }) {
       model.selectFlowEdge(null);
       model.selectNode(id);
     }}
+    activeProfile={graphProfile}
+    onSelectProfile={profile => model.keep({ graphProfile: profile })}
   />;
 }
 

@@ -23,7 +23,7 @@ envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lu
 
 // What the fixture server does next, so that a test can make a route fail or wait.
 export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, renamedNode: null, mapRenamed: null, egress: [] };
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -166,7 +166,9 @@ function blockChildren(groupId, files, openSet) {
   ];
 }
 
-function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
+const FIXTURE_PROFILES = ['kubernetes-manifests', 'ledgermonolith'];
+
+function mapView(openIds, runParam, natures = null, filterMode = 'highlight', profile = null) {
   const opened = new Set(openIds);
   const open = [];
   let nodes = [...MAP_TOP_NODES];
@@ -178,6 +180,10 @@ function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
     { id: 'e:pos->server', source: 'external:pos terminal', target: 'component:server', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
     { id: 'e:server->orders', source: 'component:server', target: 'store:db/orders', counts: { reads: 1 }, status: 'observed', evidence: [] },
     { id: 'e:server->receipts', source: 'component:server', target: 'store:queue/receipts', counts: { writes: 1 }, status: 'confirmed', evidence: [] },
+    ...(mode.profiles ? [
+      { id: 'e:server->stripe @kubernetes-manifests', source: 'component:server', target: 'external:card payment provider', counts: { calls: 1 }, status: 'declared', profile: 'kubernetes-manifests', condition: 'BALANCES_API_ADDR=balancereader:8080', evidence: [{ path: 'server/payments.ts', line: 22 }, { path: 'kubernetes-manifests/config.yaml', line: 28 }] },
+      { id: 'e:server->orders @ledgermonolith', source: 'component:server', target: 'store:db/orders', counts: { reads: 1 }, status: 'declared', profile: 'ledgermonolith', condition: 'BALANCES_API_ADDR=ledgermonolith:8080', evidence: [{ path: 'server/payments.ts', line: 22 }, { path: 'src/ledgermonolith/config.yaml', line: 31 }] },
+    ] : []),
   ];
   if (opened.has('component:web')) {
     nodes = nodes.filter(n => n.id !== 'component:web');
@@ -225,10 +231,12 @@ function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
       }
     }
   }
-  const filtered = applyNatureFilter(nodes, open, edges, natures, filterMode);
+  const activeEdges = profile ? edges.filter(edge => !edge.profile || edge.profile === profile) : edges;
+  const filtered = applyNatureFilter(nodes, open, activeEdges, natures, filterMode);
   return {
     levels: ['codice', 'fisico'],
     grouping: 'modules',
+    ...(mode.profiles ? { profiles: FIXTURE_PROFILES, ...(profile ? { profile } : {}) } : {}),
     ...filtered,
     files: 7,
     unassigned: { count: 0 },
@@ -237,24 +245,29 @@ function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
   };
 }
 
-function mapFlowsList() {
+function mapFlowsList(profile = null) {
   return {
-    flows: envelope.flows.map(flow => ({
+    ...(mode.profiles ? { profiles: FIXTURE_PROFILES, ...(profile ? { profile } : {}) } : {}),
+    flows: envelope.flows.map((flow, idx) => ({
       ref: flow.ref,
       name: flow.label || flow.entry.split('::').at(-1) || flow.entry,
       entry: flow.entry,
       entry_kind: flow.entry_kind,
       complete: flow.complete,
-      steps: flow.steps.length,
+      steps: mode.profiles && idx === 0 ? flow.steps.length + (profile ? 1 : 2) : flow.steps.length,
+      ...(mode.profiles && idx === 0 ? {
+        divergences: 1,
+        variants: FIXTURE_PROFILES.map(name => ({ name, profile: name })),
+      } : {}),
     })),
   };
 }
 
-function mapFlowDetail(id, openIds) {
+function mapFlowDetail(id, openIds, profile = null) {
   const found = envelope.flows.find(item => item.ref === id);
   if (!found) return null;
   const opened = new Set(openIds);
-  const view = mapView(openIds, '');
+  const view = mapView(openIds, '', null, 'highlight', profile);
   const seen = ref => {
     if (ref.startsWith('symbol:web/checkout.tsx::')) {
       return opened.has('file:web/checkout.tsx') ? ref : opened.has('component:web') ? 'file:web/checkout.tsx' : 'component:web';
@@ -273,23 +286,53 @@ function mapFlowDetail(id, openIds) {
     return matched ? { edge: matched.id } : { edge: null, edge_reason: 'nessuna freccia nella vista tra questi estremi' };
   };
   const reconcile = found.ref === 'flow:symbol:server/jobs.ts::nightlyReconcile';
+  const withProfiles = mode.profiles && found === envelope.flows[0];
+  const baseSteps = found.steps.map((step, index) => {
+    const source = seen(step.source);
+    const target = seen(step.target);
+    return {
+      n: index + 1,
+      parent: index === 0 ? null : index,
+      source,
+      target,
+      ...edgeOf(source, target),
+      relation: step,
+      proof: step.site ? [{ path: step.site.split(':')[0], line: Number(step.site.split(':')[1]) || undefined }] : [],
+    };
+  });
+  const profileSteps = withProfiles ? [
+    {
+      n: baseSteps.length + 1, parent: baseSteps.length, source: seen('symbol:server/payments.ts::charge'), target: 'external:card payment provider',
+      edge: 'e:server->stripe @kubernetes-manifests', profile: 'kubernetes-manifests', condition: 'BALANCES_API_ADDR=balancereader:8080',
+      relation: { source: 'symbol:server/payments.ts::charge', target: 'external:card payment provider', type: 'chiama', origin: 'dichiarato', confidence: 'declared', site: 'server/payments.ts:22', profile: 'kubernetes-manifests', condition: 'BALANCES_API_ADDR=balancereader:8080' },
+      proof: [{ path: 'server/payments.ts', line: 22 }, { path: 'kubernetes-manifests/config.yaml', line: 28 }],
+    },
+    {
+      n: baseSteps.length + 2, parent: baseSteps.length, source: seen('symbol:server/payments.ts::charge'), target: 'store:db/orders',
+      edge: 'e:server->orders @ledgermonolith', profile: 'ledgermonolith', condition: 'BALANCES_API_ADDR=ledgermonolith:8080',
+      relation: { source: 'symbol:server/payments.ts::charge', target: 'store:db/orders', type: 'legge', origin: 'dichiarato', confidence: 'declared', site: 'server/payments.ts:22', profile: 'ledgermonolith', condition: 'BALANCES_API_ADDR=ledgermonolith:8080' },
+      proof: [{ path: 'server/payments.ts', line: 22 }, { path: 'src/ledgermonolith/config.yaml', line: 31 }],
+    },
+  ].filter(step => !profile || step.profile === profile) : [];
+  const steps = [...baseSteps, ...profileSteps].map((step, index) => ({ ...step, n: index + 1 }));
   return {
     flow: found.ref,
     entry: seen(found.entry),
     complete: found.complete,
-    steps: found.steps.map((step, index) => {
-      const source = seen(step.source);
-      const target = seen(step.target);
-      return {
-        n: index + 1,
-        parent: index === 0 ? null : index,
-        source,
-        target,
-        ...edgeOf(source, target),
-        relation: step,
-        proof: step.site ? [{ path: step.site.split(':')[0], line: Number(step.site.split(':')[1]) || undefined }] : [],
-      };
-    }),
+    ...(withProfiles ? {
+      ...(profile ? { profile } : {}),
+      variants: FIXTURE_PROFILES.map(name => ({ name, profile: name })),
+      divergences: [{
+        node: 'symbol:server/payments.ts::charge',
+        shown_node: seen('symbol:server/payments.ts::charge'),
+        site: 'server/payments.ts:22',
+        branches: [
+          { profile: 'kubernetes-manifests', target: 'external:card payment provider', shown_target: 'external:card payment provider', code_site: 'server/payments.ts:22', config_site: 'kubernetes-manifests/config.yaml:28', condition: 'BALANCES_API_ADDR=balancereader:8080', grade: 'declared' },
+          { profile: 'ledgermonolith', target: 'store:db/orders', shown_target: 'store:db/orders', code_site: 'server/payments.ts:22', config_site: 'src/ledgermonolith/config.yaml:31', condition: 'BALANCES_API_ADDR=ledgermonolith:8080', grade: 'declared' },
+        ],
+      }],
+    } : {}),
+    steps,
     groups: reconcile ? [{
       id: 'component:server', name: 'Pagamenti',
       entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
@@ -374,6 +417,7 @@ export const respond = async route => {
     if (bad) return route.fulfill({ status: 400, json: { error: `the graph shows no group to open: ${JSON.stringify(bad)}` } });
     const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
     const filterMode = url.searchParams.get('mode') || 'highlight';
+    const profile = url.searchParams.get('profile') || null;
     const openSet = new Set(open);
     let base = graph;
     if (mode.bigGroup && openSet.has('Server')) {
@@ -382,6 +426,18 @@ export const respond = async route => {
     } else if (openSet.has('Client')) {
       base = { ...graph, open: [{ ...groups[0], parent: null }],
         nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] };
+    }
+    if (mode.profiles) {
+      const profEdges = [
+        { id: 'Client->Server declared @kubernetes-manifests', source: 'Client', target: 'Server', counts: { calls: 1 }, status: 'declared', profile: 'kubernetes-manifests', condition: 'BALANCES_API_ADDR=balancereader:8080', evidence: [{ path: 'kubernetes-manifests/config.yaml', line: 28 }] },
+        { id: 'Client->Server declared @ledgermonolith', source: 'Client', target: 'Server', counts: { calls: 1 }, status: 'declared', profile: 'ledgermonolith', condition: 'BALANCES_API_ADDR=ledgermonolith:8080', evidence: [{ path: 'src/ledgermonolith/config.yaml', line: 31 }] },
+      ].filter(edge => !profile || edge.profile === profile);
+      base = {
+        ...base,
+        profiles: FIXTURE_PROFILES,
+        ...(profile ? { profile } : {}),
+        edges: [...base.edges, ...profEdges],
+      };
     }
     if (mode.renamedNode) {
       const { manual, original, released } = mode.renamedNode;
@@ -420,10 +476,16 @@ export const respond = async route => {
   if (path === '/api/app/flow') {
     if (!mode.appFlows) return route.fulfill({ json: { flows: [] } });
     const id = url.searchParams.get('id');
+    const profile = url.searchParams.get('profile') || null;
     if (!id) {
       return route.fulfill({
         json: {
-          flows: [{ ref: 'flow:checkout', name: 'Pagamento', entry: 'Client', entry_kind: 'azione', site: 'Client/file0.ts:3', complete: true, steps: 3 }],
+          ...(mode.profiles ? { profiles: FIXTURE_PROFILES, ...(profile ? { profile } : {}) } : {}),
+          flows: [{
+            ref: 'flow:checkout', name: 'Pagamento', entry: 'Client', entry_kind: 'azione', site: 'Client/file0.ts:3', complete: true,
+            steps: mode.profiles ? (profile ? 2 : 3) : 3,
+            ...(mode.profiles ? { divergences: 1, variants: FIXTURE_PROFILES.map(name => ({ name, profile: name })) } : {}),
+          }],
         },
       });
     }
@@ -435,6 +497,19 @@ export const respond = async route => {
         flow: 'flow:checkout',
         entry: clientEnd,
         complete: true,
+        ...(mode.profiles ? {
+          ...(profile ? { profile } : {}),
+          variants: FIXTURE_PROFILES.map(name => ({ name, profile: name })),
+          divergences: [{
+            node: 'symbol:Client/file0.ts::buy',
+            shown_node: clientEnd,
+            site: 'Client/file0.ts:10',
+            branches: [
+              { profile: 'kubernetes-manifests', target: 'Server', shown_target: 'Server', code_site: 'Client/file0.ts:10', config_site: 'kubernetes-manifests/config.yaml:28', condition: 'BALANCES_API_ADDR=balancereader:8080', grade: 'declared' },
+              { profile: 'ledgermonolith', target: 'Server', shown_target: 'Server', code_site: 'Client/file0.ts:10', config_site: 'src/ledgermonolith/config.yaml:31', condition: 'BALANCES_API_ADDR=ledgermonolith:8080', grade: 'declared' },
+            ],
+          }],
+        } : {}),
         steps: [
           {
             n: 1, parent: null, source: clientEnd, target: 'Server',
@@ -542,7 +617,8 @@ export const respond = async route => {
     const open = JSON.parse(url.searchParams.get('open') || '[]');
     const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
     const filterMode = url.searchParams.get('mode') || 'highlight';
-    viewRequests.push({ run: url.searchParams.get('run') ?? '', open, natures, mode: filterMode });
+    const profile = url.searchParams.get('profile') || null;
+    viewRequests.push({ run: url.searchParams.get('run') ?? '', open, natures, mode: filterMode, profile });
     const bad = orphanBlock(open);
     if (bad) return route.fulfill({ status: 400, json: { error: `the graph shows no group to open: ${JSON.stringify(bad)}` } });
     await new Promise(resolve => setTimeout(resolve, mode.exportDelay));
@@ -550,13 +626,14 @@ export const respond = async route => {
       mode.exportBusy -= 1;
       return route.fulfill({ status: 503, json: { error: 'project lock is held by another helper' } });
     }
-    return route.fulfill(mode.exportBroken ? { json: {} } : { json: mapView(open, url.searchParams.get('run') ?? '', natures, filterMode) });
+    return route.fulfill(mode.exportBroken ? { json: {} } : { json: mapView(open, url.searchParams.get('run') ?? '', natures, filterMode, profile) });
   }
   if (path === '/api/flow') {
     const id = url.searchParams.get('id');
-    if (!id) return route.fulfill({ json: mapFlowsList() });
+    const profile = url.searchParams.get('profile') || null;
+    if (!id) return route.fulfill({ json: mapFlowsList(profile) });
     const open = JSON.parse(url.searchParams.get('open') || '[]');
-    const detail = mapFlowDetail(id, open);
+    const detail = mapFlowDetail(id, open, profile);
     return route.fulfill(detail ? { json: detail } : { status: 400, json: { error: `unknown flow ${id}` } });
   }
   if (path === '/data/visual.json') {
@@ -609,7 +686,7 @@ const fakeWindow = () => {
 };
 
 // Nothing fails or waits.
-export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false, appFlows: false, renamedNode: null, mapRenamed: null });
+export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null });
 
 // A page of its own, with the choices it starts from.
 export const opened = async (browser, { width, scheme = 'dark', own = false }) => {

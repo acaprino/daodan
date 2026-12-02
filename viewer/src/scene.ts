@@ -6,6 +6,7 @@ import { legendOf, LINES } from './lines.ts';
 import type { LineKind } from './lines.ts';
 import { nodeMeta, nodeName, thingIcon } from './names.ts';
 import { isViaEdge, litLabel, viaLabel } from './natures.ts';
+import { divergingNodeIds, edgeProfileLabel } from './profiles.ts';
 import { blockCount, isMoreBlock, isOpenGroup, markOf, opens, outside } from './projection.ts';
 import type { FlowDetail, FlowEdge, OpenGroup, Thing, ViewEdge, ViewNode } from './projection.ts';
 import { viewEdgeId } from './state.ts';
@@ -104,15 +105,23 @@ function hiddenCountOf(node: ViewNode): number | undefined {
   return count > 0 ? count : undefined;
 }
 
-function nodeOf(thing: Thing, layout: Layout, imageOf: ImageOf, natures?: readonly string[], compact = false): GraphNode {
+function nodeOf(
+  thing: Thing,
+  layout: Layout,
+  imageOf: ImageOf,
+  natures?: readonly string[],
+  compact = false,
+  diverging?: ReadonlySet<string>,
+): GraphNode {
   const base = { ...sizeOf(compact), ...layout.nodes[thing.id], id: thing.id, label: nodeName(thing), icon: thingIcon(thing) || undefined, image: imageOf(markOf(thing)) };
   if (isOpenGroup(thing)) return { ...base, open: true, group: thing.parent ?? undefined };
   const canOpen = opens(thing);
   const lit = litLabel(thing.lit, natures);
   const meta = nodeMeta({ ...thing, location: undefined });  // «esterno» is the canvas's own word
+  const diverges = diverging?.has(thing.id) ? 'divergenza tra profili' : '';
   return {
     ...base,
-    detail: compact ? undefined : [lit, meta].filter(Boolean).join(' · ') || undefined,
+    detail: compact ? undefined : [lit, diverges, meta].filter(Boolean).join(' · ') || undefined,
     external: thing.location === 'external',
     open: canOpen ? false : undefined,
     group: thing.group ?? undefined,
@@ -126,10 +135,11 @@ function viewLineOf(edge: ViewEdge, index: number, layout: Layout, onPath: boole
   const { style, tone } = LINES[viewEdgeKind(edge, onPath)];
   const via = viaLabel(edge.through);
   const cycle = cycleStepsPrefix(stepNumbers);
-  const label = [cycle, via, relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
+  const profile = edgeProfileLabel(edge);
+  const label = [cycle, via, profile, relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
   return {
     id, from: edge.source, to: edge.target, points: layout.edges[id], directed: true, style, tone,
-    path: onPath, label, labelShown: onPath || isViaEdge(edge) ? 'always' : 'chosen',
+    path: onPath, label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',
   };
 }
 
@@ -146,12 +156,13 @@ export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () 
   const things = inOrder(nodes, open);
   const ids = visibleIdSet(nodes, open);
   const projection = flowPathProjection(flow ?? null, ids, viewEdgeIdSet(edges));
+  const diverging = divergingNodeIds(flow ?? null);
   const kinds: LineKind[] = [
     ...projection.fallbackEdges.map(flowEdgeKind),
     ...edges.map((edge, index) => viewEdgeKind(edge, projection.pathEdgeIds.has(viewEdgeId(edge, index)))),
   ];
   return {
-    nodes: things.map(thing => nodeOf(thing, layout, imageOf, natures, compact)),
+    nodes: things.map(thing => nodeOf(thing, layout, imageOf, natures, compact, diverging)),
     edges: [
       ...projection.fallbackEdges.map(edge => flowLineOf(edge, layout)),
       ...edges.map((edge, index) => {

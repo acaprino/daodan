@@ -2,6 +2,7 @@
 import type { MapKept } from './kept.ts';
 import { normalizeNatureMode, normalizeNatures, toggleNature } from './natures.ts';
 import type { Nature, NatureMode } from './natures.ts';
+import { normalizeProfile, reconcileProfile } from './profiles.ts';
 import { closedSet, insideClosed, openWithout, thingById } from './projection.ts';
 import type { FlowSummary, View, ViewEdge } from './projection.ts';
 
@@ -16,6 +17,7 @@ export type ExplorerState = {
   natures: Nature[];
   natureMode: NatureMode;
   compact: boolean;
+  profile: string | null;
   flow: string | null;
   panel: Panel;
   warning: string | null;
@@ -31,6 +33,7 @@ export type Action =
   | { type: 'toggleNature'; nature: Nature }
   | { type: 'natureMode'; mode: NatureMode }
   | { type: 'compact'; compact: boolean }
+  | { type: 'profile'; profile: string | null }
   | { type: 'resetFilters' }
   | { type: 'flow'; ref: string | null }
   | { type: 'info' }
@@ -51,6 +54,7 @@ export function initialState(kept?: Partial<MapKept>): ExplorerState {
     natures: normalizeNatures(kept?.natures),
     natureMode: normalizeNatureMode(kept?.natureMode),
     compact: Boolean(kept?.compact),
+    profile: null,
     flow: null,
     panel: null,
     warning: null,
@@ -115,8 +119,10 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
       return { ...state, natureMode: normalizeNatureMode(action.mode) };
     case 'compact':
       return { ...state, compact: action.compact };
+    case 'profile':
+      return { ...state, profile: normalizeProfile(action.profile), selectedEdge: null, edgeInFlow: false };
     case 'resetFilters':
-      return { ...state, filter: '', natures: [] };
+      return { ...state, filter: '', natures: [], profile: null };
     case 'flow':
       if (action.ref === null) {
         return {
@@ -146,14 +152,15 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
       };
     case 'syncView': {
       const { view, refresh } = action;
+      const profile = reconcileProfile(state.profile, view.profiles);
       const hasSelected = state.selected === null || thingById(view, state.selected) !== undefined;
       const hasEdge = state.selectedEdge === null || view.edges.some((edge, index) => viewEdgeId(edge, index) === state.selectedEdge);
       const selected = hasSelected ? state.selected : null;
       const selectedEdge = hasEdge ? state.selectedEdge : null;
       const edgeInFlow = hasEdge ? state.edgeInFlow : false;
       const warning = !hasSelected && refresh ? `Non più presente nella nuova vista: ${state.selected}` : state.warning;
-      if (selected === state.selected && selectedEdge === state.selectedEdge && edgeInFlow === state.edgeInFlow && warning === state.warning) return state;
-      return { ...state, selected, selectedEdge, edgeInFlow, warning };
+      if (profile === state.profile && selected === state.selected && selectedEdge === state.selectedEdge && edgeInFlow === state.edgeInFlow && warning === state.warning) return state;
+      return { ...state, profile, selected, selectedEdge, edgeInFlow, warning };
     }
     case 'syncFlows': {
       if (state.flow === null || action.flows.some(item => item.ref === state.flow)) return state;

@@ -56,6 +56,7 @@ function ProjectDetails({ model }: { model: Model }) {
       { name: 'File analizzati', value: number(view.files) },
       { name: 'Gruppi aperti', value: number(view.open.length) },
       { name: "Flussi dai punti d'ingresso", value: number(flows.length) },
+      (view.profiles?.length ?? 0) > 0 ? { name: 'Profili', value: view.profiles!.join(', ') } : null,
       { name: 'Lacune dichiarate', value: number((view.gaps ?? []).length) },
     ]} />
     <Section title="In questa vista" level={3} icon={<Icon name="graph" />}>
@@ -78,6 +79,8 @@ function FlowDetails({ model, summary }: { model: Model; summary: FlowSummary })
     selectedEdge={state.selectedEdge}
     onSelectEdge={id => dispatch({ type: 'selectEdge', id, keepFlow: true })}
     onFocusNode={id => dispatch({ type: 'select', id })}
+    activeProfile={state.profile}
+    onSelectProfile={profile => dispatch({ type: 'profile', profile })}
   />;
 }
 

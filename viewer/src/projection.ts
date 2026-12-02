@@ -22,6 +22,7 @@ export type ViewEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean;
   evidence: EdgeEvidence[]; relations?: string[];
   through?: string[]; steps?: ViewEdge[];
+  profile?: string; condition?: string;
 };
 export type OpenGroup = {
   id: string; name: string; kind?: string; species?: string; parent: string | null;
@@ -66,11 +67,26 @@ export type FlowToProve = {
   group: string; from: string; to: string; enters: string[]; leaves: string[]; reason: string;
 };
 export type FlowGap = { site?: string; reason: string };
+export type FlowDivergenceBranch = {
+  profile: string;
+  target: string;
+  shown_target: string;
+  code_site?: string;
+  config_site?: string;
+  condition?: string;
+  grade?: string;
+};
+export type FlowDivergence = {
+  node: string;
+  shown_node: string;
+  site?: string;
+  branches: FlowDivergenceBranch[];
+};
 export type FlowDetail = {
   flow: string; entry: string; complete: boolean; steps: FlowStep[];
   profile?: string;
   variants?: { name: string; profile?: string; condition?: string }[];
-  divergences?: { node: string; shown_node: string; site?: string; branches: Record<string, unknown>[] }[];
+  divergences?: FlowDivergence[];
   groups: FlowGroup[]; to_prove: FlowToProve[]; gaps: FlowGap[];
 };
 

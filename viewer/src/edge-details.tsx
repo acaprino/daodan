@@ -15,6 +15,8 @@ export type DetailEdge = {
   evidence: Evidence[];
   through?: string[];
   steps?: DetailEdge[];
+  profile?: string;
+  condition?: string;
 };
 
 const siteOf = (at: Evidence): string => `${at.path}${at.line ? `:${at.line}` : ''}`;
@@ -26,6 +28,8 @@ export function EdgeDetailsContent({ edge, nameOf }: { edge: DetailEdge; nameOf:
     <DescriptionList items={[
       { name: 'Relazioni', value: relationCounts(edge.counts) || '—' },
       { name: 'Stato', value: proofLabel(edge.status, edge.conflict) || 'dal codice' },
+      edge.profile ? { name: 'Profilo', value: edge.profile } : null,
+      edge.condition ? { name: 'Condizione', value: edge.condition } : null,
       through.length > 0 ? { name: 'Attraversa', value: plural(through.length, 'nodo nascosto', 'nodi nascosti') } : null,
     ]} />
     {through.length > 0 && <Section title="Nodi nascosti attraversati" level={3} icon={<Icon name="layers" />}>

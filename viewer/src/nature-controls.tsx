@@ -1,9 +1,10 @@
-// Nature filter controls shared by the map and the App: multi-select «Nature» menu and «Evidenzia» / «Nascondi» switch (R14).
+// Nature, density and profile controls shared by the map and the App (R14).
 import {
-  Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger, Icon, ToggleGroup, ToggleGroupItem,
+  Button, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger, Icon, Select, ToggleGroup, ToggleGroupItem,
 } from '@acaprino/sigrid/primitives';
 import { NATURE_LABEL, NATURE_MODE_LABEL, natureMenuLabel, NATURES } from './natures.ts';
 import type { Nature, NatureMode } from './natures.ts';
+import { ALL_PROFILES, normalizeProfile, profileOptions } from './profiles.ts';
 
 type NatureControlsProps = {
   natures: readonly Nature[];
@@ -51,4 +52,18 @@ export function CompactToggle({ compact, disabled, onCompact }: CompactTogglePro
     <ToggleGroupItem value="full" disabled={disabled}>Estesa</ToggleGroupItem>
     <ToggleGroupItem value="compact" disabled={disabled}>Compatta</ToggleGroupItem>
   </ToggleGroup>;
+}
+
+type ProfileSelectProps = {
+  profiles: readonly string[];
+  profile: string | null;
+  disabled: boolean;
+  onProfile: (profile: string | null) => void;
+};
+
+// Shared profile selector (`T2.F.5`): shown when the project declares profiles, defaults to «Tutti i profili».
+export function ProfileSelect({ profiles, profile, disabled, onProfile }: ProfileSelectProps) {
+  if (profiles.length === 0) return null;
+  return <Select size="sm" aria-label="Profilo" disabled={disabled} value={profile ?? ALL_PROFILES}
+    options={profileOptions(profiles)} onValueChange={value => onProfile(normalizeProfile(value))} />;
 }

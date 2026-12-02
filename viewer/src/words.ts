@@ -119,7 +119,7 @@ const RELATIONS: Record<string, [string, string]> = {
 export const relationCounts = (counts: Record<string, number>) => Object.entries(counts).map(([kind, count]) =>
   (RELATIONS[kind] ? plural(count, ...RELATIONS[kind]) : `${kind}: ${number(count)}`)).join(', ');
 
-const PROOF: Record<string, string> = { observed: 'osservata in esecuzione', uncertain: 'incerta' };
+const PROOF: Record<string, string> = { observed: 'osservata in esecuzione', uncertain: 'incerta', declared: 'dichiarata' };
 // What proves a relation or a step, where it is not the code alone.
 export const proofLabel = (status: string | undefined, conflict = false) =>
   [PROOF[status ?? ''] ?? '', conflict && 'destinazioni in conflitto'].filter(Boolean).join(' · ');

@@ -11,8 +11,9 @@ import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
 import { flowEdgeIds } from '../src/flow-steps.ts';
 import { FLOW_ICON } from '../src/icons.ts';
 import { entryName } from '../src/names.ts';
-import { CompactToggle, NatureControls } from '../src/nature-controls.tsx';
+import { CompactToggle, NatureControls, ProfileSelect } from '../src/nature-controls.tsx';
 import { absentLabel, toggleNature } from '../src/natures.ts';
+import { divergenceSummary } from '../src/profiles.ts';
 import { focusIdsFor } from '../src/projection.ts';
 import type { FlowDetail, FlowSummary } from '../src/projection.ts';
 import { onceDrawn } from '../src/sight.ts';
@@ -67,11 +68,14 @@ const DIRECTIONS = [{ value: 'out', label: 'Dipendenze →' }, { value: 'in', la
 const DEPTHS = [{ value: '1', label: '1 livello' }, { value: '2', label: '2 livelli' }, { value: 'all', label: 'Tutto il grafo' }];
 const KINDS = [{ value: 'all', label: 'Tutte le relazioni' }, { value: 'calls', label: 'Chiamate' }, { value: 'imports', label: 'Import' }, { value: 'uses', label: 'Utilizzi' }];
 
+const EMPTY_PROFILES: readonly string[] = [];
+
 // They keep their place in every state: without a graph to filter they are disabled (R14).
 function Filters({ ready, compactFlows, onPickFlow }: {
   ready: boolean; compactFlows: boolean; onPickFlow: (summary: FlowSummary | null) => void;
 }) {
   const kept = useModelSlice(s => s.kept);
+  const profiles = useModelSlice(s => s.graph?.profiles ?? EMPTY_PROFILES);
   const flows = useModelSlice(s => s.flows);
   const activeFlowRef = useModelSlice(s => s.activeFlowRef);
   const activeFlowName = activeFlowRef ? flows.find(item => item.ref === activeFlowRef)?.name ?? null : null;
@@ -99,6 +103,8 @@ function Filters({ ready, compactFlows, onPickFlow }: {
       onToggle={nature => model.keep({ natures: toggleNature(kept.natures, nature) })}
       onMode={natureMode => model.keep({ natureMode })} />
     <CompactToggle compact={kept.graphCompact} disabled={!ready} onCompact={graphCompact => model.keep({ graphCompact })} />
+    <ProfileSelect profiles={profiles} profile={kept.graphProfile} disabled={!ready}
+      onProfile={graphProfile => model.keep({ graphProfile })} />
     <SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
       onValueChange={graphSearch => model.keep({ graphSearch })} />
     <Select size="sm" aria-label="Direzione" disabled={!ready} value={kept.graphDirection} options={DIRECTIONS}
@@ -194,13 +200,14 @@ function FlowsPane({ flows, activeRef, onPick }: {
       <Section title="Flussi" level={3} icon={<Icon name={FLOW_ICON} />} gap="xs">
         <ItemList aria-label="Flussi">
           <ItemRow title="Tutto il grafo" leading={<Icon name="all" />} current={activeRef === null} onClick={() => onPick(null)} />
-          {flows.map(flow => (
-            <ItemRow key={flow.ref} title={flow.name} description={entryName(flow.entry_kind)}
+          {flows.map(flow => {
+            const divLabel = divergenceSummary(flow.divergences);
+            return <ItemRow key={flow.ref} title={flow.name} description={entryName(flow.entry_kind)}
               leading={<Icon name={FLOW_ICON} />}
-              end={<>{!flow.complete && <Badge variant="secondary">incompleto</Badge>}<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve /></>}
+              end={<>{divLabel && <Badge variant="secondary">{divLabel}</Badge>}{!flow.complete && <Badge variant="secondary">incompleto</Badge>}<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve /></>}
               current={flow.ref === activeRef}
-              onClick={() => onPick(flow)} />
-          ))}
+              onClick={() => onPick(flow)} />;
+          })}
         </ItemList>
       </Section>
     </Column>

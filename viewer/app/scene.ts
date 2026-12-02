@@ -8,6 +8,7 @@ import type { Layout, LayoutGraph } from '../src/layoutClient.ts';
 import { legendOf, LINES } from '../src/lines.ts';
 import type { LineKind } from '../src/lines.ts';
 import { isViaEdge, litLabel } from '../src/natures.ts';
+import { divergingNodeIds } from '../src/profiles.ts';
 import { blockCount, isMoreBlock } from '../src/projection.ts';
 import type { FlowDetail, FlowEdge } from '../src/projection.ts';
 import type { ImageOf } from '../src/scene.ts';
@@ -50,24 +51,32 @@ function inOrder(nodes: readonly GraphNode[], open: readonly OpenGroup[]): Thing
   return within(null);
 }
 
-function drawn(thing: Thing, imageOf: ImageOf, layout?: Layout, natures?: readonly string[], compact = false): Drawn {
+function drawn(
+  thing: Thing,
+  imageOf: ImageOf,
+  layout?: Layout,
+  natures?: readonly string[],
+  compact = false,
+  diverging?: ReadonlySet<string>,
+): Drawn {
   const face = { id: thing.id, label: nodeName(thing), icon: iconOf(thing) || undefined, image: imageOf(markOf(thing)) };
   const place = layout ? { ...sizeOf(compact), ...layout.nodes[thing.id] } : compact && !isOpenGroup(thing) ? sizeOf(true) : {};
   if (isOpenGroup(thing)) return { ...place, ...face, open: true, group: thing.parent ?? undefined };
   const external = thing.location === 'external';
   const baseDetail = external ? thing.node_type || undefined : nodeFacts(thing);  // «esterno» is the canvas's own word
   const lit = litLabel(thing.lit, natures);
+  const diverges = diverging?.has(thing.id) ? 'divergenza tra profili' : '';
   const hiddenCount = isMoreBlock(thing) ? blockCount(thing) : undefined;
   return {
     ...place, ...face,
-    external, detail: compact ? undefined : [lit, baseDetail].filter(Boolean).join(' · ') || undefined,
+    external, detail: compact ? undefined : [lit, diverges, baseDetail].filter(Boolean).join(' · ') || undefined,
     open: opens(thing) ? false : undefined, group: thing.group ?? undefined,
     ...(hiddenCount !== undefined ? { hiddenCount } : {}),
     ...(thing.dim ? { dimmed: true } : {}),
   };
 }
 
-// Each relation is a line of its own, also between the same two things. Its words are drawn on a choice, or always on a path or contracted `… via` line.
+// Each relation is a line of its own, also between the same two things. Its words are drawn on a choice, or always on a path, profile-scoped or contracted `… via` line.
 function lineOf(edge: GraphEdge, index: number, layout?: Layout, onPath = false, stepNumbers?: readonly number[]): Line {
   const { style, tone } = LINES[kindOf(edge, onPath)];
   const id = graphEdgeId(edge, index);
@@ -75,7 +84,7 @@ function lineOf(edge: GraphEdge, index: number, layout?: Layout, onPath = false,
   const label = [cycle, relationWords(edge)].filter(Boolean).join(' · ');
   return {
     id, from: edge.source, to: edge.target, points: layout ? layout.edges[id] : undefined, directed: true,
-    style, tone, ...(onPath ? { path: true } : {}), label, labelShown: onPath || isViaEdge(edge) ? 'always' : 'chosen',
+    style, tone, ...(onPath ? { path: true } : {}), label, labelShown: onPath || isViaEdge(edge) || Boolean(edge.profile) ? 'always' : 'chosen',
   };
 }
 
@@ -114,7 +123,10 @@ export function layoutKeyOf(slice: GraphSlice): string {
   const { nodes, edges, open = [], compact } = slice;
   const things = inOrder(nodes, open);
   const projection = projectionOf(slice);
-  const edgePart = [...projection.fallbackEdges.map(edge => edge.id), ...edges.map(edge => `${edge.source}→${edge.target}`)].join(',');
+  const edgePart = [
+    ...projection.fallbackEdges.map(edge => edge.id),
+    ...edges.map(edge => `${edge.source}→${edge.target}${edge.profile ? `@${edge.profile}` : ''}`),
+  ].join(',');
   return `${compact ? 'compact|' : ''}${things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',')}|${edgePart}`;
 }
 
@@ -142,12 +154,13 @@ export function sceneOf(slice: GraphSlice, imageOf: ImageOf, layout?: Layout): S
   const { nodes, edges, open = [], natures, flow, compact = false } = slice;
   const things = inOrder(nodes, open);
   const projection = projectionOf(slice);
+  const diverging = divergingNodeIds(flow ?? null);
   const kinds: LineKind[] = [
     ...projection.fallbackEdges.map(flowKindOf),
     ...edges.map((edge, index) => kindOf(edge, projection.pathEdgeIds.has(graphEdgeId(edge, index)))),
   ];
   return {
-    nodes: things.map(thing => drawn(thing, imageOf, layout, natures, compact)),
+    nodes: things.map(thing => drawn(thing, imageOf, layout, natures, compact, diverging)),
     edges: [
       ...projection.fallbackEdges.map(edge => flowLineOf(edge, layout)),
       ...edges.map((edge, index) => {
