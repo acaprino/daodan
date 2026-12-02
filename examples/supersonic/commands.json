@@ -178,7 +178,8 @@
    "declared_in": ".devcontainer/Dockerfile:7",
    "has": "go install fyne.io/fyne/v2/cmd/fyne@latest",
    "also_in": [
-    "BUILD.md:24"
+    "BUILD.md:24",
+    "BUILD.md:49"
    ],
    "what": "Installs the fyne CLI in the development container image.",
    "in_daodan": "not measured"
@@ -229,6 +230,161 @@
    "has": "sudo apt install libmpv-dev gcc",
    "from_docs": true,
    "what": "Installs the Ubuntu build dependencies named in the build instructions.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "argv": [
+    "usermod",
+    "-aG",
+    "audio",
+    "vscode"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".devcontainer/Dockerfile:4",
+   "has": "usermod -aG audio vscode",
+   "what": "Adds the container user to the audio group in the development container image.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "argv": [
+    "sudo",
+    "apt",
+    "install",
+    "golang",
+    "libmpv-dev",
+    "gcc",
+    "libegl1-mesa-dev",
+    "xorg-dev",
+    "libwayland-dev",
+    "libxkbcommon-dev"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "BUILD.md:13",
+   "has": "sudo apt install golang libmpv-dev",
+   "from_docs": true,
+   "what": "Installs Go and the Debian build dependencies named in the build instructions.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "argv": [
+    "sudo",
+    "dnf",
+    "install",
+    "golang",
+    "mpv-devel",
+    "libX11-devel",
+    "libXcursor-devel",
+    "libXrandr-devel",
+    "libXinerama-devel",
+    "libXi-devel",
+    "libglvnd-devel",
+    "libXxf86vm-devel"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "BUILD.md:17",
+   "has": "sudo dnf install golang mpv-devel",
+   "from_docs": true,
+   "what": "Installs Go and the Fedora build dependencies named in the build instructions.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "argv": [
+    "brew",
+    "install",
+    "mpv"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "BUILD.md:53",
+   "has": "brew install mpv",
+   "from_docs": true,
+   "what": "Installs libmpv with Homebrew on macOS.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "argv": [
+    "brew",
+    "install",
+    "dylibbundler"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "BUILD.md:54",
+   "has": "brew install dylibbundler",
+   "from_docs": true,
+   "what": "Installs dylibbundler with Homebrew for the macOS bundledeps step.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "argv": [
+    "sudo",
+    "port",
+    "install",
+    "mpv",
+    "+libmpv"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "BUILD.md:57",
+   "has": "sudo port install mpv +libmpv",
+   "from_docs": true,
+   "what": "Installs mpv with the libmpv variant with MacPorts.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "argv": [
+    "sudo",
+    "port",
+    "install",
+    "dylibbundler"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "BUILD.md:58",
+   "has": "sudo port install dylibbundler",
+   "from_docs": true,
+   "what": "Installs dylibbundler with MacPorts for the macOS bundledeps step.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "github.com/supersonic-app/supersonic",
+   "root": ".",
+   "argv": [
+    "pacman",
+    "-S",
+    "mingw-w64-x86_64-mpv"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "BUILD.md:77",
+   "has": "pacman -S mingw-w64-x86_64-mpv",
+   "from_docs": true,
+   "what": "Installs libmpv in the MSYS2 terminal on Windows.",
    "in_daodan": "not measured"
   },
   {
@@ -1341,6 +1497,12 @@
    "unit": "github.com/supersonic-app/supersonic",
    "what": "res/supersonic-desktop.desktop:9 starts supersonic-desktop, a binary name that no build of this repository produces",
    "why": "make build and fyne package produce supersonic or Supersonic; the name matches the AUR package named in BUILD.md:29"
+  },
+  {
+   "class": "outside_repository",
+   "unit": "github.com/supersonic-app/supersonic",
+   "what": "the Arch Linux build (makepkg -si, yay -S supersonic-desktop) uses the PKGBUILD of the AUR repository supersonic-desktop",
+   "why": "BUILD.md:35 clones https://aur.archlinux.org/supersonic-desktop.git, which is not part of this checkout"
   }
  ]
 }

@@ -45,7 +45,17 @@
     "yaml.v3",
     "jsonpath",
     "goreleaser",
-    "go-workspace"
+    "go-workspace",
+    "golang-x-image",
+    "uniseg",
+    "pkcs8",
+    "charmbracelet-x-ansi",
+    "golang-x-sys",
+    "genproto",
+    "github-actions",
+    "homebrew",
+    "make",
+    "vhs"
    ],
    "note": "Posting 3: one binary (cmd/posting) with the TUI and the run, import, remote, locate and version subcommands; examples/grpc is a second main package of the same module; skills embeds SKILL.md; go.work (use .) makes the root a one-member Go workspace."
   },
@@ -98,7 +108,17 @@
     "syrupy",
     "pytest-xdist",
     "pytest-cov",
-    "mkdocs-material"
+    "mkdocs-material",
+    "pyperclip",
+    "sqlite",
+    "textual-dev",
+    "pyinstrument",
+    "jinja",
+    "mkdocs",
+    "uv",
+    "make",
+    "github-actions",
+    "github-pages"
    ],
    "note": "Posting 2 (2.11.2), the Python Textual version, in the same folder as the Go module; its build is hatchling with packages = [\"src/posting\"]; the docs dependency group serves the MkDocs site."
   }
@@ -632,7 +652,7 @@
     "literal": "\"save\""
    },
    {
-    "module": null,
+    "module": "github.com/darrenburns/posting/v3",
     "method": "RPC",
     "path": "/demo.v1.Greeter/SayHello",
     "at": "examples/grpc/main.go:72",
@@ -640,7 +660,7 @@
     "literal": "SayHello"
    },
    {
-    "module": null,
+    "module": "github.com/darrenburns/posting/v3",
     "method": "RPC",
     "path": "/demo.v1.Greeter/StreamGreetings",
     "at": "examples/grpc/main.go:88",
@@ -648,7 +668,7 @@
     "literal": "StreamGreetings"
    },
    {
-    "module": null,
+    "module": "github.com/darrenburns/posting/v3",
     "method": "RPC",
     "path": "/demo.v1.Greeter/CollectNames",
     "at": "examples/grpc/main.go:114",
@@ -656,7 +676,7 @@
     "literal": "CollectNames"
    },
    {
-    "module": null,
+    "module": "github.com/darrenburns/posting/v3",
     "method": "RPC",
     "path": "/demo.v1.Greeter/Chat",
     "at": "examples/grpc/main.go:137",
@@ -901,28 +921,28 @@
   },
   {
    "caller": "examples/grpc/collection/01-unary.posting.yaml:6",
-   "module": null,
+   "module": "github.com/darrenburns/posting/v3",
    "method": "RPC",
    "path": "/demo.v1.Greeter/SayHello",
    "handler": "examples/grpc/main.go::newServer"
   },
   {
    "caller": "examples/grpc/collection/02-server-stream.posting.yaml:6",
-   "module": null,
+   "module": "github.com/darrenburns/posting/v3",
    "method": "RPC",
    "path": "/demo.v1.Greeter/StreamGreetings",
    "handler": "examples/grpc/main.go::newServer"
   },
   {
    "caller": "examples/grpc/collection/03-client-stream.posting.yaml:6",
-   "module": null,
+   "module": "github.com/darrenburns/posting/v3",
    "method": "RPC",
    "path": "/demo.v1.Greeter/CollectNames",
    "handler": "examples/grpc/main.go::newServer"
   },
   {
    "caller": "examples/grpc/collection/04-bidi-stream.posting.yaml:6",
-   "module": null,
+   "module": "github.com/darrenburns/posting/v3",
    "method": "RPC",
    "path": "/demo.v1.Greeter/Chat",
    "handler": "examples/grpc/main.go::newServer"
@@ -1531,7 +1551,7 @@
  ],
  "gaps": [
   {
-   "what": "Posting is a terminal client with no HTTP server of its own; its routes are the RPC commands of the Unix-socket remote control, plus the two demo servers (examples/grpc and demo/server.py) which belong to no module",
+   "what": "Posting is a terminal client with no HTTP server of its own; its routes are the RPC commands of the Unix-socket remote control, plus the two demo servers: examples/grpc, a main package of the Go module, and demo/server.py, which belongs to no package",
    "class": "no_http_routes"
   },
   {

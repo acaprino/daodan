@@ -996,13 +996,31 @@
    "position": "external",
    "what": "OpenAPI documents, Postman collection and environment exports and Bruno folders given to an import.",
    "evidence": [
-    "cmd/posting/import.go:245",
+    "cmd/posting/import.go:246",
     "src/posting/importing/open_api.py:387"
    ],
    "proof": [
     {
-     "at": "cmd/posting/import.go:245",
+     "at": "cmd/posting/import.go:246",
      "has": "io.ReadAll(io.LimitReader(f, maxImportSize+1))"
+    }
+   ]
+  },
+  {
+   "name": "Local files of the user",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Files a request names or a person picks: upload bodies, .proto schemas, TLS CA bundles, client certificates and keys, and response bodies saved to a path.",
+   "evidence": [
+    "internal/client/upload.go:169",
+    "internal/client/grpc_schema.go:257",
+    "internal/client/tls.go:36",
+    "internal/ui/response_save.go:64"
+   ],
+   "proof": [
+    {
+     "at": "internal/client/upload.go:169",
+     "has": "os.Open(segment.path)"
     }
    ]
   },
@@ -1118,6 +1136,7 @@
     "Request editor",
     "Environment files",
     "Request senders",
+    "Local files of the user",
     "Target APIs",
     "Response viewer",
     "Response history files",
@@ -1147,6 +1166,14 @@
      "kind": "chiama",
      "cite": "internal/ui/session.go:678",
      "has": "sender.Send(ctx, call)"
+    },
+    {
+     "from": "Local files of the user",
+     "to": "Request senders",
+     "data": "upload bodies, proto schemas and TLS certificate files the request names",
+     "kind": "legge",
+     "cite": "internal/client/upload.go:169",
+     "has": "os.Open(segment.path)"
     },
     {
      "from": "Request senders",
@@ -1786,7 +1813,7 @@
      "to": "Import command",
      "data": "OpenAPI, Postman or Bruno content",
      "kind": "legge",
-     "cite": "cmd/posting/import.go:245",
+     "cite": "cmd/posting/import.go:246",
      "has": "io.ReadAll(io.LimitReader(f, maxImportSize+1))"
     },
     {
@@ -2162,7 +2189,7 @@
      "to": "Posting 2",
      "data": "pytest run with coverage of the posting package",
      "kind": "chiama",
-     "cite": "Makefile:14",
+     "cite": "Makefile:15",
      "has": "pytest --cov=posting tests/"
     },
     {
@@ -2505,7 +2532,7 @@
  "gaps": [
   {
    "what": "Posting 3 overlays without their own node: help, variables editor, curl export and import, response save, confirmation, jump mode, theme and layout choices",
-   "why": "they are parts of the Command palette and Request editor members (overlays.go, curl.go, response_save.go) and cross no boundary of their own besides the clipboard and the saved response file"
+   "why": "they are parts of the Command palette and Request editor members (overlays.go, curl.go, response_save.go) and cross no boundary of their own besides the clipboard and the saved response file (Local files of the user)"
   },
   {
    "what": "Posting 2 screens and modals other than the main screen (help screen, jump overlay, variables modal, command palette, new request modal) and Posting 2 request saving, curl import and environment switching",

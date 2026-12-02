@@ -65,12 +65,22 @@
     {
      "tool": "fyne",
      "version": "latest",
+     "declared_in": ".github/workflows/release.yml:37"
+    },
+    {
+     "tool": "fyne",
+     "version": "latest",
      "declared_in": ".devcontainer/Dockerfile:7"
     },
     {
      "tool": "xcode",
      "version": "latest",
      "declared_in": ".github/workflows/ci.yml:96"
+    },
+    {
+     "tool": "xcode",
+     "version": "latest",
+     "declared_in": ".github/workflows/release.yml:76"
     }
    ],
    "technologies": [
@@ -111,7 +121,14 @@
     "dylibbundler",
     "homebrew",
     "devcontainer",
-    "vnc"
+    "vnc",
+    "fyne-lyrics",
+    "fyne-tooltip",
+    "fyne-advanced-list",
+    "imaging",
+    "dominantcolor",
+    "google-uuid",
+    "make"
    ],
    "start": {
     "command": "./supersonic",
@@ -500,7 +517,7 @@
     "path": "/ping",
     "handler": "backend/ipc/server.go:83",
     "at": "backend/ipc/api.go:10",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -508,7 +525,7 @@
     "path": "/transport/play",
     "handler": "backend/ipc/server.go:91",
     "at": "backend/ipc/api.go:11",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -516,7 +533,7 @@
     "path": "/transport/play-album",
     "handler": "backend/ipc/server.go:116",
     "at": "backend/ipc/api.go:12",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -524,7 +541,7 @@
     "path": "/transport/play-playlist",
     "handler": "backend/ipc/server.go:117",
     "at": "backend/ipc/api.go:13",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -532,7 +549,7 @@
     "path": "/transport/play-track",
     "handler": "backend/ipc/server.go:118",
     "at": "backend/ipc/api.go:14",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -540,7 +557,7 @@
     "path": "/transport/search-album",
     "handler": "backend/ipc/server.go:123",
     "at": "backend/ipc/api.go:15",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -548,7 +565,7 @@
     "path": "/transport/search-playlist",
     "handler": "backend/ipc/server.go:141",
     "at": "backend/ipc/api.go:16",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -556,7 +573,7 @@
     "path": "/transport/search-track",
     "handler": "backend/ipc/server.go:167",
     "at": "backend/ipc/api.go:17",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -564,7 +581,7 @@
     "path": "/transport/playpause",
     "handler": "backend/ipc/server.go:93",
     "at": "backend/ipc/api.go:18",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -572,7 +589,7 @@
     "path": "/transport/pause",
     "handler": "backend/ipc/server.go:92",
     "at": "backend/ipc/api.go:19",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -580,7 +597,7 @@
     "path": "/transport/stop",
     "handler": "backend/ipc/server.go:94",
     "at": "backend/ipc/api.go:20",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -588,7 +605,7 @@
     "path": "/transport/pause-after-current",
     "handler": "backend/ipc/server.go:95",
     "at": "backend/ipc/api.go:21",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -596,7 +613,7 @@
     "path": "/transport/previous",
     "handler": "backend/ipc/server.go:98",
     "at": "backend/ipc/api.go:22",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -604,7 +621,7 @@
     "path": "/transport/next",
     "handler": "backend/ipc/server.go:99",
     "at": "backend/ipc/api.go:23",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -612,7 +629,7 @@
     "path": "/transport/timepos",
     "handler": "backend/ipc/server.go:100",
     "at": "backend/ipc/api.go:24",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -620,7 +637,7 @@
     "path": "/transport/seek-by",
     "handler": "backend/ipc/server.go:101",
     "at": "backend/ipc/api.go:25",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -628,7 +645,7 @@
     "path": "/volume",
     "handler": "backend/ipc/server.go:102",
     "at": "backend/ipc/api.go:26",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -636,7 +653,7 @@
     "path": "/volume/adjust",
     "handler": "backend/ipc/server.go:111",
     "at": "backend/ipc/api.go:27",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -644,7 +661,7 @@
     "path": "/window/show",
     "handler": "backend/ipc/server.go:84",
     "at": "backend/ipc/api.go:28",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -652,7 +669,7 @@
     "path": "/window/reload-theme",
     "handler": "backend/ipc/server.go:87",
     "at": "backend/ipc/api.go:29",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -660,7 +677,7 @@
     "path": "/window/quit",
     "handler": "backend/ipc/server.go:88",
     "at": "backend/ipc/api.go:30",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -668,7 +685,7 @@
     "path": "/current_track",
     "handler": "backend/ipc/server.go:184",
     "at": "backend/ipc/api.go:31",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -676,7 +693,7 @@
     "path": "/current_track/rate",
     "handler": "backend/ipc/server.go:191",
     "at": "backend/ipc/api.go:32",
-    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic"
+    "transport": "HTTP over a Unix socket or the Windows named pipe \\\\.\\pipe\\supersonic<user name>"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -1503,7 +1520,7 @@
   },
   "Lyrics cache": {
    "kind": "filesystem",
-   "path_note": "<cache dir>/<hash>.txt for LRCLIB lyrics",
+   "path_note": "<cache dir>/lrclib/<hash>.txt for LRCLIB lyrics",
    "declared_in": "backend/lrclib.go:40",
    "writes": [
     "backend/lrclib.go:62"
@@ -1525,7 +1542,7 @@
   },
   "Equalizer presets": {
    "kind": "filesystem",
-   "path_note": "<config dir>/<eqPresetsDir>/<name>.json",
+   "path_note": "<config dir>/eq_presets/<name>.json",
    "declared_in": "backend/eqpresets.go:31",
    "writes": [
     "backend/eqpresets.go:122"
@@ -1701,10 +1718,6 @@
   {
    "what": "the Subsonic jukebox player is unreachable",
    "why": "backend/player/jukebox/jukeboxplayer.go is constructed nowhere at this commit"
-  },
-  {
-   "what": "the eqPresetsDir constant value was not looked up",
-   "why": "the store path note keeps the constant name; backend/eqpresets.go:31 joins it to the config dir"
   },
   {
    "what": "screen entry points list the pages of the router and the main dialogs only",

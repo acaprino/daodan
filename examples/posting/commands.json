@@ -36,9 +36,6 @@
     "download"
    ],
    "inside": ".agents/setup",
-   "env": {
-    "GOTOOLCHAIN": "local"
-   },
    "needs": {
     "tools": [
      {
@@ -47,7 +44,7 @@
      }
     ]
    },
-   "note": "Run through the script's step function; GOTOOLCHAIN=local is exported at line 47.",
+   "note": "Run through the script's step function, after the script exports GOTOOLCHAIN=local at line 47.",
    "source": "project",
    "grade": "dichiarato",
    "declared_in": ".agents/setup:50",
@@ -181,7 +178,10 @@
    "declared_in": "CONTRIBUTING.md:39",
    "has": "go build -o posting ./cmd/posting",
    "what": "Builds the posting binary at the repository root.",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "also_in": [
+    "docs/guide/index.md:46"
+   ]
   },
   {
    "kind": "builds",
@@ -298,6 +298,27 @@
    "in_daodan": "not measured"
   },
   {
+   "kind": "tests",
+   "unit": "github.com/darrenburns/posting/v3",
+   "root": ".",
+   "argv": [
+    "go",
+    "test",
+    "./examples/grpc",
+    "-v"
+   ],
+   "runner": "go test",
+   "scope": "integration",
+   "evidence": "examples/grpc/main_test.go:23",
+   "from_docs": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "examples/grpc/README.md:92",
+   "has": "go test ./examples/grpc -v",
+   "what": "Starts the gRPC playground on a free local port and runs the example collection against it.",
+   "in_daodan": "not measured"
+  },
+  {
    "kind": "starts",
    "unit": "github.com/darrenburns/posting/v3",
    "root": ".",
@@ -361,17 +382,14 @@
    "interactive": true,
    "port": null,
    "surface": "tui",
-   "note": "Socket in $XDG_RUNTIME_DIR/posting or $TMPDIR/posting-<uid>, no TCP port.",
-   "source": "proposal",
-   "grade": "proposto",
-   "rests_on": [
-    "cmd/posting/main.go:113",
-    "internal/config/config.go:156",
-    "internal/remote/server.go:48"
-   ],
-   "why": "The server is not a separate process: run() listens on the Unix socket when cfg.Settings.RemoteControl.Enabled, which Defaults sets to true.",
+   "note": "The server is not a separate process: run() listens on the Unix socket when remote_control.enabled, true by default (cmd/posting/main.go:113, internal/config/config.go:156, docs/guide/remote_control.md:129); socket in $XDG_RUNTIME_DIR/posting or $TMPDIR/posting-<uid>, no TCP port.",
+   "source": "project",
+   "grade": "dichiarato",
    "what": "Starts the remote control server, which is part of every Posting 3 TUI started with remote_control enabled (the default).",
-   "in_daodan": "not measured"
+   "in_daodan": "not measured",
+   "from_docs": true,
+   "declared_in": "CONTRIBUTING.md:33",
+   "has": "go run ./cmd/posting"
   },
   {
    "kind": "starts",
@@ -758,7 +776,7 @@
      },
      {
       "name": "make",
-      "at": "Makefile:13"
+      "at": "Makefile:14"
      }
     ],
     "env": [
@@ -796,7 +814,7 @@
    "note": "$(run) and $(ARGS) are defined by no file; under uv run make they expand to nothing.",
    "source": "project",
    "grade": "dichiarato",
-   "declared_in": "Makefile:14",
+   "declared_in": "Makefile:15",
    "has": "pytest --cov=posting tests/ --cov-report term-missing",
    "what": "The pytest line of make test-ci.",
    "in_daodan": "not measured"
@@ -817,14 +835,14 @@
     "tools": [
      {
       "name": "make",
-      "at": "Makefile:2"
+      "at": "Makefile:3"
      }
     ]
    },
    "note": "CONTRIBUTING.md:97 runs it as uv run make test.",
    "source": "project",
    "grade": "dichiarato",
-   "declared_in": "Makefile:2",
+   "declared_in": "Makefile:3",
    "has": "test:",
    "what": "Runs the parallel tests with 24 xdist workers, then the tests marked serial, with combined coverage.",
    "in_daodan": "not measured"
@@ -851,7 +869,7 @@
    "surface": "tui",
    "source": "project",
    "grade": "dichiarato",
-   "declared_in": "Makefile:3",
+   "declared_in": "Makefile:4",
    "has": "-n 24 -m \"not serial\"",
    "what": "Parallel part of make test.",
    "in_daodan": "not measured"
@@ -879,7 +897,7 @@
    "surface": "tui",
    "source": "project",
    "grade": "dichiarato",
-   "declared_in": "Makefile:4",
+   "declared_in": "Makefile:5",
    "has": "-m serial $(ARGS)",
    "what": "Serial part of make test.",
    "in_daodan": "not measured"
@@ -899,7 +917,7 @@
    "note": "It accepts new snapshots; CONTRIBUTING.md:104 asks to inspect the report first.",
    "source": "project",
    "grade": "dichiarato",
-   "declared_in": "Makefile:7",
+   "declared_in": "Makefile:8",
    "has": "test-snapshot-update:",
    "what": "Runs the same tests and rewrites the SVG snapshots that changed.",
    "in_daodan": "not measured"
@@ -1503,7 +1521,7 @@
   {
    "class": "other_kind",
    "unit": "github.com/darrenburns/posting/v3",
-   "what": "gofmt check (test.yml:24-27), go vet ./... (test.yml:29), goreleaser check (test.yml:44), goreleaser release --clean (release.yml:28), the Homebrew cask install check (release.yml:49-52), make docs-screens (Makefile:19-20) and make readme-demo (Makefile:24-25)",
+   "what": "gofmt check (test.yml:24-27), go vet ./... (test.yml:29), goreleaser check (test.yml:44), goreleaser release --clean (release.yml:28), the Homebrew cask install check (release.yml:49-52), goreleaser release --snapshot --clean (documented at CONTRIBUTING.md:130), make docs-screens (Makefile:19-20) and make readme-demo (Makefile:24-25)",
    "why": "lint, release and documentation-media commands are none of the five kinds"
   },
   {
@@ -1522,7 +1540,7 @@
    "class": "no_login",
    "unit": null,
    "what": "Posting has no sign-in of its own",
-   "why": "it is a local client; OAuth 2 and the other auth settings sign requests in to the user's target APIs, and the remote control socket is protected by a private 0700 directory and 0600 socket, not by a login"
+   "why": "it is a local client; OAuth 2 and the other auth settings sign requests in to the user's target APIs, and the remote control socket is protected by a private 0700 directory and 0600 socket, not by a login; the Sample API demo's POST /auth/login returns a canned token and no route checks it (demo/server.py:78)"
   },
   {
    "class": "no_ui_tests",
@@ -1564,7 +1582,7 @@
    "class": "outside_repository",
    "unit": "github.com/darrenburns/posting/v3",
    "what": "the Homebrew tap repository darrenburns/homebrew-homebrew and the 2.x branch where Posting 2 is maintained",
-   "why": "GoReleaser writes the cask to another repository (.goreleaser.yaml:38-40) and CONTRIBUTING.md:28 sends Python fixes to another branch"
+   "why": "GoReleaser writes the cask to another repository (.goreleaser.yaml:38-40) and CONTRIBUTING.md:79 sends Python fixes to another branch"
   }
  ]
 }

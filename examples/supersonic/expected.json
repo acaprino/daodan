@@ -167,10 +167,6 @@
    "why": "binary"
   },
   {
-   "path": ".devcontainer/login.keyring",
-   "why": "binary"
-  },
-  {
    "path": "README.md",
    "why": "documentation"
   },
@@ -250,7 +246,11 @@
      "darwin",
      "windows",
      "linux"
-    ]
+    ],
+    "replace": {
+     "fyne.io/fyne/v2": "github.com/dweymouth/fyne/v2",
+     "github.com/go-audio/wav": "github.com/dweymouth/go-wav"
+    }
    }
   }
  ],
@@ -589,7 +589,7 @@
  "connections": [
   {
    "kind": "ipc-command",
-   "key": "GET http://supersonic/transport/* over $XDG_RUNTIME_DIR/supersonic.sock or \\\\.\\pipe\\supersonic",
+   "key": "GET http://supersonic/transport/* over $XDG_RUNTIME_DIR/supersonic.sock or \\\\.\\pipe\\supersonic<user name>",
    "provided_by": [
     "github.com/supersonic-app/supersonic"
    ],

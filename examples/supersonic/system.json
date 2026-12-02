@@ -428,7 +428,7 @@
     "backend/ipc/conn_other.go",
     "backend/ipc/conn_windows.go"
    ],
-   "what": "HTTP API served over a Unix socket ($XDG_RUNTIME_DIR/supersonic.sock or /tmp) or the Windows named pipe \\\\.\\pipe\\supersonic, through which another instance controls playback and the window.",
+   "what": "HTTP API served over a Unix socket ($XDG_RUNTIME_DIR/supersonic.sock or /tmp) or the Windows named pipe \\\\.\\pipe\\supersonic<user name>, through which another instance controls playback and the window.",
    "routes": [
     "GET /ping",
     "GET /transport/play",
@@ -2776,6 +2776,10 @@
   {
    "what": ".devcontainer/login.keyring, .devcontainer/init-keychain.sh lines 2-3 and the LegacyAuth lines of .devcontainer/default-config.toml were not read",
    "why": "they hold or set demo credentials"
+  },
+  {
+   "what": "the hosts of artist images are not a node",
+   "why": "backend/imagemanager.go:220 loads whatever artist image URL the music server's artist info returns (fyne.LoadResourceFromURLString), so the host depends on the server and its metadata agents"
   }
  ]
 }
