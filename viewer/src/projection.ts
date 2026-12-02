@@ -5,11 +5,16 @@ import { frameworkMark } from './marks.ts';
 export type Evidence = { path: string; line?: number };
 export type EdgeEvidence = Evidence & { target?: string; kind?: string; key?: string };
 export type Technology = { id?: string; mark: string; name: string; category: string; evidence: Evidence[] };
+export type ScreenFlow = {
+  ref: string; name: string; entry?: string; entry_kind: string; complete: boolean; steps: number;
+  event?: string; site?: string;
+};
 export type ViewNode = {
   id: string; name: string; kind: string; species?: string; files: string[]; location: string; status?: string;
   group: string | null; level?: string; node_type?: string | null; responsibility?: string; provenance?: string;
   lines?: number[]; members?: string[]; mark?: string | null; freshness?: string;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
+  surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
   lit?: number; dim?: boolean;
   manual?: boolean; conflict?: boolean;
 };
@@ -21,6 +26,7 @@ export type ViewEdge = {
 export type OpenGroup = {
   id: string; name: string; kind?: string; species?: string; parent: string | null;
   projects?: Technology[]; other_dependencies?: number;
+  surface?: string; ui_kind?: string; technology?: string; root?: string;
 };
 export type ViewGap = { refs?: string[]; reason: string; site?: string };
 export type View = {

@@ -4,16 +4,17 @@ import { Button, Cluster, Column, Heading, Icon, Section, Text } from '@acaprino
 import { DescriptionList, Note } from '@acaprino/sigrid/components';
 import { Inspector } from '@acaprino/sigrid/layout';
 import { EdgeDetailsContent } from './edge-details.tsx';
+import { FLOW_ICON } from './icons.ts';
 import { List, Listed } from './listed.tsx';
 import { Mark } from './mark.tsx';
 import type { Model } from './model.ts';
 import { entryName, headOf, kindOf, nodeName, stepMeta, thingName } from './names.ts';
 import { isOpenGroup, markOf, opens, thingById } from './projection.ts';
-import type { Evidence, FlowSummary, Technology, Thing, View } from './projection.ts';
+import type { Evidence, FlowSummary, ScreenFlow, Technology, Thing, View } from './projection.ts';
 import { imageOf } from './server.ts';
 import { shownDetails, viewEdgeId } from './state.ts';
 import { Loading } from './states.tsx';
-import { CATEGORY_LABEL, FRESHNESS_LABEL, LINK_LABEL, MORE, number, proofLabel, PROVENANCE_LABEL, relationCounts, STATUS_LABEL } from './words.ts';
+import { CATEGORY_LABEL, FRESHNESS_LABEL, LINK_LABEL, MORE, number, plural, proofLabel, PROVENANCE_LABEL, relationCounts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
 
 const STEPS = 40, LINKS = 20;
 
@@ -94,6 +95,26 @@ function FlowDetails({ model, summary }: { model: Model; summary: FlowSummary })
   </>;
 }
 
+function ScreenFlows({ model, flows }: { model: Model; flows: readonly ScreenFlow[] }) {
+  const known = new Set(model.flows.map(item => item.ref));
+  const openFlow = (ref: string) => {
+    model.dispatch({ type: 'select', id: null });
+    model.dispatch({ type: 'flow', ref });
+  };
+  return <Section title="Flussi della schermata" level={3} icon={<Icon name={FLOW_ICON} />}>
+    {flows.length > 0 ? <Listed label="Flussi della schermata" more={MORE.flows} items={flows.map(flow => {
+      const meta = [flow.event, flow.site, plural(flow.steps, 'passo', 'passi'), flow.complete ? '' : 'incompleto'].filter(Boolean).join(' · ');
+      return <Column gap="xs">
+        <Cluster>
+          <Text pre>{flow.name}</Text>
+          {known.has(flow.ref) && <Button size="sm" variant="ghost" onClick={() => openFlow(flow.ref)}>Apri flusso</Button>}
+        </Cluster>
+        {meta && <Text variant="note" pre>{meta}</Text>}
+      </Column>;
+    })} /> : <Text as="p" variant="muted">Nessun flusso collegato a questa schermata.</Text>}
+  </Section>;
+}
+
 function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
   const { view, visible } = model;
   if (!view) return null;
@@ -110,7 +131,13 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
     <DescriptionList items={[
       { name: 'Tipo', value: kindOf(thing) },
       node ? { name: 'Posizione', value: node.location === 'external' ? 'esterno' : 'interno' } : null,
+      thing.surface ? { name: 'Superficie', value: SURFACE_LABEL[thing.surface] ?? thing.surface } : null,
+      thing.ui_kind ? { name: 'Ruolo UI', value: UI_KIND_LABEL[thing.ui_kind] ?? thing.ui_kind } : null,
+      thing.technology ? { name: 'Tecnologia UI', value: thing.technology } : null,
+      thing.root ? { name: 'Cartella', value: thing.root, code: true } : null,
       open ? { name: 'Elementi dentro', value: number(heldCount) } : null,
+      node && node.kind === 'applicazione' && node.members ? { name: 'Schermate', value: number(node.members.length) } : null,
+      node && node.kind === 'schermata' && node.flows ? { name: 'Flussi', value: number(node.flows.length) } : null,
       lines ? { name: 'Righe', value: lines, code: true } : null,
       node && node.kind === 'file' && node.files[0] ? { name: 'Percorso', value: node.files[0], code: true } : null,
       node && node.kind !== 'file' && node.kind !== 'symbol' && node.files.length > 0 ? { name: 'File assegnati', value: number(node.files.length) } : null,
@@ -118,6 +145,7 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
       node?.status ? { name: 'Stato', value: STATUS_LABEL[node.status] ?? node.status } : null,
       node?.freshness ? { name: 'Scheda', value: FRESHNESS_LABEL[node.freshness] ?? node.freshness } : null,
     ]} />
+    {node && node.kind === 'schermata' && <ScreenFlows model={model} flows={node.flows ?? []} />}
     {thing.projects && <Technologies items={thing.projects} others={thing.other_dependencies} />}
     {related.length > 0 && <Section title="Collegamenti visibili" level={3} icon={<Icon name="link" />}>
       <Listed label="Collegamenti visibili" first={LINKS} more={MORE.links} items={related.map(edge => {

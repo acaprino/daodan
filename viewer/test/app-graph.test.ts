@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildCounts, endName, filtersOn, graphKey, graphQuery, graphVerdict, isOpenGroup, isUncertain, proofName, levelsName, nodeById, nodeFacts, nodeName, openWithout, relationWords, rootOf,
+  buildCounts, endName, filtersOn, graphKey, graphQuery, graphVerdict, isOpenGroup, isUncertain, proofName, levelsName, nodeById, nodeFacts, nodeName, opens, openWithout, relationWords, rootOf,
   shownNatures, shownOpen, thingById, toggledGroup, visibleGraph,
 } from '../app/graph.ts';
 import type { Graph, GraphNode } from '../app/graph.ts';
@@ -101,4 +101,21 @@ test('nature filter shapes query params, cache key, filter state, via words and 
   const stored = JSON.stringify({ natures: ['fisico', 'bogus', 'dati'], natureMode: 'hide' });
   const loaded = readKept(() => ({ getItem: (k: string) => (k === STORAGE ? stored : null), setItem: () => {} }) as unknown as Storage);
   assert.deepEqual([loaded.kept.natures, loaded.kept.natureMode], [['dati', 'fisico'], 'hide']);
+});
+
+test('persone UI nodes expose expandable applications, screen flow counts, levels, and UI relations', () => {
+  const appNode = node('applicazione:shop-web', {
+    name: 'Shop Web', kind: 'applicazione', species: 'applicazione', files: [], status: 'inferred',
+    surface: 'web', members: ['schermata:shop-web/checkout', 'schermata:shop-web/cart'],
+  });
+  const screenNode = node('schermata:shop-web/checkout', {
+    name: 'checkout', kind: 'schermata', species: 'schermata', files: [], status: 'confirmed',
+    flows: [{ ref: 'flow:pay', name: 'Paga', entry_kind: 'azione', complete: true, steps: 2 }],
+  });
+  assert.equal(opens(appNode), true);
+  assert.equal(opens(screenNode), false);
+  assert.equal(nodeFacts(appNode), 'Web · 2 schermate · inferito');
+  assert.equal(nodeFacts(screenNode), '1 flusso · confermato');
+  assert.equal(levelsName({ ...graph, levels: ['persone', 'codice', 'fisico'] }), 'Persone · Codice · Fisico');
+  assert.equal(relationWords({ counts: { on: 1, triggers: 2 } }), '1 esecuzione su, 2 attivazioni');
 });

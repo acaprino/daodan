@@ -66,6 +66,7 @@ const rest = (n: number, one: string, many: string, other: 'altro' | 'altra' = '
   (n === 1 ? `1 ${other} ${one}` : `${other === 'altra' ? 'Altre' : 'Altri'} ${number(n)} ${many}`);
 export const MORE = {
   steps: (n: number) => rest(n, 'passo', 'passi'),
+  flows: (n: number) => rest(n, 'flusso', 'flussi'),
   links: (n: number) => rest(n, 'collegamento', 'collegamenti'),
   evidence: (n: number) => rest(n, 'evidenza', 'evidenze', 'altra'),
   files: (n: number) => rest(n, 'file', 'file'),
@@ -83,6 +84,13 @@ export const MORE = {
 export const TYPE_LABEL: Record<string, string> = {
   component: 'componente', feature: 'funzionalità', external: 'esterno', build: 'unità di build', directory: 'cartella',
   file: 'file', symbol: 'simbolo', store: 'dato', group: 'gruppo', more: 'gruppo', virtual: 'fuori dalle unità di build',
+  dispositivo: 'dispositivo', applicazione: 'applicazione', schermata: 'schermata',
+};
+export const SURFACE_LABEL: Record<string, string> = {
+  web: 'Web', webview: 'WebView', desktop: 'Desktop', tui: 'Terminale', android: 'Android', ios: 'iOS', windows: 'Windows',
+};
+export const UI_KIND_LABEL: Record<string, string> = {
+  app: 'applicazione', docs: 'documentazione', workbench: 'workbench',
 };
 export const STATUS_LABEL: Record<string, string> = { confirmed: 'confermato', inferred: 'inferito', incomplete: 'incompleto', proposed: 'proposto' };
 export const FRESHNESS_LABEL: Record<string, string> = {
@@ -91,7 +99,7 @@ export const FRESHNESS_LABEL: Record<string, string> = {
 };
 export const PROVENANCE_LABEL: Record<string, string> = {
   build: 'strumento di build', declared: 'dichiarato dal progetto', proposed: 'proposto dal modello', virtual: 'nessuno strumento di build lo nomina',
-  registry: 'registro delle tecnologie',
+  registry: 'registro delle tecnologie', ui: 'rilevazione UI',
 };
 export const ENTRY_LABEL: Record<string, string> = { azione: 'azione dell\'utente', rotta: 'rotta', 'lavoro pianificato': 'lavoro pianificato' };
 // The categories of the technology registry.
@@ -100,13 +108,13 @@ export const CATEGORY_LABEL: Record<string, string> = { framework: 'framework', 
 // What a line does, from where it starts.
 export const LINK_LABEL: Record<string, string> = {
   chiama: 'chiama', scrive: 'scrive', legge: 'legge', attiva: 'attiva', usa: 'usa', trasferisce: 'trasferisce',
-  'stessa informazione': 'stessa informazione', on: 'gira su',
+  'stessa informazione': 'stessa informazione', on: 'gira su', triggers: 'attiva',
   imports: 'importa', calls: 'chiama', uses: 'usa', declares: 'dichiara', reads: 'legge', writes: 'scrive', route: 'rotta',
 };
 // How many of each kind a relation counts: «2 chiamate, 1 import».
 const RELATIONS: Record<string, [string, string]> = {
   calls: ['chiamata', 'chiamate'], imports: ['import', 'import'], uses: ['utilizzo', 'utilizzi'], reads: ['lettura', 'letture'],
-  declares: ['dichiarazione', 'dichiarazioni'],
+  declares: ['dichiarazione', 'dichiarazioni'], on: ['esecuzione su', 'esecuzioni su'], triggers: ['attivazione', 'attivazioni'],
 };
 export const relationCounts = (counts: Record<string, number>) => Object.entries(counts).map(([kind, count]) =>
   (RELATIONS[kind] ? plural(count, ...RELATIONS[kind]) : `${kind}: ${number(count)}`)).join(', ');

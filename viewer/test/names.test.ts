@@ -60,3 +60,23 @@ test('an entry the interface has no word for keeps its own', () => {
   assert.equal(entryName('azione'), "azione dell'utente");
   assert.equal(entryName('altro ingresso'), 'altro ingresso');
 });
+
+test('persone UI nodes use their Italian labels, icons, and flow list pluralization', () => {
+  const appNode: ViewNode = {
+    id: 'applicazione:shop-web', name: 'Shop Web', kind: 'applicazione', species: 'applicazione',
+    files: [], location: 'internal', status: 'inferred', group: null, surface: 'web',
+  };
+  const screenNode: ViewNode = {
+    id: 'schermata:shop-web/checkout', name: 'checkout', kind: 'schermata', species: 'schermata',
+    files: [], location: 'internal', status: 'confirmed', group: 'applicazione:shop-web',
+  };
+  const deviceNode: ViewNode = {
+    id: 'dispositivo:browser', name: 'Browser', kind: 'dispositivo', species: 'dispositivo',
+    files: [], location: 'external', status: 'inferred', group: null,
+  };
+  assert.deepEqual(headOf(VIEW, appNode), { title: 'Dettaglio', name: 'Shop Web', icon: 'structure' });
+  assert.deepEqual(headOf(VIEW, screenNode), { title: 'Dettaglio', name: 'checkout', icon: 'layout' });
+  assert.deepEqual(headOf(VIEW, deviceNode), { title: 'Dettaglio', name: 'Browser', icon: 'device' });
+  assert.deepEqual([MORE.flows(1), MORE.flows(3)], ['1 altro flusso', 'Altri 3 flussi']);
+  assert.equal(relationCounts({ on: 1, triggers: 2 }), '1 esecuzione su, 2 attivazioni');
+});

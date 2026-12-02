@@ -37,9 +37,10 @@ def opened(query: dict) -> tuple[str, ...]:
     return tuple(sorted(set(groups)))
 
 
-def view_params(query: dict) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...] | None, str, str | None]:
+def view_params(query: dict) -> tuple[tuple[str, ...] | None, tuple[str, ...], tuple[str, ...] | None, str, str | None]:
     """Parse and validate `levels`, `open`, `natures`, `mode` and `profile` for `app_view.view`."""
-    shown = app_view.levels(listed(query, "levels", "levels is a JSON list of levels"))
+    raw_levels = listed(query, "levels", "levels is a JSON list of levels")
+    shown = None if raw_levels is None else app_view.levels(raw_levels)
     groups = opened(query)
     natures = listed(query, "natures", "natures is a JSON list of natures")
     natures_key = None if natures is None else tuple(app_view.natures_asked(natures))

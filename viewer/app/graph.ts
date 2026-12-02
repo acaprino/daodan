@@ -3,9 +3,11 @@ import { frameworkMark } from '../src/marks.ts';
 import { natureParams, normalizeNatures, viaLabel } from '../src/natures.ts';
 import type { Nature } from '../src/natures.ts';
 import { isMoreBlock, openWithout as openWithoutShared, toggledGroup as toggledGroupShared } from '../src/projection.ts';
-import { number, plural, proofLabel, relationCounts, STATUS_LABEL } from '../src/words.ts';
+import type { ScreenFlow } from '../src/projection.ts';
+import { number, plural, proofLabel, relationCounts, STATUS_LABEL, SURFACE_LABEL } from '../src/words.ts';
 import type { Kept } from './storage.ts';
 
+export type { ScreenFlow };
 export type Evidence = { path: string; line?: number };
 export type EdgeEvidence = Evidence & { target?: string; kind?: string; key?: string };
 export type Technology = { mark: string; name: string; category: string; evidence: Evidence[] };
@@ -13,6 +15,7 @@ export type GraphNode = {
   id: string; name: string; kind: string; species?: string; files: string[]; location: string; status?: string; group: string | null; level?: string;
   node_type?: string | null; responsibility?: string; provenance?: string; lines?: number[]; members?: string[]; mark?: string | null;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
+  surface?: string; ui_kind?: string; technology?: string; root?: string; flows?: ScreenFlow[];
   lit?: number; dim?: boolean;
   manual?: boolean; conflict?: boolean;  // a name or a description chosen by hand in the project file, and an open conflict on it
 };
@@ -21,7 +24,10 @@ export type GraphEdge = {
   through?: string[]; steps?: GraphEdge[];
 };
 // A group open in place: `parent` is the open group that holds it, which comes before it.
-export type OpenGroup = { id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number };
+export type OpenGroup = {
+  id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number;
+  surface?: string; ui_kind?: string; technology?: string; root?: string;
+};
 export type Graph = {
   grouping: string; nodes: GraphNode[]; open: OpenGroup[]; edges: GraphEdge[]; files: number; levels?: string[];
   natures?: string[]; mode?: string; absent?: string[];
@@ -102,6 +108,19 @@ export const nodeState = (n: GraphNode) => (n.location === 'external' ? 'esterno
 export function nodeFacts(n: GraphNode): string {
   if (n.location === 'external') return [n.node_type, 'esterno'].filter(Boolean).join(' · ');
   if (isMoreBlock(n) && n.files.length === 0 && (n.members?.length ?? 0) > 0) return `${n.members!.length} elementi · ${nodeState(n)}`;
+  if (n.kind === 'applicazione') {
+    return [
+      n.surface ? (SURFACE_LABEL[n.surface] ?? n.surface) : '',
+      n.members?.length ? plural(n.members.length, 'schermata', 'schermate') : '',
+      nodeState(n),
+    ].filter(Boolean).join(' · ');
+  }
+  if (n.kind === 'schermata') {
+    return [
+      n.flows ? plural(n.flows.length, 'flusso', 'flussi') : '',
+      nodeState(n),
+    ].filter(Boolean).join(' · ');
+  }
   return n.kind === 'symbol' ? ['righe ' + (n.lines ?? []).join('–'), n.members ? `${n.members.length} simboli` : '', n.node_type].filter(Boolean).join(' · ')
     : `${n.files.length} file · ${nodeState(n)}`;
 }

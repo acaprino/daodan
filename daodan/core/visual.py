@@ -738,6 +738,7 @@ def _ui_nodes(
                provenance="ui", status="inferred", surface=surface, ui_kind=ui_kind, technology=tech, root=root)
         memberships.append({"member": app_ref, "group": dev_ref, "view": "logical"})
         relation("contains", dev_ref, app_ref, "inferred")
+        relation("on", app_ref, dev_ref, "inferred")
         if mod_ref := _module_for_root(graph, by_id, root):
             relation("uses", app_ref, mod_ref, "confirmed")
 

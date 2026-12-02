@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList } from '@acaprino/sigrid/components';
 import { EdgeDetailsContent } from '../src/edge-details.tsx';
+import { FLOW_ICON } from '../src/icons.ts';
 import { Fold, FoldedList, List, Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
 import { isMoreBlock } from '../src/projection.ts';
@@ -10,9 +11,9 @@ import { Failed, Loading } from '../src/states.tsx';
 import { CATEGORY_LABEL, MORE, number } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
 import { endName, graphEdgeId, isOpenGroup, markOf, nodeFacts, nodeName, opens, responsibilityOf, thingById } from './graph.ts';
-import type { Graph, GraphNode, Technology, Thing } from './graph.ts';
+import type { Graph, GraphNode, ScreenFlow, Technology, Thing } from './graph.ts';
 import {
-  callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, shortPath, siteOf, stateOf, symbolRows, whatIs,
+  callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, screenFlowRows, shortPath, siteOf, stateOf, symbolRows, whatIs,
 } from './group.ts';
 import type { Row } from './group.ts';
 import { short } from './repository.ts';
@@ -96,6 +97,17 @@ function Files({ graph, n }: { graph: Graph; n: GraphNode }) {
   </Section>;
 }
 
+function ScreenFlows({ flows }: { flows: readonly ScreenFlow[] }) {
+  const rows = screenFlowRows(flows);
+  return <Section title="Flussi della schermata" level={3} icon={<Icon name={FLOW_ICON} />}>
+    {rows.length > 0
+      ? <Listed label="Flussi della schermata" items={rows.map(line)} more={MORE.flows} />
+      : muted('Nessun flusso collegato a questa schermata.')}
+  </Section>;
+}
+
+const UI_KINDS = new Set(['applicazione', 'schermata', 'dispositivo']);
+
 function GroupDetails({ id }: { id: string }) {
   const graph = useModelSlice(s => s.graph), thing = thingById(graph, id);
   if (!graph || !thing) return muted(GONE);
@@ -118,6 +130,7 @@ function GroupDetails({ id }: { id: string }) {
         && <FoldedList label={`Prove delle chiamate (${number(proven.length)})`} items={proven.map(edge => line(proofRow(graph, edge)))} />}
     </Section>
     {n && !isMoreBlock(n) && <NodeProject id={n.id} name={n.name} description={n.responsibility ?? ''} />}
+    {n && n.kind === 'schermata' && <ScreenFlows flows={n.flows ?? []} />}
     {thing.projects && <Stack projects={thing.projects} others={thing.other_dependencies} />}
     {thing.kind === 'file' && <FileSymbols file={id} />}
     {n && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
@@ -126,7 +139,7 @@ function GroupDetails({ id }: { id: string }) {
             more={MORE.evidence} />
         : muted('Nessuna evidenza dichiarata.')}
     </Section>}
-    {n && n.kind !== 'symbol' && <Files graph={graph} n={n} />}
+    {n && n.kind !== 'symbol' && !UI_KINDS.has(n.kind) && <Files graph={graph} n={n} />}
   </>;
 }
 

@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Graph, GraphEdge, GraphNode, OpenGroup } from '../app/graph.ts';
-import { callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, shortPath, siteOf, stateOf, symbolRows, whatIs } from '../app/group.ts';
+import {
+  callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, screenFlowRows, shortPath, siteOf, stateOf, symbolRows, whatIs,
+} from '../app/group.ts';
 
 const node = (id: string, more: Partial<GraphNode> = {}): GraphNode => ({ id, name: id, kind: 'directory', files: [`${id}/a.ts`], location: 'internal', status: 'confirmed', group: null, ...more });
 const edge = (source: string, target: string, more: Partial<GraphEdge> = {}): GraphEdge => ({ source, target, counts: { calls: 1 }, status: 'confirmed', evidence: [], ...more });
@@ -62,4 +64,61 @@ test('the symbols of a file and the calls among them are said with their lines',
   assert.deepEqual(symbolRows(symbols), [{ name: 'save', about: 'righe 1–5 · scheda aggiornata' }, { name: 'x', about: '' }]);
   assert.deepEqual(callRows(symbols), [{ name: 'save → src/b.ts', about: 'a.ts:2, a.ts:4 · osservata in esecuzione' }]);
   assert.deepEqual([symbolRows({ file: 'f', loading: true }), callRows({ file: 'f', error: 'x' })], [[], []]);
+});
+
+test('persone UI nodes (applicazione, schermata, dispositivo) report their kind, perimeter, and screen flows', () => {
+  const appNode = node('applicazione:shop-web', {
+    name: 'Shop Web', kind: 'applicazione', species: 'applicazione', files: [], status: 'inferred',
+    provenance: 'ui', surface: 'web', ui_kind: 'app', technology: 'react', root: 'web',
+    members: ['schermata:shop-web/checkout'],
+  });
+  const screenNode = node('schermata:shop-web/checkout', {
+    name: 'checkout', kind: 'schermata', species: 'schermata', files: [], status: 'confirmed',
+    provenance: 'ui', root: 'web', group: 'applicazione:shop-web',
+    flows: [
+      { ref: 'flow:submit', name: 'Conferma ordine', entry_kind: 'azione', complete: true, steps: 2, event: 'click', site: 'web/checkout.tsx:1' },
+      { ref: 'flow:cancel', name: 'Annulla', entry_kind: 'azione', complete: false, steps: 1 },
+    ],
+  });
+  const deviceNode = node('dispositivo:browser', {
+    name: 'Browser', kind: 'dispositivo', species: 'dispositivo', files: [], location: 'external',
+    status: 'inferred', provenance: 'ui',
+  });
+  const openApp: OpenGroup = {
+    id: 'applicazione:shop-web', name: 'Shop Web', kind: 'applicazione', species: 'applicazione',
+    parent: null, surface: 'web', ui_kind: 'app', technology: 'react', root: 'web',
+  };
+  const uiGraph: Graph = {
+    ...graph,
+    open: [openApp],
+    nodes: [screenNode, deviceNode],
+    edges: [edge('applicazione:shop-web', 'dispositivo:browser', { counts: { on: 1 } })],
+  };
+
+  assert.deepEqual([appNode, screenNode, deviceNode, openApp].map(whatIs), [
+    'Applicazione selezionata', 'Schermata selezionata', 'Dispositivo selezionato', 'Applicazione selezionata',
+  ]);
+  assert.deepEqual([appNode, screenNode, deviceNode, openApp].map(stateOf), [
+    'inferito', 'confermato', 'Dispositivo utente', 'aperto sul posto',
+  ]);
+
+  const values = (thing: GraphNode | OpenGroup) => perimeter(uiGraph, thing).map(fact => `${fact.name}: ${fact.value}`);
+  assert.deepEqual(values(appNode), [
+    'Schermate: 1', 'Superficie: Web', 'Ruolo UI: applicazione', 'Tecnologia UI: react', 'Cartella: web',
+    'Relazioni nel grafo: 1', 'Provenienza: rilevazione UI',
+  ]);
+  assert.deepEqual(values(screenNode), [
+    'Flussi: 2', 'Cartella: web', 'Relazioni nel grafo: 0', 'Provenienza: rilevazione UI',
+  ]);
+  assert.deepEqual(values(deviceNode), ['Relazioni nel grafo: 1', 'Provenienza: rilevazione UI']);
+  assert.deepEqual(values(openApp), [
+    'Elementi dentro: 1', 'Superficie: Web', 'Ruolo UI: applicazione', 'Tecnologia UI: react', 'Cartella: web',
+    'Relazioni nel grafo: 1',
+  ]);
+
+  assert.deepEqual(screenFlowRows(screenNode.flows), [
+    { name: 'Conferma ordine', about: 'click · web/checkout.tsx:1 · 2 passi' },
+    { name: 'Annulla', about: '1 passo · incompleto' },
+  ]);
+  assert.deepEqual(screenFlowRows([]), []);
 });

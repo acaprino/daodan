@@ -708,3 +708,264 @@ def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_pa
     finally:
         server.shutdown()
         server.server_close()
+
+
+# ---------------------------------------------------------------------------
+# 7. Managed llama-server runtime + SHA-256 GGUF cache + persone view
+# ---------------------------------------------------------------------------
+
+def test_ui_runtime_downloads_verified_binary_and_gguf_and_runs_managed_server(tmp_path: Path, monkeypatch) -> None:
+    import hashlib
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import os
+    import sys
+    import threading
+    import zipfile
+
+    from daodan.core import engine_tools, ui_runtime
+
+    shared = tmp_path / "shared"
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(shared))
+    for var in (
+        ui.ENV_URL,
+        ui.ENV_LLAMA_BIN,
+        ui.ENV_LLAMA_URL,
+        ui.ENV_LLAMA_SHA256,
+        ui.ENV_GGUF_PATH,
+        ui.ENV_GGUF_URL,
+        ui.ENV_GGUF_SHA256,
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    assert ui_runtime.configured() is False
+    assert ui_runtime.model() is None
+
+    # Build a fake llama-server archive (nested dir + sibling shared library) and fake GGUF bytes.
+    exe_name = engine_tools.executable_name("llama-server")
+    fake_code = f"""#!{sys.executable}
+import json, sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+args = sys.argv[1:]
+port = int(args[args.index("--port") + 1])
+host = args[args.index("--host") + 1]
+class H(BaseHTTPRequestHandler):
+    def log_message(self, format, *args): return
+    def do_GET(self):
+        self.send_response(200 if self.path == "/health" else 404)
+        self.end_headers()
+        self.wfile.write(b'{{"status":"ok"}}')
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        body = {{"choices":[{{"message":{{"content": json.dumps({{
+            "targets":[{{"name":"Runtime App","technology":"react","kind":"app","surface":"web","root":".",
+                         "command":{{"argv":["npm","run","dev"],"cwd":".","port":5173}}}}],
+            "gaps":[]}})}}}}]}}
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(body).encode("utf-8"))
+HTTPServer((host, port), H).serve_forever()
+"""
+    archive_path = tmp_path / "llama-release.zip"
+    with zipfile.ZipFile(archive_path, "w") as zf:
+        zf.writestr(f"build/bin/{exe_name}", fake_code.encode("utf-8"))
+        zf.writestr("build/bin/libllama.so", b"fake-shared-lib")
+    archive_bytes = archive_path.read_bytes()
+    archive_sha = hashlib.sha256(archive_bytes).hexdigest()
+
+    gguf_bytes = b"GGUF-fake-weights-payload"
+    gguf_sha = hashlib.sha256(gguf_bytes).hexdigest()
+
+    class AssetServer(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+        def do_GET(self):
+            data = archive_bytes if self.path.endswith(".zip") else gguf_bytes
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), AssetServer)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        # Refuses URL downloads without SHA-256.
+        monkeypatch.setenv(ui.ENV_GGUF_URL, f"http://127.0.0.1:{port}/daodan-ui.gguf")
+        with pytest.raises(ValueError, match=ui.ENV_GGUF_SHA256):
+            ui_runtime.ensure_model()
+
+        # Verified GGUF download into shared cache.
+        monkeypatch.setenv(ui.ENV_GGUF_SHA256, gguf_sha)
+        model_file = ui_runtime.ensure_model()
+        assert model_file is not None and model_file.is_file()
+        assert str(shared) in str(model_file)
+        assert ui.verify_sha256(model_file, gguf_sha)
+
+        # Verified binary archive download + atomic publish keeping sibling shared library beside executable.
+        monkeypatch.setenv(ui.ENV_LLAMA_URL, f"http://127.0.0.1:{port}/llama-release.zip")
+        with pytest.raises(ValueError, match=ui.ENV_LLAMA_SHA256):
+            ui_runtime.ensure_binary()
+        monkeypatch.setenv(ui.ENV_LLAMA_SHA256, archive_sha)
+        bin_file = ui_runtime.ensure_binary()
+        assert bin_file is not None and bin_file.is_file()
+        assert (bin_file.parent / "libllama.so").is_file()
+
+        # End-to-end ui_context.ensure spawns managed server (POSIX executable script) and caches state='ran'.
+        project = tmp_path / "managed-proj"
+        write(project, {
+            "package.json": json.dumps({"name": "demo", "scripts": {"dev": "vite"}, "dependencies": {"react": "^18"}}),
+            "src/App.tsx": "export function App() { return null; }\n",
+        })
+        _git_commit(project)
+        service = mcp_service.MapService(project)
+        service.create_run(".", "m1", engine=False)
+        manifest = resolve_run_snapshot(
+            project / ".daodan/map/runs/m1",
+            json.loads((project / ".daodan/map/runs/m1/state.json").read_text(encoding="utf-8")),
+        )
+
+        if os.name != "nt":
+            ran = ui_context.ensure(manifest)
+            assert ran["state"] == "ran"
+            assert ran["targets"][0]["name"] == "Runtime App"
+            # Stop server and verify cached ensure hits disk without respawning.
+            ui_runtime.shutdown()
+            monkeypatch.setenv(ui.ENV_GGUF_SHA256, "0" * 64)
+            cached = ui_context.ensure(manifest)
+            assert cached["state"] == "ran" and cached["targets"][0]["name"] == "Runtime App"
+
+        # Bad SHA-256 on uncached run degrades gracefully to state='stub' with ui_runtime_error gap.
+        ui_runtime.shutdown()
+        ui_context.path(manifest).unlink(missing_ok=True)
+        monkeypatch.delenv(ui.ENV_GGUF_URL, raising=False)
+        monkeypatch.setenv(ui.ENV_GGUF_PATH, str(model_file))
+        monkeypatch.setenv(ui.ENV_GGUF_SHA256, "0" * 64)
+        degraded = ui_context.ensure(manifest)
+        assert degraded["state"] == "stub"
+        assert [g["kind"] for g in degraded["gaps"]] == [ui.RUNTIME_ERROR_GAP_KIND]
+    finally:
+        ui_runtime.shutdown()
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_app_view_exposes_persone_applications_screens_flows_and_devices(tmp_path: Path) -> None:
+    project = tmp_path / "persone-view"
+    write(project, {
+        "web/package.json": json.dumps({"name": "shop-web", "scripts": {"dev": "vite"}, "dependencies": {"react": "^18"}}),
+        "web/checkout.tsx": "export function submit() { return true; }\nexport function cancel() { return false; }\n",
+        "api/pyproject.toml": '[project]\nname = "shop-api"\nversion = "0.1.0"\n',
+        "api/main.py": "def serve():\n    return 200\n",
+    })
+    _git_commit(project)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "p1", engine=False)
+    run_dir = project / ".daodan/map/runs/p1"
+    manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+
+    class FakeModel:
+        def __call__(self, stack, *, context=None, root=None):
+            return (
+                ui.UITarget(
+                    name="Shop Web",
+                    technology="react",
+                    kind="app",
+                    surface="web",
+                    root="web",
+                    command=ui.StartCommand(argv=("npm", "run", "dev"), cwd="web", port=5173),
+                ),
+            ), ()
+
+    ui_context.ensure(manifest, model=FakeModel())
+    env = visual.build_envelope(run_dir)
+    env["flows"] = [
+        {
+            "ref": "flow:checkout-submit",
+            "entry": "symbol:web/checkout.tsx::submit",
+            "entry_kind": "controllo dell'interfaccia",
+            "site": "web/checkout.tsx:1",
+            "label": "Conferma ordine",
+            "event": "click",
+            "complete": True,
+            "nodes": ["symbol:web/checkout.tsx::submit"],
+            "steps": [{"source": "symbol:web/checkout.tsx::submit", "target": "file:web/checkout.tsx",
+                       "type": "calls", "origin": "direct", "site": "web/checkout.tsx:1"}],
+            "gaps": [],
+        }
+    ]
+    # Rebuild UI entities with the flow present so schermata carries the flow ref and triggers edge.
+    env["entities"] = [e for e in env["entities"] if e["type"] not in ("dispositivo", "applicazione", "schermata")]
+    env["relations"] = [r for r in env["relations"] if r["kind"] not in ("on", "triggers") and not r["source"].startswith(("dispositivo:", "applicazione:", "schermata:"))]
+    env["memberships"] = [m for m in env["memberships"] if not m["member"].startswith(("applicazione:", "schermata:"))]
+    if not any(e["ref"] == "symbol:web/checkout.tsx::submit" for e in env["entities"]):
+        env["entities"].append({
+            "ref": "symbol:web/checkout.tsx::submit", "type": "symbol", "species": "simbolo",
+            "name": "submit", "path": "web/checkout.tsx", "location": "internal", "concrete": True,
+        })
+    entities_map = {e["ref"]: e for e in env["entities"]}
+    relations_list = list(env["relations"])
+
+    def add_ent(ref, kind, name, **extra):
+        if ref not in entities_map:
+            ent = {"ref": ref, "type": kind, "species": kind, "name": name, "concrete": True, **extra}
+            entities_map[ref] = ent
+            env["entities"].append(ent)
+
+    def add_rel(kind, src, dst, status):
+        relations_list.append({"ref": f"{kind}:{src}->{dst}", "kind": kind, "source": src, "target": dst,
+                               "status": status, "evidence": []})
+
+    visual._ui_nodes(manifest, entities_map, env["memberships"], {"modules": []}, {}, env["flows"], add_ent, add_rel)
+    env["relations"] = relations_list
+
+    # Code-only app_view.graph still excludes UI nodes.
+    code_only = app_view.graph(env)
+    assert not any(n["kind"] in ("dispositivo", "applicazione", "schermata") for n in code_only["nodes"])
+
+    # Default app_view.view auto-includes persone alongside codice and fisico when UI nodes exist.
+    top = app_view.view(env)
+    assert top["levels"] == ["persone", "codice", "fisico"]
+    by_id = {n["id"]: n for n in top["nodes"]}
+    app_node = next(n for n in top["nodes"] if n["kind"] == "applicazione")
+    dev_node = by_id["dispositivo:browser"]
+    assert app_node["level"] == "persone"
+    assert app_node["surface"] == "web"
+    assert len(app_node["members"]) == 1
+    assert dev_node["level"] == "fisico"
+    assert any(e["source"] == app_node["id"] and e["target"] == dev_node["id"] and "on" in e["counts"] for e in top["edges"])
+
+    # Opening applicazione reveals schermata with resolved flows list and lifted triggers edge.
+    opened = app_view.view(env, groups=(app_node["id"],))
+    assert any(g["id"] == app_node["id"] for g in opened["open"])
+    screen_node = next(n for n in opened["nodes"] if n["kind"] == "schermata")
+    assert screen_node["level"] == "persone"
+    assert screen_node["group"] == app_node["id"]
+    assert len(screen_node["flows"]) == 1
+    assert screen_node["flows"][0]["ref"] == "flow:checkout-submit"
+    assert screen_node["flows"][0]["name"] == "Conferma ordine"
+    assert screen_node["flows"][0]["event"] == "click"
+    assert screen_node["flows"][0]["complete"] is True
+    assert screen_node["flows"][0]["steps"] == 1
+    assert any(e["source"] == screen_node["id"] and "triggers" in e["counts"] for e in opened["edges"])
+
+    # Nature filter for persone admits applicazione (with lit count) and reports absent=[].
+    persone_hidden = app_view.view(env, natures=["persone"], mode="hide")
+    assert persone_hidden["absent"] == []
+    assert [n["id"] for n in persone_hidden["nodes"]] == [app_node["id"]]
+    assert persone_hidden["nodes"][0]["lit"] == 1
+
+    # Explicit levels=['persone'] shows only persone nodes; levels=['codice','fisico'] excludes persone.
+    only_persone = app_view.view(env, shown=app_view.levels(["persone"]))
+    assert only_persone["levels"] == ["persone"]
+    assert {n["level"] for n in only_persone["nodes"]} == {"persone"}
+
+    no_persone = app_view.view(env, shown=app_view.levels(["codice", "fisico"]))
+    assert no_persone["levels"] == ["codice", "fisico"]
+    assert not any(n["level"] == "persone" for n in no_persone["nodes"])
+
+    # app_view.flow succeeds even while an applicazione group is open.
+    flow_view = app_view.flow(env, "flow:checkout-submit", groups=(app_node["id"],))
+    assert flow_view["flow"] == "flow:checkout-submit"
