@@ -662,6 +662,7 @@
     "POST /graphql",
     "POST /auth/login",
     "POST /orders",
+    "POST /{path}",
     "PATCH /{path}",
     "DELETE /{path}"
    ],

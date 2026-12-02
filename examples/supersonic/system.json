@@ -624,7 +624,7 @@
    "what": "SSDP search for DLNA media renderers at startup and every 5 minutes.",
    "proof": [
     {
-     "at": "backend/app.go:191",
+     "at": "backend/app.go:190",
      "has": "time.NewTicker(5 * time.Minute)"
     },
     {

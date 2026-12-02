@@ -817,7 +817,7 @@
     "name": "NewGraphicEqualizer",
     "title": "Graphic equalizer",
     "symbol": "ui/dialogs/graphicequalizer.go::NewGraphicEqualizer",
-    "at": "ui/dialogs/graphicequalizer.go:53"
+    "at": "ui/dialogs/graphicequalizer.go:51"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -889,7 +889,7 @@
     "name": "Remote player scan",
     "every": "5m, and a fast then slow scan at startup",
     "symbol": "backend/playbackmanager.go::ScanRemotePlayers",
-    "at": "backend/app.go:191"
+    "at": "backend/app.go:190"
    },
    {
     "module": "github.com/supersonic-app/supersonic",
@@ -1182,7 +1182,7 @@
    "via": "URL given to the renderer as AVTransport URI"
   },
   {
-   "caller": "backend/waveformimage.go:188",
+   "caller": "backend/waveformimage.go:189",
    "module": "github.com/supersonic-app/supersonic",
    "method": "GET",
    "path": "/",
