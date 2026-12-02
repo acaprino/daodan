@@ -30,7 +30,7 @@
   {"name": "Remote web servers", "type": "servizio o API", "position": "external", "family": "piattaforma di integrazione", "role": "source of remote Markdown documents at any http or https URL", "mode": "HTTP GET with httpx, following redirects, accepting only plain-text or Markdown content types", "evidence": ["frogmouth/widgets/viewer.py:221", "frogmouth/widgets/viewer.py:245"], "what": "Any web server whose URL the reader types, bookmarks or follows as a link.", "proof": [{"at": "frogmouth/widgets/viewer.py:221", "has": "response = await client.get("}]},
   {"name": "GitHub", "type": "servizio o API", "position": "external", "registry": "github", "family": "piattaforma di integrazione", "role": "source of repository README and other raw files", "mode": "HTTPS HEAD probe then GET on raw.githubusercontent.com", "evidence": ["frogmouth/utility/forge.py:83", "frogmouth/widgets/omnibox.py:306"], "what": "GitHub raw file host reached by the gh command (and changelog, which reads the project's own ChangeLog from GitHub).", "proof": [{"at": "frogmouth/utility/forge.py:83", "has": "raw.githubusercontent.com"}]},
   {"name": "Gitlab", "type": "servizio o API", "position": "external", "registry": "gitlab", "family": "piattaforma di integrazione", "role": "source of repository README and other raw files", "mode": "HTTPS HEAD probe then GET on gitlab.com raw URLs", "evidence": ["frogmouth/utility/forge.py:114"], "what": "GitLab raw file host reached by the gl command.", "proof": [{"at": "frogmouth/utility/forge.py:114", "has": "https://gitlab.com/"}]},
-  {"name": "Bitbucket", "type": "servizio o API", "position": "external", "family": "piattaforma di integrazione", "role": "source of repository README and other raw files", "mode": "HTTPS HEAD probe then GET on bitbucket.org raw URLs", "evidence": ["frogmouth/utility/forge.py:145"], "what": "Bitbucket raw file host reached by the bb command.", "proof": [{"at": "frogmouth/utility/forge.py:145", "has": "https://bitbucket.org/"}]},
+  {"name": "Atlassian Bitbucket", "registry": "atlassian.bitbucket", "type": "servizio o API", "position": "external", "family": "piattaforma di integrazione", "role": "source of repository README and other raw files", "mode": "HTTPS HEAD probe then GET on bitbucket.org raw URLs", "evidence": ["frogmouth/utility/forge.py:145"], "what": "Bitbucket raw file host reached by the bb command.", "proof": [{"at": "frogmouth/utility/forge.py:145", "has": "https://bitbucket.org/"}]},
   {"name": "Codeberg", "type": "servizio o API", "position": "external", "family": "piattaforma di integrazione", "role": "source of repository README and other raw files", "mode": "HTTPS HEAD probe then GET on codeberg.org raw URLs", "evidence": ["frogmouth/utility/forge.py:176"], "what": "Codeberg raw file host reached by the cb command.", "proof": [{"at": "frogmouth/utility/forge.py:176", "has": "https://codeberg.org/"}]},
   {"name": "Web browser", "type": "altro", "position": "external", "family": "provider", "role": "opens links and resources the viewer does not render", "mode": "Python webbrowser module handing the URL or file to the operating system", "evidence": ["frogmouth/screens/main.py:145", "frogmouth/widgets/viewer.py:255", "frogmouth/dialogs/help_dialog.py:150", "frogmouth/app/app.py:43"], "what": "The operating system's default browser or file handler.", "proof": [{"at": "frogmouth/screens/main.py:145", "has": "open_url(str(location), new=2, autoraise=True)"}]},
   {"name": "Textual devtools console", "type": "altro", "position": "external", "family": "provider", "role": "development console that receives the running app's logs", "mode": "textual console from textual-dev, with the app run under TEXTUAL=devtools", "evidence": ["Makefile:60", "Makefile:20", "pyproject.toml:38"], "what": "The Textual development console started by make console.", "proof": [{"at": "Makefile:60", "has": "$(textual) console"}]},
@@ -73,19 +73,19 @@
    "entries": [{"node": "Omnibox", "kind": "controllo dell'interfaccia", "what": "a URL typed and submitted in the address bar"}],
    "effects": [{"node": "Document Viewer", "kind": "valore mostrato", "what": "the rendered remote Markdown document"}, {"node": "Web browser", "kind": "comando a un dispositivo", "what": "a non-Markdown page opened in the browser"}]},
   {"name": "Repository README lookup", "area": "integrazioni esterne", "types": ["funzionale", "hardware"],
-   "nodes": ["Reader", "Omnibox", "Main Screen", "Forge URL resolver", "GitHub", "Gitlab", "Bitbucket", "Codeberg", "Document Viewer"],
+   "nodes": ["Reader", "Omnibox", "Main Screen", "Forge URL resolver", "GitHub", "Gitlab", "Atlassian Bitbucket", "Codeberg", "Document Viewer"],
    "arrows": [
     {"from": "Reader", "to": "Omnibox", "data": "gh, gl, bb or cb command with owner, repository, optional branch and file", "kind": "attiva", "cite": "frogmouth/widgets/omnibox.py:306", "has": "def command_github"},
     {"from": "Omnibox", "to": "Main Screen", "data": "forge command with owner, repository, branch and file", "kind": "chiama", "cite": "frogmouth/screens/main.py:254", "has": "async def on_omnibox_git_hub_command"},
     {"from": "Main Screen", "to": "Forge URL resolver", "data": "owner, repository, branch and file", "kind": "chiama", "cite": "frogmouth/screens/main.py:241", "has": "if url := await builder("},
     {"from": "Forge URL resolver", "to": "GitHub", "data": "HEAD probe of the raw file URL on main or master", "kind": "chiama", "cite": "frogmouth/utility/forge.py:83", "has": "raw.githubusercontent.com"},
     {"from": "Forge URL resolver", "to": "Gitlab", "data": "HEAD probe of the raw file URL on main or master", "kind": "chiama", "cite": "frogmouth/utility/forge.py:114", "has": "https://gitlab.com/"},
-    {"from": "Forge URL resolver", "to": "Bitbucket", "data": "HEAD probe of the raw file URL on main or master", "kind": "chiama", "cite": "frogmouth/utility/forge.py:145", "has": "https://bitbucket.org/"},
+    {"from": "Forge URL resolver", "to": "Atlassian Bitbucket", "data": "HEAD probe of the raw file URL on main or master", "kind": "chiama", "cite": "frogmouth/utility/forge.py:145", "has": "https://bitbucket.org/"},
     {"from": "Forge URL resolver", "to": "Codeberg", "data": "HEAD probe of the raw file URL on main or master", "kind": "chiama", "cite": "frogmouth/utility/forge.py:176", "has": "https://codeberg.org/"},
     {"from": "Main Screen", "to": "Document Viewer", "data": "resolved raw file URL", "kind": "chiama", "cite": "frogmouth/screens/main.py:244", "has": "self.visit(url)"},
     {"from": "GitHub", "to": "Document Viewer", "data": "raw README Markdown", "kind": "legge", "cite": "frogmouth/widgets/viewer.py:221", "has": "client.get("},
     {"from": "Gitlab", "to": "Document Viewer", "data": "raw README Markdown", "kind": "legge", "cite": "frogmouth/widgets/viewer.py:221", "has": "client.get("},
-    {"from": "Bitbucket", "to": "Document Viewer", "data": "raw README Markdown", "kind": "legge", "cite": "frogmouth/widgets/viewer.py:221", "has": "client.get("},
+    {"from": "Atlassian Bitbucket", "to": "Document Viewer", "data": "raw README Markdown", "kind": "legge", "cite": "frogmouth/widgets/viewer.py:221", "has": "client.get("},
     {"from": "Codeberg", "to": "Document Viewer", "data": "raw README Markdown", "kind": "legge", "cite": "frogmouth/widgets/viewer.py:221", "has": "client.get("}
    ],
    "entries": [{"node": "Omnibox", "kind": "controllo dell'interfaccia", "what": "a forge command typed in the address bar or given on the command line"}],
@@ -121,7 +121,7 @@
     {"from": "History file", "to": "Main Screen", "data": "saved locations at start", "kind": "legge", "cite": "frogmouth/screens/main.py:158", "has": "load_history()"},
     {"from": "Main Screen", "to": "Document Viewer", "data": "saved history", "kind": "chiama", "cite": "frogmouth/screens/main.py:159", "has": "self.query_one(Viewer).load_history(history)"}
    ],
-   "entries": [{"node": "Document Viewer", "kind": "cambio di un dato", "what": "a document loaded and remembered"}, {"node": "History file", "kind": "avvio di un processo", "what": "history read when the main screen mounts"}],
+   "entries": [{"node": "Document Viewer", "kind": "cambio di un dato", "what": "a document loaded and remembered"}, {"node": "Main Screen", "kind": "avvio di un processo", "what": "history read when the main screen mounts"}],
    "effects": [{"node": "History file", "kind": "cambio di stato", "what": "history.json rewritten"}, {"node": "History pane", "kind": "valore mostrato", "what": "the updated history list"}]},
   {"name": "History revisit", "area": "funzioni principali", "types": ["funzionale"],
    "nodes": ["Reader", "History pane", "Main Screen", "Document Viewer"],
@@ -236,7 +236,8 @@
    "arrows": [
     {"from": "Developer", "to": "Development tasks", "data": "make console, then make debug", "kind": "attiva", "cite": "Makefile:19", "has": "debug:"},
     {"from": "Development tasks", "to": "Textual devtools console", "data": "console start", "kind": "chiama", "cite": "Makefile:60", "has": "$(textual) console"},
-    {"from": "Development tasks", "to": "Application shell", "data": "app run with TEXTUAL=devtools", "kind": "chiama", "cite": "Makefile:20", "has": "TEXTUAL=devtools make run"}
+    {"from": "Development tasks", "to": "Application shell", "data": "app run with TEXTUAL=devtools", "kind": "chiama", "cite": "Makefile:20", "has": "TEXTUAL=devtools make run"},
+    {"from": "Application shell", "to": "Textual devtools console", "data": "log messages of the running app", "kind": "chiama", "cite": "Makefile:20", "has": "TEXTUAL=devtools"}
    ],
    "entries": [{"node": "Development tasks", "kind": "comando", "what": "make console and make debug"}],
    "effects": [{"node": "Textual devtools console", "kind": "valore mostrato", "what": "the app's logs in the console"}, {"node": "Application shell", "kind": "cambio di stato", "what": "the app running in devtools mode"}]}

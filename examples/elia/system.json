@@ -343,7 +343,7 @@
     {"from": "Build and tooling configuration", "to": "Chat TUI", "data": "elia_chat package files in the wheel", "kind": "usa", "cite": "pyproject.toml:53", "has": "packages = [\"elia_chat\"]"},
     {"from": "Build and tooling configuration", "to": "Command line", "data": "elia console script", "kind": "usa", "cite": "pyproject.toml:26", "has": "elia = \"elia_chat.__main__:cli\""}
    ],
-   "entries": [{"node": "Developer", "kind": "comando", "what": "uv sync or a wheel build"}],
+   "entries": [{"node": "Developer", "kind": "comando", "what": "a wheel build, or uv sync where the sibling ../textual folder exists"}],
    "effects": [{"node": "Chat TUI", "kind": "cambio di stato", "what": "elia_chat packaged in the wheel"},
                {"node": "Command line", "kind": "cambio di stato", "what": "elia console script installed"}]},
 

@@ -13,7 +13,7 @@
     {"tool": "python", "version": "^3.8", "declared_in": "pyproject.toml:30"}
    ],
    "technologies": ["python", "textual", "textual-dev", "httpx", "xdg", "typing-extensions", "markdown-it-py", "mdit-py-plugins", "rich", "poetry", "poetry-core", "pylint", "mypy", "pre-commit", "black", "isort", "make"],
-   "start": {"command": "poetry run python -m frogmouth", "declared_in": "Makefile:16", "surface": "tui"},
+   "start": {"command": "$(python) -m $(package)", "declared_in": "Makefile:16", "surface": "tui"},
    "test": null,
    "note": "One flat Poetry package (`packages = [{include = \"frogmouth\"}]`) with the console script `frogmouth = frogmouth.app.app:run`; no tests and no CI."
   }
@@ -22,7 +22,7 @@
  "externals": [
   {"registry": "github", "type": "servizio o API", "url": "https://raw.githubusercontent.com", "declared_in": ["frogmouth/utility/forge.py:83"], "used_by": ["frogmouth/utility/forge.py::build_raw_github_url", "frogmouth/widgets/omnibox.py::Omnibox.command_changelog", "frogmouth/widgets/viewer.py::Viewer._remote_load"]},
   {"registry": "gitlab", "type": "servizio o API", "url": "https://gitlab.com", "declared_in": ["frogmouth/utility/forge.py:114"], "used_by": ["frogmouth/utility/forge.py::build_raw_gitlab_url", "frogmouth/widgets/viewer.py::Viewer._remote_load"]},
-  {"name": "Bitbucket", "type": "servizio o API", "url": "https://bitbucket.org", "declared_in": ["frogmouth/utility/forge.py:145"], "used_by": ["frogmouth/utility/forge.py::build_raw_bitbucket_url", "frogmouth/widgets/viewer.py::Viewer._remote_load"]},
+  {"registry": "atlassian.bitbucket", "type": "servizio o API", "url": "https://bitbucket.org", "declared_in": ["frogmouth/utility/forge.py:145"], "used_by": ["frogmouth/utility/forge.py::build_raw_bitbucket_url", "frogmouth/widgets/viewer.py::Viewer._remote_load"]},
   {"name": "Codeberg", "type": "servizio o API", "url": "https://codeberg.org", "declared_in": ["frogmouth/utility/forge.py:176"], "used_by": ["frogmouth/utility/forge.py::build_raw_codeberg_url", "frogmouth/widgets/viewer.py::Viewer._remote_load"]},
   {"name": "Remote web servers", "type": "servizio o API", "declared_in": ["frogmouth/widgets/viewer.py:221"], "used_by": ["frogmouth/widgets/viewer.py::Viewer._remote_load"]},
   {"name": "Web browser", "type": "altro", "declared_in": ["frogmouth/screens/main.py:8", "frogmouth/widgets/viewer.py:8", "frogmouth/dialogs/help_dialog.py:3", "frogmouth/app/app.py:4", "frogmouth/widgets/omnibox.py:8"], "used_by": ["frogmouth/screens/main.py::Main.visit", "frogmouth/widgets/viewer.py::Viewer._remote_load", "frogmouth/dialogs/help_dialog.py::HelpDialog.on_markdown_link_clicked", "frogmouth/app/app.py::MarkdownViewer.action_visit", "frogmouth/widgets/omnibox.py::Omnibox.command_discord"]},
@@ -96,7 +96,7 @@
  "external_calls": [
   {"caller": "frogmouth/utility/forge.py:43", "to": "github", "what": "HEAD probe of raw.githubusercontent.com/{owner}/{repository}/{branch}/{file} on main then master"},
   {"caller": "frogmouth/utility/forge.py:43", "to": "gitlab", "what": "HEAD probe of gitlab.com/{owner}/{repository}/-/raw/{branch}/{file} on main then master"},
-  {"caller": "frogmouth/utility/forge.py:43", "to": "Bitbucket", "what": "HEAD probe of bitbucket.org/{owner}/{repository}/raw/{branch}/{file} on main then master"},
+  {"caller": "frogmouth/utility/forge.py:43", "to": "atlassian.bitbucket", "what": "HEAD probe of bitbucket.org/{owner}/{repository}/raw/{branch}/{file} on main then master"},
   {"caller": "frogmouth/utility/forge.py:43", "to": "Codeberg", "what": "HEAD probe of codeberg.org/{owner}/{repository}/raw//branch/{branch}/{file} on main then master"},
   {"caller": "frogmouth/widgets/viewer.py:221", "to": "Remote web servers", "what": "GET of the document URL (any http or https URL, including the resolved forge raw URLs) with the frogmouth user agent"},
   {"caller": "frogmouth/screens/main.py:131", "to": "Web browser", "what": "opens an existing non-Markdown local file as a file:/// URL"},

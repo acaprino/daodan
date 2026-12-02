@@ -219,7 +219,7 @@ Once all 50 new cases have verified `.daodan` files (151 total) and `D:/Projects
 
 The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the dataset `id`, `commit` = the dataset record's commit (not the repository's latest). Order: test (1-14), val (15-32), train (33-92). Written in a cloud session with the same `case-author` / `case-reviewer` method, checkers and packing as sections 3-4.
 
-### Split `test` (1/14 Done)
+### Split `test` (2/14 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 1 | `chakra-ui` | `chakra-ui/chakra-ui` | `d8d067df7c3796f7570f201e2056dfa813dafd0a` | test | Pending |
@@ -227,7 +227,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 3 | `echo` | `labstack/echo` | `59aacddc4a13904b8a80a76f1ec838c495b5feca` | test | Done (`504 KB`, reviewed, verified) |
 | 4 | `elia` | `darrenburns/elia` | `3236532d20370317819d7023b832e9064c0e6eb0` | test | Pending |
 | 5 | `express` | `expressjs/express` | `43fca52d28a422c8be48fd489cbd4f2d6152bab6` | test | Pending |
-| 6 | `frogmouth` | `Textualize/frogmouth` | `15c3e85a6e84b2e4a6845723acf12beb54c81eb2` | test | Pending |
+| 6 | `frogmouth` | `Textualize/frogmouth` | `15c3e85a6e84b2e4a6845723acf12beb54c81eb2` | test | Done (`464 KB`, reviewed, verified) |
 | 7 | `gin` | `gin-gonic/gin` | `eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8` | test | Pending |
 | 8 | `hono` | `honojs/hono` | `717dc17cb80bff270ddc557614fe3c3e1b916a1f` | test | Pending |
 | 9 | `nowinandroid` | `android/nowinandroid` | `2982e63cb691ad49cd009aab43dc206fee6699c2` | test | Pending |

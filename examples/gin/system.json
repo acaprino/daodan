@@ -103,8 +103,12 @@
    "what": "Radix tree per HTTP method that stores route patterns with :param and *catch-all segments, and path cleaning.",
    "proof": [
     {
-     "at": "tree.go:13",
-     "has": "internal/bytesconv"
+     "at": "tree.go:135",
+     "has": "func (n *node) addRoute"
+    },
+    {
+     "at": "tree.go:418",
+     "has": "func (n *node) getValue"
     }
    ]
   },
@@ -1786,16 +1790,16 @@
      "to": "GitHub",
      "data": "release with grouped changelog",
      "kind": "scrive",
-     "cite": ".goreleaser.yaml:23",
-     "has": "use: github"
+     "cite": ".github/workflows/goreleaser.yml:29",
+     "has": "release --clean"
     },
     {
      "from": "Release workflow",
      "to": "Go module proxy",
      "data": "reindex request for the new version",
      "kind": "chiama",
-     "cite": ".github/workflows/goreleaser.yml:33",
-     "has": "Trigger Go module reindex"
+     "cite": ".github/workflows/goreleaser.yml:36",
+     "has": "curl -sSf"
     }
    ],
    "entries": [

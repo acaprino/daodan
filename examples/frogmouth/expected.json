@@ -55,7 +55,7 @@
  "traps": [
   "markdown_it and mdit_py_plugins (frogmouth/widgets/viewer.py) and rich (the bookmarks and history panes, frogmouth/dialogs/text_dialog.py) are imported directly but declared nowhere: they come in as transitive dependencies of textual, which poetry.lock resolves (markdown-it-py 3.0.0, mdit-py-plugins 0.4.0, rich 13.7.1)",
   "frogmouth/__init__.py writes __version__ = \"0.9.1\" while pyproject.toml declares version 0.9.2; the About dialog and --version print the former",
-  "the Makefile targets black and isort run tools that are not in the dev dependency group; black is only pinned (rev 23.3.0, from GitHub) as a hook in .pre-commit-config.yaml",
+  "the Makefile targets black and isort run tools that are not in the dev dependency group: isort still comes into poetry.lock as a dependency of pylint, while black is in no manifest or lockfile and is only pinned (rev 23.3.0, from GitHub) as a hook in .pre-commit-config.yaml",
   "poetry.lock is TOML written by Poetry 1.8.2; the package is laid out flat (packages = [{include = \"frogmouth\"}]), so the source root is the repository root",
   "there is no test suite and no CI workflow: every command comes from the Makefile through poetry run",
   "textual is pinned exactly (==0.53.1) while every other runtime dependency uses a caret range"
@@ -66,6 +66,7 @@
   "transitive-not-direct",
   "undeclared-imports",
   "build-only-dependency",
+  "scope-from-groups",
   "documentation-tree",
   "saas-service"
  ]

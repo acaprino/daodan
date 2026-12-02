@@ -79,5 +79,5 @@
   ".vscode/settings.json has a trailing comma (JSON with comments)",
   "elia_chat/widgets/token_analysis.py, elia_chat/time_display.py and elia_chat/launch_args.py are not imported by any other module, and the system_prompt table is created but never read or written"
  ],
- "cases": ["locked-versions", "transitive-not-direct", "documentation-tree", "saas-service", "dot-folder-facts", "missing-file", "version-disagree", "ambiguous-extension"]
+ "cases": ["locked-versions", "transitive-not-direct", "documentation-tree", "saas-service", "dot-folder-facts", "missing-file", "version-disagree", "ambiguous-extension", "build-only-dependency", "version-range", "scope-from-groups", "undeclared-imports", "templated-config", "one-unit-many-parts"]
 }

@@ -58,6 +58,7 @@
     "pelletier/go-toml",
     "gin-contrib/sse",
     "html/template",
+    "mattn/go-isatty",
     "testify",
     "make",
     "github-actions",
@@ -766,7 +767,7 @@
    "what": "GoReleaser publishes the GitHub release with the changelog"
   },
   {
-   "caller": ".github/workflows/goreleaser.yml:33",
+   "caller": ".github/workflows/goreleaser.yml:36",
    "to": "Go module proxy",
    "what": "requests the new tag from proxy.golang.org so pkg.go.dev reindexes it"
   },
@@ -1005,7 +1006,7 @@
    "class": "outside_repository"
   },
   {
-   "what": "646 test and 31 benchmark functions in 40 files: test entries are one per file (first function, with counts), not one per function",
+   "what": "646 test and 28 benchmark functions in 40 files: test entries are one per file (first function, with counts), not one per function",
    "class": "not_enumerated"
   },
   {

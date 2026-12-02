@@ -211,118 +211,6 @@
    "what": "Compiles every package of the library with the default encoding/json codec and MsgPack support.",
    "note": "The library has no binary: .goreleaser.yaml:7 skips the build, and no workflow runs go build.",
    "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "github.com/gin-gonic/gin",
-   "root": ".",
-   "argv": [
-    "go",
-    "build",
-    "-tags=jsoniter",
-    "."
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "docs/doc.md:89",
-   "has": "go build -tags=jsoniter .",
-   "configured_in": "codec/json/jsoniter.go:5",
-   "needs": {
-    "tools": [
-     {
-      "name": "go",
-      "at": "go.mod:3"
-     }
-    ]
-   },
-   "what": "Builds with the jsoniter tag, which selects jsoniter.",
-   "note": "The documentation addresses the program that imports Gin; run at the root it compiles the gin package with that tag.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "github.com/gin-gonic/gin",
-   "root": ".",
-   "argv": [
-    "go",
-    "build",
-    "-tags=go_json",
-    "."
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "docs/doc.md:95",
-   "has": "go build -tags=go_json .",
-   "configured_in": "codec/json/go_json.go:5",
-   "needs": {
-    "tools": [
-     {
-      "name": "go",
-      "at": "go.mod:3"
-     }
-    ]
-   },
-   "what": "Builds with the go_json tag, which selects goccy/go-json.",
-   "note": "The documentation addresses the program that imports Gin; run at the root it compiles the gin package with that tag.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "github.com/gin-gonic/gin",
-   "root": ".",
-   "argv": [
-    "go",
-    "build",
-    "-tags=sonic",
-    "."
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "docs/doc.md:101",
-   "has": "go build -tags=sonic .",
-   "configured_in": "codec/json/sonic.go:5",
-   "needs": {
-    "tools": [
-     {
-      "name": "go",
-      "at": "go.mod:3"
-     }
-    ]
-   },
-   "what": "Builds with the sonic tag, which selects bytedance/sonic.",
-   "note": "The documentation addresses the program that imports Gin; run at the root it compiles the gin package with that tag.",
-   "in_daodan": "not measured"
-  },
-  {
-   "kind": "builds",
-   "unit": "github.com/gin-gonic/gin",
-   "root": ".",
-   "argv": [
-    "go",
-    "build",
-    "-tags=nomsgpack",
-    "."
-   ],
-   "source": "project",
-   "grade": "dichiarato",
-   "from_docs": true,
-   "declared_in": "docs/doc.md:109",
-   "has": "go build -tags=nomsgpack .",
-   "configured_in": "binding/binding_nomsgpack.go:5",
-   "needs": {
-    "tools": [
-     {
-      "name": "go",
-      "at": "go.mod:3"
-     }
-    ]
-   },
-   "what": "Builds with the nomsgpack tag, which selects the MsgPack-free binding.",
-   "note": "The documentation addresses the program that imports Gin; run at the root it compiles the gin package with that tag.",
-   "in_daodan": "not measured"
   }
  ],
  "environment": [
@@ -476,6 +364,36 @@
     }
    ],
    "what": "Token GoReleaser uses to create the GitHub release."
+  },
+  {
+   "name": "GITHUB_REPOSITORY",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/goreleaser.yml:36",
+   "required": true,
+   "default_in": null,
+   "set_in": [],
+   "what": "Repository owner/name of the tag push, lowercased into the proxy.golang.org reindex URL. GitHub Actions sets it; no file of the repository does."
+  },
+  {
+   "name": "GITHUB_REF_NAME",
+   "secret": false,
+   "units": [
+    "github.com/gin-gonic/gin"
+   ],
+   "used_for": [
+    "release"
+   ],
+   "read_in": ".github/workflows/goreleaser.yml:36",
+   "required": true,
+   "default_in": null,
+   "set_in": [],
+   "what": "Name of the pushed tag, the version the proxy.golang.org reindex URL asks for. GitHub Actions sets it; no file of the repository does."
   }
  ],
  "logins": [],
@@ -497,6 +415,12 @@
    "unit": "github.com/gin-gonic/gin",
    "what": "the runnable examples and the README quick start program",
    "why": "examples live in github.com/gin-gonic/examples (examples/README.md:3); README.md:98 runs go run main.go on a file the reader writes, not in the checkout"
+  },
+  {
+   "class": "outside_repository",
+   "unit": "github.com/gin-gonic/gin",
+   "what": "the build-tag commands of docs/doc.md:89, 95, 101 and 109 (go build -tags=jsoniter|go_json|sonic|nomsgpack .)",
+   "why": "the documentation addresses the reader's own program that imports Gin (docs/doc.md:84, 107); that program is not in the checkout, and no file of the repository builds the module with these tags (CI only tests with them, .github/workflows/gin.yml:40-47)"
   },
   {
    "class": "no_debug",

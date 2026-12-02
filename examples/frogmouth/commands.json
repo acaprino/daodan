@@ -35,7 +35,7 @@
    "kind": "prepares",
    "unit": "frogmouth",
    "root": ".",
-   "argv": ["poetry", "run", "pre-commit", "install"],
+   "argv": ["$(run)", "pre-commit", "install"],
    "source": "project",
    "grade": "dichiarato",
    "declared_in": "Makefile:27",
@@ -44,7 +44,7 @@
    "before": [{"root": ".", "argv": ["poetry", "install"], "declared_in": "Makefile:26"}],
    "needs": {"files": [{"name": ".pre-commit-config.yaml", "at": ".pre-commit-config.yaml:2"}], "tools": [{"name": "poetry", "at": "Makefile:4"}]},
    "what": "Installs the pre-commit git hook that runs black.",
-   "note": "$(run) is poetry run (Makefile:4).",
+   "note": "argv keeps the make variable as Makefile:27 writes it; $(run) is defined at Makefile:4 as poetry run.",
    "in_daodan": "not measured"
   },
   {
@@ -72,7 +72,7 @@
    "unit": "frogmouth",
    "interface": "Markdown Viewer",
    "root": ".",
-   "argv": ["poetry", "run", "python", "-m", "frogmouth"],
+   "argv": ["$(python)", "-m", "$(package)"],
    "interactive": true,
    "port": null,
    "surface": "tui",
@@ -84,7 +84,7 @@
    "before": [{"root": ".", "argv": ["poetry", "install"], "declared_in": "Makefile:26"}],
    "needs": {"tools": [{"name": "poetry", "at": "Makefile:4"}]},
    "what": "Runs the package's __main__ module inside Poetry's environment.",
-   "note": "$(python) is poetry run python (Makefile:5) and $(package) is frogmouth (Makefile:3).",
+   "note": "argv keeps the make variables as Makefile:16 writes them; $(python) is defined at Makefile:5 as $(run) python, $(run) at Makefile:4 as poetry run, and $(package) at Makefile:3 as frogmouth.",
    "in_daodan": "not measured"
   },
   {
@@ -164,7 +164,7 @@
    "kind": "debug",
    "unit": "frogmouth",
    "root": ".",
-   "argv": ["poetry", "run", "textual", "console"],
+   "argv": ["$(textual)", "console"],
    "interactive": true,
    "source": "project",
    "grade": "dichiarato",
@@ -173,7 +173,7 @@
    "inside": "Makefile:59",
    "needs": {"tools": [{"name": "textual-dev", "at": "pyproject.toml:38"}]},
    "what": "Starts the Textual devtools console that a debug run sends its logs to; it runs until stopped.",
-   "note": "Reached as make console; $(textual) is poetry run textual (Makefile:6).",
+   "note": "Reached as make console; argv keeps the make variable as Makefile:60 writes it; $(textual) is defined at Makefile:6 as $(run) textual, with $(run) at Makefile:4 as poetry run.",
    "in_daodan": "not measured"
   },
   {
@@ -215,6 +215,6 @@
   {"class": "no_tests", "unit": "frogmouth", "what": "the repository has no test files and declares no test runner", "why": "no tests folder, no pytest or other runner in pyproject.toml, no CI workflow"},
   {"class": "no_ui_tests", "unit": "frogmouth", "what": "Markdown Viewer has no interface tests", "why": "there are no tests at all, and no Textual snapshot or pilot tests"},
   {"class": "other_kind", "unit": "frogmouth", "what": "lint (pylint), typecheck and stricttypecheck (mypy), checkall, black, isort, reformat, the pre-commit black hook, clean, update (poetry update), borders, colours, diagnose, easing, keys, repl, shell, help and housekeeping Makefile targets", "why": "lint, type check, format, dependency update, Textual preview tools and housekeeping are none of the five kinds"},
-  {"class": "not_established", "unit": "frogmouth", "what": "black and isort targets (Makefile:78, Makefile:82)", "why": "they run poetry run black and poetry run isort, but neither tool is in the dev dependency group of pyproject.toml; black exists only as the pre-commit hook pinned in .pre-commit-config.yaml"}
+  {"class": "not_established", "unit": "frogmouth", "what": "black target (Makefile:78)", "why": "it runs $(black), defined at Makefile:9 as poetry run black, but black is neither in pyproject.toml nor in poetry.lock; it exists only as the pre-commit hook pinned in .pre-commit-config.yaml, so whether poetry run finds a black depends on the machine. The isort target (Makefile:82) runs isort, which poetry.lock installs as a dependency of pylint (poetry.lock:903)"}
  ]
 }
