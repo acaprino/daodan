@@ -52,14 +52,16 @@ export function flowDetailUrl(run: string, id: string, open: readonly string[], 
 export function useExplorer(run: string, enabled: boolean, version: number, read: Reader) {
   const [state, dispatch] = useReducer(reduce, undefined, () => initialState(readMapKept()));
   const [settledRun, setSettledRun] = useState(run);
-  const [view, setView] = useState<View | null>(null);
+  const [viewState, setViewState] = useState<{ view: View; openKey: string } | null>(null);
   const [flows, setFlows] = useState<FlowSummary[]>([]);
-  const [flowDetail, setFlowDetail] = useState<FlowDetail | null>(null);
+  const [flowDetails, setFlowDetails] = useState<{ scope: string; byOpen: Record<string, FlowDetail> }>({ scope: '', byOpen: {} });
   const [viewLoading, setViewLoading] = useState(false);
   const [failure, setFailure] = useState('');
   const [reload, setReload] = useState(0);
   const readRef = useRef(read);
   readRef.current = read;
+  const view = viewState?.view ?? null;
+  const viewOpenKey = viewState?.openKey ?? '[]';
 
   // Persist nature filter selection, mode and compact face preference across page openings.
   useEffect(() => {
@@ -70,15 +72,16 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
   useEffect(() => {
     if (settledRun === run) return;
     dispatch({ type: 'reset' });
-    setView(null);
+    setViewState(null);
     setFlows([]);
-    setFlowDetail(null);
+    setFlowDetails({ scope: '', byOpen: {} });
     setFailure('');
     setSettledRun(run);
   }, [run, settledRun]);
 
   const openKey = useMemo(() => JSON.stringify([...state.open].sort()), [state.open]);
   const natureQuery = useMemo(() => JSON.stringify(natureParams(state.natures, state.natureMode)), [state.natures, state.natureMode]);
+  const flowScope = `${run}|${state.flow ?? ''}|${state.profile ?? ''}|${version}|${reload}`;
   const lastVersion = useRef(version);
   const viewAsk = useRef(0);
 
@@ -98,7 +101,7 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
       .then(json => {
         if (!wanted() || json === undefined) return;
         const parsed = parseView(json);
-        setView(parsed);
+        setViewState({ view: parsed, openKey });
         setFailure('');
         setViewLoading(false);
         dispatch({ type: 'syncView', view: parsed, refresh: isRefresh });
@@ -138,11 +141,11 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     return () => { flowsAsk.current += 1; };
   }, [enabled, run, settledRun, state.profile, version, reload]);
 
-  // Fetch `/api/flow?id=...&open=...&profile=...` when a flow is active.
+  // Fetch `/api/flow?id=...&open=...&profile=...` when a flow is active, keyed by openKey so it stays aligned with the drawn view.
   const detailAsk = useRef(0);
   useEffect(() => {
     if (!enabled || settledRun !== run || state.flow === null) {
-      setFlowDetail(null);
+      setFlowDetails({ scope: flowScope, byOpen: {} });
       return;
     }
     const mine = (detailAsk.current += 1);
@@ -151,13 +154,23 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     readRef.current<unknown>(flowDetailUrl(run, state.flow, openIds, state.profile), wanted)
       .then(json => {
         if (!wanted() || json === undefined) return;
-        setFlowDetail(parseFlowDetail(json));
+        const parsed = parseFlowDetail(json);
+        setFlowDetails(prev => ({
+          scope: flowScope,
+          byOpen: prev.scope === flowScope ? { ...prev.byOpen, [openKey]: parsed } : { [openKey]: parsed },
+        }));
       })
       .catch(() => {
-        if (wanted()) setFlowDetail(null);
+        if (!wanted()) return;
+        setFlowDetails(prev => {
+          if (prev.scope !== flowScope || !(openKey in prev.byOpen)) return prev;
+          const next = { ...prev.byOpen };
+          delete next[openKey];
+          return { scope: flowScope, byOpen: next };
+        });
       });
     return () => { detailAsk.current += 1; };
-  }, [enabled, run, settledRun, state.flow, openKey, state.profile, version, reload]);
+  }, [enabled, run, settledRun, state.flow, openKey, state.profile, version, reload, flowScope]);
 
   const retry = useCallback(() => {
     setFailure('');
@@ -168,7 +181,8 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     () => (view ? filterView(view, state.filter, state.selected) : { nodes: [], open: [], edges: [], filtered: 0 }),
     [view, state.filter, state.selected],
   );
-  const activeFlow = flowDetail && flowDetail.flow === state.flow ? flowDetail : null;
+  const scopedFlow = flowDetails.scope === flowScope ? flowDetails.byOpen[viewOpenKey] ?? null : null;
+  const activeFlow = scopedFlow && scopedFlow.flow === state.flow ? scopedFlow : null;
   const ready = view !== null && failure === '';
 
   return { state, dispatch, view, visible, flows, activeFlow, viewLoading, failure, retry, ready };
