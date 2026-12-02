@@ -230,7 +230,7 @@
    {"module": "clap", "name": "ui", "at": "tests/ui.rs:6", "symbol": "tests/ui.rs::ui_tests", "runner": "trycmd", "tests": 1, "what": "runs stdio-fixture against tests/ui/*.toml"},
    {"module": "clap", "name": "derive_ui", "at": "tests/derive_ui.rs:13", "symbol": "tests/derive_ui.rs::ui", "runner": "trybuild", "tests": 1, "what": "36 compile-fail cases in tests/derive_ui; needs the unstable-derive-ui-tests feature and stable 1.100"},
    {"module": "clap", "name": "example tests", "at": "Cargo.toml:279", "runner": "cargo test", "tests": 3, "what": "pacman, 05_01_assert and 05_01_assert_derive are built with test = true and hold #[test] functions"},
-   {"module": "clap_builder", "name": "unit tests", "at": "clap_builder/src/builder/tests.rs:1", "runner": "cargo test", "tests": 112, "what": "#[test] functions inside clap_builder/src"},
+   {"module": "clap_builder", "name": "unit tests", "at": "clap_builder/src/builder/tests.rs:1", "runner": "cargo test", "tests": 111, "what": "#[test] functions inside clap_builder/src (a doc comment at builder/command.rs:611 also writes #[test])"},
    {"module": "clap_lex", "name": "testsuite", "at": "clap_lex/tests/testsuite/main.rs:1", "runner": "cargo test", "tests": 31},
    {"module": "clap_complete", "name": "testsuite", "at": "clap_complete/tests/testsuite/main.rs:1", "runner": "cargo test", "tests": 151, "what": "snapshot tests per shell and engine tests; shell runs need unstable-shell-tests"},
    {"module": "clap_complete", "name": "examples", "at": "clap_complete/tests/examples.rs:2", "symbol": "clap_complete/tests/examples.rs::example_tests", "runner": "trycmd", "tests": 1, "what": "trycmd over clap_complete/examples/**/*.md, a pattern that matches no tracked file"},
@@ -318,7 +318,7 @@
  "gaps": [
   {"class": "library_without_runtime_entry", "what": "the eight crates are libraries (clap_derive a proc macro); what runs is the 58 examples of the root package, 8 examples of clap_complete, clap_complete_nushell and clap_mangen, the stdio-fixture binary and the divan benchmarks"},
   {"class": "no_routes", "what": "no HTTP, RPC or IPC routes: the interfaces are command lines on a terminal and the shell completion protocol (COMPLETE and _CLAP_* variables)"},
-  {"class": "grouped_test_entries", "what": "entry_points.test lists test targets with counts of #[test] functions (979 in tests/builder, 254 in tests/derive, 151 in clap_complete/tests/testsuite, 112 in clap_builder/src) rather than every function"},
+  {"class": "grouped_test_entries", "what": "entry_points.test lists test targets with counts of #[test] functions (979 in tests/builder, 254 in tests/derive, 151 in clap_complete/tests/testsuite, 111 in clap_builder/src) rather than every function"},
   {"class": "external_tools_not_in_registry", "what": "Rust toolchain distribution (rustup), Ubuntu package archive and RustSec advisory database are named in external_calls but not in externals: they are reached only through CI steps and actions"},
   {"class": "release_command_outside_repository", "what": "cargo-release is configured (release.toml, [package.metadata.release]) but no file runs it, and no workflow publishes to crates.io"},
   {"class": "example_test_glob_without_files", "what": "clap_complete/tests/examples.rs:10 runs trycmd over examples/**/*.md, and clap_complete/examples holds no .md file at this commit"}

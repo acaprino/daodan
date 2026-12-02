@@ -201,7 +201,7 @@
    "type": "funzionalità",
    "inside": "HTTP client library",
    "members": ["source/core/errors.ts"],
-   "what": "RequestError and its subclasses (HTTPError, MaxRedirectsError, CacheError, TimeoutError, ReadError, UploadError, ParseError and others) with the request, response and timings attached.",
+   "what": "RequestError and its subclasses (HTTPError, MaxRedirectsError, CacheError, UploadError, TimeoutError, ReadError, RetryError, AbortError, SchemaValidationError) with the request, response and timings attached; ParseError sits in source/core/response.ts.",
    "proof": [
     {"at": "source/core/errors.ts:49", "has": "export class RequestError"},
     {"at": "source/core/errors.ts:174", "has": "export class HTTPError"}
