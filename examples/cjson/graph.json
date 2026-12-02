@@ -12,7 +12,7 @@
     {"tool": "clang", "version": null, "declared_in": ".github/workflows/CI.yml:48"},
     {"tool": "msvc", "version": "Visual Studio 9 2008 to 14 2015", "declared_in": "appveyor.yml:15"}
    ],
-   "technologies": ["c", "cmake", "ctest", "make", "unity", "valgrind", "addresssanitizer", "undefinedbehaviorsanitizer", "afl", "libfuzzer", "pkg-config", "github-actions", "travis-ci", "appveyor", "oss-fuzz", "apt"],
+   "technologies": ["c", "cmake", "ctest", "make", "unity", "valgrind", "addresssanitizer", "undefinedbehaviorsanitizer", "afl", "libfuzzer", "pkg-config", "github-actions", "travis-ci", "appveyor", "oss-fuzz", "apt", "msvc", "safestack", "powershell"],
    "targets": ["cjson", "cjson-static", "cjson_utils", "cjson_utils-static", "cJSON_test", "check", "uninstall", "unity", "parse_examples", "parse_number", "parse_hex4", "parse_string", "parse_array", "parse_object", "parse_value", "print_string", "print_number", "print_array", "print_object", "print_value", "misc_tests", "parse_with_opts", "compare_tests", "cjson_add", "readme_examples", "minify_tests", "json_patch_tests", "old_utils_tests", "misc_utils_tests", "afl-main", "afl", "fuzz_main", "libcjson.a", "libcjson_utils.a", "libcjson.so.1.7.19", "libcjson_utils.so.1.7.19"],
    "build": {"command": "cmake --build .", "declared_in": ".github/workflows/CI.yml:58"},
    "test": {"command": "make test", "declared_in": ".github/workflows/CI.yml:60", "runner": "ctest"}}
@@ -152,7 +152,7 @@
   {"key": "CJSON_OVERRIDE_BUILD_SHARED_LIBS", "kind": "CMake option, default OFF", "declared_in": ["CMakeLists.txt:118"], "reads": ["CMakeLists.txt:122"]},
   {"key": "CJSON_BUILD_SHARED_LIBS", "kind": "CMake option, default ON", "declared_in": ["CMakeLists.txt:119"], "reads": ["CMakeLists.txt:122"]},
   {"key": "ENABLE_CJSON_VERSION_SO", "kind": "CMake option, default ON", "declared_in": ["CMakeLists.txt:120"], "reads": ["CMakeLists.txt:166", "CMakeLists.txt:217"]},
-  {"key": "ENABLE_CJSON_UTILS", "kind": "CMake option, default OFF", "declared_in": ["CMakeLists.txt:174", "appveyor.yml:18"], "reads": ["CMakeLists.txt:175", "tests/CMakeLists.txt:91"]},
+  {"key": "ENABLE_CJSON_UTILS", "kind": "CMake option, default OFF", "declared_in": ["CMakeLists.txt:174"], "reads": ["CMakeLists.txt:175", "tests/CMakeLists.txt:91"]},
   {"key": "ENABLE_CJSON_TEST", "kind": "CMake option, default ON", "declared_in": ["CMakeLists.txt:240", "appveyor.yml:17"], "reads": ["CMakeLists.txt:241", "tests/CMakeLists.txt:1", "fuzzing/CMakeLists.txt:30"]},
   {"key": "ENABLE_CJSON_UNINSTALL", "kind": "CMake option, default ON", "declared_in": ["CMakeLists.txt:266"], "reads": ["CMakeLists.txt:267"]},
   {"key": "ENABLE_LOCALES", "kind": "CMake option, default ON, that defines the C macro of the same name", "declared_in": ["CMakeLists.txt:273"], "reads": ["CMakeLists.txt:274", "cJSON.c:48", "cJSON.c:281"]},
@@ -166,6 +166,9 @@
   {"key": "CJSON_IMPORT_SYMBOLS", "kind": "C macro", "declared_in": ["cJSON.h:41"], "reads": ["cJSON.h:59", "cJSON.h:67"]},
   {"key": "CJSON_API_VISIBILITY", "kind": "C macro", "declared_in": ["CMakeLists.txt:90"], "reads": ["cJSON.h:74"]},
   {"key": "PREFIX", "kind": "Make variable, default /usr/local", "declared_in": ["Makefile:18"], "reads": ["Makefile:22", "Makefile:23"]},
+  {"key": "INCLUDE_PATH", "kind": "Make variable, default include/cjson", "declared_in": ["Makefile:19"], "reads": ["Makefile:22"]},
+  {"key": "LIBRARY_PATH", "kind": "Make variable, default lib", "declared_in": ["Makefile:20"], "reads": ["Makefile:23"]},
+  {"key": "INSTALL", "kind": "Make variable, default cp -a", "declared_in": ["Makefile:25"], "reads": ["Makefile:129", "Makefile:130", "Makefile:133", "Makefile:134"]},
   {"key": "DESTDIR", "kind": "Make variable", "declared_in": ["Makefile:22"], "reads": ["Makefile:22", "Makefile:23"]},
   {"key": "CFLAGS", "kind": "Make variable appended to the compiler flags", "declared_in": ["Makefile:34"], "reads": ["Makefile:40"]},
   {"key": "LDFLAGS", "kind": "Make variable", "declared_in": ["Makefile:101"], "reads": ["Makefile:101", "Makefile:104"]}
