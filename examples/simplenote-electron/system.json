@@ -1,0 +1,1531 @@
+{
+  "case": "simplenote-electron",
+  "root": "simplenote-electron",
+  "scope": "sistema",
+  "commit": "a9cb2cc812488928adf09e442e49f5f6f0181961",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Simplenote",
+      "type": "altro",
+      "members": ["."],
+      "what": "Cross-platform Electron desktop and web note-taking client sharing one React/Redux/TypeScript renderer, a WordPress VIP static web host, and multi-platform release automation.",
+      "proof": [
+        {"at": "package.json:2", "has": "\"name\": \"simplenote\""},
+        {"at": "README.md:5", "has": "Simplenote"}
+      ]
+    },
+    {
+      "name": "Electron desktop shell",
+      "type": "applicazione",
+      "inside": "Simplenote",
+      "members": ["desktop"],
+      "on": ["Desktop computer"],
+      "what": "Electron main process and preload bridge hosting the renderer window, native OS menus, custom simplenote:// protocol links, auto-updater, Evernote importer, and file logging.",
+      "proof": [
+        {"at": "package.json:10", "has": "\"main\": \"desktop/index.js\""},
+        {"at": "desktop/app.js:75", "has": "new BrowserWindow"}
+      ]
+    },
+    {
+      "name": "Simplenote renderer",
+      "type": "applicazione",
+      "inside": "Simplenote",
+      "members": ["lib", "scss"],
+      "on": ["Desktop computer", "Browser"],
+      "what": "Shared React, Redux, and TypeScript single-page application bundled by webpack and loaded both inside the Electron BrowserWindow and in web browsers.",
+      "proof": [
+        {"at": "webpack.config.js:50", "has": "entry: ['./boot']"},
+        {"at": "lib/boot.ts:206", "has": "run(storedToken, storedUsername)"}
+      ]
+    },
+    {
+      "name": "VIP web server",
+      "type": "servizio o API",
+      "inside": "Simplenote",
+      "members": ["vip"],
+      "on": ["WordPress VIP"],
+      "routes": ["GET /*"],
+      "what": "Minimal Express server wrapped with @automattic/vip-go that serves the compiled webpack dist/ bundle on WordPress VIP.",
+      "proof": [
+        {"at": "vip/webapp/index.js:7", "has": "app.use(express.static('dist'))"},
+        {"at": "vip/webapp/index.js:9", "has": "server(app, { PORT: port }).listen()"}
+      ]
+    },
+    {
+      "name": "Local browser storage",
+      "type": "database",
+      "inside": "Simplenote",
+      "members": [
+        "lib/state/persistence.ts",
+        "lib/state/index.ts",
+        "lib/boot.ts",
+        "lib/utils/note-scroll-position.ts"
+      ],
+      "on": ["Desktop computer", "Browser"],
+      "what": "Client-side persistence across IndexedDB (simplenote_v2 state and revisions stores), localStorage, sessionStorage, and browser cookies.",
+      "proof": [
+        {"at": "lib/state/persistence.ts:14", "has": "indexedDB.open('simplenote_v2'"},
+        {"at": "lib/state/index.ts:70", "has": "persistState('settings'"}
+      ]
+    },
+    {
+      "name": "Build, CI and release automation",
+      "type": "altro",
+      "inside": "Simplenote",
+      "members": [
+        ".buildkite",
+        ".github",
+        ".githooks",
+        "bin",
+        "fastlane",
+        "scripts",
+        "resources",
+        "Makefile",
+        "webpack.config.js",
+        "babel.config.js",
+        "tsconfig.json",
+        "jest.config.js",
+        "setup-tests.js",
+        "eslint.config.mjs",
+        "electron-builder.json",
+        "electron-builder-appx.json",
+        "after_sign_hook.js",
+        "docker-compose.yml",
+        "Gemfile",
+        ".vscode"
+      ],
+      "what": "Build, test, lint, Buildkite CI, Fastlane and Azure code signing, Apple notarization, electron-builder packaging, and WordPress VIP web deployment automation.",
+      "proof": [
+        {"at": ".buildkite/pipeline.yml:7", "has": "steps:"},
+        {"at": "Makefile:85", "has": "build:"}
+      ]
+    },
+
+    {
+      "name": "Main window and IPC bridge",
+      "type": "servizio o API",
+      "inside": "Electron desktop shell",
+      "members": [
+        "desktop/index.js",
+        "desktop/app.js",
+        "desktop/preload.js",
+        "desktop/env.js",
+        "desktop/config",
+        "desktop/detect",
+        "desktop/app-quit"
+      ],
+      "what": "Single-instance Electron BrowserWindow lifecycle, simplenote:// deep-link dispatcher, cookie cleaner, and context-isolated window.electron IPC bridge.",
+      "proof": [
+        {"at": "desktop/preload.js:66", "has": "contextBridge.exposeInMainWorld('electron'"},
+        {"at": "desktop/app.js:249", "has": "setAsDefaultProtocolClient('simplenote')"}
+      ]
+    },
+    {
+      "name": "Native menus",
+      "type": "schermata",
+      "inside": "Electron desktop shell",
+      "members": ["desktop/menus", "desktop/context-menu"],
+      "on": ["Desktop computer"],
+      "what": "Desktop application menu bar and editor right-click context menu that dispatch appCommand and editorCommand IPC messages and invoke Help actions.",
+      "proof": [
+        {"at": "desktop/menus/index.js:10", "has": "function createMenuTemplate"},
+        {"at": "desktop/context-menu/index.js:11", "has": "webContents.on('context-menu'"}
+      ]
+    },
+    {
+      "name": "Desktop updater",
+      "type": "funzionalità",
+      "inside": "Electron desktop shell",
+      "members": ["desktop/updater", "desktop/config-updater.json"],
+      "what": "Background and manual update checker using electron-updater on macOS, Windows, and AppImage, and GitHub Releases polling on other Linux builds.",
+      "proof": [
+        {"at": "desktop/updater/index.js:13", "has": "platform.isOSX() || platform.isWindows() || process.env.APPIMAGE"},
+        {"at": "desktop/updater/manual-updater/index.js:41", "has": "fetch(this.apiUrl, options)"}
+      ]
+    },
+    {
+      "name": "Evernote ENEX importer",
+      "type": "funzionalità",
+      "inside": "Electron desktop shell",
+      "members": ["desktop/evernote-import"],
+      "what": "Main-process streaming SAX and JSDOM converter that reads .enex files from disk and streams Markdown notes to the renderer on noteImportChannel.",
+      "proof": [
+        {"at": "desktop/evernote-import/index.js:18", "has": "const importNotes = (filePath, mainWindow)"},
+        {"at": "desktop/evernote-import/index.js:87", "has": "fs.createReadStream(filePath).pipe(saxStream)"}
+      ]
+    },
+    {
+      "name": "Desktop logger",
+      "type": "funzionalità",
+      "inside": "Electron desktop shell",
+      "members": ["desktop/logger"],
+      "what": "Winston rotating file logger for the main process and ZIP archive exporter invoked by Get Application Logs.",
+      "proof": [
+        {"at": "desktop/logger/index.js:65", "has": "'simplenote-main.log'"},
+        {"at": "desktop/logger/zip-logs.js:46", "has": "module.exports = function (window)"}
+      ]
+    },
+    {
+      "name": "Desktop log files",
+      "type": "filesystem",
+      "inside": "Electron desktop shell",
+      "members": [
+        "desktop/logger/index.js",
+        "desktop/logger/zip-logs.js",
+        "desktop/logger/archiver.js"
+      ],
+      "what": "Rotating simplenote-main.log under Electron appData/logs and zipped log archives saved to the user's Desktop.",
+      "proof": [
+        {"at": "desktop/logger/index.js:62", "has": "const logPath = path.join"},
+        {"at": "desktop/logger/archiver.js:38", "has": "fs.createWriteStream(dst)"}
+      ]
+    },
+    {
+      "name": "Window state file",
+      "type": "filesystem",
+      "inside": "Electron desktop shell",
+      "members": ["desktop/app.js"],
+      "what": "Desktop window size and coordinates persisted on disk across launches by electron-window-state.",
+      "proof": [
+        {"at": "desktop/app.js:70", "has": "const mainWindowState = windowStateKeeper"},
+        {"at": "desktop/app.js:164", "has": "mainWindowState.manage(mainWindow)"}
+      ]
+    },
+
+    {
+      "name": "Log in",
+      "type": "schermata",
+      "inside": "Simplenote renderer",
+      "members": [
+        "lib/boot.ts",
+        "lib/boot-without-auth.tsx",
+        "lib/auth",
+        "lib/logging-out.tsx",
+        "lib/alternate-login-prompt",
+        "lib/utils/validate-password",
+        "lib/utils/crypto-random-string.ts",
+        "lib/index.ejs"
+      ],
+      "on": ["Desktop computer", "Browser"],
+      "what": "Unauthenticated entry screen offering email login codes, email and password login, account sign-up, WordPress.com OAuth on Electron, deep-link token login, and App Engine cookie handoff.",
+      "proof": [
+        {"at": "lib/auth/index.tsx:35", "has": "export class Auth extends Component"},
+        {"at": "lib/boot-without-auth.tsx:278", "has": "export const boot ="}
+      ]
+    },
+    {
+      "name": "Notes workspace",
+      "type": "schermata",
+      "inside": "Simplenote renderer",
+      "members": [
+        "lib/boot-with-auth.tsx",
+        "lib/app.tsx",
+        "lib/app-layout",
+        "lib/app-root.ts",
+        "lib/menu-bar",
+        "lib/navigation-bar",
+        "lib/search-field",
+        "lib/search-results-bar",
+        "lib/note-list",
+        "lib/note-toolbar",
+        "lib/note-editor",
+        "lib/note-detail",
+        "lib/note-content-editor.tsx",
+        "lib/markdown-decorations.ts",
+        "lib/slash-commands.ts",
+        "lib/note-info",
+        "lib/note-actions",
+        "lib/tag-field",
+        "lib/tag-input",
+        "lib/tag-list",
+        "lib/tag-suggestions",
+        "lib/tag-email-tooltip",
+        "lib/connection-status",
+        "lib/components",
+        "lib/controls",
+        "lib/icons",
+        "lib/icon-button",
+        "lib/error-boundary"
+      ],
+      "on": ["Desktop computer", "Browser"],
+      "what": "Main authenticated workspace combining the navigation drawer, tag list, search bar, virtualized note list, Monaco/Markdown editor, note info panel, and note actions popover.",
+      "proof": [
+        {"at": "lib/app.tsx:65", "has": "class AppComponent extends Component"},
+        {"at": "lib/app-layout/index.tsx:51", "has": "export class AppLayout extends Component"}
+      ]
+    },
+    {
+      "name": "History",
+      "type": "schermata",
+      "inside": "Simplenote renderer",
+      "members": ["lib/note-revisions", "lib/revision-selector"],
+      "on": ["Desktop computer", "Browser"],
+      "what": "Note revision history viewer with timeline slider, Markdown preview or source view, deleted-tag restoration option, and restore action.",
+      "proof": [
+        {"at": "lib/note-revisions/index.tsx:172", "has": "export class NoteRevisions extends Component"},
+        {"at": "lib/revision-selector/index.tsx:34", "has": "export class RevisionSelector extends Component"}
+      ]
+    },
+    {
+      "name": "Settings",
+      "type": "schermata",
+      "inside": "Simplenote renderer",
+      "members": [
+        "lib/dialog-renderer",
+        "lib/dialog",
+        "lib/dialogs/settings",
+        "lib/dialogs/about",
+        "lib/dialogs/beta-warning",
+        "lib/dialogs/keybindings",
+        "lib/dialogs/button-group",
+        "lib/dialogs/radio-settings-group.tsx",
+        "lib/dialogs/settings-group.tsx",
+        "lib/dialogs/toggle-settings-group.tsx",
+        "lib/dialogs/logout-confirmation",
+        "lib/dialogs/close-window-confirmation",
+        "lib/dialogs/trash-tag-confirmation",
+        "lib/dialogs/unsynchronized",
+        "lib/email-verification"
+      ],
+      "on": ["Desktop computer", "Browser"],
+      "what": "Modal dialog host for Account, Display, and Tools settings, email verification review, unsynchronized-change confirmations, keyboard shortcuts, and About.",
+      "proof": [
+        {"at": "lib/dialogs/settings/index.tsx:21", "has": "export const SettingsDialog"},
+        {"at": "lib/dialog-renderer/index.tsx:35", "has": "export class DialogRenderer extends Component"}
+      ]
+    },
+    {
+      "name": "Collaborate",
+      "type": "schermata",
+      "inside": "Simplenote renderer",
+      "members": ["lib/dialogs/share"],
+      "on": ["Desktop computer", "Browser"],
+      "what": "Note collaboration dialog for adding or removing collaborator email tags and rendering their Gravatar avatars.",
+      "proof": [
+        {"at": "lib/dialogs/share/index.tsx:29", "has": "export class ShareDialog extends Component"},
+        {"at": "lib/dialogs/share/index.tsx:66", "has": "secure.gravatar.com/avatar"}
+      ]
+    },
+    {
+      "name": "Import Notes",
+      "type": "schermata",
+      "inside": "Simplenote renderer",
+      "members": ["lib/dialogs/import", "lib/utils/import"],
+      "on": ["Desktop computer", "Browser"],
+      "what": "Note import dialog and format-specific importers for Simplenote JSON/ZIP archives, plain text/Markdown files, and Evernote .enex exports on Electron.",
+      "proof": [
+        {"at": "lib/dialogs/import/index.tsx:17", "has": "class ImportDialog extends Component"},
+        {"at": "lib/dialogs/import/importers.ts:23", "has": "export const importers"}
+      ]
+    },
+    {
+      "name": "Note export",
+      "type": "funzionalità",
+      "inside": "Simplenote renderer",
+      "members": ["lib/utils/export"],
+      "what": "Client-side exporter that converts active and trashed notes to plain text and source/notes.json inside notes.zip and downloads it via file-saver.",
+      "proof": [
+        {"at": "lib/utils/export/index.ts:11", "has": "const exportZipArchive"},
+        {"at": "lib/utils/export/index.ts:21", "has": "saveAs(blob, filename)"}
+      ]
+    },
+    {
+      "name": "Redux store and search",
+      "type": "funzionalità",
+      "inside": "Simplenote renderer",
+      "members": [
+        "lib/state/index.ts",
+        "lib/state/actions.ts",
+        "lib/state/action-types.ts",
+        "lib/state/selectors.ts",
+        "lib/state/data",
+        "lib/state/settings",
+        "lib/state/ui",
+        "lib/state/browser",
+        "lib/state/electron",
+        "lib/search",
+        "lib/types.ts",
+        "lib/types",
+        "lib/global.d.ts",
+        "lib/utils"
+      ],
+      "what": "Central Redux store, reducers, in-memory full-text and tag search index, browser theme and resize listeners, and renderer-side Electron IPC middleware.",
+      "proof": [
+        {"at": "lib/state/index.ts:53", "has": "export const makeStore ="},
+        {"at": "lib/search/index.ts:63", "has": "export const middleware: S.Middleware"}
+      ]
+    },
+    {
+      "name": "Simperium sync engine",
+      "type": "funzionalità",
+      "inside": "Simplenote renderer",
+      "members": ["lib/state/simperium"],
+      "what": "Simperium Redux middleware managing real-time WebSocket buckets (note, tag, preferences, account), sync queues, ghost diffs, connection monitoring, and remote change notifications.",
+      "proof": [
+        {"at": "lib/state/simperium/middleware.ts:34", "has": "export const initSimperium ="},
+        {"at": "lib/state/simperium/functions/bucket-queue.ts:4", "has": "export class BucketQueue"}
+      ]
+    },
+    {
+      "name": "Analytics and error reporter",
+      "type": "funzionalità",
+      "inside": "Simplenote renderer",
+      "members": ["lib/analytics", "lib/state/analytics"],
+      "what": "Consent-gated middleware recording user actions to Automattic Tracks pixels and lazy-loading Sentry error monitoring when analytics sharing is enabled.",
+      "proof": [
+        {"at": "lib/state/analytics/middleware.ts:21", "has": "export const middleware: S.Middleware"},
+        {"at": "lib/analytics/tracks.ts:34", "has": "https://pixel.wp.com/t.gif"}
+      ]
+    },
+    {
+      "name": "User import and export files",
+      "type": "filesystem",
+      "inside": "Simplenote renderer",
+      "members": [
+        "lib/utils/export/index.ts",
+        "lib/utils/import/simplenote/index.ts",
+        "lib/utils/import/text-files/index.ts",
+        "lib/utils/import/evernote/index.ts"
+      ],
+      "what": "Local user files read during note import (.json, .zip, .txt, .md, .enex) and the notes.zip archive saved to disk during export.",
+      "proof": [
+        {"at": "lib/utils/export/index.ts:9", "has": "const filename = 'notes.zip'"},
+        {"at": "lib/utils/import/simplenote/index.ts:61", "has": "fileReader.readAsText(file)"}
+      ]
+    },
+
+    {
+      "name": "Note",
+      "type": "entità",
+      "inside": "Local browser storage",
+      "members": [
+        "lib/types.ts::Note",
+        "store:indexeddb/simplenote_v2.state",
+        "store:indexeddb/simplenote_v2.revisions"
+      ],
+      "on": ["Local browser storage"],
+      "what": "User note record (content, tags, systemTags, publishURL, deleted flag, timestamps) and its cached version history stored in IndexedDB simplenote_v2.",
+      "proof": [
+        {"at": "lib/types.ts:18", "has": "export type Note ="},
+        {"at": "lib/state/persistence.ts:25", "has": "db.createObjectStore('revisions')"}
+      ]
+    },
+    {
+      "name": "Tag",
+      "type": "entità",
+      "inside": "Local browser storage",
+      "members": [
+        "lib/types.ts::Tag",
+        "store:indexeddb/simplenote_v2.state"
+      ],
+      "on": ["Local browser storage"],
+      "what": "Ordered tag entity and tag-to-note membership index persisted in IndexedDB simplenote_v2.",
+      "proof": [
+        {"at": "lib/types.ts:31", "has": "export type Tag ="},
+        {"at": "lib/state/persistence.ts:79", "has": "tags: new Map(state.tags)"}
+      ]
+    },
+    {
+      "name": "Account session",
+      "type": "entità",
+      "inside": "Local browser storage",
+      "members": [
+        "lib/boot.ts::saveAccount",
+        "store:localStorage/stored_user",
+        "store:localStorage/access_token",
+        "store:cookie/app_engine_auth",
+        "store:localStorage/simplenote_logout"
+      ],
+      "on": ["Local browser storage"],
+      "what": "Persisted username and Simperium access token in localStorage, App Engine auth cookies on web, and cross-tab logout signal.",
+      "proof": [
+        {"at": "lib/boot.ts:78", "has": "'stored_user'"},
+        {"at": "lib/boot.ts:88", "has": "cookie?.token && cookie?.email"}
+      ]
+    },
+    {
+      "name": "User preferences",
+      "type": "entità",
+      "inside": "Local browser storage",
+      "members": [
+        "lib/types.ts::Preferences",
+        "lib/state/settings/reducer.ts",
+        "store:localStorage/simpleNote",
+        "store:indexeddb/simplenote_v2.state",
+        "store:sessionStorage/note_positions"
+      ],
+      "on": ["Local browser storage"],
+      "what": "Display, sort, theme, and editor preferences in localStorage simpleNote, synced analytics consent in IndexedDB, and per-note scroll positions in sessionStorage.",
+      "proof": [
+        {"at": "lib/state/index.ts:71", "has": "key: 'simpleNote'"},
+        {"at": "lib/utils/note-scroll-position.ts:9", "has": "sessionStorage.setItem('note_positions'"}
+      ]
+    },
+    {
+      "name": "Sync ghosts",
+      "type": "entità",
+      "inside": "Local browser storage",
+      "members": [
+        "lib/state/simperium/reducer.ts",
+        "lib/state/simperium/functions/redux-ghost.ts",
+        "store:indexeddb/simplenote_v2.state"
+      ],
+      "on": ["Local browser storage"],
+      "what": "Simperium bucket change versions, last-confirmed entity ghosts, and sync timestamps persisted in IndexedDB for differential synchronization.",
+      "proof": [
+        {"at": "lib/state/simperium/functions/redux-ghost.ts:4", "has": "export class ReduxGhost"},
+        {"at": "lib/state/persistence.ts:85", "has": "ghosts: [new Map(state.cvs), new Map(state.ghosts)]"}
+      ]
+    },
+
+    {
+      "name": "Buildkite CI pipeline",
+      "type": "altro",
+      "inside": "Build, CI and release automation",
+      "members": [
+        ".buildkite",
+        "Makefile",
+        "webpack.config.js",
+        "babel.config.js",
+        "tsconfig.json",
+        "jest.config.js",
+        "setup-tests.js",
+        "eslint.config.mjs",
+        "docker-compose.yml",
+        ".githooks",
+        ".vscode"
+      ],
+      "on": ["Buildkite"],
+      "what": "Buildkite pipeline running ESLint/Stylelint, Jest unit tests, config decryption, webpack builds, and desktop installer packaging on macOS, Windows, and Linux.",
+      "proof": [
+        {"at": ".buildkite/pipeline.yml:8", "has": "label: Lint"},
+        {"at": ".buildkite/pipeline.yml:19", "has": "label: Test"}
+      ]
+    },
+    {
+      "name": "Desktop packaging and signing",
+      "type": "altro",
+      "inside": "Build, CI and release automation",
+      "members": [
+        "electron-builder.json",
+        "electron-builder-appx.json",
+        "after_sign_hook.js",
+        "scripts",
+        "fastlane",
+        "Gemfile",
+        "resources"
+      ],
+      "what": "Electron Builder configs, Fastlane macOS Developer ID signing, Apple notarization hook, Azure Artifact Signing callback for Windows NSIS, and Store AppX packaging.",
+      "proof": [
+        {"at": "electron-builder.json:114", "has": "\"afterSign\": \"./after_sign_hook.js\""},
+        {"at": "scripts/azure-sign.cjs:72", "has": "module.exports = async function sign"}
+      ]
+    },
+    {
+      "name": "VIP web deployment script",
+      "type": "altro",
+      "inside": "Build, CI and release automation",
+      "members": ["bin"],
+      "what": "Shell script that builds the production webpack bundle, overlays vip/* onto the repository root, and force-pushes to webapp, webapp-staging, or webapp-develop.",
+      "proof": [
+        {"at": "bin/deploy.sh:53", "has": "NODE_ENV=production make build"},
+        {"at": "bin/deploy.sh:78", "has": "git push -f origin $COMMIT_BRANCH"}
+      ]
+    },
+    {
+      "name": "Dependabot configuration",
+      "type": "altro",
+      "inside": "Build, CI and release automation",
+      "members": [".github"],
+      "what": "GitHub repository templates, CODEOWNERS, and daily Dependabot configuration for Bundler dependencies.",
+      "proof": [
+        {"at": ".github/dependabot.yml:3", "has": "package-ecosystem: bundler"}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["lib/auth/index.tsx:217", "lib/menu-bar/index.tsx:76"],
+      "what": "Person who signs in, writes and organizes notes, searches, collaborates, and imports or exports data in Simplenote.",
+      "proof": [
+        {"at": "lib/auth/index.tsx:217", "has": "className=\"login__form\""},
+        {"at": "lib/menu-bar/index.tsx:79", "has": "New Note"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["Makefile:69", "bin/deploy.sh:7"],
+      "what": "Maintainer who develops, tests, packages desktop installers, and deploys the Simplenote web application.",
+      "proof": [
+        {"at": "Makefile:69", "has": "dev:"},
+        {"at": "bin/deploy.sh:9", "has": "deploy environment"}
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "electron-builder.json:11",
+        "electron-builder.json:50",
+        "electron-builder.json:68",
+        "electron-builder-appx.json:10"
+      ],
+      "what": "macOS, Windows, or Linux computer running the packaged Electron desktop application.",
+      "proof": [
+        {"at": "electron-builder.json:11", "has": "\"mac\": {"},
+        {"at": "electron-builder.json:68", "has": "\"linux\": {"}
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["package.json:31", "lib/index.ejs:9", "vip/webapp/index.js:7"],
+      "what": "Web browser loading the Simplenote single-page application from WordPress VIP or the local webpack dev server.",
+      "proof": [
+        {"at": "lib/index.ejs:9", "has": "width=device-width"},
+        {"at": "package.json:31", "has": "\"browserslist\""}
+      ]
+    },
+    {
+      "name": "Simperium",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "real-time note sync and password authentication",
+      "mode": "WebSocket bucket sync and HTTPS auth API via node-simperium",
+      "evidence": [
+        "lib/boot-without-auth.tsx:4",
+        "lib/state/simperium/middleware.ts:1"
+      ],
+      "what": "Automattic's Simperium synchronization backend hosting the note, tag, preferences, and account buckets and password authorization.",
+      "proof": [
+        {"at": "lib/boot-without-auth.tsx:40", "has": "new SimperiumAuth"},
+        {"at": "lib/state/simperium/middleware.ts:39", "has": "createClient<Buckets>"}
+      ]
+    },
+    {
+      "name": "Simplenote backend",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "email-code authentication, account signup, email verification, and published note hosting",
+      "mode": "HTTPS JSON API calls, App Engine cookies, and external web pages",
+      "evidence": [
+        "lib/boot-without-auth.tsx:132",
+        "lib/boot-without-auth.tsx:169",
+        "lib/boot-without-auth.tsx:201",
+        "lib/note-actions/index.tsx:65",
+        "lib/email-verification/index.tsx:36"
+      ],
+      "what": "Hosted Simplenote App Engine web service at app.simplenote.com and published note host at simp.ly.",
+      "proof": [
+        {"at": "lib/boot-without-auth.tsx:132", "has": "https://app.simplenote.com/account/request-login"},
+        {"at": "lib/note-actions/index.tsx:65", "has": "http://simp.ly/p/"}
+      ]
+    },
+    {
+      "name": "Wordpress.com",
+      "type": "autenticazione",
+      "position": "external",
+      "registry": "wordpress",
+      "family": "provider",
+      "role": "third-party OAuth identity provider",
+      "mode": "browser OAuth2 authorization redirect returning to simplenote://auth",
+      "evidence": ["lib/auth/index.tsx:566", "desktop/app.js:49"],
+      "what": "WordPress.com Connect (WPCC) OAuth2 endpoint used by the desktop app to sign in with a WordPress.com account.",
+      "proof": [
+        {"at": "lib/auth/index.tsx:566", "has": "https://public-api.wordpress.com/oauth2/authorize"}
+      ]
+    },
+    {
+      "name": "Gravatar",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gravatar",
+      "family": "provider",
+      "role": "collaborator avatar images",
+      "mode": "HTTPS avatar image requests keyed by MD5 email hash",
+      "evidence": ["lib/dialogs/share/index.tsx:66"],
+      "what": "Gravatar avatar service displaying profile images for note collaborators in the Collaborate dialog.",
+      "proof": [
+        {"at": "lib/dialogs/share/index.tsx:66", "has": "https://secure.gravatar.com/avatar/"}
+      ]
+    },
+    {
+      "name": "Automattic Tracks",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "opt-in usage analytics",
+      "mode": "tracking pixel image requests to pixel.wp.com",
+      "evidence": ["lib/analytics/tracks.ts:34", "lib/analytics/index.ts:60"],
+      "what": "Automattic's Tracks analytics collector receiving opt-in usage events via 1x1 GIF requests to pixel.wp.com/t.gif.",
+      "proof": [
+        {"at": "lib/analytics/tracks.ts:34", "has": "https://pixel.wp.com/t.gif"},
+        {"at": "lib/analytics/tracks.ts:180", "has": "img.src = pixel"}
+      ]
+    },
+    {
+      "name": "Sentry",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "sentry",
+      "family": "provider",
+      "role": "opt-in frontend error monitoring",
+      "mode": "lazy-loaded browser SDK sending runtime exceptions",
+      "evidence": ["lib/state/analytics/middleware.ts:60", "lib/state/analytics/middleware.ts:63"],
+      "what": "Sentry error-tracking service initialized in production builds when the user enables analytics sharing.",
+      "proof": [
+        {"at": "lib/state/analytics/middleware.ts:63", "has": "Sentry.init"}
+      ]
+    },
+    {
+      "name": "GitHub Releases",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "desktop release feed and installer hosting",
+      "mode": "HTTPS API polling, electron-updater downloads, and CI release publishing",
+      "evidence": [
+        "desktop/config-updater.json:5",
+        "desktop/updater/manual-updater/index.js:41",
+        "desktop/updater/auto-updater/index.js:30"
+      ],
+      "what": "GitHub Releases for Automattic/simplenote-electron serving latest.yml metadata, desktop installers, and release notes.",
+      "proof": [
+        {"at": "desktop/config-updater.json:5", "has": "https://api.github.com/repos/automattic/simplenote-electron/releases/latest"}
+      ]
+    },
+    {
+      "name": "WordPress VIP",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "managed hosting for the Simplenote web application",
+      "mode": "git force-push branch deployments and @automattic/vip-go Node server",
+      "evidence": ["vip/webapp/index.js:3", "bin/deploy.sh:29"],
+      "what": "Automattic's WordPress VIP Go Node.js platform hosting production, staging, and develop web deployments.",
+      "proof": [
+        {"at": "vip/webapp/index.js:3", "has": "@automattic/vip-go"},
+        {"at": "bin/deploy.sh:29", "has": "simplenote.go-vip.co"}
+      ]
+    },
+    {
+      "name": "Buildkite",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "buildkite",
+      "family": "provider",
+      "role": "continuous integration and multi-platform desktop packaging runner",
+      "mode": "pipeline definition read on repository builds",
+      "evidence": [".buildkite/pipeline.yml:7", ".buildkite/shared-pipeline-vars:12"],
+      "what": "Buildkite CI service executing lint, Jest tests, and macOS, Windows, and Linux packaging jobs.",
+      "proof": [
+        {"at": ".buildkite/pipeline.yml:1", "has": "env:"},
+        {"at": ".buildkite/pipeline.yml:45", "has": "queue: mac"}
+      ]
+    },
+    {
+      "name": "AWS S3",
+      "type": "database",
+      "position": "external",
+      "registry": "aws.s3",
+      "family": "provider",
+      "role": "encrypted macOS code-signing certificate storage",
+      "mode": "Fastlane match sync_code_signing download from S3 bucket",
+      "evidence": ["fastlane/Fastfile:19", "fastlane/Fastfile:20"],
+      "what": "Amazon S3 bucket a8c-fastlane-match in us-east-2 storing macOS Developer ID signing certificates for Fastlane.",
+      "proof": [
+        {"at": "fastlane/Fastfile:20", "has": "s3_bucket: 'a8c-fastlane-match'"}
+      ]
+    },
+    {
+      "name": "Apple Notarization and App Store Connect",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "apple",
+      "family": "provider",
+      "role": "macOS application notarization and signing profile management",
+      "mode": "@electron/notarize and Fastlane App Store Connect API calls",
+      "evidence": ["after_sign_hook.js:85", "fastlane/Fastfile:60"],
+      "what": "Apple notarization service invoked after macOS signing and App Store Connect API used by Fastlane match.",
+      "proof": [
+        {"at": "after_sign_hook.js:85", "has": "electron_notarize.notarize"}
+      ]
+    },
+    {
+      "name": "Azure Artifact Signing",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "azure",
+      "family": "provider",
+      "role": "Windows NSIS installer code signing and timestamping",
+      "mode": "signtool invocation with Azure Code Signing dlib and timestamp server",
+      "evidence": ["scripts/azure-sign.cjs:17", "scripts/azure-sign.cjs:84"],
+      "what": "Microsoft Azure Artifact Signing service and ACS timestamp server used to sign Windows .exe installers.",
+      "proof": [
+        {"at": "scripts/azure-sign.cjs:17", "has": "http://timestamp.acs.microsoft.com"},
+        {"at": "scripts/azure-sign.cjs:88", "has": "'Azure Artifact Signing'"}
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated Ruby dependency update pull requests",
+      "mode": "settings file read daily by GitHub bot",
+      "evidence": [".github/dependabot.yml:1"],
+      "what": "GitHub Dependabot checking Bundler dependencies in the root Gemfile daily.",
+      "proof": [
+        {"at": ".github/dependabot.yml:2", "has": "updates:"}
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "source of the legacy Node base image in docker-compose.yml",
+      "mode": "container image pull",
+      "evidence": ["docker-compose.yml:5"],
+      "what": "Default container registry for the legacy node:8.16.1 image referenced by docker-compose.yml.",
+      "proof": [
+        {"at": "docker-compose.yml:5", "has": "image: node:8.16.1"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Email login code sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Log in",
+        "Simplenote backend",
+        "Main window and IPC bridge",
+        "Account session",
+        "Analytics and error reporter",
+        "Notes workspace"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Log in", "data": "email address submission", "kind": "attiva", "cite": "lib/auth/index.tsx:540", "has": "this.props.requestLogin(username)"},
+        {"from": "Log in", "to": "Simplenote backend", "data": "login code request with email and electron source", "kind": "chiama", "cite": "lib/boot-without-auth.tsx:132", "has": "https://app.simplenote.com/account/request-login"},
+        {"from": "Log in", "to": "Analytics and error reporter", "data": "user_requested_login_link event", "kind": "chiama", "cite": "lib/boot-without-auth.tsx:143", "has": "recordEvent('user_requested_login_link')"},
+        {"from": "User", "to": "Log in", "data": "6-character alphanumeric verification code", "kind": "attiva", "cite": "lib/auth/index.tsx:560", "has": "this.props.completeLogin(email, code)"},
+        {"from": "Log in", "to": "Simplenote backend", "data": "email and auth_code exchanged for sync_token", "kind": "chiama", "cite": "lib/boot-without-auth.tsx:169", "has": "https://app.simplenote.com/account/complete-login"},
+        {"from": "Main window and IPC bridge", "to": "Log in", "data": "simplenote://login deep-link tokenLogin payload", "kind": "chiama", "cite": "desktop/app.js:52", "has": "webContents.send('tokenLogin', url)"},
+        {"from": "Log in", "to": "Account session", "data": "Simperium accessToken and username in stored_user", "kind": "scrive", "cite": "lib/boot.ts:77", "has": "localStorage.setItem("},
+        {"from": "Log in", "to": "Notes workspace", "data": "authenticated session boot with token and username", "kind": "chiama", "cite": "lib/boot.ts:178", "has": "bootWithToken("}
+      ],
+      "entries": [
+        {"node": "Log in", "kind": "controllo dell'interfaccia", "what": "Log in with email form and 6-character code submission"},
+        {"node": "Main window and IPC bridge", "kind": "evento del sistema operativo", "what": "simplenote://login deep link opened by OS"}
+      ],
+      "effects": [
+        {"node": "Account session", "kind": "state change", "what": "stored_user written to localStorage"},
+        {"node": "Notes workspace", "kind": "shown value", "what": "authenticated workspace rendered"}
+      ]
+    },
+    {
+      "name": "Password sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Log in",
+        "Simperium",
+        "Account session",
+        "Notes workspace"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Log in", "data": "email and password credentials", "kind": "attiva", "cite": "lib/auth/index.tsx:535", "has": "this.props.login(username, password)"},
+        {"from": "Log in", "to": "Simperium", "data": "username and password authorization request", "kind": "chiama", "cite": "lib/boot-without-auth.tsx:90", "has": ".authorize(username, password)"},
+        {"from": "Log in", "to": "Account session", "data": "returned Simperium access_token and username", "kind": "scrive", "cite": "lib/boot.ts:200", "has": "saveAccount(token, username)"},
+        {"from": "Log in", "to": "Notes workspace", "data": "authenticated session boot", "kind": "chiama", "cite": "lib/boot.ts:201", "has": "run(token, username)"}
+      ],
+      "entries": [
+        {"node": "Log in", "kind": "controllo dell'interfaccia", "what": "manual email and password login form"}
+      ],
+      "effects": [
+        {"node": "Account session", "kind": "state change", "what": "Simperium access token persisted in localStorage"},
+        {"node": "Notes workspace", "kind": "shown value", "what": "authenticated notes workspace rendered"}
+      ]
+    },
+    {
+      "name": "WordPress.com OAuth sign-in",
+      "area": "accesso e identità",
+      "types": ["funzionale", "hardware"],
+      "nodes": [
+        "User",
+        "Log in",
+        "Main window and IPC bridge",
+        "Wordpress.com",
+        "Account session",
+        "Notes workspace"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Log in", "data": "click on Log in with WordPress.com", "kind": "attiva", "cite": "lib/auth/index.tsx:403", "has": "onClick={this.onWPLogin}"},
+        {"from": "Log in", "to": "Main window and IPC bridge", "data": "WPCC OAuth URL with random state over wpLogin IPC", "kind": "chiama", "cite": "lib/auth/index.tsx:568", "has": "window.electron.send('wpLogin', authUrl)"},
+        {"from": "Main window and IPC bridge", "to": "Wordpress.com", "data": "OAuth2 authorize URL opened in system browser", "kind": "chiama", "cite": "desktop/app.js:153", "has": "shell.openExternal(wpLoginUrl)"},
+        {"from": "Wordpress.com", "to": "Main window and IPC bridge", "data": "simplenote://auth callback with state, email, and token", "kind": "chiama", "cite": "desktop/app.js:49", "has": "url.startsWith('simplenote://auth')"},
+        {"from": "Main window and IPC bridge", "to": "Log in", "data": "callback URL forwarded on wpLogin IPC channel", "kind": "chiama", "cite": "desktop/app.js:50", "has": "webContents.send('wpLogin', url)"},
+        {"from": "Log in", "to": "Account session", "data": "verified email and Simperium token", "kind": "scrive", "cite": "lib/auth/index.tsx:600", "has": "this.props.tokenLogin(userEmail, simperiumToken)"},
+        {"from": "Log in", "to": "Notes workspace", "data": "authenticated workspace boot", "kind": "chiama", "cite": "lib/boot.ts:178", "has": "bootWithToken("}
+      ],
+      "entries": [
+        {"node": "Log in", "kind": "controllo dell'interfaccia", "what": "WordPress.com OAuth button (Electron only)"},
+        {"node": "Main window and IPC bridge", "kind": "evento del sistema operativo", "what": "simplenote://auth deep link returned from browser"}
+      ],
+      "effects": [
+        {"node": "Account session", "kind": "state change", "what": "Simperium token and email saved in localStorage"},
+        {"node": "Notes workspace", "kind": "shown value", "what": "authenticated notes workspace rendered"}
+      ]
+    },
+    {
+      "name": "Account registration request",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Log in",
+        "Simplenote backend",
+        "Analytics and error reporter"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Log in", "data": "new account email submission", "kind": "attiva", "cite": "lib/auth/index.tsx:520", "has": "this.props.requestSignup(username)"},
+        {"from": "Log in", "to": "Simplenote backend", "data": "account signup request with email", "kind": "chiama", "cite": "lib/boot-without-auth.tsx:201", "has": "https://app.simplenote.com/account/request-signup"},
+        {"from": "Log in", "to": "Analytics and error reporter", "data": "user_account_creation_requested event", "kind": "chiama", "cite": "lib/boot-without-auth.tsx:209", "has": "recordEvent('user_account_creation_requested')"},
+        {"from": "Log in", "to": "User", "data": "confirmation screen prompting user to check email", "kind": "trasferisce", "cite": "lib/auth/index.tsx:122", "has": "sent an email to"}
+      ],
+      "entries": [
+        {"node": "Log in", "kind": "controllo dell'interfaccia", "what": "Sign up form submission"}
+      ],
+      "effects": [
+        {"node": "Simplenote backend", "kind": "state change", "what": "registration email triggered by Simplenote backend"},
+        {"node": "Log in", "kind": "shown value", "what": "account creation requested message"}
+      ]
+    },
+    {
+      "name": "Sign-out and local data wipe",
+      "area": "accesso e identità",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Settings",
+        "Native menus",
+        "Simperium sync engine",
+        "Sync ghosts",
+        "Simperium",
+        "Account session",
+        "Note",
+        "Main window and IPC bridge",
+        "Log in"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Settings", "data": "click on Log Out in Account settings", "kind": "attiva", "cite": "lib/dialogs/settings/panels/account.tsx:71", "has": "onClick={logout}"},
+        {"from": "User", "to": "Native menus", "data": "Sign Out desktop menu item", "kind": "attiva", "cite": "desktop/menus/menu-items.js:46", "has": "action: 'logout'"},
+        {"from": "Native menus", "to": "Simperium sync engine", "data": "appCommand logout forwarded to Redux", "kind": "chiama", "cite": "lib/state/electron/middleware.ts:33", "has": "dispatch({ type: 'LOGOUT' })"},
+        {"from": "Settings", "to": "Simperium sync engine", "data": "LOGOUT or REALLY_LOG_OUT action", "kind": "chiama", "cite": "lib/dialogs/logout-confirmation/index.tsx:25", "has": "reallyLogOut: actions.ui.reallyLogOut"},
+        {"from": "Sync ghosts", "to": "Simperium sync engine", "data": "unconfirmed local note changes check", "kind": "legge", "cite": "lib/state/simperium/middleware.ts:449", "has": "getUnconfirmedChanges(nextState)"},
+        {"from": "Simperium sync engine", "to": "Account session", "data": "cross-tab simplenote_logout broadcast", "kind": "scrive", "cite": "lib/state/simperium/middleware.ts:461", "has": "localStorage.setItem('simplenote_logout'"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "WebSocket client shutdown", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:462", "has": "client.end()"},
+        {"from": "Simperium sync engine", "to": "Log in", "data": "logout cleanup callback", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:463", "has": "logout()"},
+        {"from": "Log in", "to": "Account session", "data": "removal of stored_user, access_token, and localStorage keys", "kind": "scrive", "cite": "lib/boot.ts:20", "has": "localStorage.removeItem('stored_user')"},
+        {"from": "Log in", "to": "Note", "data": "deletion of IndexedDB simplenote_v2, simplenote, and ghost databases", "kind": "scrive", "cite": "lib/boot.ts:40", "has": "indexedDB.deleteDatabase('simplenote_v2')"},
+        {"from": "Log in", "to": "Main window and IPC bridge", "data": "clearCookies and reload IPC requests", "kind": "chiama", "cite": "lib/boot.ts:48", "has": "window.electron?.send('clearCookies')"}
+      ],
+      "entries": [
+        {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Log Out button in Account settings or Unsynchronized Notes dialog"},
+        {"node": "Native menus", "kind": "controllo dell'interfaccia", "what": "Sign Out item in macOS application menu"}
+      ],
+      "effects": [
+        {"node": "Account session", "kind": "state change", "what": "credentials and cookies cleared"},
+        {"node": "Note", "kind": "state change", "what": "IndexedDB databases deleted"},
+        {"node": "Main window and IPC bridge", "kind": "state change", "what": "Electron session cookies cleared and window reloaded"}
+      ]
+    },
+    {
+      "name": "Web session bootstrap from App Engine cookies",
+      "area": "accesso e identità",
+      "types": ["tecnico", "dati"],
+      "nodes": [
+        "Browser",
+        "VIP web server",
+        "Log in",
+        "Account session",
+        "Notes workspace"
+      ],
+      "arrows": [
+        {"from": "Browser", "to": "VIP web server", "data": "HTTP request for web application bundle", "kind": "chiama", "cite": "vip/webapp/index.js:7", "has": "app.use(express.static('dist'))"},
+        {"from": "VIP web server", "to": "Log in", "data": "index.html and bundled boot.ts script", "kind": "trasferisce", "cite": "webpack.config.js:50", "has": "entry: ['./boot']"},
+        {"from": "Account session", "to": "Log in", "data": "App Engine token and email cookies or stored_user", "kind": "legge", "cite": "lib/boot.ts:87", "has": "const cookie = parse(document.cookie)"},
+        {"from": "Log in", "to": "Account session", "data": "synchronized stored_user entry when cookie email changes", "kind": "scrive", "cite": "lib/boot.ts:91", "has": "saveAccount(cookie.token, cookie.email)"},
+        {"from": "Log in", "to": "Notes workspace", "data": "bootWithToken handoff for authenticated web user", "kind": "chiama", "cite": "lib/boot.ts:178", "has": "bootWithToken("}
+      ],
+      "entries": [
+        {"node": "VIP web server", "kind": "rotta", "what": "GET /* serving compiled dist/ bundle"}
+      ],
+      "effects": [
+        {"node": "Account session", "kind": "state change", "what": "localStorage stored_user updated from App Engine cookie"},
+        {"node": "Notes workspace", "kind": "shown value", "what": "authenticated web workspace loaded"}
+      ]
+    },
+    {
+      "name": "Email verification review",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": [
+        "Simperium",
+        "Simperium sync engine",
+        "Settings",
+        "User",
+        "Simplenote backend"
+      ],
+      "arrows": [
+        {"from": "Simperium", "to": "Simperium sync engine", "data": "account bucket email-verification entity update", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:195", "has": "accountBucket.on('update'"},
+        {"from": "Simperium sync engine", "to": "Settings", "data": "unverified or pending verification state", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:189", "has": "type: 'UPDATE_ACCOUNT_VERIFICATION'"},
+        {"from": "Settings", "to": "User", "data": "Review Your Account or Verify Your Email modal", "kind": "trasferisce", "cite": "lib/email-verification/index.tsx:62", "has": "Review Your Account"},
+        {"from": "User", "to": "Settings", "data": "click on Confirm, Resend Email, or Change Email", "kind": "attiva", "cite": "lib/email-verification/index.tsx:87", "has": "Confirm"},
+        {"from": "Settings", "to": "Simplenote backend", "data": "external browser navigation to verify-email or settings URL", "kind": "chiama", "cite": "lib/email-verification/index.tsx:36", "has": "https://app.simplenote.com/account/verify-email/"}
+      ],
+      "entries": [
+        {"node": "Simperium sync engine", "kind": "messaggio", "what": "Simperium account bucket email-verification update"},
+        {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Confirm / Resend Email / Change Email buttons"}
+      ],
+      "effects": [
+        {"node": "Simplenote backend", "kind": "state change", "what": "verification email triggered or account settings opened"}
+      ]
+    },
+    {
+      "name": "Note creation and editing",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Notes workspace",
+        "Native menus",
+        "Redux store and search",
+        "Simperium sync engine",
+        "Simperium",
+        "Note"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Notes workspace", "data": "click on New Note or text edits in Monaco editor", "kind": "attiva", "cite": "lib/menu-bar/index.tsx:78", "has": "onNewNote(withoutTags(searchQuery))"},
+        {"from": "User", "to": "Native menus", "data": "File > New Note or Edit/Format menu action", "kind": "attiva", "cite": "desktop/menus/file-menu.js:15", "has": "action: 'newNote'"},
+        {"from": "Native menus", "to": "Notes workspace", "data": "editorCommand or appCommand dispatched via IPC", "kind": "chiama", "cite": "lib/note-content-editor.tsx:1150", "has": "window.electron?.receive('editorCommand'"},
+        {"from": "Notes workspace", "to": "Redux store and search", "data": "CREATE_NOTE or EDIT_NOTE action with updated content", "kind": "chiama", "cite": "lib/note-content-editor.tsx:1323", "has": "editNote(noteId, {"},
+        {"from": "Redux store and search", "to": "Note", "data": "updated note map persisted to IndexedDB simplenote_v2", "kind": "scrive", "cite": "lib/state/persistence.ts:194", "has": "tx.objectStore('state').put(data, 'state')"},
+        {"from": "Redux store and search", "to": "Simperium sync engine", "data": "CREATE_NOTE_WITH_ID or EDIT_NOTE queued for sync", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:296", "has": "queueNoteUpdate(action.noteId)"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "debounced note bucket touch synchronization", "kind": "chiama", "cite": "lib/state/simperium/functions/bucket-queue.ts:87", "has": "this.bucket.touch(entityId)"}
+      ],
+      "entries": [
+        {"node": "Notes workspace", "kind": "controllo dell'interfaccia", "what": "New Note button and Monaco editor content changes"},
+        {"node": "Native menus", "kind": "controllo dell'interfaccia", "what": "File > New Note and Edit/Format menu shortcuts"}
+      ],
+      "effects": [
+        {"node": "Note", "kind": "state change", "what": "note saved in Redux and IndexedDB"},
+        {"node": "Simperium", "kind": "state change", "what": "note synced to remote Simperium note bucket"}
+      ]
+    },
+    {
+      "name": "Full-text and tag search",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Notes workspace",
+        "Redux store and search",
+        "Note"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Notes workspace", "data": "search query and tag: filters typed in search field", "kind": "attiva", "cite": "lib/search-field/index.tsx:68", "has": "this.props.onSearch(query)"},
+        {"from": "Notes workspace", "to": "Redux store and search", "data": "SEARCH action with query string", "kind": "chiama", "cite": "lib/search-field/index.tsx:117", "has": "dispatch(search(query))"},
+        {"from": "Note", "to": "Redux store and search", "data": "indexed note contents and tags", "kind": "legge", "cite": "lib/search/index.ts:177", "has": "const runSearch ="},
+        {"from": "Redux store and search", "to": "Notes workspace", "data": "filtered note IDs and tag suggestions", "kind": "trasferisce", "cite": "lib/search/index.ts:48", "has": "export const tagsFromSearch ="}
+      ],
+      "entries": [
+        {"node": "Notes workspace", "kind": "controllo dell'interfaccia", "what": "Search all notes and tags input field"}
+      ],
+      "effects": [
+        {"node": "Notes workspace", "kind": "shown value", "what": "filtered note list and in-note match counter"}
+      ]
+    },
+    {
+      "name": "Tag creation, renaming, reordering, and deletion",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Notes workspace",
+        "Redux store and search",
+        "Tag",
+        "Simperium sync engine",
+        "Simperium"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Notes workspace", "data": "tag addition, inline rename, drag reorder, or delete click", "kind": "attiva", "cite": "lib/tag-field/index.tsx:96", "has": "this.props.addTag(noteId, tag)"},
+        {"from": "Notes workspace", "to": "Redux store and search", "data": "ADD_NOTE_TAG, RENAME_TAG, REORDER_TAG, or TRASH_TAG action", "kind": "chiama", "cite": "lib/tag-list/input.tsx:57", "has": "renameTag(tagName, newTagName)"},
+        {"from": "Redux store and search", "to": "Tag", "data": "updated tags and noteTags maps saved in IndexedDB", "kind": "scrive", "cite": "lib/state/persistence.ts:173", "has": "const tags = Array.from(state.data.tags)"},
+        {"from": "Redux store and search", "to": "Simperium sync engine", "data": "queued tag bucket update or removal", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:405", "has": "queueTagUpdate(newHash)"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "tag bucket sync or remove call", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:421", "has": "tagBucket.remove(t(action.tagName))"}
+      ],
+      "entries": [
+        {"node": "Notes workspace", "kind": "controllo dell'interfaccia", "what": "TagField input and TagList sidebar controls"}
+      ],
+      "effects": [
+        {"node": "Tag", "kind": "state change", "what": "tags and note-tag associations updated locally"},
+        {"node": "Simperium", "kind": "state change", "what": "tag changes synchronized to Simperium"}
+      ]
+    },
+    {
+      "name": "Note trashing, restoration, and permanent deletion",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Notes workspace",
+        "Redux store and search",
+        "Note",
+        "Simperium sync engine",
+        "Simperium"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Notes workspace", "data": "Move to Trash, Restore Note, Delete Forever, or Empty Trash click", "kind": "attiva", "cite": "lib/note-actions/index.tsx:201", "has": "onClick={this.props.trashNote}"},
+        {"from": "Notes workspace", "to": "Redux store and search", "data": "TRASH_OPEN_NOTE, RESTORE_OPEN_NOTE, DELETE_OPEN_NOTE_FOREVER, or EMPTY_TRASH", "kind": "chiama", "cite": "lib/note-toolbar/index.tsx:144", "has": "onClick={this.props.deleteNoteForever}"},
+        {"from": "Redux store and search", "to": "Note", "data": "updated deleted flag or removed note persisted to IndexedDB", "kind": "scrive", "cite": "lib/state/data/reducer.ts:79", "has": "case 'DELETE_NOTE_FOREVER':"},
+        {"from": "Redux store and search", "to": "Simperium sync engine", "data": "immediate note sync or permanent removal", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:370", "has": "case 'TRASH_NOTE':"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "noteBucket update or remove call", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:386", "has": "noteBucket.remove(action.noteId)"}
+      ],
+      "entries": [
+        {"node": "Notes workspace", "kind": "controllo dell'interfaccia", "what": "Move to Trash, Restore Note, Delete Forever, and Empty Trash buttons"}
+      ],
+      "effects": [
+        {"node": "Note", "kind": "state change", "what": "note marked trashed, restored, or permanently deleted"},
+        {"node": "Simperium", "kind": "state change", "what": "trash/restore or remove synced to Simperium"}
+      ]
+    },
+    {
+      "name": "Note revision history and restoration",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Notes workspace",
+        "History",
+        "Simperium sync engine",
+        "Simperium",
+        "Note"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Notes workspace", "data": "opening a note or clicking History in Note Actions", "kind": "attiva", "cite": "lib/note-actions/index.tsx:133", "has": "onClick={this.props.toggleRevisions}"},
+        {"from": "Notes workspace", "to": "Simperium sync engine", "data": "OPEN_NOTE or REVISIONS_TOGGLE request", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:334", "has": "case 'REVISIONS_TOGGLE':"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "getRevisions request for noteId", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:339", "has": "noteBucket.getRevisions(noteId)"},
+        {"from": "Simperium sync engine", "to": "Note", "data": "fetched revisions merged into IndexedDB revisions store", "kind": "scrive", "cite": "lib/state/persistence.ts:158", "has": "tx.objectStore('revisions').put(merged, noteId)"},
+        {"from": "Note", "to": "History", "data": "cached revisions list for slider preview", "kind": "legge", "cite": "lib/revision-selector/index.tsx:190", "has": "state.data.noteRevisions.get(noteId)"},
+        {"from": "User", "to": "History", "data": "selecting a version and clicking Restore", "kind": "attiva", "cite": "lib/revision-selector/index.tsx:161", "has": "onClick={this.onAcceptRevision}"},
+        {"from": "History", "to": "Simperium sync engine", "data": "RESTORE_NOTE_REVISION action with chosen note snapshot", "kind": "chiama", "cite": "lib/revision-selector/index.tsx:205", "has": "type: 'RESTORE_NOTE_REVISION'"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "immediate sync of restored note and optional deleted tags", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:360", "has": "queueNoteUpdate(action.noteId, 10)"}
+      ],
+      "entries": [
+        {"node": "Notes workspace", "kind": "controllo dell'interfaccia", "what": "History button in Note Actions"},
+        {"node": "History", "kind": "controllo dell'interfaccia", "what": "Revision slider and Restore button"}
+      ],
+      "effects": [
+        {"node": "Note", "kind": "state change", "what": "revisions cached in IndexedDB and note reverted to selected version"},
+        {"node": "Simperium", "kind": "state change", "what": "restored revision synchronized"}
+      ]
+    },
+    {
+      "name": "Note publishing",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Notes workspace",
+        "Redux store and search",
+        "Simperium sync engine",
+        "Simperium",
+        "Simplenote backend"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Notes workspace", "data": "toggling Publish checkbox in Note Actions", "kind": "attiva", "cite": "lib/note-actions/index.tsx:161", "has": "this.publishNote(!isPublished)"},
+        {"from": "Notes workspace", "to": "Redux store and search", "data": "PUBLISH_NOTE action updating systemTags", "kind": "chiama", "cite": "lib/note-actions/index.tsx:241", "has": "publishNote: actions.data.publishNote"},
+        {"from": "Redux store and search", "to": "Simperium sync engine", "data": "immediate note update queued for sync", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:368", "has": "case 'PUBLISH_NOTE':"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "published systemTag change synced to note bucket", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:371", "has": "queueNoteUpdate(action.noteId, 10)"},
+        {"from": "Simperium", "to": "Notes workspace", "data": "remote note update carrying assigned publishURL slug", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:84", "has": "type: 'REMOTE_NOTE_UPDATE'"},
+        {"from": "Notes workspace", "to": "Simplenote backend", "data": "formatted public URL http://simp.ly/p/<publishURL>", "kind": "stessa informazione", "cite": "lib/note-actions/index.tsx:65", "has": "http://simp.ly/p/${url}"}
+      ],
+      "entries": [
+        {"node": "Notes workspace", "kind": "controllo dell'interfaccia", "what": "Publish toggle and Copy Link button in Note Actions"}
+      ],
+      "effects": [
+        {"node": "Simperium", "kind": "state change", "what": "note published tag synchronized so backend assigns publishURL"},
+        {"node": "Notes workspace", "kind": "shown value", "what": "shareable simp.ly public link enabled for copying"}
+      ]
+    },
+    {
+      "name": "Note collaboration and avatar display",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Collaborate",
+        "Gravatar",
+        "Redux store and search",
+        "Simperium sync engine",
+        "Simperium"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Collaborate", "data": "collaborator email added or removed in Collaborate dialog", "kind": "attiva", "cite": "lib/dialogs/share/index.tsx:40", "has": "this.props.addCollaborator(noteId, collaborator)"},
+        {"from": "Collaborate", "to": "Gravatar", "data": "MD5-hashed collaborator email avatar image request", "kind": "chiama", "cite": "lib/dialogs/share/index.tsx:66", "has": "https://secure.gravatar.com/avatar/"},
+        {"from": "Collaborate", "to": "Redux store and search", "data": "ADD_COLLABORATOR or REMOVE_COLLABORATOR action", "kind": "chiama", "cite": "lib/dialogs/share/index.tsx:151", "has": "addCollaborator: actions.data.addCollaborator"},
+        {"from": "Redux store and search", "to": "Simperium sync engine", "data": "note and email tag queued for sync", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:272", "has": "case 'ADD_COLLABORATOR':"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "shared note tag synchronized to Simperium", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:284", "has": "queueNoteUpdate(action.noteId)"}
+      ],
+      "entries": [
+        {"node": "Collaborate", "kind": "controllo dell'interfaccia", "what": "Add Email form and Remove button in Collaborate dialog"}
+      ],
+      "effects": [
+        {"node": "Collaborate", "kind": "shown value", "what": "collaborator list with Gravatar avatars"},
+        {"node": "Simperium", "kind": "state change", "what": "collaborator email tag synced on the note"}
+      ]
+    },
+    {
+      "name": "Real-time Simperium synchronization and local persistence",
+      "area": "dati dell'utente",
+      "types": ["operativo", "tecnico", "dati"],
+      "nodes": [
+        "Note",
+        "Tag",
+        "User preferences",
+        "Sync ghosts",
+        "Redux store and search",
+        "Simperium sync engine",
+        "Simperium"
+      ],
+      "arrows": [
+        {"from": "Note", "to": "Redux store and search", "data": "hydrated notes and revisions from IndexedDB at boot", "kind": "legge", "cite": "lib/state/persistence.ts:48", "has": "tx.objectStore('state').get('state')"},
+        {"from": "Sync ghosts", "to": "Simperium sync engine", "data": "stored change versions and entity ghosts for diffing", "kind": "legge", "cite": "lib/state/simperium/functions/redux-ghost.ts:32", "has": "simperium.ghosts[1].get(this.bucketName)"},
+        {"from": "User preferences", "to": "Redux store and search", "data": "persisted settings from localStorage simpleNote", "kind": "legge", "cite": "lib/state/index.ts:70", "has": "persistState('settings'"},
+        {"from": "Simperium", "to": "Simperium sync engine", "data": "remote note, tag, and preferences bucket updates", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:79", "has": "noteBucket.channel.on("},
+        {"from": "Simperium sync engine", "to": "Redux store and search", "data": "REMOTE_NOTE_UPDATE, REMOTE_TAG_UPDATE, and REMOTE_ANALYTICS_UPDATE", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:139", "has": "type: 'REMOTE_TAG_UPDATE'"},
+        {"from": "Redux store and search", "to": "Note", "data": "debounced IndexedDB state snapshot every 1000 ms", "kind": "scrive", "cite": "lib/state/persistence.ts:210", "has": "saveState(getState())"},
+        {"from": "Redux store and search", "to": "Tag", "data": "updated tags and noteTags persisted in IndexedDB", "kind": "scrive", "cite": "lib/state/persistence.ts:185", "has": "tags,"},
+        {"from": "Redux store and search", "to": "Sync ghosts", "data": "updated change versions and ghosts persisted in IndexedDB", "kind": "scrive", "cite": "lib/state/persistence.ts:187", "has": "ghosts,"},
+        {"from": "Redux store and search", "to": "User preferences", "data": "updated preferences persisted in IndexedDB and localStorage", "kind": "scrive", "cite": "lib/state/persistence.ts:184", "has": "preferences,"}
+      ],
+      "entries": [
+        {"node": "Simperium sync engine", "kind": "avvio di un processo", "what": "initSimperium connecting to Simperium on authenticated boot"},
+        {"node": "Simperium sync engine", "kind": "messaggio", "what": "remote WebSocket bucket update from Simperium"}
+      ],
+      "effects": [
+        {"node": "Note", "kind": "state change", "what": "notes state persisted offline in IndexedDB"},
+        {"node": "Tag", "kind": "state change", "what": "tags state persisted offline in IndexedDB"},
+        {"node": "Sync ghosts", "kind": "state change", "what": "Simperium ghosts and change versions updated in IndexedDB"}
+      ]
+    },
+    {
+      "name": "Note import from Simplenote, text, and Evernote files",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Import Notes",
+        "User import and export files",
+        "Main window and IPC bridge",
+        "Evernote ENEX importer",
+        "Redux store and search",
+        "Simperium sync engine",
+        "Simperium"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Import Notes", "data": "dropped or selected .json, .zip, .txt, .md, or .enex files", "kind": "attiva", "cite": "lib/dialogs/import/source-importer/executor/index.tsx:86", "has": "importer.importNotes(this.props.files)"},
+        {"from": "User import and export files", "to": "Import Notes", "data": "Simplenote JSON/ZIP or plain text/Markdown file contents", "kind": "legge", "cite": "lib/utils/import/simplenote/index.ts:61", "has": "fileReader.readAsText(file)"},
+        {"from": "Import Notes", "to": "Main window and IPC bridge", "data": "Evernote .enex file path over importNotes IPC", "kind": "chiama", "cite": "lib/utils/import/evernote/index.ts:69", "has": "window.electron?.send('importNotes', file.path)"},
+        {"from": "Main window and IPC bridge", "to": "Evernote ENEX importer", "data": "importNotes invocation with filePath and mainWindow", "kind": "chiama", "cite": "desktop/app.js:157", "has": "importNotes(filePath, mainWindow)"},
+        {"from": "User import and export files", "to": "Evernote ENEX importer", "data": "streamed .enex XML file read from disk", "kind": "legge", "cite": "desktop/evernote-import/index.js:87", "has": "fs.createReadStream(filePath).pipe(saxStream)"},
+        {"from": "Evernote ENEX importer", "to": "Import Notes", "data": "converted Markdown notes streamed over noteImportChannel", "kind": "chiama", "cite": "desktop/evernote-import/index.js:78", "has": "webContents.send('noteImportChannel', { note: currentNote })"},
+        {"from": "Import Notes", "to": "Redux store and search", "data": "IMPORT_NOTE actions assigning UUIDs to imported notes", "kind": "chiama", "cite": "lib/dialogs/import/source-importer/executor/index.tsx:153", "has": "importNote: actions.data.importNote"},
+        {"from": "Redux store and search", "to": "Simperium sync engine", "data": "IMPORT_NOTE_WITH_ID queued for immediate sync", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:381", "has": "queueNoteUpdate(action.noteId, 10)"},
+        {"from": "Simperium sync engine", "to": "Simperium", "data": "imported notes and tags pushed to Simperium", "kind": "chiama", "cite": "lib/state/simperium/functions/bucket-queue.ts:87", "has": "this.bucket.touch(entityId)"}
+      ],
+      "entries": [
+        {"node": "Import Notes", "kind": "controllo dell'interfaccia", "what": "Import Notes file dropzone and Start Import button"}
+      ],
+      "effects": [
+        {"node": "Simperium", "kind": "state change", "what": "imported notes and tags created and synced"}
+      ]
+    },
+    {
+      "name": "Note export to ZIP archive",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Settings",
+        "Native menus",
+        "Redux store and search",
+        "Note",
+        "Note export",
+        "User import and export files"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Settings", "data": "click on Export Notes in Tools settings or unsynchronized dialog", "kind": "attiva", "cite": "lib/dialogs/settings/panels/tools.tsx:39", "has": "exportNotes()"},
+        {"from": "User", "to": "Native menus", "data": "File > Export Notes desktop menu item", "kind": "attiva", "cite": "desktop/menus/file-menu.js:29", "has": "action: 'exportNotes'"},
+        {"from": "Native menus", "to": "Redux store and search", "data": "appCommand exportNotes forwarded to Redux", "kind": "chiama", "cite": "lib/state/electron/middleware.ts:29", "has": "dispatch(actions.data.exportNotes())"},
+        {"from": "Settings", "to": "Redux store and search", "data": "EXPORT_NOTES action", "kind": "chiama", "cite": "lib/dialogs/settings/panels/tools.tsx:90", "has": "exportNotes: () => actions.data.exportNotes()"},
+        {"from": "Note", "to": "Redux store and search", "data": "all active and trashed notes from store", "kind": "legge", "cite": "lib/state/data/middleware.ts:72", "has": "exportZipArchive(state.data.notes)"},
+        {"from": "Redux store and search", "to": "Note export", "data": "notes map packaged into text files and source/notes.json", "kind": "chiama", "cite": "lib/utils/export/index.ts:12", "has": "return exportNotes(notes)"},
+        {"from": "Note export", "to": "User import and export files", "data": "compressed notes.zip download via file-saver", "kind": "scrive", "cite": "lib/utils/export/index.ts:21", "has": "saveAs(blob, filename)"}
+      ],
+      "entries": [
+        {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Export Notes button in Tools settings"},
+        {"node": "Native menus", "kind": "controllo dell'interfaccia", "what": "File > Export Notes menu item"}
+      ],
+      "effects": [
+        {"node": "User import and export files", "kind": "state change", "what": "notes.zip archive saved to disk"}
+      ]
+    },
+    {
+      "name": "Usage analytics and Sentry error reporting",
+      "area": "integrazioni esterne",
+      "types": ["tecnico", "operativo"],
+      "nodes": [
+        "User",
+        "Settings",
+        "Simperium sync engine",
+        "User preferences",
+        "Analytics and error reporter",
+        "Automattic Tracks",
+        "Sentry"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Settings", "data": "Share analytics privacy toggle in Account settings", "kind": "attiva", "cite": "lib/dialogs/settings/panels/account.tsx:60", "has": "onChange={toggleAnalytics}"},
+        {"from": "Settings", "to": "Simperium sync engine", "data": "SET_ANALYTICS preference update synced to Simperium", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:417", "has": "queuePreferencesUpdate('preferences-key'"},
+        {"from": "Simperium sync engine", "to": "Analytics and error reporter", "data": "REMOTE_ANALYTICS_UPDATE or SET_ANALYTICS consent flag", "kind": "chiama", "cite": "lib/state/analytics/middleware.ts:53", "has": "case 'SET_ANALYTICS':"},
+        {"from": "User preferences", "to": "Analytics and error reporter", "data": "analyticsAllowed consent state", "kind": "legge", "cite": "lib/state/analytics/middleware.ts:23", "has": "store.getState().data.analyticsAllowed"},
+        {"from": "Analytics and error reporter", "to": "Automattic Tracks", "data": "prefixed event tracking pixel sent to pixel.wp.com/t.gif", "kind": "chiama", "cite": "lib/analytics/tracks.ts:180", "has": "img.src = pixel + '?'"},
+        {"from": "Analytics and error reporter", "to": "Sentry", "data": "lazy-loaded Sentry SDK initialization and exception reports", "kind": "chiama", "cite": "lib/state/analytics/middleware.ts:63", "has": "Sentry.init"}
+      ],
+      "entries": [
+        {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Share analytics toggle in Account settings"},
+        {"node": "Simperium sync engine", "kind": "cambio di un dato", "what": "preferences bucket analytics_enabled loaded at startup"}
+      ],
+      "effects": [
+        {"node": "Automattic Tracks", "kind": "state change", "what": "usage event recorded when analytics enabled"},
+        {"node": "Sentry", "kind": "state change", "what": "error monitoring enabled or closed according to consent"}
+      ]
+    },
+    {
+      "name": "Remote note update notification",
+      "area": "comunicazioni",
+      "types": ["operativo"],
+      "nodes": [
+        "Simperium",
+        "Simperium sync engine",
+        "User preferences",
+        "Desktop computer",
+        "Browser"
+      ],
+      "arrows": [
+        {"from": "Simperium", "to": "Simperium sync engine", "data": "remote note bucket update with diff patch", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:113", "has": "noteBucket.channel.on('update', announceNoteUpdates(store))"},
+        {"from": "User preferences", "to": "Simperium sync engine", "data": "sendNotifications preference setting", "kind": "legge", "cite": "lib/dialogs/settings/panels/tools.tsx:73", "has": "requestNotifications(!sendNotifications)"},
+        {"from": "Simperium sync engine", "to": "Desktop computer", "data": "OS notification with updated note excerpt", "kind": "trasferisce", "cite": "lib/state/simperium/functions/change-announcer.ts:114", "has": "noteIfy("},
+        {"from": "Simperium sync engine", "to": "Browser", "data": "Web Notification API toast when running in browser", "kind": "trasferisce", "cite": "lib/state/simperium/functions/change-announcer.ts:116", "has": "'Note Updated'"}
+      ],
+      "entries": [
+        {"node": "Simperium sync engine", "kind": "messaggio", "what": "remote note update event from Simperium"}
+      ],
+      "effects": [
+        {"node": "Desktop computer", "kind": "shown value", "what": "desktop notification showing updated note snippet"},
+        {"node": "Browser", "kind": "shown value", "what": "browser notification showing updated note snippet"}
+      ]
+    },
+    {
+      "name": "Desktop update check",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "Main window and IPC bridge",
+        "User",
+        "Native menus",
+        "Desktop updater",
+        "GitHub Releases",
+        "Desktop computer"
+      ],
+      "arrows": [
+        {"from": "Main window and IPC bridge", "to": "Desktop updater", "data": "delayed startup update ping on will-finish-launching", "kind": "chiama", "cite": "desktop/app.js:46", "has": "setTimeout(updater.ping.bind(updater)"},
+        {"from": "User", "to": "Native menus", "data": "click on Check for Updates menu item", "kind": "attiva", "cite": "desktop/menus/menu-items.js:18", "has": "updater.pingAndShowProgress.bind(updater)"},
+        {"from": "Native menus", "to": "Desktop updater", "data": "interactive update check with progress dialog", "kind": "chiama", "cite": "desktop/updater/auto-updater/index.js:35", "has": "pingAndShowProgress()"},
+        {"from": "Desktop updater", "to": "GitHub Releases", "data": "latest release and latest.yml lookup via electron-updater or fetch", "kind": "chiama", "cite": "desktop/updater/manual-updater/index.js:41", "has": "fetch(this.apiUrl, options)"},
+        {"from": "Desktop updater", "to": "Desktop computer", "data": "Update Available dialog, quit-and-install, or download page launch", "kind": "trasferisce", "cite": "desktop/updater/lib/Updater.js:68", "has": "dialog.showMessageBox("}
+      ],
+      "entries": [
+        {"node": "Main window and IPC bridge", "kind": "avvio di un processo", "what": "app will-finish-launching delayed updater ping"},
+        {"node": "Native menus", "kind": "controllo dell'interfaccia", "what": "Check for Updates menu item"}
+      ],
+      "effects": [
+        {"node": "Desktop computer", "kind": "shown value", "what": "update prompt or automatic installer restart"}
+      ]
+    },
+    {
+      "name": "Desktop application log export",
+      "area": "esercizio",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "Native menus",
+        "Desktop logger",
+        "Desktop log files",
+        "Desktop computer"
+      ],
+      "arrows": [
+        {"from": "Desktop logger", "to": "Desktop log files", "data": "rotating main-process log entries in simplenote-main.log", "kind": "scrive", "cite": "desktop/logger/index.js:71", "has": "new transports.File("},
+        {"from": "User", "to": "Native menus", "data": "click on Help > Get Application Logs", "kind": "attiva", "cite": "desktop/menus/help-menu.js:41", "has": "label: 'Get Application Logs'"},
+        {"from": "Native menus", "to": "Desktop logger", "data": "zipLogs invocation for mainWindow", "kind": "chiama", "cite": "desktop/menus/help-menu.js:44", "has": "zipLogs(mainWindow)"},
+        {"from": "Desktop log files", "to": "Desktop logger", "data": "simplenote-main.log contents read for archiving", "kind": "legge", "cite": "desktop/logger/archiver.js:27", "has": "fs.readFile(logPath"},
+        {"from": "Desktop logger", "to": "Desktop log files", "data": "compressed timestamped log ZIP written to Desktop", "kind": "scrive", "cite": "desktop/logger/archiver.js:38", "has": "fs.createWriteStream(dst)"},
+        {"from": "Desktop logger", "to": "Desktop computer", "data": "confirmation dialog displaying saved log archive path", "kind": "trasferisce", "cite": "desktop/logger/zip-logs.js:49", "has": "dialog.showMessageBox(window"}
+      ],
+      "entries": [
+        {"node": "Native menus", "kind": "controllo dell'interfaccia", "what": "Help > Get Application Logs menu item"}
+      ],
+      "effects": [
+        {"node": "Desktop log files", "kind": "state change", "what": "timestamped log ZIP created on the user's Desktop"},
+        {"node": "Desktop computer", "kind": "shown value", "what": "confirmation message box"}
+      ]
+    },
+    {
+      "name": "Desktop window close confirmation",
+      "area": "esercizio",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "Main window and IPC bridge",
+        "Window state file",
+        "Simperium sync engine",
+        "Sync ghosts",
+        "Settings"
+      ],
+      "arrows": [
+        {"from": "Main window and IPC bridge", "to": "Window state file", "data": "persisted window geometry managed on launch and resize", "kind": "scrive", "cite": "desktop/app.js:164", "has": "mainWindowState.manage(mainWindow)"},
+        {"from": "User", "to": "Main window and IPC bridge", "data": "closing the authenticated Electron window", "kind": "attiva", "cite": "desktop/app.js:187", "has": "mainWindow.on('close'"},
+        {"from": "Main window and IPC bridge", "to": "Simperium sync engine", "data": "appCommand closeWindow IPC message", "kind": "chiama", "cite": "desktop/app.js:190", "has": "webContents.send('appCommand', { action: 'closeWindow' })"},
+        {"from": "Sync ghosts", "to": "Simperium sync engine", "data": "check for unconfirmed local note changes", "kind": "legge", "cite": "lib/state/simperium/middleware.ts:431", "has": "getUnconfirmedChanges(nextState)"},
+        {"from": "Simperium sync engine", "to": "Settings", "data": "CLOSE-WINDOW-CONFIRMATION dialog when unsynced notes exist", "kind": "chiama", "cite": "lib/state/simperium/middleware.ts:437", "has": "name: 'CLOSE-WINDOW-CONFIRMATION'"},
+        {"from": "Settings", "to": "Main window and IPC bridge", "data": "reallyCloseWindow IPC destroying window and exiting app", "kind": "chiama", "cite": "lib/state/electron/middleware.ts:105", "has": "window.electron.send('reallyCloseWindow')"}
+      ],
+      "entries": [
+        {"node": "Main window and IPC bridge", "kind": "evento del sistema operativo", "what": "BrowserWindow close event when signed in"}
+      ],
+      "effects": [
+        {"node": "Main window and IPC bridge", "kind": "state change", "what": "window closed cleanly after sync check or user confirmation"}
+      ]
+    },
+    {
+      "name": "Buildkite CI lint, test, and multi-platform packaging",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Buildkite",
+        "Buildkite CI pipeline",
+        "Desktop packaging and signing",
+        "AWS S3",
+        "Apple Notarization and App Store Connect",
+        "Azure Artifact Signing",
+        "GitHub Releases"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Buildkite", "data": "pushed commits or release tag triggering pipeline", "kind": "attiva", "cite": ".buildkite/pipeline.yml:7", "has": "steps:"},
+        {"from": "Buildkite", "to": "Buildkite CI pipeline", "data": "execution of lint, Jest test, decrypt_conf, and webpack build steps", "kind": "chiama", "cite": ".buildkite/pipeline.yml:28", "has": "npm test"},
+        {"from": "Buildkite CI pipeline", "to": "Desktop packaging and signing", "data": "platform packaging via make package-osx, package-win32, and package-linux", "kind": "chiama", "cite": ".buildkite/pipeline.yml:61", "has": "make package-osx SKIP_BUILD=true"},
+        {"from": "AWS S3", "to": "Desktop packaging and signing", "data": "macOS Developer ID signing certificate downloaded by Fastlane match", "kind": "legge", "cite": "fastlane/Fastfile:56", "has": "sync_code_signing("},
+        {"from": "Desktop packaging and signing", "to": "Apple Notarization and App Store Connect", "data": "macOS app bundle submitted for notarization in after_sign_hook.js", "kind": "chiama", "cite": "after_sign_hook.js:85", "has": "electron_notarize.notarize("},
+        {"from": "Desktop packaging and signing", "to": "Azure Artifact Signing", "data": "Windows NSIS executable signed via signtool and Azure dlib", "kind": "chiama", "cite": "scripts/azure-sign.cjs:84", "has": "runSigntool("},
+        {"from": "Desktop packaging and signing", "to": "GitHub Releases", "data": "packaged installers and latest*.yml published when BUILDKITE_TAG is set", "kind": "scrive", "cite": "Makefile:60", "has": "PUBLISH ?= always"}
+      ],
+      "entries": [
+        {"node": "Buildkite CI pipeline", "kind": "evento del repository", "what": "Buildkite pipeline triggered on branch pushes and tags"}
+      ],
+      "effects": [
+        {"node": "GitHub Releases", "kind": "state change", "what": "signed desktop installers and update feeds uploaded on tagged builds"}
+      ]
+    },
+    {
+      "name": "VIP web application deployment",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "VIP web deployment script",
+        "VIP web server",
+        "WordPress VIP"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "VIP web deployment script", "data": "npm run deploy with production, staging, or develop argument", "kind": "attiva", "cite": "package.json:20", "has": "\"deploy\": \"./bin/deploy.sh\""},
+        {"from": "VIP web deployment script", "to": "VIP web server", "data": "production webpack build overlaid with vip/* files", "kind": "scrive", "cite": "bin/deploy.sh:70", "has": "cp -r vip/* ./"},
+        {"from": "VIP web deployment script", "to": "WordPress VIP", "data": "force-pushed webapp, webapp-staging, or webapp-develop branch", "kind": "scrive", "cite": "bin/deploy.sh:78", "has": "git push -f origin $COMMIT_BRANCH"}
+      ],
+      "entries": [
+        {"node": "VIP web deployment script", "kind": "comando", "what": "./bin/deploy.sh <production|staging|develop>"}
+      ],
+      "effects": [
+        {"node": "WordPress VIP", "kind": "state change", "what": "built web bundle and Express VIP server deployed to WordPress VIP branch"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "package.json", "kind": "npm-package"},
+    {"path": "vip", "manifest": "vip/package.json", "kind": "npm-package"},
+    {"path": ".", "manifest": "Gemfile", "kind": "bundler-project"}
+  ],
+  "gaps": [
+    {
+      "what": "Documentation files (docs/, README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, LICENSE.md, RELEASE-NOTES.md, TESTING-CHECKLIST.md)",
+      "why": "Documentation only; not part of the runtime system architecture."
+    },
+    {
+      "what": "config.json and encrypted production credentials in resources/secrets/config.json.enc",
+      "why": "config.json holds development Simperium credentials whose values were not inspected; production credentials are encrypted and decrypted at build time into gitignored config-local.json."
+    },
+    {
+      "what": "Hosted App Engine shell providing window.webConfig.signout and login pages on app.simplenote.com",
+      "why": "Lives in a separate Automattic repository outside this checkout; referenced only by URLs and window.webConfig hooks in lib/boot.ts."
+    },
+    {
+      "what": "External Buildkite toolkit scripts (install_gems and setup_azure_trusted_signing.ps1)",
+      "why": "Provided by the external automattic/a8c-ci-toolkit Buildkite plugin outside this repository."
+    },
+    {
+      "what": "Legacy IndexedDB databases (ghost, simplenote) and localStorage queues (localQueue:*) deleted on logout",
+      "why": "Only cleared by lib/boot.ts:clearStorage for backward cleanup; no code in this commit writes to them."
+    },
+    {
+      "what": "TypeScript static type-checking",
+      "why": "tsconfig.json sets noEmit true over lib/**/*, but neither build, lint, nor CI executes tsc; Babel strips types during webpack bundling."
+    }
+  ]
+}

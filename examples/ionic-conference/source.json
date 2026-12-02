@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/ionic-team/ionic-conference-app",
+  "commit": "189c41561fdcce7825cef5645797827a89d072d0",
+  "licence": "MIT",
+  "why": "Hybrid Angular, Ionic, and Capacitor conference application targeting web (PWA), Android (Gradle/WebView), and iOS (Xcode/SwiftPM/WKWebView), with client-side Capacitor Preferences storage, Leaflet/OpenStreetMap venue map, Gravatar avatar, Vitest unit tests, and Playwright end-to-end tests."
+}

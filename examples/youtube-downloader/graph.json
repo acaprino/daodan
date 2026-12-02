@@ -1,0 +1,823 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "youtube-downloader",
+  "modules": [
+    {
+      "name": "YoutubeDownloader",
+      "root": "YoutubeDownloader",
+      "tool": "dotnet",
+      "manifest": "YoutubeDownloader/YoutubeDownloader.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json"},
+        {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props"}
+      ],
+      "technologies": [
+        "dotnet",
+        "csharp",
+        "avalonia",
+        "avalonia-desktop",
+        "avalonia-datagrid",
+        "avalonia-webview",
+        "material-avalonia",
+        "material-avalonia-datagrid",
+        "material-icons-avalonia",
+        "dialoghost-avalonia",
+        "asyncimageloader-avalonia",
+        "communitytoolkit-mvvm",
+        "microsoft-extensions-dependencyinjection",
+        "cogwheel",
+        "onova",
+        "markdig",
+        "gress",
+        "powerkit",
+        "deorcify",
+        "macbundle",
+        "thisassembly",
+        "csharpier",
+        "nuget",
+        "github-actions",
+        "devcontainers"
+      ]
+    },
+    {
+      "name": "YoutubeDownloader.Core",
+      "root": "YoutubeDownloader.Core",
+      "tool": "dotnet",
+      "manifest": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj",
+      "lockfile": null,
+      "languages": ["csharp"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json"},
+        {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props"}
+      ],
+      "technologies": [
+        "dotnet",
+        "csharp",
+        "youtubeexplode",
+        "youtubeexplode-converter",
+        "ffmpeg",
+        "taglibsharp",
+        "musicbrainz",
+        "gress",
+        "powerkit",
+        "powerkit-json",
+        "csharpier",
+        "nuget"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "YoutubeDownloader",
+      "to": "YoutubeDownloader.Core",
+      "kind": "project_reference",
+      "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:56"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "youtube",
+      "type": "servizio o API",
+      "declared_in": [
+        "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj:8",
+        "YoutubeDownloader.Core/Resolving/QueryResolver.cs:18",
+        "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:18",
+        "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:77",
+        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:14"
+      ],
+      "used_by": [
+        "YoutubeDownloader.Core/Resolving/QueryResolver.cs::QueryResolver.ResolveAsync",
+        "YoutubeDownloader.Core/Downloading/VideoDownloader.cs::VideoDownloader.GetDownloadOptionsAsync",
+        "YoutubeDownloader.Core/Downloading/VideoDownloader.cs::VideoDownloader.DownloadVideoAsync",
+        "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs::MediaTagInjector.InjectThumbnailAsync",
+        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.WebBrowser_OnNavigationStarted",
+        "YoutubeDownloader/Views/Components/DashboardView.axaml:167",
+        "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:73",
+        "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:72"
+      ]
+    },
+    {
+      "registry": "google",
+      "name": "Google Accounts",
+      "type": "autenticazione",
+      "url": "https://accounts.google.com/ServiceLogin",
+      "declared_in": ["YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16"],
+      "used_by": [
+        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.NavigateToLoginPage",
+        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.WebBrowser_OnNavigationStarted"
+      ]
+    },
+    {
+      "registry": "musicbrainz",
+      "type": "servizio o API",
+      "url": "https://musicbrainz.org/ws/2/recording/",
+      "declared_in": ["YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:23"],
+      "used_by": [
+        "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs::MusicBrainzClient.SearchRecordingsAsync",
+        "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs::MediaTagInjector.InjectMusicMetadataAsync"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com",
+      "declared_in": [
+        "YoutubeDownloader/Services/UpdateService.cs:15",
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:110",
+        "YoutubeDownloader/Program.cs:20",
+        ".github/workflows/main.yml:133"
+      ],
+      "used_by": [
+        "YoutubeDownloader/Services/UpdateService.cs::UpdateService.CheckForUpdatesAsync",
+        "YoutubeDownloader/Services/UpdateService.cs::UpdateService.PrepareUpdateAsync",
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs::FFmpeg.DownloadAsync",
+        "YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel.ShowDevelopmentBuildMessageAsync",
+        ".github/workflows/main.yml:133",
+        ".github/workflows/main.yml:188"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/main.yml:1"],
+      "used_by": [".github/workflows/main.yml"]
+    },
+    {
+      "registry": "discord",
+      "type": "servizio o API",
+      "declared_in": [".github/workflows/main.yml:204"],
+      "used_by": [".github/workflows/main.yml:202"]
+    },
+    {
+      "registry": "nuget",
+      "type": "servizio o API",
+      "url": "https://api.nuget.org/v3/index.json",
+      "declared_in": ["NuGet.config:5", ".github/dependabot.yml:13"],
+      "used_by": ["NuGet.config:5", ".github/workflows/main.yml:37", ".github/workflows/main.yml:83"]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [".github/dependabot.yml:1"],
+      "used_by": [".github/dependabot.yml"]
+    },
+    {
+      "name": "tyrrrz.me",
+      "type": "servizio o API",
+      "url": "https://tyrrrz.me/ukraine?source=youtubedownloader",
+      "declared_in": ["YoutubeDownloader/ViewModels/MainViewModel.cs:44"],
+      "used_by": ["YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel.ShowUkraineSupportMessageAsync"]
+    },
+    {
+      "name": "Microsoft Artifact Registry",
+      "type": "altro",
+      "url": "https://mcr.microsoft.com",
+      "declared_in": [".devcontainer/devcontainer.json:2"],
+      "used_by": [".devcontainer/devcontainer.json:2"]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "altro",
+      "url": "https://ghcr.io",
+      "declared_in": [".devcontainer/devcontainer.json:4", ".devcontainer/devcontainer-lock.json:3"],
+      "used_by": [".devcontainer/devcontainer.json:4", ".devcontainer/devcontainer.json:5", ".devcontainer/devcontainer.json:8"]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "YoutubeDownloader",
+        "symbol": "YoutubeDownloader/Program.cs::Program.Main",
+        "at": "YoutubeDownloader/Program.cs:28",
+        "how": "Desktop application STAThread entry point launching Avalonia classic desktop lifetime"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "symbol": "YoutubeDownloader/App.axaml.cs::App.OnFrameworkInitializationCompleted",
+        "at": "YoutubeDownloader/App.axaml.cs:98",
+        "how": "Loads SettingsService, binds MainView/MainViewModel as desktop.MainWindow, registers Exit disposal, initializes theme"
+      }
+    ],
+    "view": [
+      {
+        "module": "YoutubeDownloader",
+        "template": "YoutubeDownloader/Views/MainView.axaml",
+        "title": "{Program.Name} v{Program.VersionString}",
+        "rendered_by": "YoutubeDownloader/Framework/ViewManager.cs::ViewManager.TryCreateView",
+        "at": "YoutubeDownloader/Framework/ViewManager.cs:17",
+        "viewmodel": "YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "template": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "title": "Dashboard",
+        "rendered_by": "YoutubeDownloader/Framework/ViewManager.cs::ViewManager.TryCreateView",
+        "at": "YoutubeDownloader/Framework/ViewManager.cs:18",
+        "viewmodel": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "template": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml",
+        "title": "Authentication",
+        "rendered_by": "YoutubeDownloader/Framework/ViewManager.cs::ViewManager.TryCreateView",
+        "at": "YoutubeDownloader/Framework/ViewManager.cs:19",
+        "viewmodel": "YoutubeDownloader/ViewModels/Dialogs/AuthSetupViewModel.cs::AuthSetupViewModel"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "template": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml",
+        "title": "{QueryResult.Title}",
+        "rendered_by": "YoutubeDownloader/Framework/ViewManager.cs::ViewManager.TryCreateView",
+        "at": "YoutubeDownloader/Framework/ViewManager.cs:20",
+        "viewmodel": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs::DownloadMultipleSetupViewModel"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "template": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml",
+        "title": "{Video.Title}",
+        "rendered_by": "YoutubeDownloader/Framework/ViewManager.cs::ViewManager.TryCreateView",
+        "at": "YoutubeDownloader/Framework/ViewManager.cs:21",
+        "viewmodel": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs::DownloadSingleSetupViewModel"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "template": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml",
+        "title": "{Title}",
+        "rendered_by": "YoutubeDownloader/Framework/ViewManager.cs::ViewManager.TryCreateView",
+        "at": "YoutubeDownloader/Framework/ViewManager.cs:22",
+        "viewmodel": "YoutubeDownloader/ViewModels/Dialogs/MessageBoxViewModel.cs::MessageBoxViewModel"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "template": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml",
+        "title": "Settings",
+        "rendered_by": "YoutubeDownloader/Framework/ViewManager.cs::ViewManager.TryCreateView",
+        "at": "YoutubeDownloader/Framework/ViewManager.cs:23",
+        "viewmodel": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs::SettingsViewModel"
+      }
+    ],
+    "action": [
+      {
+        "module": "YoutubeDownloader",
+        "label": "Process query (Enter)",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:48",
+        "handler": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.ProcessQueryAsync",
+        "does": "Resolves YouTube URLs/search queries and opens single or multiple download setup dialog"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Authentication",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:69",
+        "handler": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.ShowAuthSetupAsync",
+        "does": "Opens the Authentication dialog hosting the private Google/YouTube NativeWebView"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Settings",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:83",
+        "handler": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.ShowSettingsAsync",
+        "does": "Opens the Settings dialog"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Remove successful downloads",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:140",
+        "handler": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RemoveSuccessfulDownloads",
+        "does": "Removes completed downloads from the dashboard queue"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Remove inactive downloads",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:144",
+        "handler": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RemoveInactiveDownloads",
+        "does": "Removes completed, failed, and canceled downloads from the dashboard queue"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Restart failed downloads",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:149",
+        "handler": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RestartFailedDownloads",
+        "does": "Re-enqueues every failed download in place"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Cancel all downloads",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:154",
+        "handler": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.CancelAllDownloads",
+        "does": "Cancels every enqueued or active download"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Copy error message (click on Failed status)",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:222",
+        "handler": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs::DownloadViewModel.CopyErrorMessageAsync",
+        "does": "Copies the failed download error message to the system clipboard"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Show file",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:335",
+        "handler": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs::DownloadViewModel.ShowFileAsync",
+        "does": "Reveals completed file in Windows Explorer via explorer /select,"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Play",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:351",
+        "handler": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs::DownloadViewModel.OpenFileAsync",
+        "does": "Opens completed media file using OS default shell handler"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Cancel download",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:367",
+        "handler": "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs::DownloadViewModel.Cancel",
+        "does": "Signals CancellationTokenSource to abort the download"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Restart download",
+        "in": "YoutubeDownloader/Views/Components/DashboardView.axaml",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml:383",
+        "handler": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RestartDownload",
+        "does": "Replaces a failed or canceled download row and re-enqueues it"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Log out",
+        "in": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:61",
+        "handler": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.LogOutButton_OnClick",
+        "does": "Clears stored YouTube cookies and reloads Google login page"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Copy (single video title)",
+        "in": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:27",
+        "handler": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs::DownloadSingleSetupViewModel.CopyTitleAsync",
+        "does": "Copies the video title to the clipboard"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "DOWNLOAD (single video)",
+        "in": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:140",
+        "handler": "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs::DownloadSingleSetupViewModel.ConfirmAsync",
+        "does": "Prompts save-file path, reserves placeholder file, updates LastContainer, and returns DownloadViewModel"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Copy (multiple videos title)",
+        "in": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:26",
+        "handler": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs::DownloadMultipleSetupViewModel.CopyTitleAsync",
+        "does": "Copies the query title to the clipboard"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Select all",
+        "in": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:48",
+        "handler": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs::DownloadMultipleSetupViewModel.SelectAll",
+        "does": "Selects all resolved videos in the list"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Deselect all",
+        "in": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:52",
+        "handler": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs::DownloadMultipleSetupViewModel.DeselectAll",
+        "does": "Clears video selection in the list"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "DOWNLOAD (multiple videos)",
+        "in": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:171",
+        "handler": "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs::DownloadMultipleSetupViewModel.ConfirmAsync",
+        "does": "Prompts destination folder, creates placeholder files, saves format/quality preferences, and returns DownloadViewModels"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Reset FFmpeg path",
+        "in": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml:132",
+        "handler": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs::SettingsViewModel.ResetFFmpegFilePath",
+        "does": "Resets custom FFmpeg path to null for auto-detection"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Browse for FFmpeg executable",
+        "in": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/SettingsView.axaml:145",
+        "handler": "YoutubeDownloader/ViewModels/Dialogs/SettingsViewModel.cs::SettingsViewModel.BrowseFFmpegFilePathAsync",
+        "does": "Opens file picker to choose custom FFmpeg executable path"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "Close / confirm dialog",
+        "in": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml",
+        "at": "YoutubeDownloader/Views/Dialogs/MessageBoxView.axaml:42",
+        "handler": "YoutubeDownloader/Framework/DialogViewModelBase.cs::DialogViewModelBase.Close",
+        "does": "Completes dialog TaskCompletionSource with boolean or typed result"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "label": "INSTALL NOW (update snackbar)",
+        "in": "YoutubeDownloader/ViewModels/MainViewModel.cs",
+        "at": "YoutubeDownloader/ViewModels/MainViewModel.cs:86",
+        "handler": "YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel.CheckForUpdatesAsync",
+        "does": "Launches prepared Onova updater with restart and shuts down the app with exit code 2"
+      }
+    ],
+    "event": [
+      {
+        "module": "YoutubeDownloader",
+        "what": "Application ActualThemeVariantChanged: re-applies Material theme",
+        "symbol": "YoutubeDownloader/App.axaml.cs::App.Application_OnActualThemeVariantChanged",
+        "at": "YoutubeDownloader/App.axaml:12"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "what": "Desktop application Exit: disposes App and triggers MainViewModel disposal",
+        "symbol": "YoutubeDownloader/App.axaml.cs::App.Dispose",
+        "at": "YoutubeDownloader/App.axaml.cs:115"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "what": "View Loaded: triggers ViewModelBase.InitializeAsync for every bound view",
+        "symbol": "YoutubeDownloader/Framework/ViewManager.cs::ViewManager.TryBindView",
+        "at": "YoutubeDownloader/Framework/ViewManager.cs:34"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "what": "MainViewModel.InitializeAsync: shows startup notices and checks for Windows updates",
+        "symbol": "YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel.InitializeAsync",
+        "at": "YoutubeDownloader/ViewModels/MainViewModel.cs:103"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "what": "DashboardViewModel.InitializeAsync: checks for FFmpeg or prompts automatic download",
+        "symbol": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.InitializeAsync",
+        "at": "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:140"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "what": "DashboardView QueryTextBox KeyDown (Tunnel): submits query on Enter without Shift",
+        "symbol": "YoutubeDownloader/Views/Components/DashboardView.axaml.cs::DashboardView.QueryTextBox_OnKeyDown",
+        "at": "YoutubeDownloader/Views/Components/DashboardView.axaml.cs:17"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "what": "AuthSetupView NativeWebView EnvironmentRequested: enables private/ephemeral mode and disables DevTools",
+        "symbol": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.WebBrowser_OnEnvironmentRequested",
+        "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:84"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "what": "AuthSetupView NativeWebView Loaded: navigates to Google ServiceLogin URL",
+        "symbol": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.WebBrowser_OnLoaded",
+        "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:85"
+      },
+      {
+        "module": "YoutubeDownloader",
+        "what": "AuthSetupView NativeWebView NavigationStarted: clears cookies on login page and captures YouTube cookies on www.youtube.com redirect",
+        "symbol": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.WebBrowser_OnNavigationStarted",
+        "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml:86"
+      }
+    ],
+    "workflow": [
+      {
+        "module": null,
+        "what": "CI build, CSharpier format check, 7-RID publish, tag release creation/upload, and Discord webhook notification",
+        "at": ".github/workflows/main.yml:1"
+      }
+    ],
+    "script": [
+      {
+        "module": null,
+        "what": "DevContainer onCreateCommand writing ~/.vnc/xstartup for XFCE4",
+        "at": ".devcontainer/onCreateCommand.sh:1"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:36",
+      "to": "youtube",
+      "what": "Fetches playlist metadata and videos via YoutubeExplode",
+      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"]
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:50",
+      "to": "youtube",
+      "what": "Fetches single video metadata via YoutubeExplode",
+      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"]
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:61",
+      "to": "youtube",
+      "what": "Fetches channel metadata (by ID, handle, slug, or username) and uploaded videos via YoutubeExplode",
+      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"]
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Resolving/QueryResolver.cs:104",
+      "to": "youtube",
+      "what": "Searches up to 20 videos matching text query via YoutubeExplode",
+      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:259"]
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:26",
+      "to": "youtube",
+      "what": "Fetches video/audio stream manifest via YoutubeExplode",
+      "used_by": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:169",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:285"
+      ]
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:61",
+      "to": "youtube",
+      "what": "Fetches closed-caption tracks manifest via YoutubeExplode",
+      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:176"]
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73",
+      "to": "youtube",
+      "what": "Downloads selected video, audio, and subtitle streams via YoutubeExplode.Converter",
+      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:176"]
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:80",
+      "to": "youtube",
+      "method": "GET",
+      "what": "Downloads highest-resolution JPG video thumbnail (fallback https://i.ytimg.com/vi/{id}/hqdefault.jpg)",
+      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:190"]
+    },
+    {
+      "caller": "YoutubeDownloader/Views/Components/DashboardView.axaml:167",
+      "to": "youtube",
+      "method": "GET",
+      "what": "Loads low-resolution video thumbnail asynchronously via AsyncImageLoader.Avalonia"
+    },
+    {
+      "caller": "YoutubeDownloader/Views/Dialogs/DownloadSingleSetupView.axaml:73",
+      "to": "youtube",
+      "method": "GET",
+      "what": "Loads highest-resolution video thumbnail asynchronously via AsyncImageLoader.Avalonia"
+    },
+    {
+      "caller": "YoutubeDownloader/Views/Dialogs/DownloadMultipleSetupView.axaml:72",
+      "to": "youtube",
+      "method": "GET",
+      "what": "Loads low-resolution video thumbnails asynchronously via AsyncImageLoader.Avalonia"
+    },
+    {
+      "caller": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:21",
+      "to": "Google Accounts",
+      "method": "GET",
+      "path": "/ServiceLogin",
+      "what": "Loads https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fwww.youtube.com%2F in private NativeWebView"
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs:31",
+      "to": "musicbrainz",
+      "method": "GET",
+      "path": "/ws/2/recording/",
+      "what": "Throttled (4 req/s) JSON recording search by video title for artist/title/album tags",
+      "used_by": ["YoutubeDownloader.Core/Tagging/MediaTagInjector.cs:39"]
+    },
+    {
+      "caller": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:123",
+      "to": "github",
+      "method": "GET",
+      "path": "/Tyrrrz/FFmpegBin/releases/download/8.1/ffmpeg-{sys}-{arch}.zip",
+      "what": "Downloads OS- and architecture-specific FFmpeg zip archive from GitHub Releases",
+      "used_by": ["YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:115"]
+    },
+    {
+      "caller": "YoutubeDownloader/Services/UpdateService.cs:40",
+      "to": "github",
+      "what": "Checks Tyrrrz/YoutubeDownloader GitHub Releases for newer Windows RID zip via Onova",
+      "used_by": ["YoutubeDownloader/ViewModels/MainViewModel.cs:71"]
+    },
+    {
+      "caller": "YoutubeDownloader/Services/UpdateService.cs:54",
+      "to": "github",
+      "what": "Downloads and prepares Windows RID zip update archive from GitHub Releases via Onova",
+      "used_by": ["YoutubeDownloader/ViewModels/MainViewModel.cs:82"]
+    },
+    {
+      "caller": "YoutubeDownloader/ViewModels/MainViewModel.cs:64",
+      "to": "github",
+      "method": "GET",
+      "path": "/Tyrrrz/YoutubeDownloader/releases",
+      "what": "Opens GitHub Releases page in default browser from unstable dev-build warning"
+    },
+    {
+      "caller": "YoutubeDownloader/ViewModels/MainViewModel.cs:44",
+      "to": "tyrrrz.me",
+      "method": "GET",
+      "path": "/ukraine",
+      "what": "Opens author Ukraine support page in default browser from first-run dialog"
+    },
+    {
+      "caller": ".github/workflows/main.yml:133",
+      "to": "github",
+      "what": "Creates GitHub Release with auto-generated notes via gh CLI"
+    },
+    {
+      "caller": ".github/workflows/main.yml:188",
+      "to": "github",
+      "what": "Uploads zipped platform release binaries via gh CLI"
+    },
+    {
+      "caller": ".github/workflows/main.yml:202",
+      "to": "discord",
+      "method": "POST",
+      "what": "Posts JSON release announcement to DISCORD_WEBHOOK via tyrrrz/action-http-request"
+    },
+    {
+      "caller": ".github/workflows/main.yml:37",
+      "to": "nuget",
+      "what": "Restores NuGet dependencies from https://api.nuget.org/v3/index.json during dotnet build"
+    },
+    {
+      "caller": ".github/workflows/main.yml:83",
+      "to": "nuget",
+      "what": "Restores NuGet dependencies from https://api.nuget.org/v3/index.json during dotnet publish"
+    },
+    {
+      "caller": ".devcontainer/devcontainer.json:2",
+      "to": "Microsoft Artifact Registry",
+      "what": "Pulls mcr.microsoft.com/devcontainers/dotnet base image"
+    },
+    {
+      "caller": ".devcontainer/devcontainer.json:4",
+      "to": "GitHub Container Registry",
+      "what": "Pulls CSharpier, desktop-lite VNC, and apt-get-packages devcontainer features"
+    }
+  ],
+  "stores": {
+    "filesystem/Settings.dat": {
+      "node_type": "entità",
+      "kind": "JSON file on local disk (Cogwheel SettingsBase) with AES-GCM encrypted auth cookies",
+      "declared_in": [
+        "YoutubeDownloader/StartOptions.cs:24",
+        "YoutubeDownloader/Services/SettingsService.cs:15"
+      ],
+      "writes": [
+        "YoutubeDownloader/Services/SettingsService.cs::SettingsService.Save",
+        "YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel.ShowUkraineSupportMessageAsync",
+        "YoutubeDownloader/ViewModels/MainViewModel.cs::MainViewModel.Dispose"
+      ],
+      "reads": [
+        "YoutubeDownloader/App.axaml.cs::App.OnFrameworkInitializationCompleted",
+        "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs::AuthCookiesEncryptionConverter.Read"
+      ]
+    },
+    "filesystem/output-media-files": {
+      "node_type": "filesystem",
+      "kind": "User-selected media output files on local disk",
+      "declared_in": [
+        "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs:78",
+        "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs:111",
+        "YoutubeDownloader.Core/Downloading/VideoDownloader.cs:73"
+      ],
+      "writes": [
+        "YoutubeDownloader/ViewModels/Dialogs/DownloadSingleSetupViewModel.cs::DownloadSingleSetupViewModel.ConfirmAsync",
+        "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs::DownloadMultipleSetupViewModel.ConfirmAsync",
+        "YoutubeDownloader.Core/Downloading/VideoDownloader.cs::VideoDownloader.DownloadVideoAsync",
+        "YoutubeDownloader.Core/Tagging/MediaFile.cs::MediaFile.Save",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.EnqueueDownload"
+      ],
+      "reads": [
+        "YoutubeDownloader/ViewModels/Dialogs/DownloadMultipleSetupViewModel.cs::DownloadMultipleSetupViewModel.ConfirmAsync",
+        "YoutubeDownloader/Utils/Extensions/PathExtensions.cs::PathExtensions.EnsureUniqueFilePath",
+        "YoutubeDownloader.Core/Tagging/MediaFile.cs::MediaFile.Open",
+        "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs::DownloadViewModel.ShowFileAsync",
+        "YoutubeDownloader/ViewModels/Components/DownloadViewModel.cs::DownloadViewModel.OpenFileAsync"
+      ]
+    },
+    "filesystem/ffmpeg-binary": {
+      "node_type": "filesystem",
+      "kind": "Local ffmpeg/ffmpeg.exe executable probed from base dir, cwd, PATH, or Settings and auto-downloaded to AppContext.BaseDirectory",
+      "declared_in": [
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:19",
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:136"
+      ],
+      "writes": [
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs::FFmpeg.DownloadAsync"
+      ],
+      "reads": [
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs::FFmpeg.TryGetCliFilePath",
+        "YoutubeDownloader.Core/Downloading/VideoDownloader.cs::VideoDownloader.DownloadVideoAsync",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.EnsureFFmpegAsync"
+      ]
+    },
+    "os/machine-id": {
+      "node_type": "filesystem",
+      "kind": "OS machine identifier (Windows Registry MachineGuid or Unix /etc/machine-id and /var/lib/dbus/machine-id)",
+      "declared_in": [
+        "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs:18",
+        "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs:31"
+      ],
+      "writes": [],
+      "reads": [
+        "YoutubeDownloader/Utils/Extensions/EnvironmentExtensions.cs::EnvironmentExtensions.TryGetMachineId",
+        "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs::AuthCookiesEncryptionConverter"
+      ]
+    },
+    "webview/cookies": {
+      "node_type": "entità",
+      "kind": "Ephemeral NativeWebView cookie store for Google/YouTube authentication",
+      "declared_in": [
+        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:57"
+      ],
+      "writes": [
+        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.WebBrowser_OnNavigationStarted"
+      ],
+      "reads": [
+        "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs::AuthSetupView.WebBrowser_OnNavigationStarted"
+      ]
+    },
+    "memory/downloads-queue": {
+      "node_type": "coda",
+      "kind": "In-memory ObservableCollection<DownloadViewModel> throttled by ResizableSemaphore (ParallelLimit)",
+      "declared_in": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:32",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs:82"
+      ],
+      "writes": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.EnqueueDownload",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RemoveDownload",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RestartDownload",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.CancelAllDownloads"
+      ],
+      "reads": [
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RemoveSuccessfulDownloads",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RemoveInactiveDownloads",
+        "YoutubeDownloader/ViewModels/Components/DashboardViewModel.cs::DashboardViewModel.RestartFailedDownloads",
+        "YoutubeDownloader/Views/Components/DashboardView.axaml:134"
+      ]
+    }
+  },
+  "config": {
+    "environment_variables": [
+      {"name": "YOUTUBEDOWNLOADER_SETTINGS_PATH", "declared_in": "YoutubeDownloader/StartOptions.cs:19", "purpose": "Overrides default Settings.dat file or directory path"},
+      {"name": "YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE", "declared_in": "YoutubeDownloader/StartOptions.cs:26", "purpose": "Set to false to disable Windows Onova auto-updates"},
+      {"name": "PATH", "declared_in": "YoutubeDownloader.Core/Downloading/FFmpeg.cs:29", "purpose": "Searched (process, plus Windows User and Machine registry PATH) to auto-detect ffmpeg"}
+    ],
+    "msbuild_properties": [
+      {"name": "TargetFramework", "value": "net11.0", "declared_in": "Directory.Build.props:3"},
+      {"name": "ManagePackageVersionsCentrally", "value": "true", "declared_in": "Directory.Packages.props:3"},
+      {"name": "EncryptionSalt", "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:20", "purpose": "Compile-time PBKDF2 salt exposed via ThisAssembly.Project for encrypting persisted auth cookies; overridden via secrets.ENCRYPTION_SALT in CI"}
+    ],
+    "sdk": {
+      "version": "11.0.100",
+      "rollForward": "latestFeature",
+      "declared_in": "global.json:3"
+    },
+    "solution": {
+      "format": "slnx",
+      "declared_in": "YoutubeDownloader.slnx:1"
+    },
+    "nuget": {
+      "source": "https://api.nuget.org/v3/index.json",
+      "declared_in": "NuGet.config:5"
+    }
+  },
+  "gaps": [
+    {
+      "what": "No HTTP routes or web server endpoints",
+      "why": "YoutubeDownloader is a native Avalonia desktop GUI application; all user interactions happen through XAML views, MVVM RelayCommands, and Avalonia events rather than HTTP routes."
+    },
+    {
+      "what": "No automated test entry points",
+      "why": "No test project or test files exist in the repository."
+    },
+    {
+      "what": "No NuGet lockfile (packages.lock.json)",
+      "why": "Package versions are centrally declared in Directory.Packages.props without a committed lockfile, so transitive dependency resolution is absent from the checkout."
+    },
+    {
+      "what": "External library HTTP endpoints inside YoutubeExplode, YoutubeExplode.Converter, Onova, and Deorcify",
+      "why": "Concrete YouTube InnerTube URLs, GitHub API release URLs, and Deorcify module-initializer logic reside inside external NuGet packages outside the repository."
+    }
+  ]
+}

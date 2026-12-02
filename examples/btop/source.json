@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/aristocratos/btop",
+  "commit": "dff655f59e11bd0a571df43ca9128a96466c35bf",
+  "licence": "Apache-2.0",
+  "why": "Cross-platform C++23 interactive terminal resource monitor (TUI) with parallel GNU Makefile and CMake build systems, a C Intel GPU PMU sub-library, five OS-specific kernel/hardware collectors, vendored headers, optional dynamic GPU libraries, and a GoogleTest suite."
+}

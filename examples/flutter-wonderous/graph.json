@@ -1,0 +1,514 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "flutter-wonderous",
+  "modules": [
+    {
+      "name": "wonders",
+      "root": ".",
+      "tool": "pub",
+      "manifest": "pubspec.yaml",
+      "lockfile": "pubspec.lock",
+      "languages": ["dart", "html", "json", "yaml"],
+      "toolchains": [
+        {"tool": "dart", "version": "^3.12.0", "declared_in": "pubspec.yaml"},
+        {"tool": "flutter", "version": "^3.44.0", "declared_in": "pubspec.yaml"},
+        {"tool": "flutter", "version": "3.47.1", "declared_in": ".github/workflows/build_web.yml"}
+      ],
+      "technologies": [
+        "dart", "pub", "flutter", "go_router", "get_it", "get_it_mixin", "provider",
+        "google_maps_flutter", "youtube_player_iframe", "webview_flutter", "url_launcher",
+        "shared_preferences", "home_widget", "http", "flutter_animate", "flutter_svg",
+        "flutter_staggered_grid_view", "flutter_native_splash", "flutter_displaymode",
+        "desktop_window", "package_info_plus", "path_provider", "internet_connection_checker",
+        "intl", "flutter_localizations", "unsplash_client", "drop_cap_text",
+        "icons_launcher", "flutter_lints", "dependency_validator", "wasm", "canvaskit"
+      ],
+      "start": {"command": "flutter run -d chrome --wasm", "declared_in": "README.md:38", "port": null},
+      "test": null
+    },
+    {
+      "name": null,
+      "root": "android",
+      "tool": "gradle",
+      "manifest": "android/settings.gradle.kts",
+      "lockfile": null,
+      "aggregates": [":app"],
+      "languages": ["kotlin"],
+      "toolchains": [
+        {"tool": "gradle", "version": "8.14.4", "declared_in": "android/gradle/wrapper/gradle-wrapper.properties"}
+      ],
+      "technologies": ["gradle", "kotlin-dsl", "flutter"],
+      "start": null,
+      "test": null
+    },
+    {
+      "name": ":app",
+      "root": "android/app",
+      "tool": "gradle",
+      "manifest": "android/app/build.gradle.kts",
+      "lockfile": null,
+      "languages": ["kotlin", "xml"],
+      "toolchains": [
+        {"tool": "gradle", "version": "8.14.4", "declared_in": "android/gradle/wrapper/gradle-wrapper.properties"},
+        {"tool": "java", "version": "17", "declared_in": "android/app/build.gradle.kts"},
+        {"tool": "android-ndk", "version": "28.2.13676358", "declared_in": "android/app/build.gradle.kts"}
+      ],
+      "technologies": ["android", "gradle", "kotlin", "flutter", "google-maps-android-sdk"],
+      "start": null,
+      "test": null
+    },
+    {
+      "name": null,
+      "root": "ios",
+      "tool": "xcode",
+      "manifest": "ios/Runner.xcodeproj/project.pbxproj",
+      "lockfile": "ios/Podfile.lock",
+      "targets": ["Runner", "WonderousWidgetExtension", "wondersUITests"],
+      "languages": ["swift", "ruby", "objective-c"],
+      "toolchains": [
+        {"tool": "ruby", "version": "2.7.5", "declared_in": "ios/.ruby-version"},
+        {"tool": "swift", "version": "5.0", "declared_in": "ios/Runner.xcodeproj/project.pbxproj"},
+        {"tool": "cocoapods", "version": "1.16.2", "declared_in": "ios/Podfile.lock"}
+      ],
+      "technologies": ["swift", "swiftui", "widgetkit", "xcode", "cocoapods", "flutter", "google-maps-ios-sdk"],
+      "start": null,
+      "test": null
+    },
+    {
+      "name": null,
+      "root": "macos",
+      "tool": "xcode",
+      "manifest": "macos/Runner.xcodeproj/project.pbxproj",
+      "lockfile": "macos/Podfile.lock",
+      "targets": ["Runner"],
+      "languages": ["swift", "ruby"],
+      "toolchains": [
+        {"tool": "swift", "version": "5.0", "declared_in": "macos/Runner.xcodeproj/project.pbxproj"},
+        {"tool": "cocoapods", "version": "1.15.0", "declared_in": "macos/Podfile.lock"}
+      ],
+      "technologies": ["swift", "xcode", "cocoapods", "flutter"],
+      "start": null,
+      "test": null
+    },
+    {
+      "name": "flutter_wonders_app",
+      "root": "windows",
+      "tool": "cmake",
+      "manifest": "windows/CMakeLists.txt",
+      "lockfile": null,
+      "languages": ["cpp", "cmake"],
+      "toolchains": [
+        {"tool": "cmake", "version": "3.14", "declared_in": "windows/CMakeLists.txt"}
+      ],
+      "technologies": ["cpp", "cmake", "win32", "flutter"],
+      "start": null,
+      "test": null
+    },
+    {
+      "name": null,
+      "root": "py",
+      "tool": "python",
+      "manifest": null,
+      "lockfile": null,
+      "languages": ["python"],
+      "toolchains": [],
+      "technologies": ["python", "flutter"],
+      "start": null,
+      "test": null
+    },
+    {
+      "name": null,
+      "root": "tools",
+      "tool": "html",
+      "manifest": null,
+      "lockfile": null,
+      "languages": ["html", "javascript"],
+      "toolchains": [],
+      "technologies": ["html", "javascript"],
+      "start": null,
+      "test": null
+    }
+  ],
+  "module_edges": [
+    {"from": "android", "to": ":app", "kind": "gradle include", "at": "android/settings.gradle.kts:25"},
+    {"from": ":app", "to": "wonders", "kind": "flutter source", "at": "android/app/build.gradle.kts:52"},
+    {"from": "ios", "to": "wonders", "kind": "flutter plugin and asset host", "at": "ios/Podfile:34"},
+    {"from": "wonders", "to": "ios", "kind": "App Group UserDefaults sync via home_widget", "at": "lib/logic/native_widget_service.dart:13"},
+    {"from": "ios", "to": "wonders", "kind": "WidgetKit deep link to /home/collection", "at": "ios/WonderousWidget/WonderousWidgetView.swift:72"},
+    {"from": "macos", "to": "wonders", "kind": "flutter plugin host", "at": "macos/Podfile:33"},
+    {"from": "flutter_wonders_app", "to": "wonders", "kind": "flutter Dart project embed", "at": "windows/runner/main.cpp:20"},
+    {"from": "py", "to": "wonders", "kind": "asset generation wrapper scripts", "at": "py/icon-builder.py:3"}
+  ],
+  "externals": [
+    {
+      "name": "www.wonderous.info",
+      "type": "servizio o API",
+      "url": "https://www.wonderous.info",
+      "declared_in": [
+        "lib/logic/artifact_api_service.dart:6",
+        "lib/logic/data/artifact_data.dart:17",
+        "lib/logic/data/unsplash_photo_data.dart:25",
+        "lib/ui/screens/editorial/widgets/_scrolling_content.dart:174"
+      ],
+      "used_by": [
+        "lib/logic/artifact_api_service.dart::ArtifactAPIService.getSelfHostedObjectByID",
+        "lib/ui/common/unsplash_photo.dart::UnsplashPhoto",
+        "lib/ui/screens/photo_gallery/photo_gallery.dart::_PhotoGalleryState._handleImageTapped",
+        "lib/ui/screens/editorial/widgets/_scrolling_content.dart::_YouTubeThumbnail",
+        "lib/ui/screens/artifact/artifact_details/widgets/_artifact_image_btn.dart::_ArtifactImageBtn",
+        "lib/ui/screens/artifact/artifact_search/widgets/_result_tile.dart::_ResultTile",
+        "lib/ui/screens/collection/widgets/_collectible_image.dart::_CollectibleImage",
+        "lib/ui/common/collectible_item.dart::CollectibleItem",
+        "lib/logic/collectibles_logic.dart::CollectiblesLogic._updateNativeHomeWidgetData"
+      ]
+    },
+    {
+      "name": "The Metropolitan Museum of Art Collection API",
+      "type": "servizio o API",
+      "url": "https://collectionapi.metmuseum.org/public/collection/v1",
+      "declared_in": [
+        "lib/logic/artifact_api_service.dart:5",
+        "lib/_tools/artifact_download_helper.dart:106",
+        "lib/_tools/artifact_search_helper.dart:416",
+        "tools/CollectibleData_helper.html:98",
+        "tools/HighlightsData_helper.html:119"
+      ],
+      "used_by": [
+        "lib/logic/artifact_api_service.dart::ArtifactAPIService.getMetObjectByID",
+        "lib/logic/collectibles_logic.dart::CollectiblesLogic._updateNativeHomeWidgetData",
+        "lib/_tools/artifact_download_helper.dart::ArtifactDownloadHelper",
+        "lib/_tools/artifact_search_helper.dart::ArtifactSearchHelper",
+        "tools/CollectibleData_helper.html",
+        "tools/HighlightsData_helper.html"
+      ]
+    },
+    {
+      "registry": "gcp.maps",
+      "type": "servizio o API",
+      "url": "https://maps.googleapis.com/maps/api/js",
+      "declared_in": [
+        "pubspec.yaml:35",
+        "android/app/src/main/AndroidManifest.xml:10",
+        "ios/Runner/AppDelegate.swift:11",
+        "web/index.html:23"
+      ],
+      "used_by": [
+        "lib/ui/common/modals/fullscreen_maps_viewer.dart::FullscreenMapsViewer",
+        "lib/ui/screens/editorial/widgets/_scrolling_content.dart::_MapsThumbnail"
+      ]
+    },
+    {
+      "registry": "youtube",
+      "type": "servizio o API",
+      "url": "https://www.youtube-nocookie.com",
+      "declared_in": ["pubspec.yaml:57", "lib/ui/common/modals/fullscreen_video_viewer.dart:37"],
+      "used_by": ["lib/ui/common/modals/fullscreen_video_viewer.dart::FullscreenVideoViewer"]
+    },
+    {
+      "registry": "unsplash",
+      "type": "servizio o API",
+      "declared_in": ["pubspec.yaml:54", "lib/logic/unsplash_service.dart:9"],
+      "used_by": [
+        "lib/logic/unsplash_service.dart::UnsplashService",
+        "lib/_tools/unsplash_download_service.dart::UnsplashDownloadService"
+      ],
+      "reached_at_runtime": false
+    },
+    {
+      "name": "External documentation and credit sites",
+      "type": "servizio o API",
+      "declared_in": ["lib/ui/screens/home_menu/about_dialog_content.dart:67"],
+      "used_by": [
+        "lib/ui/screens/home_menu/about_dialog_content.dart::AboutDialogContent",
+        "lib/ui/common/modals/fullscreen_web_view.dart::FullscreenWebView"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build_web.yml:1",
+        ".github/workflows/build_and_deploy_web_staging.yml:1",
+        ".github/workflows/build_and_deploy_web_production.yml:1"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "SFTP web host",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build_and_deploy_web_staging.yml:36",
+        ".github/workflows/build_and_deploy_web_production.yml:28"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "pub.dev",
+      "type": "servizio o API",
+      "url": "https://pub.dev",
+      "declared_in": [".github/workflows/build_web.yml:34", "pubspec.lock:1"],
+      "used_by": []
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {"module": "wonders", "symbol": "lib/main.dart::main", "at": "lib/main.dart:16"},
+      {"module": "wonders", "at": "web/index.html:130", "what": "Flutter Web WASM/CanvasKit bootstrap loader"},
+      {"module": ":app", "symbol": "android/app/src/main/kotlin/com/gskinner/flutter/wonders/MainActivity.kt::MainActivity", "at": "android/app/src/main/kotlin/com/gskinner/flutter/wonders/MainActivity.kt:5"},
+      {"module": "ios", "symbol": "ios/Runner/AppDelegate.swift::AppDelegate", "at": "ios/Runner/AppDelegate.swift:6"},
+      {"module": "ios", "symbol": "ios/WonderousWidget/WonderousWidgetBundle.swift::WonderousWidgetBundle", "at": "ios/WonderousWidget/WonderousWidgetBundle.swift:8"},
+      {"module": "macos", "symbol": "macos/Runner/AppDelegate.swift::AppDelegate", "at": "macos/Runner/AppDelegate.swift:5"},
+      {"module": "flutter_wonders_app", "symbol": "windows/runner/main.cpp::wWinMain", "at": "windows/runner/main.cpp:8"},
+      {"module": "py", "at": "py/builder.py:3", "what": "build_runner wrapper script"},
+      {"module": "py", "at": "py/icon-builder.py:3", "what": "icons_launcher wrapper script"},
+      {"module": "py", "at": "py/splash-builder.py:3", "what": "flutter_native_splash wrapper script"}
+    ],
+    "route": [
+      {"module": "wonders", "method": "GET", "path": "/", "literal": "ScreenPaths.splash", "handler": "lib/router.dart::appRouter", "at": "lib/router.dart:75", "kind": "client GoRoute (splash placeholder)"},
+      {"module": "wonders", "method": "GET", "path": "/welcome", "literal": "ScreenPaths.intro", "handler": "lib/ui/screens/intro/intro_screen.dart::IntroScreen", "at": "lib/router.dart:78", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home", "literal": "ScreenPaths.home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen", "at": "lib/router.dart:80", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/timeline", "literal": "_timelineRoute", "handler": "lib/ui/screens/timeline/timeline_screen.dart::TimelineScreen", "at": "lib/router.dart:83", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/collection", "literal": "_collectionRoute", "handler": "lib/ui/screens/collection/collection_screen.dart::CollectionScreen", "at": "lib/router.dart:84", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/collection/artifact/:artifactId", "literal": "artifact/:artifactId", "handler": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen", "at": "lib/router.dart:48", "kind": "client GoRoute (nested under _collectionRoute at lib/router.dart:60)"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType", "literal": "wonder/:detailsType", "handler": "lib/ui/screens/wonder_details/wonders_details_screen.dart::WonderDetailsScreen", "at": "lib/router.dart:86", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/timeline", "literal": "_timelineRoute", "handler": "lib/ui/screens/timeline/timeline_screen.dart::TimelineScreen", "at": "lib/router.dart:97", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/collection", "literal": "_collectionRoute", "handler": "lib/ui/screens/collection/collection_screen.dart::CollectionScreen", "at": "lib/router.dart:98", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/collection/artifact/:artifactId", "literal": "artifact/:artifactId", "handler": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen", "at": "lib/router.dart:48", "kind": "client GoRoute (nested under _collectionRoute at lib/router.dart:60)"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/artifact/:artifactId", "literal": "_artifactRoute", "handler": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen", "at": "lib/router.dart:99", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/video/:videoId", "literal": "video/:videoId", "handler": "lib/ui/common/modals/fullscreen_video_viewer.dart::FullscreenVideoViewer", "at": "lib/router.dart:101", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/search/:searchType", "literal": "search/:searchType", "handler": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart::ArtifactSearchScreen", "at": "lib/router.dart:107", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/search/:searchType/artifact/:artifactId", "literal": "_artifactRoute", "handler": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen", "at": "lib/router.dart:114", "kind": "client GoRoute"},
+      {"module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/maps/:mapsType", "literal": "maps/:mapsType", "handler": "lib/ui/common/modals/fullscreen_maps_viewer.dart::FullscreenMapsViewer", "at": "lib/router.dart:120", "kind": "client GoRoute"}
+    ],
+    "page": [
+      {"module": "wonders", "symbol": "lib/ui/screens/intro/intro_screen.dart::IntroScreen", "at": "lib/ui/screens/intro/intro_screen.dart:14", "route": "/welcome"},
+      {"module": "wonders", "symbol": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen", "at": "lib/ui/screens/home/wonders_home_screen.dart:24", "route": "/home"},
+      {"module": "wonders", "symbol": "lib/ui/screens/home_menu/home_menu.dart::HomeMenu", "at": "lib/ui/screens/home_menu/home_menu.dart:16", "route": null, "kind": "fullscreen dialog"},
+      {"module": "wonders", "symbol": "lib/ui/screens/wonder_details/wonders_details_screen.dart::WonderDetailsScreen", "at": "lib/ui/screens/wonder_details/wonders_details_screen.dart:10", "route": "/home/wonder/:detailsType"},
+      {"module": "wonders", "symbol": "lib/ui/screens/editorial/editorial_screen.dart::WonderEditorialScreen", "at": "lib/ui/screens/editorial/editorial_screen.dart:43", "route": "/home/wonder/:detailsType?t=0", "kind": "tab 0"},
+      {"module": "wonders", "symbol": "lib/ui/screens/photo_gallery/photo_gallery.dart::PhotoGallery", "at": "lib/ui/screens/photo_gallery/photo_gallery.dart:17", "route": "/home/wonder/:detailsType?t=1", "kind": "tab 1"},
+      {"module": "wonders", "symbol": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart::ArtifactCarouselScreen", "at": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:16", "route": "/home/wonder/:detailsType?t=2", "kind": "tab 2"},
+      {"module": "wonders", "symbol": "lib/ui/screens/wonder_events/wonder_events.dart::WonderEvents", "at": "lib/ui/screens/wonder_events/wonder_events.dart:23", "route": "/home/wonder/:detailsType?t=3", "kind": "tab 3"},
+      {"module": "wonders", "symbol": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart::ArtifactSearchScreen", "at": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:17", "route": "/home/wonder/:detailsType/search/:searchType"},
+      {"module": "wonders", "symbol": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen", "at": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart:14", "route": "artifact/:artifactId"},
+      {"module": "wonders", "symbol": "lib/ui/screens/timeline/timeline_screen.dart::TimelineScreen", "at": "lib/ui/screens/timeline/timeline_screen.dart:34", "route": "/home/timeline"},
+      {"module": "wonders", "symbol": "lib/ui/screens/collection/collection_screen.dart::CollectionScreen", "at": "lib/ui/screens/collection/collection_screen.dart:21", "route": "/home/collection"},
+      {"module": "wonders", "symbol": "lib/ui/screens/collectible_found/collectible_found_screen.dart::CollectibleFoundScreen", "at": "lib/ui/screens/collectible_found/collectible_found_screen.dart:16", "route": null, "kind": "fullscreen dialog"},
+      {"module": "wonders", "symbol": "lib/ui/common/modals/fullscreen_url_img_viewer.dart::FullscreenUrlImgViewer", "at": "lib/ui/common/modals/fullscreen_url_img_viewer.dart:10", "route": null, "kind": "fullscreen dialog"},
+      {"module": "wonders", "symbol": "lib/ui/common/modals/fullscreen_video_viewer.dart::FullscreenVideoViewer", "at": "lib/ui/common/modals/fullscreen_video_viewer.dart:8", "route": "/home/wonder/:detailsType/video/:videoId"},
+      {"module": "wonders", "symbol": "lib/ui/common/modals/fullscreen_maps_viewer.dart::FullscreenMapsViewer", "at": "lib/ui/common/modals/fullscreen_maps_viewer.dart:7", "route": "/home/wonder/:detailsType/maps/:mapsType"},
+      {"module": "wonders", "symbol": "lib/ui/common/modals/fullscreen_web_view.dart::FullscreenWebView", "at": "lib/ui/common/modals/fullscreen_web_view.dart:4", "route": null, "kind": "mobile webview dialog"},
+      {"module": "wonders", "symbol": "lib/ui/screens/page_not_found/page_not_found.dart::PageNotFound", "at": "lib/ui/screens/page_not_found/page_not_found.dart:6", "route": null, "kind": "error page"},
+      {"module": "ios", "symbol": "ios/WonderousWidget/WonderousWidgetView.swift::WonderousWidgetView", "at": "ios/WonderousWidget/WonderousWidgetView.swift:6", "route": null, "kind": "iOS WidgetKit view"}
+    ],
+    "action": [
+      {"module": "wonders", "label": "Complete onboarding", "in": "lib/ui/screens/intro/intro_screen.dart", "at": "lib/ui/screens/intro/intro_screen.dart:44", "does": "sets hasCompletedOnboarding=true and navigates to /home"},
+      {"module": "wonders", "label": "Open Home Menu", "in": "lib/ui/screens/home/wonders_home_screen.dart", "at": "lib/ui/screens/home/wonders_home_screen.dart:85", "does": "opens fullscreen HomeMenu modal"},
+      {"module": "wonders", "label": "Open Wonder Details", "in": "lib/ui/screens/home/wonders_home_screen.dart", "at": "lib/ui/screens/home/wonders_home_screen.dart:130", "does": "navigates to /home/wonder/:detailsType?t=0"},
+      {"module": "wonders", "label": "Switch locale", "in": "lib/ui/common/controls/locale_switcher.dart", "at": "lib/ui/common/controls/locale_switcher.dart:9", "does": "toggles en/zh locale and re-initializes wonders and timeline"},
+      {"module": "wonders", "label": "Explore the Timeline (menu)", "in": "lib/ui/screens/home_menu/home_menu.dart", "at": "lib/ui/screens/home_menu/home_menu.dart:46", "does": "navigates to /home/timeline?type="},
+      {"module": "wonders", "label": "View your Collection (menu)", "in": "lib/ui/screens/home_menu/home_menu.dart", "at": "lib/ui/screens/home_menu/home_menu.dart:44", "does": "navigates to /home/collection"},
+      {"module": "wonders", "label": "About Wonderous", "in": "lib/ui/screens/home_menu/home_menu.dart", "at": "lib/ui/screens/home_menu/home_menu.dart:27", "does": "shows About dialog with external links"},
+      {"module": "wonders", "label": "Switch Wonder Details tab", "in": "lib/ui/screens/wonder_details/wonders_details_screen.dart", "at": "lib/ui/screens/wonder_details/wonders_details_screen.dart:52", "does": "updates /home/wonder/:detailsType?t=tabIndex"},
+      {"module": "wonders", "label": "Play wonder video", "in": "lib/ui/screens/editorial/widgets/_scrolling_content.dart", "at": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:179", "does": "navigates to /video/:videoId"},
+      {"module": "wonders", "label": "Open fullscreen map", "in": "lib/ui/screens/editorial/widgets/_scrolling_content.dart", "at": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:251", "does": "navigates to /maps/:mapsType"},
+      {"module": "wonders", "label": "Open fullscreen photo", "in": "lib/ui/screens/photo_gallery/photo_gallery.dart", "at": "lib/ui/screens/photo_gallery/photo_gallery.dart:155", "does": "opens FullscreenUrlImgViewer modal"},
+      {"module": "wonders", "label": "Browse artifacts", "in": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart", "at": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:43", "does": "navigates to /search/:searchType"},
+      {"module": "wonders", "label": "Open artifact from carousel", "in": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart", "at": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:49", "does": "navigates to /artifact/:artifactId"},
+      {"module": "wonders", "label": "Filter artifacts by query and era", "in": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart", "at": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:57", "does": "filters bundled SearchData by keyword and year range"},
+      {"module": "wonders", "label": "Open artifact from search", "in": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart", "at": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:68", "does": "navigates to /artifact/:artifactId"},
+      {"module": "wonders", "label": "Discover hidden collectible", "in": "lib/ui/common/collectible_item.dart", "at": "lib/ui/common/collectible_item.dart:22", "does": "opens CollectibleFoundScreen, saves discovered state, updates iOS widget"},
+      {"module": "wonders", "label": "View Collection (celebration)", "in": "lib/ui/screens/collectible_found/collectible_found_screen.dart", "at": "lib/ui/screens/collectible_found/collectible_found_screen.dart:247", "does": "navigates to /collection?id="},
+      {"module": "wonders", "label": "Inspect collected artifact", "in": "lib/ui/screens/collection/widgets/_collection_list_card.dart", "at": "lib/ui/screens/collection/widgets/_collection_list_card.dart:17", "does": "navigates to /artifact/:artifactId and marks explored"},
+      {"module": "wonders", "label": "Reset collection (debug only)", "in": "lib/ui/screens/collection/collection_screen.dart", "at": "lib/ui/screens/collection/collection_screen.dart:52", "does": "resets all 24 collectibles to lost and clears iOS widget snapshot"},
+      {"module": "wonders", "label": "Open Global Timeline (events)", "in": "lib/ui/screens/wonder_events/wonder_events.dart", "at": "lib/ui/screens/wonder_events/wonder_events.dart:40", "does": "navigates to /timeline?type="},
+      {"module": "wonders", "label": "Return home from 404", "in": "lib/ui/screens/page_not_found/page_not_found.dart", "at": "lib/ui/screens/page_not_found/page_not_found.dart:13", "does": "navigates to /home"},
+      {"module": "ios", "label": "Tap iOS Home Widget", "in": "ios/WonderousWidget/WonderousWidgetView.swift", "at": "ios/WonderousWidget/WonderousWidgetView.swift:72", "does": "opens deep link wonderous:///home/collection"}
+    ],
+    "event": [
+      {"module": "wonders", "what": "GoRouter global redirect guard", "symbol": "lib/router.dart::_handleRedirect", "at": "lib/router.dart:167"},
+      {"module": "wonders", "what": "GoRouter error page builder", "symbol": "lib/router.dart::appRouter", "at": "lib/router.dart:67"},
+      {"module": "wonders", "what": "Web image precaching on dependency change", "symbol": "lib/main.dart::_WondersAppState.didChangeDependencies", "at": "lib/main.dart:47"},
+      {"module": "wonders", "what": "Throttled save trigger on settings ValueNotifiers", "symbol": "lib/logic/settings_logic.dart::SettingsLogic", "at": "lib/logic/settings_logic.dart:9"},
+      {"module": "wonders", "what": "Discovered/explored count and iOS widget counter sync", "symbol": "lib/logic/collectibles_logic.dart::CollectiblesLogic._updateCounts", "at": "lib/logic/collectibles_logic.dart:52"},
+      {"module": "ios", "what": "WidgetKit timeline refresh callback", "symbol": "ios/WonderousWidget/WonderousWidget.swift::WonderousTimelineProvider.getTimeline", "at": "ios/WonderousWidget/WonderousWidget.swift:61"}
+    ],
+    "workflow": [
+      {"module": "wonders", "what": "Reusable Flutter Web build (WASM or CanvasKit)", "at": ".github/workflows/build_web.yml:1"},
+      {"module": "wonders", "what": "Staging Flutter Web build and SFTP deploy", "at": ".github/workflows/build_and_deploy_web_staging.yml:1"},
+      {"module": "wonders", "what": "Production Flutter Web build and SFTP deploy", "at": ".github/workflows/build_and_deploy_web_production.yml:1"}
+    ],
+    "test": []
+  },
+  "routes": [
+    {"caller": "lib/router.dart:172", "module": "wonders", "method": "GET", "path": "/", "handler": "lib/router.dart::appRouter", "kind": "redirect while bootstrapping"},
+    {"caller": "lib/logic/app_logic.dart:98", "module": "wonders", "method": "GET", "path": "/welcome", "handler": "lib/ui/screens/intro/intro_screen.dart::IntroScreen"},
+    {"caller": "lib/logic/app_logic.dart:101", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen"},
+    {"caller": "lib/router.dart:176", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen", "kind": "redirect after bootstrap"},
+    {"caller": "lib/router.dart:183", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen", "kind": "redirect when onboarding complete"},
+    {"caller": "lib/ui/screens/intro/intro_screen.dart:48", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen"},
+    {"caller": "lib/ui/screens/editorial/editorial_screen.dart:76", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen"},
+    {"caller": "lib/ui/screens/wonder_details/wonder_details_tab_menu.dart:165", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen"},
+    {"caller": "lib/ui/screens/page_not_found/page_not_found.dart:13", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen"},
+    {"caller": "lib/ui/common/controls/circle_buttons.dart:137", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen"},
+    {"caller": "lib/ui/common/controls/circle_buttons.dart:154", "module": "wonders", "method": "GET", "path": "/home", "handler": "lib/ui/screens/home/wonders_home_screen.dart::HomeScreen"},
+    {"caller": "lib/ui/screens/home/wonders_home_screen.dart:132", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType", "handler": "lib/ui/screens/wonder_details/wonders_details_screen.dart::WonderDetailsScreen"},
+    {"caller": "lib/ui/screens/wonder_details/wonders_details_screen.dart:54", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType", "handler": "lib/ui/screens/wonder_details/wonders_details_screen.dart::WonderDetailsScreen"},
+    {"caller": "lib/ui/screens/home_menu/home_menu.dart:46", "module": "wonders", "method": "GET", "path": "/home/timeline", "handler": "lib/ui/screens/timeline/timeline_screen.dart::TimelineScreen"},
+    {"caller": "lib/ui/screens/wonder_events/wonder_events.dart:40", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/timeline", "handler": "lib/ui/screens/timeline/timeline_screen.dart::TimelineScreen"},
+    {"caller": "lib/ui/screens/wonder_events/widgets/_timeline_btn.dart:10", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/timeline", "handler": "lib/ui/screens/timeline/timeline_screen.dart::TimelineScreen"},
+    {"caller": "lib/ui/screens/home_menu/home_menu.dart:44", "module": "wonders", "method": "GET", "path": "/home/collection", "handler": "lib/ui/screens/collection/collection_screen.dart::CollectionScreen"},
+    {"caller": "ios/WonderousWidget/WonderousWidgetView.swift:72", "module": "ios", "method": "GET", "path": "/home/collection", "handler": "lib/ui/screens/collection/collection_screen.dart::CollectionScreen", "kind": "iOS WidgetKit deep link (wonderous:///home/collection)"},
+    {"caller": "lib/ui/screens/collectible_found/collectible_found_screen.dart:249", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/collection", "handler": "lib/ui/screens/collection/collection_screen.dart::CollectionScreen"},
+    {"caller": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:179", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/video/:videoId", "handler": "lib/ui/common/modals/fullscreen_video_viewer.dart::FullscreenVideoViewer"},
+    {"caller": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:251", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/maps/:mapsType", "handler": "lib/ui/common/modals/fullscreen_maps_viewer.dart::FullscreenMapsViewer"},
+    {"caller": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:43", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/search/:searchType", "handler": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart::ArtifactSearchScreen"},
+    {"caller": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:49", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/artifact/:artifactId", "handler": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen"},
+    {"caller": "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart:68", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/search/:searchType/artifact/:artifactId", "handler": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen"},
+    {"caller": "lib/ui/screens/collection/widgets/_collection_list_card.dart:18", "module": "wonders", "method": "GET", "path": "/home/collection/artifact/:artifactId", "handler": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen"},
+    {"caller": "lib/ui/screens/collection/widgets/_collection_list_card.dart:18", "module": "wonders", "method": "GET", "path": "/home/wonder/:detailsType/collection/artifact/:artifactId", "handler": "lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart::ArtifactDetailsScreen"}
+  ],
+  "external_calls": [
+    {"caller": "lib/logic/artifact_api_service.dart:14", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.json", "what": "fetches mirrored Met artifact JSON metadata", "used_by": ["lib/ui/screens/artifact/artifact_details/artifact_details_screen.dart:23"]},
+    {"caller": "lib/ui/screens/artifact/artifact_details/widgets/_artifact_image_btn.dart:33", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.jpg", "what": "loads full-resolution artifact image"},
+    {"caller": "lib/ui/screens/artifact/artifact_carousel/artifact_carousel_screen.dart:89", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.jpg", "what": "loads blurred background and carousel artifact image"},
+    {"caller": "lib/ui/common/collectible_item.dart:13", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}.jpg", "what": "prefetches collectible artifact image before discovery modal"},
+    {"caller": "lib/ui/screens/artifact/artifact_search/widgets/_result_tile.dart:13", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}_600.jpg", "what": "loads small artifact thumbnail in search grid"},
+    {"caller": "lib/ui/screens/collection/widgets/_collectible_image.dart:61", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}_600.jpg", "what": "loads small artifact thumbnail in Collection grid"},
+    {"caller": "lib/logic/collectibles_logic.dart:119", "to": "www.wonderous.info", "method": "GET", "path": "/met/{id}_600.jpg", "what": "downloads artifact thumbnail bytes on iOS to base64-encode for Home Widget"},
+    {"caller": "lib/ui/common/unsplash_photo.dart:23", "to": "www.wonderous.info", "method": "GET", "path": "/unsplash/{id}-{size}.jpg", "what": "loads mirrored Unsplash photo in Photo Gallery grid"},
+    {"caller": "lib/ui/screens/photo_gallery/photo_gallery.dart:153", "to": "www.wonderous.info", "method": "GET", "path": "/unsplash/{id}-{size}.jpg", "what": "loads XL mirrored Unsplash photo in FullscreenUrlImgViewer"},
+    {"caller": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:191", "to": "www.wonderous.info", "method": "GET", "path": "/youtube/{id}.jpg", "what": "loads mirrored YouTube thumbnail in editorial view"},
+    {"caller": "lib/logic/artifact_api_service.dart:9", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "fetches artifact object metadata on iOS widget update", "used_by": ["lib/logic/collectibles_logic.dart:111"]},
+    {"caller": "lib/_tools/artifact_download_helper.dart:106", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "offline helper downloading Met JSON and images"},
+    {"caller": "lib/_tools/artifact_search_helper.dart:108", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/search", "what": "offline helper querying Met artifact IDs"},
+    {"caller": "lib/_tools/artifact_search_helper.dart:143", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "offline helper hydrating Met search catalog records"},
+    {"caller": "tools/CollectibleData_helper.html:98", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "browser helper generating CollectibleData Dart code"},
+    {"caller": "tools/HighlightsData_helper.html:119", "to": "The Metropolitan Museum of Art Collection API", "method": "GET", "path": "/public/collection/v1/objects/{id}", "what": "browser helper generating HighlightData Dart code"},
+    {"caller": "lib/ui/common/modals/fullscreen_maps_viewer.dart:20", "to": "gcp.maps", "what": "renders fullscreen hybrid Google Map for selected wonder"},
+    {"caller": "lib/ui/screens/editorial/widgets/_scrolling_content.dart:286", "to": "gcp.maps", "what": "renders inline Google Map preview in editorial view (mobile and web)"},
+    {"caller": "web/index.html:23", "to": "gcp.maps", "method": "GET", "path": "/maps/api/js", "what": "loads Google Maps JavaScript API on web"},
+    {"caller": "ios/Runner/AppDelegate.swift:11", "to": "gcp.maps", "what": "configures Google Maps iOS SDK API key at app launch"},
+    {"caller": "lib/ui/common/modals/fullscreen_video_viewer.dart:37", "to": "youtube", "method": "GET", "path": "/v/{videoId}", "what": "cues privacy-enhanced YouTube iframe player"},
+    {"caller": "lib/logic/unsplash_service.dart:19", "to": "unsplash", "what": "offline helper fetching Unsplash collection photo IDs", "used_by": ["lib/_tools/unsplash_download_service.dart:39"]},
+    {"caller": "lib/logic/unsplash_service.dart:26", "to": "unsplash", "what": "offline helper fetching Unsplash raw photo metadata", "used_by": ["lib/_tools/unsplash_download_service.dart:17"]},
+    {"caller": "lib/_tools/unsplash_download_service.dart:27", "to": "unsplash", "method": "GET", "what": "offline helper downloading resized Unsplash image bytes"},
+    {"caller": "lib/ui/screens/home_menu/about_dialog_content.dart:15", "to": "External documentation and credit sites", "what": "opens external URLs via url_launcher on web and desktop"},
+    {"caller": "lib/ui/common/modals/fullscreen_web_view.dart:11", "to": "External documentation and credit sites", "what": "loads external About dialog URLs inside in-app WebView on mobile", "used_by": ["lib/ui/screens/home_menu/about_dialog_content.dart:17"]},
+    {"caller": ".github/workflows/build_web.yml:34", "to": "pub.dev", "what": "resolves Dart and Flutter dependencies in CI"},
+    {"caller": ".github/workflows/build_and_deploy_web_staging.yml:36", "to": "SFTP web host", "what": "deploys compiled Flutter Web bundle to staging.wonderous.app/web"},
+    {"caller": ".github/workflows/build_and_deploy_web_production.yml:28", "to": "SFTP web host", "what": "deploys compiled Flutter Web bundle to wonderous.app/web"}
+  ],
+  "stores": {
+    "shared_preferences/settings.dat": {
+      "node_type": "entità",
+      "kind": "SharedPreferences JSON string",
+      "declared_in": ["lib/logic/settings_logic.dart:7", "lib/logic/common/json_prefs_file.dart:10"],
+      "writes": [
+        "lib/logic/common/json_prefs_file.dart::JsonPrefsFile.save",
+        "lib/logic/settings_logic.dart::SettingsLogic.toJson",
+        "lib/logic/settings_logic.dart::SettingsLogic.changeLocale",
+        "lib/ui/screens/intro/intro_screen.dart::_IntroScreenState._handleIntroCompletePressed",
+        "lib/ui/screens/home/wonders_home_screen.dart::_HomeScreenState._handlePageChanged",
+        "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart::_ArtifactSearchScreenState._handlePanelControllerChanged",
+        "lib/ui/screens/artifact/artifact_search/widgets/_results_grid.dart:65"
+      ],
+      "reads": [
+        "lib/logic/common/json_prefs_file.dart::JsonPrefsFile.load",
+        "lib/logic/settings_logic.dart::SettingsLogic.copyFromJson",
+        "lib/logic/app_logic.dart::AppLogic.bootstrap",
+        "lib/logic/locale_logic.dart::LocaleLogic.load",
+        "lib/router.dart::_handleRedirect",
+        "lib/ui/screens/home/wonders_home_screen.dart::_HomeScreenState.initState",
+        "lib/ui/screens/artifact/artifact_search/artifact_search_screen.dart::_ArtifactSearchScreenState",
+        "lib/ui/screens/artifact/artifact_search/widgets/_results_grid.dart:61"
+      ]
+    },
+    "shared_preferences/collectibles.dat": {
+      "node_type": "entità",
+      "kind": "SharedPreferences JSON map of artifactId to CollectibleState",
+      "declared_in": ["lib/logic/collectibles_logic.dart:11", "lib/logic/common/json_prefs_file.dart:10"],
+      "writes": [
+        "lib/logic/common/json_prefs_file.dart::JsonPrefsFile.save",
+        "lib/logic/collectibles_logic.dart::CollectiblesLogic.setState",
+        "lib/logic/collectibles_logic.dart::CollectiblesLogic.reset"
+      ],
+      "reads": [
+        "lib/logic/common/json_prefs_file.dart::JsonPrefsFile.load",
+        "lib/logic/collectibles_logic.dart::CollectiblesLogic.copyFromJson",
+        "lib/logic/app_logic.dart::AppLogic.bootstrap",
+        "lib/ui/screens/collection/collection_screen.dart::_CollectionScreenState.build",
+        "lib/ui/screens/photo_gallery/photo_gallery.dart::_PhotoGalleryState._checkCollectibleIndex",
+        "lib/ui/common/collectible_item.dart::CollectibleItem.build"
+      ]
+    },
+    "ios_app_group/group.com.gskinner.flutter.wonders.widget": {
+      "node_type": "entità",
+      "kind": "iOS App Group UserDefaults suite (discoveredCount, lastDiscoveredTitle, lastDiscoveredSubTitle, lastDiscoveredImageData)",
+      "declared_in": [
+        "lib/logic/native_widget_service.dart:6",
+        "ios/Runner/Runner.entitlements:9",
+        "ios/WonderousWidgetExtension.entitlements:9",
+        "ios/WonderousWidget/WonderousWidget.swift:45"
+      ],
+      "writes": [
+        "lib/logic/native_widget_service.dart::NativeWidgetService.save",
+        "lib/logic/collectibles_logic.dart::CollectiblesLogic._updateCounts",
+        "lib/logic/collectibles_logic.dart::CollectiblesLogic._updateNativeHomeWidgetData"
+      ],
+      "reads": [
+        "ios/WonderousWidget/WonderousWidget.swift::WonderousTimelineProvider.getSnapshot"
+      ]
+    },
+    "memory/artifact_cache": {
+      "node_type": "entità",
+      "kind": "in-memory HashMap<String, ArtifactData?> cache",
+      "declared_in": ["lib/logic/artifact_api_logic.dart:9"],
+      "writes": ["lib/logic/artifact_api_logic.dart::ArtifactAPILogic.getArtifactByID"],
+      "reads": ["lib/logic/artifact_api_logic.dart::ArtifactAPILogic.getArtifactByID"]
+    },
+    "filesystem/dev_downloads": {
+      "node_type": "filesystem",
+      "kind": "application documents output folders written by offline dev helpers (met_collectibles, unsplash_images, search_data)",
+      "declared_in": [
+        "lib/_tools/artifact_download_helper.dart:42",
+        "lib/_tools/artifact_search_helper.dart:247",
+        "lib/_tools/unsplash_download_service.dart:20"
+      ],
+      "writes": [
+        "lib/_tools/artifact_download_helper.dart::ArtifactDownloadHelper",
+        "lib/_tools/artifact_search_helper.dart::ArtifactSearchHelper",
+        "lib/_tools/unsplash_download_service.dart::UnsplashDownloadService"
+      ],
+      "reads": []
+    }
+  },
+  "config": [
+    {"key": "dart.tool.dart2wasm", "kind": "Dart compile-time environment flag", "declared_in": ["lib/logic/app_logic.dart:48"], "reads": ["lib/logic/app_logic.dart:48"]},
+    {"key": "wasm", "kind": "web URL query parameter", "declared_in": ["web/index.html:105"], "reads": ["web/index.html:105", "lib/logic/common/web_wasm_info_web.dart:5"]},
+    {"key": "mode", "kind": "web URL query parameter (canvaskit, wimp, skwasm-st)", "declared_in": ["web/index.html:104"], "reads": ["web/index.html:123"]},
+    {"key": "FLUTTER_BASE_HREF", "kind": "Flutter web base href placeholder", "declared_in": ["web/index.html:19"], "reads": ["web/index.html:19"]},
+    {"key": "com.google.android.geo.API_KEY", "kind": "hardcoded Android Google Maps API key (value omitted)", "declared_in": ["android/app/src/main/AndroidManifest.xml:10"], "reads": []},
+    {"key": "GMSServices.provideAPIKey", "kind": "hardcoded iOS Google Maps API key (value omitted)", "declared_in": ["ios/Runner/AppDelegate.swift:11"], "reads": []},
+    {"key": "Google Maps JS API key", "kind": "hardcoded web Google Maps API key query parameter (value omitted)", "declared_in": ["web/index.html:23"], "reads": []},
+    {"key": "unsplashAccessKey", "kind": "hardcoded offline dev-tool Unsplash credential (value omitted)", "declared_in": ["lib/logic/unsplash_service.dart:5"], "reads": ["lib/logic/unsplash_service.dart:12"]},
+    {"key": "unsplashSecretKey", "kind": "hardcoded offline dev-tool Unsplash credential (value omitted)", "declared_in": ["lib/logic/unsplash_service.dart:6"], "reads": ["lib/logic/unsplash_service.dart:13"]},
+    {"key": "COCOAPODS_DISABLE_STATS", "kind": "Ruby ENV flag in Podfiles", "value": "true", "declared_in": ["ios/Podfile:5", "macos/Podfile:4"], "reads": []},
+    {"key": "BASE_HREF", "kind": "GitHub Actions workflow env", "value": "web", "declared_in": [".github/workflows/build_and_deploy_web_staging.yml:13", ".github/workflows/build_and_deploy_web_production.yml:7"], "reads": [".github/workflows/build_and_deploy_web_staging.yml:33", ".github/workflows/build_and_deploy_web_production.yml:25"]},
+    {"key": "REMOTE_DIR", "kind": "GitHub Actions workflow env", "declared_in": [".github/workflows/build_and_deploy_web_staging.yml:14", ".github/workflows/build_and_deploy_web_production.yml:8"], "reads": [".github/workflows/build_and_deploy_web_staging.yml:42", ".github/workflows/build_and_deploy_web_production.yml:34"]},
+    {"key": "FTP_SERVER", "kind": "GitHub Actions repository secret", "declared_in": [".github/workflows/build_and_deploy_web_staging.yml:38", ".github/workflows/build_and_deploy_web_production.yml:30"], "reads": []},
+    {"key": "FTP_USERNAME", "kind": "GitHub Actions repository secret", "declared_in": [".github/workflows/build_and_deploy_web_staging.yml:39", ".github/workflows/build_and_deploy_web_production.yml:31"], "reads": []},
+    {"key": "FTP_PASSWORD", "kind": "GitHub Actions repository secret", "declared_in": [".github/workflows/build_and_deploy_web_staging.yml:40", ".github/workflows/build_and_deploy_web_production.yml:32"], "reads": []}
+  ],
+  "gaps": [
+    {"what": "GoRouter client-side nested routes are composed dynamically via ScreenPaths._appendToCurrentPath (lib/router.dart:33) and shared route getters (_timelineRoute, _collectionRoute, _artifactRoute)", "class": "dynamic_url"},
+    {"what": "ScreenPaths.settings (lib/router.dart:20) has no GoRoute registered in appRouter and no callers", "class": "no_caller_in_repository"},
+    {"what": "UnsplashLogic.service (lib/logic/unsplash_logic.dart:8) looks up UnsplashService from GetIt, but registerSingletons() in lib/main.dart never registers UnsplashService; runtime photos use www.wonderous.info/unsplash/", "class": "no_caller_in_repository"},
+    {"what": "WonderousWidgetView.swift:72 sets widgetURL to wonderous:///home/collection, while ios/Runner/Info.plist enables FlutterDeepLinkingEnabled without declaring a CFBundleURLTypes scheme for wonderous", "class": "note"},
+    {"what": "ios/WonderousWidget/WonderousWidget.swift:32 defines unused typo constant discoveredCountKey = 'dicoveredCount' while line 46 correctly reads 'discoveredCount'", "class": "note"},
+    {"what": "No Dart unit or widget tests exist in the repository (no test/ folder, no flutter_test dependency), and ios/Runner.xcodeproj/project.pbxproj defines an empty wondersUITests target with no source files", "class": "no_tests"},
+    {"what": "android/app/.cxx contains 168 committed generated CMake/Ninja build cache files that are excluded from source analysis", "class": "generated_files"},
+    {"what": "Hardcoded Google Maps API keys (AndroidManifest.xml:11, AppDelegate.swift:11, web/index.html:23) and Unsplash dev-tool keys (lib/logic/unsplash_service.dart:5-6) were masked and their literal values were not read", "class": "secret_in_source"},
+    {"what": "FullscreenMapsViewer, inline editorial GoogleMap, and FullscreenVideoViewer depend on external Google Maps / YouTube services and API keys at runtime; desktop skips inline maps and shows a video Placeholder", "class": "needs_live_service"}
+  ]
+}

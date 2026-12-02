@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/zhiyiYo/Fluent-M3U8",
+ "commit": "b78f52cc7b63fea803b112a113511697b13a3336",
+ "licence": "GPL-3.0",
+ "why": "Cross-platform Python native desktop GUI built with PySide6 and QFluentWidgets that orchestrates N_m3u8DL-RE and FFmpeg child processes, persists task history in SQLite and settings in JSON, and packages standalone releases for Windows, macOS, and Linux via Nuitka, PyInstaller, and Inno Setup."
+}

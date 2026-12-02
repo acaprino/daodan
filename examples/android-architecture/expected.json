@@ -1,0 +1,200 @@
+{
+  "languages": [
+    {"path": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoActivity.kt", "language": "Kotlin"},
+    {"path": "build.gradle.kts", "language": "Kotlin"},
+    {"path": "app/src/main/AndroidManifest.xml", "language": "XML"},
+    {"path": "gradlew", "language": "Shell"},
+    {"path": "gradlew.bat", "language": "Batchfile"}
+  ],
+  "excluded": [
+    {"path": "screenshots/", "why": "documentation"},
+    {"path": "gradle/wrapper/gradle-wrapper.jar", "why": "binary"},
+    {"path": "app/src/main/res/drawable/logo_no_fill.png", "why": "binary"},
+    {"path": "app/src/main/res/drawable/trash_icon.png", "why": "binary"},
+    {"path": "app/src/main/res/font/opensans_regular.ttf", "why": "binary"},
+    {"path": "app/src/main/res/font/opensans_semibold.ttf", "why": "binary"},
+    {"path": "app/src/main/res/mipmap-hdpi/ic_launcher.png", "why": "binary"},
+    {"path": "app/src/main/res/mipmap-mdpi/ic_launcher.png", "why": "binary"},
+    {"path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png", "why": "binary"},
+    {"path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png", "why": "binary"},
+    {"path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": ":",
+      "kind": "gradle-project",
+      "root": ".",
+      "manifest": "build.gradle.kts",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": ":app",
+      "kind": "gradle-project",
+      "root": "app",
+      "manifest": "app/build.gradle.kts",
+      "source_roots": [
+        "app/src/main/java",
+        "app/src/debug/java",
+        "app/src/test/java",
+        "app/src/androidTest/java"
+      ],
+      "depends_on": [":shared-test"],
+      "config": {
+        "source_sets": {
+          "main": ["app/src/main/java", "app/src/main/res"],
+          "debug": ["app/src/debug/java"],
+          "test": ["app/src/test/java", "app/src/test/resources"],
+          "androidTest": ["app/src/androidTest/java"]
+        },
+        "entry_files": [
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoApplication.kt",
+          "app/src/main/java/com/example/android/architecture/blueprints/todoapp/TodoActivity.kt"
+        ],
+        "packages": ["com.example.android.architecture.blueprints.todoapp"]
+      }
+    },
+    {
+      "name": ":shared-test",
+      "kind": "gradle-project",
+      "root": "shared-test",
+      "manifest": "shared-test/build.gradle.kts",
+      "source_roots": ["shared-test/src/main/java"],
+      "depends_on": [":app"],
+      "config": {
+        "source_sets": {
+          "main": ["shared-test/src/main/java"]
+        },
+        "packages": ["com.example.android.architecture.blueprints.todoapp"]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "gradle",
+    "root": ".",
+    "members": ["app", "shared-test"]
+  },
+  "toolchains": [
+    {"tool": "gradle", "version": "8.11.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties#distributionUrl"},
+    {"tool": "java", "version": "17", "declared_in": ".github/workflows/build_test.yaml#jobs.build.steps.setup-java"},
+    {"tool": "java", "version": "17", "declared_in": "app/build.gradle.kts#android.compileOptions"},
+    {"tool": "java", "version": "17", "declared_in": "shared-test/build.gradle.kts#android.compileOptions"},
+    {"tool": "android-sdk", "version": "35", "declared_in": "gradle/libs.versions.toml#versions.compileSdk"}
+  ],
+  "dependencies": [
+    {"unit": ":", "name": "com.android.application", "declared": "8.7.3", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.androidGradlePlugin"},
+    {"unit": ":", "name": "com.android.library", "declared": "8.7.3", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.androidGradlePlugin"},
+    {"unit": ":", "name": "org.jetbrains.kotlin.android", "declared": "2.1.10", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.kotlin"},
+    {"unit": ":", "name": "com.google.devtools.ksp", "declared": "2.1.10-1.0.30", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.ksp"},
+    {"unit": ":", "name": "com.google.dagger.hilt.android", "declared": "2.53.1", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":", "name": "org.jetbrains.kotlin.plugin.compose", "declared": "2.1.10", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.kotlin"},
+    {"unit": ":", "name": "com.diffplug.spotless:spotless-plugin-gradle", "declared": "6.25.0", "resolved": null, "scope": "build", "declared_in": "gradle/init.gradle.kts#spotlessVersion"},
+
+    {"unit": ":app", "name": "com.android.application", "declared": "8.7.3", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.androidGradlePlugin"},
+    {"unit": ":app", "name": "org.jetbrains.kotlin.android", "declared": "2.1.10", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.kotlin"},
+    {"unit": ":app", "name": "com.google.devtools.ksp", "declared": "2.1.10-1.0.30", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.ksp"},
+    {"unit": ":app", "name": "com.google.dagger.hilt.android", "declared": "2.53.1", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":app", "name": "org.jetbrains.kotlin.plugin.compose", "declared": "2.1.10", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.kotlin"},
+    {"unit": ":app", "name": "androidx.room:room-compiler", "declared": "2.6.1", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.room"},
+    {"unit": ":app", "name": "com.google.dagger:hilt-android-compiler", "declared": "2.53.1", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+
+    {"unit": ":app", "name": "androidx.compose:compose-bom", "declared": "2024.12.01", "resolved": null, "scope": "bom", "declared_in": "gradle/libs.versions.toml#versions.androidxComposeBom"},
+
+    {"unit": ":app", "name": "androidx.annotation:annotation", "declared": "1.9.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.annotation"},
+    {"unit": ":app", "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android", "declared": "1.10.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.kotlinxCoroutines"},
+    {"unit": ":app", "name": "com.jakewharton.timber:timber", "declared": "5.0.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.timber"},
+    {"unit": ":app", "name": "androidx.test.espresso:espresso-idling-resource", "declared": "3.6.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxEspresso"},
+    {"unit": ":app", "name": "androidx.room:room-runtime", "declared": "2.6.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.room"},
+    {"unit": ":app", "name": "androidx.room:room-ktx", "declared": "2.6.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.room"},
+    {"unit": ":app", "name": "androidx.lifecycle:lifecycle-runtime-compose", "declared": "2.8.7", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxLifecycle"},
+    {"unit": ":app", "name": "androidx.lifecycle:lifecycle-viewmodel-compose", "declared": "2.8.7", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxLifecycle"},
+    {"unit": ":app", "name": "com.google.dagger:hilt-android", "declared": "2.53.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":app", "name": "androidx.hilt:hilt-navigation-compose", "declared": "1.2.0", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxHiltNavigationCompose"},
+    {"unit": ":app", "name": "androidx.activity:activity-compose", "declared": "1.9.3", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxActivity"},
+    {"unit": ":app", "name": "androidx.compose.foundation:foundation", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "app/build.gradle.kts"},
+    {"unit": ":app", "name": "androidx.compose.foundation:foundation-layout", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "app/build.gradle.kts"},
+    {"unit": ":app", "name": "androidx.compose.animation:animation", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "app/build.gradle.kts"},
+    {"unit": ":app", "name": "androidx.compose.material3:material3", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "app/build.gradle.kts"},
+    {"unit": ":app", "name": "androidx.compose.material:material-icons-extended", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "app/build.gradle.kts"},
+    {"unit": ":app", "name": "androidx.compose.ui:ui-tooling-preview", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "app/build.gradle.kts"},
+    {"unit": ":app", "name": "androidx.navigation:navigation-compose", "declared": "2.8.5", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxNavigation"},
+    {"unit": ":app", "name": "com.google.accompanist:accompanist-appcompat-theme", "declared": "0.36.0", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.accompanist"},
+    {"unit": ":app", "name": "com.google.accompanist:accompanist-swiperefresh", "declared": "0.36.0", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.accompanist"},
+
+    {"unit": ":app", "name": "androidx.compose.ui:ui-tooling", "declared": null, "resolved": null, "scope": "dev", "declared_in": "app/build.gradle.kts"},
+    {"unit": ":app", "name": "androidx.compose.ui:ui-test-manifest", "declared": null, "resolved": null, "scope": "dev", "declared_in": "app/build.gradle.kts"},
+
+    {"unit": ":app", "name": "junit:junit", "declared": "4.13.2", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.junit4"},
+    {"unit": ":app", "name": "androidx.arch.core:core-testing", "declared": "2.2.0", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxArchCore"},
+    {"unit": ":app", "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android", "declared": "1.10.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.kotlinxCoroutines"},
+    {"unit": ":app", "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test", "declared": "1.10.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.kotlinxCoroutines"},
+    {"unit": ":app", "name": "androidx.navigation:navigation-testing", "declared": "2.8.5", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxNavigation"},
+    {"unit": ":app", "name": "androidx.test.espresso:espresso-core", "declared": "3.6.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxEspresso"},
+    {"unit": ":app", "name": "androidx.test.espresso:espresso-contrib", "declared": "3.6.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxEspresso"},
+    {"unit": ":app", "name": "androidx.test.espresso:espresso-intents", "declared": "3.6.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxEspresso"},
+    {"unit": ":app", "name": "androidx.test.espresso:espresso-idling-resource", "declared": "3.6.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxEspresso"},
+    {"unit": ":app", "name": "androidx.test.espresso.idling:idling-concurrent", "declared": "3.6.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxEspresso"},
+    {"unit": ":app", "name": "com.google.truth:truth", "declared": "1.4.4", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.truth"},
+    {"unit": ":app", "name": "androidx.compose.ui:ui-test-junit4", "declared": null, "resolved": null, "scope": "test", "declared_in": "app/build.gradle.kts"},
+    {"unit": ":app", "name": "com.google.dagger:hilt-android-testing", "declared": "2.53.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":app", "name": "com.google.dagger:hilt-android-compiler", "declared": "2.53.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":app", "name": "androidx.test:core-ktx", "declared": "1.6.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxTestCore"},
+    {"unit": ":app", "name": "androidx.test.ext:junit-ktx", "declared": "1.2.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxTestExt"},
+    {"unit": ":app", "name": "androidx.test:rules", "declared": "1.6.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.androidxTestRules"},
+    {"unit": ":app", "name": "androidx.room:room-testing", "declared": "2.6.1", "resolved": null, "scope": "test", "declared_in": "gradle/libs.versions.toml#versions.room"},
+
+    {"unit": ":shared-test", "name": "com.android.library", "declared": "8.7.3", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.androidGradlePlugin"},
+    {"unit": ":shared-test", "name": "org.jetbrains.kotlin.android", "declared": "2.1.10", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.kotlin"},
+    {"unit": ":shared-test", "name": "com.google.devtools.ksp", "declared": "2.1.10-1.0.30", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.ksp"},
+    {"unit": ":shared-test", "name": "com.google.dagger.hilt.android", "declared": "2.53.1", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":shared-test", "name": "com.google.dagger:hilt-android-compiler", "declared": "2.53.1", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":shared-test", "name": "androidx.room:room-compiler", "declared": "2.6.1", "resolved": null, "scope": "build", "declared_in": "gradle/libs.versions.toml#versions.room"},
+
+    {"unit": ":shared-test", "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android", "declared": "1.10.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.kotlinxCoroutines"},
+    {"unit": ":shared-test", "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test", "declared": "1.10.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.kotlinxCoroutines"},
+    {"unit": ":shared-test", "name": "junit:junit", "declared": "4.13.2", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.junit4"},
+    {"unit": ":shared-test", "name": "androidx.test:core-ktx", "declared": "1.6.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxTestCore"},
+    {"unit": ":shared-test", "name": "androidx.test.ext:junit-ktx", "declared": "1.2.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxTestExt"},
+    {"unit": ":shared-test", "name": "androidx.test:rules", "declared": "1.6.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.androidxTestRules"},
+    {"unit": ":shared-test", "name": "com.google.dagger:hilt-android", "declared": "2.53.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":shared-test", "name": "com.google.dagger:hilt-android-testing", "declared": "2.53.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.hilt"},
+    {"unit": ":shared-test", "name": "androidx.room:room-runtime", "declared": "2.6.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.room"},
+    {"unit": ":shared-test", "name": "androidx.room:room-ktx", "declared": "2.6.1", "resolved": null, "scope": "runtime", "declared_in": "gradle/libs.versions.toml#versions.room"}
+  ],
+  "frameworks": [
+    {"name": "Android", "unit": ":app", "evidence": "app/build.gradle.kts#L18"},
+    {"name": "Android", "unit": ":shared-test", "evidence": "shared-test/build.gradle.kts#L17"},
+    {"name": "Jetpack Compose", "unit": ":app", "evidence": "app/build.gradle.kts#L81"},
+    {"name": "Material 3", "unit": ":app", "evidence": "app/build.gradle.kts#L139"},
+    {"name": "Navigation Compose", "unit": ":app", "evidence": "app/build.gradle.kts#L142"},
+    {"name": "Room", "unit": ":app", "evidence": "app/build.gradle.kts#L120"},
+    {"name": "Room", "unit": ":shared-test", "evidence": "shared-test/build.gradle.kts#L53"},
+    {"name": "Hilt", "unit": ":app", "evidence": "app/build.gradle.kts#L21"},
+    {"name": "Hilt", "unit": ":shared-test", "evidence": "shared-test/build.gradle.kts#L20"},
+    {"name": "Kotlin Coroutines", "unit": ":app", "evidence": "app/build.gradle.kts#L115"},
+    {"name": "Kotlin Coroutines", "unit": ":shared-test", "evidence": "shared-test/build.gradle.kts#L42"},
+    {"name": "JUnit", "unit": ":app", "evidence": "app/build.gradle.kts#L154"},
+    {"name": "JUnit", "unit": ":shared-test", "evidence": "shared-test/build.gradle.kts#L44"},
+    {"name": "Espresso", "unit": ":app", "evidence": "app/build.gradle.kts#L159"},
+    {"name": "Accompanist", "unit": ":app", "evidence": "app/build.gradle.kts#L145"},
+    {"name": "Spotless", "unit": ":", "evidence": "gradle/init.gradle.kts#L31"}
+  ],
+  "services": [
+    {"name": "SQLite", "kind": "database", "evidence": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt#L60"},
+    {"name": "Github Actions", "kind": "ci", "evidence": ".github/workflows/build_test.yaml#L1"}
+  ],
+  "needs": {
+    "container": true,
+    "reason": "Gradle Kotlin DSL build scripts, KSP/Hilt/Room annotation processors, and Android SDK/emulator instrumentation tests require executing Gradle and Android build tooling."
+  },
+  "traps": [
+    "gradle/libs.versions.toml defines ~40 unused libraries and plugins (Retrofit, OkHttp, Coil, WorkManager, DataStore, Protobuf, Kotlinx Serialization, Turbine, Hamcrest, etc.) copied from another Android template that neither :app nor :shared-test references.",
+    "Circular Gradle project dependency between modules: :shared-test depends on :app via implementation(project(\":app\")), while :app depends on :shared-test via testImplementation and androidTestImplementation.",
+    "README.md mentions mock and prod product flavors, but app/build.gradle.kts defines no productFlavors (only debug and release buildTypes).",
+    "TaskNetworkDataSource is an in-memory fake with a 2-second coroutine delay and two hardcoded tasks; the app makes no real HTTP requests and declares no android.permission.INTERNET.",
+    "app/build.gradle.kts declares duplicate implementation lines for lifecycle-runtime-compose and lifecycle-viewmodel-compose, and Compose library versions are managed via platform(libs.androidx.compose.bom) rather than written directly in libs.versions.toml.",
+    "Spotless and ktlint are configured in a standalone Gradle init script (gradle/init.gradle.kts) rather than build.gradle.kts because Spotless is incompatible with Gradle configuration cache.",
+    "app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker is leftover configuration; Mockito is not declared as a dependency anywhere in the project."
+  ]
+}

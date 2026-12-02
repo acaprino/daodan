@@ -1,0 +1,724 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "fastapi-forge",
+  "commit": "2052c6e1f6de18444fc6e97e9ca46f3431444732",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["uv", "sync", "--all-extras", "--dev"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yaml:17",
+      "has": "uv sync --all-extras --dev",
+      "also_in": [".github/workflows/cli_test.yaml:31"],
+      "needs": {
+        "files": [
+          {"name": "pyproject.toml", "at": "pyproject.toml:1"},
+          {"name": "uv.lock", "at": "uv.lock:1"}
+        ],
+        "tools": [
+          {"name": "uv", "at": ".github/workflows/check.yaml:11"},
+          {"name": "python", "at": ".github/workflows/check.yaml:13"}
+        ]
+      },
+      "what": "Installs fastapi-forge and its locked dependencies into the uv virtual environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["uv", "run", "-m", "fastapi_forge", "start", "--use-example", "--no-ui", "--yes"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cli_test.yaml:33",
+      "has": "uv run -m fastapi_forge start --use-example --no-ui --yes",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--all-extras", "--dev"], "declared_in": ".github/workflows/cli_test.yaml:31"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": ".github/workflows/cli_test.yaml:25"},
+          {"name": "python", "at": ".github/workflows/cli_test.yaml:27"},
+          {"name": "make", "at": "fastapi_forge/template/hooks/post_gen_project.py:17"},
+          {"name": "cp", "at": "fastapi_forge/template/hooks/post_gen_project.py:21"}
+        ],
+        "files": [
+          {"name": "fastapi_forge/example-projects/game_zone.yaml", "at": "fastapi_forge/__main__.py:127"}
+        ]
+      },
+      "what": "Generates the bundled game_zone FastAPI project headlessly in ./game_zone before running its generated test suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["python", "-m", "pip", "install", "--upgrade", "pip"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:24",
+      "has": "python -m pip install --upgrade pip",
+      "needs": {
+        "tools": [{"name": "python", "at": ".github/workflows/release.yaml:18"}]
+      },
+      "what": "Upgrades pip in the release workflow before installing build tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["python", "-m", "pip", "install", "build", "twine"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:25",
+      "has": "python -m pip install build twine",
+      "before": [
+        {"root": ".", "argv": ["python", "-m", "pip", "install", "--upgrade", "pip"], "declared_in": ".github/workflows/release.yaml:24"}
+      ],
+      "needs": {
+        "tools": [{"name": "python", "at": ".github/workflows/release.yaml:18"}]
+      },
+      "what": "Installs Python build and twine tools for packaging and publishing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["make", "db"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:38",
+      "has": "db:",
+      "needs": {
+        "files": [
+          {"name": "docker-compose.yaml", "at": "docker-compose.yaml:1"},
+          {"name": "init.sql", "at": "docker-compose.yaml:11"}
+        ],
+        "tools": [
+          {"name": "make", "at": "Makefile:38"},
+          {"name": "docker", "at": "Makefile:39"}
+        ]
+      },
+      "what": "Starts the optional local sample PostgreSQL container via Docker Compose for schema introspection testing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["docker", "compose", "up"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:39",
+      "has": "docker compose up",
+      "inside": "Makefile",
+      "port": 5432,
+      "port_in": "docker-compose.yaml:13",
+      "needs": {
+        "files": [
+          {"name": "docker-compose.yaml", "at": "docker-compose.yaml:1"},
+          {"name": "init.sql", "at": "docker-compose.yaml:11"}
+        ],
+        "env": [
+          {"name": "POSTGRES_USER", "at": "docker-compose.yaml:8"},
+          {"name": "POSTGRES_PASSWORD", "at": "docker-compose.yaml:7"},
+          {"name": "POSTGRES_DB", "at": "docker-compose.yaml:9"}
+        ],
+        "tools": [{"name": "docker", "at": "Makefile:39"}]
+      },
+      "what": "The Makefile recipe line that brings up the local sample PostgreSQL container on port 5432.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "tests", "-s", "-v"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yaml:23",
+      "has": "uv run pytest tests -s -v",
+      "configured_in": "pyproject.toml:119",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--all-extras", "--dev"], "declared_in": ".github/workflows/check.yaml:17"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": ".github/workflows/check.yaml:11"},
+          {"name": "python", "at": ".github/workflows/check.yaml:13"}
+        ]
+      },
+      "what": "Runs the pytest unit test suite in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["make", "test"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:26",
+      "has": "test:",
+      "configured_in": "pyproject.toml:119",
+      "needs": {
+        "tools": [
+          {"name": "make", "at": "Makefile:26"},
+          {"name": "uv", "at": "Makefile:27"}
+        ]
+      },
+      "what": "Runs the pytest unit test suite via the Makefile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "tests", "-s", "-v"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:27",
+      "has": "uv run pytest tests -s -v",
+      "inside": "Makefile",
+      "configured_in": "pyproject.toml:119",
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:27"}]
+      },
+      "what": "The Makefile recipe line that runs all unit tests under tests/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["make", "test-filter"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:30",
+      "has": "test-filter:",
+      "configured_in": "pyproject.toml:119",
+      "needs": {
+        "tools": [
+          {"name": "make", "at": "Makefile:30"},
+          {"name": "uv", "at": "Makefile:31"}
+        ]
+      },
+      "what": "Runs unit tests matching a pytest -k expression via the Makefile (expects filter=<expr>).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "tests", "-v", "-s", "-k", "$(filter)"],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:31",
+      "has": "uv run pytest tests -v -s -k $(filter)",
+      "inside": "Makefile",
+      "configured_in": "pyproject.toml:119",
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:31"}]
+      },
+      "what": "Runs unit tests matching the Make filter variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["make", "test-coverage"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:34",
+      "has": "test-coverage:",
+      "configured_in": "pyproject.toml:119",
+      "needs": {
+        "tools": [
+          {"name": "make", "at": "Makefile:34"},
+          {"name": "uv", "at": "Makefile:35"}
+        ]
+      },
+      "what": "Runs the pytest unit test suite with coverage reporting via the Makefile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "--cov=fastapi_forge", "tests/"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:35",
+      "has": "uv run pytest --cov=fastapi_forge tests/",
+      "inside": "Makefile",
+      "configured_in": "pyproject.toml:119",
+      "needs": {
+        "tools": [{"name": "uv", "at": "Makefile:35"}]
+      },
+      "what": "Runs the unit test suite with pytest-cov coverage reporting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["uv", "run", "pytest", "./tests", "-v", "-s"],
+      "runner": "pytest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cli_test.yaml:42",
+      "has": "uv run pytest ./tests -v -s",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--all-extras", "--dev"], "declared_in": ".github/workflows/cli_test.yaml:31"},
+        {"root": ".", "argv": ["uv", "run", "-m", "fastapi_forge", "start", "--use-example", "--no-ui", "--yes"], "declared_in": ".github/workflows/cli_test.yaml:33"}
+      ],
+      "needs": {
+        "services": [{"name": "postgres", "at": ".github/workflows/cli_test.yaml:9"}],
+        "env": [
+          {"name": "GAME_ZONE_PG_HOST", "at": ".github/workflows/cli_test.yaml:37"},
+          {"name": "GAME_ZONE_PG_PORT", "at": ".github/workflows/cli_test.yaml:38"},
+          {"name": "GAME_ZONE_PG_USER", "at": ".github/workflows/cli_test.yaml:39"},
+          {"name": "GAME_ZONE_PG_PASSWORD", "at": ".github/workflows/cli_test.yaml:40"},
+          {"name": "GAME_ZONE_PG_DATABASE", "at": ".github/workflows/cli_test.yaml:41"}
+        ],
+        "tools": [
+          {"name": "uv", "at": ".github/workflows/cli_test.yaml:25"},
+          {"name": "python", "at": ".github/workflows/cli_test.yaml:27"}
+        ]
+      },
+      "what": "Runs the generated game_zone project's pytest suite against a Postgres 17.4 service container.",
+      "note": "Executes with working-directory: ./game_zone (.github/workflows/cli_test.yaml:35) created by the preceding CLI generation step.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fastapi-forge",
+      "root": ".",
+      "argv": ["python", "-m", "build"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:28",
+      "has": "python -m build",
+      "before": [
+        {"root": ".", "argv": ["python", "-m", "pip", "install", "--upgrade", "pip"], "declared_in": ".github/workflows/release.yaml:24"},
+        {"root": ".", "argv": ["python", "-m", "pip", "install", "build", "twine"], "declared_in": ".github/workflows/release.yaml:25"}
+      ],
+      "needs": {
+        "files": [{"name": "pyproject.toml", "at": "pyproject.toml:1"}],
+        "tools": [{"name": "python", "at": ".github/workflows/release.yaml:18"}]
+      },
+      "what": "Builds source and wheel distributions of fastapi-forge into dist/ using setuptools and setuptools-scm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": ["make", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:8",
+      "has": "start:",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {"name": "make", "at": "Makefile:8"},
+          {"name": "python", "at": "Makefile:9"}
+        ]
+      },
+      "what": "Starts the FastAPI Forge CLI and launches the NiceGUI visual designer in the browser via Makefile.",
+      "note": "Prompts for interactive uv confirmation unless --yes is passed; binds the first open port in 8777..8999.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": ["python", "-m", "fastapi_forge", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:9",
+      "has": "python -m fastapi_forge start",
+      "inside": "Makefile",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "interactive": true,
+      "needs": {
+        "tools": [{"name": "python", "at": "Makefile:9"}]
+      },
+      "what": "Starts the FastAPI Forge CLI and opens the NiceGUI visual designer.",
+      "note": "Prompts to confirm uv is installed (fastapi_forge/__main__.py:27) and selects the first open port in 8777..8999.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": ["make", "start-example"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:12",
+      "has": "start-example:",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {"name": "make", "at": "Makefile:12"},
+          {"name": "python", "at": "Makefile:13"}
+        ]
+      },
+      "what": "Starts the NiceGUI visual designer preloaded with the bundled game_zone example project via Makefile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": ["python", "-m", "fastapi_forge", "start", "--use-example"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:13",
+      "has": "python -m fastapi_forge start --use-example",
+      "inside": "Makefile",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "interactive": true,
+      "needs": {
+        "files": [{"name": "fastapi_forge/example-projects/game_zone.yaml", "at": "fastapi_forge/__main__.py:127"}],
+        "tools": [{"name": "python", "at": "Makefile:13"}]
+      },
+      "what": "The Makefile recipe line that opens the NiceGUI designer preloaded with game_zone.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": ["fastapi-forge", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:76",
+      "has": "fastapi-forge start",
+      "configured_in": "pyproject.toml:30",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "interactive": true,
+      "what": "Starts the NiceGUI visual designer using the installed console script entry point.",
+      "note": "Prompts for uv confirmation unless --yes is passed; selects the first open port in 8777..8999.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": ["uv", "run", "python", "-m", "fastapi_forge.frontend.main"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--all-extras", "--dev"], "declared_in": ".github/workflows/check.yaml:17"}
+      ],
+      "rests_on": [
+        "fastapi_forge/frontend/main.py:67",
+        "fastapi_forge/frontend/main.py:94",
+        "pyproject.toml:13"
+      ],
+      "why": "fastapi_forge/frontend/main.py defines a __main__ harness launching NiceGUI with reload=True and a sample ProjectSpec, though no Makefile target or workflow invokes it.",
+      "what": "Starts the NiceGUI designer directly in hot-reload mode with a sample reload ProjectSpec.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": ["uv", "run", "python", "-m", "fastapi_forge", "start", "--yes"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--all-extras", "--dev"], "declared_in": ".github/workflows/check.yaml:17"}
+      ],
+      "rests_on": [
+        "Makefile:9",
+        "fastapi_forge/__main__.py:82",
+        "fastapi_forge/frontend/main.py:44",
+        ".github/workflows/check.yaml:17"
+      ],
+      "why": "No single declared command installs dependencies and launches the web UI non-interactively; running uv sync then uv run python -m fastapi_forge start --yes skips the interactive uv prompt and serves the designer on the first open port in 8777..8999.",
+      "what": "Installs dependencies with uv and starts the NiceGUI visual designer without blocking on the CLI confirmation prompt.",
+      "note": "Start make db separately only if testing PostgreSQL schema introspection against the sample database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "fastapi-forge",
+      "interface": "Visual designer",
+      "root": ".",
+      "argv": ["uv", "run", "python", "-m", "debugpy", "--listen", "5678", "-m", "fastapi_forge", "start", "--yes"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8777,
+      "port_in": "fastapi_forge/frontend/main.py:44",
+      "surface": "web",
+      "before": [
+        {"root": ".", "argv": ["uv", "sync", "--all-extras", "--dev"], "declared_in": ".github/workflows/check.yaml:17"}
+      ],
+      "needs": {
+        "tools": [{"name": "debugpy", "at": "pyproject.toml:9"}]
+      },
+      "rests_on": [
+        "Makefile:9",
+        "fastapi_forge/__main__.py:82",
+        "fastapi_forge/frontend/main.py:41",
+        "pyproject.toml:9"
+      ],
+      "why": "No debug configuration is declared; debugpy is the standard Python debugger and runs cleanly with reload=False in fastapi_forge/frontend/main.py:50.",
+      "what": "Starts FastAPI Forge under debugpy listening on port 5678.",
+      "note": "debugpy is not declared in pyproject.toml and must be installed into the environment.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [],
+      "used_for": ["prepares", "tests"],
+      "read_in": ["docker-compose.yaml:8", ".github/workflows/cli_test.yaml:13"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yaml:8", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/cli_test.yaml:13", "how": "literal"}
+      ],
+      "what": "PostgreSQL superuser name for the local sample database and CI test service container."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": ["prepares", "tests"],
+      "read_in": ["docker-compose.yaml:7", ".github/workflows/cli_test.yaml:12"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yaml:7", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/cli_test.yaml:12", "how": "literal"}
+      ],
+      "what": "PostgreSQL password for the local sample database and CI test service container."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [],
+      "used_for": ["prepares", "tests"],
+      "read_in": ["docker-compose.yaml:9", ".github/workflows/cli_test.yaml:14"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "compose", "at": "docker-compose.yaml:9", "how": "literal"},
+        {"where": "ci", "at": ".github/workflows/cli_test.yaml:14", "how": "literal"}
+      ],
+      "what": "Initial PostgreSQL database name for the local sample database and CI test service container."
+    },
+    {
+      "name": "GAME_ZONE_PG_HOST",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests"],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:23",
+        ".github/workflows/cli_test.yaml:37"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:23",
+      "set_in": [{"where": "ci", "at": ".github/workflows/cli_test.yaml:37", "how": "literal"}],
+      "what": "PostgreSQL hostname passed to the generated game_zone project test suite in CI (defaults to localhost in DBSettings)."
+    },
+    {
+      "name": "GAME_ZONE_PG_PORT",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests"],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:24",
+        ".github/workflows/cli_test.yaml:38"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:24",
+      "set_in": [{"where": "ci", "at": ".github/workflows/cli_test.yaml:38", "how": "variable"}],
+      "what": "Mapped PostgreSQL port passed to the generated game_zone project test suite in CI (defaults to 5432 in DBSettings)."
+    },
+    {
+      "name": "GAME_ZONE_PG_USER",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests"],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:25",
+        ".github/workflows/cli_test.yaml:39"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:25",
+      "set_in": [{"where": "ci", "at": ".github/workflows/cli_test.yaml:39", "how": "literal"}],
+      "what": "PostgreSQL username passed to the generated game_zone project test suite in CI (defaults to postgres in DBSettings)."
+    },
+    {
+      "name": "GAME_ZONE_PG_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": ["tests"],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:26",
+        ".github/workflows/cli_test.yaml:40"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:26",
+      "set_in": [{"where": "ci", "at": ".github/workflows/cli_test.yaml:40", "how": "literal"}],
+      "what": "PostgreSQL password passed to the generated game_zone project test suite in CI (has a literal default in template DBSettings)."
+    },
+    {
+      "name": "GAME_ZONE_PG_DATABASE",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests"],
+      "read_in": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:27",
+        ".github/workflows/cli_test.yaml:41"
+      ],
+      "required": false,
+      "default_in": "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:27",
+      "set_in": [{"where": "ci", "at": ".github/workflows/cli_test.yaml:41", "how": "literal"}],
+      "what": "PostgreSQL database name passed to the generated game_zone project test suite in CI (defaults to postgres in DBSettings and test in template pytest-env)."
+    },
+    {
+      "name": "TWINE_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/release.yaml:32",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/release.yaml:32", "how": "secret"}],
+      "what": "PyPI username secret used by twine when publishing releases."
+    },
+    {
+      "name": "TWINE_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/release.yaml:33",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/release.yaml:33", "how": "secret"}],
+      "what": "PyPI token or password secret used by twine when publishing releases."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": "fastapi-forge",
+      "what": "the NiceGUI visual designer has no browser or UI tests",
+      "why": "tests/ only exercises schemas, Jinja2 test rendering, string utils, and type registries, and cli_test.yaml runs with --no-ui"
+    },
+    {
+      "class": "no_login",
+      "unit": "fastapi-forge",
+      "what": "the application has no authentication or login screen",
+      "why": "fastapi-forge runs locally without accounts; JWT authentication exists only as an optional template feature for generated projects"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "fastapi-forge",
+      "what": "POSTGRES_PASSWORD is written as a literal in docker-compose.yaml:7",
+      "why": "compose configuration for the local sample database hardcodes a password literal; its value was not read"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "fastapi-forge",
+      "what": "POSTGRES_PASSWORD and GAME_ZONE_PG_PASSWORD are written as literals in .github/workflows/cli_test.yaml:12 and .github/workflows/cli_test.yaml:40",
+      "why": "CI workflow hardcodes test database password literals; their values were not read"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "fastapi-forge",
+      "what": "Template DBSettings.password default in fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:26 is written as a literal",
+      "why": "Cookiecutter template settings class hardcodes a default PostgreSQL password for generated projects such as game_zone; its value was not read"
+    },
+    {
+      "class": "other_kind",
+      "unit": "fastapi-forge",
+      "what": "Makefile declares help (Makefile:4), version (Makefile:16, invoking python -m fastapi_forge version), and lint (Makefile:20: uv run ruff format, uv run ruff check . --fix --unsafe-fixes, uv run mypy fastapi_forge); check.yaml:19,21 run uv run ruff check . and uv run mypy fastapi_forge; release.yaml:34 runs python -m twine upload dist/*",
+      "why": "help, version check, formatting, linting, static type checking, and release upload are outside the five command kinds"
+    },
+    {
+      "class": "not_established",
+      "unit": "fastapi-forge",
+      "what": "exact runtime port of the NiceGUI visual designer",
+      "why": "fastapi_forge/frontend/main.py:44 calls native.find_open_port(8777, 8999), which uses 8777 when free or falls back to the next open port up to 8999"
+    },
+    {
+      "class": "not_established",
+      "unit": "fastapi-forge",
+      "what": "Makefile:17 target version runs python -m fastapi_forge version",
+      "why": "fastapi_forge/__main__.py:44 registers --version via @click.version_option and defines no version subcommand"
+    },
+    {
+      "class": "not_established",
+      "unit": "fastapi-forge",
+      "what": "post-generation hook execution requirements on non-POSIX hosts or offline environments",
+      "why": "fastapi_forge/template/hooks/post_gen_project.py shells out to uv lock (PyPI network access), cp .env.example .env (POSIX cp), and make lint inside every generated project"
+    },
+    {
+      "class": "not_established",
+      "unit": "fastapi-forge",
+      "what": "missing integration test directory configured in pyproject.toml:120",
+      "why": "[tool.pytest] sets testpaths = [\"tests\", \"integration\"], but only tests/ exists in the repository"
+    }
+  ]
+}

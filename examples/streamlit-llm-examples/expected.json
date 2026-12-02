@@ -1,0 +1,66 @@
+{
+ "languages": [
+  {"path": "Chatbot.py", "language": "Python"}
+ ],
+ "excluded": [],
+ "units": [
+  {
+   "name": null,
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "requirements.txt",
+   "source_roots": ["."],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "Chatbot.py",
+     "pages/1_File_Q&A.py",
+     "pages/2_Chat_with_search.py",
+     "pages/3_Langchain_Quickstart.py",
+     "pages/4_Langchain_PromptTemplate.py",
+     "pages/5_Chat_with_user_feedback.py"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {"tool": "python", "version": "3.11", "declared_in": ".github/workflows/app-testing.yml#python-version"},
+  {"tool": "python", "version": "3.11", "declared_in": ".devcontainer/devcontainer.json#image"}
+ ],
+ "dependencies": [
+  {"unit": ".", "name": "streamlit", "declared": ">=1.28", "resolved": null, "scope": "runtime", "declared_in": "requirements.txt"},
+  {"unit": ".", "name": "langchain", "declared": "==0.0.350", "resolved": null, "scope": "runtime", "declared_in": "requirements.txt"},
+  {"unit": ".", "name": "openai", "declared": ">=1.2", "resolved": null, "scope": "runtime", "declared_in": "requirements.txt"},
+  {"unit": ".", "name": "duckduckgo-search", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "requirements.txt"},
+  {"unit": ".", "name": "anthropic", "declared": ">=0.3.0", "resolved": null, "scope": "runtime", "declared_in": "requirements.txt"},
+  {"unit": ".", "name": "trubrics", "declared": ">=1.4.3", "resolved": null, "scope": "runtime", "declared_in": "requirements.txt"},
+  {"unit": ".", "name": "streamlit-feedback", "declared": null, "resolved": null, "scope": "runtime", "declared_in": "requirements.txt"},
+  {"unit": ".", "name": "langchain-community", "declared": "==0.0.3", "resolved": null, "scope": "runtime", "declared_in": "requirements.txt"},
+  {"unit": ".", "name": "black", "declared": "==23.3.0", "resolved": null, "scope": "dev", "declared_in": "requirements-dev.txt"},
+  {"unit": ".", "name": "mypy", "declared": "==1.4.1", "resolved": null, "scope": "dev", "declared_in": "requirements-dev.txt"},
+  {"unit": ".", "name": "pre-commit", "declared": "==3.3.3", "resolved": null, "scope": "dev", "declared_in": "requirements-dev.txt"},
+  {"unit": ".", "name": "watchdog", "declared": null, "resolved": null, "scope": "dev", "declared_in": "requirements-dev.txt"},
+  {"unit": ".", "name": "pytest", "declared": null, "resolved": null, "scope": "dev", "declared_in": "requirements-dev.txt"}
+ ],
+ "frameworks": [
+  {"name": "Streamlit", "unit": ".", "evidence": "Chatbot.py#L2"},
+  {"name": "LangChain", "unit": ".", "evidence": "pages/2_Chat_with_search.py#L3"},
+  {"name": "pytest", "unit": ".", "evidence": "app_test.py#L29"}
+ ],
+ "services": [
+  {"name": "OpenAI", "kind": "llm", "evidence": "Chatbot.py#L26"},
+  {"name": "Anthropic", "kind": "llm", "evidence": "pages/1_File_Q&A.py#L26"},
+  {"name": "DuckDuckGo", "kind": "search", "evidence": "pages/2_Chat_with_search.py#L40"},
+  {"name": "Trubrics", "kind": "analytics", "evidence": "pages/5_Chat_with_user_feedback.py#L64"}
+ ],
+ "needs": {"container": false, "reason": ""},
+ "traps": [
+  "No pyproject.toml, setup.py, setup.cfg or lockfile exists; dependencies are split across requirements.txt (runtime) and requirements-dev.txt (dev), and the root Python unit has no declared package name.",
+  "Streamlit discovers multipage screens implicitly from the pages/ folder (pages/1_File_Q&A.py through pages/5_Chat_with_user_feedback.py) with no router or explicit imports from Chatbot.py.",
+  "Chatbot.py, pages/2_Chat_with_search.py and pages/5_Chat_with_user_feedback.py all read and write the same st.session_state['messages'] key across page navigation.",
+  "README.md documents setting OPENAI_API_KEY in Streamlit Secrets, but none of the Python files read OPENAI_API_KEY from environment or st.secrets; API keys are entered via sidebar st.text_input widgets, and only pages/5_Chat_with_user_feedback.py reads st.secrets (TRUBRICS_EMAIL and TRUBRICS_PASSWORD).",
+  "CI (.github/workflows/app-testing.yml) delegates linting, smoke-testing and pytest execution to the external GitHub Action streamlit/streamlit-app-action@v0.0.3 rather than running shell commands directly.",
+  "langchain-community is pinned in requirements.txt alongside langchain==0.0.350, though project source code imports only from langchain.* namespaces."
+ ]
+}

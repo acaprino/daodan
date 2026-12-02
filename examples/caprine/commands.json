@@ -1,0 +1,558 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "caprine",
+  "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "ci"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:21",
+      "has": "run: npm ci",
+      "also_in": [
+        ".github/workflows/tests.yml:34",
+        ".github/workflows/tests.yml:48",
+        ".github/workflows/tests.yml:62",
+        ".github/workflows/build.yml:26"
+      ],
+      "needs": {
+        "files": [{"name": "package-lock.json", "at": ".github/workflows/tests.yml:19"}],
+        "tools": [{"name": "node 20", "at": ".github/workflows/tests.yml:18"}]
+      },
+      "what": "Installs locked npm dependencies in CI and runs the postinstall hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "install", "--silent", "--no-progress"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/rpm/caprine.spec:25",
+      "has": "npm install --silent --no-progress",
+      "inside": "packages/rpm/caprine.spec",
+      "needs": {
+        "tools": [{"name": "nodejs >= 20.0.0", "at": "packages/rpm/caprine.spec:16"}, {"name": "npm", "at": "packages/rpm/caprine.spec:15"}]
+      },
+      "what": "Installs npm dependencies during the RPM package build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "install"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "readme.md:386",
+      "has": "npm install && npm start",
+      "needs": {
+        "tools": [{"name": "node >=16", "at": "package.json:15"}]
+      },
+      "what": "Installs npm dependencies locally and runs the postinstall hook.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["patch-package", "&&", "electron-builder", "install-app-deps"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "\"postinstall\": \"patch-package && electron-builder install-app-deps\"",
+      "needs": {
+        "files": [
+          {"name": "patches/electron-debug++electron-is-dev+1.2.0.patch", "at": "patches/electron-debug++electron-is-dev+1.2.0.patch:1"},
+          {"name": "patches/electron-util++electron-is-dev+1.2.0.patch", "at": "patches/electron-util++electron-is-dev+1.2.0.patch:1"}
+        ]
+      },
+      "what": "Applies patches under patches/ to electron-is-dev and installs native Electron app dependencies after npm install or npm ci.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "run", "test:tsc"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:35",
+      "has": "npm run test:tsc",
+      "configured_in": "tsconfig.json:1",
+      "before": [
+        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/tests.yml:34"}
+      ],
+      "needs": {
+        "tools": [{"name": "node 20", "at": ".github/workflows/tests.yml:30"}]
+      },
+      "what": "Compiles TypeScript sources in CI to verify type-checking and compilation into dist-js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "run", "build"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:28",
+      "has": "run: npm run build",
+      "configured_in": "tsconfig.json:1",
+      "before": [
+        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/build.yml:26"}
+      ],
+      "needs": {
+        "tools": [{"name": "node 20", "at": ".github/workflows/build.yml:23"}]
+      },
+      "what": "Compiles TypeScript sources into dist-js in the release workflow prior to packaging.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["tsc"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "\"build\": \"tsc\"",
+      "configured_in": "tsconfig.json:1",
+      "what": "Compiles TypeScript files from source/ into dist-js/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "run", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"test:tsc\": \"npm run build\"",
+      "configured_in": "tsconfig.json:1",
+      "what": "Alias script test:tsc invoking the TypeScript build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["node_modules/.bin/tsc"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/rpm/caprine.spec:26",
+      "has": "node_modules/.bin/tsc",
+      "inside": "packages/rpm/caprine.spec",
+      "configured_in": "tsconfig.json:1",
+      "before": [
+        {"root": ".", "argv": ["npm", "install", "--silent", "--no-progress"], "declared_in": "packages/rpm/caprine.spec:25"}
+      ],
+      "what": "Compiles TypeScript during the RPM %build stage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["electron-builder", "--mac"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "\"dist:mac\": \"electron-builder --mac\"",
+      "configured_in": "package.json:118",
+      "before": [
+        {"root": ".", "argv": ["tsc"], "declared_in": "package.json:25"}
+      ],
+      "what": "Packages Caprine as macOS x64 and arm64 DMG/ZIP bundles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "run", "dist:mac"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:41",
+      "has": "run: npm run dist:mac",
+      "configured_in": "package.json:118",
+      "before": [
+        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/build.yml:26"},
+        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/build.yml:28"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "CSC_LINK", "at": ".github/workflows/build.yml:43"},
+          {"name": "CSC_KEY_PASSWORD", "at": ".github/workflows/build.yml:44"},
+          {"name": "GH_TOKEN", "at": ".github/workflows/build.yml:45"}
+        ],
+        "tools": [{"name": "node 20", "at": ".github/workflows/build.yml:23"}]
+      },
+      "what": "Packages, signs, and publishes macOS release artifacts to GitHub Releases in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["electron-builder", "--win"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "\"dist:win\": \"electron-builder --win\"",
+      "configured_in": "package.json:179",
+      "before": [
+        {"root": ".", "argv": ["tsc"], "declared_in": "package.json:25"}
+      ],
+      "what": "Packages Caprine as a Windows NSIS installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "run", "dist:win"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:48",
+      "has": "run: npm run dist:win",
+      "configured_in": "package.json:179",
+      "before": [
+        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/build.yml:26"},
+        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/build.yml:28"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "GH_TOKEN", "at": ".github/workflows/build.yml:50"}
+        ],
+        "tools": [{"name": "node 20", "at": ".github/workflows/build.yml:23"}]
+      },
+      "what": "Packages and publishes Windows release artifacts to GitHub Releases in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["electron-builder", "--linux"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "\"dist:linux\": \"electron-builder --linux\"",
+      "configured_in": "package.json:151",
+      "before": [
+        {"root": ".", "argv": ["tsc"], "declared_in": "package.json:25"}
+      ],
+      "what": "Packages Caprine for Linux as AppImage, Debian .deb, and Snap.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["npm", "run", "dist:linux"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:53",
+      "has": "run: npm run dist:linux",
+      "configured_in": "package.json:151",
+      "before": [
+        {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/build.yml:26"},
+        {"root": ".", "argv": ["npm", "run", "build"], "declared_in": ".github/workflows/build.yml:28"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "SNAPCRAFT_STORE_CREDENTIALS", "at": ".github/workflows/build.yml:55"},
+          {"name": "GH_TOKEN", "at": ".github/workflows/build.yml:56"}
+        ],
+        "tools": [
+          {"name": "node 20", "at": ".github/workflows/build.yml:23"},
+          {"name": "snapcraft", "at": ".github/workflows/build.yml:37"}
+        ]
+      },
+      "what": "Packages Linux AppImage, .deb, and Snap artifacts and publishes them to GitHub Releases and Snap Store in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "caprine",
+      "root": ".",
+      "argv": ["node_modules/.bin/electron-builder", "--linux", "dir"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/rpm/caprine.spec:27",
+      "has": "node_modules/.bin/electron-builder --linux dir",
+      "inside": "packages/rpm/caprine.spec",
+      "before": [
+        {"root": ".", "argv": ["npm", "install", "--silent", "--no-progress"], "declared_in": "packages/rpm/caprine.spec:25"},
+        {"root": ".", "argv": ["node_modules/.bin/tsc"], "declared_in": "packages/rpm/caprine.spec:26"}
+      ],
+      "what": "Builds the unpacked Linux application directory packaged into the RPM.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": "caprine",
+      "interface": "Desktop shell",
+      "root": ".",
+      "argv": ["tsc", "&&", "electron", "."],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "\"start\": \"tsc && electron .\"",
+      "port": null,
+      "surface": "webview",
+      "before": [
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "readme.md:386"}
+      ],
+      "what": "Compiles TypeScript and launches the Caprine Electron desktop application.",
+      "note": "Desktop Electron app listening on no network port; requires an active internet connection (checked by source/ensure-online.ts) and a display server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "caprine",
+      "interface": "Messenger webview",
+      "root": ".",
+      "argv": ["electron", "."],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "\"start\": \"tsc && electron .\"",
+      "inside": "package.json",
+      "port": null,
+      "surface": "webview",
+      "before": [
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "readme.md:386"},
+        {"root": ".", "argv": ["tsc"], "declared_in": "package.json:25"}
+      ],
+      "what": "Launches Electron directly on the compiled dist-js entry and opens the remote Messenger or Work Chat webview.",
+      "note": "Listens on no local HTTP port; loads https://www.messenger.com/login/ or https://work.facebook.com/chat.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Messenger webview",
+      "root": ".",
+      "argv": ["npm", "start"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "readme.md:386",
+      "has": "npm install && npm start",
+      "port": null,
+      "surface": "webview",
+      "before": [
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "readme.md:386"}
+      ],
+      "what": "Starts the whole Caprine Electron desktop client (main shell and Messenger webview together).",
+      "note": "Single-module desktop client listening on no local port; requires internet access to reach messenger.com or work.facebook.com.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "debug",
+      "unit": "caprine",
+      "interface": "Desktop shell",
+      "root": ".",
+      "argv": ["electron", "--inspect=5858", "."],
+      "source": "proposal",
+      "grade": "proposto",
+      "surface": "webview",
+      "before": [
+        {"root": ".", "argv": ["npm", "install"], "declared_in": "readme.md:386"},
+        {"root": ".", "argv": ["tsc"], "declared_in": "package.json:25"}
+      ],
+      "rests_on": ["package.json:24", "package.json:56", "source/index.ts:41"],
+      "why": "No debug script or launch configuration is declared; Electron runs Node.js in its main process and supports the standard --inspect flag ahead of the declared electron . start, while electron-debug already enables renderer DevTools.",
+      "what": "Starts Caprine with the Node.js V8 inspector attached to the Electron main process on port 5858.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "ELECTRON_IS_DEV",
+      "secret": false,
+      "units": ["caprine"],
+      "used_for": ["starts", "debug"],
+      "read_in": [
+        "patches/electron-debug++electron-is-dev+1.2.0.patch:12",
+        "patches/electron-util++electron-is-dev+1.2.0.patch:12"
+      ],
+      "required": false,
+      "feature": "forcing development mode (Debug menu, dev-gated preferences, and disabling auto-updater)",
+      "default_in": null,
+      "set_in": [],
+      "what": "Overrides electron-is-dev detection (1 for dev, 0 for prod); defaults to !app.isPackaged when unset."
+    },
+    {
+      "name": "CSC_LINK",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/build.yml:43",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/build.yml:43", "how": "secret"}],
+      "what": "Apple code-signing certificate (base64 or URL) consumed by electron-builder during macOS release builds."
+    },
+    {
+      "name": "CSC_KEY_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/build.yml:44",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/build.yml:44", "how": "secret"}],
+      "what": "Password unlocking the macOS code-signing certificate in CSC_LINK during release builds."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [
+        ".github/workflows/build.yml:45",
+        ".github/workflows/build.yml:50",
+        ".github/workflows/build.yml:56"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/build.yml:45", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/build.yml:50", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/build.yml:56", "how": "secret"}
+      ],
+      "what": "GitHub token (from secrets.GITHUB_TOKEN) used by electron-builder to publish release artifacts to GitHub Releases."
+    },
+    {
+      "name": "SNAPCRAFT_STORE_CREDENTIALS",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/build.yml:55",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/build.yml:55", "how": "secret"}],
+      "what": "Snapcraft Store credentials (from secrets.snapcraft_token) used by electron-builder to publish Linux Snaps."
+    },
+    {
+      "name": "gemfury_token",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/build.yml:59",
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/build.yml:59", "how": "secret"}],
+      "what": "GitHub Actions secret token interpolated into the curl upload URL for Gemfury Debian package publishing."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Messenger webview",
+      "unit": null,
+      "external": "Facebook Messenger",
+      "method": "form",
+      "at": "source/index.ts:267",
+      "has": "https://www.messenger.com/login/",
+      "account": {"from": "external", "env": []},
+      "needed_for": [
+        "Conversation navigation and actions",
+        "Touch Bar and Dock conversation switching",
+        "Voice and video call launch",
+        "Desktop notification delivery and inline reply",
+        "Unread badge, Dock bounce, and tray updates",
+        "Account sign-out"
+      ],
+      "what": "External Facebook Messenger sign-in form on messenger.com/login/ (with optional 2FA checkpoint at facebook.com/checkpoint)."
+    },
+    {
+      "interface": "Messenger webview",
+      "unit": null,
+      "external": "Facebook Workplace Work Chat",
+      "method": "form",
+      "at": "source/index.ts:266",
+      "has": "https://work.facebook.com/chat",
+      "account": {"from": "external", "env": []},
+      "needed_for": [
+        "Messenger and Work Chat mode switch",
+        "Conversation navigation and actions",
+        "Desktop notification delivery and inline reply",
+        "Account sign-out"
+      ],
+      "what": "External Workplace Work Chat sign-in on work.facebook.com or a company subdomain of facebook.com/workplace.com when useWorkChat is enabled."
+    },
+    {
+      "interface": "Messenger webview",
+      "unit": null,
+      "external": "Microsoft Entra ID OAuth",
+      "method": "external provider",
+      "at": "source/index.ts:561",
+      "has": "login.microsoftonline.com",
+      "account": {"from": "external", "env": []},
+      "needed_for": [
+        "Messenger and Work Chat sign-in"
+      ],
+      "what": "Enterprise Microsoft Entra ID SSO redirect permitted inside the webview for Workplace Work Chat organizations."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "caprine",
+      "what": "caprine has no unit or integration test suite",
+      "why": "package.json:23 npm test runs only npm run test:tsc && npm run lint (tsc, xo, and stylelint), and .github/workflows/tests.yml adds only rpmlint"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "caprine",
+      "what": "Desktop shell and Messenger webview have no automated UI or E2E tests",
+      "why": "no Playwright, Spectron, WebdriverIO, or Electron UI test harness exists in the repository"
+    },
+    {
+      "class": "no_test_account",
+      "unit": "caprine",
+      "what": "no seeded, fixture, or registrable local test account exists for Messenger or Work Chat",
+      "why": "authentication is hosted entirely by external Facebook Messenger, Workplace, and Microsoft Entra ID services"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "caprine",
+      "what": "exploring past the sign-in screen and publishing releases require external accounts and credentials",
+      "why": "interactive chat flows require a real Facebook Messenger or Workplace account, and release jobs require GitHub, Apple code-signing, Snap Store, and Gemfury secrets"
+    },
+    {
+      "class": "other_kind",
+      "unit": "caprine",
+      "what": "npm test (package.json:23), npm run lint (package.json:21), npm run lint:xo / xo (package.json:19, .github/workflows/tests.yml:49), npm run lint:stylelint / stylelint \"css/**/*.css\" (package.json:20, .github/workflows/tests.yml:63), EyeCantCU/rpmlint-action (.github/workflows/tests.yml:69), npm run release / np --no-publish (package.json:29, readme.md:396), Gemfury curl upload (.github/workflows/build.yml:59), husky pre-push hook (package.json:191), and packages/deb/addRepo.sh end-user APT installer",
+      "why": "linting, release publishing, git hooks, and end-user package installation scripts are none of the five command kinds"
+    },
+    {
+      "class": "not_established",
+      "unit": "caprine",
+      "what": "how packages/rpm/caprine.spec is invoked with rpmbuild or mock",
+      "why": "CI only runs rpmlint on packages/rpm/caprine.spec (.github/workflows/tests.yml:69); no workflow or script in the repository invokes rpmbuild"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "caprine",
+      "what": "Homebrew, Arch Linux Community, Flathub Flatpak, Fedora Copr RPM build jobs, and Chocolatey packaging definitions",
+      "why": "readme.md documents those third-party distribution channels, whose build recipes are maintained outside this repository"
+    }
+  ]
+}

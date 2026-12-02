@@ -1,0 +1,107 @@
+{
+  "languages": [
+    {"path": "YoutubeDownloader/Program.cs", "language": "C#"},
+    {"path": "YoutubeDownloader.Core/Downloading/VideoDownloader.cs", "language": "C#"},
+    {"path": "YoutubeDownloader/App.axaml", "language": "XML"},
+    {"path": "YoutubeDownloader/Views/MainView.axaml", "language": "XML"},
+    {"path": "YoutubeDownloader.slnx", "language": "XML"},
+    {"path": "Directory.Packages.props", "language": "XML"},
+    {"path": ".devcontainer/onCreateCommand.sh", "language": "Shell"},
+    {"path": ".github/workflows/main.yml", "language": "YAML"},
+    {"path": "global.json", "language": "JSON"},
+    {"path": "Readme.md", "language": "Markdown"}
+  ],
+  "excluded": [
+    {"path": ".assets/", "why": "binary"},
+    {"path": "favicon.ico", "why": "binary"},
+    {"path": "favicon.png", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "YoutubeDownloader",
+      "kind": "dotnet-project",
+      "root": "YoutubeDownloader",
+      "manifest": "YoutubeDownloader/YoutubeDownloader.csproj",
+      "source_roots": ["YoutubeDownloader"],
+      "depends_on": ["YoutubeDownloader.Core"],
+      "config": {
+        "entry_files": ["YoutubeDownloader/Program.cs"]
+      }
+    },
+    {
+      "name": "YoutubeDownloader.Core",
+      "kind": "dotnet-project",
+      "root": "YoutubeDownloader.Core",
+      "manifest": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj",
+      "source_roots": ["YoutubeDownloader.Core"],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "dotnet",
+    "root": ".",
+    "members": ["YoutubeDownloader", "YoutubeDownloader.Core"]
+  },
+  "toolchains": [
+    {"tool": "dotnet", "version": "11.0.100", "declared_in": "global.json#sdk.version"},
+    {"tool": "dotnet", "version": "net11.0", "declared_in": "Directory.Build.props#TargetFramework"}
+  ],
+  "dependencies": [
+    {"unit": "YoutubeDownloader", "name": "AsyncImageLoader.Avalonia", "declared": "4.0.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Avalonia", "declared": "12.1.4", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Avalonia.Controls.DataGrid", "declared": "12.1.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Avalonia.Controls.WebView", "declared": "12.1.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Avalonia.Desktop", "declared": "12.1.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Cogwheel", "declared": "2.1.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "CommunityToolkit.Mvvm", "declared": "8.4.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "CSharpier.MsBuild", "declared": "1.4.2", "resolved": null, "scope": "build", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Deorcify", "declared": "2.0.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "DialogHost.Avalonia", "declared": "0.12.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Gress", "declared": "2.2.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "MacBundle", "declared": "1.0.1", "resolved": null, "scope": "build", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Markdig", "declared": "1.5.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Material.Avalonia", "declared": "3.16.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Material.Avalonia.DataGrid", "declared": "3.16.1", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Material.Icons.Avalonia", "declared": "3.0.2", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Microsoft.Extensions.DependencyInjection", "declared": "9.0.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "Onova", "declared": "2.6.13", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "PowerKit", "declared": "2.5.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader", "name": "ThisAssembly.Project", "declared": "2.1.6", "resolved": null, "scope": "build", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader.Core", "name": "CSharpier.MsBuild", "declared": "1.4.2", "resolved": null, "scope": "build", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader.Core", "name": "Gress", "declared": "2.2.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader.Core", "name": "PowerKit", "declared": "2.5.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader.Core", "name": "PowerKit.Json", "declared": "2.5.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader.Core", "name": "TagLibSharp", "declared": "2.3.0", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader.Core", "name": "YoutubeExplode", "declared": "6.6.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"},
+    {"unit": "YoutubeDownloader.Core", "name": "YoutubeExplode.Converter", "declared": "6.6.3", "resolved": null, "scope": "runtime", "declared_in": "Directory.Packages.props"}
+  ],
+  "frameworks": [
+    {"name": "Avalonia", "unit": "YoutubeDownloader", "evidence": "YoutubeDownloader/YoutubeDownloader.csproj#L34"},
+    {"name": "CommunityToolkit.Mvvm", "unit": "YoutubeDownloader", "evidence": "YoutubeDownloader/YoutubeDownloader.csproj#L39"},
+    {"name": "Material.Avalonia", "unit": "YoutubeDownloader", "evidence": "YoutubeDownloader/YoutubeDownloader.csproj#L46"}
+  ],
+  "services": [
+    {"name": "YouTube", "kind": "api", "evidence": "YoutubeDownloader.Core/Resolving/QueryResolver.cs#L18"},
+    {"name": "Google Accounts", "kind": "authentication", "evidence": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs#L16"},
+    {"name": "MusicBrainz", "kind": "api", "evidence": "YoutubeDownloader.Core/Tagging/MusicBrainzClient.cs#L23"},
+    {"name": "GitHub", "kind": "releases", "evidence": "YoutubeDownloader/Services/UpdateService.cs#L15"},
+    {"name": "GitHub Actions", "kind": "ci", "evidence": ".github/workflows/main.yml#L1"},
+    {"name": "Discord", "kind": "notification", "evidence": ".github/workflows/main.yml#L204"},
+    {"name": "NuGet", "kind": "registry", "evidence": "NuGet.config#L5"},
+    {"name": "Dependabot", "kind": "automation", "evidence": ".github/dependabot.yml#L1"}
+  ],
+  "needs": {"container": false, "reason": ""},
+  "traps": [
+    "Uses the XML-based .NET solution format (YoutubeDownloader.slnx) instead of a classic .sln file.",
+    "Uses NuGet Central Package Management (Directory.Packages.props with ManagePackageVersionsCentrally=true); PackageReference entries in both .csproj files omit Version attributes.",
+    "TargetFramework (net11.0) is inherited from Directory.Build.props rather than declared in either .csproj file.",
+    "Avalonia XAML views use the .axaml file extension instead of .xaml.",
+    "No NuGet lockfile (packages.lock.json) is committed, so resolved package versions are unavailable without restore.",
+    "No automated test project exists in the repository."
+  ],
+  "cases": [
+    "binary-file",
+    "build-only-dependency"
+  ]
+}

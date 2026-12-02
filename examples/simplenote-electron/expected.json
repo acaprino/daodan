@@ -1,0 +1,1521 @@
+{
+  "languages": [
+    {
+      "path": "lib/boot.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "lib/app.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "desktop/app.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "scripts/azure-sign.cjs",
+      "language": "JavaScript"
+    },
+    {
+      "path": "vip/webapp/index.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "scss/style.scss",
+      "language": "SCSS"
+    },
+    {
+      "path": "Gemfile",
+      "language": "Ruby"
+    },
+    {
+      "path": "fastlane/Fastfile",
+      "language": "Ruby"
+    },
+    {
+      "path": "fastlane/lib/helpers.rb",
+      "language": "Ruby"
+    },
+    {
+      "path": "bin/deploy.sh",
+      "language": "Shell"
+    },
+    {
+      "path": ".githooks/pre-commit",
+      "language": "Shell"
+    },
+    {
+      "path": ".buildkite/shared-pipeline-vars",
+      "language": "Shell"
+    },
+    {
+      "path": ".buildkite/commands/package_windows.ps1",
+      "language": "PowerShell"
+    },
+    {
+      "path": "Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "lib/index.ejs",
+      "language": "EJS"
+    },
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".buildkite/pipeline.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "resources/macos/entitlements.mac.plist",
+      "language": "XML Property List"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "docs/",
+      "why": "documentation"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "RELEASE-NOTES.md",
+      "why": "documentation"
+    },
+    {
+      "path": "TESTING-CHECKLIST.md",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "desktop/app-quit/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "desktop/updater/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "desktop/updater/auto-updater/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "desktop/updater/manual-updater/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "lib/analytics/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "lib/utils/export/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "lib/utils/import/README.MD",
+      "why": "documentation"
+    },
+    {
+      "path": "resources/appx/",
+      "why": "binary"
+    },
+    {
+      "path": "resources/images/",
+      "why": "binary"
+    },
+    {
+      "path": "resources/secrets/config.json.enc",
+      "why": "binary"
+    },
+    {
+      "path": "lib/icons/app-icon/",
+      "why": "binary"
+    },
+    {
+      "path": "scss/_normalize.scss",
+      "why": "vendored"
+    },
+    {
+      "path": "lib/components/tag-chip/__snapshots__/test.tsx.snap",
+      "why": "generated"
+    }
+  ],
+  "units": [
+    {
+      "name": "simplenote",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "lib",
+        "desktop",
+        "scripts",
+        "scss"
+      ],
+      "depends_on": [],
+      "config": {
+        "tsconfig": [
+          "tsconfig.json"
+        ],
+        "entry_files": [
+          "desktop/index.js",
+          "lib/boot.ts",
+          "lib/index.ejs"
+        ]
+      }
+    },
+    {
+      "name": "simplenote",
+      "kind": "npm-package",
+      "root": "vip",
+      "manifest": "vip/package.json",
+      "source_roots": [
+        "vip/webapp"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "vip/webapp/index.js"
+        ]
+      }
+    },
+    {
+      "name": null,
+      "kind": "bundler-project",
+      "root": ".",
+      "manifest": "Gemfile",
+      "source_roots": [
+        "fastlane"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": "24.22.3",
+      "declared_in": ".nvmrc"
+    },
+    {
+      "tool": "node",
+      "version": ">= 12.14.1",
+      "declared_in": "package.json#engines.node"
+    },
+    {
+      "tool": "npm",
+      "version": ">= 6.13.7",
+      "declared_in": "package.json#engines.npm"
+    },
+    {
+      "tool": "node",
+      "version": "8.16.1",
+      "declared_in": "docker-compose.yml"
+    },
+    {
+      "tool": "ruby",
+      "version": "3.4.13",
+      "declared_in": ".ruby-version"
+    },
+    {
+      "tool": "bundler",
+      "version": "4.0.22",
+      "declared_in": "Gemfile.lock#BUNDLED WITH"
+    },
+    {
+      "tool": "xcode",
+      "version": "27.2-v4",
+      "declared_in": ".xcode-version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": ".",
+      "name": "@automattic/color-studio",
+      "declared": "4.1.0",
+      "resolved": "4.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@emotion/react",
+      "declared": "11.14.0",
+      "resolved": "11.14.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@emotion/styled",
+      "declared": "11.14.0",
+      "resolved": "11.14.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@mui/material",
+      "declared": "6.4.6",
+      "resolved": "6.4.6",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@mui/styles",
+      "declared": "6.4.6",
+      "resolved": "6.4.6",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@sentry/react",
+      "declared": "7.120.3",
+      "resolved": "7.120.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "clipboard",
+      "declared": "2.0.11",
+      "resolved": "2.0.11",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "cookie",
+      "declared": "1.0.2",
+      "resolved": "1.0.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "core-js",
+      "declared": "3.40.0",
+      "resolved": "3.40.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "date-fns",
+      "declared": "4.1.0",
+      "resolved": "4.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "electron-fetch",
+      "declared": "1.9.1",
+      "resolved": "1.9.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "electron-progressbar",
+      "declared": "2.2.1",
+      "resolved": "2.2.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "electron-updater",
+      "declared": "6.8.11",
+      "resolved": "6.8.11",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "electron-window-state",
+      "declared": "5.0.3",
+      "resolved": "5.0.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "file-saver",
+      "declared": "2.0.5",
+      "resolved": "2.0.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "focus-trap-react",
+      "declared": "10.2.3",
+      "resolved": "10.2.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "gridicons",
+      "declared": "3.4.2",
+      "resolved": "3.4.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "highlight.js",
+      "declared": "11.11.1",
+      "resolved": "11.11.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "isemail",
+      "declared": "3.2.0",
+      "resolved": "3.2.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "js-yaml",
+      "declared": "4.3.2",
+      "resolved": "4.3.2",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "jsdom",
+      "declared": "24.0.0",
+      "resolved": "24.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "jszip",
+      "declared": "3.10.1",
+      "resolved": "3.10.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "lodash",
+      "declared": "4.18.1",
+      "resolved": "4.18.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "md5.js",
+      "declared": "1.3.5",
+      "resolved": "1.3.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "monaco-editor",
+      "declared": "0.48.0",
+      "resolved": "0.48.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "monaco-editor-webpack-plugin",
+      "declared": "7.1.0",
+      "resolved": "7.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "node-polyfill-webpack-plugin",
+      "declared": "3.0.0",
+      "resolved": "3.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "pretty-bytes",
+      "declared": "6.1.1",
+      "resolved": "6.1.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "promise",
+      "declared": "8.3.0",
+      "resolved": "8.3.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "prop-types",
+      "declared": "15.8.1",
+      "resolved": "15.8.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "randombytes",
+      "declared": "2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-addons-update",
+      "declared": "15.6.3",
+      "resolved": "15.6.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-dom",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-dropzone",
+      "declared": "11.7.1",
+      "resolved": "11.7.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-modal",
+      "declared": "3.16.3",
+      "resolved": "3.16.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-monaco-editor",
+      "declared": "0.50.1",
+      "resolved": "0.50.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-overlays",
+      "declared": "5.2.1",
+      "resolved": "5.2.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-redux",
+      "declared": "8.1.3",
+      "resolved": "8.1.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-sortable-hoc",
+      "declared": "2.0.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-tabs",
+      "declared": "4.3.0",
+      "resolved": "4.3.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-transition-group",
+      "declared": "4.4.5",
+      "resolved": "4.4.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-virtualized",
+      "declared": "npm:react-virtualized-compat@2.0.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "redux",
+      "declared": "5.0.1",
+      "resolved": "5.0.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "redux-localstorage",
+      "declared": "0.4.1",
+      "resolved": "0.4.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "regenerator-runtime",
+      "declared": "0.14.1",
+      "resolved": "0.14.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "remove-markdown",
+      "declared": "0.6.0",
+      "resolved": "0.6.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "sanitize-filename",
+      "declared": "1.6.3",
+      "resolved": "1.6.3",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "sax",
+      "declared": "1.4.1",
+      "resolved": "1.4.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "semver",
+      "declared": "7.7.1",
+      "resolved": "7.7.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "setimmediate",
+      "declared": "1.0.5",
+      "resolved": "1.0.5",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "showdown",
+      "declared": "2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "simperium",
+      "declared": "1.1.4",
+      "resolved": "1.1.4",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "string-replace-to-array",
+      "declared": "2.1.1",
+      "resolved": "2.1.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "turndown",
+      "declared": "7.2.0",
+      "resolved": "7.2.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "unorm",
+      "declared": "1.6.0",
+      "resolved": "1.6.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "uuid",
+      "declared": "11.1.1",
+      "resolved": "11.1.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "valid-url",
+      "declared": "1.0.9",
+      "resolved": "1.0.9",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "winston",
+      "declared": "3.17.0",
+      "resolved": "3.17.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/core",
+      "declared": "7.29.13",
+      "resolved": "7.29.13",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/eslint-parser",
+      "declared": "7.26.8",
+      "resolved": "7.26.8",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/plugin-syntax-dynamic-import",
+      "declared": "7.8.3",
+      "resolved": "7.8.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/plugin-transform-class-properties",
+      "declared": "7.25.9",
+      "resolved": "7.25.9",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/plugin-transform-object-rest-spread",
+      "declared": "7.25.9",
+      "resolved": "7.25.9",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/plugin-transform-runtime",
+      "declared": "7.26.8",
+      "resolved": "7.26.8",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/preset-env",
+      "declared": "7.26.8",
+      "resolved": "7.26.8",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/preset-react",
+      "declared": "7.26.3",
+      "resolved": "7.26.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@babel/preset-typescript",
+      "declared": "7.26.0",
+      "resolved": "7.26.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@electron/notarize",
+      "declared": "2.5.0",
+      "resolved": "2.5.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@eslint/compat",
+      "declared": "1.2.6",
+      "resolved": "1.2.6",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@eslint/eslintrc",
+      "declared": "3.2.0",
+      "resolved": "3.2.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@eslint/js",
+      "declared": "9.20.0",
+      "resolved": "9.20.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@testing-library/react",
+      "declared": "14.3.1",
+      "resolved": "14.3.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/debug",
+      "declared": "4.1.12",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/file-saver",
+      "declared": "2.0.7",
+      "resolved": "2.0.7",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/jest",
+      "declared": "29.5.14",
+      "resolved": "29.5.14",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/lodash",
+      "declared": "4.17.15",
+      "resolved": "4.17.15",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/react",
+      "declared": "18.3.18",
+      "resolved": "18.3.18",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/react-addons-update",
+      "declared": "0.14.24",
+      "resolved": "0.14.24",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/react-dom",
+      "declared": "18.3.5",
+      "resolved": "18.3.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/react-modal",
+      "declared": "3.16.3",
+      "resolved": "3.16.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/react-onclickoutside",
+      "declared": "6.7.10",
+      "resolved": "6.7.10",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/react-redux",
+      "declared": "7.1.34",
+      "resolved": "7.1.34",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/redux-localstorage",
+      "declared": "1.0.12",
+      "resolved": "1.0.12",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/showdown",
+      "declared": "2.0.6",
+      "resolved": "2.0.6",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/simperium",
+      "declared": "1.1.5",
+      "resolved": "1.1.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/uuid",
+      "declared": "10.0.0",
+      "resolved": "10.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/valid-url",
+      "declared": "1.0.7",
+      "resolved": "1.0.7",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@types/webpack-env",
+      "declared": "1.18.8",
+      "resolved": "1.18.8",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@typescript-eslint/eslint-plugin",
+      "declared": "8.24.0",
+      "resolved": "8.24.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "@typescript-eslint/parser",
+      "declared": "8.24.0",
+      "resolved": "8.24.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "autoprefixer",
+      "declared": "10.4.20",
+      "resolved": "10.4.20",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "babel-jest",
+      "declared": "29.7.0",
+      "resolved": "29.7.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "babel-loader",
+      "declared": "9.2.1",
+      "resolved": "9.2.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "babel-plugin-dynamic-import-node",
+      "declared": "2.3.3",
+      "resolved": "2.3.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "babel-plugin-lodash",
+      "declared": "3.3.4",
+      "resolved": "3.3.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "babel-plugin-transform-react-remove-prop-types",
+      "declared": "0.4.24",
+      "resolved": "0.4.24",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "caniuse-lite",
+      "declared": "1.0.30001826",
+      "resolved": "1.0.30001826",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "classnames",
+      "declared": "2.5.1",
+      "resolved": "2.5.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "concurrently",
+      "declared": "9.1.2",
+      "resolved": "9.1.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "css-loader",
+      "declared": "7.1.2",
+      "resolved": "7.1.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "debug",
+      "declared": "4.4.0",
+      "resolved": "4.4.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "electron",
+      "declared": "34.1.1",
+      "resolved": "34.1.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "electron-builder",
+      "declared": "26.18.0",
+      "resolved": "26.18.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint",
+      "declared": "9.20.1",
+      "resolved": "9.20.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-config-prettier",
+      "declared": "10.0.1",
+      "resolved": "10.0.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-jest",
+      "declared": "28.11.0",
+      "resolved": "28.11.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-prettier",
+      "declared": "5.2.3",
+      "resolved": "5.2.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-react",
+      "declared": "7.37.4",
+      "resolved": "7.37.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "eslint-plugin-react-hooks",
+      "declared": "5.1.0",
+      "resolved": "5.1.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "fake-indexeddb",
+      "declared": "6.0.0",
+      "resolved": "6.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "globals",
+      "declared": "15.14.0",
+      "resolved": "15.14.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "html-webpack-plugin",
+      "declared": "5.6.3",
+      "resolved": "5.6.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "jest",
+      "declared": "29.7.0",
+      "resolved": "29.7.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "jest-environment-jsdom",
+      "declared": "29.7.0",
+      "resolved": "29.7.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "jest-localstorage-mock",
+      "declared": "2.4.26",
+      "resolved": "2.4.26",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "mini-css-extract-plugin",
+      "declared": "2.9.2",
+      "resolved": "2.9.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "postcss",
+      "declared": "8.5.32",
+      "resolved": "8.5.32",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "postcss-loader",
+      "declared": "8.1.1",
+      "resolved": "8.1.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "prettier",
+      "declared": "3.5.0",
+      "resolved": "3.5.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "pretty-quick",
+      "declared": "4.0.0",
+      "resolved": "4.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-onclickoutside",
+      "declared": "6.13.1",
+      "resolved": "6.13.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-test-renderer",
+      "declared": "18.3.1",
+      "resolved": "18.3.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "sass",
+      "declared": "1.84.0",
+      "resolved": "1.84.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "sass-loader",
+      "declared": "16.0.4",
+      "resolved": "16.0.4",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "style-loader",
+      "declared": "4.0.0",
+      "resolved": "4.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "stylelint",
+      "declared": "16.14.1",
+      "resolved": "16.14.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "stylelint-config-standard",
+      "declared": "37.0.0",
+      "resolved": "37.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "stylelint-config-standard-scss",
+      "declared": "14.0.0",
+      "resolved": "14.0.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "stylelint-prettier",
+      "declared": "5.0.3",
+      "resolved": "5.0.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "typescript",
+      "declared": "5.7.3",
+      "resolved": "5.7.3",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "wait-on",
+      "declared": "8.0.2",
+      "resolved": "8.0.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "webpack",
+      "declared": "5.111.1",
+      "resolved": "5.111.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "webpack-cli",
+      "declared": "6.0.1",
+      "resolved": "6.0.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "webpack-dev-server",
+      "declared": "5.2.7",
+      "resolved": "5.2.7",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "vip",
+      "name": "@automattic/vip-go",
+      "declared": "1.1.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "vip/package.json"
+    },
+    {
+      "unit": "vip",
+      "name": "express",
+      "declared": "4.22.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "vip/package.json"
+    },
+    {
+      "unit": ".",
+      "name": "fastlane",
+      "declared": "~> 2.242",
+      "resolved": "2.242.0",
+      "scope": "runtime",
+      "declared_in": "Gemfile"
+    },
+    {
+      "unit": ".",
+      "name": "fastlane-plugin-wpmreleasetoolkit",
+      "declared": "~> 15.4",
+      "resolved": "15.4.1",
+      "scope": "runtime",
+      "declared_in": "Gemfile"
+    },
+    {
+      "unit": ".",
+      "name": "rubocop",
+      "declared": "~> 1.92",
+      "resolved": "1.92.3",
+      "scope": "runtime",
+      "declared_in": "Gemfile"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Electron",
+      "unit": ".",
+      "evidence": "desktop/app.js#L11"
+    },
+    {
+      "name": "React",
+      "unit": ".",
+      "evidence": "lib/app.tsx#L1"
+    },
+    {
+      "name": "Redux",
+      "unit": ".",
+      "evidence": "lib/state/index.ts#L14"
+    },
+    {
+      "name": "Material UI",
+      "unit": ".",
+      "evidence": "package.json#L121"
+    },
+    {
+      "name": "Webpack",
+      "unit": ".",
+      "evidence": "webpack.config.js#L2"
+    },
+    {
+      "name": "Babel",
+      "unit": ".",
+      "evidence": "babel.config.js#L1"
+    },
+    {
+      "name": "Jest",
+      "unit": ".",
+      "evidence": "jest.config.js#L1"
+    },
+    {
+      "name": "Sass",
+      "unit": ".",
+      "evidence": "webpack.config.js#L90"
+    },
+    {
+      "name": "Express",
+      "unit": "vip",
+      "evidence": "vip/webapp/index.js#L1"
+    },
+    {
+      "name": "Fastlane",
+      "unit": ".",
+      "evidence": "fastlane/Fastfile#L6"
+    }
+  ],
+  "services": [
+    {
+      "name": "Simperium",
+      "kind": "sync",
+      "evidence": "lib/state/simperium/middleware.ts#L1"
+    },
+    {
+      "name": "Simplenote backend",
+      "kind": "auth",
+      "evidence": "lib/boot-without-auth.tsx#L132"
+    },
+    {
+      "name": "WordPress.com",
+      "kind": "auth",
+      "evidence": "lib/auth/index.tsx#L566"
+    },
+    {
+      "name": "Sentry",
+      "kind": "monitoring",
+      "evidence": "lib/state/analytics/middleware.ts#L63"
+    },
+    {
+      "name": "Automattic Tracks",
+      "kind": "analytics",
+      "evidence": "lib/analytics/tracks.ts#L34"
+    },
+    {
+      "name": "Gravatar",
+      "kind": "avatars",
+      "evidence": "lib/dialogs/share/index.tsx#L66"
+    },
+    {
+      "name": "GitHub",
+      "kind": "releases",
+      "evidence": "desktop/config-updater.json#L5"
+    },
+    {
+      "name": "WordPress VIP",
+      "kind": "hosting",
+      "evidence": "vip/webapp/index.js#L3"
+    },
+    {
+      "name": "Buildkite",
+      "kind": "ci",
+      "evidence": ".buildkite/pipeline.yml#L1"
+    },
+    {
+      "name": "AWS S3",
+      "kind": "storage",
+      "evidence": "fastlane/Fastfile#L20"
+    },
+    {
+      "name": "Apple",
+      "kind": "notarization",
+      "evidence": "after_sign_hook.js#L85"
+    },
+    {
+      "name": "Azure",
+      "kind": "signing",
+      "evidence": "scripts/azure-sign.cjs#L38"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": "docker-compose.yml#L5"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "automation",
+      "evidence": ".github/dependabot.yml#L1"
+    }
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "Root directory hosts two independent build systems side by side: an npm package (package.json) and a Bundler project (Gemfile) for Fastlane and RuboCop.",
+    "Both package.json and vip/package.json declare the exact same npm package name simplenote with no workspace; bin/deploy.sh overlays vip/* onto the repository root on deploy branches.",
+    "npm installation requires legacy-peer-deps=true (.npmrc) because react-monaco-editor pins an older monaco-editor minor version, and react-virtualized uses an npm alias (npm:react-virtualized-compat@2.0.0).",
+    "tsconfig.json covers only lib/**/* with noEmit true and is never invoked in build, lint, or CI; Babel strips TypeScript types and desktop/ is plain CommonJS JavaScript.",
+    "docker-compose.yml declares a legacy node:8.16.1 image while .nvmrc pins Node 24.22.3 and package.json#engines declares >= 12.14.1.",
+    "config.json holds development Simperium credentials while encrypted production config lives in resources/secrets/config.json.enc (decrypted via make decrypt_conf to gitignored config-local.json)."
+  ]
+}

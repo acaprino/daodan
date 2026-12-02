@@ -1,0 +1,125 @@
+{
+  "languages": [
+    {"path": "source/index.ts", "language": "TypeScript"},
+    {"path": "source/conversation.d.ts", "language": "TypeScript"},
+    {"path": "css/browser.css", "language": "CSS"},
+    {"path": "packages/deb/addRepo.sh", "language": "Shell"},
+    {"path": "packages/rpm/caprine.spec", "language": "RPM Spec"},
+    {"path": "build/entitlements.mac.plist", "language": "XML Property List"},
+    {"path": ".github/workflows/tests.yml", "language": "YAML"},
+    {"path": "package.json", "language": "JSON"}
+  ],
+  "excluded": [
+    {"path": "license", "why": "documentation"},
+    {"path": "readme.md", "why": "documentation"},
+    {"path": "static/readme.md", "why": "documentation"},
+    {"path": "media/", "why": "binary"},
+    {"path": "build/background.png", "why": "binary"},
+    {"path": "build/background@2x.png", "why": "binary"},
+    {"path": "build/icon.icns", "why": "binary"},
+    {"path": "build/icon.png", "why": "binary"},
+    {"path": "build/icons/", "why": "binary"},
+    {"path": "static/Icon.png", "why": "binary"},
+    {"path": "static/IconMenuBarTemplate.png", "why": "binary"},
+    {"path": "static/IconMenuBarTemplate@2x.png", "why": "binary"},
+    {"path": "static/IconMenuBarUnreadTemplate.png", "why": "binary"},
+    {"path": "static/IconMenuBarUnreadTemplate@2x.png", "why": "binary"},
+    {"path": "static/IconTray.png", "why": "binary"},
+    {"path": "static/IconTray@2x.png", "why": "binary"},
+    {"path": "static/IconTrayUnread.png", "why": "binary"},
+    {"path": "static/IconTrayUnread@2x.png", "why": "binary"},
+    {"path": "static/emoji-facebook-2-2.png", "why": "binary"},
+    {"path": "static/emoji-facebook-2-2@2x.png", "why": "binary"},
+    {"path": "static/emoji-facebook-3-0.png", "why": "binary"},
+    {"path": "static/emoji-facebook-3-0@2x.png", "why": "binary"},
+    {"path": "static/emoji-messenger-1-0.png", "why": "binary"},
+    {"path": "static/emoji-messenger-1-0@2x.png", "why": "binary"}
+  ],
+  "units": [
+    {
+      "name": "caprine",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": ["source", "css"],
+      "depends_on": [],
+      "config": {
+        "tsconfig": ["tsconfig.json"],
+        "entry_files": [
+          "source/index.ts",
+          "source/browser.ts",
+          "source/browser-call.ts",
+          "source/notifications-isolated.ts"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {"tool": "node", "version": ">=16", "declared_in": "package.json#engines"},
+    {"tool": "node", "version": "lts/hydrogen", "declared_in": ".nvmrc"},
+    {"tool": "node", "version": "20", "declared_in": ".github/workflows/tests.yml"},
+    {"tool": "node", "version": "20", "declared_in": ".github/workflows/build.yml"},
+    {"tool": "node", "version": ">= 20.0.0", "declared_in": "packages/rpm/caprine.spec"}
+  ],
+  "dependencies": [
+    {"unit": "caprine", "name": "@electron/remote", "declared": "^2.1.2", "resolved": "2.1.2", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "@sindresorhus/do-not-disturb", "declared": "^1.1.0", "resolved": "1.1.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-better-ipc", "declared": "^2.0.1", "resolved": "2.0.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-context-menu", "declared": "^3.6.1", "resolved": "3.6.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-debug", "declared": "^3.2.0", "resolved": "3.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-dl", "declared": "^3.5.2", "resolved": "3.5.2", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-localshortcut", "declared": "^3.2.1", "resolved": "3.2.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-store", "declared": "^8.1.0", "resolved": "8.1.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-updater", "declared": "^6.1.8", "resolved": "6.1.8", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-util", "declared": "^0.17.2", "resolved": "0.17.2", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "element-ready", "declared": "^5.0.0", "resolved": "5.0.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "facebook-locales", "declared": "^1.0.916", "resolved": "1.0.916", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "is-online", "declared": "^9.0.1", "resolved": "9.0.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "json-schema-typed", "declared": "^8.0.1", "resolved": "8.0.1", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "lodash", "declared": "^4.17.21", "resolved": "4.17.21", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "npm-check-updates", "declared": "^16.14.15", "resolved": "16.14.15", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "p-wait-for", "declared": "^3.2.0", "resolved": "3.2.0", "scope": "runtime", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "@sindresorhus/tsconfig", "declared": "^0.7.0", "resolved": "0.7.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "@types/electron-localshortcut", "declared": "^3.1.3", "resolved": "3.1.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "@types/facebook-locales", "declared": "^1.0.2", "resolved": "1.0.2", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "@types/lodash", "declared": "^4.14.202", "resolved": "4.14.202", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "del-cli", "declared": "^5.1.0", "resolved": "5.1.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron", "declared": "^29.0.1", "resolved": "29.0.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "electron-builder", "declared": "^24.12.0", "resolved": "24.12.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "husky", "declared": "^9.0.11", "resolved": "9.0.11", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "np", "declared": "^9.2.0", "resolved": "9.2.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "patch-package", "declared": "^8.0.0", "resolved": "8.0.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "stylelint", "declared": "^14.10.0", "resolved": "14.16.1", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "stylelint-config-xo", "declared": "^0.22.0", "resolved": "0.22.0", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "typescript", "declared": "^5.3.3", "resolved": "5.3.3", "scope": "dev", "declared_in": "package.json"},
+    {"unit": "caprine", "name": "xo", "declared": "^0.57.0", "resolved": "0.57.0", "scope": "dev", "declared_in": "package.json"}
+  ],
+  "frameworks": [
+    {"name": "Electron", "unit": "caprine", "evidence": "package.json#L56"}
+  ],
+  "services": [
+    {"name": "Facebook Messenger", "kind": "messaging", "evidence": "source/index.ts#L267"},
+    {"name": "Facebook Workplace Work Chat", "kind": "messaging", "evidence": "source/index.ts#L266"},
+    {"name": "Facebook CDN", "kind": "cdn", "evidence": "source/index.ts#L204"},
+    {"name": "Microsoft Entra ID OAuth", "kind": "authentication", "evidence": "source/index.ts#L561"},
+    {"name": "GitHub", "kind": "hosting", "evidence": "package.json#L169"},
+    {"name": "Github Actions", "kind": "ci", "evidence": ".github/workflows/tests.yml#L12"},
+    {"name": "Dependabot", "kind": "automation", "evidence": ".github/dependabot.yml#L8"},
+    {"name": "Snap Store", "kind": "distribution", "evidence": "package.json#L172"},
+    {"name": "Gemfury", "kind": "distribution", "evidence": ".github/workflows/build.yml#L59"}
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "traps": [
+    "package.json declares main as 'dist-js', a compiled output directory ignored by git; TypeScript source lives in source/ and compiles to dist-js via tsconfig.json.",
+    "Three different Node.js versions are declared across the repository: engines '>=16' in package.json, 'lts/hydrogen' (Node 18) in .nvmrc, and Node 20 in GitHub Actions workflows and packages/rpm/caprine.spec.",
+    "The npm 'test' script runs only TypeScript compilation and linters (xo and stylelint); there are zero automated unit or UI test files in the repository.",
+    "postinstall runs 'patch-package && electron-builder install-app-deps' applying two patches under patches/ to electron-is-dev inside electron-debug and electron-util.",
+    "The Electron app bundles no local HTML pages and listens on no HTTP port: it loads remote Facebook Messenger (messenger.com) or Workplace Work Chat (work.facebook.com) and injects preload scripts, an isolated notification script, and css/*.css stylesheets.",
+    "npm-check-updates is declared in runtime dependencies in package.json but is never imported in source/.",
+    "Several menu preferences (Privacy blockers, Autoplay Videos, notification preview/mute, unread badge, flash window) are hidden behind is.development in source/menu.ts due to upstream Messenger DOM changes."
+  ]
+}

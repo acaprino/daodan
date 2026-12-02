@@ -1,0 +1,1366 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "halloy",
+  "modules": [
+    {
+      "name": "halloy",
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "shell",
+        "inno-setup",
+        "toml",
+        "yaml"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "edition 2024",
+          "declared_in": "Cargo.toml:22"
+        },
+        {
+          "tool": "rust",
+          "version": "nightly",
+          "declared_in": ".github/workflows/build.yml:38"
+        },
+        {
+          "tool": "rust",
+          "version": "stable minus 3 releases",
+          "declared_in": ".github/workflows/build.yml:74"
+        },
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": ".github/workflows/release.yml:38"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "iced",
+        "tokio",
+        "reqwest",
+        "rustls",
+        "fern",
+        "notify-rust",
+        "rodio",
+        "rfd",
+        "open",
+        "signal-hook",
+        "netwatcher",
+        "mundy",
+        "zbus",
+        "objc2",
+        "embed-resource",
+        "windows-exe-info",
+        "inno-setup",
+        "flatpak",
+        "github-actions",
+        "cargo-nextest",
+        "clippy",
+        "rustfmt",
+        "typos",
+        "cargo-audit"
+      ],
+      "start": {
+        "command": "cargo run --release",
+        "declared_in": "docs/installation.md:86",
+        "port": null
+      },
+      "test": {
+        "command": "cargo nextest run --locked --profile ci --workspace --all-targets",
+        "declared_in": ".github/workflows/build.yml:97",
+        "runner": "cargo-nextest",
+        "source": "ci"
+      }
+    },
+    {
+      "name": "data",
+      "root": "data",
+      "tool": "cargo",
+      "manifest": "data/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "edition 2024",
+          "declared_in": "Cargo.toml:22"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "tokio",
+        "iced",
+        "rusqlite",
+        "sqlite",
+        "fts5",
+        "reqwest",
+        "serde",
+        "toml",
+        "serde-json",
+        "keyring-core",
+        "apple-native-keyring-store",
+        "zbus-secret-service-keyring-store",
+        "windows-native-keyring-store",
+        "nom",
+        "fancy-regex",
+        "image",
+        "gif",
+        "flate2",
+        "jiff",
+        "icu4x",
+        "nucleo-matcher",
+        "display-info",
+        "xdg",
+        "dirs"
+      ],
+      "test": {
+        "command": "cargo nextest run --locked --profile ci --workspace --all-targets",
+        "declared_in": ".github/workflows/build.yml:97",
+        "runner": "cargo-nextest",
+        "source": "ci"
+      }
+    },
+    {
+      "name": "ipc",
+      "root": "ipc",
+      "tool": "cargo",
+      "manifest": "ipc/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "edition 2024",
+          "declared_in": "Cargo.toml:22"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "tokio",
+        "interprocess"
+      ]
+    },
+    {
+      "name": "irc",
+      "root": "irc",
+      "tool": "cargo",
+      "manifest": "irc/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "edition 2024",
+          "declared_in": "Cargo.toml:22"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "tokio",
+        "tokio-util",
+        "tokio-rustls",
+        "rustls-platform-verifier",
+        "tokio-tungstenite",
+        "async-http-proxy",
+        "fast-socks5",
+        "arti-client",
+        "serde"
+      ],
+      "test": {
+        "command": "cargo nextest run --locked --profile ci --workspace --all-targets",
+        "declared_in": ".github/workflows/build.yml:97",
+        "runner": "cargo-nextest",
+        "source": "ci"
+      }
+    },
+    {
+      "name": "irc_proto",
+      "root": "irc/proto",
+      "tool": "cargo",
+      "manifest": "irc/proto/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "edition 2024",
+          "declared_in": "Cargo.toml:22"
+        }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "nom",
+        "ecow",
+        "itertools",
+        "thiserror"
+      ],
+      "test": {
+        "command": "cargo nextest run --locked --profile ci --workspace --all-targets",
+        "declared_in": ".github/workflows/build.yml:97",
+        "runner": "cargo-nextest",
+        "source": "ci"
+      }
+    },
+    {
+      "name": null,
+      "root": "docs",
+      "tool": "bun",
+      "manifest": "docs/package.json",
+      "lockfile": "docs/bun.lock",
+      "languages": [
+        "typescript",
+        "css",
+        "markdown",
+        "json"
+      ],
+      "toolchains": [
+        {
+          "tool": "bun",
+          "version": "latest",
+          "declared_in": ".github/workflows/docs.yml:35"
+        },
+        {
+          "tool": "bun",
+          "version": "latest",
+          "declared_in": ".github/workflows/pages.yml:42"
+        }
+      ],
+      "technologies": [
+        "bun",
+        "vitepress",
+        "typescript",
+        "markdown-it-footnote",
+        "minisearch",
+        "lychee",
+        "github-pages"
+      ],
+      "start": {
+        "command": "bun run docs:dev",
+        "declared_in": "docs/package.json:9",
+        "port": null
+      }
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "halloy",
+      "to": "data",
+      "declared_in": "Cargo.toml:97",
+      "kind": "workspace_dependency"
+    },
+    {
+      "from": "halloy",
+      "to": "ipc",
+      "declared_in": "Cargo.toml:98",
+      "kind": "workspace_dependency"
+    },
+    {
+      "from": "halloy",
+      "to": "irc",
+      "declared_in": "Cargo.toml:99",
+      "kind": "workspace_dependency"
+    },
+    {
+      "from": "ipc",
+      "to": "data",
+      "declared_in": "ipc/Cargo.toml:15",
+      "kind": "workspace_dependency"
+    },
+    {
+      "from": "data",
+      "to": "irc",
+      "declared_in": "data/Cargo.toml:105",
+      "kind": "workspace_dependency"
+    },
+    {
+      "from": "irc",
+      "to": "irc_proto",
+      "declared_in": "irc/Cargo.toml:41",
+      "kind": "workspace_dependency"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "data/Cargo.toml:49"
+      ],
+      "used_by": [
+        "data/src/history/database.rs::Database",
+        "data/src/history/storage/worker.rs::open",
+        "data/src/history/storage/searcher.rs::search"
+      ]
+    },
+    {
+      "name": "OS keyring",
+      "type": "autenticazione",
+      "declared_in": [
+        "data/Cargo.toml:48",
+        "data/Cargo.toml:86",
+        "data/Cargo.toml:93",
+        "data/Cargo.toml:98"
+      ],
+      "used_by": [
+        "data/src/config/keyring.rs::get_password",
+        "data/src/config/keyring.rs::set_password"
+      ]
+    },
+    {
+      "name": "IRC server",
+      "type": "servizio o API",
+      "declared_in": [
+        "config.toml:8",
+        "irc/src/connection.rs:74"
+      ],
+      "used_by": [
+        "irc/src/connection.rs::new",
+        "irc/src/connection/tls.rs::connect",
+        "irc/src/connection/websocket.rs::connect",
+        "data/src/stream.rs::connect",
+        "data/src/client.rs::new"
+      ]
+    },
+    {
+      "name": "DCC peer",
+      "type": "servizio o API",
+      "declared_in": [
+        "data/src/file_transfer/task.rs:287",
+        "data/src/file_transfer/task.rs:277"
+      ],
+      "used_by": [
+        "data/src/file_transfer/task.rs::Task",
+        "irc/src/connection.rs::listen_and_accept"
+      ]
+    },
+    {
+      "name": "IRC filehost",
+      "type": "servizio o API",
+      "declared_in": [
+        "data/src/fileupload.rs:80",
+        "data/src/client.rs:5486"
+      ],
+      "used_by": [
+        "data/src/fileupload.rs::upload",
+        "src/filehost.rs::upload"
+      ]
+    },
+    {
+      "name": "Remote web hosts",
+      "type": "servizio o API",
+      "declared_in": [
+        "data/src/preview.rs:452",
+        "data/src/server_icon.rs:213"
+      ],
+      "used_by": [
+        "data/src/preview.rs::fetch",
+        "data/src/server_icon.rs::fetch"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com/repos/squidowl/halloy/releases/latest",
+      "declared_in": [
+        "data/src/version.rs:5",
+        ".github/workflows/release.yml:249"
+      ],
+      "used_by": [
+        "data/src/version.rs::latest_remote_version",
+        "src/main.rs:576"
+      ]
+    },
+    {
+      "name": "Halloy Themes",
+      "type": "servizio o API",
+      "url": "https://themes.halloy.chat",
+      "declared_in": [
+        "data/src/environment.rs:9",
+        "data/src/url.rs:50"
+      ],
+      "used_by": [
+        "data/src/url.rs::theme_submit",
+        "src/screen/dashboard/theme_editor.rs:210"
+      ]
+    },
+    {
+      "name": "Tor network",
+      "type": "servizio o API",
+      "declared_in": [
+        "irc/Cargo.toml:20",
+        "irc/src/connection/proxy.rs:135"
+      ],
+      "used_by": [
+        "irc/src/connection/proxy.rs::connect_tor"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build.yml:1",
+        ".github/workflows/release.yml:1",
+        ".github/workflows/security.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/build.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/pages.yml",
+        ".github/workflows/nightly.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/security.yml",
+        ".github/workflows/checksum.yml",
+        ".github/workflows/changelog.yml",
+        ".github/workflows/spell-check.yml"
+      ]
+    },
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/pages.yml:69",
+        "docs/public/CNAME:1"
+      ],
+      "used_by": [
+        ".github/workflows/pages.yml"
+      ]
+    },
+    {
+      "name": "SignPath",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:88",
+        ".github/workflows/release.yml:134"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml"
+      ]
+    },
+    {
+      "registry": "apple",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/sign-macos.sh:9",
+        ".github/workflows/release.yml:164"
+      ],
+      "used_by": [
+        "scripts/sign-macos.sh"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:2"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "url": "https://flathub.org/repo/flathub.flatpakrepo",
+      "declared_in": [
+        "scripts/flatpak.sh:4",
+        "assets/flatpak/org.squidowl.halloy.json:3"
+      ],
+      "used_by": [
+        "scripts/flatpak.sh"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "halloy",
+        "symbol": "src/main.rs::main",
+        "at": "src/main.rs:59",
+        "how": "Desktop application entry point: handles --version, IPC URL forwarding, single-instance lock, config/window load, and iced::daemon"
+      },
+      {
+        "module": "halloy",
+        "symbol": "build.rs::main",
+        "at": "build.rs:1",
+        "how": "Cargo build script compiling Windows resource metadata from assets/windows/halloy.rc"
+      },
+      {
+        "module": "data",
+        "symbol": "data/build.rs::main",
+        "at": "data/build.rs:6",
+        "how": "Cargo build script embedding VERSION and GIT_HASH at compile time"
+      }
+    ],
+    "screen": [
+      {
+        "module": "halloy",
+        "name": "Welcome",
+        "symbol": "src/screen/welcome.rs::Welcome",
+        "at": "src/screen/welcome.rs:22"
+      },
+      {
+        "module": "halloy",
+        "name": "Help",
+        "symbol": "src/screen/help.rs::Help",
+        "at": "src/screen/help.rs:22"
+      },
+      {
+        "module": "halloy",
+        "name": "Dashboard",
+        "symbol": "src/screen/dashboard.rs::Dashboard",
+        "at": "src/screen/dashboard.rs:56"
+      },
+      {
+        "module": "halloy",
+        "name": "Sidebar",
+        "symbol": "src/screen/dashboard/sidebar.rs::Sidebar",
+        "at": "src/screen/dashboard/sidebar.rs:105"
+      },
+      {
+        "module": "halloy",
+        "name": "Command Bar",
+        "symbol": "src/screen/dashboard/command_bar.rs::CommandBar",
+        "at": "src/screen/dashboard/command_bar.rs:10"
+      },
+      {
+        "module": "halloy",
+        "name": "Theme Editor",
+        "symbol": "src/screen/dashboard/theme_editor.rs::ThemeEditor",
+        "at": "src/screen/dashboard/theme_editor.rs:48"
+      },
+      {
+        "module": "halloy",
+        "name": "Channel buffer",
+        "symbol": "src/buffer/channel.rs::Channel",
+        "at": "src/buffer/channel.rs:284"
+      },
+      {
+        "module": "halloy",
+        "name": "Query buffer",
+        "symbol": "src/buffer/query.rs::Query",
+        "at": "src/buffer/query.rs:209"
+      },
+      {
+        "module": "halloy",
+        "name": "Server buffer",
+        "symbol": "src/buffer/server.rs::Server",
+        "at": "src/buffer/server.rs:387"
+      },
+      {
+        "module": "halloy",
+        "name": "Logs buffer",
+        "symbol": "src/buffer/logs.rs::Logs",
+        "at": "src/buffer/logs.rs:122"
+      },
+      {
+        "module": "halloy",
+        "name": "Highlights / Channel Monitor feed",
+        "symbol": "src/buffer/message_feed.rs::MessageFeed",
+        "at": "src/buffer/message_feed.rs:434"
+      },
+      {
+        "module": "halloy",
+        "name": "Search buffer",
+        "symbol": "src/buffer/search.rs::Search",
+        "at": "src/buffer/search.rs:62"
+      },
+      {
+        "module": "halloy",
+        "name": "File Transfers buffer",
+        "symbol": "src/buffer/file_transfers.rs::FileTransfers",
+        "at": "src/buffer/file_transfers.rs:66"
+      },
+      {
+        "module": "halloy",
+        "name": "Channel Discovery buffer",
+        "symbol": "src/buffer/channel_discovery.rs::ChannelDiscovery",
+        "at": "src/buffer/channel_discovery.rs:37"
+      },
+      {
+        "module": "halloy",
+        "name": "Config Editor buffer",
+        "symbol": "src/buffer/config_editor.rs::ConfigEditor",
+        "at": "src/buffer/config_editor.rs:68"
+      },
+      {
+        "module": "halloy",
+        "name": "About modal",
+        "symbol": "src/modal/about.rs::About",
+        "at": "src/modal/about.rs:35"
+      },
+      {
+        "module": "halloy",
+        "name": "ConfirmFileUpload modal",
+        "symbol": "src/modal/confirm_file_upload.rs::view",
+        "at": "src/modal/confirm_file_upload.rs:8"
+      },
+      {
+        "module": "halloy",
+        "name": "ServerConnect modal",
+        "symbol": "src/modal/connect_to_server.rs::view",
+        "at": "src/modal/connect_to_server.rs:10"
+      },
+      {
+        "module": "halloy",
+        "name": "ImagePreview modal",
+        "symbol": "src/modal/image_preview.rs::view",
+        "at": "src/modal/image_preview.rs:12"
+      },
+      {
+        "module": "halloy",
+        "name": "KeyringPassword modal",
+        "symbol": "src/modal/keyring_password.rs::KeyringPassword",
+        "at": "src/modal/keyring_password.rs:11"
+      },
+      {
+        "module": "halloy",
+        "name": "PromptBeforeOpenUrl modal",
+        "symbol": "src/modal/prompt_before_open_url.rs::view",
+        "at": "src/modal/prompt_before_open_url.rs:9"
+      },
+      {
+        "module": "halloy",
+        "name": "ReloadConfigurationError modal",
+        "symbol": "src/modal/reload_configuration_error.rs::view",
+        "at": "src/modal/reload_configuration_error.rs:10"
+      },
+      {
+        "module": "halloy",
+        "name": "Reaction modal",
+        "symbol": "src/screen/dashboard/modal/reaction.rs::State",
+        "at": "src/screen/dashboard/modal/reaction.rs:18"
+      },
+      {
+        "module": "halloy",
+        "name": "Redaction modal",
+        "symbol": "src/screen/dashboard/modal/redaction.rs::State",
+        "at": "src/screen/dashboard/modal/redaction.rs:9"
+      }
+    ],
+    "subscription": [
+      {
+        "module": "halloy",
+        "symbol": "src/stream.rs::run",
+        "at": "src/stream.rs:35",
+        "what": "Per-server IRC connection stream subscription"
+      },
+      {
+        "module": "halloy",
+        "symbol": "src/url.rs::listen",
+        "at": "src/url.rs:55",
+        "what": "External URL scheme IPC socket/pipe (or macOS event) subscription"
+      },
+      {
+        "module": "halloy",
+        "symbol": "src/event.rs::events",
+        "at": "src/event.rs:15",
+        "what": "Global Iced keyboard, mouse, and file-drop events"
+      },
+      {
+        "module": "halloy",
+        "symbol": "src/window.rs::events",
+        "at": "src/window.rs:186",
+        "what": "Window resize, move, focus, and close events"
+      },
+      {
+        "module": "halloy",
+        "symbol": "src/system.rs::events",
+        "at": "src/system.rs:36",
+        "what": "OS suspend/resume (logind/macOS) and netwatcher interface change subscription"
+      },
+      {
+        "module": "halloy",
+        "symbol": "src/unix_signal.rs::subscription",
+        "at": "src/unix_signal.rs:57",
+        "what": "Unix SIGUSR1 (reload config), SIGTERM, and SIGINT subscription"
+      },
+      {
+        "module": "halloy",
+        "symbol": "src/appearance.rs::subscription",
+        "at": "src/appearance.rs:68",
+        "what": "OS dark/light color-scheme change subscription via mundy"
+      },
+      {
+        "module": "ipc",
+        "symbol": "ipc/src/server.rs::listen",
+        "at": "ipc/src/server.rs:55",
+        "what": "Local socket / named pipe listener accepting forwarded URLs"
+      }
+    ],
+    "url_scheme": [
+      {
+        "module": "data",
+        "schemes": [
+          "irc",
+          "irc+insecure",
+          "ircs",
+          "ws",
+          "ws+insecure",
+          "wss"
+        ],
+        "handler": "data/src/url.rs::parse",
+        "at": "data/src/url.rs:87"
+      },
+      {
+        "module": "data",
+        "schemes": [
+          "halloy"
+        ],
+        "path": "/theme",
+        "handler": "data/src/url.rs::parse",
+        "at": "data/src/url.rs:98"
+      }
+    ],
+    "page": [
+      {
+        "module": "docs",
+        "template": "docs/index.md",
+        "route": "/",
+        "at": "docs/index.md:1"
+      },
+      {
+        "module": "docs",
+        "template": "docs/installation.md",
+        "route": "/installation",
+        "at": "docs/installation.md:1"
+      },
+      {
+        "module": "docs",
+        "template": "docs/getting-started.md",
+        "route": "/getting-started",
+        "at": "docs/getting-started.md:1"
+      },
+      {
+        "module": "docs",
+        "template": "docs/configuration.md",
+        "route": "/configuration",
+        "at": "docs/configuration.md:1"
+      },
+      {
+        "module": "docs",
+        "template": "docs/commands.md",
+        "route": "/commands",
+        "at": "docs/commands.md:1"
+      },
+      {
+        "module": "docs",
+        "template": "docs/uninstallation.md",
+        "route": "/uninstallation",
+        "at": "docs/uninstallation.md:1"
+      },
+      {
+        "module": "docs",
+        "template": "docs/contributing.md",
+        "route": "/contributing",
+        "at": "docs/contributing.md:1"
+      },
+      {
+        "module": "docs",
+        "template": "docs/get-in-touch.md",
+        "route": "/get-in-touch",
+        "at": "docs/get-in-touch.md:1"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "halloy",
+        "schedule": "25 4 * * *",
+        "at": ".github/workflows/security.yml:20",
+        "what": "Daily RustSec cargo-audit vulnerability scan"
+      },
+      {
+        "module": "halloy",
+        "schedule": "monthly",
+        "at": ".github/dependabot.yml:6",
+        "what": "Dependabot Cargo dependency updates"
+      },
+      {
+        "module": "halloy",
+        "schedule": "weekly",
+        "at": ".github/dependabot.yml:15",
+        "what": "Dependabot GitHub Actions updates"
+      }
+    ],
+    "test": [
+      {
+        "module": "halloy",
+        "symbol": "src/buffer/input_view.rs::tests",
+        "at": "src/buffer/input_view.rs:3174",
+        "count": 11
+      },
+      {
+        "module": "halloy",
+        "symbol": "src/buffer/input_view/exec.rs::tests",
+        "at": "src/buffer/input_view/exec.rs:70",
+        "count": 3
+      },
+      {
+        "module": "halloy",
+        "symbol": "src/widget/reaction_row.rs::tests",
+        "at": "src/widget/reaction_row.rs:306",
+        "count": 6
+      },
+      {
+        "module": "data",
+        "symbol": "data/src/history/database.rs::tests",
+        "at": "data/src/history/database.rs:1822",
+        "count": 7
+      },
+      {
+        "module": "data",
+        "symbol": "data/src/config/keyring.rs::tests",
+        "at": "data/src/config/keyring.rs:223",
+        "count": 14
+      },
+      {
+        "module": "data",
+        "symbol": "data/src/command/alias.rs::tests",
+        "at": "data/src/command/alias.rs:274",
+        "count": 32
+      },
+      {
+        "module": "data",
+        "symbol": "data/src/url.rs::tests",
+        "at": "data/src/url.rs:312",
+        "count": 15
+      },
+      {
+        "module": "data",
+        "symbol": "data/src/fileupload.rs::tests",
+        "at": "data/src/fileupload.rs:256",
+        "count": 7
+      },
+      {
+        "module": "data",
+        "symbol": "data/src/preview.rs::tests",
+        "at": "data/src/preview.rs:716",
+        "count": 8
+      },
+      {
+        "module": "irc",
+        "symbol": "irc/src/codec.rs::iso_8859_1_fallback",
+        "at": "irc/src/codec.rs:125",
+        "count": 4
+      },
+      {
+        "module": "irc_proto",
+        "symbol": "irc/proto/src/parse.rs::tests",
+        "at": "irc/proto/src/parse.rs:204",
+        "count": 4
+      },
+      {
+        "module": "irc_proto",
+        "symbol": "irc/proto/src/format.rs::tests",
+        "at": "irc/proto/src/format.rs:87",
+        "count": 2
+      },
+      {
+        "module": "irc_proto",
+        "symbol": "irc/proto/src/lib.rs::tests",
+        "at": "irc/proto/src/lib.rs:139",
+        "count": 4
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "to": "IRC server",
+      "kind": "tcp",
+      "caller": "irc/src/connection.rs::new",
+      "at": "irc/src/connection.rs:74",
+      "what": "Direct TCP connection to configured IRC server"
+    },
+    {
+      "to": "IRC server",
+      "kind": "tls",
+      "caller": "irc/src/connection/tls.rs::connect",
+      "at": "irc/src/connection/tls.rs:15",
+      "what": "TLS handshake over IRC stream with platform verifier or custom root/client certs"
+    },
+    {
+      "to": "IRC server",
+      "kind": "websocket",
+      "caller": "irc/src/connection/websocket.rs::connect",
+      "at": "irc/src/connection/websocket.rs:40",
+      "what": "IRCv3 WebSocket (ws/wss) transport handshake and framing"
+    },
+    {
+      "to": "IRC server",
+      "kind": "http-proxy",
+      "caller": "irc/src/connection/proxy.rs::connect_http",
+      "at": "irc/src/connection/proxy.rs:77",
+      "what": "HTTP CONNECT proxy tunnel for IRC connections"
+    },
+    {
+      "to": "IRC server",
+      "kind": "socks5-proxy",
+      "caller": "irc/src/connection/proxy.rs::connect_socks5",
+      "at": "irc/src/connection/proxy.rs:101",
+      "what": "SOCKS5 proxy tunnel for IRC connections"
+    },
+    {
+      "to": "Tor network",
+      "kind": "tor",
+      "caller": "irc/src/connection/proxy.rs::connect_tor",
+      "at": "irc/src/connection/proxy.rs:135",
+      "what": "Embedded Arti Tor client circuit when compiled with --features tor"
+    },
+    {
+      "to": "DCC peer",
+      "kind": "tcp",
+      "caller": "data/src/file_transfer/task.rs::Task",
+      "at": "data/src/file_transfer/task.rs:287",
+      "what": "Outbound TCP connection to DCC peer for file transfer"
+    },
+    {
+      "to": "DCC peer",
+      "kind": "tcp-listen",
+      "caller": "irc/src/connection.rs::listen_and_accept",
+      "at": "irc/src/connection.rs:124",
+      "what": "Listening TCP socket accepting Reverse DCC or outgoing DCC peer connection"
+    },
+    {
+      "to": "IRC filehost",
+      "kind": "http",
+      "method": "POST",
+      "caller": "data/src/fileupload.rs::upload",
+      "at": "data/src/fileupload.rs:155",
+      "what": "Streams local file via HTTP POST with optional Basic or TLS client-cert auth"
+    },
+    {
+      "to": "Remote web hosts",
+      "kind": "http",
+      "method": "GET",
+      "caller": "data/src/preview.rs::fetch",
+      "at": "data/src/preview.rs:452",
+      "what": "Fetches web pages for OpenGraph cards and inline/avatar images"
+    },
+    {
+      "to": "Remote web hosts",
+      "kind": "http",
+      "method": "GET",
+      "caller": "data/src/server_icon.rs::fetch",
+      "at": "data/src/server_icon.rs:213",
+      "what": "Fetches IRC server network icon images"
+    },
+    {
+      "to": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/squidowl/halloy/releases/latest",
+      "caller": "data/src/version.rs::latest_remote_version",
+      "at": "data/src/version.rs:53",
+      "what": "Queries latest Halloy release tag on application startup"
+    },
+    {
+      "to": "OS keyring",
+      "kind": "os-api",
+      "caller": "data/src/config/keyring.rs::get_password",
+      "at": "data/src/config/keyring.rs:120",
+      "what": "Reads stored password from platform keyring under service chat.halloy"
+    },
+    {
+      "to": "OS keyring",
+      "kind": "os-api",
+      "caller": "data/src/config/keyring.rs::set_password",
+      "at": "data/src/config/keyring.rs:136",
+      "what": "Writes password into platform keyring under service chat.halloy"
+    },
+    {
+      "to": "Halloy Themes",
+      "kind": "browser-open",
+      "url": "https://themes.halloy.chat/submit?e={}",
+      "caller": "src/screen/dashboard/theme_editor.rs::ThemeEditor",
+      "at": "src/screen/dashboard/theme_editor.rs:211",
+      "what": "Opens external browser to submit base64-encoded theme"
+    },
+    {
+      "to": "Github Pages",
+      "kind": "browser-open",
+      "url": "https://halloy.chat",
+      "caller": "src/screen/welcome.rs::Welcome",
+      "at": "src/screen/welcome.rs:46",
+      "what": "Opens Halloy documentation website in external browser"
+    },
+    {
+      "to": "SignPath",
+      "kind": "ci-action",
+      "caller": ".github/workflows/release.yml",
+      "at": ".github/workflows/release.yml:88",
+      "what": "Submits Windows binary and installer signing requests"
+    },
+    {
+      "to": "Apple",
+      "kind": "cli",
+      "caller": "scripts/sign-macos.sh",
+      "at": "scripts/sign-macos.sh:9",
+      "what": "Signs and notarizes Halloy.app with Apple Developer ID"
+    },
+    {
+      "to": "Flathub",
+      "kind": "cli",
+      "caller": "scripts/flatpak.sh",
+      "at": "scripts/flatpak.sh:5",
+      "what": "Installs Freedesktop Flatpak runtime and Rust SDK"
+    }
+  ],
+  "stores": {
+    "history.sqlite3/history": {
+      "kind": "sqlite-table",
+      "defined_in": "data/src/history/database.rs:224",
+      "reads": [
+        "data/src/history/database.rs::is_imported",
+        "data/src/history/database.rs::metadata",
+        "data/src/history/database.rs::read_metadata"
+      ],
+      "writes": [
+        "data/src/history/database.rs::import",
+        "data/src/history/database.rs::mark_as_read",
+        "data/src/history/database.rs::clear",
+        "data/src/history/database.rs::metadata"
+      ]
+    },
+    "history.sqlite3/message": {
+      "kind": "sqlite-table",
+      "defined_in": "data/src/history/database.rs:236",
+      "reads": [
+        "data/src/history/database.rs::window",
+        "data/src/history/database.rs::monitor_window",
+        "data/src/history/database.rs::read_window",
+        "data/src/history/database.rs::message",
+        "data/src/history/storage/searcher.rs::search"
+      ],
+      "writes": [
+        "data/src/history/database.rs::insert_normalized",
+        "data/src/history/database.rs::reaction",
+        "data/src/history/database.rs::redaction",
+        "data/src/history/database.rs::preview",
+        "data/src/history/database.rs::remove",
+        "data/src/history/database.rs::import",
+        "data/src/history/database.rs::clear"
+      ]
+    },
+    "history.sqlite3/message_search": {
+      "kind": "sqlite-fts5",
+      "defined_in": "data/src/history/database.rs:251",
+      "reads": [
+        "data/src/history/database.rs::search",
+        "data/src/history/storage/searcher.rs::search"
+      ],
+      "writes": [
+        "data/src/history/database.rs::index"
+      ]
+    },
+    "history.sqlite3/search_state": {
+      "kind": "sqlite-table",
+      "defined_in": "data/src/history/database.rs:256",
+      "reads": [
+        "data/src/history/database.rs:267"
+      ],
+      "writes": [
+        "data/src/history/database.rs:374"
+      ]
+    },
+    "history.sqlite3/search_pending": {
+      "kind": "sqlite-table",
+      "defined_in": "data/src/history/database.rs:258",
+      "reads": [
+        "data/src/history/database.rs:304"
+      ],
+      "writes": [
+        "data/src/history/database.rs:319",
+        "data/src/history/database.rs:1142",
+        "data/src/history/database.rs:1338",
+        "data/src/history/database.rs:1516"
+      ]
+    },
+    "drafts.json": {
+      "kind": "filesystem",
+      "defined_in": "data/src/input.rs:511",
+      "reads": [
+        "data/src/input.rs:551"
+      ],
+      "writes": [
+        "data/src/input.rs:544",
+        "data/src/input.rs:503"
+      ]
+    },
+    "targets/*.json (fallback msdb/*-targets.json)": {
+      "kind": "filesystem",
+      "defined_in": "data/src/history/storage.rs:2064",
+      "reads": [
+        "data/src/history/storage.rs:740"
+      ],
+      "writes": [
+        "data/src/history/storage.rs:2022"
+      ]
+    },
+    "config.toml": {
+      "kind": "filesystem",
+      "defined_in": "data/src/config.rs:542",
+      "reads": [
+        "data/src/config.rs:549",
+        "data/src/config.rs:734",
+        "data/src/config.rs:749",
+        "src/buffer/config_editor.rs:251"
+      ],
+      "writes": [
+        "data/src/config.rs:776",
+        "src/buffer/config_editor.rs:215"
+      ]
+    },
+    "themes/*.toml": {
+      "kind": "filesystem",
+      "defined_in": "data/src/config.rs:676",
+      "reads": [
+        "data/src/config.rs:659"
+      ],
+      "writes": [
+        "data/src/appearance/theme.rs:76"
+      ]
+    },
+    "sounds/*": {
+      "kind": "filesystem",
+      "defined_in": "data/src/audio.rs:96",
+      "reads": [
+        "data/src/audio.rs:25"
+      ],
+      "writes": []
+    },
+    "dashboard.json.gz": {
+      "kind": "filesystem",
+      "defined_in": "data/src/dashboard.rs:141",
+      "reads": [
+        "data/src/dashboard.rs:118"
+      ],
+      "writes": [
+        "data/src/dashboard.rs:128"
+      ]
+    },
+    "window.json": {
+      "kind": "filesystem",
+      "defined_in": "data/src/window.rs:85",
+      "reads": [
+        "data/src/window.rs:47"
+      ],
+      "writes": [
+        "data/src/window.rs:72"
+      ]
+    },
+    "history.lock": {
+      "kind": "filesystem",
+      "defined_in": "src/main.rs:83",
+      "reads": [],
+      "writes": [
+        "src/main.rs:83"
+      ]
+    },
+    "known_filehosts": {
+      "kind": "filesystem",
+      "defined_in": "data/src/known_filehosts.rs:67",
+      "reads": [
+        "data/src/known_filehosts.rs:33"
+      ],
+      "writes": [
+        "data/src/known_filehosts.rs:57"
+      ]
+    },
+    "logs/halloy.*.log": {
+      "kind": "filesystem",
+      "defined_in": "data/src/log.rs:20",
+      "reads": [],
+      "writes": [
+        "data/src/log.rs:24",
+        "data/src/log.rs:59"
+      ]
+    },
+    "irc_protocol_logs/*": {
+      "kind": "filesystem",
+      "defined_in": "data/src/stream.rs:907",
+      "reads": [],
+      "writes": [
+        "data/src/stream.rs:953"
+      ]
+    },
+    "history/*.json.gz (legacy)": {
+      "kind": "filesystem",
+      "defined_in": "data/src/history/legacy.rs:18",
+      "reads": [
+        "data/src/history/legacy.rs:64",
+        "data/src/history/legacy.rs:71"
+      ],
+      "writes": []
+    },
+    "cache_dir/halloy/previews": {
+      "kind": "filesystem",
+      "defined_in": "src/screen/dashboard.rs:5445",
+      "reads": [
+        "data/src/cache.rs:63"
+      ],
+      "writes": [
+        "data/src/cache.rs:87",
+        "data/src/cache.rs:105"
+      ]
+    },
+    "cache_dir/halloy/server_icons": {
+      "kind": "filesystem",
+      "defined_in": "data/src/server_icon.rs:145",
+      "reads": [
+        "data/src/cache.rs:63"
+      ],
+      "writes": [
+        "data/src/cache.rs:87",
+        "data/src/server_icon.rs:295"
+      ]
+    },
+    "urlserver.sock / ipc.txt": {
+      "kind": "ipc-socket",
+      "defined_in": "ipc/src/server.rs:33",
+      "reads": [
+        "ipc/src/client.rs:17",
+        "ipc/src/server.rs:74"
+      ],
+      "writes": [
+        "ipc/src/server.rs:41",
+        "ipc/src/server.rs:51",
+        "ipc/src/client.rs:24"
+      ]
+    },
+    "OS keyring (chat.halloy)": {
+      "kind": "os-keyring",
+      "defined_in": "data/src/config/keyring.rs:5",
+      "reads": [
+        "data/src/config/keyring.rs:120"
+      ],
+      "writes": [
+        "data/src/config/keyring.rs:136"
+      ]
+    }
+  },
+  "config": {
+    "files": [
+      {
+        "path": "config.toml",
+        "what": "Template TOML configuration embedded via include_str! and written on first run"
+      },
+      {
+        "path": "assets/themes/ferra.toml",
+        "what": "Default built-in Ferra theme embedded at compile time"
+      },
+      {
+        "path": ".config/nextest.toml",
+        "what": "cargo-nextest CI profile configuration"
+      },
+      {
+        "path": ".config/lychee-internal.toml",
+        "what": "Internal link checker rules for documentation"
+      },
+      {
+        "path": ".config/lychee-external.toml",
+        "what": "External link checker rules for documentation"
+      },
+      {
+        "path": "docs/.vitepress/config.mts",
+        "what": "VitePress documentation site configuration"
+      }
+    ],
+    "env_vars": [
+      {
+        "name": "HALLOY_PORTABLE_DIR",
+        "at": "data/src/environment.rs:41",
+        "what": "Overrides both config_dir and data_dir for portable mode"
+      },
+      {
+        "name": "RUST_LOG",
+        "at": "src/logger.rs:16",
+        "what": "Overrides file and pane logging level"
+      },
+      {
+        "name": "LC_ALL",
+        "at": "data/src/time/unix.rs:6",
+        "what": "POSIX locale override for timestamp formatting on Unix"
+      },
+      {
+        "name": "LC_TIME",
+        "at": "data/src/time/unix.rs:6",
+        "what": "POSIX time locale override on Unix"
+      },
+      {
+        "name": "LANG",
+        "at": "data/src/time/unix.rs:6",
+        "what": "Fallback POSIX locale for timestamp formatting on Unix"
+      },
+      {
+        "name": "GITHUB_SHA",
+        "at": "data/build.rs:53",
+        "what": "Commit hash fallback embedded into GIT_HASH by data/build.rs"
+      },
+      {
+        "name": "VERSION",
+        "at": "data/src/environment.rs:4",
+        "what": "Compile-time version string emitted by data/build.rs from ../VERSION"
+      },
+      {
+        "name": "GIT_HASH",
+        "at": "data/src/environment.rs:5",
+        "what": "Optional compile-time git hash emitted by data/build.rs"
+      },
+      {
+        "name": "DOCS_VERSION",
+        "at": "docs/.vitepress/config.mts:4",
+        "what": "Release version label shown in VitePress navbar"
+      },
+      {
+        "name": "DOCS_CHANNEL",
+        "at": "docs/.vitepress/config.mts:6",
+        "what": "Selects nightly vs release channel links in VitePress docs"
+      },
+      {
+        "name": "DOCS_SHA",
+        "at": "docs/.vitepress/config.mts:7",
+        "what": "Commit SHA displayed in nightly VitePress badge"
+      },
+      {
+        "name": "DOCS_BASE",
+        "at": "docs/.vitepress/config.mts:135",
+        "what": "Base URL path for VitePress docs build"
+      }
+    ]
+  },
+  "gaps": [
+    {
+      "what": "Non-enumerated Rust unit test functions",
+      "why": "The workspace contains 215 unit tests across 37 files (20 in halloy/3 files, 181 in data/30 files, 0 in ipc, 4 in irc/1 file, 10 in irc_proto/3 files); entry_points.test lists representative test modules per crate rather than all 215 individual test functions"
+    },
+    {
+      "what": "Non-enumerated nested VitePress documentation pages",
+      "why": "docs/ holds 60 markdown pages total (8 top-level listed in entry_points.page, plus 28 under docs/configuration/ and 24 under docs/guides/)"
+    },
+    {
+      "what": "Non-enumerated Iced widget message variants and slash commands",
+      "why": "UI interactions flow through Iced Message enums and IRC slash commands across 40+ screen, buffer, modal, and widget modules rather than HTTP routes; routes is empty because Halloy exposes no HTTP server"
+    },
+    {
+      "what": "External user-configured IRC servers, filehosts, proxies, and shell commands",
+      "why": "Concrete server hosts, filehost URLs, proxy endpoints, /exec shell commands, and password_command scripts are supplied by the user in config.toml or chat input at runtime"
+    }
+  ]
+}

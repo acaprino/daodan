@@ -1,0 +1,206 @@
+{
+ "case": "streamlit-llm-examples",
+ "root": "streamlit-llm-examples-7cf26074-git",
+ "scope": "sistema",
+ "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
+ "made": "2026-12-01",
+ "nodes": [
+  {"name": "Streamlit + LLM Examples App", "type": "altro", "members": ["."], "what": "Multipage Streamlit web application showcasing six LLM examples using OpenAI, Anthropic, LangChain, DuckDuckGo, and Trubrics, together with its AppTest suite, devcontainer, and CI workflow.", "proof": [{"at": "README.md:1", "has": "Streamlit + LLM Examples App"}]},
+
+  {"name": "Web app", "type": "applicazione", "inside": "Streamlit + LLM Examples App", "members": ["Chatbot.py", "pages"], "on": ["Browser"], "what": "Multipage Streamlit web application launched from Chatbot.py that automatically discovers five additional pages under pages/.", "proof": [{"at": "Chatbot.py:10", "has": "st.title(\"💬 Chatbot\")"}, {"at": ".devcontainer/devcontainer.json:30", "has": "streamlit run Chatbot.py"}]},
+  {"name": "App tests", "type": "altro", "inside": "Streamlit + LLM Examples App", "members": ["app_test.py"], "what": "Headless pytest suite using Streamlit AppTest with mocked OpenAI clients covering Chatbot.py and pages/3_Langchain_Quickstart.py.", "proof": [{"at": "app_test.py:3", "has": "from streamlit.testing.v1 import AppTest"}, {"at": "app_test.py:29", "has": "def test_Chatbot"}]},
+  {"name": "Development environment", "type": "altro", "inside": "Streamlit + LLM Examples App", "members": [".devcontainer", ".pre-commit-config.yaml", ".ruff.toml", "requirements.txt", "requirements-dev.txt", ".gitignore"], "what": "Devcontainer specification, Python dependency manifests, Git ignore rules, and pre-commit/Ruff configuration.", "proof": [{"at": ".devcontainer/devcontainer.json:4", "has": "mcr.microsoft.com/devcontainers/python:3.11-bullseye"}, {"at": ".pre-commit-config.yaml:11", "has": "id: ruff"}]},
+  {"name": "CI workflow", "type": "altro", "inside": "Streamlit + LLM Examples App", "members": [".github"], "on": ["Github Actions"], "what": "GitHub Actions App testing workflow running streamlit/streamlit-app-action and publishing pytest JUnit results on push and pull request to main.", "proof": [{"at": ".github/workflows/app-testing.yml:1", "has": "name: App testing"}, {"at": ".github/workflows/app-testing.yml:20", "has": "streamlit/streamlit-app-action@v0.0.3"}]},
+
+  {"name": "Chatbot", "type": "schermata", "inside": "Web app", "members": ["Chatbot.py"], "on": ["Browser"], "what": "Main chat screen where the user supplies an OpenAI API key in the sidebar and chats with gpt-3.5-turbo.", "proof": [{"at": "Chatbot.py:10", "has": "st.title(\"💬 Chatbot\")"}, {"at": "Chatbot.py:18", "has": "st.chat_input()"}]},
+  {"name": "File Q&A with Anthropic", "type": "schermata", "inside": "Web app", "members": ["pages/1_File_Q&A.py"], "on": ["Browser"], "what": "Article question-answering screen where the user uploads a .txt or .md file, supplies an Anthropic API key, and queries claude-v1.", "proof": [{"at": "pages/1_File_Q&A.py:9", "has": "File Q&A with Anthropic"}, {"at": "pages/1_File_Q&A.py:10", "has": "st.file_uploader"}]},
+  {"name": "LangChain - Chat with search", "type": "schermata", "inside": "Web app", "members": ["pages/2_Chat_with_search.py"], "on": ["Browser"], "what": "Search-augmented chat screen running a LangChain ReAct agent over OpenAI gpt-3.5-turbo and DuckDuckGoSearchRun with streamed agent callbacks.", "proof": [{"at": "pages/2_Chat_with_search.py:16", "has": "LangChain - Chat with search"}, {"at": "pages/2_Chat_with_search.py:41", "has": "initialize_agent"}]},
+  {"name": "Langchain Quickstart App", "type": "schermata", "inside": "Web app", "members": ["pages/3_Langchain_Quickstart.py"], "on": ["Browser"], "what": "Form screen that sends a user text prompt to OpenAI through LangChain's OpenAI LLM wrapper and displays the reply.", "proof": [{"at": "pages/3_Langchain_Quickstart.py:4", "has": "Langchain Quickstart App"}, {"at": "pages/3_Langchain_Quickstart.py:16", "has": "st.form(\"my_form\")"}]},
+  {"name": "Langchain - Blog Outline Generator App", "type": "schermata", "inside": "Web app", "members": ["pages/4_Langchain_PromptTemplate.py"], "on": ["Browser"], "what": "Form screen that formats a user topic with LangChain PromptTemplate and generates a blog outline via OpenAI text-davinci-003.", "proof": [{"at": "pages/4_Langchain_PromptTemplate.py:5", "has": "Langchain - Blog Outline Generator App"}, {"at": "pages/4_Langchain_PromptTemplate.py:15", "has": "PromptTemplate("}]},
+  {"name": "Chat with feedback (Trubrics)", "type": "schermata", "inside": "Web app", "members": ["pages/5_Chat_with_user_feedback.py"], "on": ["Browser"], "what": "OpenAI chat screen paired with streamlit-feedback thumbs ratings and optional feedback logging to Trubrics.", "proof": [{"at": "pages/5_Chat_with_user_feedback.py:12", "has": "Chat with feedback (Trubrics)"}, {"at": "pages/5_Chat_with_user_feedback.py:45", "has": "streamlit_feedback("}]},
+  {"name": "Chat history", "type": "entità", "inside": "Web app", "members": ["store:streamlit-session-state/messages"], "what": "Per-session in-memory list of chat messages in st.session_state['messages'] shared across Chatbot, Chat with search, and Chat with feedback.", "proof": [{"at": "Chatbot.py:13", "has": "st.session_state[\"messages\"]"}, {"at": "pages/2_Chat_with_search.py:24", "has": "st.session_state[\"messages\"]"}, {"at": "pages/5_Chat_with_user_feedback.py:20", "has": "st.session_state.messages"}]},
+  {"name": "Latest response", "type": "entità", "inside": "Web app", "members": ["store:streamlit-session-state/response"], "what": "Per-session in-memory string in st.session_state['response'] holding the latest assistant reply on page 5 to enable feedback submission.", "proof": [{"at": "pages/5_Chat_with_user_feedback.py:24", "has": "st.session_state[\"response\"] = None"}, {"at": "pages/5_Chat_with_user_feedback.py:39", "has": "st.session_state[\"response\"] = response.choices[0].message.content"}]},
+  {"name": "Streamlit secrets file", "type": "filesystem", "inside": "Web app", "members": ["store:streamlit-secrets/secrets.toml"], "what": "Untracked secrets.toml file (or Streamlit Community Cloud secrets store) read via st.secrets for optional Trubrics credentials.", "proof": [{"at": "pages/5_Chat_with_user_feedback.py:53", "has": "st.secrets"}, {"at": ".gitignore:4", "has": "secrets.toml"}]},
+
+  {"name": "User", "type": "attore", "position": "external", "evidence": ["Chatbot.py:18", "pages/1_File_Q&A.py:10", "pages/2_Chat_with_search.py:31", "pages/3_Langchain_Quickstart.py:17", "pages/4_Langchain_PromptTemplate.py:24", "pages/5_Chat_with_user_feedback.py:30"], "what": "Person interacting with the six Streamlit screens in a browser, supplying API keys, prompts, uploaded articles, and feedback.", "proof": [{"at": "Chatbot.py:18", "has": "st.chat_input()"}, {"at": "pages/1_File_Q&A.py:10", "has": "st.file_uploader"}]},
+  {"name": "Developer", "type": "attore", "position": "external", "evidence": ["README.md:49", ".devcontainer/devcontainer.json:30", ".github/workflows/app-testing.yml:4"], "what": "Developer who launches the app locally or in a devcontainer, runs pytest, and pushes commits or pull requests to GitHub.", "proof": [{"at": "README.md:49", "has": "streamlit run Chatbot.py"}, {"at": ".github/workflows/app-testing.yml:4", "has": "push:"}]},
+  {"name": "Browser", "type": "dispositivo", "position": "external", "evidence": ["Chatbot.py:2", ".devcontainer/devcontainer.json:35", "README.md:22"], "what": "Web browser displaying the Streamlit multipage interface over HTTP and WebSocket.", "proof": [{"at": ".devcontainer/devcontainer.json:35", "has": "\"onAutoForward\": \"openPreview\""}, {"at": "Chatbot.py:10", "has": "st.title("}]},
+  {"name": "Openai", "type": "servizio o API", "position": "external", "registry": "openai", "family": "provider", "role": "large language model API", "mode": "HTTPS API calls via OpenAI Python SDK and LangChain wrappers", "evidence": ["Chatbot.py:26", "pages/2_Chat_with_search.py:39", "pages/3_Langchain_Quickstart.py:12", "pages/4_Langchain_PromptTemplate.py:12", "pages/5_Chat_with_user_feedback.py:38"], "what": "OpenAI API serving chat completions (gpt-3.5-turbo) and text completions (text-davinci-003 and LangChain default model) using a user-supplied API key.", "proof": [{"at": "Chatbot.py:26", "has": "client.chat.completions.create("}, {"at": "pages/4_Langchain_PromptTemplate.py:12", "has": "model_name=\"text-davinci-003\""}]},
+  {"name": "Anthropic", "type": "servizio o API", "position": "external", "registry": "anthropic", "family": "provider", "role": "large language model API", "mode": "HTTPS API calls via Anthropic Python SDK", "evidence": ["pages/1_File_Q&A.py:25", "pages/1_File_Q&A.py:26"], "what": "Anthropic API answering questions about uploaded articles via claude-v1 using a user-supplied API key.", "proof": [{"at": "pages/1_File_Q&A.py:25", "has": "anthropic.Client(api_key=anthropic_api_key)"}, {"at": "pages/1_File_Q&A.py:26", "has": "client.completions.create("}]},
+  {"name": "DuckDuckGo", "type": "servizio o API", "position": "external", "family": "provider", "role": "web search engine for the LangChain agent", "mode": "HTTPS search queries via duckduckgo-search and LangChain DuckDuckGoSearchRun", "evidence": ["pages/2_Chat_with_search.py:6", "pages/2_Chat_with_search.py:40", "requirements.txt:4"], "what": "DuckDuckGo search backend queried as a tool by the LangChain ReAct agent on the Chat with search page.", "proof": [{"at": "pages/2_Chat_with_search.py:40", "has": "DuckDuckGoSearchRun(name=\"Search\")"}]},
+  {"name": "Trubrics", "type": "servizio o API", "position": "external", "family": "provider", "role": "LLM user feedback collection backend", "mode": "HTTPS API calls via Trubrics Python SDK authenticated with st.secrets credentials", "evidence": ["pages/5_Chat_with_user_feedback.py:4", "pages/5_Chat_with_user_feedback.py:54", "pages/5_Chat_with_user_feedback.py:64"], "what": "Trubrics service receiving thumbs ratings, optional user explanations, and chat history metadata when TRUBRICS_EMAIL and TRUBRICS_PASSWORD are set.", "proof": [{"at": "pages/5_Chat_with_user_feedback.py:54", "has": "trubrics.init("}, {"at": "pages/5_Chat_with_user_feedback.py:64", "has": "trubrics.save(config, collection)"}]},
+  {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "family": "provider", "role": "CI workflow runner", "mode": "workflow YAML triggered on push and pull_request to main", "evidence": [".github/workflows/app-testing.yml:1", ".github/workflows/app-testing.yml:14"], "what": "GitHub Actions runner executing the App testing workflow via streamlit/streamlit-app-action and pmeier/pytest-results-action.", "proof": [{"at": ".github/workflows/app-testing.yml:14", "has": "runs-on: ubuntu-latest"}, {"at": ".github/workflows/app-testing.yml:20", "has": "streamlit/streamlit-app-action@v0.0.3"}]},
+  {"name": "GitHub", "type": "servizio o API", "position": "external", "registry": "github", "family": "provider", "role": "source repository, Codespaces badge image host, and pre-commit hook host", "mode": "browser image fetches, sidebar hyperlinks, and pre-commit hook fetches", "evidence": ["Chatbot.py:7", "Chatbot.py:8", "pages/1_File_Q&A.py:6", "pages/2_Chat_with_search.py:13", "pages/5_Chat_with_user_feedback.py:9", ".pre-commit-config.yaml:2"], "what": "GitHub serving the Codespaces SVG badge image in four page sidebars, source-code and Codespaces links, and pre-commit hook repositories.", "proof": [{"at": "Chatbot.py:8", "has": "https://github.com/codespaces/badge.svg"}, {"at": ".pre-commit-config.yaml:2", "has": "https://github.com/pre-commit/pre-commit-hooks"}]},
+  {"name": "Microsoft Container Registry", "type": "servizio o API", "position": "external", "family": "provider", "role": "host of the Python devcontainer base image", "mode": "container image pull during devcontainer creation", "evidence": [".devcontainer/devcontainer.json:4"], "what": "mcr.microsoft.com container registry serving the python:3.11-bullseye devcontainer image.", "proof": [{"at": ".devcontainer/devcontainer.json:4", "has": "mcr.microsoft.com/devcontainers/python:3.11-bullseye"}]},
+  {"name": "PyPI", "type": "servizio o API", "position": "external", "family": "provider", "role": "Python package index", "mode": "pip package installation from requirements.txt and requirements-dev.txt", "evidence": [".devcontainer/devcontainer.json:26", "README.md:48"], "what": "Python Package Index supplying runtime and development packages installed by pip.", "proof": [{"at": ".devcontainer/devcontainer.json:26", "has": "pip3 install --user -r requirements.txt"}]}
+ ],
+ "flows": [
+  {"name": "OpenAI chat conversation", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Chatbot", "Chat history", "Openai"],
+   "arrows": [
+    {"from": "User", "to": "Chatbot", "data": "OpenAI API key and chat prompt", "kind": "attiva", "cite": "Chatbot.py:18", "has": "if prompt := st.chat_input():"},
+    {"from": "Chatbot", "to": "Chat history", "data": "initial greeting and user prompt", "kind": "scrive", "cite": "Chatbot.py:24", "has": "st.session_state.messages.append({\"role\": \"user\""},
+    {"from": "Chat history", "to": "Chatbot", "data": "accumulated conversation messages", "kind": "legge", "cite": "Chatbot.py:26", "has": "messages=st.session_state.messages"},
+    {"from": "Chatbot", "to": "Openai", "data": "gpt-3.5-turbo chat completion request with API key and message history", "kind": "chiama", "cite": "Chatbot.py:26", "has": "client.chat.completions.create("},
+    {"from": "Openai", "to": "Chatbot", "data": "assistant reply text", "kind": "trasferisce", "cite": "Chatbot.py:27", "has": "response.choices[0].message.content"},
+    {"from": "Chatbot", "to": "Chat history", "data": "assistant reply appended to messages", "kind": "scrive", "cite": "Chatbot.py:28", "has": "st.session_state.messages.append({\"role\": \"assistant\""},
+    {"from": "Chatbot", "to": "User", "data": "rendered user and assistant chat messages, or missing-key notice", "kind": "trasferisce", "cite": "Chatbot.py:29", "has": "st.chat_message(\"assistant\").write(msg)"}
+   ],
+   "entries": [{"node": "Chatbot", "kind": "controllo dell'interfaccia", "what": "Chat input and sidebar OpenAI API Key field"}],
+   "effects": [{"node": "Chat history", "kind": "state change", "what": "user prompt and assistant reply appended to st.session_state['messages']"}, {"node": "Chatbot", "kind": "shown value", "what": "conversation transcript or missing-key info notice"}]},
+
+  {"name": "Document question answering", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "File Q&A with Anthropic", "Anthropic"],
+   "arrows": [
+    {"from": "User", "to": "File Q&A with Anthropic", "data": "uploaded .txt or .md article, question, and Anthropic API key", "kind": "attiva", "cite": "pages/1_File_Q&A.py:10", "has": "st.file_uploader(\"Upload an article\""},
+    {"from": "File Q&A with Anthropic", "to": "Anthropic", "data": "claude-v1 completion prompt containing decoded article and question", "kind": "chiama", "cite": "pages/1_File_Q&A.py:26", "has": "client.completions.create("},
+    {"from": "Anthropic", "to": "File Q&A with Anthropic", "data": "completion text answering the question", "kind": "trasferisce", "cite": "pages/1_File_Q&A.py:33", "has": "response.completion"},
+    {"from": "File Q&A with Anthropic", "to": "User", "data": "rendered Answer heading and completion text, or missing-key notice", "kind": "trasferisce", "cite": "pages/1_File_Q&A.py:33", "has": "st.write(response.completion)"}
+   ],
+   "entries": [{"node": "File Q&A with Anthropic", "kind": "controllo dell'interfaccia", "what": "Article file uploader, question text input, and sidebar Anthropic API Key field"}],
+   "effects": [{"node": "File Q&A with Anthropic", "kind": "shown value", "what": "Claude answer under Answer heading or missing-key info notice"}]},
+
+  {"name": "Search-augmented chat", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "LangChain - Chat with search", "Chat history", "Openai", "DuckDuckGo"],
+   "arrows": [
+    {"from": "User", "to": "LangChain - Chat with search", "data": "OpenAI API key and chat question", "kind": "attiva", "cite": "pages/2_Chat_with_search.py:31", "has": "if prompt := st.chat_input("},
+    {"from": "LangChain - Chat with search", "to": "Chat history", "data": "initial greeting and user question", "kind": "scrive", "cite": "pages/2_Chat_with_search.py:32", "has": "st.session_state.messages.append({\"role\": \"user\""},
+    {"from": "Chat history", "to": "LangChain - Chat with search", "data": "conversation messages passed to the ReAct agent", "kind": "legge", "cite": "pages/2_Chat_with_search.py:46", "has": "search_agent.run(st.session_state.messages"},
+    {"from": "LangChain - Chat with search", "to": "Openai", "data": "streaming gpt-3.5-turbo reasoning and synthesis requests", "kind": "chiama", "cite": "pages/2_Chat_with_search.py:39", "has": "ChatOpenAI(model_name=\"gpt-3.5-turbo\""},
+    {"from": "LangChain - Chat with search", "to": "DuckDuckGo", "data": "web search query executed by DuckDuckGoSearchRun tool", "kind": "chiama", "cite": "pages/2_Chat_with_search.py:40", "has": "DuckDuckGoSearchRun(name=\"Search\")"},
+    {"from": "DuckDuckGo", "to": "LangChain - Chat with search", "data": "web search result snippets", "kind": "trasferisce", "cite": "pages/2_Chat_with_search.py:46", "has": "search_agent.run("},
+    {"from": "Openai", "to": "LangChain - Chat with search", "data": "streamed agent thoughts and final assistant answer", "kind": "trasferisce", "cite": "pages/2_Chat_with_search.py:46", "has": "callbacks=[st_cb]"},
+    {"from": "LangChain - Chat with search", "to": "Chat history", "data": "assistant final response appended to messages", "kind": "scrive", "cite": "pages/2_Chat_with_search.py:47", "has": "st.session_state.messages.append({\"role\": \"assistant\""},
+    {"from": "LangChain - Chat with search", "to": "User", "data": "streamed agent steps via StreamlitCallbackHandler and final answer", "kind": "trasferisce", "cite": "pages/2_Chat_with_search.py:48", "has": "st.write(response)"}
+   ],
+   "entries": [{"node": "LangChain - Chat with search", "kind": "controllo dell'interfaccia", "what": "Chat input and sidebar OpenAI API Key field"}],
+   "effects": [{"node": "Chat history", "kind": "state change", "what": "user prompt and assistant reply appended to st.session_state['messages']"}, {"node": "LangChain - Chat with search", "kind": "shown value", "what": "agent reasoning trace and final answer or missing-key info notice"}]},
+
+  {"name": "Quickstart text completion", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Langchain Quickstart App", "Openai"],
+   "arrows": [
+    {"from": "User", "to": "Langchain Quickstart App", "data": "OpenAI API key, text prompt, and Submit click", "kind": "attiva", "cite": "pages/3_Langchain_Quickstart.py:18", "has": "st.form_submit_button(\"Submit\")"},
+    {"from": "Langchain Quickstart App", "to": "Openai", "data": "LangChain OpenAI completion request with temperature 0.7", "kind": "chiama", "cite": "pages/3_Langchain_Quickstart.py:12", "has": "OpenAI(temperature=0.7, openai_api_key=openai_api_key)"},
+    {"from": "Openai", "to": "Langchain Quickstart App", "data": "generated text completion", "kind": "trasferisce", "cite": "pages/3_Langchain_Quickstart.py:13", "has": "st.info(llm(input_text))"},
+    {"from": "Langchain Quickstart App", "to": "User", "data": "completion rendered in an info box, or missing-key notice", "kind": "trasferisce", "cite": "pages/3_Langchain_Quickstart.py:13", "has": "st.info(llm(input_text))"}
+   ],
+   "entries": [{"node": "Langchain Quickstart App", "kind": "controllo dell'interfaccia", "what": "Submit button on my_form with text area and sidebar OpenAI API Key"}],
+   "effects": [{"node": "Langchain Quickstart App", "kind": "shown value", "what": "OpenAI completion in st.info box or missing-key info notice"}]},
+
+  {"name": "Blog outline generation", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Langchain - Blog Outline Generator App", "Openai"],
+   "arrows": [
+    {"from": "User", "to": "Langchain - Blog Outline Generator App", "data": "OpenAI API key, blog topic, and Submit click", "kind": "attiva", "cite": "pages/4_Langchain_PromptTemplate.py:25", "has": "st.form_submit_button(\"Submit\")"},
+    {"from": "Langchain - Blog Outline Generator App", "to": "Openai", "data": "text-davinci-003 completion request with PromptTemplate-formatted topic", "kind": "chiama", "cite": "pages/4_Langchain_PromptTemplate.py:18", "has": "response = llm(prompt_query)"},
+    {"from": "Openai", "to": "Langchain - Blog Outline Generator App", "data": "generated blog outline text", "kind": "trasferisce", "cite": "pages/4_Langchain_PromptTemplate.py:18", "has": "response = llm(prompt_query)"},
+    {"from": "Langchain - Blog Outline Generator App", "to": "User", "data": "blog outline rendered in an info box, or missing-key notice", "kind": "trasferisce", "cite": "pages/4_Langchain_PromptTemplate.py:20", "has": "return st.info(response)"}
+   ],
+   "entries": [{"node": "Langchain - Blog Outline Generator App", "kind": "controllo dell'interfaccia", "what": "Submit button on myform with topic input and sidebar OpenAI API Key"}],
+   "effects": [{"node": "Langchain - Blog Outline Generator App", "kind": "shown value", "what": "generated blog outline in st.info box or missing-key info notice"}]},
+
+  {"name": "Feedback-enabled chat conversation", "area": "funzioni principali", "types": ["funzionale"],
+   "nodes": ["User", "Chat with feedback (Trubrics)", "Chat history", "Latest response", "Openai"],
+   "arrows": [
+    {"from": "User", "to": "Chat with feedback (Trubrics)", "data": "OpenAI API key and chat prompt", "kind": "attiva", "cite": "pages/5_Chat_with_user_feedback.py:30", "has": "if prompt := st.chat_input("},
+    {"from": "Chat with feedback (Trubrics)", "to": "Chat history", "data": "initial greeting and user prompt", "kind": "scrive", "cite": "pages/5_Chat_with_user_feedback.py:31", "has": "messages.append({\"role\": \"user\""},
+    {"from": "Chat history", "to": "Chat with feedback (Trubrics)", "data": "conversation messages sent to OpenAI", "kind": "legge", "cite": "pages/5_Chat_with_user_feedback.py:38", "has": "messages=messages"},
+    {"from": "Chat with feedback (Trubrics)", "to": "Openai", "data": "gpt-3.5-turbo chat completion request", "kind": "chiama", "cite": "pages/5_Chat_with_user_feedback.py:38", "has": "client.chat.completions.create("},
+    {"from": "Openai", "to": "Chat with feedback (Trubrics)", "data": "assistant reply content", "kind": "trasferisce", "cite": "pages/5_Chat_with_user_feedback.py:39", "has": "response.choices[0].message.content"},
+    {"from": "Chat with feedback (Trubrics)", "to": "Latest response", "data": "most recent assistant reply", "kind": "scrive", "cite": "pages/5_Chat_with_user_feedback.py:39", "has": "st.session_state[\"response\"] ="},
+    {"from": "Chat with feedback (Trubrics)", "to": "Chat history", "data": "assistant reply appended to messages", "kind": "scrive", "cite": "pages/5_Chat_with_user_feedback.py:41", "has": "messages.append({\"role\": \"assistant\""},
+    {"from": "Chat with feedback (Trubrics)", "to": "User", "data": "rendered assistant reply and thumbs feedback widget", "kind": "trasferisce", "cite": "pages/5_Chat_with_user_feedback.py:42", "has": "st.write(st.session_state[\"response\"])"}
+   ],
+   "entries": [{"node": "Chat with feedback (Trubrics)", "kind": "controllo dell'interfaccia", "what": "Chat input and sidebar OpenAI API Key field"}],
+   "effects": [{"node": "Chat history", "kind": "state change", "what": "user prompt and assistant reply appended to st.session_state.messages"}, {"node": "Latest response", "kind": "state change", "what": "st.session_state['response'] populated to enable the feedback widget"}, {"node": "Chat with feedback (Trubrics)", "kind": "shown value", "what": "assistant reply and thumbs control or missing-key info notice"}]},
+
+  {"name": "User feedback submission to Trubrics", "area": "integrazioni esterne", "types": ["funzionale"],
+   "nodes": ["User", "Chat with feedback (Trubrics)", "Latest response", "Chat history", "Streamlit secrets file", "Trubrics"],
+   "arrows": [
+    {"from": "Latest response", "to": "Chat with feedback (Trubrics)", "data": "presence of assistant response gating the feedback widget", "kind": "legge", "cite": "pages/5_Chat_with_user_feedback.py:44", "has": "if st.session_state[\"response\"]:"},
+    {"from": "User", "to": "Chat with feedback (Trubrics)", "data": "thumbs rating and optional text explanation", "kind": "attiva", "cite": "pages/5_Chat_with_user_feedback.py:45", "has": "feedback = streamlit_feedback("},
+    {"from": "Streamlit secrets file", "to": "Chat with feedback (Trubrics)", "data": "TRUBRICS_EMAIL and TRUBRICS_PASSWORD credentials", "kind": "legge", "cite": "pages/5_Chat_with_user_feedback.py:55", "has": "email=st.secrets.TRUBRICS_EMAIL"},
+    {"from": "Chat history", "to": "Chat with feedback (Trubrics)", "data": "chat transcript attached as feedback metadata", "kind": "legge", "cite": "pages/5_Chat_with_user_feedback.py:62", "has": "metadata={\"chat\": messages}"},
+    {"from": "Chat with feedback (Trubrics)", "to": "Trubrics", "data": "authenticated Trubrics feedback collection with chat metadata", "kind": "chiama", "cite": "pages/5_Chat_with_user_feedback.py:64", "has": "trubrics.save(config, collection)"},
+    {"from": "Chat with feedback (Trubrics)", "to": "User", "data": "Feedback recorded toast notification", "kind": "trasferisce", "cite": "pages/5_Chat_with_user_feedback.py:65", "has": "st.toast(\"Feedback recorded!\""}
+   ],
+   "entries": [{"node": "Chat with feedback (Trubrics)", "kind": "controllo dell'interfaccia", "what": "Thumbs feedback widget (streamlit_feedback)"}],
+   "effects": [{"node": "Trubrics", "kind": "state change", "what": "feedback score, comment, and chat transcript stored when TRUBRICS_EMAIL is present in st.secrets"}, {"node": "Chat with feedback (Trubrics)", "kind": "shown value", "what": "Feedback recorded toast"}]},
+
+  {"name": "Sidebar badge and repository links loading", "area": "integrazioni esterne", "types": ["tecnico"],
+   "nodes": ["User", "Chatbot", "File Q&A with Anthropic", "LangChain - Chat with search", "Chat with feedback (Trubrics)", "GitHub"],
+   "arrows": [
+    {"from": "User", "to": "Chatbot", "data": "opening Chatbot page", "kind": "attiva", "cite": "Chatbot.py:4", "has": "with st.sidebar:"},
+    {"from": "Chatbot", "to": "GitHub", "data": "Codespaces badge SVG image and repository links", "kind": "usa", "cite": "Chatbot.py:8", "has": "https://github.com/codespaces/badge.svg"},
+    {"from": "User", "to": "File Q&A with Anthropic", "data": "opening File Q&A page", "kind": "attiva", "cite": "pages/1_File_Q&A.py:4", "has": "with st.sidebar:"},
+    {"from": "File Q&A with Anthropic", "to": "GitHub", "data": "Codespaces badge SVG image and repository links", "kind": "usa", "cite": "pages/1_File_Q&A.py:7", "has": "https://github.com/codespaces/badge.svg"},
+    {"from": "User", "to": "LangChain - Chat with search", "data": "opening Chat with search page", "kind": "attiva", "cite": "pages/2_Chat_with_search.py:8", "has": "with st.sidebar:"},
+    {"from": "LangChain - Chat with search", "to": "GitHub", "data": "Codespaces badge SVG image and repository links", "kind": "usa", "cite": "pages/2_Chat_with_search.py:14", "has": "https://github.com/codespaces/badge.svg"},
+    {"from": "User", "to": "Chat with feedback (Trubrics)", "data": "opening Chat with feedback page", "kind": "attiva", "cite": "pages/5_Chat_with_user_feedback.py:6", "has": "with st.sidebar:"},
+    {"from": "Chat with feedback (Trubrics)", "to": "GitHub", "data": "Codespaces badge SVG image and repository links", "kind": "usa", "cite": "pages/5_Chat_with_user_feedback.py:10", "has": "https://github.com/codespaces/badge.svg"}
+   ],
+   "entries": [
+    {"node": "Chatbot", "kind": "avvio di un processo", "what": "Sidebar render on Chatbot"},
+    {"node": "File Q&A with Anthropic", "kind": "avvio di un processo", "what": "Sidebar render on File Q&A with Anthropic"},
+    {"node": "LangChain - Chat with search", "kind": "avvio di un processo", "what": "Sidebar render on LangChain - Chat with search"},
+    {"node": "Chat with feedback (Trubrics)", "kind": "avvio di un processo", "what": "Sidebar render on Chat with feedback (Trubrics)"}
+   ],
+   "effects": [
+    {"node": "Chatbot", "kind": "shown value", "what": "sidebar with Codespaces badge image and source link"},
+    {"node": "File Q&A with Anthropic", "kind": "shown value", "what": "sidebar with Codespaces badge image and source link"},
+    {"node": "LangChain - Chat with search", "kind": "shown value", "what": "sidebar with Codespaces badge image and source link"},
+    {"node": "Chat with feedback (Trubrics)", "kind": "shown value", "what": "sidebar with Codespaces badge image and source link"}
+   ]},
+
+  {"name": "Devcontainer setup and app startup", "area": "esercizio", "types": ["devops", "tecnico"],
+   "nodes": ["Developer", "Development environment", "Microsoft Container Registry", "PyPI", "Web app"],
+   "arrows": [
+    {"from": "Developer", "to": "Development environment", "data": "opening repository in devcontainer or Codespaces", "kind": "attiva", "cite": ".devcontainer/devcontainer.json:4", "has": "mcr.microsoft.com/devcontainers/python:3.11-bullseye"},
+    {"from": "Development environment", "to": "Microsoft Container Registry", "data": "pull of python:3.11-bullseye devcontainer image", "kind": "chiama", "cite": ".devcontainer/devcontainer.json:4", "has": "mcr.microsoft.com/devcontainers/python:3.11-bullseye"},
+    {"from": "Microsoft Container Registry", "to": "Development environment", "data": "python:3.11-bullseye base container image", "kind": "trasferisce", "cite": ".devcontainer/devcontainer.json:4", "has": "mcr.microsoft.com/devcontainers/python:3.11-bullseye"},
+    {"from": "Development environment", "to": "PyPI", "data": "installation of requirements.txt via postCreateCommand", "kind": "chiama", "cite": ".devcontainer/devcontainer.json:26", "has": "pip3 install --user -r requirements.txt"},
+    {"from": "PyPI", "to": "Development environment", "data": "installed Python packages from requirements.txt", "kind": "trasferisce", "cite": ".devcontainer/devcontainer.json:26", "has": "pip3 install --user -r requirements.txt"},
+    {"from": "Development environment", "to": "Web app", "data": "launch of Streamlit server on port 8501 via postAttachCommand", "kind": "attiva", "cite": ".devcontainer/devcontainer.json:30", "has": "streamlit run Chatbot.py"}
+   ],
+   "entries": [{"node": "Development environment", "kind": "avvio di un processo", "what": "Devcontainer postCreateCommand and postAttachCommand hooks"}],
+   "effects": [{"node": "Web app", "kind": "state change", "what": "Streamlit multipage app running and forwarded on port 8501"}]},
+
+  {"name": "CI app testing and linting", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "CI workflow", "Github Actions", "App tests", "Chatbot", "Langchain Quickstart App"],
+   "arrows": [
+    {"from": "Developer", "to": "CI workflow", "data": "push or pull request targeting main", "kind": "attiva", "cite": ".github/workflows/app-testing.yml:4", "has": "push:"},
+    {"from": "CI workflow", "to": "Github Actions", "data": "streamlit job on ubuntu-latest with Python 3.11 and streamlit-app-action", "kind": "chiama", "cite": ".github/workflows/app-testing.yml:20", "has": "streamlit/streamlit-app-action@v0.0.3"},
+    {"from": "Github Actions", "to": "Chatbot", "data": "app smoke check of Chatbot.py and Ruff lint check", "kind": "chiama", "cite": ".github/workflows/app-testing.yml:22", "has": "app-path: Chatbot.py"},
+    {"from": "Github Actions", "to": "App tests", "data": "pytest execution with -v --junit-xml=test-results.xml", "kind": "chiama", "cite": ".github/workflows/app-testing.yml:24", "has": "pytest-args: -v --junit-xml=test-results.xml"},
+    {"from": "App tests", "to": "Chatbot", "data": "headless AppTest run of Chatbot.py with mocked OpenAI completion", "kind": "chiama", "cite": "app_test.py:30", "has": "AppTest.from_file(\"Chatbot.py\")"},
+    {"from": "App tests", "to": "Langchain Quickstart App", "data": "headless AppTest run of pages/3_Langchain_Quickstart.py with mocked LangChain OpenAI", "kind": "chiama", "cite": "app_test.py:48", "has": "AppTest.from_file(\"pages/3_Langchain_Quickstart.py\")"},
+    {"from": "App tests", "to": "Github Actions", "data": "JUnit XML test report (test-results.xml) published by pytest-results-action", "kind": "trasferisce", "cite": ".github/workflows/app-testing.yml:28", "has": "path: test-results.xml"}
+   ],
+   "entries": [{"node": "CI workflow", "kind": "evento del repository", "what": "Push or pull request to main"}],
+   "effects": [
+    {"node": "Chatbot", "kind": "returned value", "what": "verified chat transcript and missing-key guard without exceptions"},
+    {"node": "Langchain Quickstart App", "kind": "returned value", "what": "verified completion info output and missing-key guard without exceptions"},
+    {"node": "Github Actions", "kind": "shown value", "what": "JUnit test summary published by pmeier/pytest-results-action"}
+   ]}
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": false},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": true},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "requirements.txt", "kind": "python-project"}
+ ],
+ "gaps": [
+  {"what": "README.md and LICENSE files", "why": "documentation and Apache-2.0 licence files at the repository root, not runtime components"},
+  {"what": "Streamlit Community Cloud deployment (https://llm-examples.streamlit.app/)", "why": "README.md:22 links a hosted demo and README.md:32-40 explains configuring OPENAI_API_KEY in Streamlit Community Cloud Secrets, but no deployment manifest exists in the repository and none of the Python files read OPENAI_API_KEY from environment or st.secrets"},
+  {"what": "Internal commands of streamlit/streamlit-app-action@v0.0.3", "why": "CI (.github/workflows/app-testing.yml:20) delegates dependency installation, Chatbot.py smoke testing, Ruff linting, and pytest invocation to an external GitHub Action outside this checkout"},
+  {"what": "Implicit multipage URL routing and WebSocket transport", "why": "Streamlit discovers pages/1_File_Q&A.py through pages/5_Chat_with_user_feedback.py at runtime without explicit HTTP route declarations in Python source"},
+  {"what": "Shared st.session_state['messages'] key across chat screens", "why": "Chatbot.py:13, pages/2_Chat_with_search.py:24, and pages/5_Chat_with_user_feedback.py:20 all read and write the same 'messages' key, carrying conversation state across page switches"},
+  {"what": "Untested pages in app_test.py", "why": "app_test.py tests only Chatbot.py and pages/3_Langchain_Quickstart.py with mocked OpenAI clients; pages 1, 2, 4, and 5 have no automated tests"}
+ ]
+}

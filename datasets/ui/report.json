@@ -1,35 +1,35 @@
 {
   "schema": "daodan/ui-dataset/v1",
-  "projects": 108,
-  "no_ui_projects": 24,
-  "targets": 188,
-  "targets_without_command": 7,
+  "projects": 173,
+  "no_ui_projects": 36,
+  "targets": 278,
+  "targets_without_command": 23,
   "surfaces": {
-    "web": 130,
-    "desktop": 12,
-    "android": 11,
-    "ios": 11,
-    "webview": 10,
-    "tui": 9,
-    "windows": 5
+    "web": 166,
+    "desktop": 22,
+    "tui": 20,
+    "android": 19,
+    "webview": 17,
+    "ios": 17,
+    "windows": 17
   },
   "kinds": {
-    "app": 148,
-    "docs": 34,
-    "workbench": 6
+    "app": 212,
+    "docs": 50,
+    "workbench": 16
   },
   "splits": {
-    "train": 74,
-    "val": 17,
-    "test": 17
+    "train": 118,
+    "val": 28,
+    "test": 27
   },
-  "files_fetched_total": 1015,
-  "commands_total": 181,
-  "commands_grounded": 181,
+  "files_fetched_total": 1980,
+  "commands_total": 255,
+  "commands_grounded": 255,
   "grounding_pct": 100.0,
-  "commands_valid": 181,
+  "commands_valid": 255,
   "valid_pct": 100.0,
-  "est_tokens_p50": 3139,
-  "est_tokens_p90": 10298,
-  "est_tokens_max": 14768
+  "est_tokens_p50": 3871,
+  "est_tokens_p90": 9246,
+  "est_tokens_max": 15603
 }

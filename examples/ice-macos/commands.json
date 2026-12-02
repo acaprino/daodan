@@ -1,0 +1,203 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "ice-macos",
+ "commit": "11edd39115f3f43a83ae114b5348df6a0e1741cf",
+ "made": "2026-12-01",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": "Ice",
+   "root": ".",
+   "argv": ["xcodebuild", "-resolvePackageDependencies", "-project", "Ice.xcodeproj", "-scheme", "Ice"],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "Ice.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved:3",
+   "has": "\"pins\" : [",
+   "needs": {
+    "files": [
+     {"name": "Ice.xcodeproj/project.pbxproj", "at": "Ice.xcodeproj/project.pbxproj:123"},
+     {"name": "Ice.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved", "at": "Ice.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved:1"}
+    ],
+    "tools": [
+     {"name": "xcodebuild", "at": "Ice.xcodeproj/project.pbxproj:115"}
+    ]
+   },
+   "what": "Resolves the five pinned SwiftPM packages (AXSwift, CompactSlider, Ifrit, LaunchAtLogin-Modern, Sparkle) declared in Ice.xcodeproj.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "Ice",
+   "root": ".",
+   "argv": ["xcodebuild", "-project", "Ice.xcodeproj", "-scheme", "Ice", "-configuration", "Debug", "build"],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:5",
+   "has": "<BuildAction",
+   "needs": {
+    "files": [
+     {"name": "Ice.xcodeproj/project.pbxproj", "at": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:20"}
+    ],
+    "tools": [
+     {"name": "xcodebuild", "at": "Ice.xcodeproj/project.pbxproj:115"},
+     {"name": "macos-14+", "at": "Ice.xcodeproj/project.pbxproj:236"}
+    ]
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": ["xcodebuild", "-resolvePackageDependencies", "-project", "Ice.xcodeproj", "-scheme", "Ice"],
+     "declared_in": "Ice.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved:3"
+    }
+   ],
+   "what": "Compiles the Ice.app macOS desktop application target using the shared Ice Xcode scheme.",
+   "note": "project.pbxproj sets DEVELOPMENT_TEAM = K2ATHQPJDP and Automatic signing (lines 218, 310); building locally without the author's Apple Developer team requires overriding signing build settings (for example CODE_SIGNING_ALLOWED=NO). Also triggers the optional SwiftLint shell build phase if swiftlint is installed (project.pbxproj:167).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "Ice",
+   "interface": "Desktop app",
+   "root": ".",
+   "argv": ["open", "build/Build/Products/Debug/Ice.app"],
+   "source": "proposal",
+   "grade": "proposto",
+   "port": null,
+   "before": [
+    {
+     "root": ".",
+     "argv": ["xcodebuild", "-project", "Ice.xcodeproj", "-scheme", "Ice", "-configuration", "Debug", "-derivedDataPath", "build", "build"],
+     "declared_in": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:5"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {"name": "xcodebuild", "at": "Ice.xcodeproj/project.pbxproj:115"},
+     {"name": "macos-14+", "at": "Ice.xcodeproj/project.pbxproj:236"}
+    ]
+   },
+   "rests_on": [
+    "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:18",
+    "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:32",
+    "Ice.xcodeproj/project.pbxproj:96",
+    "Ice/Main/IceApp.swift:9"
+   ],
+   "why": "No script declares a CLI launch command; Ice.xcscheme builds and launches Ice.app in Xcode, so building into a local derivedDataPath and opening Ice.app starts the macOS desktop app.",
+   "what": "Builds and launches the Ice macOS menu bar desktop application.",
+   "note": "Requires macOS 14.0+ and interactive Accessibility permission (and optional Screen Recording permission) on first launch; opens Permissions window if Accessibility is not granted.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "interface": "Desktop app",
+   "root": ".",
+   "argv": ["open", "build/Build/Products/Debug/Ice.app"],
+   "source": "proposal",
+   "grade": "proposto",
+   "port": null,
+   "before": [
+    {
+     "root": ".",
+     "argv": ["xcodebuild", "-project", "Ice.xcodeproj", "-scheme", "Ice", "-configuration", "Debug", "-derivedDataPath", "build", "build"],
+     "declared_in": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:5"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {"name": "xcodebuild", "at": "Ice.xcodeproj/project.pbxproj:115"},
+     {"name": "macos-14+", "at": "Ice.xcodeproj/project.pbxproj:236"}
+    ]
+   },
+   "rests_on": [
+    "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:18",
+    "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:32",
+    "Ice/Main/IceApp.swift:9"
+   ],
+   "why": "Ice is a single-target standalone macOS desktop application with no companion backend or container services, so starting the built Ice.app starts the whole system.",
+   "what": "Builds and launches the complete Ice macOS desktop system.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "Ice",
+   "interface": "Desktop app",
+   "root": ".",
+   "argv": [],
+   "launcher": {
+    "tool": "xcode",
+    "type": "Xcode.DebuggerFoundation.Debugger.LLDB",
+    "launcher": "Xcode.DebuggerFoundation.Launcher.LLDB",
+    "scheme": "Ice",
+    "configuration": "Debug",
+    "product": "Ice.app"
+   },
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:32",
+   "has": "<LaunchAction",
+   "needs": {
+    "tools": [
+     {"name": "xcode", "at": "Ice.xcodeproj/project.pbxproj:115"},
+     {"name": "macos-14+", "at": "Ice.xcodeproj/project.pbxproj:236"}
+    ]
+   },
+   "what": "Builds and launches Ice.app under LLDB from Xcode using the shared Ice scheme.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "XCODE_RUNNING_FOR_PREVIEWS",
+   "secret": false,
+   "units": ["Ice"],
+   "used_for": ["starts", "debug"],
+   "read_in": "Ice/Main/AppState.swift:71",
+   "required": false,
+   "feature": "Xcode SwiftUI preview mode detection in Debug builds",
+   "default_in": null,
+   "set_in": [],
+   "what": "Checked in Debug builds so AppDelegate skips full menu bar and permissions setup when Xcode renders SwiftUI Previews."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "no_tests",
+   "unit": "Ice",
+   "what": "no unit or integration tests exist for Ice",
+   "why": "Ice.xcodeproj/project.pbxproj declares only the Ice application target and Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:25 has an empty TestAction with no test files in the repository"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "Ice",
+   "what": "no UI tests exist for Desktop app windows or panels",
+   "why": "no XCUITest target or UI test files exist in the repository"
+  },
+  {
+   "class": "no_login",
+   "unit": null,
+   "what": "the system has no login or user accounts",
+   "why": "Ice is a local single-user macOS menu bar utility with no authentication flows"
+  },
+  {
+   "class": "other_kind",
+   "unit": "Ice",
+   "what": "SwiftLint linting via norio-nomura/action-swiftlint@3.2.1 --strict (.github/workflows/lint.yml:21) and Xcode SwiftLint build phase script (Ice.xcodeproj/project.pbxproj:167), plus end-user Homebrew cask install brew install --cask jordanbaird-ice (README.md:35)",
+   "why": "linting and release distribution install commands are none of the five command kinds"
+  },
+  {
+   "class": "not_established",
+   "unit": "Ice",
+   "what": "unsigned local build and runtime execution in Linux containers",
+   "why": "Ice targets macOS 14.0+ with Xcode 16+ (objectVersion 70), Apple frameworks, private CGS symbols, and DEVELOPMENT_TEAM = K2ATHQPJDP (Ice.xcodeproj/project.pbxproj:218); UpdatesManager.checkForUpdates() is also disabled in DEBUG builds (Ice/Updates/UpdatesManager.swift:77)"
+  },
+  {
+   "class": "outside_repository",
+   "unit": "Ice",
+   "what": "release signing, notarization, and publishing of the Sparkle appcast feed at https://jordanbaird.github.io/ice-releases/appcast.xml",
+   "why": "no release workflow or appcast generation script is committed in this repository; Ice/Info.plist:6 references the external ice-releases GitHub Pages site"
+  }
+ ]
+}

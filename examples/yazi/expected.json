@@ -1,0 +1,4359 @@
+{
+  "languages": [
+    {
+      "path": "yazi-fm/src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "yazi-cli/src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "yazi-build/src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "yazi-plugin/preset/setup.lua",
+      "language": "Lua"
+    },
+    {
+      "path": "yazi-binding/src/composer.lua",
+      "language": "Lua"
+    },
+    {
+      "path": "scripts/icons/generate.lua",
+      "language": "Lua"
+    },
+    {
+      "path": "Cargo.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "yazi-config/preset/yazi-default.toml",
+      "language": "TOML"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "snap/snapcraft.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "flake.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "nix/yazi.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "scripts/build.sh",
+      "language": "Shell"
+    },
+    {
+      "path": ".envrc",
+      "language": "Shell"
+    },
+    {
+      "path": "assets/completions/yazi.bash",
+      "language": "Shell"
+    },
+    {
+      "path": "assets/completions/_yazi",
+      "language": "Shell"
+    },
+    {
+      "path": "assets/completions/_ya",
+      "language": "Shell"
+    },
+    {
+      "path": "assets/completions/yazi.fish",
+      "language": "fish"
+    },
+    {
+      "path": "assets/completions/yazi.elv",
+      "language": "Elvish"
+    },
+    {
+      "path": "assets/completions/_yazi.ps1",
+      "language": "PowerShell"
+    },
+    {
+      "path": "assets/msi.wxs",
+      "language": "XML"
+    },
+    {
+      "path": "assets/yazi.desktop",
+      "language": "desktop"
+    },
+    {
+      "path": ".luarc.json",
+      "language": "JSON"
+    },
+    {
+      "path": "cspell.json",
+      "language": "JSON"
+    }
+  ],
+  "excluded": [
+    {
+      "path": ".github/DISCUSSION_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "why": "documentation"
+    },
+    {
+      "path": "AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE-ICONS",
+      "why": "documentation"
+    },
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "assets/logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "yazi-actor/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-adapter/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-binding/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-boot/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-build/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-cli/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-codegen/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-config/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-config/preset/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-core/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-dds/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-emulator/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-ffi/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-fm/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-fs/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-macro/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-packing/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-parser/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-plugin/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-proxy/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-runner/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-scheduler/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-sftp/LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-sftp/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-shared/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-shim/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-term/LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-term/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-tty/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-tui/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-version/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-vfs/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-watcher/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "yazi-widgets/README.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "yazi-actor",
+      "kind": "cargo-crate",
+      "root": "yazi-actor",
+      "manifest": "yazi-actor/Cargo.toml",
+      "source_roots": [
+        "yazi-actor/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-boot",
+        "yazi-config",
+        "yazi-core",
+        "yazi-dds",
+        "yazi-emulator",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-parser",
+        "yazi-plugin",
+        "yazi-proxy",
+        "yazi-runner",
+        "yazi-scheduler",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty",
+        "yazi-tui",
+        "yazi-vfs",
+        "yazi-watcher",
+        "yazi-widgets"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-adapter",
+      "kind": "cargo-crate",
+      "root": "yazi-adapter",
+      "manifest": "yazi-adapter/Cargo.toml",
+      "source_roots": [
+        "yazi-adapter/src"
+      ],
+      "depends_on": [
+        "yazi-config",
+        "yazi-emulator",
+        "yazi-ffi",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-tty",
+        "yazi-widgets"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-binding",
+      "kind": "cargo-crate",
+      "root": "yazi-binding",
+      "manifest": "yazi-binding/Cargo.toml",
+      "source_roots": [
+        "yazi-binding/src"
+      ],
+      "depends_on": [
+        "yazi-codegen",
+        "yazi-ffi",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-boot",
+      "kind": "cargo-crate",
+      "root": "yazi-boot",
+      "manifest": "yazi-boot/Cargo.toml",
+      "source_roots": [
+        "yazi-boot/src"
+      ],
+      "depends_on": [
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-build",
+      "kind": "cargo-crate",
+      "root": "yazi-build",
+      "manifest": "yazi-build/Cargo.toml",
+      "source_roots": [
+        "yazi-build/src"
+      ],
+      "depends_on": [
+        "yazi-macro",
+        "yazi-tty"
+      ],
+      "config": {
+        "entry_files": [
+          "yazi-build/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "yazi-cli",
+      "kind": "cargo-crate",
+      "root": "yazi-cli",
+      "manifest": "yazi-cli/Cargo.toml",
+      "source_roots": [
+        "yazi-cli/src"
+      ],
+      "depends_on": [
+        "yazi-adapter",
+        "yazi-boot",
+        "yazi-config",
+        "yazi-dds",
+        "yazi-emulator",
+        "yazi-fs",
+        "yazi-headless",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty",
+        "yazi-version"
+      ],
+      "config": {
+        "entry_files": [
+          "yazi-cli/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "yazi-codegen",
+      "kind": "cargo-crate",
+      "root": "yazi-codegen",
+      "manifest": "yazi-codegen/Cargo.toml",
+      "source_roots": [
+        "yazi-codegen/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "yazi-config",
+      "kind": "cargo-crate",
+      "root": "yazi-config",
+      "manifest": "yazi-config/Cargo.toml",
+      "source_roots": [
+        "yazi-config/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-codegen",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty",
+        "yazi-widgets"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-core",
+      "kind": "cargo-crate",
+      "root": "yazi-core",
+      "manifest": "yazi-core/Cargo.toml",
+      "source_roots": [
+        "yazi-core/src"
+      ],
+      "depends_on": [
+        "yazi-adapter",
+        "yazi-binding",
+        "yazi-config",
+        "yazi-dds",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-runner",
+        "yazi-scheduler",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty",
+        "yazi-tui",
+        "yazi-watcher",
+        "yazi-widgets"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-dds",
+      "kind": "cargo-crate",
+      "root": "yazi-dds",
+      "manifest": "yazi-dds/Cargo.toml",
+      "source_roots": [
+        "yazi-dds/src"
+      ],
+      "depends_on": [
+        "yazi-boot",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-version"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-emulator",
+      "kind": "cargo-crate",
+      "root": "yazi-emulator",
+      "manifest": "yazi-emulator/Cargo.toml",
+      "source_roots": [
+        "yazi-emulator/src"
+      ],
+      "depends_on": [
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-ffi",
+      "kind": "cargo-crate",
+      "root": "yazi-ffi",
+      "manifest": "yazi-ffi/Cargo.toml",
+      "source_roots": [
+        "yazi-ffi/src"
+      ],
+      "depends_on": [
+        "yazi-macro",
+        "yazi-shim"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-fm",
+      "kind": "cargo-crate",
+      "root": "yazi-fm",
+      "manifest": "yazi-fm/Cargo.toml",
+      "source_roots": [
+        "yazi-fm/src"
+      ],
+      "depends_on": [
+        "yazi-actor",
+        "yazi-adapter",
+        "yazi-binding",
+        "yazi-boot",
+        "yazi-config",
+        "yazi-core",
+        "yazi-dds",
+        "yazi-emulator",
+        "yazi-ffi",
+        "yazi-fs",
+        "yazi-headless",
+        "yazi-macro",
+        "yazi-plugin",
+        "yazi-proxy",
+        "yazi-scheduler",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty",
+        "yazi-tui",
+        "yazi-version",
+        "yazi-vfs",
+        "yazi-watcher",
+        "yazi-widgets"
+      ],
+      "config": {
+        "entry_files": [
+          "yazi-fm/src/main.rs"
+        ],
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-fs",
+      "kind": "cargo-crate",
+      "root": "yazi-fs",
+      "manifest": "yazi-fs/Cargo.toml",
+      "source_roots": [
+        "yazi-fs/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-codegen",
+        "yazi-ffi",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-headless",
+      "kind": "cargo-crate",
+      "root": "yazi-headless",
+      "manifest": "yazi-headless/Cargo.toml",
+      "source_roots": [
+        "yazi-headless/src"
+      ],
+      "depends_on": [
+        "yazi-boot",
+        "yazi-config",
+        "yazi-dds",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-plugin",
+        "yazi-runner",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-vfs"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-macro",
+      "kind": "cargo-crate",
+      "root": "yazi-macro",
+      "manifest": "yazi-macro/Cargo.toml",
+      "source_roots": [
+        "yazi-macro/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "yazi-packing",
+      "kind": "cargo-crate",
+      "root": "yazi-packing",
+      "manifest": "yazi-packing/Cargo.toml",
+      "source_roots": [
+        "yazi-packing/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "yazi-parser",
+      "kind": "cargo-crate",
+      "root": "yazi-parser",
+      "manifest": "yazi-parser/Cargo.toml",
+      "source_roots": [
+        "yazi-parser/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-boot",
+        "yazi-config",
+        "yazi-core",
+        "yazi-dds",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-scheduler",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-vfs",
+        "yazi-widgets"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-plugin",
+      "kind": "cargo-crate",
+      "root": "yazi-plugin",
+      "manifest": "yazi-plugin/Cargo.toml",
+      "source_roots": [
+        "yazi-plugin/src",
+        "yazi-plugin/preset"
+      ],
+      "depends_on": [
+        "yazi-adapter",
+        "yazi-binding",
+        "yazi-boot",
+        "yazi-codegen",
+        "yazi-config",
+        "yazi-core",
+        "yazi-dds",
+        "yazi-emulator",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-proxy",
+        "yazi-runner",
+        "yazi-scheduler",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty",
+        "yazi-vfs",
+        "yazi-widgets"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-proxy",
+      "kind": "cargo-crate",
+      "root": "yazi-proxy",
+      "manifest": "yazi-proxy/Cargo.toml",
+      "source_roots": [
+        "yazi-proxy/src"
+      ],
+      "depends_on": [
+        "yazi-config",
+        "yazi-core",
+        "yazi-dds",
+        "yazi-macro",
+        "yazi-scheduler",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-widgets"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-runner",
+      "kind": "cargo-crate",
+      "root": "yazi-runner",
+      "manifest": "yazi-runner/Cargo.toml",
+      "source_roots": [
+        "yazi-runner/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-config",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-version"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-scheduler",
+      "kind": "cargo-crate",
+      "root": "yazi-scheduler",
+      "manifest": "yazi-scheduler/Cargo.toml",
+      "source_roots": [
+        "yazi-scheduler/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-config",
+        "yazi-dds",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-runner",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-vfs"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-sftp",
+      "kind": "cargo-crate",
+      "root": "yazi-sftp",
+      "manifest": "yazi-sftp/Cargo.toml",
+      "source_roots": [
+        "yazi-sftp/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "yazi-shared",
+      "kind": "cargo-crate",
+      "root": "yazi-shared",
+      "manifest": "yazi-shared/Cargo.toml",
+      "source_roots": [
+        "yazi-shared/src"
+      ],
+      "depends_on": [
+        "yazi-codegen",
+        "yazi-macro",
+        "yazi-shim",
+        "yazi-term"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-shim",
+      "kind": "cargo-crate",
+      "root": "yazi-shim",
+      "manifest": "yazi-shim/Cargo.toml",
+      "source_roots": [
+        "yazi-shim/src"
+      ],
+      "depends_on": [
+        "yazi-codegen",
+        "yazi-macro"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    },
+    {
+      "name": "yazi-term",
+      "kind": "cargo-crate",
+      "root": "yazi-term",
+      "manifest": "yazi-term/Cargo.toml",
+      "source_roots": [
+        "yazi-term/src"
+      ],
+      "depends_on": [
+        "yazi-macro",
+        "yazi-shim",
+        "yazi-tty"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-tty",
+      "kind": "cargo-crate",
+      "root": "yazi-tty",
+      "manifest": "yazi-tty/Cargo.toml",
+      "source_roots": [
+        "yazi-tty/src"
+      ],
+      "depends_on": [
+        "yazi-ffi",
+        "yazi-macro",
+        "yazi-shim"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-tui",
+      "kind": "cargo-crate",
+      "root": "yazi-tui",
+      "manifest": "yazi-tui/Cargo.toml",
+      "source_roots": [
+        "yazi-tui/src"
+      ],
+      "depends_on": [
+        "yazi-config",
+        "yazi-emulator",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-version",
+      "kind": "cargo-crate",
+      "root": "yazi-version",
+      "manifest": "yazi-version/Cargo.toml",
+      "source_roots": [
+        "yazi-version/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "yazi-vfs",
+      "kind": "cargo-crate",
+      "root": "yazi-vfs",
+      "manifest": "yazi-vfs/Cargo.toml",
+      "source_roots": [
+        "yazi-vfs/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-config",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-runner",
+        "yazi-sftp",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-widgets"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-watcher",
+      "kind": "cargo-crate",
+      "root": "yazi-watcher",
+      "manifest": "yazi-watcher/Cargo.toml",
+      "source_roots": [
+        "yazi-watcher/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-dds",
+        "yazi-fs",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-vfs"
+      ],
+      "config": {}
+    },
+    {
+      "name": "yazi-widgets",
+      "kind": "cargo-crate",
+      "root": "yazi-widgets",
+      "manifest": "yazi-widgets/Cargo.toml",
+      "source_roots": [
+        "yazi-widgets/src"
+      ],
+      "depends_on": [
+        "yazi-binding",
+        "yazi-macro",
+        "yazi-shared",
+        "yazi-shim",
+        "yazi-term",
+        "yazi-tty"
+      ],
+      "config": {
+        "build_tags": [
+          "default",
+          "vendored-lua"
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "cargo",
+    "root": ".",
+    "members": [
+      "yazi-actor",
+      "yazi-adapter",
+      "yazi-binding",
+      "yazi-boot",
+      "yazi-build",
+      "yazi-cli",
+      "yazi-codegen",
+      "yazi-config",
+      "yazi-core",
+      "yazi-dds",
+      "yazi-emulator",
+      "yazi-ffi",
+      "yazi-fm",
+      "yazi-fs",
+      "yazi-headless",
+      "yazi-macro",
+      "yazi-packing",
+      "yazi-parser",
+      "yazi-plugin",
+      "yazi-proxy",
+      "yazi-runner",
+      "yazi-scheduler",
+      "yazi-sftp",
+      "yazi-shared",
+      "yazi-shim",
+      "yazi-term",
+      "yazi-tty",
+      "yazi-tui",
+      "yazi-version",
+      "yazi-vfs",
+      "yazi-watcher",
+      "yazi-widgets"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "rust",
+      "version": "1.99.0",
+      "declared_in": "Cargo.toml#workspace.package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/test.yml"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/check.yml"
+    },
+    {
+      "tool": "rust",
+      "version": "nightly",
+      "declared_in": ".github/workflows/check.yml"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": ".github/workflows/draft.yml"
+    },
+    {
+      "tool": "rust",
+      "version": "stable",
+      "declared_in": "flake.nix"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "yazi-actor",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "either",
+      "declared": "1.19.0",
+      "resolved": "1.19.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "foldhash",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "paste",
+      "declared": "1.0.15",
+      "resolved": "1.0.15",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "scopeguard",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "tokio-stream",
+      "declared": "0.1.19",
+      "resolved": "0.1.19",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-actor",
+      "name": "libc",
+      "declared": "0.2.191",
+      "resolved": "0.2.191",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "ansi-to-tui",
+      "declared": "9.0.0",
+      "resolved": "9.0.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "base64",
+      "declared": "0.23.1",
+      "resolved": "0.23.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "image",
+      "declared": "0.25.10",
+      "resolved": "0.25.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "moxcms",
+      "declared": "0.9.2",
+      "resolved": "0.9.2",
+      "scope": "runtime",
+      "declared_in": "yazi-adapter/Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "palette",
+      "declared": "0.7.7",
+      "resolved": "0.7.7",
+      "scope": "runtime",
+      "declared_in": "yazi-adapter/Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "quantette",
+      "declared": "0.6.0",
+      "resolved": "0.6.0",
+      "scope": "runtime",
+      "declared_in": "yazi-adapter/Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-adapter",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "ansi-to-tui",
+      "declared": "9.0.0",
+      "resolved": "9.0.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "arc-swap",
+      "declared": "1.9.5",
+      "resolved": "1.9.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "chrono",
+      "declared": "0.4.45",
+      "resolved": "0.4.45",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "form_urlencoded",
+      "declared": "1.2.3",
+      "resolved": "1.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "http-body-util",
+      "declared": "0.1.5",
+      "resolved": "0.1.5",
+      "scope": "runtime",
+      "declared_in": "yazi-binding/Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "hyper",
+      "declared": "1.13.0",
+      "resolved": "1.13.0",
+      "scope": "runtime",
+      "declared_in": "yazi-binding/Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "hyper-util",
+      "declared": "0.1.21",
+      "resolved": "0.1.21",
+      "scope": "runtime",
+      "declared_in": "yazi-binding/Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "image",
+      "declared": "0.25.10",
+      "resolved": "0.25.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "percent-encoding",
+      "declared": "2.3.2",
+      "resolved": "2.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "ratatui-widgets",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "reqwest",
+      "declared": "0.13.5",
+      "resolved": "0.13.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "scopeguard",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "serde_with",
+      "declared": "3.25.0",
+      "resolved": "3.25.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "thiserror",
+      "declared": "2.0.21",
+      "resolved": "2.0.21",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "tokio-stream",
+      "declared": "0.1.19",
+      "resolved": "0.1.19",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "tokio-util",
+      "declared": "0.7.20",
+      "resolved": "0.7.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "unicode-width",
+      "declared": "0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "rustix",
+      "declared": "1.1.6",
+      "resolved": "1.1.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-binding",
+      "name": "windows-sys",
+      "declared": "0.61.2",
+      "resolved": "0.61.2",
+      "scope": "runtime",
+      "declared_in": "yazi-binding/Cargo.toml"
+    },
+    {
+      "unit": "yazi-boot",
+      "name": "clap",
+      "declared": "4.6.10",
+      "resolved": "4.6.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-boot",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-build",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-build",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "build",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "clap",
+      "declared": "4.6.10",
+      "resolved": "4.6.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "clap_complete",
+      "declared": "4.6.12",
+      "resolved": "4.6.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "regex",
+      "declared": "1.13.2",
+      "resolved": "1.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "serde_json",
+      "declared": "1.0.154",
+      "resolved": "1.0.154",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "toml",
+      "declared": "1.2.3",
+      "resolved": "1.2.3+spec-1.1.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-cli",
+      "name": "twox-hash",
+      "declared": "2.1.5",
+      "resolved": "2.1.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-codegen",
+      "name": "proc-macro2",
+      "declared": "1",
+      "resolved": "1.0.107",
+      "scope": "runtime",
+      "declared_in": "yazi-codegen/Cargo.toml"
+    },
+    {
+      "unit": "yazi-codegen",
+      "name": "quote",
+      "declared": "1.0.47",
+      "resolved": "1.0.47",
+      "scope": "runtime",
+      "declared_in": "yazi-codegen/Cargo.toml"
+    },
+    {
+      "unit": "yazi-codegen",
+      "name": "syn",
+      "declared": "3.0.10",
+      "resolved": "3.0.10",
+      "scope": "runtime",
+      "declared_in": "yazi-codegen/Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "arc-swap",
+      "declared": "1.9.5",
+      "resolved": "1.9.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "bitflags",
+      "declared": "2.13.2",
+      "resolved": "2.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "globset",
+      "declared": "0.4.22",
+      "resolved": "0.4.22",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "ratatui-widgets",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "regex",
+      "declared": "1.13.2",
+      "resolved": "1.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "serde_with",
+      "declared": "3.25.0",
+      "resolved": "3.25.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-config",
+      "name": "toml",
+      "declared": "1.2.3",
+      "resolved": "1.2.3+spec-1.1.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "dyn-clone",
+      "declared": "1.0.20",
+      "resolved": "1.0.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "ratatui-widgets",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "serde_with",
+      "declared": "3.25.0",
+      "resolved": "3.25.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "syntect",
+      "declared": "5.3.0",
+      "resolved": "5.3.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "unicode-width",
+      "declared": "0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-core",
+      "name": "yazi-prebuilt",
+      "declared": "0.1.0",
+      "resolved": "0.1.0",
+      "scope": "runtime",
+      "declared_in": "yazi-core/Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "foldhash",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "paste",
+      "declared": "1.0.15",
+      "resolved": "1.0.15",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "serde_json",
+      "declared": "1.0.154",
+      "resolved": "1.0.154",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "tokio-stream",
+      "declared": "0.1.19",
+      "resolved": "0.1.19",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-dds",
+      "name": "uds_windows",
+      "declared": "1.2.1",
+      "resolved": "1.2.1",
+      "scope": "runtime",
+      "declared_in": "yazi-dds/Cargo.toml"
+    },
+    {
+      "unit": "yazi-emulator",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-emulator",
+      "name": "arc-swap",
+      "declared": "1.9.5",
+      "resolved": "1.9.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-emulator",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "chrono",
+      "declared": "0.4.45",
+      "resolved": "0.4.45",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "data-encoding",
+      "declared": "2.11.1",
+      "resolved": "2.11.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "libc",
+      "declared": "0.2.191",
+      "resolved": "0.2.191",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "rand",
+      "declared": "0.10.4",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "thiserror",
+      "declared": "2.0.21",
+      "resolved": "2.0.21",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "rustix",
+      "declared": "1.1.6",
+      "resolved": "1.1.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "objc2",
+      "declared": "0.6.5",
+      "resolved": "0.6.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "objc2-core-foundation",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "objc2-foundation",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "scopeguard",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "windows",
+      "declared": "0.62.2",
+      "resolved": "0.62.2",
+      "scope": "runtime",
+      "declared_in": "yazi-ffi/Cargo.toml"
+    },
+    {
+      "unit": "yazi-ffi",
+      "name": "windows-sys",
+      "declared": "0.61.2",
+      "resolved": "0.61.2",
+      "scope": "runtime",
+      "declared_in": "yazi-ffi/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "clap",
+      "declared": "4.6.10",
+      "resolved": "4.6.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "clap_complete",
+      "declared": "4.6.12",
+      "resolved": "4.6.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "log",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "ratatui-widgets",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "scopeguard",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "tokio-stream",
+      "declared": "0.1.19",
+      "resolved": "0.1.19",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "tracing",
+      "declared": "0.1.44",
+      "resolved": "0.1.44",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "tracing-appender",
+      "declared": "0.2.5",
+      "resolved": "0.2.5",
+      "scope": "runtime",
+      "declared_in": "yazi-fm/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "tracing-subscriber",
+      "declared": "0.3.23",
+      "resolved": "0.3.23",
+      "scope": "runtime",
+      "declared_in": "yazi-fm/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "rustix",
+      "declared": "1.1.6",
+      "resolved": "1.1.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "signal-hook-tokio",
+      "declared": "0.4.0",
+      "resolved": "0.4.0",
+      "scope": "runtime",
+      "declared_in": "yazi-fm/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fm",
+      "name": "tikv-jemallocator",
+      "declared": "0.7.0",
+      "resolved": "0.7.0",
+      "scope": "runtime",
+      "declared_in": "yazi-fm/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "arc-swap",
+      "declared": "1.9.5",
+      "resolved": "1.9.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "bitflags",
+      "declared": "2.13.2",
+      "resolved": "2.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "data-encoding",
+      "declared": "2.11.1",
+      "resolved": "2.11.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "dirs",
+      "declared": "7.0.0",
+      "resolved": "7.0.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "either",
+      "declared": "1.19.0",
+      "resolved": "1.19.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "foldhash",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "libc",
+      "declared": "0.2.191",
+      "resolved": "0.2.191",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "rand",
+      "declared": "0.10.4",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "regex",
+      "declared": "1.13.2",
+      "resolved": "1.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "regex-syntax",
+      "declared": "0.8.12",
+      "resolved": "0.8.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "scopeguard",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "serde_with",
+      "declared": "3.25.0",
+      "resolved": "3.25.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "tokio-util",
+      "declared": "0.7.20",
+      "resolved": "0.7.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "unicode-normalization",
+      "declared": "0.1.26",
+      "resolved": "0.1.26",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "cfg_aliases",
+      "declared": "0.2.2",
+      "resolved": "0.2.2",
+      "scope": "build",
+      "declared_in": "yazi-fs/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "chrono",
+      "declared": "0.4.45",
+      "resolved": "0.4.45",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "percent-encoding",
+      "declared": "2.3.2",
+      "resolved": "2.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "rustix",
+      "declared": "1.1.6",
+      "resolved": "1.1.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "windows",
+      "declared": "0.62.2",
+      "resolved": "0.62.2",
+      "scope": "runtime",
+      "declared_in": "yazi-fs/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "windows-core",
+      "declared": "0.62.2",
+      "resolved": "0.62.2",
+      "scope": "runtime",
+      "declared_in": "yazi-fs/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "windows-sys",
+      "declared": "0.61.2",
+      "resolved": "0.61.2",
+      "scope": "runtime",
+      "declared_in": "yazi-fs/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "dispatch2",
+      "declared": "0.3.1",
+      "resolved": "0.3.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "ds_parser",
+      "declared": "0.4.0",
+      "resolved": "0.4.0",
+      "scope": "runtime",
+      "declared_in": "yazi-fs/Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "objc2-core-foundation",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "objc2-disk-arbitration",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-fs",
+      "name": "trash",
+      "declared": "5.4.0",
+      "resolved": "5.4.0",
+      "scope": "runtime",
+      "declared_in": "yazi-fs/Cargo.toml"
+    },
+    {
+      "unit": "yazi-headless",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-headless",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-macro",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "bitflags",
+      "declared": "2.13.2",
+      "resolved": "2.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "paste",
+      "declared": "1.0.15",
+      "resolved": "1.0.15",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "serde_with",
+      "declared": "3.25.0",
+      "resolved": "3.25.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-parser",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "ansi-to-tui",
+      "declared": "9.0.0",
+      "resolved": "9.0.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "base64",
+      "declared": "0.23.1",
+      "resolved": "0.23.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "percent-encoding",
+      "declared": "2.3.2",
+      "resolved": "2.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "ratatui-widgets",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "reqwest",
+      "declared": "0.13.5",
+      "resolved": "0.13.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "scopeguard",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "serde_json",
+      "declared": "1.0.154",
+      "resolved": "1.0.154",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "tokio-stream",
+      "declared": "0.1.19",
+      "resolved": "0.1.19",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "twox-hash",
+      "declared": "2.1.5",
+      "resolved": "2.1.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "unicode-width",
+      "declared": "0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-plugin",
+      "name": "libc",
+      "declared": "0.2.191",
+      "resolved": "0.2.191",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-proxy",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-proxy",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "scopeguard",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "syntect",
+      "declared": "5.3.0",
+      "resolved": "5.3.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "thiserror",
+      "declared": "2.0.21",
+      "resolved": "2.0.21",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-runner",
+      "name": "tokio-util",
+      "declared": "0.7.20",
+      "resolved": "0.7.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "async-priority-channel",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "yazi-scheduler/Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "foldhash",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "lru",
+      "declared": "0.19.2",
+      "resolved": "0.19.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "ordered-float",
+      "declared": "5.5.1",
+      "resolved": "5.5.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-scheduler",
+      "name": "rustix",
+      "declared": "1.1.6",
+      "resolved": "1.1.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "bitflags",
+      "declared": "2.13.2",
+      "resolved": "2.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "pin-project",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "russh",
+      "declared": "0.65.4",
+      "resolved": "0.65.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-sftp",
+      "name": "typed-path",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "clap",
+      "declared": "4.6.10",
+      "resolved": "4.6.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "dyn-clone",
+      "declared": "1.0.20",
+      "resolved": "1.0.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "foldhash",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "memchr",
+      "declared": "2.8.3",
+      "resolved": "2.8.3",
+      "scope": "runtime",
+      "declared_in": "yazi-shared/Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "ordered-float",
+      "declared": "5.5.1",
+      "resolved": "5.5.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "paste",
+      "declared": "1.0.15",
+      "resolved": "1.0.15",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "percent-encoding",
+      "declared": "2.3.2",
+      "resolved": "2.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "pin-project",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "serde_with",
+      "declared": "3.25.0",
+      "resolved": "3.25.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "thiserror",
+      "declared": "2.0.21",
+      "resolved": "2.0.21",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "tokio-util",
+      "declared": "0.7.20",
+      "resolved": "0.7.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "typed-path",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "rustix",
+      "declared": "1.1.6",
+      "resolved": "1.1.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shared",
+      "name": "windows-sys",
+      "declared": "0.61.2",
+      "resolved": "0.61.2",
+      "scope": "runtime",
+      "declared_in": "yazi-shared/Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "arc-swap",
+      "declared": "1.9.5",
+      "resolved": "1.9.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "clap",
+      "declared": "4.6.10",
+      "resolved": "4.6.10",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "clap_complete",
+      "declared": "4.6.12",
+      "resolved": "4.6.12",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "compact_str",
+      "declared": "0.10.0",
+      "resolved": "0.10.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "fdlimit",
+      "declared": "0.3.0",
+      "resolved": "0.3.0",
+      "scope": "runtime",
+      "declared_in": "yazi-shim/Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "indexmap",
+      "declared": "2.14.2",
+      "resolved": "2.14.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "libc",
+      "declared": "0.2.191",
+      "resolved": "0.2.191",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "memchr",
+      "declared": "2.8.3",
+      "resolved": "2.8.3",
+      "scope": "runtime",
+      "declared_in": "yazi-shim/Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "percent-encoding",
+      "declared": "2.3.2",
+      "resolved": "2.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "ratatui-widgets",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "rustls",
+      "declared": "0.23.46",
+      "resolved": "0.23.46",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "thiserror",
+      "declared": "2.0.21",
+      "resolved": "2.0.21",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "toml",
+      "declared": "1.2.3",
+      "resolved": "1.2.3+spec-1.1.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "tracing-core",
+      "declared": "0.1.36",
+      "resolved": "0.1.36",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "twox-hash",
+      "declared": "2.1.5",
+      "resolved": "2.1.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "typed-path",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "unicode-segmentation",
+      "declared": "1.13.3",
+      "resolved": "1.13.3",
+      "scope": "runtime",
+      "declared_in": "yazi-shim/Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "unicode-width",
+      "declared": "0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "uzers",
+      "declared": "0.12.2",
+      "resolved": "0.12.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "uds_windows",
+      "declared": "1.2.1",
+      "resolved": "1.2.1",
+      "scope": "runtime",
+      "declared_in": "yazi-shim/Cargo.toml"
+    },
+    {
+      "unit": "yazi-shim",
+      "name": "windows-sys",
+      "declared": "0.61.2",
+      "resolved": "0.61.2",
+      "scope": "runtime",
+      "declared_in": "yazi-shim/Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "base64",
+      "declared": "0.23.1",
+      "resolved": "0.23.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "bitflags",
+      "declared": "2.13.2",
+      "resolved": "2.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "thiserror",
+      "declared": "2.0.21",
+      "resolved": "2.0.21",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "signal-hook",
+      "declared": "0.4.6",
+      "resolved": "0.4.6",
+      "scope": "runtime",
+      "declared_in": "yazi-term/Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "rustix",
+      "declared": "1.1.6",
+      "resolved": "1.1.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-term",
+      "name": "windows-sys",
+      "declared": "0.61.2",
+      "resolved": "0.61.2",
+      "scope": "runtime",
+      "declared_in": "yazi-term/Cargo.toml"
+    },
+    {
+      "unit": "yazi-tty",
+      "name": "base64",
+      "declared": "0.23.1",
+      "resolved": "0.23.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-tty",
+      "name": "bitflags",
+      "declared": "2.13.2",
+      "resolved": "2.13.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-tty",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-tty",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-tty",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-tty",
+      "name": "rustix",
+      "declared": "1.1.6",
+      "resolved": "1.1.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-tty",
+      "name": "windows-sys",
+      "declared": "0.61.2",
+      "resolved": "0.61.2",
+      "scope": "runtime",
+      "declared_in": "yazi-tty/Cargo.toml"
+    },
+    {
+      "unit": "yazi-tui",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-tui",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-tui",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-version",
+      "name": "vergen-gitcl",
+      "declared": "10.1.0",
+      "resolved": "10.1.0",
+      "scope": "build",
+      "declared_in": "yazi-version/Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "chrono",
+      "declared": "0.4.45",
+      "resolved": "0.4.45",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "deadpool",
+      "declared": "0.13.1",
+      "resolved": "0.13.1",
+      "scope": "runtime",
+      "declared_in": "yazi-vfs/Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "either",
+      "declared": "1.19.0",
+      "resolved": "1.19.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "foldhash",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "pin-project",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "rand",
+      "declared": "0.10.4",
+      "resolved": "0.10.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "russh",
+      "declared": "0.65.4",
+      "resolved": "0.65.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "scopeguard",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "tokio-util",
+      "declared": "0.7.20",
+      "resolved": "0.7.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-vfs",
+      "name": "typed-path",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-watcher",
+      "name": "foldhash",
+      "declared": "0.2.0",
+      "resolved": "0.2.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-watcher",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-watcher",
+      "name": "hashbrown",
+      "declared": "0.17.2",
+      "resolved": "0.17.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-watcher",
+      "name": "notify",
+      "declared": "9.0.0",
+      "resolved": "9.0.0",
+      "scope": "runtime",
+      "declared_in": "yazi-watcher/Cargo.toml"
+    },
+    {
+      "unit": "yazi-watcher",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-watcher",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-watcher",
+      "name": "tokio-stream",
+      "declared": "0.1.19",
+      "resolved": "0.1.19",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-watcher",
+      "name": "tokio-util",
+      "declared": "0.7.20",
+      "resolved": "0.7.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "anyhow",
+      "declared": "1.0.105",
+      "resolved": "1.0.105",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "dyn-clone",
+      "declared": "1.0.20",
+      "resolved": "1.0.20",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "futures",
+      "declared": "0.3.34",
+      "resolved": "0.3.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "inventory",
+      "declared": "0.3.25",
+      "resolved": "0.3.25",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "mlua",
+      "declared": "0.12.3",
+      "resolved": "0.12.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "parking_lot",
+      "declared": "0.13.0",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "ratatui-core",
+      "declared": "0.1.2",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "ratatui-widgets",
+      "declared": "0.3.2",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": "0.28.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "tokio",
+      "declared": "1.54.1",
+      "resolved": "1.54.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "tokio-stream",
+      "declared": "0.1.19",
+      "resolved": "0.1.19",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "unicode-width",
+      "declared": "0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "yazi-widgets",
+      "name": "clipboard-win",
+      "declared": "5.4.3",
+      "resolved": "5.4.3",
+      "scope": "runtime",
+      "declared_in": "yazi-widgets/Cargo.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Ratatui",
+      "unit": "yazi-actor",
+      "evidence": "yazi-actor/Cargo.toml#L51"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-actor",
+      "evidence": "yazi-actor/Cargo.toml#L53"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-actor",
+      "evidence": "yazi-actor/Cargo.toml#L17"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-adapter",
+      "evidence": "yazi-adapter/Cargo.toml#L35"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-adapter",
+      "evidence": "yazi-adapter/Cargo.toml#L37"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-binding",
+      "evidence": "yazi-binding/Cargo.toml#L42"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-binding",
+      "evidence": "yazi-binding/Cargo.toml#L36"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-binding",
+      "evidence": "yazi-binding/Cargo.toml#L17"
+    },
+    {
+      "name": "clap",
+      "unit": "yazi-boot",
+      "evidence": "yazi-boot/Cargo.toml#L22"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-cli",
+      "evidence": "yazi-cli/Cargo.toml#L38"
+    },
+    {
+      "name": "clap",
+      "unit": "yazi-cli",
+      "evidence": "yazi-cli/Cargo.toml#L32"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-config",
+      "evidence": "yazi-config/Cargo.toml#L34"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-config",
+      "evidence": "yazi-config/Cargo.toml#L40"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-config",
+      "evidence": "yazi-config/Cargo.toml#L33"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-core",
+      "evidence": "yazi-core/Cargo.toml#L42"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-core",
+      "evidence": "yazi-core/Cargo.toml#L48"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-core",
+      "evidence": "yazi-core/Cargo.toml#L17"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-dds",
+      "evidence": "yazi-dds/Cargo.toml#L38"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-dds",
+      "evidence": "yazi-dds/Cargo.toml#L17"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-emulator",
+      "evidence": "yazi-emulator/Cargo.toml#L25"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-ffi",
+      "evidence": "yazi-ffi/Cargo.toml#L29"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-ffi",
+      "evidence": "yazi-ffi/Cargo.toml#L24"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-fm",
+      "evidence": "yazi-fm/Cargo.toml#L51"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-fm",
+      "evidence": "yazi-fm/Cargo.toml#L54"
+    },
+    {
+      "name": "clap",
+      "unit": "yazi-fm",
+      "evidence": "yazi-fm/Cargo.toml#L47"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-fm",
+      "evidence": "yazi-fm/Cargo.toml#L17"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-fs",
+      "evidence": "yazi-fs/Cargo.toml#L46"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-fs",
+      "evidence": "yazi-fs/Cargo.toml#L37"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-headless",
+      "evidence": "yazi-headless/Cargo.toml#L29"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-parser",
+      "evidence": "yazi-parser/Cargo.toml#L40"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-parser",
+      "evidence": "yazi-parser/Cargo.toml#L44"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-parser",
+      "evidence": "yazi-parser/Cargo.toml#L17"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-plugin",
+      "evidence": "yazi-plugin/Cargo.toml#L49"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-plugin",
+      "evidence": "yazi-plugin/Cargo.toml#L54"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-plugin",
+      "evidence": "yazi-plugin/Cargo.toml#L17"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-proxy",
+      "evidence": "yazi-proxy/Cargo.toml#L27"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-runner",
+      "evidence": "yazi-runner/Cargo.toml#L39"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-runner",
+      "evidence": "yazi-runner/Cargo.toml#L17"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-scheduler",
+      "evidence": "yazi-scheduler/Cargo.toml#L42"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-scheduler",
+      "evidence": "yazi-scheduler/Cargo.toml#L17"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-sftp",
+      "evidence": "yazi-sftp/Cargo.toml#L23"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-shared",
+      "evidence": "yazi-shared/Cargo.toml#L40"
+    },
+    {
+      "name": "clap",
+      "unit": "yazi-shared",
+      "evidence": "yazi-shared/Cargo.toml#L23"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-shared",
+      "evidence": "yazi-shared/Cargo.toml#L30"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-shim",
+      "evidence": "yazi-shim/Cargo.toml#L36"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-shim",
+      "evidence": "yazi-shim/Cargo.toml#L42"
+    },
+    {
+      "name": "clap",
+      "unit": "yazi-shim",
+      "evidence": "yazi-shim/Cargo.toml#L26"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-shim",
+      "evidence": "yazi-shim/Cargo.toml#L17"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-term",
+      "evidence": "yazi-term/Cargo.toml#L30"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-term",
+      "evidence": "yazi-term/Cargo.toml#L25"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-tty",
+      "evidence": "yazi-tty/Cargo.toml#L25"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-tty",
+      "evidence": "yazi-tty/Cargo.toml#L23"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-tui",
+      "evidence": "yazi-tui/Cargo.toml#L26"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-tui",
+      "evidence": "yazi-tui/Cargo.toml#L27"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-vfs",
+      "evidence": "yazi-vfs/Cargo.toml#L29"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-vfs",
+      "evidence": "yazi-vfs/Cargo.toml#L35"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-watcher",
+      "evidence": "yazi-watcher/Cargo.toml#L30"
+    },
+    {
+      "name": "Ratatui",
+      "unit": "yazi-widgets",
+      "evidence": "yazi-widgets/Cargo.toml#L34"
+    },
+    {
+      "name": "Tokio",
+      "unit": "yazi-widgets",
+      "evidence": "yazi-widgets/Cargo.toml#L38"
+    },
+    {
+      "name": "mlua",
+      "unit": "yazi-widgets",
+      "evidence": "yazi-widgets/Cargo.toml#L17"
+    }
+  ],
+  "services": [
+    {
+      "name": "GitHub",
+      "kind": "scm",
+      "evidence": "yazi-cli/src/package/dependency.rs#L32"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/test.yml#L1"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "automation",
+      "evidence": ".github/dependabot.yml#L1"
+    },
+    {
+      "name": "Cachix",
+      "kind": "cache",
+      "evidence": ".github/workflows/cachix.yml#L24"
+    },
+    {
+      "name": "Snap Store",
+      "kind": "distribution",
+      "evidence": ".github/workflows/draft.yml#L215"
+    },
+    {
+      "name": "WinGet",
+      "kind": "distribution",
+      "evidence": ".github/workflows/publish.yml#L51"
+    },
+    {
+      "name": "GitHub Container Registry",
+      "kind": "registry",
+      "evidence": ".github/workflows/draft.yml#L109"
+    },
+    {
+      "name": "crates.io",
+      "kind": "registry",
+      "evidence": "yazi-build/build.rs#L22"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "Five crates run build.rs scripts (yazi-build/build.rs clones GitHub and runs cargo run on crates.io installs, yazi-version/build.rs invokes git via vergen-gitcl, yazi-fs/build.rs emits cfg_aliases, yazi-fm/build.rs and yazi-cli/build.rs validate build paths), yazi-codegen is a proc-macro crate, native C crates (vendored Lua 5.5 via mlua, tikv-jemalloc-sys, onig_sys) compile C code, and Cargo.toml patches ratatui-core from a GitHub git branch."
+  },
+  "connections": [
+    {
+      "kind": "ipc-socket",
+      "key": "$XDG_RUNTIME_DIR/yazi+<uid>/.dds.sock",
+      "provided_by": [
+        "yazi-dds",
+        "yazi-fm"
+      ],
+      "used_by": [
+        "yazi-cli",
+        "yazi-fm"
+      ],
+      "evidence": [
+        "yazi-dds/src/stream.rs",
+        "yazi-dds/src/server.rs",
+        "yazi-cli/src/dds/shot.rs"
+      ]
+    },
+    {
+      "kind": "cli-invocation",
+      "key": "ya pub / ya emit",
+      "provided_by": [
+        "yazi-cli"
+      ],
+      "used_by": [
+        "yazi-config",
+        "yazi-actor",
+        "yazi-scheduler"
+      ],
+      "evidence": [
+        "yazi-config/preset/yazi-default.toml",
+        "yazi-actor/src/mgr/open_do.rs",
+        "yazi-cli/src/main.rs"
+      ]
+    },
+    {
+      "kind": "build-runner",
+      "key": "cargo xtask",
+      "provided_by": [
+        "yazi-build"
+      ],
+      "used_by": [
+        "yazi-fm",
+        "yazi-cli",
+        "yazi-packing"
+      ],
+      "evidence": [
+        ".cargo/config.toml",
+        "yazi-build/src/dest.rs",
+        "scripts/build.sh"
+      ]
+    }
+  ],
+  "traps": [
+    "Root Cargo.toml is a virtual workspace manifest with glob members = ['yazi-*'] and default-members = ['yazi-fm', 'yazi-cli']; root '.' is not a Cargo crate.",
+    "Binary names differ from crate names: yazi-fm compiles binary 'yazi' and yazi-cli compiles binary 'ya'.",
+    "Cargo.toml overrides ratatui-core via [patch.crates-io] pointing to https://github.com/yazi-rs/ratatui.git branch fix_buffer_diff_wide_cells.",
+    "Shared dependency versions, edition, rust-version, and license live in root Cargo.toml ([workspace.dependencies] and [workspace.package]) and are inherited by all 32 members.",
+    "yazi-build/build.rs clones https://github.com/sxyazi/yazi.git and spawns cargo run when built from a crates.io or git checkout path; yazi-fm/build.rs and yazi-cli/build.rs panic in those paths or on Windows release profile.",
+    "yazi-packing is an empty library crate whose manifest holds [package.metadata.deb] metadata for cargo-deb packaging.",
+    "yazi-codegen is a proc-macro crate (lib.proc-macro = true).",
+    "yazi-plugin/preset/ embeds Lua 5.5 UI components and preset plugins into the binary at compile time via yazi-macro.",
+    "assets/completions/_yazi and assets/completions/_ya are extensionless Zsh completion scripts that invoke yazi --completion=zsh and ya cmp at runtime."
+  ],
+  "cases": [
+    "workspace-glob",
+    "virtual-root",
+    "nested-module",
+    "name-mismatch",
+    "inherited-settings",
+    "locked-versions",
+    "version-indirect",
+    "internal-link",
+    "git-dependency",
+    "build-variants",
+    "build-only-dependency",
+    "documentation-tree",
+    "binary-file",
+    "needs-build",
+    "undeclared-connections",
+    "framework-per-unit",
+    "ambiguous-extension",
+    "dot-folder-facts"
+  ]
+}

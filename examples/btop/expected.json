@@ -1,0 +1,432 @@
+{
+  "languages": [
+    {
+      "path": "src/main.cpp",
+      "language": "C++"
+    },
+    {
+      "path": "src/btop.hpp",
+      "language": "C++"
+    },
+    {
+      "path": "src/config.h.in",
+      "language": "C++"
+    },
+    {
+      "path": "src/openbsd/sysctlbyname.h",
+      "language": "C++"
+    },
+    {
+      "path": "src/openbsd/internal.h",
+      "language": "C++"
+    },
+    {
+      "path": "src/linux/intel_gpu_top/intel_gpu_top.c",
+      "language": "C"
+    },
+    {
+      "path": "src/linux/intel_gpu_top/intel_gpu_top.h",
+      "language": "C"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "src/linux/intel_gpu_top/CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "tests/CMakeLists.txt",
+      "language": "CMake"
+    },
+    {
+      "path": "cmake/Findkvm.cmake",
+      "language": "CMake"
+    },
+    {
+      "path": "Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "snap/snapcraft.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/renovate.json5",
+      "language": "JSON5"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "include/fmt/",
+      "why": "vendored"
+    },
+    {
+      "path": "include/widechar_width.hpp",
+      "why": "vendored"
+    },
+    {
+      "path": "Img/alt.png",
+      "why": "binary"
+    },
+    {
+      "path": "Img/help-menu.png",
+      "why": "binary"
+    },
+    {
+      "path": "Img/icon.png",
+      "why": "binary"
+    },
+    {
+      "path": "Img/logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "Img/main-menu.png",
+      "why": "binary"
+    },
+    {
+      "path": "Img/normal.png",
+      "why": "binary"
+    },
+    {
+      "path": "Img/options-menu.png",
+      "why": "binary"
+    },
+    {
+      "path": "Img/tty.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "libbtop",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [
+        "igt"
+      ],
+      "config": {
+        "include_dirs": [
+          "include"
+        ],
+        "build_tags": [
+          "FMT_HEADER_ONLY",
+          "_FILE_OFFSET_BITS=64",
+          "_GLIBCXX_ASSERTIONS",
+          "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG",
+          "GPU_SUPPORT",
+          "RSMI_STATIC",
+          "STATIC_BUILD"
+        ]
+      }
+    },
+    {
+      "name": "btop",
+      "kind": "cmake-target",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [
+        "libbtop"
+      ],
+      "config": {
+        "entry_files": [
+          "src/main.cpp"
+        ]
+      }
+    },
+    {
+      "name": "igt",
+      "kind": "cmake-target",
+      "root": "src/linux/intel_gpu_top",
+      "manifest": "src/linux/intel_gpu_top/CMakeLists.txt",
+      "source_roots": [
+        "src/linux/intel_gpu_top"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "libbtop_test",
+      "kind": "cmake-target",
+      "root": "tests",
+      "manifest": "tests/CMakeLists.txt",
+      "source_roots": [],
+      "depends_on": [
+        "libbtop"
+      ],
+      "config": {
+        "include_dirs": [
+          "src"
+        ]
+      }
+    },
+    {
+      "name": "btop_test",
+      "kind": "cmake-target",
+      "root": "tests",
+      "manifest": "tests/CMakeLists.txt",
+      "source_roots": [
+        "tests"
+      ],
+      "depends_on": [
+        "libbtop_test"
+      ],
+      "config": {
+        "entry_files": [
+          "tests/cpu_names.cpp",
+          "tests/tools.cpp"
+        ]
+      }
+    },
+    {
+      "name": "btop",
+      "kind": "make-target",
+      "root": ".",
+      "manifest": "Makefile",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/main.cpp"
+        ],
+        "include_dirs": [
+          "include",
+          "src"
+        ],
+        "build_tags": [
+          "FMT_HEADER_ONLY",
+          "_GLIBCXX_ASSERTIONS",
+          "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG",
+          "_FILE_OFFSET_BITS=64",
+          "GPU_SUPPORT",
+          "BTOP_DEBUG",
+          "STATIC_BUILD",
+          "RSMI_STATIC",
+          "SNAPPED"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "cmake",
+      "version": "3.25",
+      "declared_in": "CMakeLists.txt#cmake_minimum_required"
+    },
+    {
+      "tool": "c++",
+      "version": "23",
+      "declared_in": "CMakeLists.txt#CMAKE_CXX_STANDARD"
+    },
+    {
+      "tool": "c++",
+      "version": "23",
+      "declared_in": "Makefile#REQFLAGS"
+    },
+    {
+      "tool": "gcc",
+      "version": "14",
+      "declared_in": ".github/workflows/cmake.yml#jobs.linux.strategy.matrix"
+    },
+    {
+      "tool": "gcc",
+      "version": "16",
+      "declared_in": ".github/workflows/cmake.yml#jobs.linux.strategy.matrix"
+    },
+    {
+      "tool": "clang",
+      "version": "21",
+      "declared_in": ".github/workflows/cmake.yml#jobs.linux.strategy.matrix"
+    },
+    {
+      "tool": "clang",
+      "version": "23",
+      "declared_in": ".github/workflows/cmake.yml#jobs.linux.strategy.matrix"
+    },
+    {
+      "tool": "gcc",
+      "version": "16",
+      "declared_in": ".github/workflows/ci.yml#jobs.osx"
+    },
+    {
+      "tool": "gcc",
+      "version": "16",
+      "declared_in": ".github/workflows/ci.yml#jobs.freebsd.strategy.matrix"
+    },
+    {
+      "tool": "clang",
+      "version": "23",
+      "declared_in": ".github/workflows/ci.yml#jobs.freebsd.strategy.matrix"
+    },
+    {
+      "tool": "gcc",
+      "version": "14",
+      "declared_in": ".github/workflows/ci.yml#jobs.netbsd"
+    },
+    {
+      "tool": "gcc",
+      "version": "14",
+      "declared_in": ".github/workflows/cmake.yml#jobs.netbsd"
+    },
+    {
+      "tool": "gcc",
+      "version": "14",
+      "declared_in": ".github/workflows/cmake.yml#jobs.netbsd"
+    },
+    {
+      "tool": "gcc",
+      "version": "14",
+      "declared_in": "snap/snapcraft.yaml#parts.btop.make-parameters"
+    },
+    {
+      "tool": "node",
+      "version": "20.x",
+      "declared_in": ".github/workflows/test-snap-can-build.yml#jobs.build.strategy.matrix.node-version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "libbtop_test",
+      "name": "googletest",
+      "declared": "v1.17.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/CMakeLists.txt#FetchContent_Declare"
+    },
+    {
+      "unit": "libbtop",
+      "name": "Threads",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "libbtop",
+      "name": "devstat",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "libbtop",
+      "name": "kvm",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "libbtop",
+      "name": "elf",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "libbtop",
+      "name": "proplib",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "libbtop",
+      "name": "CoreFoundation",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "libbtop",
+      "name": "IOKit",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "libbtop",
+      "name": "IOReport",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    },
+    {
+      "unit": "libbtop",
+      "name": "rocm_smi64",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "CMakeLists.txt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "GoogleTest",
+      "unit": "btop_test",
+      "evidence": "tests/CMakeLists.txt#L19"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": true,
+    "reason": "generating compile_commands.json and config.h (from src/config.h.in) requires cmake configure (which runs git rev-parse, C++23 feature checks, and FetchContent for googletest) or GNU Make (which runs shell probes for platform, arch, compiler flags, and sed); Daodan runs builds only in a container"
+  },
+  "traps": [
+    "parallel GNU Makefile and CMakeLists.txt at root '.' both build the btop binary over src/ using C++23 (CMAKE_CXX_STANDARD 23 and -std=c++23, plus explicit CMake checks for std::optional::and_then, std::expected, std::ranges::to, and std::string::contains)",
+    "CMake forbids in-source builds at CMakeLists.txt:9-11 so it does not overwrite the root Makefile",
+    "include/fmt/ vendors {fmt} v12.0.0 (FMT_HEADER_ONLY) and include/widechar_width.hpp vendors a generated Unicode 17.0.0 character width table from ridiculousfish/widecharwidth",
+    "src/linux/intel_gpu_top/ adapts C PMU/DRM sources from igt-gpu-tools (commit in source.txt) plus btop's intel_name_lookup_shim.c into the CMake OBJECT library igt (compiled only when LINUX and BTOP_GPU are enabled, or on linux x86_64 non-static Make builds)",
+    "five OS-specific collector directories exist under src/ (linux, osx, freebsd, openbsd, netbsd); only one is compiled per target OS, and src/openbsd/ includes a Brian Callahan sysctlbyname C++ shim with .h headers (sysctlbyname.h, internal.h)",
+    "src/config.h.in is a C++23 header template configured at build time into config.h with GIT_COMMIT, COMPILER, COMPILER_VERSION, and CONFIGURE_COMMAND",
+    "Linux GPU monitoring dynamically loads libnvidia-ml.so and librocm_smi64.so at runtime via dlopen/dlsym (with an optional static ROCm SMI build expecting an external, absent lib/rocm_smi_lib checkout when BTOP_RSMI_STATIC or RSMI_STATIC=true)",
+    "tests/CMakeLists.txt declares GoogleTest via FetchContent (v1.17.0 with FIND_PACKAGE_ARGS NAMES GTest), gated by CMake's BUILD_TESTING (default ON), but .github/workflows/cmake.yml explicitly passes -DBUILD_TESTING=OFF so CI never compiles or runs unit tests",
+    "btop's TUI uses direct ANSI/VT100 escape sequences and POSIX termios rather than ncurses or any external UI framework",
+    "snap/snapcraft.yaml builds with Makefile ADDFLAGS=\"-D SNAPPED\", while macOS and BSD collectors check the runtime environment variable BTOP_SNAPPED",
+    "custom CMake Find modules in cmake/ locate BSD system libraries (devstat, elf, kvm, proplib), and lowdown is optionally invoked by both CMake and Make to render manpage.md into btop.1"
+  ],
+  "cases": [
+    "shared-root",
+    "shared-name",
+    "targets-as-units",
+    "nested-module",
+    "file-in-several-units",
+    "build-variants",
+    "build-generates-code",
+    "version-matrix",
+    "ambiguous-extension",
+    "git-dependency",
+    "no-lockfile",
+    "vendored-code",
+    "binary-file",
+    "needs-build",
+    "test-only-framework",
+    "dot-folder-facts"
+  ]
+}

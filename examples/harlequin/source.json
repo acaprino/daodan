@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/tconbeer/harlequin",
+  "commit": "96c2b011247b1a9a011b21c3cb7afe9e358353e5",
+  "licence": "MIT",
+  "why": "Python Textual terminal SQL IDE with a companion headless CLI (hsql), warm Unix-socket sessions, bundled DuckDB and SQLite adapter plugins, SSH tunneling, S3 catalog browsing, and an empty PyPI metapackage."
+}

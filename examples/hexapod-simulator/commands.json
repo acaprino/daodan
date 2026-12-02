@@ -1,0 +1,464 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "hexapod-simulator",
+  "commit": "35d83a83880e633ce13489d14ab1b19048332f51",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:9",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": ".travis.yml:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": ".travis.yml:6"
+          }
+        ]
+      },
+      "what": "Installs the pinned Python packages from requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "codecov"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:10",
+      "has": "pip install codecov",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".travis.yml:6"
+          }
+        ]
+      },
+      "what": "Installs the codecov uploader CLI for CI coverage reporting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "py_compile",
+        "./*/*.py",
+        "./*.py",
+        "./*/*/*.py"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:12",
+      "has": "python -m py_compile ./*/*.py ./*.py ./*/*/*.py",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".travis.yml:9"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "codecov"
+          ],
+          "declared_in": ".travis.yml:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".travis.yml:6"
+          }
+        ]
+      },
+      "what": "Byte-compiles all Python source files across the repository in CI to catch syntax errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "py_compile",
+        "./*/*.py",
+        "./*.py",
+        "./*/*/*.py"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "checker:4",
+      "has": "python -m py_compile ./*/*.py ./*.py ./*/*/*.py",
+      "inside": "checker",
+      "what": "Byte-compiles all Python source files as part of the local checker script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "coverage",
+        "run",
+        "-m",
+        "pytest"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:16",
+      "has": "coverage run -m pytest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".travis.yml:9"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "codecov"
+          ],
+          "declared_in": ".travis.yml:10"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "py_compile",
+            "./*/*.py",
+            "./*.py",
+            "./*/*/*.py"
+          ],
+          "declared_in": ".travis.yml:12"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".travis.yml:6"
+          },
+          {
+            "name": "coverage",
+            "at": ".travis.yml:16"
+          },
+          {
+            "name": "pytest",
+            "at": ".travis.yml:16"
+          }
+        ]
+      },
+      "what": "Runs the pytest unit test suite under coverage tracking in Travis CI.",
+      "note": "Neither pytest nor coverage is listed in requirements.txt; Travis CI Python images or codecov provide them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pytest"
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "checker:3",
+      "has": "python -m pytest",
+      "inside": "checker",
+      "needs": {
+        "tools": [
+          {
+            "name": "pytest",
+            "at": "checker:3"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": ".travis.yml:9"
+          }
+        ]
+      },
+      "what": "Runs the pytest unit test suite for kinematics, inverse kinematics, patterns, and settings.",
+      "note": "pytest is not in requirements.txt and must be installed in the environment; .travis.yml:15 has the same command commented out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web simulator",
+      "root": ".",
+      "argv": [
+        "gunicorn",
+        "index:server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Procfile:1",
+      "has": "web: gunicorn index:server",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": ".travis.yml:9"
+          }
+        ]
+      },
+      "what": "Starts the Dash web simulator under Gunicorn using the Flask WSGI server exported by index.py.",
+      "note": "Procfile:1 does not pass --bind; Gunicorn defaults to port 8000 or uses the hosting platform's PORT.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web simulator",
+      "root": ".",
+      "argv": [
+        "python",
+        "index.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:58",
+      "has": "python index.py",
+      "configured_in": "index.py:92",
+      "port": 8050,
+      "port_in": "README.md:59",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".travis.yml:9"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": ".travis.yml:9"
+          }
+        ]
+      },
+      "what": "Starts the Dash web simulator locally on http://127.0.0.1:8050/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web simulator",
+      "root": ".",
+      "argv": [
+        "python",
+        "index.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:58",
+      "has": "python index.py",
+      "configured_in": "index.py:92",
+      "port": 8050,
+      "port_in": "README.md:59",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".travis.yml:9"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -r requirements.txt",
+            "at": ".travis.yml:9"
+          }
+        ]
+      },
+      "what": "Starts the complete single-process hexapod simulator locally on port 8050 (no external database or worker required).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Web simulator",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "debugpy",
+        "--listen",
+        "5678",
+        "index.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8050,
+      "port_in": "README.md:59",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".travis.yml:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "debugpy",
+            "at": "index.py:92"
+          }
+        ]
+      },
+      "rests_on": [
+        "index.py:92",
+        "settings.py:34",
+        "README.md:58",
+        "README.md:59"
+      ],
+      "why": "debugpy is the documented Python debugger attachment; settings.DEBUG_MODE is False by default (settings.py:34), so Dash does not spawn a reloader child process.",
+      "what": "Starts the Dash web simulator under debugpy listening for a debugger on port 5678.",
+      "note": "debugpy is not in requirements.txt and must be installed separately.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "secret_key",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "app.py:9",
+      "required": false,
+      "default_in": "app.py:9",
+      "set_in": [],
+      "what": "Flask secret key assigned to server.secret_key; falls back to a hardcoded default literal in app.py when unset."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": ".",
+      "what": "the simulator has no login or authentication",
+      "why": "no page, callback, or external identity provider checks credentials; all four simulator pages are publicly accessible"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ".",
+      "what": "the Dash web interface has no browser or callback tests",
+      "why": "tests/ covers only hexapod kinematics, inverse kinematics, uniform leg patterns, and settings defaults"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": ".",
+      "what": "port of gunicorn index:server in Procfile",
+      "why": "Procfile:1 passes no --bind flag; Gunicorn's default port or the hosting platform's PORT decides"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "hardcoded fallback default for secret_key at app.py:9",
+      "why": "os.environ.get supplies a literal fallback when secret_key is unset; its value was not copied"
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "black . (checker:2), flake8 ./*/*.py ./*.py ./*/*/*.py (.travis.yml:13, checker:5), pylint ./*.py */*.py */*/*.py ... (.travis.yml:14, checker:6), coverage report -m (.travis.yml:17), codecov (.travis.yml:21), and the combined checker script (checker:1)",
+      "why": "code formatting, linting, coverage reporting, and upload steps are none of the five command kinds"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "which hosting platform executes Procfile",
+      "why": "Procfile:1 declares web: gunicorn index:server without naming a platform"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "how pytest, coverage, and black are installed locally",
+      "why": "requirements.txt omits pytest, coverage, codecov, and black; .travis.yml installs only codecov beyond requirements.txt"
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "publishing external_css/dark.css and external_css/light.css to GitHub Pages",
+      "why": "style_settings.py:3-4 loads stylesheets from mithi.github.io/hexapod-robot-simulator/, and no script or workflow in this repository deploys them"
+    }
+  ]
+}

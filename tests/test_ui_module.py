@@ -321,11 +321,11 @@ def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
 
     report = json.loads((out_dir / "report.json").read_text(encoding="utf-8"))
     assert report["schema"] == builder.DATASET_SCHEMA
-    assert report["projects"] >= 165
+    assert report["projects"] >= 170
     assert report["no_ui_projects"] >= 35
     assert set(report["surfaces"]) == set(ui.SURFACES)
     for rare in ("tui", "desktop", "webview", "ios", "android", "windows"):
-        assert report["surfaces"][rare] >= 15, rare
+        assert report["surfaces"][rare] >= 17, rare
     assert set(report["kinds"]) == set(ui.UI_KINDS)
     assert report["kinds"]["workbench"] >= 15
     assert report["grounding_pct"] == 100.0
@@ -333,12 +333,21 @@ def test_ui_dataset_v2_validates_with_zero_leakage_and_balanced_splits():
     assert report["commands_valid"] == report["commands_total"]
     assert sum(report["splits"].values()) == report["projects"]
 
-    all_ids = {
-        json.loads(ln)["id"]
+    all_recs = [
+        json.loads(ln)
         for ln in (out_dir / "all.jsonl").read_text(encoding="utf-8").splitlines()
         if ln.strip()
-    }
-    assert {"codex-monitor", "geolibre", "tududi", "czkawka", "flameshot", "halloy", "screentogif", "winui-gallery", "blueprint"} <= all_ids
+    ]
+    all_ids = {r["id"] for r in all_recs}
+    assert {
+        "codex-monitor", "geolibre", "tududi", "czkawka", "flameshot", "halloy",
+        "screentogif", "jjui", "yazi", "pdfsam", "winui-gallery", "blueprint",
+    } <= all_ids
+    assert all(
+        not (t["technology"] == "tauri" and t["surface"] == "desktop")
+        for r in all_recs
+        for t in r["output"]["targets"]
+    )
 
     for split_name in ("train", "val", "test"):
         recs = [json.loads(ln) for ln in (out_dir / f"{split_name}.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -359,7 +368,10 @@ def test_dataset_builder_helpers_trim_manifests_and_fix_surface_labels():
     assert builder._infer_missing_surface("win-app", {"interface": "Windows app", "surface": None, "argv": []}) == "windows"
     assert builder._is_secret_path(".env") is True
     assert builder._is_secret_path(".env.example") is False
-    assert builder._path_tier("src-tauri/tauri.windows.conf.json", set()) == 3
+    assert builder._path_tier("src-tauri/tauri.windows.conf.json", set()) == 1
+    assert builder._path_tier(".storybook/main.ts", set()) == 1
+    assert builder._path_tier("mkdocs.yml", set()) == 1
+    assert builder._path_tier("e2e/addons/package.json", set()) == 4
     assert builder._path_tier("src/services/tauri.ts", set()) is None
     assert builder._path_tier("Procfile.dev", set()) == 1
 
@@ -369,15 +381,90 @@ def test_dataset_builder_helpers_trim_manifests_and_fix_surface_labels():
     assert trimmed["scripts"] == {"dev": "vite"}
     assert trimmed["dependencies"] == ["react"]
 
+    huge_scripts = {f"lint:pkg-{i}": f"eslint --config long/path/to/config/{i} {'x' * 55}" for i in range(45)}
+    huge_scripts["dev"] = "vite --port 5173"
+    huge_scripts["storybook"] = "storybook dev -p 6006"
     large_pkg = json.dumps({
-        "name": "big",
-        "scripts": {f"s{i}": f"echo {'x' * 50}" for i in range(25)},
+        "name": "monorepo-root",
+        "scripts": huge_scripts,
         "dependencies": {f"dep-{i}": "1.0.0" for i in range(30)},
         "devDependencies": {f"dev-dep-very-long-package-name-{i}": "1.0.0" for i in range(30)},
     })
     large_trimmed = builder._trim_package_json(large_pkg)
     assert len(large_trimmed) <= builder.MAX_GENERIC_CHARS
-    assert json.loads(large_trimmed)["scripts"]["s0"].startswith("echo ")
+    parsed_large = json.loads(large_trimmed)
+    assert parsed_large["scripts"]["dev"] == "vite --port 5173"
+    assert parsed_large["scripts"]["storybook"] == "storybook dev -p 6006"
+
+    composer = json.dumps({
+        "name": "acme/web",
+        "description": "x" * 2500,
+        "scripts": {"dev": "php artisan dev"},
+        "require": {"laravel/framework": "^11.0"},
+    })
+    composer_trimmed = builder._trim_composer_json(composer)
+    assert len(composer_trimmed) <= builder.MAX_GENERIC_CHARS
+    assert json.loads(composer_trimmed)["scripts"] == {"dev": "php artisan dev"}
+
+    pbxproj = "\n".join([
+        "// !$*UTF8*$!",
+        "/* Begin PBXBuildFile section */",
+        *(f"\t\tA0B1C2D3E4F5{i:04d} = {{isa = PBXBuildFile; fileRef = 11223344{i:04d}; }};" for i in range(60)),
+        "\t\t\t\tPRODUCT_NAME = DemoApp;",
+        "\t\t\t\tSDKROOT = iphoneos;",
+        "\t\t\t\tSUPPORTED_PLATFORMS = \"iphoneos iphonesimulator\";",
+        "\t\t\t\tSDKROOT = iphoneos;",
+    ])
+    pbx_trimmed = builder._trim_pbxproj(pbxproj)
+    assert len(pbx_trimmed) <= builder.MAX_PBXPROJ_CHARS
+    assert "SDKROOT = iphoneos;" in pbx_trimmed
+    assert "PBXBuildFile" not in pbx_trimmed
+
+    doc = "\n".join([
+        "# Install",
+        "```bash\n" + "\n".join(f"echo install step {i} {'y' * 60}" for i in range(50)) + "\n```",
+        "# Running locally",
+        "```bash\n./gradlew :desktop:run\n```",
+    ])
+    doc_trimmed = builder._trim_doc(doc)
+    assert len(doc_trimmed) <= builder.MAX_README_CHARS
+    assert "./gradlew :desktop:run" in doc_trimmed
+
+    assert builder._has_unrunnable_arg(("./run.sh", "--team", "<TEAM_ID>")) is True
+    assert builder._has_unrunnable_arg(("celery", "-b", "${CELERY_BROKER}")) is True
+    assert builder._has_unrunnable_arg(("dotnet", "run", "/absolute/path/to/app")) is True
+    assert builder._has_unrunnable_arg(("java", "@/home/app/jvm-args", "-jar", "app.jar")) is True
+    assert builder._has_unrunnable_arg(("npm", "run", "dev")) is False
+
+    assert builder._grounded_port(3000, "web", ("npm", "run", "dev"), "vite --port 5173") is None
+    assert builder._grounded_port(5173, "web", ("npm", "run", "dev"), "vite --port 5173") == 5173
+    assert builder._grounded_port(8080, "web", ("./app", "--port", "8080"), "unrelated") == 8080
+    assert builder._grounded_port(8080, "tui", ("./app",), "port 8080 in readme") is None
+
+    assert builder._canonical_surface("desktop", "tauri") == "webview"
+    assert builder._canonical_surface("desktop", "electron") == "webview"
+    assert builder._canonical_surface("ios", "tauri") == "ios"
+    assert builder._canonical_tech("reactemail") == "react-email"
+    assert builder._canonical_tech("qt6") == "qt"
+    assert builder._canonical_tech("gtk4") == "gtk"
+
+    sig_a = builder._dedup_signature(".", "desktop", "app", ui.StartCommand(argv=("flameshot",), cwd="."))
+    sig_b = builder._dedup_signature(".", "desktop", "app", ui.StartCommand(argv=("flameshot", "gui"), cwd="."))
+    assert sig_a == sig_b
+    sig_npm_a = builder._dedup_signature(".", "web", "app", ui.StartCommand(argv=("npm", "run", "frontend:dev"), cwd="."))
+    sig_npm_b = builder._dedup_signature(".", "web", "app", ui.StartCommand(argv=("npm", "run", "backend:start"), cwd="."))
+    assert sig_npm_a != sig_npm_b
+
+    fake_recs = [
+        {"id": f"org-a-{i}", "repo": f"https://github.com/same-org/repo-{i}", "meta": {"surfaces": ["web"]}}
+        for i in range(2)
+    ] + [
+        {"id": f"solo-{i}", "repo": f"https://github.com/owner-{i}/app", "meta": {"surfaces": ["web"]}}
+        for i in range(8)
+    ]
+    splits = builder.assign_splits(fake_recs)
+    org_a_splits = {name for name, items in splits.items() for r in items if r["id"].startswith("org-a-")}
+    assert len(org_a_splits) == 1
 
 
 def test_dataset_builder_resolves_package_scripts_ranking_and_cross_platform_tech():
@@ -405,7 +492,8 @@ def test_dataset_builder_resolves_package_scripts_ranking_and_cross_platform_tec
     assert rewritten.argv == ("npm", "run", "tauri:dev:win")
     assert rewritten.shell is False
 
-    # Ranking: numeric line order (:7 before :11), dev over preview, non-placeholder over <TEAM_ID>.
+    # Ranking: numeric line order (:7 before :11), dev over preview, non-placeholder over <TEAM_ID>,
+    # native commands over docker/nix, and manifest files over CI workflows.
     vite_dev = builder.CandidateStart(
         interface="Web app", surface="web", unit="web", root="apps/web",
         argv=("vite",), port=5173, declared_in="apps/web/package.json:7", grade="dichiarato", whole_system=False, shell=False,
@@ -415,6 +503,27 @@ def test_dataset_builder_resolves_package_scripts_ranking_and_cross_platform_tec
         argv=("vite", "preview"), port=4173, declared_in="apps/web/package.json:11", grade="dichiarato", whole_system=False, shell=False,
     )
     assert builder._command_rank(vite_dev, valid=True) < builder._command_rank(vite_preview, valid=True)
+
+    native_cand = builder.CandidateStart(
+        interface="Desktop app", surface="desktop", unit="app", root=".",
+        argv=("flameshot",), port=None, declared_in="data/app.desktop:40", grade="dichiarato", whole_system=False, shell=False,
+    )
+    nix_cand = builder.CandidateStart(
+        interface="Desktop app", surface="desktop", unit="app", root=".",
+        argv=("nix", "run"), port=None, declared_in="README.md:10", grade="dichiarato", whole_system=False, shell=False,
+    )
+    assert builder._command_rank(native_cand, valid=True, decl_in_files=False) < builder._command_rank(nix_cand, valid=True, decl_in_files=True)
+
+    composer_cand = builder.CandidateStart(
+        interface="Web player", surface="web", unit="koel", root=".",
+        argv=("php", "artisan", "dev"), port=None, declared_in="composer.json:130", grade="dichiarato", whole_system=False, shell=False,
+    )
+    ci_cand = builder.CandidateStart(
+        interface="Web player", surface="web", unit="koel", root=".",
+        argv=("php", "artisan", "serve", "--port=8000"), port=8000,
+        declared_in=".github/workflows/e2e.yml:40", grade="dichiarato", whole_system=False, shell=False,
+    )
+    assert builder._command_rank(composer_cand, valid=True, decl_in_files=True) < builder._command_rank(ci_cand, valid=True, decl_in_files=False)
 
     ios_clean = builder.CandidateStart(
         interface="Tauri shell", surface="ios", unit="app", root=".",
@@ -428,7 +537,8 @@ def test_dataset_builder_resolves_package_scripts_ranking_and_cross_platform_tec
     )
     assert builder._command_rank(ios_clean, valid=True) < builder._command_rank(ios_placeholder, valid=True)
 
-    # Technology resolution: Tauri on desktop/windows/ios; local Vite on non-shell webview; never script filename.
+    # Technology resolution: Tauri on desktop/windows/ios; local Vite on non-shell webview; never script filename;
+    # specific UI frameworks (pyside6, swiftui) beat generic parent/language fallbacks (qt, kotlin).
     mcp_mod = builder.ModuleRecord(
         node=ui.ModuleNode(name="mcp-app", root="apps/mcp", tool="npm", manifest="apps/mcp/package.json", technologies=("vite",)),
         catalog_techs=frozenset({"vite"}),
@@ -442,6 +552,28 @@ def test_dataset_builder_resolves_package_scripts_ranking_and_cross_platform_tec
     assert builder._resolve_technology(ios_clean, "app", mod, [mod, mcp_mod], stack) == "tauri"
     assert builder._resolve_technology(mcp_cand, "app", mcp_mod, [mod, mcp_mod], stack) == "vite"
     assert builder._resolve_technology(ios_clean, "app", None, [], []) == "ios"
+
+    pyside_mod = builder.ModuleRecord(
+        node=ui.ModuleNode(name="m3u8", root=".", tool="uv", manifest="pyproject.toml",
+                           languages=("python",), technologies=("python", "qt6"), libraries=("pyside6",)),
+        catalog_techs=frozenset({"python", "qt6"}),
+    )
+    pyside_cand = builder.CandidateStart(
+        interface="Desktop app", surface="desktop", unit="m3u8", root=".",
+        argv=("python", "main.py"), port=None, declared_in="README.md:10", grade="dichiarato", whole_system=False, shell=False,
+    )
+    assert builder._resolve_technology(pyside_cand, "app", pyside_mod, [pyside_mod], list(ui.normalize_stack(["qt6"]))) == "pyside6"
+
+    kmp_mod = builder.ModuleRecord(
+        node=ui.ModuleNode(name="people", root=".", tool="gradle", manifest="build.gradle.kts",
+                           languages=("kotlin",), technologies=("kotlin",)),
+        catalog_techs=frozenset({"kotlin"}),
+    )
+    ios_swift_cand = builder.CandidateStart(
+        interface="iOS app", surface="ios", unit="people", root=".",
+        argv=(), port=None, declared_in=None, grade="dichiarato", whole_system=False, shell=False,
+    )
+    assert builder._resolve_technology(ios_swift_cand, "app", kmp_mod, [kmp_mod], list(ui.normalize_stack(["kotlin", "swiftui"]))) == "swiftui"
 
     # Library-backed UI frameworks (iced/gtk4/qt6 stored on module.libraries) beat bare language fallbacks.
     iced_mod = builder.ModuleRecord(

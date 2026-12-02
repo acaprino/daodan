@@ -1,0 +1,1566 @@
+{
+  "case": "pdfsam",
+  "root": "pdfsam-a47cd536-git",
+  "scope": "sistema",
+  "commit": "a47cd53637eb8e7cfecd4b86a6e755b5fbad4a88",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "PDFsam Basic",
+      "type": "altro",
+      "members": ["."],
+      "what": "Cross-platform JavaFX desktop application to merge, split, rotate, extract pages, insert pages, and alternate-mix PDF files, together with its local preferences store, installers, test suites, documentation, and CI/release automation.",
+      "proof": [
+        {"at": "pom.xml:5", "has": "<artifactId>pdfsam-parent</artifactId>"},
+        {"at": "README.md:1", "has": "PDFsam (PDF Split And Merge)"}
+      ]
+    },
+
+    {
+      "name": "Desktop application",
+      "type": "applicazione",
+      "inside": "PDFsam Basic",
+      "on": ["Desktop computer"],
+      "members": [
+        "pdfsam-basic/src/main",
+        "pdfsam-gui/src/main",
+        "pdfsam-ui-components/src/main",
+        "pdfsam-core/src/main",
+        "pdfsam-model/src/main",
+        "pdfsam-service/src/main",
+        "pdfsam-i18n/src/main",
+        "pdfsam-i18n/po",
+        "pdfsam-themes/src/main",
+        "pdfsam-fonts/src/main",
+        "pdfsam-tools/pdfsam-merge/src/main",
+        "pdfsam-tools/pdfsam-simple-split/src/main",
+        "pdfsam-tools/pdfsam-split-by-size/src/main",
+        "pdfsam-tools/pdfsam-split-by-bookmarks/src/main",
+        "pdfsam-tools/pdfsam-alternate-mix/src/main",
+        "pdfsam-tools/pdfsam-rotate/src/main",
+        "pdfsam-tools/pdfsam-extract/src/main",
+        "pdfsam-tools/pdfsam-backpages/src/main"
+      ],
+      "what": "The Java 25 and JavaFX desktop GUI application integrating eight SPI-discovered PDF manipulation tools, Sejda/SAMBox PDF processing, workspace serialization, localization, themes, and optional update/news/premium lookups.",
+      "proof": [
+        {"at": "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java:53", "has": "Application.launch(PdfsamApp.class, args)"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:85", "has": "public class PdfsamApp extends Application"}
+      ]
+    },
+    {
+      "name": "User preferences store",
+      "type": "database",
+      "inside": "PDFsam Basic",
+      "on": ["Desktop computer"],
+      "members": [
+        "pdfsam-persistence/src/main",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/PersistenceConfig.java"
+      ],
+      "what": "Local OS-backed key-value store accessed through java.util.prefs.Preferences (Windows Registry, macOS plist, or Linux userPrefs) holding application settings, window geometry, recent workspaces, read news markers, tool usage counts, sidebar tool order, and per-tool output prefixes.",
+      "proof": [
+        {"at": "pdfsam-persistence/src/main/java/org/pdfsam/persistence/PreferencesRepository.java:51", "has": "Preferences.userRoot().node(path)"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/PersistenceConfig.java:55", "has": "/org/pdfsam/stage"}
+      ]
+    },
+    {
+      "name": "Installers and packaging",
+      "type": "altro",
+      "inside": "PDFsam Basic",
+      "members": [
+        "pdfsam-basic/src/assembly",
+        "pdfsam-basic/src/deb",
+        "pdfsam-basic/src/dmg",
+        "pdfsam-basic/src/msi",
+        "pdfsam-basic/src/msix",
+        "pdfsam-basic/src/detached-sign.sh",
+        "pdfsam-basic/doc",
+        "pdfsam-basic/LICENSE.txt",
+        "pdfsam-basic/pom.xml"
+      ],
+      "what": "Release packaging descriptors, jlink/jpackage Maven profiles, portable launch scripts, Windows MSI (WiX + C# AddLine custom action) and MSIX manifests, macOS DMG notarization, Debian package control files, and third-party license notices.",
+      "proof": [
+        {"at": "pdfsam-basic/pom.xml:75", "has": "<id>jlink</id>"},
+        {"at": "pdfsam-basic/src/msi/pdfsam.wxs:5", "has": "Name=\"$(var.ProductName)\""}
+      ]
+    },
+    {
+      "name": "Test suites and test support",
+      "type": "altro",
+      "inside": "PDFsam Basic",
+      "members": [
+        "pdfsam-test",
+        "pdfsam-basic/src/test",
+        "pdfsam-core/src/test",
+        "pdfsam-fonts/src/test",
+        "pdfsam-gui/src/test",
+        "pdfsam-i18n/src/test",
+        "pdfsam-model/src/test",
+        "pdfsam-persistence/src/test",
+        "pdfsam-service/src/test",
+        "pdfsam-ui-components/src/test",
+        "pdfsam-tools/pdfsam-merge/src/test",
+        "pdfsam-tools/pdfsam-simple-split/src/test",
+        "pdfsam-tools/pdfsam-split-by-size/src/test",
+        "pdfsam-tools/pdfsam-split-by-bookmarks/src/test",
+        "pdfsam-tools/pdfsam-alternate-mix/src/test",
+        "pdfsam-tools/pdfsam-rotate/src/test",
+        "pdfsam-tools/pdfsam-extract/src/test",
+        "pdfsam-tools/pdfsam-backpages/src/test"
+      ],
+      "what": "JUnit 5 unit tests, ArchUnit cycle checks, TestFX JavaFX UI tests, and the shared pdfsam-test helper module.",
+      "proof": [
+        {"at": "pdfsam-test/pom.xml:12", "has": "<artifactId>pdfsam-test</artifactId>"},
+        {"at": "pdfsam-gui/src/test/java/org/pdfsam/gui/components/content/about/AboutPaneTest.java:34", "has": "ApplicationExtension"}
+      ]
+    },
+    {
+      "name": "Documentation and developer assets",
+      "type": "altro",
+      "inside": "PDFsam Basic",
+      "members": [
+        "pdfsam-docs",
+        "README.md",
+        "CONTRIBUTING.md",
+        "LICENSE",
+        "publiccode.yml",
+        "pdfsam-i18n/extract-pot.sh",
+        "pdfsam-i18n/autopo.ooo"
+      ],
+      "what": "Project README, contribution guide, AGPL-3.0 license, publiccode.yml catalog metadata, IDE checkstyle/formatter configs, graphic assets, news HTML template, and gettext POT extraction script.",
+      "proof": [
+        {"at": "pdfsam-docs/pom.xml:12", "has": "<artifactId>pdfsam-docs</artifactId>"},
+        {"at": "publiccode.yml:2", "has": "name: PDFsam Basic"}
+      ]
+    },
+    {
+      "name": "Repository automation",
+      "type": "altro",
+      "inside": "PDFsam Basic",
+      "members": [".github"],
+      "what": "GitHub Actions CI build/test and multi-OS release workflows, Dependabot configuration, and funding metadata.",
+      "proof": [
+        {"at": ".github/workflows/build.yml:1", "has": "name: build"},
+        {"at": ".github/workflows/release.yml:1", "has": "name: release"}
+      ]
+    },
+
+    {
+      "name": "Main window and sidebar",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": [
+        "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/AppContainer.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/AppContentController.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/ApplicationTitleController.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/WindowStatusController.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/RunAcceleratorController.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/InputPdfArgumentsConsumer.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/UncaughtExceptionLogger.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/sidebar",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/dialog",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/workspace"
+      ],
+      "what": "Primary JavaFX window shell hosting the collapsible vertical sidebar with draggable tool buttons, workspace menu, content switcher, confirmation and Open With dialogs, keyboard accelerators, and toast notification stack.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/AppContainer.java:32", "has": "public class AppContainer extends BorderPane"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/sidebar/VerticalSidebar.java:50", "has": "public class VerticalSidebar extends BorderPane"}
+      ]
+    },
+    {
+      "name": "Home",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/home"],
+      "what": "Dashboard screen showing categorized tool tiles (clickable or drag-and-drop targets for PDF files) and optional premium feature tiles fetched from pdfsam.org.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/home/HomeContentItem.java:52", "has": "return i18n().tr(\"Home\")"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/home/HomePane.java:45", "has": "public class HomePane extends VBox"}
+      ]
+    },
+    {
+      "name": "Merge",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-tools/pdfsam-merge/src/main"],
+      "what": "Tool screen to combine multiple PDF files or page selections into a single PDF with bookmark, AcroForm, footer, and table-of-contents options.",
+      "proof": [
+        {"at": "pdfsam-tools/pdfsam-merge/src/main/java/org/pdfsam/tools/merge/MergeTool.java:56", "has": ".name(i18n().tr(\"Merge\"))"},
+        {"at": "pdfsam-tools/pdfsam-merge/src/main/java/org/pdfsam/tools/merge/MergeToolPanel.java:44", "has": "public class MergeToolPanel extends BaseToolPanel"}
+      ]
+    },
+    {
+      "name": "Split",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-tools/pdfsam-simple-split/src/main"],
+      "what": "Tool screen to split a PDF after every, even, or odd page, after selected page numbers, or every N pages.",
+      "proof": [
+        {"at": "pdfsam-tools/pdfsam-simple-split/src/main/java/org/pdfsam/tools/split/SplitTool.java:58", "has": ".name(i18n().tr(\"Split\"))"},
+        {"at": "pdfsam-tools/pdfsam-simple-split/src/main/java/org/pdfsam/tools/split/SplitToolPanel.java:51", "has": "public class SplitToolPanel extends BaseToolPanel"}
+      ]
+    },
+    {
+      "name": "Split by size",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-tools/pdfsam-split-by-size/src/main"],
+      "what": "Tool screen to split a PDF document into multiple smaller files of an approximate target size in KB or MB.",
+      "proof": [
+        {"at": "pdfsam-tools/pdfsam-split-by-size/src/main/java/org/pdfsam/tools/splitbysize/SplitBySizeTool.java:58", "has": ".name(i18n().tr(\"Split by size\"))"},
+        {"at": "pdfsam-tools/pdfsam-split-by-size/src/main/java/org/pdfsam/tools/splitbysize/SplitBySizeToolPanel.java:49", "has": "public class SplitBySizeToolPanel extends BaseToolPanel"}
+      ]
+    },
+    {
+      "name": "Split by bookmarks",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-tools/pdfsam-split-by-bookmarks/src/main"],
+      "what": "Tool screen to split a PDF at pages referenced by outline bookmarks at a selected level, with optional title matching regex.",
+      "proof": [
+        {"at": "pdfsam-tools/pdfsam-split-by-bookmarks/src/main/java/org/pdfsam/tools/splitbybookmarks/SplitByBookmarksTool.java:59", "has": ".name(i18n().tr(\"Split by bookmarks\"))"},
+        {"at": "pdfsam-tools/pdfsam-split-by-bookmarks/src/main/java/org/pdfsam/tools/splitbybookmarks/SplitByBookmarksToolPanel.java:49", "has": "public class SplitByBookmarksToolPanel extends BaseToolPanel"}
+      ]
+    },
+    {
+      "name": "Alternate Mix",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-tools/pdfsam-alternate-mix/src/main"],
+      "what": "Tool screen to merge two or more PDF documents by taking pages alternately in straight or reverse order with configurable step counts.",
+      "proof": [
+        {"at": "pdfsam-tools/pdfsam-alternate-mix/src/main/java/org/pdfsam/tools/alternatemix/AlternateMixTool.java:53", "has": ".name(i18n().tr(\"Alternate Mix\"))"},
+        {"at": "pdfsam-tools/pdfsam-alternate-mix/src/main/java/org/pdfsam/tools/alternatemix/AlternateMixToolPanel.java:44", "has": "public class AlternateMixToolPanel extends BaseToolPanel"}
+      ]
+    },
+    {
+      "name": "Rotate",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-tools/pdfsam-rotate/src/main"],
+      "what": "Tool screen to rotate all, even, or odd pages of one or more PDF files by 90, 180, or 270 degrees.",
+      "proof": [
+        {"at": "pdfsam-tools/pdfsam-rotate/src/main/java/org/pdfsam/tools/rotate/RotateTool.java:57", "has": ".name(i18n().tr(\"Rotate\"))"},
+        {"at": "pdfsam-tools/pdfsam-rotate/src/main/java/org/pdfsam/tools/rotate/RotateToolPanel.java:47", "has": "public class RotateToolPanel extends BaseToolPanel"}
+      ]
+    },
+    {
+      "name": "Extract",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-tools/pdfsam-extract/src/main"],
+      "what": "Tool screen to extract specific pages or page ranges from one or more PDF documents into new PDF files.",
+      "proof": [
+        {"at": "pdfsam-tools/pdfsam-extract/src/main/java/org/pdfsam/tools/extract/ExtractTool.java:58", "has": ".name(i18n().tr(\"Extract\"))"},
+        {"at": "pdfsam-tools/pdfsam-extract/src/main/java/org/pdfsam/tools/extract/ExtractToolPanel.java:48", "has": "public class ExtractToolPanel extends BaseToolPanel"}
+      ]
+    },
+    {
+      "name": "Insert pages multiple times",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-tools/pdfsam-backpages/src/main"],
+      "what": "Tool screen to insert selected pages of one PDF document repeatedly into another PDF every N pages.",
+      "proof": [
+        {"at": "pdfsam-tools/pdfsam-backpages/src/main/java/org/pdfsam/tools/backpages/AddBackpagesTool.java:52", "has": ".name(i18n().tr(\"Insert pages multiple times\"))"},
+        {"at": "pdfsam-tools/pdfsam-backpages/src/main/java/org/pdfsam/tools/backpages/AddBackpagesToolPanel.java:47", "has": "public class AddBackpagesToolPanel extends BaseToolPanel"}
+      ]
+    },
+    {
+      "name": "Settings",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/preference"],
+      "what": "Application preferences screen with Appearance, Behavior, Workspace, and Output sections, plus the manual Check for updates button.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/preference/PreferenceContentItem.java:53", "has": "return i18n().tr(\"Settings\")"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/preference/PreferencePane.java:45", "has": "i18n().tr(\"Appearance\")"}
+      ]
+    },
+    {
+      "name": "Logs",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log"],
+      "what": "Application messages screen displaying live log lines captured by the custom tinylog BroadcastingWriter, with copy, clear, and save-to-file actions.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log/LogContentItem.java:51", "has": "return i18n().tr(\"Logs\")"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log/BroadcastingWriter.java:38", "has": "public class BroadcastingWriter"}
+      ]
+    },
+    {
+      "name": "What's new",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/news"],
+      "what": "Slide-in right-hand news panel listing updates and announcements fetched from pdfsam.org with clickable links.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/news/NewsPanel.java:61", "has": "i18n().tr(\"What's new\")"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/news/News.java:62", "has": "NativeOpenUrlRequest"}
+      ]
+    },
+    {
+      "name": "About",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about"],
+      "what": "About screen displaying version, vendor, license, Java/JavaFX/Sejda runtime details, clipboard copy button, and external website/support/social links.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutContentItem.java:50", "has": "return i18n().tr(\"About\")"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutPane.java:66", "has": "public class AboutPane extends HBox"}
+      ]
+    },
+    {
+      "name": "Document details",
+      "type": "schermata",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-gui/src/main/java/org/pdfsam/gui/components/info"],
+      "what": "Secondary JavaFX window showing parsed PDF metadata summary and keywords for a selected document.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/info/InfoStage.java:56", "has": "setTitle(i18n().tr(\"Document details\"))"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/info/InfoStageController.java:36", "has": "public class InfoStageController"}
+      ]
+    },
+
+    {
+      "name": "PDF processing engine",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/task",
+        "pdfsam-service/src/main/java/org/pdfsam/service/tool",
+        "pdfsam-basic/src/main/resources/sejda.xml",
+        "pdfsam-fonts/src/main"
+      ],
+      "what": "Single-threaded task executor dispatching Sejda/SAMBox PDF tasks (and custom BulkRotateTask with bundled Noto Sans CJK Type0 font provider), relaying progress/completion/failure events, and recording tool usage counts.",
+      "proof": [
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/task/TaskExecutionController.java:88", "has": "executionService.execute(event.parameters())"},
+        {"at": "pdfsam-basic/src/main/resources/sejda.xml:6", "has": "org.sejda.impl.sambox.MergeTask"}
+      ]
+    },
+    {
+      "name": "PDF document loader",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/pdf",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/dnd"
+      ],
+      "what": "Loads PDF metadata, page counts, encryption status, and bookmark levels via SAMBox on a background executor, parses TXT/CSV PDF file lists, and handles drag-and-drop file/folder imports.",
+      "proof": [
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/DefaultPdfLoadService.java:80", "has": "PDFParser.parse("},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/PdfListParser.java:60", "has": "Files.lines(listFile, charset)"}
+      ]
+    },
+    {
+      "name": "Workspace service",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultWorkspaceService.java",
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/WorkspaceController.java",
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultRecentWorkspacesService.java",
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/RecentWorkspacesService.java",
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/WorkspaceService.java",
+        "pdfsam-core/src/main/java/org/pdfsam/core/support/EncryptionUtils.java"
+      ],
+      "what": "Collects and restores tool panel states concurrently using structured concurrency, serializes workspace JSON files (optionally AES-encrypting PDF passwords), tracks recent workspaces, and checks for unsaved changes on exit.",
+      "proof": [
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultWorkspaceService.java:53", "has": "objectMapper.writeValue(destination, data)"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/ui/WorkspaceController.java:93", "has": "service.loadWorkspace(event.workspace())"}
+      ]
+    },
+    {
+      "name": "Update, news and premium client",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/update",
+        "pdfsam-service/src/main/java/org/pdfsam/service/news",
+        "pdfsam-service/src/main/java/org/pdfsam/service/premium"
+      ],
+      "what": "Virtual-thread HTTP JSON clients querying pdfsam.org for the latest release version, news announcements, and premium module descriptions.",
+      "proof": [
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/update/DefaultUpdateService.java:58", "has": "BrandableProperty.CURRENT_VERSION_URL"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/news/DefaultNewsService.java:67", "has": "BrandableProperty.NEWS_URL"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/premium/DefaultPremiumToolsService.java:57", "has": "BrandableProperty.PREMIUM_TOOLS_URL"}
+      ]
+    },
+    {
+      "name": "Desktop integration and audio",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/io",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/sound",
+        "pdfsam-gui/src/main/resources/org/pdfsam/gui/sounds"
+      ],
+      "what": "Opens generated files and folders via java.awt.Desktop, opens URLs in the system browser via JavaFX HostServices (with OS command fallback), and plays completion/error WAV clips.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/io/NativeOpenFileController.java:54", "has": "Desktop.getDesktop().open(event.file())"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/io/NativeOpenUrlController.java:53", "has": "services.showDocument(event.url())"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/sound/PlaySoundController.java:65", "has": "new AudioClip(soundURI).play(1)"}
+      ]
+    },
+    {
+      "name": "Window state service",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultStageService.java",
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/StageService.java",
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/StageServiceController.java"
+      ],
+      "what": "Reads and persists the primary stage window position, size, and maximized/fullscreen state between launches.",
+      "proof": [
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultStageService.java:48", "has": "repo.save(STAGE_STATUS_KEY, status)"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/ui/StageServiceController.java:51", "has": "service.save(event.status())"}
+      ]
+    },
+    {
+      "name": "Shared UI components, themes and i18n",
+      "type": "funzionalità",
+      "inside": "Desktop application",
+      "members": [
+        "pdfsam-ui-components/src/main",
+        "pdfsam-core/src/main",
+        "pdfsam-model/src/main",
+        "pdfsam-i18n/src/main",
+        "pdfsam-i18n/po",
+        "pdfsam-themes/src/main",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/theme",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/PdfsamConfig.java",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/ServicesConfig.java",
+        "pdfsam-gui/src/main/resources",
+        "pdfsam-basic/src/main/java/org/pdfsam/basic/PdfsamBasic.java",
+        "pdfsam-basic/src/main/java/org/pdfsam/basic/PdfsamBasicConfig.java",
+        "pdfsam-basic/src/main/resources/pdfsam.properties",
+        "pdfsam-basic/src/main/resources/tinylog.properties",
+        "pdfsam-basic/src/main/resources/tinylog-verbose.properties",
+        "pdfsam-basic/src/main/resources/images"
+      ],
+      "what": "Shared JavaFX controls (BaseToolPanel, selection tables, password popup, destination and prefix panes, footer/Run/Open buttons), ApplicationContext and SPI tool/theme loaders, event/domain models, gettext localization across 54 locales, CSS themes, and PDFsam Basic branding properties.",
+      "proof": [
+        {"at": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:71", "has": "new TaskExecutionRequest"},
+        {"at": "pdfsam-i18n/src/main/java/org/pdfsam/i18n/I18nContext.java:43", "has": "public final class I18nContext"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/theme/Themes.java:41", "has": "ServiceLoader.load(Theme.class)"}
+      ]
+    },
+
+    {
+      "name": "Local PDF documents",
+      "type": "filesystem",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/pdf/DefaultPdfLoadService.java::load",
+        "pdfsam-service/src/main/java/org/pdfsam/service/task/BulkRotateTask.java::execute"
+      ],
+      "what": "User-selected input PDF files parsed from local storage and output PDF files written to user-selected file or directory paths.",
+      "proof": [
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/DefaultPdfLoadService.java:81", "has": "new FileChannelSeekableSource(current.getFile())"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/task/BulkRotateTask.java:102", "has": "parameters.getOutput().accept(outputWriter)"}
+      ]
+    },
+    {
+      "name": "PDF file list",
+      "type": "filesystem",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-service/src/main/java/org/pdfsam/service/pdf/PdfListParser.java::apply"],
+      "what": "User-supplied TXT or CSV file listing local PDF paths imported into multi-PDF tools.",
+      "proof": [
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/PdfListParser.java:60", "has": "Files.lines(listFile, charset)"}
+      ]
+    },
+    {
+      "name": "Workspace file",
+      "type": "filesystem",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultWorkspaceService.java::saveWorkspace"],
+      "what": "User-chosen JSON file (default PDFsam_workspace.json) storing saved tool selections, options, and optionally encrypted PDF passwords.",
+      "proof": [
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultWorkspaceService.java:53", "has": "objectMapper.writeValue(destination, data)"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/workspace/WorkspaceMenu.java:79", "has": "PDFsam_workspace.json"}
+      ]
+    },
+    {
+      "name": "Saved log file",
+      "type": "filesystem",
+      "inside": "Desktop application",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-core/src/main/java/org/pdfsam/core/support/io/ObjectCollectionWriter.java::to"],
+      "what": "Local log file (default PDFsam.log) exported from the Logs screen on user request.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log/LogPane.java:95", "has": "writeContent(logView.getItems()).to(saveTo)"},
+        {"at": "pdfsam-core/src/main/java/org/pdfsam/core/support/io/ObjectCollectionWriter.java:60", "has": "Files.newBufferedWriter(file)"}
+      ]
+    },
+
+    {
+      "name": "Application settings",
+      "type": "entità",
+      "inside": "User preferences store",
+      "on": ["User preferences store"],
+      "members": [
+        "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationPersistentSettings.java",
+        "pdfsam-core/src/main/java/org/pdfsam/core/context/BooleanPersistentProperty.java",
+        "pdfsam-core/src/main/java/org/pdfsam/core/context/StringPersistentProperty.java",
+        "pdfsam-core/src/main/java/org/pdfsam/core/context/IntegerPersistentProperty.java",
+        "store:preferences//org/pdfsam/user/conf"
+      ],
+      "what": "Persisted user configuration under /org/pdfsam/user/conf (and per-tool output prefixes under /org/pdfsam/user/conf/<toolId>), with defaults overridable via org.pdfsam.default.* JVM system properties.",
+      "proof": [
+        {"at": "pdfsam-core/src/main/java/org/pdfsam/core/context/ApplicationContext.java:56", "has": "/org/pdfsam/user/conf"},
+        {"at": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/prefix/PrefixPane.java:86", "has": "repository.saveString(\"DEFAULT_PREFIX\""}
+      ]
+    },
+    {
+      "name": "Window status",
+      "type": "entità",
+      "inside": "User preferences store",
+      "on": ["User preferences store"],
+      "members": [
+        "pdfsam-model/src/main/java/org/pdfsam/model/ui/StageStatus.java",
+        "store:preferences//org/pdfsam/stage/stage.status"
+      ],
+      "what": "Serialized primary window position, dimensions, and display mode (NORMAL, MAXIMIZED, FULLSCREEN) stored under /org/pdfsam/stage.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/PersistenceConfig.java:55", "has": "/org/pdfsam/stage"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultStageService.java:37", "has": "STAGE_STATUS_KEY = \"stage.status\""}
+      ]
+    },
+    {
+      "name": "Recent workspaces",
+      "type": "entità",
+      "inside": "User preferences store",
+      "on": ["User preferences store"],
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultRecentWorkspacesService.java",
+        "store:preferences//org/pdfsam/user/workspaces"
+      ],
+      "what": "Up to 20 most recently loaded workspace file paths stored by timestamp under /org/pdfsam/user/workspaces.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/PersistenceConfig.java:61", "has": "/org/pdfsam/user/workspaces"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultRecentWorkspacesService.java:52", "has": "MAX_CAPACITY = 20"}
+      ]
+    },
+    {
+      "name": "News read state",
+      "type": "entità",
+      "inside": "User preferences store",
+      "on": ["User preferences store"],
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/news/DefaultNewsService.java",
+        "store:preferences//org/pdfsam/user/news/latest.news.id",
+        "store:preferences//org/pdfsam/user/news/latest.important.news.id"
+      ],
+      "what": "Identifiers of the latest seen news item and latest seen important news notification under /org/pdfsam/user/news.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/PersistenceConfig.java:67", "has": "/org/pdfsam/user/news"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/news/DefaultNewsService.java:49", "has": "LATEST_NEWS_ID = \"latest.news.id\""}
+      ]
+    },
+    {
+      "name": "Tool usage statistics",
+      "type": "entità",
+      "inside": "User preferences store",
+      "on": ["User preferences store"],
+      "members": [
+        "pdfsam-service/src/main/java/org/pdfsam/service/tool/ToolUsage.java",
+        "store:preferences//org/pdfsam/modules/usage/module.usage",
+        "store:preferences//org/pdfsam/modules/usage/tasks.executed"
+      ],
+      "what": "Local counters of executed PDF tasks stored under /org/pdfsam/modules/usage and checked after task completion to trigger periodic donation/share prompts.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/PersistenceConfig.java:73", "has": "/org/pdfsam/modules/usage"},
+        {"at": "pdfsam-service/src/main/java/org/pdfsam/service/tool/DefaultUsageService.java:35", "has": "TASKS_EXECUTED_KEY = \"tasks.executed\""}
+      ]
+    },
+    {
+      "name": "Sidebar tool order",
+      "type": "entità",
+      "inside": "User preferences store",
+      "on": ["User preferences store"],
+      "members": [
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/sidebar/ToolsButtons.java",
+        "store:preferences//org/pdfsam/tools/order"
+      ],
+      "what": "User-customized display order of tool buttons in the vertical sidebar saved under /org/pdfsam/tools/order on shutdown.",
+      "proof": [
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/configuration/PersistenceConfig.java:79", "has": "/org/pdfsam/tools/order"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/sidebar/ToolsButtons.java:129", "has": "repo.saveInt(TOOL_ORDER"}
+      ]
+    },
+
+    {
+      "name": "Portable launchers",
+      "type": "altro",
+      "inside": "Installers and packaging",
+      "members": ["pdfsam-basic/src/assembly"],
+      "what": "Unix shell (pdfsam.sh) and Windows batch (pdfsam.bat) startup scripts plus Maven assembly descriptors for portable ZIP and tar.gz archives.",
+      "proof": [
+        {"at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.sh:105", "has": "org.pdfsam.basic/org.pdfsam.basic.App"},
+        {"at": "pdfsam-basic/src/assembly/resources/bin/pdfsam.bat:82", "has": "org.pdfsam.basic/org.pdfsam.basic.App"}
+      ]
+    },
+    {
+      "name": "Windows MSI and MSIX installers",
+      "type": "altro",
+      "inside": "Installers and packaging",
+      "members": [
+        "pdfsam-basic/src/msi",
+        "pdfsam-basic/src/msix"
+      ],
+      "what": "WiX MSI installer sources, C# .NET 3.5 AddLine custom action (appending default JVM options to app/pdfsam.cfg at install time), MSIX AppxManifest, and Windows code-signing scripts.",
+      "proof": [
+        {"at": "pdfsam-basic/src/msi/Build.cmd:20", "has": "candle.exe pdfsam.wxs"},
+        {"at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/CustomAction.cs:13", "has": "app/pdfsam.cfg"},
+        {"at": "pdfsam-basic/src/msix/BuildMsix.cmd:19", "has": "MakeAppx.exe"}
+      ]
+    },
+    {
+      "name": "Installer configuration file",
+      "type": "filesystem",
+      "inside": "Installers and packaging",
+      "on": ["Desktop computer"],
+      "members": ["pdfsam-basic/src/msi/CA/AddLine/AddLine/CustomAction.cs::AddLine"],
+      "what": "The jpackage launcher configuration file app/pdfsam.cfg appended with -Dorg.pdfsam.default.* or -Dorg.pdfsam.disable.updates JVM options during MSI installation or MSIX packaging.",
+      "proof": [
+        {"at": "pdfsam-basic/src/msi/CA/AddLine/AddLine/CustomAction.cs:16", "has": "org.pdfsam.default.checkforupdate="},
+        {"at": "pdfsam-basic/src/msix/BuildMsix.cmd:15", "has": "org.pdfsam.disable.updates=true"}
+      ]
+    },
+    {
+      "name": "macOS DMG and Linux DEB packages",
+      "type": "altro",
+      "inside": "Installers and packaging",
+      "members": [
+        "pdfsam-basic/src/dmg",
+        "pdfsam-basic/src/deb",
+        "pdfsam-basic/src/detached-sign.sh"
+      ],
+      "what": "macOS DMG layout resources and notarization script, Debian control/desktop/postinst packaging files, and GPG detached signature script.",
+      "proof": [
+        {"at": "pdfsam-basic/src/dmg/notarize_dmg.sh:26", "has": "xcrun notarytool submit"},
+        {"at": "pdfsam-basic/src/deb/pdfsam-basic.desktop:7", "has": "Exec=/opt/pdfsam-basic/bin/pdfsam-basic %F"}
+      ]
+    },
+
+    {
+      "name": "CI build workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/build.yml"],
+      "what": "GitHub Actions workflow compiling all Maven modules and running JUnit/ArchUnit/TestFX tests across macOS, Ubuntu (with Xvfb and Monocle), and Windows on every push.",
+      "proof": [
+        {"at": ".github/workflows/build.yml:13", "has": "macos-latest, ubuntu-latest, macos-15-intel, windows-latest"},
+        {"at": ".github/workflows/build.yml:35", "has": "xvfb-run mvn"}
+      ]
+    },
+    {
+      "name": "Release workflow",
+      "type": "altro",
+      "inside": "Repository automation",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/release.yml"],
+      "what": "GitHub Actions workflow triggered on tag pushes to build signed/notarized installers across four OS runners and upload release files and GPG signatures to a draft GitHub Release.",
+      "proof": [
+        {"at": ".github/workflows/release.yml:93", "has": "mvn clean install -DskipTests -Drelease --batch-mode"},
+        {"at": ".github/workflows/release.yml:95", "has": "softprops/action-gh-release"}
+      ]
+    },
+    {
+      "name": "Dependabot configuration",
+      "type": "altro",
+      "inside": "Repository automation",
+      "members": [".github/dependabot.yml"],
+      "what": "Weekly Dependabot schedule checking Maven dependencies and GitHub Actions versions.",
+      "proof": [
+        {"at": ".github/dependabot.yml:3", "has": "package-ecosystem: \"maven\""}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/home/HomePane.java:41",
+        "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/RunButton.java:46"
+      ],
+      "what": "The person who runs PDFsam Basic on their desktop to manipulate PDF files, manage workspaces, inspect logs, and configure preferences.",
+      "proof": [
+        {"at": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/RunButton.java:46", "has": "setText(i18n().tr(\"Run\"))"}
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "CONTRIBUTING.md:1",
+        ".github/workflows/build.yml:3",
+        ".github/workflows/release.yml:4"
+      ],
+      "what": "The maintainer or contributor who pushes code changes, updates translations, and tags releases.",
+      "proof": [
+        {"at": ".github/workflows/release.yml:5", "has": "tags:"}
+      ]
+    },
+    {
+      "name": "Desktop computer",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "publiccode.yml:9",
+        "pdfsam-basic/pom.xml:186",
+        "pdfsam-basic/pom.xml:400",
+        "pdfsam-basic/pom.xml:504"
+      ],
+      "what": "The Windows, macOS, or Linux desktop machine hosting the JavaFX GUI, local filesystem, OS preferences store, system clipboard, audio output, and default browser/PDF viewer.",
+      "proof": [
+        {"at": "publiccode.yml:16", "has": "softwareType: standalone/desktop"},
+        {"at": "pdfsam-gui/src/main/java/org/pdfsam/gui/io/NativeOpenFileController.java:54", "has": "Desktop.getDesktop().open"}
+      ]
+    },
+    {
+      "name": "PDFsam website",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "update check, news feed, premium module catalog, and project web pages",
+      "mode": "HTTP GET JSON requests and browser links",
+      "evidence": [
+        "pdfsam-basic/src/main/resources/pdfsam.properties:22",
+        "pdfsam-basic/src/main/resources/pdfsam.properties:25",
+        "pdfsam-basic/src/main/resources/pdfsam.properties:26",
+        "pdfsam-service/src/main/java/org/pdfsam/service/update/DefaultUpdateService.java:58",
+        "pdfsam-service/src/main/java/org/pdfsam/service/news/DefaultNewsService.java:67",
+        "pdfsam-service/src/main/java/org/pdfsam/service/premium/DefaultPremiumToolsService.java:57"
+      ],
+      "what": "pdfsam.org endpoints serving current version JSON, news feed JSON, premium tools catalog JSON, downloads, documentation, donation, and support pages.",
+      "proof": [
+        {"at": "pdfsam-basic/src/main/resources/pdfsam.properties:26", "has": "pdfsam.current.version.url=http://www.pdfsam.org/current-version?c=%s"},
+        {"at": "pdfsam-basic/src/main/resources/pdfsam.properties:22", "has": "pdfsam.news.url=http://www.pdfsam.org/whats-new"}
+      ]
+    },
+    {
+      "name": "Bluesky",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "bluesky",
+      "family": "piattaforma di integrazione",
+      "role": "social sharing and follow link",
+      "mode": "external URL opened in the user's browser",
+      "evidence": [
+        "pdfsam-basic/src/main/resources/pdfsam.properties:23",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java:145",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutPane.java:119"
+      ],
+      "what": "Social platform opened in the user's browser from the share notification or About screen.",
+      "proof": [
+        {"at": "pdfsam-basic/src/main/resources/pdfsam.properties:23", "has": "https://bsky.app/intent/compose"}
+      ]
+    },
+    {
+      "name": "Facebook",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "facebook",
+      "family": "piattaforma di integrazione",
+      "role": "social sharing and follow link",
+      "mode": "external URL opened in the user's browser",
+      "evidence": [
+        "pdfsam-basic/src/main/resources/pdfsam.properties:24",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java:154",
+        "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutPane.java:120"
+      ],
+      "what": "Social platform opened in the user's browser from the share notification or About screen.",
+      "proof": [
+        {"at": "pdfsam-basic/src/main/resources/pdfsam.properties:24", "has": "https://www.facebook.com/sharer/sharer.php"}
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "CI build, test, and multi-OS release runner",
+      "mode": "workflow files triggered on pushes and git tags",
+      "evidence": [
+        ".github/workflows/build.yml:10",
+        ".github/workflows/release.yml:16"
+      ],
+      "what": "Managed CI/CD runners executing the build/test matrix and release packaging workflows.",
+      "proof": [
+        {"at": ".github/workflows/build.yml:10", "has": "runs-on: ${{ matrix.os }}"}
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "source repository, issue tracker, and draft release host",
+      "mode": "GitHub Releases upload via action-gh-release and browser links",
+      "evidence": [
+        ".github/workflows/release.yml:95",
+        "pdfsam-basic/pom.xml:19"
+      ],
+      "what": "Hosts the torakiki/pdfsam repository, issue tracker, and drafted release installers (.msi, .msix, .dmg, .deb, .zip, .tar.gz, .asc).",
+      "proof": [
+        {"at": ".github/workflows/release.yml:95", "has": "softprops/action-gh-release"}
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "automated dependency update pull requests",
+      "mode": "weekly repository configuration scan",
+      "evidence": [".github/dependabot.yml:1"],
+      "what": "Automated bot proposing weekly updates for Maven dependencies and GitHub Actions.",
+      "proof": [
+        {"at": ".github/dependabot.yml:6", "has": "interval: \"weekly\""}
+      ]
+    },
+    {
+      "name": "Sonatype Central",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "sonatype",
+      "family": "provider",
+      "role": "Maven Central artifact publishing repository",
+      "mode": "central-publishing-maven-plugin during release builds",
+      "evidence": ["pom.xml:151"],
+      "what": "Maven Central Portal receiving signed Maven artifacts when the basic-release profile runs.",
+      "proof": [
+        {"at": "pom.xml:152", "has": "<artifactId>central-publishing-maven-plugin</artifactId>"}
+      ]
+    },
+    {
+      "name": "Azure Trusted Signing",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "azure",
+      "family": "provider",
+      "role": "Windows PE and MSI code signing and timestamping",
+      "mode": "signtool with Azure.CodeSigning.Dlib.dll and timestamp.acs.microsoft.com",
+      "evidence": [
+        ".github/workflows/release.yml:67",
+        "pdfsam-basic/src/msi/SignExe.cmd:15",
+        "pdfsam-basic/src/msi/Build.cmd:38"
+      ],
+      "what": "Microsoft Azure Trusted Signing service signing Windows executables, DLLs, and MSI packages during Windows release builds.",
+      "proof": [
+        {"at": "pdfsam-basic/src/msi/SignExe.cmd:15", "has": "http://timestamp.acs.microsoft.com"}
+      ]
+    },
+    {
+      "name": "Apple notarization service",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "apple",
+      "family": "provider",
+      "role": "macOS DMG notarization",
+      "mode": "xcrun notarytool submit CLI call during macOS release builds",
+      "evidence": [
+        "pdfsam-basic/src/dmg/notarize_dmg.sh:26",
+        ".github/workflows/release.yml:86"
+      ],
+      "what": "Apple notary service verifying and notarizing the signed macOS DMG disk image.",
+      "proof": [
+        {"at": "pdfsam-basic/src/dmg/notarize_dmg.sh:26", "has": "xcrun notarytool submit"}
+      ]
+    },
+    {
+      "name": "NuGet",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "nuget",
+      "family": "provider",
+      "role": "package registry supplying Microsoft.Trusted.Signing.Client",
+      "mode": "nuget install command in the Windows release workflow",
+      "evidence": [".github/workflows/release.yml:72"],
+      "what": "NuGet package feed from which the Windows release job downloads Microsoft.Trusted.Signing.Client 1.0.60.",
+      "proof": [
+        {"at": ".github/workflows/release.yml:72", "has": "nuget install $pkg -Version $version"}
+      ]
+    }
+  ],
+
+  "flows": [
+    {
+      "name": "Application startup and window restoration",
+      "area": "esercizio",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "User",
+        "Main window and sidebar",
+        "Application settings",
+        "Window state service",
+        "Window status",
+        "Sidebar tool order",
+        "Shared UI components, themes and i18n",
+        "Home"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Main window and sidebar", "data": "application launch (optionally with --verbose, --clean, workspace or PDF arguments)", "kind": "attiva", "cite": "pdfsam-basic/src/main/java/org/pdfsam/basic/App.java:43", "has": "public static void main"},
+        {"from": "Application settings", "to": "Main window and sidebar", "data": "saved locale, theme, and startup tool preference", "kind": "legge", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:106", "has": "app().persistentSettings().get(StringPersistentProperty.LOCALE)"},
+        {"from": "Main window and sidebar", "to": "Shared UI components, themes and i18n", "data": "locale activation, SPI theme resolution, and SPI Tool discovery", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:184", "has": "Themes.getOrDefault(theme)"},
+        {"from": "Window status", "to": "Window state service", "data": "saved primary window coordinates, size, and display mode", "kind": "legge", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultStageService.java:58", "has": "this.repo.get(STAGE_STATUS_KEY"},
+        {"from": "Window state service", "to": "Main window and sidebar", "data": "restored stage geometry if screen is available", "kind": "trasferisce", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/WindowStatusController.java:58", "has": "service.getLatestStatus()"},
+        {"from": "Sidebar tool order", "to": "Main window and sidebar", "data": "saved sidebar tool positions", "kind": "legge", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/sidebar/ToolsButtons.java:64", "has": "repo.getInt(TOOL_ORDER"},
+        {"from": "Main window and sidebar", "to": "Home", "data": "activation of default Home dashboard (or configured startup tool)", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:219", "has": "new SetActiveContentItemRequest(contentItemId)"}
+      ],
+      "entries": [
+        {"node": "Main window and sidebar", "kind": "avvio di un processo", "what": "org.pdfsam.basic.App.main launches JavaFX PdfsamApp"}
+      ],
+      "effects": [
+        {"node": "Main window and sidebar", "kind": "shown value", "what": "Primary JavaFX window displayed with restored geometry, theme, locale, and sidebar"},
+        {"node": "Home", "kind": "shown value", "what": "Home dashboard or configured startup tool shown as active content"}
+      ]
+    },
+
+    {
+      "name": "PDF document loading and metadata inspection",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Merge",
+        "Shared UI components, themes and i18n",
+        "PDF document loader",
+        "Local PDF documents",
+        "PDF file list",
+        "Document details"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Merge", "data": "Add PDF files, Add from list, or drag-and-drop selection", "kind": "attiva", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/selection/multiple/SelectionTableToolbar.java:89", "has": "setOnAction(this::loadDocuments)"},
+        {"from": "Merge", "to": "Shared UI components, themes and i18n", "data": "selected PDF file paths or TXT/CSV list path", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/selection/multiple/SelectionTableToolbar.java:101", "has": "new PdfLoadRequest(toolBinding())"},
+        {"from": "Shared UI components, themes and i18n", "to": "PDF document loader", "data": "PdfLoadRequest or PdfFilesListLoadRequest event", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/PdfLoadController.java:76", "has": "public void request(PdfLoadRequest event)"},
+        {"from": "PDF file list", "to": "PDF document loader", "data": "line-delimited or CSV paths to local PDF files", "kind": "legge", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/PdfListParser.java:60", "has": "Files.lines(listFile, charset)"},
+        {"from": "Local PDF documents", "to": "PDF document loader", "data": "PDF header, page count, encryption status, metadata, and bookmark levels", "kind": "legge", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/DefaultPdfLoadService.java:80", "has": "PDFParser.parse("},
+        {"from": "PDF document loader", "to": "Shared UI components, themes and i18n", "data": "populated PdfDocumentDescriptor status (LOADED, ENCRYPTED, or WITH_ERRORS)", "kind": "trasferisce", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/DefaultPdfLoadService.java:100", "has": "descriptor.moveStatusTo(status)"},
+        {"from": "User", "to": "Shared UI components, themes and i18n", "data": "Document details context menu click or password entry in unlock popup", "kind": "attiva", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/selection/single/SingleSelectionPane.java:291", "has": "ShowStageRequest.INSTANCE"},
+        {"from": "Shared UI components, themes and i18n", "to": "Document details", "data": "ShowStageRequest and ShowPdfDescriptorRequest", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/info/SummaryTab.java:94", "has": "void requestShow(ShowPdfDescriptorRequest event)"},
+        {"from": "Document details", "to": "User", "data": "PDF metadata summary and keywords tabs", "kind": "trasferisce", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/info/InfoStage.java:56", "has": "setTitle(i18n().tr(\"Document details\"))"}
+      ],
+      "entries": [
+        {"node": "Merge", "kind": "controllo dell'interfaccia", "what": "Add button, Add from list menu item, or file/folder drop in any PDF tool"},
+        {"node": "Shared UI components, themes and i18n", "kind": "controllo dell'interfaccia", "what": "Unlock password popup or Document details context menu action"}
+      ],
+      "effects": [
+        {"node": "Shared UI components, themes and i18n", "kind": "shown value", "what": "Loaded document rows showing page count, size, PDF version, and lock/error indicators"},
+        {"node": "Document details", "kind": "shown value", "what": "Document details window displaying PDF metadata"}
+      ]
+    },
+
+    {
+      "name": "PDF merging",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Merge",
+        "Shared UI components, themes and i18n",
+        "Main window and sidebar",
+        "PDF processing engine",
+        "Local PDF documents",
+        "Tool usage statistics",
+        "Desktop integration and audio"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Merge", "data": "input PDF rows, page ranges, bookmark/AcroForm/TOC options, output file, and Run click", "kind": "attiva", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:65", "has": "footer.runButton().setOnAction"},
+        {"from": "Merge", "to": "Shared UI components, themes and i18n", "data": "validated MergeParameters built by MergeParametersBuilder", "kind": "chiama", "cite": "pdfsam-tools/pdfsam-merge/src/main/java/org/pdfsam/tools/merge/MergeToolPanel.java:76", "has": "MergeParametersBuilder getBuilder"},
+        {"from": "Shared UI components, themes and i18n", "to": "Main window and sidebar", "data": "TaskExecutionRequest checked for existing output file overwrite confirmation", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/dialog/OverwriteDialogController.java:61", "has": "public void request(TaskExecutionRequest event)"},
+        {"from": "Shared UI components, themes and i18n", "to": "PDF processing engine", "data": "TaskExecutionRequest carrying MergeParameters", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/task/TaskExecutionController.java:84", "has": "public void request(TaskExecutionRequest event)"},
+        {"from": "PDF processing engine", "to": "Tool usage statistics", "data": "incremented tool and total execution counters", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/task/TaskExecutionController.java:86", "has": "usageService.incrementUsageFor(event.toolId())"},
+        {"from": "Local PDF documents", "to": "PDF processing engine", "data": "input PDF files read by Sejda MergeTask", "kind": "legge", "cite": "pdfsam-basic/src/main/resources/sejda.xml:6", "has": "org.sejda.impl.sambox.MergeTask"},
+        {"from": "PDF processing engine", "to": "Local PDF documents", "data": "merged output PDF document", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/task/TaskExecutionController.java:88", "has": "executionService.execute(event.parameters())"},
+        {"from": "PDF processing engine", "to": "Desktop integration and audio", "data": "TaskExecutionCompletedEvent or TaskExecutionFailedEvent triggering audio clip", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/sound/PlaySoundController.java:59", "has": "public void playCompleted(TaskExecutionCompletedEvent event)"},
+        {"from": "PDF processing engine", "to": "Shared UI components, themes and i18n", "data": "progress percentage and Open button activation", "kind": "trasferisce", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/OpenButton.java:122", "has": "public void onTaskCompleted(TaskExecutionCompletedEvent event)"}
+      ],
+      "entries": [
+        {"node": "Merge", "kind": "controllo dell'interfaccia", "what": "Run button or keyboard run shortcut in the Merge tool"}
+      ],
+      "effects": [
+        {"node": "Local PDF documents", "kind": "state change", "what": "Merged PDF written to selected destination path"},
+        {"node": "Tool usage statistics", "kind": "state change", "what": "Merge and total task execution counts incremented"},
+        {"node": "Desktop integration and audio", "kind": "shown value", "what": "Completion or error sound played if enabled"}
+      ]
+    },
+
+    {
+      "name": "PDF splitting by pages, size, or bookmarks",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Split",
+        "Split by size",
+        "Split by bookmarks",
+        "Shared UI components, themes and i18n",
+        "Application settings",
+        "PDF processing engine",
+        "Local PDF documents"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Split", "data": "page split mode, output directory, prefix, and Run click", "kind": "attiva", "cite": "pdfsam-tools/pdfsam-simple-split/src/main/java/org/pdfsam/tools/split/SplitToolPanel.java:92", "has": "getBuilder(Consumer<String> onError)"},
+        {"from": "User", "to": "Split by size", "data": "target file size, output directory, prefix, and Run click", "kind": "attiva", "cite": "pdfsam-tools/pdfsam-split-by-size/src/main/java/org/pdfsam/tools/splitbysize/SplitBySizeToolPanel.java:90", "has": "SplitBySizeParametersBuilder"},
+        {"from": "User", "to": "Split by bookmarks", "data": "bookmark level, regex filter, output directory, prefix, and Run click", "kind": "attiva", "cite": "pdfsam-tools/pdfsam-split-by-bookmarks/src/main/java/org/pdfsam/tools/splitbybookmarks/SplitByBookmarksToolPanel.java:90", "has": "SplitByOutlineLevelParameters"},
+        {"from": "Split", "to": "Shared UI components, themes and i18n", "data": "SimpleSplit, SplitByPages, or SplitByEveryXPages parameters", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:71", "has": "new TaskExecutionRequest"},
+        {"from": "Split by size", "to": "Shared UI components, themes and i18n", "data": "SplitBySizeParameters", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:71", "has": "new TaskExecutionRequest"},
+        {"from": "Split by bookmarks", "to": "Shared UI components, themes and i18n", "data": "SplitByOutlineLevelParameters", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:71", "has": "new TaskExecutionRequest"},
+        {"from": "Shared UI components, themes and i18n", "to": "Application settings", "data": "remembered per-tool output filename prefix", "kind": "scrive", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/prefix/PrefixPane.java:86", "has": "repository.saveString(\"DEFAULT_PREFIX\""},
+        {"from": "Shared UI components, themes and i18n", "to": "PDF processing engine", "data": "TaskExecutionRequest for split execution", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/task/TaskExecutionController.java:88", "has": "executionService.execute(event.parameters())"},
+        {"from": "Local PDF documents", "to": "PDF processing engine", "data": "source PDF read by Sejda split task", "kind": "legge", "cite": "pdfsam-basic/src/main/resources/sejda.xml:8", "has": "SplitByPageNumbersTask"},
+        {"from": "PDF processing engine", "to": "Local PDF documents", "data": "split output PDF files written to destination directory", "kind": "scrive", "cite": "pdfsam-basic/src/main/resources/sejda.xml:14", "has": "SplitBySizeTask"}
+      ],
+      "entries": [
+        {"node": "Split", "kind": "controllo dell'interfaccia", "what": "Run button in Split tool"},
+        {"node": "Split by size", "kind": "controllo dell'interfaccia", "what": "Run button in Split by size tool"},
+        {"node": "Split by bookmarks", "kind": "controllo dell'interfaccia", "what": "Run button in Split by bookmarks tool"}
+      ],
+      "effects": [
+        {"node": "Local PDF documents", "kind": "state change", "what": "Multiple split PDF files written to the chosen output directory"},
+        {"node": "Application settings", "kind": "state change", "what": "Tool output prefix persisted under /org/pdfsam/user/conf/<toolId>"}
+      ]
+    },
+
+    {
+      "name": "PDF page rotation, extraction, alternate mixing, and page insertion",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Rotate",
+        "Extract",
+        "Alternate Mix",
+        "Insert pages multiple times",
+        "Shared UI components, themes and i18n",
+        "PDF processing engine",
+        "Local PDF documents"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Rotate", "data": "PDF list, rotation angle, page filter, destination, and Run click", "kind": "attiva", "cite": "pdfsam-tools/pdfsam-rotate/src/main/java/org/pdfsam/tools/rotate/RotateToolPanel.java:66", "has": "RotateParametersBuilder getBuilder"},
+        {"from": "User", "to": "Extract", "data": "PDF list, page ranges, destination, and Run click", "kind": "attiva", "cite": "pdfsam-tools/pdfsam-extract/src/main/java/org/pdfsam/tools/extract/ExtractToolPanel.java:68", "has": "ExtractParametersBuilder getBuilder"},
+        {"from": "User", "to": "Alternate Mix", "data": "input PDFs, step/reverse settings, output file, and Run click", "kind": "attiva", "cite": "pdfsam-tools/pdfsam-alternate-mix/src/main/java/org/pdfsam/tools/alternatemix/AlternateMixToolPanel.java:89", "has": "AlternateMixParametersBuilder getBuilder"},
+        {"from": "User", "to": "Insert pages multiple times", "data": "base and insert PDFs, repeat step, output file, and Run click", "kind": "attiva", "cite": "pdfsam-tools/pdfsam-backpages/src/main/java/org/pdfsam/tools/backpages/AddBackpagesToolPanel.java:83", "has": "AddBackpagesParametersBuilder getBuilder"},
+        {"from": "Rotate", "to": "Shared UI components, themes and i18n", "data": "BulkRotateParameters", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:71", "has": "new TaskExecutionRequest"},
+        {"from": "Extract", "to": "Shared UI components, themes and i18n", "data": "ExtractPagesParameters", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:71", "has": "new TaskExecutionRequest"},
+        {"from": "Alternate Mix", "to": "Shared UI components, themes and i18n", "data": "AlternateMixMultipleInputParameters", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:71", "has": "new TaskExecutionRequest"},
+        {"from": "Insert pages multiple times", "to": "Shared UI components, themes and i18n", "data": "AddBackPagesParameters", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/BaseToolPanel.java:71", "has": "new TaskExecutionRequest"},
+        {"from": "Shared UI components, themes and i18n", "to": "PDF processing engine", "data": "TaskExecutionRequest for Sejda or BulkRotateTask", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/task/TaskExecutionController.java:88", "has": "executionService.execute(event.parameters())"},
+        {"from": "Local PDF documents", "to": "PDF processing engine", "data": "input PDFs opened via SAMBox", "kind": "legge", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/task/BulkRotateTask.java:76", "has": "input.source.open(documentLoader)"},
+        {"from": "PDF processing engine", "to": "Local PDF documents", "data": "rotated, extracted, mixed, or page-inserted output PDFs", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/task/BulkRotateTask.java:102", "has": "parameters.getOutput().accept(outputWriter)"}
+      ],
+      "entries": [
+        {"node": "Rotate", "kind": "controllo dell'interfaccia", "what": "Run button in Rotate tool"},
+        {"node": "Extract", "kind": "controllo dell'interfaccia", "what": "Run button in Extract tool"},
+        {"node": "Alternate Mix", "kind": "controllo dell'interfaccia", "what": "Run button in Alternate Mix tool"},
+        {"node": "Insert pages multiple times", "kind": "controllo dell'interfaccia", "what": "Run button in Insert pages multiple times tool"}
+      ],
+      "effects": [
+        {"node": "Local PDF documents", "kind": "state change", "what": "Transformed PDF documents written to the destination file or directory"}
+      ]
+    },
+
+    {
+      "name": "Output opening and tool chaining",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Shared UI components, themes and i18n",
+        "Desktop integration and audio",
+        "Desktop computer",
+        "Main window and sidebar",
+        "PDF document loader"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Shared UI components, themes and i18n", "data": "click on Open or Open-with-tool item in footer OpenButton", "kind": "attiva", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/OpenButton.java:82", "has": "setOnAction(e ->"},
+        {"from": "Shared UI components, themes and i18n", "to": "Desktop integration and audio", "data": "NativeOpenFileRequest for output PDF file or folder", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/OpenButton.java:110", "has": "new NativeOpenFileRequest(file)"},
+        {"from": "Desktop integration and audio", "to": "Desktop computer", "data": "OS default application open request via java.awt.Desktop", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/io/NativeOpenFileController.java:54", "has": "Desktop.getDesktop().open(event.file())"},
+        {"from": "Shared UI components, themes and i18n", "to": "Main window and sidebar", "data": "SetActiveContentItemRequest switching to another compatible PDFsam tool", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/tool/OpenButton.java:102", "has": "new OpenWithMenuItem(m)"},
+        {"from": "Shared UI components, themes and i18n", "to": "PDF document loader", "data": "PdfLoadRequest loading the previous output PDF into the chosen tool", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/pdf/PdfLoadController.java:76", "has": "public void request(PdfLoadRequest event)"}
+      ],
+      "entries": [
+        {"node": "Shared UI components, themes and i18n", "kind": "controllo dell'interfaccia", "what": "Footer Open split menu button after task completion"}
+      ],
+      "effects": [
+        {"node": "Desktop computer", "kind": "shown value", "what": "Generated PDF or output folder opened in OS default viewer or file manager"},
+        {"node": "Main window and sidebar", "kind": "shown value", "what": "Selected target tool activated with output PDFs queued for loading"}
+      ]
+    },
+
+    {
+      "name": "Opening PDF files passed on the command line",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Main window and sidebar",
+        "PDF document loader",
+        "Local PDF documents"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Main window and sidebar", "data": "PDF file path arguments passed via OS Open With or CLI launch", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:137", "has": "new InputPdfArgumentsConsumer().accept(rawParameters)"},
+        {"from": "Local PDF documents", "to": "Main window and sidebar", "data": "readability check of passed PDF paths", "kind": "legge", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/InputPdfArgumentsConsumer.java:44", "has": "Files::isReadable"},
+        {"from": "User", "to": "Main window and sidebar", "data": "target tool selection in OpenWithDialog", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/dialog/OpenWithDialog.java:126", "has": "current.setOnAction((e) ->"},
+        {"from": "Main window and sidebar", "to": "PDF document loader", "data": "PdfLoadRequest carrying the CLI PDF files for the chosen tool", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/dialog/OpenWithDialog.java:133", "has": "eventStudio().broadcast(loadEvent, m.id())"}
+      ],
+      "entries": [
+        {"node": "Main window and sidebar", "kind": "avvio di un processo", "what": "Launch of PDFsam Basic with one or more .pdf file arguments"}
+      ],
+      "effects": [
+        {"node": "Main window and sidebar", "kind": "shown value", "what": "Chosen tool activated and CLI PDFs queued for loading"}
+      ]
+    },
+
+    {
+      "name": "Workspace saving and loading",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": [
+        "User",
+        "Main window and sidebar",
+        "Workspace service",
+        "Shared UI components, themes and i18n",
+        "Workspace file",
+        "Recent workspaces"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Main window and sidebar", "data": "Save or Load selection in WorkspaceMenu (or recent workspace item)", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/workspace/WorkspaceMenu.java:61", "has": "save.setOnAction(e -> saveWorkspace())"},
+        {"from": "Main window and sidebar", "to": "Workspace service", "data": "SaveWorkspaceRequest or LoadWorkspaceRequest with chosen JSON file", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/workspace/WorkspaceMenu.java:83", "has": "new SaveWorkspaceRequest(p.toFile())"},
+        {"from": "Workspace service", "to": "Shared UI components, themes and i18n", "data": "per-tool SaveWorkspaceRequest / LoadWorkspaceResponse broadcast", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/ui/WorkspaceController.java:75", "has": "eventStudio().broadcast(event, m.id())"},
+        {"from": "Shared UI components, themes and i18n", "to": "Workspace service", "data": "collected tool state map (optionally with AES-encrypted PDF passwords)", "kind": "trasferisce", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/selection/single/SingleSelectionPane.java:262", "has": "encrypt(descriptor.getPassword())"},
+        {"from": "Workspace service", "to": "Workspace file", "data": "serialized workspace JSON", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultWorkspaceService.java:53", "has": "objectMapper.writeValue(destination, data)"},
+        {"from": "Workspace file", "to": "Workspace service", "data": "deserialized workspace JSON map", "kind": "legge", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultWorkspaceService.java:66", "has": "objectMapper.readValue(workspace, Map.class)"},
+        {"from": "Workspace service", "to": "Recent workspaces", "data": "updated LRU list of recently loaded workspace paths (flushed on shutdown)", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultRecentWorkspacesService.java:104", "has": "this.repo.saveString(v, k)"}
+      ],
+      "entries": [
+        {"node": "Main window and sidebar", "kind": "controllo dell'interfaccia", "what": "Workspace sidebar button menu (Load, Save, Recents, Clear recents)"},
+        {"node": "Main window and sidebar", "kind": "avvio di un processo", "what": "Startup workspace auto-load from --workspace argument, .json argument, or WORKSPACE_PATH setting"}
+      ],
+      "effects": [
+        {"node": "Workspace file", "kind": "state change", "what": "JSON workspace file written on disk"},
+        {"node": "Recent workspaces", "kind": "state change", "what": "Recent workspace list updated in Java Preferences"},
+        {"node": "Shared UI components, themes and i18n", "kind": "shown value", "what": "All tool panels restored to saved workspace state"}
+      ]
+    },
+
+    {
+      "name": "User preferences configuration",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": [
+        "User",
+        "Settings",
+        "Application settings",
+        "Shared UI components, themes and i18n"
+      ],
+      "arrows": [
+        {"from": "Application settings", "to": "Settings", "data": "current saved preference values", "kind": "legge", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/preference/PreferenceConfig.java:93", "has": "app().persistentSettings().get(STARTUP_MODULE)"},
+        {"from": "User", "to": "Settings", "data": "changes to theme, locale, font, behavior, workspace, or output defaults", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/preference/PreferenceAppearencePane.java:57", "has": "new SetLocaleRequest(newValue.key())"},
+        {"from": "Settings", "to": "Application settings", "data": "persisted boolean, string, or integer preference value", "kind": "scrive", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/preference/PreferenceCheckBox.java:48", "has": "context.persistentSettings().set(property, newVal)"},
+        {"from": "Settings", "to": "Shared UI components, themes and i18n", "data": "live theme, font, and locale updates", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/preference/PreferenceConfig.java:111", "has": "app().runtimeState().theme(theme)"}
+      ],
+      "entries": [
+        {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Checkboxes, dropdowns, file/directory choosers, and text fields on the Settings screen"}
+      ],
+      "effects": [
+        {"node": "Application settings", "kind": "state change", "what": "Updated preference persisted under /org/pdfsam/user/conf"},
+        {"node": "Shared UI components, themes and i18n", "kind": "shown value", "what": "Theme, font, or locale updated in the running application"}
+      ]
+    },
+
+    {
+      "name": "Application log capture and export",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "tecnico"],
+      "nodes": [
+        "PDF processing engine",
+        "Logs",
+        "User",
+        "Saved log file",
+        "Desktop computer"
+      ],
+      "arrows": [
+        {"from": "PDF processing engine", "to": "Logs", "data": "tinylog log entries broadcast via BroadcastingWriter into LogMessagesController buffer", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log/BroadcastingWriter.java:63", "has": "new LogMessage("},
+        {"from": "Logs", "to": "User", "data": "formatted application log lines in LogListView", "kind": "trasferisce", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log/LogMessagesController.java:55", "has": "eventStudio().add(LogMessage.class"},
+        {"from": "User", "to": "Logs", "data": "Save log or Copy action in Logs toolbar or context menu", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log/LogPaneToolbar.java:69", "has": "new SaveLogRequest()"},
+        {"from": "Logs", "to": "Saved log file", "data": "all buffered log messages written to PDFsam.log", "kind": "scrive", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log/LogPane.java:95", "has": "writeContent(logView.getItems()).to(saveTo)"},
+        {"from": "Logs", "to": "Desktop computer", "data": "selected log lines copied to system clipboard", "kind": "scrive", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/log/LogPane.java:108", "has": "Clipboard.getSystemClipboard().setContent(content)"}
+      ],
+      "entries": [
+        {"node": "Logs", "kind": "controllo dell'interfaccia", "what": "Save log, Copy, or Clear buttons/menu items in Logs screen"}
+      ],
+      "effects": [
+        {"node": "Saved log file", "kind": "state change", "what": "Application log lines written to user-selected .log file"},
+        {"node": "Desktop computer", "kind": "state change", "what": "Selected log lines placed on the system clipboard"}
+      ]
+    },
+
+    {
+      "name": "Application shutdown and state persistence",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": [
+        "User",
+        "Main window and sidebar",
+        "Window state service",
+        "Window status",
+        "Sidebar tool order",
+        "Workspace service",
+        "Workspace file",
+        "Recent workspaces"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Main window and sidebar", "data": "window close, Exit button, or Ctrl/Cmd+Q shortcut", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/sidebar/ExitButton.java:39", "has": "Platform.exit()"},
+        {"from": "Main window and sidebar", "to": "Window state service", "data": "SetLatestStageStatusRequest with final window geometry", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:243", "has": "new SetLatestStageStatusRequest(status)"},
+        {"from": "Window state service", "to": "Window status", "data": "persisted StageStatus JSON", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultStageService.java:48", "has": "repo.save(STAGE_STATUS_KEY, status)"},
+        {"from": "Main window and sidebar", "to": "Sidebar tool order", "data": "reordered tool indices if changed during session", "kind": "scrive", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/sidebar/ToolsButtons.java:129", "has": "repo.saveInt(TOOL_ORDER"},
+        {"from": "Main window and sidebar", "to": "Workspace service", "data": "auto-save SaveWorkspaceRequest (if enabled) or WorkspaceCloseEvent", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:254", "has": "new SaveWorkspaceRequest(workspacePath.toFile())"},
+        {"from": "Workspace service", "to": "Workspace file", "data": "updated workspace JSON", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultWorkspaceService.java:53", "has": "objectMapper.writeValue(destination, data)"},
+        {"from": "Workspace service", "to": "Recent workspaces", "data": "flushed LRU cache of recent workspace paths on ShutdownEvent", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/ui/DefaultRecentWorkspacesService.java:104", "has": "this.repo.saveString(v, k)"}
+      ],
+      "entries": [
+        {"node": "Main window and sidebar", "kind": "controllo dell'interfaccia", "what": "Exit sidebar button, window close button, or Quit accelerator"}
+      ],
+      "effects": [
+        {"node": "Window status", "kind": "state change", "what": "Latest stage geometry saved in Preferences"},
+        {"node": "Sidebar tool order", "kind": "state change", "what": "Sidebar drag order saved if modified"},
+        {"node": "Recent workspaces", "kind": "state change", "what": "Recent workspace list flushed to Preferences"},
+        {"node": "Workspace file", "kind": "state change", "what": "Default workspace saved if SAVE_WORKSPACE_ON_EXIT is enabled"}
+      ]
+    },
+
+    {
+      "name": "Update availability check",
+      "area": "integrazioni esterne",
+      "types": ["operativo", "funzionale"],
+      "nodes": [
+        "Main window and sidebar",
+        "Settings",
+        "User",
+        "Update, news and premium client",
+        "PDFsam website"
+      ],
+      "arrows": [
+        {"from": "Main window and sidebar", "to": "Update, news and premium client", "data": "startup UpdateCheckRequest when CHECK_UPDATES is enabled", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:189", "has": "new UpdateCheckRequest(false)"},
+        {"from": "User", "to": "Settings", "data": "manual click on Check for updates button", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/preference/CheckForUpdatesButton.java:41", "has": "new UpdateCheckRequest(true)"},
+        {"from": "Settings", "to": "Update, news and premium client", "data": "UpdateCheckRequest(notifyIfNoUpdates=true)", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/update/UpdatesController.java:57", "has": "public void checkForUpdates(UpdateCheckRequest event)"},
+        {"from": "Update, news and premium client", "to": "PDFsam website", "data": "HTTP GET /current-version?c=<version> requesting latest release JSON", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/update/DefaultUpdateService.java:58", "has": "BrandableProperty.CURRENT_VERSION_URL"},
+        {"from": "Update, news and premium client", "to": "Main window and sidebar", "data": "UpdateAvailableEvent or NoUpdateAvailable toast notification", "kind": "trasferisce", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java:167", "has": "public void onUpdateAvailable(UpdateAvailableEvent event)"}
+      ],
+      "entries": [
+        {"node": "Main window and sidebar", "kind": "avvio di un processo", "what": "Automatic update check on startup unless disabled by setting or -Dorg.pdfsam.disable.updates=true"},
+        {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Check for updates button in Settings > Behavior"}
+      ],
+      "effects": [
+        {"node": "Main window and sidebar", "kind": "shown value", "what": "Sticky download notification if a newer version exists, or No update notification on manual check"}
+      ]
+    },
+
+    {
+      "name": "News feed retrieval and display",
+      "area": "integrazioni esterne",
+      "types": ["operativo", "funzionale"],
+      "nodes": [
+        "Main window and sidebar",
+        "Update, news and premium client",
+        "PDFsam website",
+        "News read state",
+        "What's new",
+        "User"
+      ],
+      "arrows": [
+        {"from": "Main window and sidebar", "to": "Update, news and premium client", "data": "startup FetchLatestNewsRequest when CHECK_FOR_NEWS is enabled", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:195", "has": "FetchLatestNewsRequest.INSTANCE"},
+        {"from": "Update, news and premium client", "to": "PDFsam website", "data": "HTTP GET /whats-new requesting NewsData JSON array", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/news/DefaultNewsService.java:67", "has": "BrandableProperty.NEWS_URL"},
+        {"from": "News read state", "to": "Update, news and premium client", "data": "last seen news and important-news IDs", "kind": "legge", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/news/NewsController.java:63", "has": "service.getLatestNewsSeen()"},
+        {"from": "Update, news and premium client", "to": "What's new", "data": "LatestNewsResponse populating news items", "kind": "trasferisce", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/news/NewsPanel.java:78", "has": "public void onLatestNews(LatestNewsResponse e)"},
+        {"from": "Update, news and premium client", "to": "Main window and sidebar", "data": "unread news badge and sticky NewImportantNewsEvent notification", "kind": "trasferisce", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java:187", "has": "public void onNewImportantNews(NewImportantNewsEvent event)"},
+        {"from": "User", "to": "Main window and sidebar", "data": "click on News sidebar button", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/sidebar/NewsButton.java:47", "has": "ToggleNewsPanelRequest.INSTANCE"},
+        {"from": "Main window and sidebar", "to": "Update, news and premium client", "data": "ToggleNewsPanelRequest marking latest news as seen", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/news/NewsController.java:77", "has": "public void onShowNewsPanel(ToggleNewsPanelRequest req)"},
+        {"from": "Update, news and premium client", "to": "News read state", "data": "updated latest.news.id and latest.important.news.id", "kind": "scrive", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/news/DefaultNewsService.java:82", "has": "this.repo.saveInt(LATEST_NEWS_ID, id)"}
+      ],
+      "entries": [
+        {"node": "Main window and sidebar", "kind": "avvio di un processo", "what": "Automatic news fetch at application startup when CHECK_FOR_NEWS is enabled"},
+        {"node": "Main window and sidebar", "kind": "controllo dell'interfaccia", "what": "News sidebar button toggling the What's new panel"}
+      ],
+      "effects": [
+        {"node": "What's new", "kind": "shown value", "what": "News panel populated with announcements from pdfsam.org"},
+        {"node": "News read state", "kind": "state change", "what": "Latest seen news IDs persisted under /org/pdfsam/user/news"}
+      ]
+    },
+
+    {
+      "name": "Premium modules catalog fetch",
+      "area": "integrazioni esterne",
+      "types": ["operativo"],
+      "nodes": [
+        "Main window and sidebar",
+        "Update, news and premium client",
+        "PDFsam website",
+        "Home"
+      ],
+      "arrows": [
+        {"from": "Main window and sidebar", "to": "Update, news and premium client", "data": "startup FetchPremiumModulesRequest when PREMIUM_MODULES is enabled", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/PdfsamApp.java:224", "has": "FetchPremiumModulesRequest.INSTANCE"},
+        {"from": "Update, news and premium client", "to": "PDFsam website", "data": "HTTP GET /premium-modules requesting PremiumTool JSON array", "kind": "chiama", "cite": "pdfsam-service/src/main/java/org/pdfsam/service/premium/DefaultPremiumToolsService.java:57", "has": "BrandableProperty.PREMIUM_TOOLS_URL"},
+        {"from": "Update, news and premium client", "to": "Home", "data": "PremiumToolsResponse rendering Premium features tiles", "kind": "trasferisce", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/home/HomePane.java:70", "has": "public void onPremiumModules(PremiumToolsResponse e)"}
+      ],
+      "entries": [
+        {"node": "Main window and sidebar", "kind": "avvio di un processo", "what": "Automatic premium modules fetch on startup when PREMIUM_MODULES is enabled"}
+      ],
+      "effects": [
+        {"node": "Home", "kind": "shown value", "what": "Premium features section appended to the Home dashboard"}
+      ]
+    },
+
+    {
+      "name": "External link opening and post-task donation or share prompt",
+      "area": "comunicazioni",
+      "types": ["funzionale", "operativo"],
+      "nodes": [
+        "Tool usage statistics",
+        "Main window and sidebar",
+        "About",
+        "Home",
+        "What's new",
+        "User",
+        "Desktop integration and audio",
+        "Desktop computer",
+        "PDFsam website",
+        "Bluesky",
+        "Facebook"
+      ],
+      "arrows": [
+        {"from": "Tool usage statistics", "to": "Main window and sidebar", "data": "total executed task count checked every 5 completions", "kind": "legge", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java:120", "has": "service.getTotalUsages()"},
+        {"from": "Main window and sidebar", "to": "User", "data": "sticky donation or social share notification", "kind": "trasferisce", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java:138", "has": "PDFsam worked hard!"},
+        {"from": "User", "to": "About", "data": "click on documentation, tracker, support, donate, or social hyperlink", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/about/AboutPane.java:109", "has": "addHyperlink(UniconsLine.BUG"},
+        {"from": "User", "to": "Home", "data": "click on a PremiumToolTile", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/home/PremiumToolTile.java:35", "has": "new NativeOpenUrlRequest(tool.url())"},
+        {"from": "User", "to": "What's new", "data": "click on a news item title", "kind": "attiva", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/news/News.java:62", "has": "new NativeOpenUrlRequest(data.link())"},
+        {"from": "About", "to": "Desktop integration and audio", "data": "NativeOpenUrlRequest", "kind": "chiama", "cite": "pdfsam-ui-components/src/main/java/org/pdfsam/ui/components/commons/UrlButton.java:70", "has": "new NativeOpenUrlRequest(url)"},
+        {"from": "Home", "to": "Desktop integration and audio", "data": "NativeOpenUrlRequest for premium tool URL", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/home/PremiumToolTile.java:35", "has": "new NativeOpenUrlRequest(tool.url())"},
+        {"from": "What's new", "to": "Desktop integration and audio", "data": "NativeOpenUrlRequest for news article URL", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/content/news/News.java:62", "has": "new NativeOpenUrlRequest(data.link())"},
+        {"from": "Main window and sidebar", "to": "Desktop integration and audio", "data": "NativeOpenUrlRequest from donation, share, update, or important-news notification", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/components/notification/NotificationsController.java:144", "has": "UrlButton.styledUrlButton"},
+        {"from": "Desktop integration and audio", "to": "Desktop computer", "data": "browser launch via HostServices.showDocument or OS open/explorer/xdg-open fallback", "kind": "chiama", "cite": "pdfsam-gui/src/main/java/org/pdfsam/gui/io/NativeOpenUrlController.java:53", "has": "services.showDocument(event.url())"},
+        {"from": "Desktop computer", "to": "PDFsam website", "data": "browser navigation to pdfsam.org pages", "kind": "chiama", "cite": "pdfsam-basic/src/main/resources/pdfsam.properties:6", "has": "pdfsam.home.url=https://pdfsam.org"},
+        {"from": "Desktop computer", "to": "Bluesky", "data": "browser navigation to Bluesky compose or profile URL", "kind": "chiama", "cite": "pdfsam-basic/src/main/resources/pdfsam.properties:23", "has": "https://bsky.app/intent/compose"},
+        {"from": "Desktop computer", "to": "Facebook", "data": "browser navigation to Facebook sharer or page URL", "kind": "chiama", "cite": "pdfsam-basic/src/main/resources/pdfsam.properties:24", "has": "https://www.facebook.com/sharer/sharer.php"}
+      ],
+      "entries": [
+        {"node": "About", "kind": "controllo dell'interfaccia", "what": "Hyperlink buttons in About screen"},
+        {"node": "Home", "kind": "controllo dell'interfaccia", "what": "Premium tool tile button"},
+        {"node": "What's new", "kind": "controllo dell'interfaccia", "what": "Clickable news headline"},
+        {"node": "Main window and sidebar", "kind": "cambio di un dato", "what": "Every 5th completed task triggers a donation or social-share notification"}
+      ],
+      "effects": [
+        {"node": "Desktop computer", "kind": "shown value", "what": "External web page opened in the user's default browser"}
+      ]
+    },
+
+    {
+      "name": "Windows MSI default configuration injection",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": [
+        "User",
+        "Windows MSI and MSIX installers",
+        "Installer configuration file"
+      ],
+      "arrows": [
+        {"from": "User", "to": "Windows MSI and MSIX installers", "data": "installer wizard choices (language, update/news/sounds/premium/compression/overwrite defaults)", "kind": "attiva", "cite": "pdfsam-basic/src/msi/pdfsam.wxs:30", "has": "DllEntry=\"AddLine\""},
+        {"from": "Windows MSI and MSIX installers", "to": "Installer configuration file", "data": "java-options=-Dorg.pdfsam.default.* lines appended to app/pdfsam.cfg", "kind": "scrive", "cite": "pdfsam-basic/src/msi/CA/AddLine/AddLine/CustomAction.cs:16", "has": "org.pdfsam.default.checkforupdate="}
+      ],
+      "entries": [
+        {"node": "Windows MSI and MSIX installers", "kind": "avvio di un processo", "what": "Deferred WiX CustomActions.AddLine execution during MSI installation"}
+      ],
+      "effects": [
+        {"node": "Installer configuration file", "kind": "state change", "what": "Installed app/pdfsam.cfg updated with default JVM system properties"}
+      ]
+    },
+
+    {
+      "name": "Continuous integration build and headless UI verification",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "CI build workflow",
+        "Github Actions",
+        "Shared UI components, themes and i18n",
+        "Test suites and test support"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "CI build workflow", "data": "git push triggering build.yml on macOS, Ubuntu, and Windows runners", "kind": "attiva", "cite": ".github/workflows/build.yml:3", "has": "on: [push]"},
+        {"from": "CI build workflow", "to": "Github Actions", "data": "Liberica JDK 25+FX setup and gettext installation", "kind": "chiama", "cite": ".github/workflows/build.yml:24", "has": "distribution: 'liberica'"},
+        {"from": "CI build workflow", "to": "Shared UI components, themes and i18n", "data": "Maven build compiling 54 gettext .po catalogs into Java resource bundles", "kind": "chiama", "cite": "pdfsam-i18n/pom.xml:41", "has": "<id>gettext-dist</id>"},
+        {"from": "CI build workflow", "to": "Test suites and test support", "data": "mvn verify executing JUnit 5, ArchUnit, and headless TestFX/Monocle tests under xvfb-run on Ubuntu", "kind": "chiama", "cite": ".github/workflows/build.yml:35", "has": "xvfb-run mvn"}
+      ],
+      "entries": [
+        {"node": "CI build workflow", "kind": "evento del repository", "what": "Push to any branch triggers build.yml"}
+      ],
+      "effects": [
+        {"node": "Test suites and test support", "kind": "returned value", "what": "Build and test verification status reported per OS matrix job"}
+      ]
+    },
+
+    {
+      "name": "Multi-platform release packaging, signing, and publication",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "Release workflow",
+        "Github Actions",
+        "NuGet",
+        "Installers and packaging",
+        "Azure Trusted Signing",
+        "Apple notarization service",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "Release workflow", "data": "git tag push triggering release.yml across four OS runners", "kind": "attiva", "cite": ".github/workflows/release.yml:5", "has": "tags:"},
+        {"from": "Release workflow", "to": "Github Actions", "data": "GPG key, Apple code-signing certificate, and Liberica JDK 25+FX setup", "kind": "chiama", "cite": ".github/workflows/release.yml:25", "has": "crazy-max/ghaction-import-gpg"},
+        {"from": "Release workflow", "to": "NuGet", "data": "download of Microsoft.Trusted.Signing.Client 1.0.60 on Windows", "kind": "chiama", "cite": ".github/workflows/release.yml:72", "has": "nuget install $pkg -Version $version"},
+        {"from": "Release workflow", "to": "Installers and packaging", "data": "mvn clean install -DskipTests -Drelease invoking jlink, jpackage, WiX, MakeAppx, jdeb, GPG signing, and portable assemblies", "kind": "chiama", "cite": ".github/workflows/release.yml:93", "has": "mvn clean install -DskipTests -Drelease --batch-mode"},
+        {"from": "Installers and packaging", "to": "Azure Trusted Signing", "data": "signing and timestamping of Windows EXEs, DLLs, and MSI installer", "kind": "chiama", "cite": "pdfsam-basic/src/msi/Build.cmd:38", "has": "http://timestamp.acs.microsoft.com"},
+        {"from": "Installers and packaging", "to": "Apple notarization service", "data": "submission of signed macOS DMG to Apple notary service", "kind": "chiama", "cite": "pdfsam-basic/src/dmg/notarize_dmg.sh:26", "has": "xcrun notarytool submit"},
+        {"from": "Release workflow", "to": "GitHub", "data": "upload of .deb, .dmg, .msi, .msix, .zip, .tar.gz and .asc signatures to a draft GitHub Release", "kind": "scrive", "cite": ".github/workflows/release.yml:95", "has": "softprops/action-gh-release"}
+      ],
+      "entries": [
+        {"node": "Release workflow", "kind": "evento del repository", "what": "Push of any git tag triggers release.yml"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "Draft GitHub Release populated with signed multi-platform installers"}
+      ]
+    },
+
+    {
+      "name": "Maven Central artifact publishing",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Developer",
+        "PDFsam Basic",
+        "Sonatype Central"
+      ],
+      "arrows": [
+        {"from": "Developer", "to": "PDFsam Basic", "data": "Maven deploy with -Drelease activating the basic-release profile", "kind": "attiva", "cite": "pom.xml:95", "has": "<id>basic-release</id>"},
+        {"from": "PDFsam Basic", "to": "Sonatype Central", "data": "auto-publishing of GPG-signed Maven artifacts via central-publishing-maven-plugin", "kind": "scrive", "cite": "pom.xml:152", "has": "<artifactId>central-publishing-maven-plugin</artifactId>"}
+      ],
+      "entries": [
+        {"node": "PDFsam Basic", "kind": "comando", "what": "Maven deploy with basic-release profile (-Drelease)"}
+      ],
+      "effects": [
+        {"node": "Sonatype Central", "kind": "state change", "what": "Signed Maven modules published to Maven Central"}
+      ]
+    },
+
+    {
+      "name": "Automated dependency update checks",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": [
+        "Dependabot",
+        "Dependabot configuration",
+        "GitHub"
+      ],
+      "arrows": [
+        {"from": "Dependabot configuration", "to": "Dependabot", "data": "weekly schedule for maven and github-actions ecosystems", "kind": "legge", "cite": ".github/dependabot.yml:3", "has": "package-ecosystem: \"maven\""},
+        {"from": "Dependabot", "to": "GitHub", "data": "automated dependency update pull requests", "kind": "scrive", "cite": ".github/dependabot.yml:7", "has": "open-pull-requests-limit: 20"}
+      ],
+      "entries": [
+        {"node": "Dependabot", "kind": "orario", "what": "Weekly Dependabot scan configured in .github/dependabot.yml"}
+      ],
+      "effects": [
+        {"node": "GitHub", "kind": "state change", "what": "Up to 20 open dependency update pull requests per ecosystem"}
+      ]
+    }
+  ],
+
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+
+  "packages": [
+    {"path": ".", "manifest": "pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-basic", "manifest": "pdfsam-basic/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-core", "manifest": "pdfsam-core/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-docs", "manifest": "pdfsam-docs/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-fonts", "manifest": "pdfsam-fonts/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-gui", "manifest": "pdfsam-gui/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-i18n", "manifest": "pdfsam-i18n/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-model", "manifest": "pdfsam-model/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-persistence", "manifest": "pdfsam-persistence/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-service", "manifest": "pdfsam-service/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-test", "manifest": "pdfsam-test/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-themes", "manifest": "pdfsam-themes/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-ui-components", "manifest": "pdfsam-ui-components/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-tools/pdfsam-merge", "manifest": "pdfsam-tools/pdfsam-merge/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-tools/pdfsam-simple-split", "manifest": "pdfsam-tools/pdfsam-simple-split/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-tools/pdfsam-split-by-size", "manifest": "pdfsam-tools/pdfsam-split-by-size/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-tools/pdfsam-split-by-bookmarks", "manifest": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-tools/pdfsam-alternate-mix", "manifest": "pdfsam-tools/pdfsam-alternate-mix/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-tools/pdfsam-rotate", "manifest": "pdfsam-tools/pdfsam-rotate/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-tools/pdfsam-extract", "manifest": "pdfsam-tools/pdfsam-extract/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-tools/pdfsam-backpages", "manifest": "pdfsam-tools/pdfsam-backpages/pom.xml", "kind": "maven-module"},
+    {"path": "pdfsam-basic/src/msi/CA/AddLine/AddLine", "manifest": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj", "kind": "dotnet-project"}
+  ],
+
+  "gaps": [
+    {
+      "what": "Runtime PDF execution internals for nine of the ten task types (MergeTask, SplitByPageNumbersTask, SplitBySizeTask, SplitByOutlineLevelTask, AlternateMixTask, ExtractPagesTask, AddBackPagesTask)",
+      "why": "Mapped in pdfsam-basic/src/main/resources/sejda.xml to external Sejda/SAMBox library classes outside the repository; only BulkRotateTask is implemented in this checkout."
+    },
+    {
+      "what": "Parent POM managed dependency and plugin versions",
+      "why": "Root pom.xml inherits from external parent com.soberlemur:soberlemur-parent:1.0.26, which is not in the repository."
+    },
+    {
+      "what": "Server-side behavior and exact schemas of pdfsam.org JSON endpoints (/current-version, /whats-new, /premium-modules)",
+      "why": "Hosted externally at www.pdfsam.org; only client deserialization types (Map, NewsData[], PremiumTool[]) and test JSON fixtures exist in this checkout."
+    },
+    {
+      "what": "Pre-compiled Windows custom action binary pdfsam-basic/src/msi/AddLine.CA.dll",
+      "why": "Checked in as a compiled DLL referenced by pdfsam-basic/src/msi/pdfsam.wxs; the corresponding C# source in pdfsam-basic/src/msi/CA/AddLine/ is not built during Maven release workflows."
+    },
+    {
+      "what": "PDFsam Basic runtime does not require user accounts, authentication, or payment checkout",
+      "why": "PDF passwords are per-document decryption inputs rather than application authentication, and premium tools / donations are external web links only."
+    }
+  ]
+}

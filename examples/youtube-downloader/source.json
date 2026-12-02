@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/Tyrrrz/YoutubeDownloader",
+  "commit": "1a082671540dba077bb5792f691c9a4ed3c14524",
+  "licence": "MIT",
+  "why": "Cross-platform C# / .NET 11 Avalonia UI desktop application with XML solution (.slnx), Central Package Management (Directory.Packages.props), embedded WebView authentication, FFmpeg auto-download and muxing, MusicBrainz tagging, and Onova GitHub auto-updates."
+}

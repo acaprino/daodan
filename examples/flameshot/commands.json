@@ -1,0 +1,1625 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "flameshot",
+  "commit": "6a50b3a4e6f5fc53d1db57993f150608e2daf36c",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "-y",
+        "--no-install-recommends",
+        "install",
+        "cmake",
+        "extra-cmake-modules",
+        "build-essential",
+        "qt6-base-dev",
+        "qt6-svg-dev",
+        "qt6-tools-dev"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_cmake.yml:52",
+      "has": "sudo apt-get -y --no-install-recommends install",
+      "what": "Installs CMake, build-essential, and Qt 6 development packages on Ubuntu CI runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "$GITHUB_WORKSPACE",
+        "-DCMAKE_BUILD_TYPE=$BUILD_TYPE"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_cmake.yml:73",
+      "has": "cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-E",
+            "make_directory",
+            "${{runner.workspace}}/build"
+          ],
+          "declared_in": ".github/workflows/build_cmake.yml:63"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_TYPE",
+            "at": ".github/workflows/build_cmake.yml:22"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": ".github/workflows/build_cmake.yml:53"
+          },
+          {
+            "name": "qt6",
+            "at": ".github/workflows/build_cmake.yml:56"
+          }
+        ]
+      },
+      "what": "Configures the out-of-source Linux CMake build directory and fetches FetchContent dependencies.",
+      "note": "CI runs this command with working-directory: ${{runner.workspace}}/build (.github/workflows/build_cmake.yml:69).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "targets": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-DCMAKE_BUILD_TYPE=$env:BUILD_TYPE",
+        "../"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_cmake.yml:123",
+      "has": "cmake -DCMAKE_BUILD_TYPE=$env:BUILD_TYPE ../",
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_TYPE",
+            "at": ".github/workflows/build_cmake.yml:22"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Qt 6.9.3",
+            "at": ".github/workflows/build_cmake.yml:99"
+          },
+          {
+            "name": "MSVC 2022",
+            "at": ".github/workflows/build_cmake.yml:98"
+          }
+        ]
+      },
+      "what": "Configures the Windows MSVC CMake build tree for flameshot and flameshot-cli.",
+      "note": "CI runs this command with working-directory: build (.github/workflows/build_cmake.yml:120).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-S",
+        ".",
+        "-B",
+        "$BUILD_DIR"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:538",
+      "has": "cmake -S . -B \"$BUILD_DIR\"",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:1",
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_DIR",
+            "at": "README.md:528"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:1"
+          },
+          {
+            "name": "Qt6",
+            "at": "src/CMakeLists.txt:1"
+          }
+        ]
+      },
+      "what": "Configures a local out-of-source CMake build directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-DFLAMESHOT_DEBUG_CAPTURE=ON",
+        "..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/dev/src/debugging.md:15",
+      "has": "cmake -DFLAMESHOT_DEBUG_CAPTURE=ON",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:85",
+      "what": "Configures CMake with FLAMESHOT_DEBUG_CAPTURE enabled so the capture overlay does not bypass the window manager during debugging.",
+      "note": "docs/dev/src/debugging.md:15 writes '...' as a placeholder for source/build directory flags such as -S . -B build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:499",
+      "has": "nix develop",
+      "from_docs": true,
+      "configured_in": "flake.nix:118",
+      "needs": {
+        "files": [
+          {
+            "name": "flake.nix",
+            "at": "flake.nix:1"
+          },
+          {
+            "name": "flake.lock",
+            "at": "flake.lock:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "nix",
+            "at": "README.md:499"
+          }
+        ]
+      },
+      "what": "Enters the Nix flake development shell with Qt 6, CMake, KF6 GuiAddons, and GDB.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "nix-shell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:496",
+      "has": "nix-shell",
+      "from_docs": true,
+      "configured_in": "shell.nix:1",
+      "needs": {
+        "files": [
+          {
+            "name": "shell.nix",
+            "at": "shell.nix:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "nix",
+            "at": "README.md:496"
+          }
+        ]
+      },
+      "what": "Enters the legacy flake-compat Nix development shell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        ".",
+        "--config",
+        "$BUILD_TYPE"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_cmake.yml:78",
+      "has": "cmake --build . --config $BUILD_TYPE",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "$GITHUB_WORKSPACE",
+            "-DCMAKE_BUILD_TYPE=$BUILD_TYPE"
+          ],
+          "declared_in": ".github/workflows/build_cmake.yml:73"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_TYPE",
+            "at": ".github/workflows/build_cmake.yml:22"
+          }
+        ]
+      },
+      "what": "Compiles the Linux flameshot executable in CI.",
+      "note": "CI runs this command with working-directory: ${{runner.workspace}}/build (.github/workflows/build_cmake.yml:75).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        ".",
+        "--config",
+        "$env:BUILD_TYPE"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_cmake.yml:129",
+      "has": "cmake --build . --config $env:BUILD_TYPE",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-DCMAKE_BUILD_TYPE=$env:BUILD_TYPE",
+            "../"
+          ],
+          "declared_in": ".github/workflows/build_cmake.yml:123"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_TYPE",
+            "at": ".github/workflows/build_cmake.yml:22"
+          }
+        ]
+      },
+      "what": "Compiles flameshot.exe and flameshot-cli.exe with MSVC in Windows CI.",
+      "note": "CI runs this command with working-directory: build (.github/workflows/build_cmake.yml:126).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "${DIR_BUILD}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/MacOS-pack.yml:111",
+      "has": "cmake --build \"${DIR_BUILD}\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-GNinja",
+            "-S",
+            ".",
+            "-B",
+            "${DIR_BUILD}",
+            "-DQt6_DIR=$(brew --prefix qt@6)/lib/cmake/Qt6",
+            "-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0",
+            "-DCMAKE_OSX_SYSROOT=$(xcrun --sdk macosx --show-sdk-path)",
+            "-DUSE_MONOCHROME_ICON=True"
+          ],
+          "declared_in": ".github/workflows/MacOS-pack.yml:96"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DIR_BUILD",
+            "at": ".github/workflows/MacOS-pack.yml:42"
+          },
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": ".github/workflows/MacOS-pack.yml:23"
+          },
+          {
+            "name": "GIT_HASH",
+            "at": ".github/workflows/MacOS-pack.yml:76"
+          }
+        ],
+        "tools": [
+          {
+            "name": "qt@6 (Homebrew)",
+            "at": ".github/workflows/MacOS-pack.yml:79"
+          },
+          {
+            "name": "ninja",
+            "at": ".github/workflows/MacOS-pack.yml:97"
+          }
+        ]
+      },
+      "what": "Compiles the macOS Flameshot.app bundle via CMake and Ninja in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        ".",
+        "--config",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/Windows-pack.yml:127",
+      "has": "cmake --build . --config Release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "..",
+            "${{matrix.config.generator}}",
+            "-DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}\\vcpkg\\scripts\\buildsystems\\vcpkg.cmake",
+            "-DENABLE_OPENSSL=ON",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DUSE_PORTABLE_CONFIG=${{ contains(matrix.type, 'portable') }}"
+          ],
+          "declared_in": ".github/workflows/Windows-pack.yml:118"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "OPENSSL_ROOT_DIR",
+            "at": ".github/workflows/Windows-pack.yml:35"
+          },
+          {
+            "name": "GIT_HASH",
+            "at": ".github/workflows/Windows-pack.yml:92"
+          }
+        ],
+        "tools": [
+          {
+            "name": "vcpkg (openssl-windows)",
+            "at": ".github/workflows/Windows-pack.yml:95"
+          },
+          {
+            "name": "Qt 6.9.3",
+            "at": ".github/workflows/Windows-pack.yml:104"
+          }
+        ]
+      },
+      "what": "Compiles Windows Release binaries with vcpkg OpenSSL support for MSI/ZIP packaging.",
+      "note": "CI runs both configure and build with working-directory: build (.github/workflows/Windows-pack.yml:115, 125).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "C:\\projects\\source\\build",
+        "--parallel",
+        "2",
+        "--config",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:16",
+      "has": "cmake --build C:\\projects\\source\\build --parallel 2 --config Release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            "C:\\projects\\source",
+            "-B",
+            "C:\\projects\\source\\build",
+            "-G",
+            "Visual Studio 17 2022",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DENABLE_OPENSSL=ON",
+            "-DUSE_PORTABLE_CONFIG=OFF"
+          ],
+          "declared_in": "appveyor.yml:15"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "Qt6_INSTALL_DIR",
+            "at": "appveyor.yml:6"
+          },
+          {
+            "name": "QTDIR",
+            "at": "appveyor.yml:12"
+          },
+          {
+            "name": "OPENSSL_ROOT_DIR",
+            "at": "appveyor.yml:14"
+          }
+        ]
+      },
+      "what": "Compiles the Windows Release installer binaries in AppVeyor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "$BUILD_DIR"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:539",
+      "has": "cmake --build \"$BUILD_DIR\"",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:9",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "$BUILD_DIR"
+          ],
+          "declared_in": "README.md:538"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_DIR",
+            "at": "README.md:528"
+          }
+        ]
+      },
+      "what": "Compiles Flameshot locally after CMake configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "PKGBUILD:40",
+      "has": "cmake --build build",
+      "inside": "PKGBUILD",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-GNinja",
+            "-B",
+            "build",
+            "-S",
+            ".",
+            "-DCMAKE_BUILD_TYPE=None",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DUSE_WAYLAND_CLIPBOARD=1",
+            "-DDISABLE_UPDATE_CHECKER=1",
+            "-DUSE_BUNDLED_KDSINGLEAPPLICATION=OFF"
+          ],
+          "declared_in": "PKGBUILD:33"
+        }
+      ],
+      "what": "Compiles Flameshot inside the Arch Linux PKGBUILD build() function.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:504",
+      "has": "nix build",
+      "from_docs": true,
+      "configured_in": "flake.nix:69",
+      "what": "Builds the Flameshot package hermetically with Nix flakes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "flameshot-cli",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--build",
+        "build",
+        "--target",
+        "flameshot-cli"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build"
+          ],
+          "declared_in": "README.md:538"
+        }
+      ],
+      "rests_on": [
+        "src/CMakeLists.txt:85",
+        "README.md:539"
+      ],
+      "why": "Windows CI builds all targets together; passing --target flameshot-cli builds only the Win32 console wrapper executable on Windows.",
+      "what": "Builds only the Windows console wrapper target flameshot-cli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot",
+      "interface": "Tray icon menu",
+      "root": ".",
+      "argv": [
+        "flameshot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:40",
+      "has": "Exec=@LAUNCHER_EXECUTABLE@",
+      "also_in": [
+        "snapcraft.yaml:24",
+        "packaging/flatpak/org.flameshot.Flameshot.yml:5",
+        "data/dbus/org.flameshot.Flameshot.service.in:3"
+      ],
+      "port": null,
+      "surface": "desktop",
+      "what": "Starts the Flameshot background daemon, tray icon, and D-Bus / KDSingleApplication IPC service.",
+      "note": "Built binary runs from build/src/flameshot when not installed (README.md:547). Does not listen on a TCP port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot",
+      "interface": "Capture overlay",
+      "root": ".",
+      "argv": [
+        "flameshot",
+        "gui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:84",
+      "has": "Exec=@LAUNCHER_EXECUTABLE@ gui",
+      "also_in": [
+        "README.md:114"
+      ],
+      "port": null,
+      "surface": "desktop",
+      "what": "Opens the full-screen interactive screenshot selection and annotation overlay.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot",
+      "interface": "Capture Launcher",
+      "root": ".",
+      "argv": [
+        "flameshot",
+        "launcher"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:94",
+      "has": "Exec=@LAUNCHER_EXECUTABLE@ launcher",
+      "port": null,
+      "surface": "desktop",
+      "what": "Opens the Capture Launcher dialog for choosing mode, monitor, region, and delay.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot",
+      "interface": "Configuration",
+      "root": ".",
+      "argv": [
+        "flameshot",
+        "config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:67",
+      "has": "Exec=@LAUNCHER_EXECUTABLE@ config",
+      "also_in": [
+        "README.md:182"
+      ],
+      "port": null,
+      "surface": "desktop",
+      "what": "Opens the graphical Configuration window when called without CLI flags.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot",
+      "interface": "Tray icon menu",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:507",
+      "has": "nix run",
+      "from_docs": true,
+      "configured_in": "flake.nix:108",
+      "port": null,
+      "surface": "desktop",
+      "what": "Builds and starts Flameshot directly via Nix flakes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "flameshot-cli",
+      "root": "src",
+      "argv": [
+        "flameshot-cli.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:165",
+      "has": "flameshot-cli.exe",
+      "from_docs": true,
+      "configured_in": "src/CMakeLists.txt:85",
+      "port": null,
+      "what": "Runs the Windows console wrapper that spawns flameshot.exe and relays console output.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Tray icon menu",
+      "root": ".",
+      "argv": [
+        "./build/src/flameshot"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build"
+          ],
+          "declared_in": "README.md:538"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "README.md:539"
+        }
+      ],
+      "rests_on": [
+        "CMakeLists.txt:9",
+        "src/CMakeLists.txt:75",
+        "src/main.cpp:229",
+        "README.md:547"
+      ],
+      "why": "Flameshot runs as a single resident desktop binary whose tray icon and IPC service expose every GUI window; README.md:547 states it is launched from build/src after cmake --build.",
+      "what": "Builds and launches the resident Flameshot desktop daemon from the local CMake build directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "ctest",
+        "-C",
+        "$BUILD_TYPE"
+      ],
+      "shell": true,
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_cmake.yml:85",
+      "has": "ctest -C $BUILD_TYPE",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            ".",
+            "--config",
+            "$BUILD_TYPE"
+          ],
+          "declared_in": ".github/workflows/build_cmake.yml:78"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_TYPE",
+            "at": ".github/workflows/build_cmake.yml:22"
+          }
+        ]
+      },
+      "what": "Runs CTest in Linux CI (executes zero tests because CMakeLists.txt defines no CTest targets).",
+      "note": "CI runs this command with working-directory: ${{runner.workspace}}/build (.github/workflows/build_cmake.yml:81). Neither CMakeLists.txt nor src/CMakeLists.txt calls enable_testing() or add_test().",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "flameshot",
+      "interface": "Capture overlay",
+      "root": ".",
+      "argv": [
+        "sh",
+        "tests/action_options.sh"
+      ],
+      "runner": "sh",
+      "scope": "ui",
+      "surface": "desktop",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/action_options.sh:1",
+      "has": "#!/usr/bin/env sh",
+      "needs": {
+        "env": [
+          {
+            "name": "FLAMESHOT_PLATFORM",
+            "at": "tests/action_options.sh:45"
+          }
+        ],
+        "tools": [
+          {
+            "name": "display (ImageMagick) or Preview.app",
+            "at": "tests/action_options.sh:8"
+          }
+        ]
+      },
+      "what": "Interactive manual test script exercising full, screen, and gui action options (path, clipboard, pin, raw, geometry, accept-on-select).",
+      "note": "Accepts the path to the flameshot binary as its first argument and pauses for Enter prompts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "flameshot",
+      "root": ".",
+      "argv": [
+        "sh",
+        "tests/path_option.sh"
+      ],
+      "runner": "sh",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/path_option.sh:1",
+      "has": "#!/usr/bin/env sh",
+      "what": "Manual shell script testing relative, absolute, directory, suffix-less, and collision-numbered --path outputs with flameshot screen.",
+      "note": "Requires a running flameshot daemon of matching version (tests/path_option.sh:3).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "flameshot",
+      "interface": "Capture overlay",
+      "root": ".",
+      "argv": [
+        "gdb",
+        "--args",
+        "./build/src/flameshot",
+        "gui"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-DFLAMESHOT_DEBUG_CAPTURE=ON",
+            "-DCMAKE_BUILD_TYPE=Debug",
+            "-S",
+            ".",
+            "-B",
+            "build"
+          ],
+          "declared_in": "docs/dev/src/debugging.md:15"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "README.md:539"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gdb",
+            "at": "flake.nix:124"
+          }
+        ]
+      },
+      "rests_on": [
+        "CMakeLists.txt:85",
+        "docs/dev/src/debugging.md:15",
+        "flake.nix:124",
+        "src/main.cpp:215"
+      ],
+      "why": "No debug launcher file is committed, but flake.nix includes gdb in devShells.default and docs/dev/src/debugging.md documents building with -DFLAMESHOT_DEBUG_CAPTURE=ON so breakpoints during capture do not freeze the desktop.",
+      "what": "Launches the Flameshot GUI capture executable under GDB.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs/dev",
+      "root": "docs/dev",
+      "argv": [
+        "pip",
+        "install",
+        "mkdocs",
+        "mkdocs-material",
+        "git+https://github.com/veracioux/mkdoxy@v1.0.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-dev-docs.yml:19",
+      "has": "pip install \\",
+      "needs": {
+        "tools": [
+          {
+            "name": "doxygen",
+            "at": ".github/workflows/deploy-dev-docs.yml:18"
+          },
+          {
+            "name": "pip",
+            "at": ".github/workflows/deploy-dev-docs.yml:19"
+          }
+        ]
+      },
+      "what": "Installs MkDocs, Material for MkDocs, and the custom MkDoxy plugin in the docs deployment workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs/dev",
+      "root": "docs/dev",
+      "argv": [
+        "pip",
+        "install",
+        "mkdocs",
+        "mkdocs-material",
+        "git+https://github.com/veracioux/mkdoxy@v1.0.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/dev/src/docs.md:40",
+      "has": "pip install \\",
+      "from_docs": true,
+      "configured_in": "docs/dev/mkdocs.yml:16",
+      "needs": {
+        "tools": [
+          {
+            "name": "doxygen",
+            "at": "docs/dev/src/docs.md:5"
+          },
+          {
+            "name": "pip",
+            "at": "docs/dev/src/docs.md:40"
+          }
+        ]
+      },
+      "what": "Installs MkDocs, Material for MkDocs, and the custom MkDoxy plugin for local developer docs builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs/dev",
+      "root": "docs/dev",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-dev-docs.yml:32",
+      "has": "make build",
+      "before": [
+        {
+          "root": "docs/dev",
+          "argv": [
+            "pip",
+            "install",
+            "mkdocs",
+            "mkdocs-material",
+            "git+https://github.com/veracioux/mkdoxy@v1.0.0"
+          ],
+          "declared_in": ".github/workflows/deploy-dev-docs.yml:19"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "doxygen",
+            "at": ".github/workflows/deploy-dev-docs.yml:18"
+          }
+        ]
+      },
+      "what": "Builds and post-processes the developer documentation HTML in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs/dev",
+      "root": "docs/dev",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/dev/Makefile:3",
+      "has": "build:",
+      "what": "Builds the static MkDocs/Doxygen developer documentation and runs post-process.sh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs/dev",
+      "root": "docs/dev",
+      "argv": [
+        "mkdocs",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/dev/Makefile:4",
+      "has": "mkdocs build",
+      "inside": "docs/dev/Makefile",
+      "what": "Generates the static developer documentation site into docs/dev/output/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs/dev",
+      "root": "docs/dev",
+      "argv": [
+        "bash",
+        "post-process.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/dev/Makefile:6",
+      "has": "@bash post-process.sh",
+      "inside": "docs/dev/Makefile",
+      "what": "Post-processes generated API HTML pages to fix breadcrumbs and remove Qt classes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "docs/dev",
+      "interface": "Developer documentation",
+      "root": "docs/dev",
+      "argv": [
+        "make",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/dev/Makefile:1",
+      "has": "serve:",
+      "port": 8080,
+      "port_in": "docs/dev/Makefile:2",
+      "surface": "web",
+      "what": "Starts the live-reloading MkDocs developer documentation preview server on localhost:8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "docs/dev",
+      "interface": "Developer documentation",
+      "root": "docs/dev",
+      "argv": [
+        "mkdocs",
+        "serve",
+        "--dev-addr",
+        "localhost:8080",
+        "--watch",
+        "../../src"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/dev/Makefile:2",
+      "has": "mkdocs serve --dev-addr localhost:8080 --watch ../../src",
+      "inside": "docs/dev/Makefile",
+      "port": 8080,
+      "port_in": "docs/dev/Makefile:2",
+      "surface": "web",
+      "what": "The command inside make serve that serves developer docs on port 8080 and watches ../../src.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "XDG_CURRENT_DESKTOP",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/utils/desktopinfo.cpp:11",
+      "required": false,
+      "feature": "desktop environment detection (GNOME, KDE, Sway, River, Hyprland, Qtile, COSMIC)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/UsageHyprlandSwayWlroots.md:52",
+          "how": "literal"
+        }
+      ],
+      "what": "Identifies the Linux desktop environment/compositor for Wayland and GNOME clipboard workarounds."
+    },
+    {
+      "name": "XDG_SESSION_TYPE",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/utils/desktopinfo.cpp:12",
+      "required": false,
+      "feature": "Wayland vs X11 session detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Indicates whether the Linux graphical session is wayland or x11."
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/utils/desktopinfo.cpp:13",
+      "required": false,
+      "feature": "Wayland display detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Secondary indicator checked by DesktopInfo::waylandDetected()."
+    },
+    {
+      "name": "KDE_FULL_SESSION",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/utils/desktopinfo.cpp:14",
+      "required": false,
+      "feature": "fallback KDE desktop detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Fallback indicator that the current Linux session is KDE Plasma."
+    },
+    {
+      "name": "GNOME_DESKTOP_SESSION_ID",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/utils/desktopinfo.cpp:16",
+      "required": false,
+      "feature": "fallback GNOME desktop detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Fallback indicator that the current Linux session is GNOME."
+    },
+    {
+      "name": "DESKTOP_SESSION",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/utils/desktopinfo.cpp:17",
+      "required": false,
+      "feature": "desktop session metadata",
+      "default_in": null,
+      "set_in": [],
+      "what": "Read by DesktopInfo from the process environment at initialization."
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/utils/history.cpp:17",
+      "required": false,
+      "feature": "custom Imgur upload history thumbnail directory on Unix",
+      "default_in": "src/utils/history.cpp:17",
+      "set_in": [],
+      "what": "Base cache directory for upload history thumbnails on Unix; defaults to ~/.cache."
+    },
+    {
+      "name": "FLAMESHOT_PREDEFINED_COLOR_PALETTE_LARGE",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": "src/CMakeLists.txt:275",
+      "required": false,
+      "feature": "large default color palette at compile time",
+      "default_in": "src/CMakeLists.txt:278",
+      "set_in": [],
+      "what": "Switches PREDEFINED_COLOR_PALETTE_LARGE default to true during CMake configure."
+    },
+    {
+      "name": "GIT_HASH",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release"
+      ],
+      "read_in": "src/CMakeLists.txt:285",
+      "required": false,
+      "feature": "explicit git commit hash embedded in About dialog version string",
+      "default_in": "src/CMakeLists.txt:291",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Linux-pack.yml:128",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/MacOS-pack.yml:76",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:92",
+          "how": "variable"
+        }
+      ],
+      "what": "Overrides the short git commit hash compiled into FLAMESHOT_GIT_HASH when building outside a git checkout."
+    },
+    {
+      "name": "QTDIR",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "src/CMakeLists.txt:404",
+      "required": false,
+      "feature": "locating windeployqt.exe on Windows",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:12",
+          "how": "reference"
+        }
+      ],
+      "what": "Qt installation prefix searched by src/CMakeLists.txt to find windeployqt.exe on Windows."
+    },
+    {
+      "name": "OPENSSL_ROOT_DIR",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "src/CMakeLists.txt:434",
+      "required": false,
+      "feature": "bundling OpenSSL DLLs in Windows builds when ENABLE_OPENSSL=ON",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/Windows-pack.yml:35",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Directory containing bin/*.dll OpenSSL libraries installed alongside flameshot.exe on Windows."
+    },
+    {
+      "name": "FLAMESHOT_PLATFORM",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "tests/action_options.sh:45",
+        "tests/action_options.sh:59"
+      ],
+      "required": false,
+      "feature": "macOS notification and Preview.app image display in action_options.sh",
+      "default_in": null,
+      "set_in": [],
+      "what": "When set to MAC, tests/action_options.sh uses osascript and Preview.app instead of notify-send and ImageMagick display."
+    },
+    {
+      "name": "BUILD_TYPE",
+      "secret": false,
+      "units": [
+        "flameshot",
+        "flameshot-cli"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/build_cmake.yml:73",
+        ".github/workflows/build_cmake.yml:78",
+        ".github/workflows/build_cmake.yml:85",
+        ".github/workflows/build_cmake.yml:123",
+        ".github/workflows/build_cmake.yml:129"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_cmake.yml:22",
+          "how": "literal"
+        }
+      ],
+      "what": "CMake build configuration type (RelWithDebInfo in CI) passed as -DCMAKE_BUILD_TYPE and --config by the CI build workflow."
+    },
+    {
+      "name": "BUILD_DIR",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "README.md:538",
+        "README.md:539"
+      ],
+      "required": false,
+      "feature": "out-of-source CMake build directory path",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:528",
+          "how": "literal"
+        }
+      ],
+      "what": "Build directory path exported in README.md and passed to cmake -B and cmake --build."
+    },
+    {
+      "name": "DIR_BUILD",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "prepares",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/MacOS-pack.yml:99",
+        ".github/workflows/MacOS-pack.yml:111"
+      ],
+      "required": false,
+      "feature": "macOS CI CMake build directory",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/MacOS-pack.yml:42",
+          "how": "literal"
+        }
+      ],
+      "what": "Build directory path used by the macOS packaging workflow for CMake configure, build, and DMG packaging."
+    },
+    {
+      "name": "MACOSX_DEPLOYMENT_TARGET",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/workflows/MacOS-pack.yml:83",
+      "required": false,
+      "default_in": "CMakeLists.txt:61",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/MacOS-pack.yml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Minimum macOS deployment version used when packaging Flameshot.app and DMG in CI."
+    },
+    {
+      "name": "Qt6_INSTALL_DIR",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "appveyor.yml:7",
+        "appveyor.yml:12"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Path to Qt 6.9.3 MSVC installation on AppVeyor Windows runners."
+    },
+    {
+      "name": "CMAKE_INSTALL_PREFIX",
+      "secret": false,
+      "units": [
+        "flameshot"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "src/CMakeLists.txt:300",
+      "required": false,
+      "feature": "custom installation prefix for locating translations",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:535",
+          "how": "literal"
+        }
+      ],
+      "what": "Install prefix read by CMake >= 3.29 from the environment and embedded into APP_PREFIX for loading Qt translations."
+    },
+    {
+      "name": "TOKEN_PUSH_TO_WEBSITE_REPO",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/deploy-dev-docs.yml:46",
+        ".github/workflows/deploy-dev-docs.yml:47"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy-dev-docs.yml:46",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub Actions secret token used to push generated developer docs to flameshot-org/flameshot-org.github.io."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "Flameshot has no user login or authentication flow",
+      "why": "All screenshot capture, annotation, saving, and configuration features run locally; optional Imgur uploads send an anonymous Client-ID header rather than signing in a user."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "flameshot",
+      "what": "flameshot has no automated unit test suite",
+      "why": ".github/workflows/build_cmake.yml:85 invokes ctest, but CMakeLists.txt never calls enable_testing() or add_test(), and tests/ holds only manual shell scripts."
+    },
+    {
+      "class": "no_tests",
+      "unit": "flameshot-cli",
+      "what": "flameshot-cli has no tests",
+      "why": "No test files or CTest targets exercise src/windows-cli.cpp."
+    },
+    {
+      "class": "no_tests",
+      "unit": "docs/dev",
+      "what": "docs/dev has no tests",
+      "why": "docs/dev/Makefile declares only serve, build, and clean targets."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "flameshot",
+      "what": "most GUI interfaces lack automated UI tests, and tests/action_options.sh requires manual interaction",
+      "why": "tests/action_options.sh pauses for human Enter presses and visual inspection, and Tray icon menu, Capture Launcher, Configuration, Pinned screenshot, Open With, Upload image, Upload History, and About have no automated UI tests."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "docs/dev",
+      "what": "Developer documentation web interface has no UI tests",
+      "why": "No browser or link-check test runner is configured for docs/dev."
+    },
+    {
+      "class": "no_debug",
+      "unit": "flameshot-cli",
+      "what": "no debug command for flameshot-cli",
+      "why": "No debug configuration is declared, and flameshot-cli.exe immediately spawns flameshot.exe as a child process."
+    },
+    {
+      "class": "no_debug",
+      "unit": "docs/dev",
+      "what": "no debug command for docs/dev",
+      "why": "docs/dev is a static MkDocs/Doxygen documentation build without an attachable runtime debugger."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "flameshot",
+      "what": "default Imgur uploadClientSecret literal is embedded at src/utils/confighandler.cpp:135",
+      "why": "The default Client-ID string is hardcoded in source instead of coming from an environment variable; its value was not read or copied."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "flameshot",
+      "what": "encrypted SignPath webhook authorization token is stored at appveyor.yml:38",
+      "why": "An AppVeyor encrypted secret literal appears directly in appveyor.yml; its value was not read or copied."
+    },
+    {
+      "class": "other_kind",
+      "unit": "flameshot",
+      "what": "clang-format check (.github/workflows/clang-format.yml:32), cmake --install (README.md:563), cpack WIX/ZIP (.github/workflows/Windows-pack.yml:137, appveyor.yml:17), ninja create_dmg (.github/workflows/MacOS-pack.yml:121), packpack DEB/RPM (.github/workflows/Linux-pack.yml:157, 244), linuxdeploy AppImage (.github/workflows/Linux-pack.yml:396), flatpak-builder (.github/workflows/Linux-pack.yml:478), snapcraft (.github/workflows/Linux-pack.yml:536), dh (packaging/debian/rules:17), and PKGBUILD package()",
+      "why": "Formatting, installation, and distribution packaging commands are outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "docs/dev",
+      "what": "make clean (docs/dev/Makefile:8) and GitHub Pages git push deployment steps (.github/workflows/deploy-dev-docs.yml:41-74)",
+      "why": "Artifact cleanup and website publishing are outside the five command kinds."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "flameshot",
+      "what": "FetchContent Git dependencies (Qt-Color-Widgets, KDSingleApplication, QHotkey), flameshot-org/packpack tool, quay.io/flameshot-org/ci-building images, linuxdeploy AppImages, and Flathub KDE runtimes",
+      "why": "CMakeLists.txt and .github/workflows/Linux-pack.yml pull source dependencies, build tools, and container/Flatpak runtimes from external repositories and registries."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "docs/dev",
+      "what": "website target repository flameshot-org/flameshot-org.github.io and secret TOKEN_PUSH_TO_WEBSITE_REPO",
+      "why": ".github/workflows/deploy-dev-docs.yml:37 checks out and pushes generated documentation to a separate GitHub repository."
+    }
+  ]
+}

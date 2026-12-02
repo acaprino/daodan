@@ -1,0 +1,1128 @@
+{
+  "case": "reflex-llm-examples",
+  "root": "reflex-llm-examples",
+  "scope": "sistema",
+  "commit": "0aa66e0026785cf26c5218c30b428df7681a5fe1",
+  "made": "2026-12-01",
+  "nodes": [
+    {
+      "name": "Reflex LLM Examples",
+      "type": "altro",
+      "members": ["."],
+      "what": "The whole system: a collection of 13 independent Python Reflex LLM web applications and their matrix GitHub Actions export workflow.",
+      "proof": [
+        {"at": "README.md:1", "has": "Advanced LLM Applications Collection"},
+        {"at": ".github/workflows/export.yml:22", "has": "find . -maxdepth 2 -type f -name \"rxconfig.py\""}
+      ]
+    },
+
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["agentic_rag/chat/components/chat.py:422", "open_deep_researcher/researcher/researcher.py:323"],
+      "what": "A person opening any of the 13 Reflex web applications in a browser to upload files, configure a profile, or send prompts to LLM agents.",
+      "proof": [{"at": "agentic_rag/chat/components/chat.py:422", "has": "Ask the Agent..."}]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [".github/workflows/export.yml:6", "agentic_rag/README.md:86"],
+      "what": "A developer who installs dependencies, starts local services, runs reflex run, or pushes commits and pull requests.",
+      "proof": [{"at": ".github/workflows/export.yml:6", "has": "push:"}]
+    },
+
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["agentic_rag/rxconfig.py:4", "deepseek_r1_chatui/chat/chat.py:23"],
+      "what": "The web browser that renders each Reflex frontend and sends UI events and uploads to the Reflex backend.",
+      "proof": [{"at": "agentic_rag/rxconfig.py:4", "has": "rx.Config("}]
+    },
+    {
+      "name": "Playwright browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["browser_use_locally/browser_agent/browser_agent.py:30", "browser_use_locally/requirements.txt:5"],
+      "what": "The local browser instance launched and driven by browser-use through Playwright to automate web browsing tasks.",
+      "proof": [{"at": "browser_use_locally/browser_agent/browser_agent.py:30", "has": "agent = Agent("}]
+    },
+
+    {
+      "name": "Gemini AI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "geminiai",
+      "evidence": [
+        "agentic_rag/chat/components/chat.py:37",
+        "ai_stock_analyst_agent/agent/agent.py:89",
+        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:69",
+        "multi_modal_medical_agent/agent/agent.py:88",
+        "open_deep_researcher/researcher/researcher.py:25",
+        "rag_app/rag_app/rag/state.py:18"
+      ],
+      "family": "provider",
+      "role": "LLM inference, multimodal image and video understanding, and text embeddings",
+      "mode": "HTTPS API calls via google-generativeai, google-genai, Agno, and Phidata with an API key",
+      "what": "Google Gemini API used by six apps for chat, RAG embeddings, video analysis, medical image analysis, and research synthesis.",
+      "proof": [{"at": "rag_app/rag_app/rag/state.py:18", "has": "genai.GenerativeModel("}]
+    },
+    {
+      "name": "Ollama",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "ollama",
+      "evidence": [
+        "browser_use_locally/browser_agent/browser_agent.py:32",
+        "chat_with_github/chat/chat.py:74",
+        "chat_with_pdf_locally/chat/components/chat.py:89",
+        "deepseek_r1_chatui/chat/state.py:7",
+        "deepseek_r1_rag/chat/components/chat.py:90",
+        "news_agent/news_agent/news_agent.py:13",
+        "rag_with_docling/chat/chat.py:97"
+      ],
+      "family": "provider",
+      "role": "local open-source LLM inference and embedding generation",
+      "mode": "HTTP API calls on localhost:11434 via ollama, langchain-ollama, EmbedChain, LlamaIndex, and OpenAI-compatible Swarm client",
+      "what": "Local Ollama server hosting DeepSeek-R1, Llama 3.2, Llama 3, and Qwen 2.5 models for seven apps.",
+      "proof": [{"at": "chat_with_pdf_locally/chat/components/chat.py:89", "has": "http://localhost:11434"}]
+    },
+    {
+      "name": "Postgres",
+      "type": "database",
+      "position": "external",
+      "registry": "postgresql",
+      "evidence": ["agentic_rag/chat/components/chat.py:25", "agentic_rag/README.md:52"],
+      "family": "provider",
+      "role": "PostgreSQL server with pgvector for Agentic RAG vectors, sessions, and memory",
+      "mode": "SQL and pgvector connections over psycopg to localhost:5532",
+      "what": "External PostgreSQL 16 + pgvector database container storing PDF embeddings, chat sessions, and agent memory for Agentic RAG.",
+      "proof": [{"at": "agentic_rag/chat/components/chat.py:25", "has": "postgresql+psycopg://"}]
+    },
+    {
+      "name": "DuckDuckGo",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": [
+        "agentic_rag/chat/components/chat.py:102",
+        "multi_modal_medical_agent/agent/agent.py:89",
+        "news_agent/news_agent/news_agent.py:22"
+      ],
+      "family": "piattaforma di integrazione",
+      "role": "live web and news search fallback for AI agents",
+      "mode": "search queries through duckduckgo-search, Agno DuckDuckGoTools, and Phidata DuckDuckGo",
+      "what": "DuckDuckGo search engine queried for web context in Agentic RAG, medical literature in Multimodal Medical Agent, and news in News Agent.",
+      "proof": [{"at": "news_agent/news_agent/news_agent.py:22", "has": "with DDGS() as search_engine:"}]
+    },
+    {
+      "name": "Yahoo Finance",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": ["ai_stock_analyst_agent/agent/agent.py:91"],
+      "family": "piattaforma di integrazione",
+      "role": "stock prices, fundamentals, historical data, analyst recommendations, and company news",
+      "mode": "HTTP requests via yfinance and Agno YFinanceTools",
+      "what": "Yahoo Finance market data endpoints queried by AI Stock Analyst Agent.",
+      "proof": [{"at": "ai_stock_analyst_agent/agent/agent.py:91", "has": "YFinanceTools("}]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "evidence": ["chat_with_github/chat/chat.py:90", "news_agent/requirements.txt:2", ".github/workflows/export.yml:6"],
+      "family": "piattaforma di integrazione",
+      "role": "source of repository documents for Chat with GitHub, Git dependency hosting for Swarm, and repository events for CI",
+      "mode": "authenticated GitHub API requests via EmbedChain GithubLoader and git clone during pip/uv install",
+      "what": "GitHub platform queried at runtime by Chat with GitHub and accessed during dependency install and CI triggers.",
+      "proof": [{"at": "chat_with_github/chat/chat.py:90", "has": "GithubLoader("}]
+    },
+    {
+      "name": "Hugging Face",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "huggingface",
+      "evidence": ["deepseek_r1_rag/chat/components/chat.py:93", "rag_with_docling/chat/chat.py:129"],
+      "family": "provider",
+      "role": "distribution of the BAAI/bge-large-en-v1.5 embedding model weights",
+      "mode": "model downloads via llama-index-embeddings-huggingface",
+      "what": "Hugging Face Hub from which DeepSeek-R1 RAG and RAG with Docling download the BGE embedding model.",
+      "proof": [{"at": "deepseek_r1_rag/chat/components/chat.py:94", "has": "BAAI/bge-large-en-v1.5"}]
+    },
+    {
+      "name": "SerpApi",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": ["open_deep_researcher/researcher/researcher.py:15", "open_deep_researcher/researcher/researcher.py:66"],
+      "family": "provider",
+      "role": "Google organic web search results for Open Deep Researcher",
+      "mode": "async HTTP GET requests to https://serpapi.com/search with API key",
+      "what": "SerpApi search endpoint queried by Open Deep Researcher to find candidate research links.",
+      "proof": [{"at": "open_deep_researcher/researcher/researcher.py:15", "has": "https://serpapi.com/search"}]
+    },
+    {
+      "name": "Jina Reader",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "jina-reader",
+      "evidence": ["open_deep_researcher/researcher/researcher.py:16", "open_deep_researcher/researcher/researcher.py:84"],
+      "family": "provider",
+      "role": "extraction of clean text from research web pages",
+      "mode": "async HTTP GET requests to https://r.jina.ai/ with bearer token",
+      "what": "Jina Reader API used by Open Deep Researcher to fetch readable page text for each discovered link.",
+      "proof": [{"at": "open_deep_researcher/researcher/researcher.py:16", "has": "https://r.jina.ai/"}]
+    },
+    {
+      "name": "External websites",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": ["browser_use_locally/browser_agent/browser_agent.py:30", "browser_use_locally/README.md:60"],
+      "family": "piattaforma di integrazione",
+      "role": "arbitrary public web pages navigated to complete user browsing tasks",
+      "mode": "interactive page navigation driven by Playwright via browser-use",
+      "what": "External web sites visited by Browser Use Locally according to the user's task description.",
+      "proof": [{"at": "browser_use_locally/browser_agent/browser_agent.py:38", "has": "result = await agent.run()"}]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "evidence": [".github/workflows/export.yml:1"],
+      "family": "provider",
+      "role": "continuous integration runner checking Reflex export for every app",
+      "mode": "GitHub-hosted ubuntu-latest workflow execution",
+      "what": "GitHub Actions service running the matrix export workflow on push and pull request.",
+      "proof": [{"at": ".github/workflows/export.yml:31", "has": "runs-on: ubuntu-latest"}]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": [".github/workflows/export.yml:40"],
+      "family": "provider",
+      "role": "source of Python dependencies declared in each app's requirements.txt",
+      "mode": "package downloads by uv pip and pip",
+      "what": "Python Package Index used during dependency installation in CI and local setup.",
+      "proof": [{"at": ".github/workflows/export.yml:40", "has": "uv pip install -r requirements.txt"}]
+    },
+
+    {
+      "name": "Agentic RAG",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["agentic_rag"],
+      "what": "Reflex web app combining PDF RAG in PostgreSQL pgvector, persistent chat memory, Gemini 2.0 Flash, and DuckDuckGo search fallback.",
+      "proof": [{"at": "agentic_rag/chat/chat.py:12", "has": "Agentic RAG using Gemini 2.0 Flash"}]
+    },
+    {
+      "name": "Agentic RAG database",
+      "type": "database",
+      "inside": "Reflex LLM Examples",
+      "on": ["Postgres"],
+      "members": ["agentic_rag/chat/components/chat.py::get_agentic_rag_agent"],
+      "what": "PostgreSQL + pgvector database holding uploaded PDF embeddings, agent sessions, and chat memory for Agentic RAG.",
+      "proof": [{"at": "agentic_rag/chat/components/chat.py:48", "has": "vector_db=PgVector("}]
+    },
+    {
+      "name": "AI Stock Analyst Agent",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["ai_stock_analyst_agent"],
+      "what": "Reflex web app for stock market analysis and watchlist tracking using Agno, Gemini 2.0 Flash, and Yahoo Finance.",
+      "proof": [{"at": "ai_stock_analyst_agent/agent/agent.py:350", "has": "AI Finance Agent"}]
+    },
+    {
+      "name": "Browser Use Locally",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["browser_use_locally"],
+      "what": "Reflex web app automating local Playwright browser tasks with browser-use and Ollama Qwen 2.5.",
+      "proof": [{"at": "browser_use_locally/browser_agent/browser_agent.py:48", "has": "Open Source Operator using Browser Use"}]
+    },
+    {
+      "name": "Chat with GitHub",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["chat_with_github"],
+      "what": "Reflex web app indexing GitHub repositories into a local Chroma store via EmbedChain and answering questions with Ollama.",
+      "proof": [{"at": "chat_with_github/chat/chat.py:364", "has": "GitHub Repository Chat"}]
+    },
+    {
+      "name": "Chat with PDF Locally",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["chat_with_pdf_locally"],
+      "what": "Reflex web app uploading PDFs into a local EmbedChain Chroma vector store and chatting locally via Ollama Llama 3.2.",
+      "proof": [{"at": "chat_with_pdf_locally/chat/chat.py:12", "has": "Chat with PDF using Llama 3.2"}]
+    },
+    {
+      "name": "DeepSeek-R1 Chat UI",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["deepseek_r1_chatui"],
+      "what": "Reflex multi-thread chat interface streaming responses from local Ollama DeepSeek-R1 1.5B with LangChain prompt formatting.",
+      "proof": [{"at": "deepseek_r1_chatui/chat/components/navbar.py:91", "has": "Chat with DeepSeek-r1 Locally"}]
+    },
+    {
+      "name": "DeepSeek-R1 RAG",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["deepseek_r1_rag"],
+      "what": "Reflex PDF RAG web app indexing PDFs with LlamaIndex and Hugging Face BGE embeddings and answering via Ollama DeepSeek-R1.",
+      "proof": [{"at": "deepseek_r1_rag/chat/chat.py:12", "has": "Chat with DeepSeek-R1"}]
+    },
+    {
+      "name": "Multimodal AI Agent",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["multi_modal_ai_agent"],
+      "what": "Reflex video upload and analysis web app targeting Gemini 2.0 Flash, plus an unreferenced Agno variant script.",
+      "proof": [{"at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:93", "has": "Multimodal AI Agent"}]
+    },
+    {
+      "name": "Multimodal Medical Agent",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["multi_modal_medical_agent"],
+      "what": "Reflex medical image upload and diagnostic analysis web app using Phidata, Pillow, Gemini 2.0 Flash, and DuckDuckGo.",
+      "proof": [{"at": "multi_modal_medical_agent/agent/agent.py:137", "has": "Medical Imaging Analysis Agent"}]
+    },
+    {
+      "name": "News Agent",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["news_agent"],
+      "what": "Reflex two-agent news research and synthesis web app built with OpenAI Swarm, DuckDuckGo search, and local Ollama Llama 3.2.",
+      "proof": [{"at": "news_agent/news_agent/news_agent.py:141", "has": "AI News Agent"}]
+    },
+    {
+      "name": "Open Deep Researcher",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["open_deep_researcher"],
+      "what": "Reflex iterative deep research web app coordinating Google Gemini 1.5 Flash, SerpApi web search, and Jina Reader page extraction.",
+      "proof": [{"at": "open_deep_researcher/researcher/researcher.py:392", "has": "Research Assistant"}]
+    },
+    {
+      "name": "Fitness RAG App",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["rag_app"],
+      "what": "Reflex two-tab personal fitness profile and Gemini 1.5 Flash chat app injecting profile data into chat history.",
+      "proof": [{"at": "rag_app/rag_app/rag/main.py:10", "has": "User Profile Data"}]
+    },
+    {
+      "name": "RAG with Docling",
+      "type": "applicazione",
+      "inside": "Reflex LLM Examples",
+      "on": ["Browser"],
+      "members": ["rag_with_docling"],
+      "what": "Reflex Excel spreadsheet RAG web app parsing .xlsx files with Docling and LlamaIndex, embedding via Hugging Face, and querying Ollama DeepSeek-R1.",
+      "proof": [{"at": "rag_with_docling/chat/chat.py:387", "has": "Chat with Excel using DeepSeek-R1"}]
+    },
+    {
+      "name": "CI export pipeline",
+      "type": "altro",
+      "inside": "Reflex LLM Examples",
+      "on": ["Github Actions"],
+      "members": [".github/workflows/export.yml"],
+      "what": "Matrix GitHub Actions workflow discovering every folder with rxconfig.py, installing requirements with uv, and running reflex export.",
+      "proof": [{"at": ".github/workflows/export.yml:1", "has": "name: Check Export"}]
+    },
+
+    {
+      "name": "Agentic RAG page",
+      "type": "schermata",
+      "inside": "Agentic RAG",
+      "on": ["Browser"],
+      "members": [
+        "agentic_rag/chat/chat.py",
+        "agentic_rag/chat/components/chat.py::sidebar",
+        "agentic_rag/chat/components/chat.py::chat",
+        "agentic_rag/chat/components/chat.py::action_bar",
+        "agentic_rag/chat/components/chat.py::pdf_preview"
+      ],
+      "routes": ["GET /"],
+      "what": "Single-page chat and PDF upload sidebar with PDF preview, knowledge base reset, and New Chat controls.",
+      "proof": [{"at": "agentic_rag/chat/chat.py:36", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "Agentic RAG state",
+      "type": "funzionalità",
+      "inside": "Agentic RAG",
+      "members": [
+        "agentic_rag/chat/components/chat.py::State",
+        "agentic_rag/chat/components/chat.py::get_agentic_rag_agent"
+      ],
+      "what": "Reflex state and Agno agent factory handling PDF ingestion, streaming RAG answers, memory, and knowledge base deletion.",
+      "proof": [{"at": "agentic_rag/chat/components/chat.py:171", "has": "class State(rx.State):"}]
+    },
+    {
+      "name": "Agentic RAG temp files",
+      "type": "filesystem",
+      "inside": "Agentic RAG",
+      "members": ["agentic_rag/chat/components/chat.py::State.handle_upload", "store:files/agentic_rag_temp"],
+      "what": "Per-session temporary directory storing uploaded PDF files before PDFReader parses them.",
+      "proof": [{"at": "agentic_rag/chat/components/chat.py:228", "has": "tempfile.mkdtemp()"}]
+    },
+    {
+      "name": "PDF document chunk",
+      "type": "entità",
+      "inside": "Agentic RAG database",
+      "on": ["Agentic RAG database"],
+      "members": ["agentic_rag/chat/components/chat.py::get_agentic_rag_agent", "store:postgres/ai.pdf_documents_v2"],
+      "what": "Chunked PDF text and Gemini vector embeddings stored in PostgreSQL table ai.pdf_documents_v2.",
+      "proof": [{"at": "agentic_rag/chat/components/chat.py:50", "has": "table_name=\"pdf_documents_v2\""}]
+    },
+    {
+      "name": "Agent session",
+      "type": "entità",
+      "inside": "Agentic RAG database",
+      "on": ["Agentic RAG database"],
+      "members": ["agentic_rag/chat/components/chat.py::get_agentic_rag_agent", "store:postgres/pdf_agent_sessions"],
+      "what": "Agno agent session state persisted in PostgreSQL table pdf_agent_sessions.",
+      "proof": [{"at": "agentic_rag/chat/components/chat.py:66", "has": "table_name=\"pdf_agent_sessions\""}]
+    },
+    {
+      "name": "Agent memory",
+      "type": "entità",
+      "inside": "Agentic RAG database",
+      "on": ["Agentic RAG database"],
+      "members": ["agentic_rag/chat/components/chat.py::get_agentic_rag_agent", "store:postgres/pdf_agent_memory"],
+      "what": "Persistent chat history memory stored in PostgreSQL table pdf_agent_memory.",
+      "proof": [{"at": "agentic_rag/chat/components/chat.py:41", "has": "table_name=\"pdf_agent_memory\""}]
+    },
+
+    {
+      "name": "AI Finance Agent page",
+      "type": "schermata",
+      "inside": "AI Stock Analyst Agent",
+      "on": ["Browser"],
+      "members": [
+        "ai_stock_analyst_agent/agent/agent.py::index",
+        "ai_stock_analyst_agent/agent/agent.py::sidebar",
+        "ai_stock_analyst_agent/agent/agent.py::chat",
+        "ai_stock_analyst_agent/agent/agent.py::action_bar"
+      ],
+      "routes": ["GET /"],
+      "what": "Stock analysis chat page with a sidebar watchlist supporting symbol addition, removal, and one-click analysis.",
+      "proof": [{"at": "ai_stock_analyst_agent/agent/agent.py:374", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "Stock analyst state",
+      "type": "funzionalità",
+      "inside": "AI Stock Analyst Agent",
+      "members": ["ai_stock_analyst_agent/agent/agent.py::State"],
+      "what": "Reflex state managing chat threads, watchlist symbols, and streaming Agno financial analysis with YFinanceTools.",
+      "proof": [{"at": "ai_stock_analyst_agent/agent/agent.py:78", "has": "class State(rx.State):"}]
+    },
+
+    {
+      "name": "Browser Operator page",
+      "type": "schermata",
+      "inside": "Browser Use Locally",
+      "on": ["Browser"],
+      "members": [
+        "browser_use_locally/browser_agent/browser_agent.py::index",
+        "browser_use_locally/assets/chakra_color_mode_provider.js"
+      ],
+      "routes": ["GET /"],
+      "what": "Task description input form, Run Task trigger, and result display for local browser automation.",
+      "proof": [{"at": "browser_use_locally/browser_agent/browser_agent.py:90", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "Browser automation state",
+      "type": "funzionalità",
+      "inside": "Browser Use Locally",
+      "on": ["Playwright browser"],
+      "members": ["browser_use_locally/browser_agent/browser_agent.py::State"],
+      "what": "Reflex background event handler running browser_use.Agent with ChatOllama Qwen 2.5 to execute browsing tasks.",
+      "proof": [{"at": "browser_use_locally/browser_agent/browser_agent.py:8", "has": "class State(rx.State):"}]
+    },
+
+    {
+      "name": "GitHub Repository Chat page",
+      "type": "schermata",
+      "inside": "Chat with GitHub",
+      "on": ["Browser"],
+      "members": [
+        "chat_with_github/chat/chat.py::index",
+        "chat_with_github/chat/chat.py::chat",
+        "chat_with_github/chat/chat.py::action_bar"
+      ],
+      "routes": ["GET /"],
+      "what": "Page with repository input, Process button, theme toggle, conversation transcript, and question form.",
+      "proof": [{"at": "chat_with_github/chat/chat.py:362", "has": "app.add_page("}]
+    },
+    {
+      "name": "GitHub RAG state",
+      "type": "funzionalità",
+      "inside": "Chat with GitHub",
+      "members": ["chat_with_github/chat/chat.py::State"],
+      "what": "Reflex state coordinating EmbedChain GithubLoader repository ingestion and Ollama question answering.",
+      "proof": [{"at": "chat_with_github/chat/chat.py:49", "has": "class State(rx.State):"}]
+    },
+    {
+      "name": "GitHub Chroma store",
+      "type": "filesystem",
+      "inside": "Chat with GitHub",
+      "members": ["chat_with_github/chat/chat.py::State.get_app", "store:chroma/chat_with_github"],
+      "what": "Local temporary directory holding EmbedChain's embedded Chroma vector store for indexed GitHub repository chunks.",
+      "proof": [{"at": "chat_with_github/chat/chat.py:77", "has": "\"provider\": \"chroma\""}]
+    },
+
+    {
+      "name": "PDF Chat page",
+      "type": "schermata",
+      "inside": "Chat with PDF Locally",
+      "on": ["Browser"],
+      "members": [
+        "chat_with_pdf_locally/chat/chat.py",
+        "chat_with_pdf_locally/chat/components/chat.py::sidebar",
+        "chat_with_pdf_locally/chat/components/chat.py::chat",
+        "chat_with_pdf_locally/chat/components/chat.py::action_bar",
+        "chat_with_pdf_locally/chat/components/chat.py::pdf_preview",
+        "chat_with_pdf_locally/assets/chakra_color_mode_provider.js"
+      ],
+      "routes": ["GET /"],
+      "what": "PDF upload sidebar with base64 preview, New Chat control, and chat panel for local PDF Q&A.",
+      "proof": [{"at": "chat_with_pdf_locally/chat/chat.py:36", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "PDF RAG state",
+      "type": "funzionalità",
+      "inside": "Chat with PDF Locally",
+      "members": ["chat_with_pdf_locally/chat/components/chat.py::State"],
+      "what": "Reflex state handling PDF uploads, EmbedChain indexing into local Chroma, and Ollama Llama 3.2 chat.",
+      "proof": [{"at": "chat_with_pdf_locally/chat/components/chat.py:66", "has": "class State(rx.State):"}]
+    },
+    {
+      "name": "PDF uploaded files",
+      "type": "filesystem",
+      "inside": "Chat with PDF Locally",
+      "members": ["chat_with_pdf_locally/chat/components/chat.py::State.handle_upload", "store:files/chat_with_pdf_locally_uploads"],
+      "what": "Reflex upload directory storing uploaded PDF files before EmbedChain reads them.",
+      "proof": [{"at": "chat_with_pdf_locally/chat/components/chat.py:139", "has": "rx.get_upload_dir()"}]
+    },
+    {
+      "name": "PDF Chroma store",
+      "type": "filesystem",
+      "inside": "Chat with PDF Locally",
+      "members": ["chat_with_pdf_locally/chat/components/chat.py::State.get_app", "store:chroma/chat_with_pdf_locally"],
+      "what": "Local temporary directory storing EmbedChain's embedded Chroma vector store for uploaded PDF chunks.",
+      "proof": [{"at": "chat_with_pdf_locally/chat/components/chat.py:92", "has": "\"provider\": \"chroma\""}]
+    },
+
+    {
+      "name": "DeepSeek-R1 Chat page",
+      "type": "schermata",
+      "inside": "DeepSeek-R1 Chat UI",
+      "on": ["Browser"],
+      "members": [
+        "deepseek_r1_chatui/chat/chat.py",
+        "deepseek_r1_chatui/chat/components"
+      ],
+      "routes": ["GET /"],
+      "what": "Dark-themed multi-chat UI with navbar, chat history drawer, new-chat dialog, and streaming chat transcript.",
+      "proof": [{"at": "deepseek_r1_chatui/chat/chat.py:29", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "DeepSeek-R1 Chat state",
+      "type": "funzionalità",
+      "inside": "DeepSeek-R1 Chat UI",
+      "members": ["deepseek_r1_chatui/chat/state.py"],
+      "what": "Reflex state managing named chat sessions, LangChain prompt construction, and async Ollama streaming.",
+      "proof": [{"at": "deepseek_r1_chatui/chat/state.py:22", "has": "class State(rx.State):"}]
+    },
+
+    {
+      "name": "DeepSeek-R1 RAG page",
+      "type": "schermata",
+      "inside": "DeepSeek-R1 RAG",
+      "on": ["Browser"],
+      "members": [
+        "deepseek_r1_rag/chat/chat.py",
+        "deepseek_r1_rag/chat/components/chat.py::sidebar",
+        "deepseek_r1_rag/chat/components/chat.py::chat",
+        "deepseek_r1_rag/chat/components/chat.py::action_bar",
+        "deepseek_r1_rag/chat/components/chat.py::pdf_preview",
+        "deepseek_r1_rag/assets/chakra_color_mode_provider.js"
+      ],
+      "routes": ["GET /"],
+      "what": "PDF upload sidebar with preview and streaming Q&A chat panel powered by DeepSeek-R1 and LlamaIndex.",
+      "proof": [{"at": "deepseek_r1_rag/chat/chat.py:36", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "DeepSeek-R1 RAG state",
+      "type": "funzionalità",
+      "inside": "DeepSeek-R1 RAG",
+      "members": ["deepseek_r1_rag/chat/components/chat.py::State"],
+      "what": "Reflex state building an in-memory LlamaIndex VectorStoreIndex with Hugging Face BGE embeddings and querying Ollama DeepSeek-R1.",
+      "proof": [{"at": "deepseek_r1_rag/chat/components/chat.py:70", "has": "class State(rx.State):"}]
+    },
+    {
+      "name": "DeepSeek-R1 temp PDFs",
+      "type": "filesystem",
+      "inside": "DeepSeek-R1 RAG",
+      "members": ["deepseek_r1_rag/chat/components/chat.py::State.handle_upload", "store:files/deepseek_r1_rag_temp"],
+      "what": "Temporary directory holding uploaded PDFs read by LlamaIndex SimpleDirectoryReader.",
+      "proof": [{"at": "deepseek_r1_rag/chat/components/chat.py:172", "has": "tempfile.mkdtemp()"}]
+    },
+
+    {
+      "name": "Multimodal AI Agent page",
+      "type": "schermata",
+      "inside": "Multimodal AI Agent",
+      "on": ["Browser"],
+      "members": ["multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::index"],
+      "routes": ["GET /"],
+      "what": "Video uploader, video preview player, question textarea, and agent response view styled with Tailwind classes.",
+      "proof": [{"at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:179", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "Video analysis state",
+      "type": "funzionalità",
+      "inside": "Multimodal AI Agent",
+      "members": ["multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State"],
+      "what": "Reflex state saving uploaded videos and submitting them to Gemini 2.0 Flash for video analysis.",
+      "proof": [{"at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:6", "has": "class State(rx.State):"}]
+    },
+    {
+      "name": "Uploaded videos",
+      "type": "filesystem",
+      "inside": "Multimodal AI Agent",
+      "members": ["multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.handle_upload", "store:files/multi_modal_ai_agent_uploads"],
+      "what": "Reflex upload directory storing uploaded video files for browser playback and Gemini upload.",
+      "proof": [{"at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:28", "has": "rx.get_upload_dir()"}]
+    },
+
+    {
+      "name": "Medical Imaging Analysis page",
+      "type": "schermata",
+      "inside": "Multimodal Medical Agent",
+      "on": ["Browser"],
+      "members": [
+        "multi_modal_medical_agent/agent/agent.py::index",
+        "multi_modal_medical_agent/agent/agent.py::medical_header",
+        "multi_modal_medical_agent/agent/agent.py::upload_section",
+        "multi_modal_medical_agent/agent/agent.py::analysis_section"
+      ],
+      "routes": ["GET /"],
+      "what": "Medical image uploader, image preview, Analyze Image trigger, and markdown diagnostic report view.",
+      "proof": [{"at": "multi_modal_medical_agent/agent/agent.py:262", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "Medical analysis state",
+      "type": "funzionalità",
+      "inside": "Multimodal Medical Agent",
+      "members": ["multi_modal_medical_agent/agent/agent.py::MedicalState"],
+      "what": "Reflex state resizing uploaded medical images with Pillow and running a Phidata Gemini + DuckDuckGo agent.",
+      "proof": [{"at": "multi_modal_medical_agent/agent/agent.py:13", "has": "class MedicalState(rx.State):"}]
+    },
+    {
+      "name": "Medical uploaded images",
+      "type": "filesystem",
+      "inside": "Multimodal Medical Agent",
+      "members": [
+        "multi_modal_medical_agent/agent/agent.py::MedicalState.handle_upload",
+        "multi_modal_medical_agent/agent/agent.py::MedicalState.analyze_image",
+        "store:files/multi_modal_medical_agent_uploads"
+      ],
+      "what": "Reflex upload directory holding uploaded medical images during preview and Pillow resizing, deleted after analysis.",
+      "proof": [{"at": "multi_modal_medical_agent/agent/agent.py:71", "has": "rx.get_upload_dir()"}]
+    },
+
+    {
+      "name": "AI News Agent page",
+      "type": "schermata",
+      "inside": "News Agent",
+      "on": ["Browser"],
+      "members": ["news_agent/news_agent/news_agent.py::news_page"],
+      "routes": ["GET /"],
+      "what": "News topic input, Process News trigger, markdown summary display, and Copy the Summary action.",
+      "proof": [{"at": "news_agent/news_agent/news_agent.py:184", "has": "app.add_page(news_page, route=\"/\")"}]
+    },
+    {
+      "name": "News Swarm agents",
+      "type": "funzionalità",
+      "inside": "News Agent",
+      "members": [
+        "news_agent/news_agent/news_agent.py::State",
+        "news_agent/news_agent/news_agent.py::fetch_latest_news",
+        "news_agent/news_agent/news_agent.py::search_agent",
+        "news_agent/news_agent/news_agent.py::summary_agent"
+      ],
+      "what": "Reflex state and two OpenAI Swarm agents (News Searcher using DuckDuckGo and Comprehensive News Synthesizer) running on Ollama Llama 3.2.",
+      "proof": [{"at": "news_agent/news_agent/news_agent.py:36", "has": "search_agent = Agent("}]
+    },
+
+    {
+      "name": "Research Assistant page",
+      "type": "schermata",
+      "inside": "Open Deep Researcher",
+      "on": ["Browser"],
+      "members": ["open_deep_researcher/researcher/researcher.py::index"],
+      "routes": ["GET /"],
+      "what": "Research query input, Start Research button, Final Report markdown panel, and timestamped Process Logs panel.",
+      "proof": [{"at": "open_deep_researcher/researcher/researcher.py:392", "has": "app.add_page(index, title=\"Research Assistant\")"}]
+    },
+    {
+      "name": "Research workflow",
+      "type": "funzionalità",
+      "inside": "Open Deep Researcher",
+      "members": [
+        "open_deep_researcher/researcher/researcher.py::ResearchState",
+        "open_deep_researcher/researcher/researcher.py::call_google_gemini",
+        "open_deep_researcher/researcher/researcher.py::perform_search_async",
+        "open_deep_researcher/researcher/researcher.py::fetch_webpage_text_async"
+      ],
+      "what": "Iterative research state orchestrating Gemini query generation, SerpApi searches, Jina Reader extraction, relevance filtering, and report writing.",
+      "proof": [{"at": "open_deep_researcher/researcher/researcher.py:182", "has": "class ResearchState(rx.State):"}]
+    },
+
+    {
+      "name": "Fitness profile and chat page",
+      "type": "schermata",
+      "inside": "Fitness RAG App",
+      "on": ["Browser"],
+      "members": [
+        "rag_app/rag_app/rag_app.py",
+        "rag_app/rag_app/rag/main.py",
+        "rag_app/rag_app/rag/shared",
+        "rag_app/rag_app/rag/wrappers",
+        "rag_app/rag_app/rag/style.py"
+      ],
+      "routes": ["GET /"],
+      "what": "Two-tab UI with a User Profile Data form (units, height, weight, age, activity, goals, diet) and a gemini-1.5-flash chat tab.",
+      "proof": [{"at": "rag_app/rag_app/rag_app.py:12", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "Fitness chat state",
+      "type": "funzionalità",
+      "inside": "Fitness RAG App",
+      "members": ["rag_app/rag_app/rag/state.py"],
+      "what": "Reflex state storing user profile metrics, injecting them at the head of a shared Gemini chat session, and streaming responses.",
+      "proof": [{"at": "rag_app/rag_app/rag/state.py:26", "has": "class State(rx.State):"}]
+    },
+
+    {
+      "name": "Excel RAG page",
+      "type": "schermata",
+      "inside": "RAG with Docling",
+      "on": ["Browser"],
+      "members": [
+        "rag_with_docling/chat/chat.py::index",
+        "rag_with_docling/chat/chat.py::sidebar",
+        "rag_with_docling/chat/chat.py::chat",
+        "rag_with_docling/chat/chat.py::action_bar"
+      ],
+      "routes": ["GET /"],
+      "what": "Excel file upload sidebar, New Chat button, and streaming Q&A chat panel for querying spreadsheets.",
+      "proof": [{"at": "rag_with_docling/chat/chat.py:412", "has": "app.add_page(index)"}]
+    },
+    {
+      "name": "Excel RAG state",
+      "type": "funzionalità",
+      "inside": "RAG with Docling",
+      "members": ["rag_with_docling/chat/chat.py::State"],
+      "what": "Reflex state parsing Excel files with DoclingReader and pandas, indexing via LlamaIndex and Hugging Face embeddings, and querying Ollama DeepSeek-R1.",
+      "proof": [{"at": "rag_with_docling/chat/chat.py:82", "has": "class State(rx.State):"}]
+    },
+    {
+      "name": "Excel temp files",
+      "type": "filesystem",
+      "inside": "RAG with Docling",
+      "members": ["rag_with_docling/chat/chat.py::State.handle_upload", "store:files/rag_with_docling_temp"],
+      "what": "Temporary directory holding an uploaded Excel workbook while DoclingReader and pandas read it.",
+      "proof": [{"at": "rag_with_docling/chat/chat.py:113", "has": "tempfile.TemporaryDirectory()"}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "PDF ingestion into Agentic RAG",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["User", "Agentic RAG page", "Agentic RAG state", "Agentic RAG temp files", "Gemini AI", "PDF document chunk"],
+      "arrows": [
+        {"from": "User", "to": "Agentic RAG page", "data": "selected PDF and click on Add to Knowledge Base", "kind": "attiva", "cite": "agentic_rag/chat/components/chat.py:488", "has": "Add to Knowledge Base"},
+        {"from": "Agentic RAG page", "to": "Agentic RAG state", "data": "uploaded PDF file bytes", "kind": "chiama", "cite": "agentic_rag/chat/components/chat.py:489", "has": "State.handle_upload(rx.upload_files())"},
+        {"from": "Agentic RAG state", "to": "Agentic RAG temp files", "data": "PDF file written to temp directory", "kind": "scrive", "cite": "agentic_rag/chat/components/chat.py:240", "has": "f.write(upload_data)"},
+        {"from": "Agentic RAG temp files", "to": "Agentic RAG state", "data": "extracted PDF document chunks", "kind": "legge", "cite": "agentic_rag/chat/components/chat.py:246", "has": "docs = reader.read(outfile)"},
+        {"from": "Agentic RAG state", "to": "Gemini AI", "data": "chunk text for embedding generation", "kind": "chiama", "cite": "agentic_rag/chat/components/chat.py:52", "has": "embedder=GeminiEmbedder()"},
+        {"from": "Agentic RAG state", "to": "PDF document chunk", "data": "upserted chunks and vector embeddings", "kind": "scrive", "cite": "agentic_rag/chat/components/chat.py:247", "has": "agent.knowledge.load_documents(docs, upsert=True)"},
+        {"from": "Agentic RAG state", "to": "Agentic RAG page", "data": "base64 PDF preview and upload status", "kind": "trasferisce", "cite": "agentic_rag/chat/components/chat.py:256", "has": "self.base64_pdf = base64_pdf"}
+      ],
+      "entries": [{"node": "Agentic RAG page", "kind": "controllo dell'interfaccia", "what": "Add to Knowledge Base button"}],
+      "effects": [{"node": "PDF document chunk", "what": "PDF chunks and embeddings are stored in PostgreSQL pgvector"}]
+    },
+    {
+      "name": "Agentic RAG question answering",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "Agentic RAG page", "Agentic RAG state", "PDF document chunk", "Agent memory", "Agent session", "Gemini AI", "DuckDuckGo"],
+      "arrows": [
+        {"from": "User", "to": "Agentic RAG page", "data": "question and Send submission", "kind": "attiva", "cite": "agentic_rag/chat/components/chat.py:445", "has": "on_submit=State.process_question"},
+        {"from": "Agentic RAG page", "to": "Agentic RAG state", "data": "question form payload", "kind": "chiama", "cite": "agentic_rag/chat/components/chat.py:267", "has": "async def process_question"},
+        {"from": "PDF document chunk", "to": "Agentic RAG state", "data": "matching PDF passages via vector search", "kind": "legge", "cite": "agentic_rag/chat/components/chat.py:100", "has": "search_knowledge=True"},
+        {"from": "Agent memory", "to": "Agentic RAG state", "data": "prior conversation turns", "kind": "legge", "cite": "agentic_rag/chat/components/chat.py:105", "has": "add_history_to_messages=True"},
+        {"from": "Agentic RAG state", "to": "DuckDuckGo", "data": "web fallback query when PDF context is insufficient", "kind": "chiama", "cite": "agentic_rag/chat/components/chat.py:102", "has": "tools=[DuckDuckGoTools()]"},
+        {"from": "Agentic RAG state", "to": "Gemini AI", "data": "prompt, retrieved chunks, and tool outputs for streaming answer", "kind": "chiama", "cite": "agentic_rag/chat/components/chat.py:288", "has": "agent.run(question, stream=True)"},
+        {"from": "Agentic RAG state", "to": "Agent memory", "data": "updated conversation memory", "kind": "scrive", "cite": "agentic_rag/chat/components/chat.py:41", "has": "PgMemoryDb(table_name=\"pdf_agent_memory\""},
+        {"from": "Agentic RAG state", "to": "Agent session", "data": "saved session record", "kind": "scrive", "cite": "agentic_rag/chat/components/chat.py:66", "has": "PostgresAgentStorage(table_name=\"pdf_agent_sessions\""},
+        {"from": "Agentic RAG state", "to": "Agentic RAG page", "data": "streamed markdown answer chunks", "kind": "trasferisce", "cite": "agentic_rag/chat/components/chat.py:313", "has": "self.chats[self.current_chat][-1].answer = answer_content"}
+      ],
+      "entries": [{"node": "Agentic RAG page", "kind": "controllo dell'interfaccia", "what": "Question form Send button"}],
+      "effects": [{"node": "Agentic RAG page", "what": "streamed RAG answer is rendered in the chat thread"}]
+    },
+    {
+      "name": "Agentic RAG knowledge base reset",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["User", "Agentic RAG page", "Agentic RAG state", "PDF document chunk"],
+      "arrows": [
+        {"from": "User", "to": "Agentic RAG page", "data": "click on Clear Knowledge Base", "kind": "attiva", "cite": "agentic_rag/chat/components/chat.py:494", "has": "Clear Knowledge Base"},
+        {"from": "Agentic RAG page", "to": "Agentic RAG state", "data": "clear request", "kind": "chiama", "cite": "agentic_rag/chat/components/chat.py:495", "has": "State.clear_knowledge_base"},
+        {"from": "Agentic RAG state", "to": "PDF document chunk", "data": "deletion of vector table records", "kind": "scrive", "cite": "agentic_rag/chat/components/chat.py:334", "has": "agent.knowledge.vector_db.delete()"},
+        {"from": "Agentic RAG state", "to": "Agentic RAG page", "data": "cleared file list and confirmation text", "kind": "trasferisce", "cite": "agentic_rag/chat/components/chat.py:342", "has": "Knowledge base cleared"}
+      ],
+      "entries": [{"node": "Agentic RAG page", "kind": "controllo dell'interfaccia", "what": "Clear Knowledge Base button"}],
+      "effects": [{"node": "PDF document chunk", "what": "stored PDF embeddings are deleted"}]
+    },
+    {
+      "name": "Stock market analysis",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "AI Finance Agent page", "Stock analyst state", "Yahoo Finance", "Gemini AI"],
+      "arrows": [
+        {"from": "User", "to": "AI Finance Agent page", "data": "stock question or click on watchlist Analyze", "kind": "attiva", "cite": "ai_stock_analyst_agent/agent/agent.py:267", "has": "on_submit=State.process_question"},
+        {"from": "AI Finance Agent page", "to": "Stock analyst state", "data": "financial query payload", "kind": "chiama", "cite": "ai_stock_analyst_agent/agent/agent.py:139", "has": "async def process_question"},
+        {"from": "Stock analyst state", "to": "Yahoo Finance", "data": "ticker lookups for price, fundamentals, ratings, and news", "kind": "chiama", "cite": "ai_stock_analyst_agent/agent/agent.py:91", "has": "YFinanceTools("},
+        {"from": "Stock analyst state", "to": "Gemini AI", "data": "analyst prompt and market data for streaming report", "kind": "chiama", "cite": "ai_stock_analyst_agent/agent/agent.py:153", "has": "agent.run(question, stream=True)"},
+        {"from": "Stock analyst state", "to": "AI Finance Agent page", "data": "streamed markdown financial report", "kind": "trasferisce", "cite": "ai_stock_analyst_agent/agent/agent.py:166", "has": "self.chats[self.current_chat][-1].answer = answer_content"}
+      ],
+      "entries": [{"node": "AI Finance Agent page", "kind": "controllo dell'interfaccia", "what": "Analyze form submit or watchlist Analyze button"}],
+      "effects": [{"node": "AI Finance Agent page", "what": "financial analysis report is streamed to the chat view"}]
+    },
+    {
+      "name": "Watchlist update",
+      "area": "dati dell'utente",
+      "types": ["funzionale"],
+      "nodes": ["User", "AI Finance Agent page", "Stock analyst state"],
+      "arrows": [
+        {"from": "User", "to": "AI Finance Agent page", "data": "ticker symbol submission or remove click", "kind": "attiva", "cite": "ai_stock_analyst_agent/agent/agent.py:332", "has": "on_submit=State.add_to_watchlist()"},
+        {"from": "AI Finance Agent page", "to": "Stock analyst state", "data": "add or remove ticker event", "kind": "chiama", "cite": "ai_stock_analyst_agent/agent/agent.py:180", "has": "def add_to_watchlist"},
+        {"from": "Stock analyst state", "to": "AI Finance Agent page", "data": "updated watchlist symbols", "kind": "trasferisce", "cite": "ai_stock_analyst_agent/agent/agent.py:298", "has": "State.watchlist"}
+      ],
+      "entries": [{"node": "AI Finance Agent page", "kind": "controllo dell'interfaccia", "what": "Add button or remove icon on sidebar watchlist"}],
+      "effects": [{"node": "AI Finance Agent page", "what": "sidebar watchlist displays the updated ticker list"}]
+    },
+    {
+      "name": "Automated browser task execution",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "hardware"],
+      "nodes": ["User", "Browser Operator page", "Browser automation state", "Ollama", "Playwright browser", "External websites"],
+      "arrows": [
+        {"from": "User", "to": "Browser Operator page", "data": "task description and click on Run Task", "kind": "attiva", "cite": "browser_use_locally/browser_agent/browser_agent.py:59", "has": "Run Task"},
+        {"from": "Browser Operator page", "to": "Browser automation state", "data": "task execution event", "kind": "chiama", "cite": "browser_use_locally/browser_agent/browser_agent.py:60", "has": "on_click=State.execute_task"},
+        {"from": "Browser automation state", "to": "Ollama", "data": "browsing plan and action prompts for qwen2.5:latest", "kind": "chiama", "cite": "browser_use_locally/browser_agent/browser_agent.py:32", "has": "ChatOllama("},
+        {"from": "Browser automation state", "to": "Playwright browser", "data": "automated browser navigation and DOM actions", "kind": "attiva", "cite": "browser_use_locally/browser_agent/browser_agent.py:38", "has": "result = await agent.run()"},
+        {"from": "Playwright browser", "to": "External websites", "data": "HTTP navigation and page interactions", "kind": "chiama", "cite": "browser_use_locally/browser_agent/browser_agent.py:38", "has": "result = await agent.run()"},
+        {"from": "Browser automation state", "to": "Browser Operator page", "data": "final extracted task output", "kind": "trasferisce", "cite": "browser_use_locally/browser_agent/browser_agent.py:24", "has": "self.output = result.final_result()"}
+      ],
+      "entries": [{"node": "Browser Operator page", "kind": "controllo dell'interfaccia", "what": "Run Task button"}],
+      "effects": [{"node": "Browser Operator page", "what": "final browser automation result is displayed"}]
+    },
+    {
+      "name": "GitHub repository indexing",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "dati"],
+      "nodes": ["User", "GitHub Repository Chat page", "GitHub RAG state", "GitHub", "Ollama", "GitHub Chroma store"],
+      "arrows": [
+        {"from": "User", "to": "GitHub Repository Chat page", "data": "owner/repo name and click on Process", "kind": "attiva", "cite": "chat_with_github/chat/chat.py:337", "has": "Process"},
+        {"from": "GitHub Repository Chat page", "to": "GitHub RAG state", "data": "repository load request", "kind": "chiama", "cite": "chat_with_github/chat/chat.py:338", "has": "on_click=State.handle_repo_input"},
+        {"from": "GitHub RAG state", "to": "GitHub", "data": "authenticated repository content request via GithubLoader", "kind": "chiama", "cite": "chat_with_github/chat/chat.py:130", "has": "app.add(f\"repo:{self.repo} type:repo\""},
+        {"from": "GitHub RAG state", "to": "Ollama", "data": "repository text chunks for llama3:instruct embeddings", "kind": "chiama", "cite": "chat_with_github/chat/chat.py:78", "has": "\"embedder\":"},
+        {"from": "GitHub RAG state", "to": "GitHub Chroma store", "data": "embedded repository vectors written to temp Chroma dir", "kind": "scrive", "cite": "chat_with_github/chat/chat.py:77", "has": "\"provider\": \"chroma\""},
+        {"from": "GitHub RAG state", "to": "GitHub Repository Chat page", "data": "knowledge base indexing status message", "kind": "trasferisce", "cite": "chat_with_github/chat/chat.py:133", "has": "Added {self.repo} to knowledge base!"}
+      ],
+      "entries": [{"node": "GitHub Repository Chat page", "kind": "controllo dell'interfaccia", "what": "Process button"}],
+      "effects": [{"node": "GitHub Chroma store", "what": "GitHub repository content is indexed in local Chroma"}]
+    },
+    {
+      "name": "GitHub repository question answering",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "GitHub Repository Chat page", "GitHub RAG state", "GitHub Chroma store", "Ollama"],
+      "arrows": [
+        {"from": "User", "to": "GitHub Repository Chat page", "data": "question about the repository", "kind": "attiva", "cite": "chat_with_github/chat/chat.py:220", "has": "on_submit=State.process_question"},
+        {"from": "GitHub Repository Chat page", "to": "GitHub RAG state", "data": "question form payload", "kind": "chiama", "cite": "chat_with_github/chat/chat.py:93", "has": "async def process_question"},
+        {"from": "GitHub Chroma store", "to": "GitHub RAG state", "data": "relevant indexed repository chunks", "kind": "legge", "cite": "chat_with_github/chat/chat.py:107", "has": "answer = app.chat(question)"},
+        {"from": "GitHub RAG state", "to": "Ollama", "data": "question and retrieved repository context to llama3:instruct", "kind": "chiama", "cite": "chat_with_github/chat/chat.py:107", "has": "answer = app.chat(question)"},
+        {"from": "GitHub RAG state", "to": "GitHub Repository Chat page", "data": "generated answer appended to chat", "kind": "trasferisce", "cite": "chat_with_github/chat/chat.py:110", "has": "self.chats[self.current_chat][-1].answer = answer"}
+      ],
+      "entries": [{"node": "GitHub Repository Chat page", "kind": "controllo dell'interfaccia", "what": "Send button"}],
+      "effects": [{"node": "GitHub Repository Chat page", "what": "repository answer is displayed in the chat view"}]
+    },
+    {
+      "name": "Local PDF upload and indexing",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["User", "PDF Chat page", "PDF RAG state", "PDF uploaded files", "Ollama", "PDF Chroma store"],
+      "arrows": [
+        {"from": "User", "to": "PDF Chat page", "data": "selected PDF and click on Add to Knowledge Base", "kind": "attiva", "cite": "chat_with_pdf_locally/chat/components/chat.py:305", "has": "Add to Knowledge Base"},
+        {"from": "PDF Chat page", "to": "PDF RAG state", "data": "uploaded PDF bytes", "kind": "chiama", "cite": "chat_with_pdf_locally/chat/components/chat.py:306", "has": "State.handle_upload(rx.upload_files())"},
+        {"from": "PDF RAG state", "to": "PDF uploaded files", "data": "PDF saved to Reflex upload directory", "kind": "scrive", "cite": "chat_with_pdf_locally/chat/components/chat.py:143", "has": "file_object.write(upload_data)"},
+        {"from": "PDF uploaded files", "to": "PDF RAG state", "data": "PDF path read by EmbedChain", "kind": "legge", "cite": "chat_with_pdf_locally/chat/components/chat.py:151", "has": "app.add(str(outfile), data_type=\"pdf_file\")"},
+        {"from": "PDF RAG state", "to": "Ollama", "data": "PDF chunks embedded with llama3.2:latest", "kind": "chiama", "cite": "chat_with_pdf_locally/chat/components/chat.py:93", "has": "\"embedder\":"},
+        {"from": "PDF RAG state", "to": "PDF Chroma store", "data": "indexed PDF embeddings stored in Chroma", "kind": "scrive", "cite": "chat_with_pdf_locally/chat/components/chat.py:92", "has": "\"provider\": \"chroma\""},
+        {"from": "PDF RAG state", "to": "PDF Chat page", "data": "base64 PDF preview and upload status", "kind": "trasferisce", "cite": "chat_with_pdf_locally/chat/components/chat.py:148", "has": "self.base64_pdf = base64_pdf"}
+      ],
+      "entries": [{"node": "PDF Chat page", "kind": "controllo dell'interfaccia", "what": "Add to Knowledge Base button"}],
+      "effects": [{"node": "PDF Chroma store", "what": "PDF content is indexed in local Chroma"}]
+    },
+    {
+      "name": "Local PDF question answering",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "PDF Chat page", "PDF RAG state", "PDF Chroma store", "Ollama"],
+      "arrows": [
+        {"from": "User", "to": "PDF Chat page", "data": "question about the uploaded PDF", "kind": "attiva", "cite": "chat_with_pdf_locally/chat/components/chat.py:261", "has": "on_submit=State.process_question"},
+        {"from": "PDF Chat page", "to": "PDF RAG state", "data": "question form payload", "kind": "chiama", "cite": "chat_with_pdf_locally/chat/components/chat.py:104", "has": "async def process_question"},
+        {"from": "PDF Chroma store", "to": "PDF RAG state", "data": "matching PDF passages from local Chroma", "kind": "legge", "cite": "chat_with_pdf_locally/chat/components/chat.py:118", "has": "answer = app.chat(question)"},
+        {"from": "PDF RAG state", "to": "Ollama", "data": "question and PDF context sent to llama3.2:latest", "kind": "chiama", "cite": "chat_with_pdf_locally/chat/components/chat.py:118", "has": "answer = app.chat(question)"},
+        {"from": "PDF RAG state", "to": "PDF Chat page", "data": "answer rendered in chat history", "kind": "trasferisce", "cite": "chat_with_pdf_locally/chat/components/chat.py:121", "has": "self.chats[self.current_chat][-1].answer = answer"}
+      ],
+      "entries": [{"node": "PDF Chat page", "kind": "controllo dell'interfaccia", "what": "Send button"}],
+      "effects": [{"node": "PDF Chat page", "what": "answer from Llama 3.2 is rendered in the conversation"}]
+    },
+    {
+      "name": "DeepSeek-R1 local conversation",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "DeepSeek-R1 Chat page", "DeepSeek-R1 Chat state", "Ollama"],
+      "arrows": [
+        {"from": "User", "to": "DeepSeek-R1 Chat page", "data": "prompt submitted in chat bar", "kind": "attiva", "cite": "deepseek_r1_chatui/chat/components/chat.py:94", "has": "on_submit=State.process_question"},
+        {"from": "DeepSeek-R1 Chat page", "to": "DeepSeek-R1 Chat state", "data": "question form data", "kind": "chiama", "cite": "deepseek_r1_chatui/chat/state.py:62", "has": "async def process_question"},
+        {"from": "DeepSeek-R1 Chat state", "to": "Ollama", "data": "formatted chat history and question streamed to deepseek-r1:1.5b", "kind": "chiama", "cite": "deepseek_r1_chatui/chat/state.py:97", "has": "ollama_client.chat("},
+        {"from": "DeepSeek-R1 Chat state", "to": "DeepSeek-R1 Chat page", "data": "streamed assistant tokens", "kind": "trasferisce", "cite": "deepseek_r1_chatui/chat/state.py:104", "has": "self.chats[self.current_chat][-1].answer +="}
+      ],
+      "entries": [{"node": "DeepSeek-R1 Chat page", "kind": "controllo dell'interfaccia", "what": "Send button"}],
+      "effects": [{"node": "DeepSeek-R1 Chat page", "what": "streamed DeepSeek-R1 reply appears in the active chat"}]
+    },
+    {
+      "name": "DeepSeek-R1 PDF indexing",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["User", "DeepSeek-R1 RAG page", "DeepSeek-R1 RAG state", "DeepSeek-R1 temp PDFs", "Hugging Face"],
+      "arrows": [
+        {"from": "User", "to": "DeepSeek-R1 RAG page", "data": "selected PDF and click on Add to Knowledge Base", "kind": "attiva", "cite": "deepseek_r1_rag/chat/components/chat.py:340", "has": "Add to Knowledge Base"},
+        {"from": "DeepSeek-R1 RAG page", "to": "DeepSeek-R1 RAG state", "data": "uploaded PDF file bytes", "kind": "chiama", "cite": "deepseek_r1_rag/chat/components/chat.py:341", "has": "State.handle_upload(rx.upload_files())"},
+        {"from": "DeepSeek-R1 RAG state", "to": "DeepSeek-R1 temp PDFs", "data": "PDF written to temporary directory", "kind": "scrive", "cite": "deepseek_r1_rag/chat/components/chat.py:178", "has": "file_object.write(upload_data)"},
+        {"from": "DeepSeek-R1 temp PDFs", "to": "DeepSeek-R1 RAG state", "data": "PDF documents loaded by SimpleDirectoryReader", "kind": "legge", "cite": "deepseek_r1_rag/chat/components/chat.py:105", "has": "docs = loader.load_data()"},
+        {"from": "DeepSeek-R1 RAG state", "to": "Hugging Face", "data": "download of BAAI/bge-large-en-v1.5 embedding weights", "kind": "chiama", "cite": "deepseek_r1_rag/chat/components/chat.py:93", "has": "HuggingFaceEmbedding("},
+        {"from": "DeepSeek-R1 RAG state", "to": "DeepSeek-R1 RAG page", "data": "base64 preview and indexing status", "kind": "trasferisce", "cite": "deepseek_r1_rag/chat/components/chat.py:188", "has": "Added {self.pdf_filename} to knowledge base"}
+      ],
+      "entries": [{"node": "DeepSeek-R1 RAG page", "kind": "controllo dell'interfaccia", "what": "Add to Knowledge Base button"}],
+      "effects": [{"node": "DeepSeek-R1 RAG state", "what": "in-memory LlamaIndex VectorStoreIndex is initialized for queries"}]
+    },
+    {
+      "name": "DeepSeek-R1 PDF question answering",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "DeepSeek-R1 RAG page", "DeepSeek-R1 RAG state", "Ollama"],
+      "arrows": [
+        {"from": "User", "to": "DeepSeek-R1 RAG page", "data": "question about the indexed PDF", "kind": "attiva", "cite": "deepseek_r1_rag/chat/components/chat.py:296", "has": "on_submit=State.process_question"},
+        {"from": "DeepSeek-R1 RAG page", "to": "DeepSeek-R1 RAG state", "data": "question form payload", "kind": "chiama", "cite": "deepseek_r1_rag/chat/components/chat.py:128", "has": "async def process_question"},
+        {"from": "DeepSeek-R1 RAG state", "to": "Ollama", "data": "retrieved PDF context and query streamed to deepseek-r1:1.5b", "kind": "chiama", "cite": "deepseek_r1_rag/chat/components/chat.py:142", "has": "self._query_engine.query(question)"},
+        {"from": "DeepSeek-R1 RAG state", "to": "DeepSeek-R1 RAG page", "data": "streamed answer text", "kind": "trasferisce", "cite": "deepseek_r1_rag/chat/components/chat.py:149", "has": "self.chats[self.current_chat][-1].answer = answer"}
+      ],
+      "entries": [{"node": "DeepSeek-R1 RAG page", "kind": "controllo dell'interfaccia", "what": "Send button"}],
+      "effects": [{"node": "DeepSeek-R1 RAG page", "what": "streamed RAG answer appears in chat"}]
+    },
+    {
+      "name": "Video upload and analysis",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["User", "Multimodal AI Agent page", "Video analysis state", "Uploaded videos", "Gemini AI"],
+      "arrows": [
+        {"from": "User", "to": "Multimodal AI Agent page", "data": "video file upload and click on Analyze & Research", "kind": "attiva", "cite": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:125", "has": "Upload"},
+        {"from": "Multimodal AI Agent page", "to": "Video analysis state", "data": "uploaded video bytes and analysis trigger", "kind": "chiama", "cite": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:152", "has": "on_click=State.analyze_video"},
+        {"from": "Video analysis state", "to": "Uploaded videos", "data": "video saved in Reflex upload directory", "kind": "scrive", "cite": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:32", "has": "file_object.write(upload_data)"},
+        {"from": "Uploaded videos", "to": "Video analysis state", "data": "stored video path read for Gemini upload", "kind": "legge", "cite": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:63", "has": "client.files.upload(file=str(self.video))"},
+        {"from": "Video analysis state", "to": "Gemini AI", "data": "uploaded video and description prompt for gemini-2.0-flash", "kind": "chiama", "cite": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:69", "has": "client.models.generate_content("},
+        {"from": "Video analysis state", "to": "Multimodal AI Agent page", "data": "markdown analysis response", "kind": "trasferisce", "cite": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:78", "has": "self.result = response.text"}
+      ],
+      "entries": [
+        {"node": "Multimodal AI Agent page", "kind": "controllo dell'interfaccia", "what": "Upload button"},
+        {"node": "Multimodal AI Agent page", "kind": "controllo dell'interfaccia", "what": "Analyze & Research button"}
+      ],
+      "effects": [{"node": "Multimodal AI Agent page", "what": "generated video description is displayed"}]
+    },
+    {
+      "name": "Medical image upload and diagnosis",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["User", "Medical Imaging Analysis page", "Medical analysis state", "Medical uploaded images", "Gemini AI", "DuckDuckGo"],
+      "arrows": [
+        {"from": "User", "to": "Medical Imaging Analysis page", "data": "medical image upload and click on Analyze Image", "kind": "attiva", "cite": "multi_modal_medical_agent/agent/agent.py:185", "has": "Upload Image"},
+        {"from": "Medical Imaging Analysis page", "to": "Medical analysis state", "data": "image file bytes and analysis trigger", "kind": "chiama", "cite": "multi_modal_medical_agent/agent/agent.py:224", "has": "on_click=MedicalState.analyze_image"},
+        {"from": "Medical analysis state", "to": "Medical uploaded images", "data": "uploaded and Pillow-resized image file", "kind": "scrive", "cite": "multi_modal_medical_agent/agent/agent.py:75", "has": "file_object.write(upload_data)"},
+        {"from": "Medical uploaded images", "to": "Medical analysis state", "data": "resized image file for diagnosis", "kind": "legge", "cite": "multi_modal_medical_agent/agent/agent.py:109", "has": "Image.open(self._temp_image_path)"},
+        {"from": "Medical analysis state", "to": "Gemini AI", "data": "radiology prompt and medical image via Phidata Agent", "kind": "chiama", "cite": "multi_modal_medical_agent/agent/agent.py:118", "has": "self.medical_agent.run(self.query, images="},
+        {"from": "Medical analysis state", "to": "DuckDuckGo", "data": "medical literature and protocol search", "kind": "chiama", "cite": "multi_modal_medical_agent/agent/agent.py:89", "has": "tools=[DuckDuckGo()]"},
+        {"from": "Medical analysis state", "to": "Medical uploaded images", "data": "temporary image removal in finally block", "kind": "scrive", "cite": "multi_modal_medical_agent/agent/agent.py:130", "has": "os.remove(self._temp_image_path)"},
+        {"from": "Medical analysis state", "to": "Medical Imaging Analysis page", "data": "structured diagnostic markdown report", "kind": "trasferisce", "cite": "multi_modal_medical_agent/agent/agent.py:121", "has": "self.analysis_result = result.content"}
+      ],
+      "entries": [
+        {"node": "Medical Imaging Analysis page", "kind": "controllo dell'interfaccia", "what": "Upload Image button"},
+        {"node": "Medical Imaging Analysis page", "kind": "controllo dell'interfaccia", "what": "Analyze Image button"}
+      ],
+      "effects": [
+        {"node": "Medical Imaging Analysis page", "what": "diagnostic markdown report is rendered"},
+        {"node": "Medical uploaded images", "what": "temporary uploaded image file is removed from disk"}
+      ]
+    },
+    {
+      "name": "AI news search and synthesis",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "AI News Agent page", "News Swarm agents", "DuckDuckGo", "Ollama"],
+      "arrows": [
+        {"from": "User", "to": "AI News Agent page", "data": "news topic and click on Process News", "kind": "attiva", "cite": "news_agent/news_agent/news_agent.py:149", "has": "Process News"},
+        {"from": "AI News Agent page", "to": "News Swarm agents", "data": "topic research trigger", "kind": "chiama", "cite": "news_agent/news_agent/news_agent.py:150", "has": "on_click=State.process_news"},
+        {"from": "News Swarm agents", "to": "DuckDuckGo", "data": "recent news text query via fetch_latest_news tool", "kind": "chiama", "cite": "news_agent/news_agent/news_agent.py:23", "has": "search_engine.text(query, max_results=3)"},
+        {"from": "News Swarm agents", "to": "Ollama", "data": "search_agent and summary_agent Swarm calls on llama3.2", "kind": "chiama", "cite": "news_agent/news_agent/news_agent.py:113", "has": "summary_response = client.run("},
+        {"from": "News Swarm agents", "to": "AI News Agent page", "data": "synthesized markdown news summary", "kind": "trasferisce", "cite": "news_agent/news_agent/news_agent.py:124", "has": "self.final_summary = summary_response.messages[-1][\"content\"]"}
+      ],
+      "entries": [{"node": "AI News Agent page", "kind": "controllo dell'interfaccia", "what": "Process News button"}],
+      "effects": [{"node": "AI News Agent page", "what": "synthesized news summary is displayed with a copy action"}]
+    },
+    {
+      "name": "Iterative deep web research",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["User", "Research Assistant page", "Research workflow", "Gemini AI", "SerpApi", "Jina Reader"],
+      "arrows": [
+        {"from": "User", "to": "Research Assistant page", "data": "research query and click on Start Research", "kind": "attiva", "cite": "open_deep_researcher/researcher/researcher.py:334", "has": "Start Research"},
+        {"from": "Research Assistant page", "to": "Research workflow", "data": "research query submission", "kind": "chiama", "cite": "open_deep_researcher/researcher/researcher.py:335", "has": "on_click=ResearchState.handle_submit"},
+        {"from": "Research workflow", "to": "Gemini AI", "data": "query generation, usefulness checks, context extraction, and final report synthesis", "kind": "chiama", "cite": "open_deep_researcher/researcher/researcher.py:28", "has": "model.generate_content(prompt)"},
+        {"from": "Research workflow", "to": "SerpApi", "data": "Google search queries returning organic result URLs", "kind": "chiama", "cite": "open_deep_researcher/researcher/researcher.py:66", "has": "session.get(SERPAPI_URL, params=params)"},
+        {"from": "Research workflow", "to": "Jina Reader", "data": "target URLs fetched as extracted webpage text", "kind": "chiama", "cite": "open_deep_researcher/researcher/researcher.py:84", "has": "session.get(full_url, headers=headers)"},
+        {"from": "Research workflow", "to": "Research Assistant page", "data": "streaming progress logs and final markdown report", "kind": "trasferisce", "cite": "open_deep_researcher/researcher/researcher.py:302", "has": "self.final_report = await generate_final_report_async("}
+      ],
+      "entries": [{"node": "Research Assistant page", "kind": "controllo dell'interfaccia", "what": "Start Research button"}],
+      "effects": [{"node": "Research Assistant page", "what": "final research report and process logs are displayed"}]
+    },
+    {
+      "name": "Fitness profile context injection and chat",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["User", "Fitness profile and chat page", "Fitness chat state", "Gemini AI"],
+      "arrows": [
+        {"from": "User", "to": "Fitness profile and chat page", "data": "profile metrics selection and chat prompt submission", "kind": "attiva", "cite": "rag_app/rag_app/rag/shared/chat.py:41", "has": "on_click=State.send_prompt"},
+        {"from": "Fitness profile and chat page", "to": "Fitness chat state", "data": "profile updates and user prompt", "kind": "chiama", "cite": "rag_app/rag_app/rag/state.py:49", "has": "async def set_profile_stats"},
+        {"from": "Fitness chat state", "to": "Gemini AI", "data": "profile-seeded chat history and user message", "kind": "chiama", "cite": "rag_app/rag_app/rag/state.py:100", "has": "chat_session.send_message(message)"},
+        {"from": "Fitness chat state", "to": "Fitness profile and chat page", "data": "word-by-word streamed Gemini response", "kind": "trasferisce", "cite": "rag_app/rag_app/rag/state.py:91", "has": "self.chat_history[-1][\"message\"] +="}
+      ],
+      "entries": [
+        {"node": "Fitness profile and chat page", "kind": "controllo dell'interfaccia", "what": "Profile form inputs and dropdowns"},
+        {"node": "Fitness profile and chat page", "kind": "controllo dell'interfaccia", "what": "Chat send button"}
+      ],
+      "effects": [{"node": "Fitness profile and chat page", "what": "profile-aware Gemini response is streamed to the chat tab"}]
+    },
+    {
+      "name": "Excel spreadsheet ingestion with Docling",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["User", "Excel RAG page", "Excel RAG state", "Excel temp files", "Hugging Face"],
+      "arrows": [
+        {"from": "User", "to": "Excel RAG page", "data": "selected Excel workbook and click on Add to Knowledge Base", "kind": "attiva", "cite": "rag_with_docling/chat/chat.py:352", "has": "Add to Knowledge Base"},
+        {"from": "Excel RAG page", "to": "Excel RAG state", "data": "uploaded spreadsheet bytes", "kind": "chiama", "cite": "rag_with_docling/chat/chat.py:353", "has": "State.handle_upload(rx.upload_files())"},
+        {"from": "Excel RAG state", "to": "Excel temp files", "data": "Excel workbook written to temporary directory", "kind": "scrive", "cite": "rag_with_docling/chat/chat.py:116", "has": "f.write(upload_data)"},
+        {"from": "Excel temp files", "to": "Excel RAG state", "data": "parsed workbook documents and DataFrame rows", "kind": "legge", "cite": "rag_with_docling/chat/chat.py:126", "has": "docs = loader.load_data()"},
+        {"from": "Excel RAG state", "to": "Hugging Face", "data": "download of BAAI/bge-large-en-v1.5 embedding model", "kind": "chiama", "cite": "rag_with_docling/chat/chat.py:129", "has": "HuggingFaceEmbedding("},
+        {"from": "Excel RAG state", "to": "Excel RAG page", "data": "upload confirmation message", "kind": "trasferisce", "cite": "rag_with_docling/chat/chat.py:167", "has": "Uploaded {file_name} successfully"}
+      ],
+      "entries": [{"node": "Excel RAG page", "kind": "controllo dell'interfaccia", "what": "Add to Knowledge Base button"}],
+      "effects": [{"node": "Excel RAG state", "what": "in-memory Docling VectorStoreIndex is cached in State.file_cache"}]
+    },
+    {
+      "name": "Excel spreadsheet question answering",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["User", "Excel RAG page", "Excel RAG state", "Ollama"],
+      "arrows": [
+        {"from": "User", "to": "Excel RAG page", "data": "question about the uploaded spreadsheet", "kind": "attiva", "cite": "rag_with_docling/chat/chat.py:304", "has": "on_submit=State.process_query"},
+        {"from": "Excel RAG page", "to": "Excel RAG state", "data": "question form payload", "kind": "chiama", "cite": "rag_with_docling/chat/chat.py:190", "has": "async def process_query"},
+        {"from": "Excel RAG state", "to": "Ollama", "data": "retrieved Excel chunks and question streamed to deepseek-r1:1.5b", "kind": "chiama", "cite": "rag_with_docling/chat/chat.py:205", "has": "self._query_engine.query(question)"},
+        {"from": "Excel RAG state", "to": "Excel RAG page", "data": "streamed answer tokens", "kind": "trasferisce", "cite": "rag_with_docling/chat/chat.py:211", "has": "self.chats[self.current_chat][-1].answer = answer"}
+      ],
+      "entries": [{"node": "Excel RAG page", "kind": "controllo dell'interfaccia", "what": "Process form submit button"}],
+      "effects": [{"node": "Excel RAG page", "what": "streamed answer about the Excel data is displayed"}]
+    },
+    {
+      "name": "CI Reflex export check",
+      "area": "esercizio",
+      "types": ["devops", "operativo"],
+      "nodes": ["Developer", "GitHub", "Github Actions", "CI export pipeline", "PyPI"],
+      "arrows": [
+        {"from": "Developer", "to": "GitHub", "data": "push to main or pull request", "kind": "attiva", "cite": ".github/workflows/export.yml:7", "has": "branches: [main]"},
+        {"from": "GitHub", "to": "Github Actions", "data": "workflow trigger for Check Export", "kind": "attiva", "cite": ".github/workflows/export.yml:1", "has": "name: Check Export"},
+        {"from": "Github Actions", "to": "CI export pipeline", "data": "matrix execution across all 13 rxconfig.py folders", "kind": "chiama", "cite": ".github/workflows/export.yml:30", "has": "folder: ${{ fromJson(needs.find-folders.outputs.folders) }}"},
+        {"from": "CI export pipeline", "to": "PyPI", "data": "uv pip install -r requirements.txt for each app", "kind": "chiama", "cite": ".github/workflows/export.yml:40", "has": "uv pip install -r requirements.txt"},
+        {"from": "CI export pipeline", "to": "GitHub", "data": "git clone of openai/swarm during news_agent install", "kind": "chiama", "cite": "news_agent/requirements.txt:2", "has": "git+https://github.com/openai/swarm.git"}
+      ],
+      "entries": [{"node": "GitHub", "kind": "evento del repository", "what": "push to main or pull request to main"}],
+      "effects": [{"node": "CI export pipeline", "what": "uv run reflex export validates frontend and backend compilation for all 13 apps"}]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": false},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": false},
+    {"name": "amministrazione", "present": false},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": "agentic_rag", "manifest": "agentic_rag/requirements.txt", "kind": "python-project"},
+    {"path": "ai_stock_analyst_agent", "manifest": "ai_stock_analyst_agent/requirements.txt", "kind": "python-project"},
+    {"path": "browser_use_locally", "manifest": "browser_use_locally/requirements.txt", "kind": "python-project"},
+    {"path": "chat_with_github", "manifest": "chat_with_github/requirements.txt", "kind": "python-project"},
+    {"path": "chat_with_pdf_locally", "manifest": "chat_with_pdf_locally/requirements.txt", "kind": "python-project"},
+    {"path": "deepseek_r1_chatui", "manifest": "deepseek_r1_chatui/requirements.txt", "kind": "python-project"},
+    {"path": "deepseek_r1_rag", "manifest": "deepseek_r1_rag/requirements.txt", "kind": "python-project"},
+    {"path": "multi_modal_ai_agent", "manifest": "multi_modal_ai_agent/requirements.txt", "kind": "python-project"},
+    {"path": "multi_modal_medical_agent", "manifest": "multi_modal_medical_agent/requirements.txt", "kind": "python-project"},
+    {"path": "news_agent", "manifest": "news_agent/requirements.txt", "kind": "python-project"},
+    {"path": "open_deep_researcher", "manifest": "open_deep_researcher/requirements.txt", "kind": "python-project"},
+    {"path": "rag_app", "manifest": "rag_app/requirements.txt", "kind": "python-project"},
+    {"path": "rag_with_docling", "manifest": "rag_with_docling/requirements.txt", "kind": "python-project"}
+  ],
+  "gaps": [
+    {"what": "news_agent/.env values", "why": "Tracked .env file was not opened; only its variable names (OPENAI_BASE_URL, OPENAI_API_KEY) were extracted. Whether Swarm connects to local Ollama or OpenAI cloud depends on the unread OPENAI_BASE_URL value, while news_agent/README.md and MODEL='llama3.2' indicate local Ollama."},
+    {"what": "nested repository_dispatch.yml workflows in chat_with_pdf_locally and deepseek_r1_chatui", "why": "Both workflows reside in app subdirectories rather than root .github/workflows/, so GitHub Actions does not run them from this repository; they appear to be leftover hosting dispatch templates targeting reflex-dev/reflex-hosting."},
+    {"what": "unused code modules and components", "why": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py, deepseek_r1_chatui/chat/components/modal.py, rag_app/rag_app/rag/shared/navigation.py, and excel_preview/reset_chat in rag_with_docling/chat/chat.py are never imported or rendered by the active apps."},
+    {"what": "committed binary artifacts and bytecode", "why": "agentic_rag/db/ holds leftover ChromaDB binary files unused by the pgvector implementation; multi_modal_ai_agent commits __pycache__/*.pyc and .DS_Store; news_agent commits .DS_Store; browser_use_locally, chat_with_pdf_locally, deepseek_r1_rag, and multi_modal_medical_agent commit sample uploaded files."},
+    {"what": "hardcoded placeholder API keys in open_deep_researcher", "why": "open_deep_researcher/researcher/researcher.py lines 11-13 assign string placeholders to GEMINI_API_KEY, SERPAPI_API_KEY, and JINA_API_KEY instead of reading environment variables as documented in open_deep_researcher/README.md."},
+    {"what": "SDK mismatch in multi_modal_ai_agent", "why": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py imports google.generativeai as genai but invokes genai.Client(), which is the API of google-genai rather than google-generativeai."},
+    {"what": "Docker Hub pull for Agentic RAG pgvector container", "why": "Only documented in agentic_rag/README.md (docker run ... agnohq/pgvector:16); no Dockerfile or compose file exists in the repository."}
+  ]
+}

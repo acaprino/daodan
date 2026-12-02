@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/mslaursen/fastapi-forge",
+  "commit": "2052c6e1f6de18444fc6e97e9ca46f3431444732",
+  "licence": "MIT",
+  "why": "Python FastAPI project generator combining a NiceGUI visual web UI and Click CLI with Cookiecutter templates, PostgreSQL schema introspection, YAML import/export, and uv package management."
+}

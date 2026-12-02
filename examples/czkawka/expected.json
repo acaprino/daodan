@@ -1,0 +1,2204 @@
+{
+  "languages": [
+    {
+      "path": "czkawka_core/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "czkawka_cli/src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "czkawka_gui/src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "krokiet/src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "cedinia/src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "krokiet/ui/main_window.slint",
+      "language": "Slint"
+    },
+    {
+      "path": "cedinia/ui/main_window.slint",
+      "language": "Slint"
+    },
+    {
+      "path": "czkawka_gui/ui/main_window.ui",
+      "language": "XML"
+    },
+    {
+      "path": "czkawka_gui/ui/czkawka.cmb",
+      "language": "XML"
+    },
+    {
+      "path": "cedinia/android/app/src/main/AndroidManifest.xml",
+      "language": "XML"
+    },
+    {
+      "path": "data/io.github.qarmin.krokiet.metainfo.xml",
+      "language": "XML"
+    },
+    {
+      "path": "cedinia/java/CediniaActivity.java",
+      "language": "Java"
+    },
+    {
+      "path": "cedinia/android/app/build.gradle.kts",
+      "language": "Kotlin"
+    },
+    {
+      "path": "cedinia/android/settings.gradle.kts",
+      "language": "Kotlin"
+    },
+    {
+      "path": "misc/ai_translate/translate.py",
+      "language": "Python"
+    },
+    {
+      "path": "misc/gen_cedinia_licenses.py",
+      "language": "Python"
+    },
+    {
+      "path": "misc/run_checks.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "cedinia/android/asan_wrap.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "misc/install_scripts/install_windows.bat",
+      "language": "Batchfile"
+    },
+    {
+      "path": "misc/nix/flake.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "misc/docker/Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "justfile",
+      "language": "Just"
+    },
+    {
+      "path": ".github/workflows/linux.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "Changelog.md",
+      "why": "documentation"
+    },
+    {
+      "path": "AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE_CC_BY_4_ICONS",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE_MIT_EVERYTHING_OUTSIDE_ANY_CARGO_APP_LIBRARY",
+      "why": "documentation"
+    },
+    {
+      "path": "instructions/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/",
+      "why": "documentation"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_core/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_core/AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_core/CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_core/LICENSE_MIT",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_core/LICENSE_CC_BY_4_TEST_FILES",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_cli/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_cli/AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_cli/CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_cli/LICENSE_MIT",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_gui/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_gui/AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_gui/CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_gui/LICENSE_CC_BY_4_ICONS",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_gui/LICENSE_MIT_APP_CODE",
+      "why": "documentation"
+    },
+    {
+      "path": "czkawka_gui/LICENSE_MIT_WINDOWS_THEME",
+      "why": "documentation"
+    },
+    {
+      "path": "krokiet/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "krokiet/AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "krokiet/CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "krokiet/LICENSE_CC_BY_4_AUDIO_FILES",
+      "why": "documentation"
+    },
+    {
+      "path": "krokiet/LICENSE_CC_BY_4_ICONS",
+      "why": "documentation"
+    },
+    {
+      "path": "krokiet/LICENSE_GPL_APP",
+      "why": "documentation"
+    },
+    {
+      "path": "krokiet/LICENSE_MIT_CODE",
+      "why": "documentation"
+    },
+    {
+      "path": "cedinia/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "cedinia/AGENTS.md",
+      "why": "documentation"
+    },
+    {
+      "path": "cedinia/CLAUDE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "cedinia/TMP_INSTALL.md",
+      "why": "documentation"
+    },
+    {
+      "path": "cedinia/LICENSE_CC_BY_4_ICONS",
+      "why": "documentation"
+    },
+    {
+      "path": "cedinia/LICENSE_GPL_APP",
+      "why": "documentation"
+    },
+    {
+      "path": "cedinia/LICENSE_MIT_CODE",
+      "why": "documentation"
+    },
+    {
+      "path": "misc/test_compilation_speed_size/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "cedinia/THIRD_PARTY_LICENSES.txt",
+      "why": "generated"
+    },
+    {
+      "path": "czkawka_core/test_resources/",
+      "why": "binary"
+    },
+    {
+      "path": "krokiet/audio/stop_bit.mp3",
+      "why": "binary"
+    },
+    {
+      "path": "krokiet/icons/krokiet_logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "krokiet/icons/krokiet_logo_flag.ico",
+      "why": "binary"
+    },
+    {
+      "path": "krokiet/icons/krokiet_logo_flag.png",
+      "why": "binary"
+    },
+    {
+      "path": "krokiet/icons/krokiet_logo_flag_name_vertical.png",
+      "why": "binary"
+    },
+    {
+      "path": "krokiet/icons/krokiet_logo_name_horizontal.png",
+      "why": "binary"
+    },
+    {
+      "path": "czkawka_gui/icons/icon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "czkawka_gui/icons/icon_about.png",
+      "why": "binary"
+    },
+    {
+      "path": "cedinia/icons/cedinia_logo_horizontal.png",
+      "why": "binary"
+    },
+    {
+      "path": "cedinia/res/drawable-nodpi/ic_launcher_fg_src.png",
+      "why": "binary"
+    },
+    {
+      "path": "cedinia/res/mipmap-hdpi/ic_launcher.png",
+      "why": "binary"
+    },
+    {
+      "path": "cedinia/res/mipmap-mdpi/ic_launcher.png",
+      "why": "binary"
+    },
+    {
+      "path": "cedinia/res/mipmap-xhdpi/ic_launcher.png",
+      "why": "binary"
+    },
+    {
+      "path": "cedinia/res/mipmap-xxhdpi/ic_launcher.png",
+      "why": "binary"
+    },
+    {
+      "path": "cedinia/res/mipmap-xxxhdpi/ic_launcher.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "czkawka_core",
+      "kind": "cargo-crate",
+      "root": "czkawka_core",
+      "manifest": "czkawka_core/Cargo.toml",
+      "source_roots": [
+        "czkawka_core/src",
+        "czkawka_core/benches"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "czkawka_core/src/lib.rs",
+          "czkawka_core/build.rs",
+          "czkawka_core/benches/bk_tree_benchmark.rs",
+          "czkawka_core/benches/disk_usage_benchmark.rs",
+          "czkawka_core/benches/hash_calculation_benchmark.rs"
+        ],
+        "build_tags": [
+          "blake_pure",
+          "xdg_portal_trash"
+        ]
+      }
+    },
+    {
+      "name": "czkawka_cli",
+      "kind": "cargo-crate",
+      "root": "czkawka_cli",
+      "manifest": "czkawka_cli/Cargo.toml",
+      "source_roots": [
+        "czkawka_cli/src"
+      ],
+      "depends_on": [
+        "czkawka_core"
+      ],
+      "config": {
+        "entry_files": [
+          "czkawka_cli/src/main.rs",
+          "czkawka_cli/build.rs"
+        ],
+        "build_tags": [
+          "xdg_portal_trash",
+          "no_colors"
+        ]
+      }
+    },
+    {
+      "name": "czkawka_gui",
+      "kind": "cargo-crate",
+      "root": "czkawka_gui",
+      "manifest": "czkawka_gui/Cargo.toml",
+      "source_roots": [
+        "czkawka_gui/src"
+      ],
+      "depends_on": [
+        "czkawka_core"
+      ],
+      "config": {
+        "entry_files": [
+          "czkawka_gui/src/main.rs"
+        ],
+        "build_tags": [
+          "xdg_portal_trash"
+        ]
+      }
+    },
+    {
+      "name": "krokiet",
+      "kind": "cargo-crate",
+      "root": "krokiet",
+      "manifest": "krokiet/Cargo.toml",
+      "source_roots": [
+        "krokiet/src",
+        "krokiet/ui",
+        "krokiet/benches"
+      ],
+      "depends_on": [
+        "czkawka_core"
+      ],
+      "config": {
+        "entry_files": [
+          "krokiet/src/main.rs",
+          "krokiet/build.rs",
+          "krokiet/ui/main_window.slint",
+          "krokiet/benches/disk_usage_render.rs"
+        ],
+        "build_tags": [
+          "audio",
+          "software",
+          "femtovg",
+          "femtovg_wgpu",
+          "vello",
+          "winit_femtovg",
+          "winit_software",
+          "xdg_portal_trash"
+        ]
+      }
+    },
+    {
+      "name": "cedinia",
+      "kind": "cargo-crate",
+      "root": "cedinia",
+      "manifest": "cedinia/Cargo.toml",
+      "source_roots": [
+        "cedinia/src",
+        "cedinia/ui",
+        "cedinia/java"
+      ],
+      "depends_on": [
+        "czkawka_core"
+      ],
+      "config": {
+        "entry_files": [
+          "cedinia/src/lib.rs",
+          "cedinia/src/bin/cedinia.rs",
+          "cedinia/build.rs",
+          "cedinia/ui/main_window.slint"
+        ],
+        "build_tags": [
+          "software",
+          "femtovg",
+          "femtovg_wgpu",
+          "vello",
+          "winit_femtovg",
+          "winit_software"
+        ]
+      }
+    },
+    {
+      "name": "ci_tester",
+      "kind": "cargo-crate",
+      "root": "ci_tester",
+      "manifest": "ci_tester/Cargo.toml",
+      "source_roots": [
+        "ci_tester/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "ci_tester/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "e2e",
+      "kind": "cargo-crate",
+      "root": "e2e",
+      "manifest": "e2e/Cargo.toml",
+      "source_roots": [
+        "e2e/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "e2e/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "add_icon_exe",
+      "kind": "cargo-crate",
+      "root": "misc/add_icon_exe",
+      "manifest": "misc/add_icon_exe/Cargo.toml",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "test_compilation_speed_size",
+      "kind": "cargo-crate",
+      "root": "misc/test_compilation_speed_size",
+      "manifest": "misc/test_compilation_speed_size/Cargo.toml",
+      "source_roots": [
+        "misc/test_compilation_speed_size/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "misc/test_compilation_speed_size/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": "test_image_perf",
+      "kind": "cargo-crate",
+      "root": "misc/test_image_perf",
+      "manifest": "misc/test_image_perf/Cargo.toml",
+      "source_roots": [
+        "misc/test_image_perf/src"
+      ],
+      "depends_on": [
+        "czkawka_core"
+      ],
+      "config": {
+        "entry_files": [
+          "misc/test_image_perf/src/main.rs"
+        ],
+        "build_tags": [
+          "fast_image_resize"
+        ]
+      }
+    },
+    {
+      "name": "test_read_perf",
+      "kind": "cargo-crate",
+      "root": "misc/test_read_perf",
+      "manifest": "misc/test_read_perf/Cargo.toml",
+      "source_roots": [
+        "misc/test_read_perf/src"
+      ],
+      "depends_on": [
+        "czkawka_core"
+      ],
+      "config": {
+        "entry_files": [
+          "misc/test_read_perf/src/main.rs"
+        ]
+      }
+    },
+    {
+      "name": ":",
+      "kind": "gradle-project",
+      "root": "cedinia/android",
+      "manifest": "cedinia/android/build.gradle.kts",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": ":app",
+      "kind": "gradle-project",
+      "root": "cedinia/android/app",
+      "manifest": "cedinia/android/app/build.gradle.kts",
+      "source_roots": [
+        "cedinia/android/app/src/main",
+        "cedinia/android/app/src/debug"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "test",
+      "kind": "python-project",
+      "root": "misc",
+      "manifest": "misc/pyproject.toml",
+      "source_roots": [
+        "misc",
+        "misc/ai_translate"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "misc/ai_translate/translate.py",
+          "misc/ai_translate/validate_translations.py",
+          "misc/ai_translate/validate_charset.py",
+          "misc/bench_disk_usage_table.py",
+          "misc/change_version.py",
+          "misc/delete_unused_krokiet_slint_imports.py",
+          "misc/find_unused_callbacks.py",
+          "misc/find_unused_fluent_translations.py",
+          "misc/find_unused_settings_properties.py",
+          "misc/find_unused_slint_translations.py",
+          "misc/gen_android_icons.py",
+          "misc/gen_cedinia_licenses.py",
+          "misc/remove_comments.py",
+          "misc/simplify_and_minify_svg.py",
+          "misc/test_compilation_speed_size/generate_md_and_plots.py"
+        ]
+      }
+    }
+  ],
+  "workspace": [
+    {
+      "tool": "cargo",
+      "root": ".",
+      "members": [
+        "czkawka_core",
+        "czkawka_cli",
+        "czkawka_gui",
+        "cedinia",
+        "krokiet"
+      ]
+    },
+    {
+      "tool": "gradle",
+      "root": "cedinia/android",
+      "members": [
+        "cedinia/android",
+        "cedinia/android/app"
+      ]
+    }
+  ],
+  "toolchains": [
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": "czkawka_core/Cargo.toml#package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": "czkawka_cli/Cargo.toml#package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": "czkawka_gui/Cargo.toml#package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": "krokiet/Cargo.toml#package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": "cedinia/Cargo.toml#package.rust-version"
+    },
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": ".github/workflows/quality.yml"
+    },
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": ".github/workflows/linux.yml"
+    },
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": ".github/workflows/mac.yml"
+    },
+    {
+      "tool": "rust",
+      "version": "1.94.1",
+      "declared_in": ".github/workflows/windows.yml"
+    },
+    {
+      "tool": "zig",
+      "version": "0.16.0",
+      "declared_in": ".github/workflows/linux.yml"
+    },
+    {
+      "tool": "java",
+      "version": "17",
+      "declared_in": ".github/workflows/android.yml"
+    },
+    {
+      "tool": "python",
+      "version": "==3.13.*",
+      "declared_in": "misc/pyproject.toml#project.requires-python"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "czkawka_core",
+      "name": "humansize",
+      "declared": "2.1",
+      "resolved": "2.1.3",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "rayon",
+      "declared": "1.12",
+      "resolved": "1.12.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "crossbeam-channel",
+      "declared": "0.5",
+      "resolved": "0.5.17",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "indexmap",
+      "declared": "2.14",
+      "resolved": "2.14.2",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "directories-next",
+      "declared": "2.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "image_hasher",
+      "declared": "3.1",
+      "resolved": "3.1.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "image",
+      "declared": "0.25",
+      "resolved": "0.25.10",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "hamming-bitwise-fast",
+      "declared": "1.1",
+      "resolved": "1.1.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "fast_image_resize",
+      "declared": "6.1.0",
+      "resolved": "6.1.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "bitflags",
+      "declared": "2.13",
+      "resolved": "2.13.2",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "lofty",
+      "declared": "0.25",
+      "resolved": "0.25.5",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "zip",
+      "declared": "9.4",
+      "resolved": "9.5.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "lopdf",
+      "declared": "0.47.0",
+      "resolved": "0.47.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "sevenz-rust2",
+      "declared": "0.25.0",
+      "resolved": "0.25.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "flate2",
+      "declared": "1.1",
+      "resolved": "1.1.11",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "tar",
+      "declared": "0.4",
+      "resolved": "0.4.46",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "ruzstd",
+      "declared": "0.9",
+      "resolved": "0.9.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "ttf-parser",
+      "declared": "0.25",
+      "resolved": "0.25.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "quick-xml",
+      "declared": "0.42",
+      "resolved": "0.42.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "toml",
+      "declared": "1.2",
+      "resolved": "1.2.1+spec-1.1.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "yaml-rust2",
+      "declared": "0.13",
+      "resolved": "0.13.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "usvg",
+      "declared": "0.50",
+      "resolved": "0.50.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "bzip2-rs",
+      "declared": "0.1",
+      "resolved": "0.1.2",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "lzma-rs",
+      "declared": "0.3",
+      "resolved": "0.3.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "rusty-chromaprint",
+      "declared": "0.3",
+      "resolved": "0.3.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "symphonia",
+      "declared": "0.6",
+      "resolved": "0.6.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "blake3",
+      "declared": "1.8",
+      "resolved": "1.8.7",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "crc32fast",
+      "declared": "1.5",
+      "resolved": "1.5.5",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "xxhash-rust",
+      "declared": "0.8",
+      "resolved": "0.8.19",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "tempfile",
+      "declared": "3.27",
+      "resolved": "3.27.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "similario_core",
+      "declared": "0.2.1",
+      "resolved": "0.2.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "filetime",
+      "declared": "0.2.29",
+      "resolved": "0.2.29",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "serde",
+      "declared": "1.0",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "bincode",
+      "declared": "<2.0",
+      "resolved": "1.3.3",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "serde_json",
+      "declared": "1.0",
+      "resolved": "1.0.154",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "i18n-embed",
+      "declared": "0.16",
+      "resolved": "0.16.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "i18n-embed-fl",
+      "declared": "0.10",
+      "resolved": "0.10.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "rust-embed",
+      "declared": "8.13",
+      "resolved": "8.14.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "once_cell",
+      "declared": "1.21",
+      "resolved": "1.21.4",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "rawler",
+      "declared": "0.8.0",
+      "resolved": "0.8.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "jxl-oxide",
+      "declared": "0.12.6",
+      "resolved": "0.12.6",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "mime_guess",
+      "declared": "2.0",
+      "resolved": "2.0.5",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "infer",
+      "declared": "0.22",
+      "resolved": "0.22.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "imgalifier-heif",
+      "declared": "0.1.0",
+      "resolved": "0.1.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "imgalifier-avif",
+      "declared": "0.1.0",
+      "resolved": "0.1.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "little_exif",
+      "declared": "0.6.23",
+      "resolved": "0.6.23",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "dunce",
+      "declared": "1.0.5",
+      "resolved": "1.0.5",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "os_info",
+      "declared": "3",
+      "resolved": "3.15.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "log",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "handsome_logger",
+      "declared": "0.10",
+      "resolved": "0.10.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "fun_time",
+      "declared": "0.3",
+      "resolved": "0.3.4",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "itertools",
+      "declared": "0.15",
+      "resolved": "0.15.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "static_assertions",
+      "declared": "1.1.0",
+      "resolved": "1.1.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "file-rotate",
+      "declared": "0.8.0",
+      "resolved": "0.8.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "open",
+      "declared": "5.4",
+      "resolved": "5.4.5",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "log-panics",
+      "declared": "2.1.0",
+      "resolved": "2.1.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "deunicode",
+      "declared": "1.6.2",
+      "resolved": "1.6.2",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "glibc_musl_version",
+      "declared": "0.1.0",
+      "resolved": "0.1.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "rand",
+      "declared": "0.10.3",
+      "resolved": "0.10.3",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "ashpd",
+      "declared": "0.14.0",
+      "resolved": "0.14.0",
+      "scope": "optional",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "async-io",
+      "declared": "2.6.0",
+      "resolved": "2.6.0",
+      "scope": "optional",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "criterion",
+      "declared": "0.8",
+      "resolved": "0.8.2",
+      "scope": "dev",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "rand",
+      "declared": "0.10.3",
+      "resolved": "0.10.3",
+      "scope": "dev",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "rustc_version",
+      "declared": "0.4",
+      "resolved": "0.4.1",
+      "scope": "build",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "glibc_musl_version",
+      "declared": "0.1.0",
+      "resolved": "0.1.0",
+      "scope": "build",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "trash",
+      "declared": "5.3",
+      "resolved": "5.3.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_core",
+      "name": "file-id",
+      "declared": "0.2.3",
+      "resolved": "0.2.3",
+      "scope": "runtime",
+      "declared_in": "czkawka_core/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_cli",
+      "name": "clap",
+      "declared": "4.6",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "czkawka_cli/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_cli",
+      "name": "clap_complete",
+      "declared": "4.5",
+      "resolved": "4.6.9",
+      "scope": "runtime",
+      "declared_in": "czkawka_cli/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_cli",
+      "name": "log",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "scope": "runtime",
+      "declared_in": "czkawka_cli/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_cli",
+      "name": "indicatif",
+      "declared": "0.18",
+      "resolved": "0.18.6",
+      "scope": "runtime",
+      "declared_in": "czkawka_cli/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_cli",
+      "name": "crossbeam-channel",
+      "declared": "0.5",
+      "resolved": "0.5.17",
+      "scope": "runtime",
+      "declared_in": "czkawka_cli/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_cli",
+      "name": "ctrlc",
+      "declared": "3.5",
+      "resolved": "3.5.2",
+      "scope": "runtime",
+      "declared_in": "czkawka_cli/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_cli",
+      "name": "humansize",
+      "declared": "2.1",
+      "resolved": "2.1.3",
+      "scope": "runtime",
+      "declared_in": "czkawka_cli/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "gdk4",
+      "declared": "0.11.5",
+      "resolved": "0.11.5",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "glib",
+      "declared": "0.22.10",
+      "resolved": "0.22.10",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "gtk4",
+      "declared": "0.11.5",
+      "resolved": "0.11.5",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "humansize",
+      "declared": "2.1",
+      "resolved": "2.1.3",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "chrono",
+      "declared": "0.4.45",
+      "resolved": "0.4.45",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "crossbeam-channel",
+      "declared": "0.5",
+      "resolved": "0.5.17",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "directories-next",
+      "declared": "2.0",
+      "resolved": "2.0.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "open",
+      "declared": "5.4",
+      "resolved": "5.4.5",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "image",
+      "declared": "0.25",
+      "resolved": "0.25.10",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "regex",
+      "declared": "1.13",
+      "resolved": "1.13.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "fs_extra",
+      "declared": "1.3",
+      "resolved": "1.3.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "i18n-embed",
+      "declared": "0.16",
+      "resolved": "0.16.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "i18n-embed-fl",
+      "declared": "0.10",
+      "resolved": "0.10.1",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "rust-embed",
+      "declared": "8.13",
+      "resolved": "8.14.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "log",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "fun_time",
+      "declared": "0.3",
+      "resolved": "0.3.4",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "rayon",
+      "declared": "1.12",
+      "resolved": "1.12.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "resvg",
+      "declared": "0.50.0",
+      "resolved": "0.50.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "serde_json",
+      "declared": "1.0.154",
+      "resolved": "1.0.154",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "serde",
+      "declared": "1.0.229",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "itertools",
+      "declared": "0.15.0",
+      "resolved": "0.15.0",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "rand",
+      "declared": "0.10.3",
+      "resolved": "0.10.3",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "czkawka_gui",
+      "name": "winapi",
+      "declared": "0.3.9",
+      "resolved": "0.3.9",
+      "scope": "runtime",
+      "declared_in": "czkawka_gui/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "chrono",
+      "declared": "0.4.45",
+      "resolved": "0.4.45",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "open",
+      "declared": "5.4",
+      "resolved": "5.4.5",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "crossbeam-channel",
+      "declared": "0.5",
+      "resolved": "0.5.17",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "rfd",
+      "declared": "0.18",
+      "resolved": "0.18.0",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "home",
+      "declared": "0.5",
+      "resolved": "0.5.12",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "log",
+      "declared": "0.4.35",
+      "resolved": "0.4.35",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "serde",
+      "declared": "1.0",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "serde_json",
+      "declared": "1.0",
+      "resolved": "1.0.154",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "humansize",
+      "declared": "2.1",
+      "resolved": "2.1.3",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "image",
+      "declared": "0.25",
+      "resolved": "0.25.10",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "rayon",
+      "declared": "1.12",
+      "resolved": "1.12.0",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "fs_extra",
+      "declared": "1.3",
+      "resolved": "1.3.0",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "num_enum",
+      "declared": "0.7.6",
+      "resolved": "0.7.6",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "regex",
+      "declared": "1.13",
+      "resolved": "1.13.1",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "arboard",
+      "declared": "3",
+      "resolved": "3.7.0",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "i18n-embed",
+      "declared": "0.16",
+      "resolved": "0.16.0",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "i18n-embed-fl",
+      "declared": "0.10",
+      "resolved": "0.10.1",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "rust-embed",
+      "declared": "8.13",
+      "resolved": "8.14.0",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "slint",
+      "declared": "1.18.1",
+      "resolved": "1.18.1",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml#dependencies"
+    },
+    {
+      "unit": "krokiet",
+      "name": "rodio",
+      "declared": "0.23.0",
+      "resolved": "0.23.0",
+      "scope": "optional",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "notify-rust",
+      "declared": "4",
+      "resolved": "4.19.0",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "fontique",
+      "declared": "=0.11.1",
+      "resolved": "0.11.1",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "slint-build",
+      "declared": "1.18.1",
+      "resolved": "1.18.1",
+      "scope": "build",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "krokiet",
+      "name": "slint",
+      "declared": "1.18.1",
+      "resolved": "1.18.1",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+    },
+    {
+      "unit": "krokiet",
+      "name": "objc2-foundation",
+      "declared": "0.3",
+      "resolved": "0.3.2",
+      "scope": "runtime",
+      "declared_in": "krokiet/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "crossbeam-channel",
+      "declared": "0.5",
+      "resolved": "0.5.17",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "log",
+      "declared": "0.4",
+      "resolved": "0.4.35",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "humansize",
+      "declared": "2.1",
+      "resolved": "2.1.3",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "chrono",
+      "declared": "0.4",
+      "resolved": "0.4.45",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "filetime",
+      "declared": "0.2",
+      "resolved": "0.2.29",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "serde",
+      "declared": "1.0",
+      "resolved": "1.0.229",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "serde_json",
+      "declared": "1.0",
+      "resolved": "1.0.154",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "image",
+      "declared": "0.25",
+      "resolved": "0.25.10",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "xxhash-rust",
+      "declared": "0.8",
+      "resolved": "0.8.19",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "i18n-embed",
+      "declared": "0.16",
+      "resolved": "0.16.0",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "i18n-embed-fl",
+      "declared": "0.10",
+      "resolved": "0.10.1",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "rust-embed",
+      "declared": "8.13",
+      "resolved": "8.14.0",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "slint-build",
+      "declared": "1.18.1",
+      "resolved": "1.18.1",
+      "scope": "build",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "android-build",
+      "declared": "0.1.4",
+      "resolved": "0.1.4",
+      "scope": "build",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "slint",
+      "declared": "1.18.1",
+      "resolved": "1.18.1",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml#target.cfg(target_os = \"android\").dependencies"
+    },
+    {
+      "unit": "cedinia",
+      "name": "android-activity",
+      "declared": "0.6",
+      "resolved": "0.6.1",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "jni-high",
+      "declared": "0.1.0",
+      "resolved": "0.1.0",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "android_logger",
+      "declared": "0.15.1",
+      "resolved": "0.15.1",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "rfd",
+      "declared": "0.18",
+      "resolved": "0.18.0",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "trash",
+      "declared": "5.3.0",
+      "resolved": "5.3.0",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "notify-rust",
+      "declared": "4",
+      "resolved": "4.19.0",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml"
+    },
+    {
+      "unit": "cedinia",
+      "name": "slint",
+      "declared": "1.18.1",
+      "resolved": "1.18.1",
+      "scope": "runtime",
+      "declared_in": "cedinia/Cargo.toml#target.cfg(not(target_os = \"android\")).dependencies"
+    },
+    {
+      "unit": "ci_tester",
+      "name": "state",
+      "declared": "0.6.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "ci_tester/Cargo.toml"
+    },
+    {
+      "unit": "ci_tester",
+      "name": "handsome_logger",
+      "declared": "0.9.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "ci_tester/Cargo.toml"
+    },
+    {
+      "unit": "ci_tester",
+      "name": "log",
+      "declared": "0.4.20",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "ci_tester/Cargo.toml"
+    },
+    {
+      "unit": "ci_tester",
+      "name": "rayon",
+      "declared": "1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "ci_tester/Cargo.toml"
+    },
+    {
+      "unit": "ci_tester",
+      "name": "zip",
+      "declared": "2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "ci_tester/Cargo.toml"
+    },
+    {
+      "unit": "ci_tester",
+      "name": "filetime",
+      "declared": "0.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "ci_tester/Cargo.toml"
+    },
+    {
+      "unit": "e2e",
+      "name": "x11rb",
+      "declared": "0.14",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "e2e/Cargo.toml"
+    },
+    {
+      "unit": "add_icon_exe",
+      "name": "editpe",
+      "declared": "0.2.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/add_icon_exe/Cargo.toml"
+    },
+    {
+      "unit": "test_compilation_speed_size",
+      "name": "walkdir",
+      "declared": "2.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_compilation_speed_size/Cargo.toml"
+    },
+    {
+      "unit": "test_compilation_speed_size",
+      "name": "humansize",
+      "declared": "2.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_compilation_speed_size/Cargo.toml"
+    },
+    {
+      "unit": "test_compilation_speed_size",
+      "name": "serde",
+      "declared": "1.0.219",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_compilation_speed_size/Cargo.toml"
+    },
+    {
+      "unit": "test_compilation_speed_size",
+      "name": "serde_json",
+      "declared": "1.0.142",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_compilation_speed_size/Cargo.toml"
+    },
+    {
+      "unit": "test_compilation_speed_size",
+      "name": "strum",
+      "declared": "0.27.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_compilation_speed_size/Cargo.toml"
+    },
+    {
+      "unit": "test_compilation_speed_size",
+      "name": "plotters",
+      "declared": "0.3.7",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_compilation_speed_size/Cargo.toml"
+    },
+    {
+      "unit": "test_image_perf",
+      "name": "walkdir",
+      "declared": "2.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_image_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_image_perf",
+      "name": "humansize",
+      "declared": "2.1.3",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_image_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_image_perf",
+      "name": "rayon",
+      "declared": "1.10.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_image_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_image_perf",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_image_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_image_perf",
+      "name": "image_hasher",
+      "declared": "3.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_image_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_image_perf",
+      "name": "log",
+      "declared": "0.4.25",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_image_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_image_perf",
+      "name": "os_info",
+      "declared": "3.10.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_image_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_image_perf",
+      "name": "handsome_logger",
+      "declared": "0.9.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_image_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_read_perf",
+      "name": "walkdir",
+      "declared": "2.5.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_read_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_read_perf",
+      "name": "humansize",
+      "declared": "2.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_read_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_read_perf",
+      "name": "rayon",
+      "declared": "1.10.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_read_perf/Cargo.toml"
+    },
+    {
+      "unit": "test_read_perf",
+      "name": "strum",
+      "declared": "0.28.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/test_read_perf/Cargo.toml"
+    },
+    {
+      "unit": ":",
+      "name": "com.android.application",
+      "declared": "8.7.3",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "cedinia/android/build.gradle.kts"
+    },
+    {
+      "unit": "test",
+      "name": "ruff",
+      "declared": "==0.15.8",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/pyproject.toml"
+    },
+    {
+      "unit": "test",
+      "name": "mypy",
+      "declared": "==1.19.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/pyproject.toml"
+    },
+    {
+      "unit": "test",
+      "name": "ty",
+      "declared": "==0.0.26",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/pyproject.toml"
+    },
+    {
+      "unit": "test",
+      "name": "pandas-stubs",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/pyproject.toml"
+    },
+    {
+      "unit": "test",
+      "name": "fluent.syntax",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/pyproject.toml"
+    },
+    {
+      "unit": "test",
+      "name": "ollama",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/pyproject.toml"
+    },
+    {
+      "unit": "test",
+      "name": "fonttools",
+      "declared": ">=4.55.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "misc/pyproject.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Slint",
+      "unit": "krokiet",
+      "evidence": "krokiet/Cargo.toml#L38"
+    },
+    {
+      "name": "Slint",
+      "unit": "cedinia",
+      "evidence": "cedinia/Cargo.toml#L39"
+    },
+    {
+      "name": "GTK 4",
+      "unit": "czkawka_gui",
+      "evidence": "czkawka_gui/Cargo.toml#L14"
+    },
+    {
+      "name": "clap",
+      "unit": "czkawka_cli",
+      "evidence": "czkawka_cli/Cargo.toml#L12"
+    },
+    {
+      "name": "Android",
+      "unit": "cedinia",
+      "evidence": "cedinia/Cargo.toml#L84"
+    },
+    {
+      "name": "Android",
+      "unit": ":app",
+      "evidence": "cedinia/android/app/build.gradle.kts#L15"
+    },
+    {
+      "name": "Criterion",
+      "unit": "czkawka_core",
+      "evidence": "czkawka_core/Cargo.toml#L126"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [
+    {
+      "kind": "cli-invocation",
+      "key": "czkawka_cli",
+      "provided_by": [
+        "czkawka_cli"
+      ],
+      "used_by": [
+        "ci_tester"
+      ],
+      "evidence": [
+        "ci_tester/src/main.rs",
+        ".github/workflows/linux.yml"
+      ]
+    },
+    {
+      "kind": "cli-invocation",
+      "key": "krokiet",
+      "provided_by": [
+        "krokiet"
+      ],
+      "used_by": [
+        "e2e"
+      ],
+      "evidence": [
+        "e2e/src/krokiet.rs",
+        ".github/workflows/linux.yml"
+      ]
+    },
+    {
+      "kind": "native-library",
+      "key": "libcedinia.so",
+      "provided_by": [
+        "cedinia"
+      ],
+      "used_by": [
+        ":app"
+      ],
+      "evidence": [
+        "cedinia/android/app/build.gradle.kts",
+        "cedinia/android/app/src/main/AndroidManifest.xml"
+      ]
+    }
+  ],
+  "traps": [
+    "root Cargo.toml is a virtual workspace with 5 members (czkawka_core, czkawka_cli, czkawka_gui, cedinia, krokiet) and excludes 5 standalone Cargo crates (ci_tester, e2e, misc/test_read_perf, misc/test_image_perf, misc/test_compilation_speed_size) plus a nonexistent 'test' path; misc/add_icon_exe/Cargo.toml is neither a member nor excluded and has no src/ directory",
+    "root Cargo.lock resolves only the 5 workspace members; the 6 standalone/excluded Cargo crates have no committed Cargo.lock, so their dependencies have resolved: null",
+    "krokiet/Cargo.toml declares slint twice (default [dependencies] and [target.'cfg(target_os = \"macos\")'.dependencies]) and cedinia/Cargo.toml declares slint twice (android vs non-android target tables), requiring table fragments in declared_in",
+    "cedinia/android is a secondary Gradle Kotlin DSL workspace (rootProject.name = cedinia, include(':app')) that wraps the prebuilt Rust cdylib libcedinia.so into an Android App Bundle without a Gradle dependency on the Cargo crate",
+    "cedinia/Cargo.toml declares both cdylib and rlib plus desktop binary cedinia/src/bin/cedinia.rs, and cedinia/build.rs compiles Slint UI files and (on Android targets) Java helpers into classes.dex embedded via include_bytes!",
+    "czkawka_core/build.rs, czkawka_cli/build.rs, krokiet/build.rs, and cedinia/build.rs run build-time code generation and git inspection; static pre-map parsing does not need a container, though compiling and resolving Slint-generated Rust modules does",
+    "misc/pyproject.toml declares a helper Python project named 'test' for translation and lint scripts under misc/, copied to the repository root by justfile's fix recipe",
+    "czkawka_core/data, czkawka_cli/data, and czkawka_gui/data are Git symlinks pointing to ../data/",
+    "cedinia/THIRD_PARTY_LICENSES.txt is a generated file built from cargo metadata by misc/gen_cedinia_licenses.py",
+    "czkawka_gui/ui/*.ui and czkawka_gui/ui/czkawka.cmb are GTK4 Builder and Cambalache XML files, while krokiet/ui/*.slint and cedinia/ui/*.slint are Slint UI files",
+    "the application makes zero network calls at runtime and has no external services; video features optionally shell out to local ffmpeg and ffprobe binaries on PATH, and misc/ai_translate/translate.py optionally talks to a local Ollama server at development time",
+    "e2e and ci_tester are standalone Cargo binaries that spawn compiled krokiet and czkawka_cli executables at test time without Cargo manifest dependencies on them",
+    "the repository is multi-licensed: MIT for core/CLI/GTK GUI and code outside apps, GPL-3.0-only for Krokiet and Cedinia applications due to Slint licensing, and CC-BY-4.0 for icons, audio, and test media"
+  ]
+}

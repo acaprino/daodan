@@ -1,0 +1,391 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "fluent-m3u8",
+ "commit": "b78f52cc7b63fea803b112a113511697b13a3336",
+ "made": "2026-12-01",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": ".",
+   "root": ".",
+   "argv": ["pip", "install", "-r", "requirements.txt"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/build-Windows.yml:23",
+   "has": "pip install -r requirements.txt",
+   "also_in": [
+    ".github/workflows/build-Linux.yml:23",
+    ".github/workflows/build-macOS-Apple.yml:24",
+    ".github/workflows/build-macOS-Intel.yml:28",
+    ".github/workflows/release.yml:24",
+    ".github/workflows/release.yml:99",
+    ".github/workflows/release.yml:175",
+    ".github/workflows/release.yml:235"
+   ],
+   "needs": {
+    "files": [{"name": "requirements.txt", "at": ".github/workflows/build-Windows.yml:23"}],
+    "tools": [{"name": "python", "at": ".github/workflows/build-Windows.yml:17"}]
+   },
+   "what": "Installs Python runtime and packaging dependencies from requirements.txt in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": ".",
+   "root": ".",
+   "argv": ["conda", "create", "-n", "fluent-m3u8", "python=3.11"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "README.md:43",
+   "has": "conda create -n fluent-m3u8 python=3.11",
+   "also_in": ["docs/README_zh.md:45"],
+   "from_docs": true,
+   "needs": {
+    "tools": [{"name": "conda", "at": "README.md:43"}]
+   },
+   "what": "Creates the documented Python 3.11 Conda environment for local development.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": ".",
+   "root": ".",
+   "argv": ["pip", "install", "-r", "requirements.txt"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "README.md:45",
+   "has": "pip install -r requirements.txt",
+   "also_in": ["docs/README_zh.md:47"],
+   "from_docs": true,
+   "needs": {
+    "files": [{"name": "requirements.txt", "at": "README.md:45"}],
+    "tools": [{"name": "python", "at": "README.md:43"}]
+   },
+   "what": "Installs Python dependencies locally as documented in the quick start guide.",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "tests",
+   "unit": ".",
+   "root": ".",
+   "argv": ["python", "-m", "unittest", "discover", "-s", "tests"],
+   "runner": "unittest",
+   "scope": "unit",
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "requirements.txt:1",
+   "has": "PySide6==6.6.2",
+   "evidence": [
+    "tests/test_command_line_parser.py:1",
+    "tests/test_ffmpeg_service.py:1",
+    "tests/test_media_parser.py:1",
+    "tests/test_version_manager.py:1"
+   ],
+   "before": [
+    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": ".github/workflows/build-Windows.yml:23"}
+   ],
+   "what": "Runs the four unittest TestCase modules in tests/.",
+   "note": "Only tests/test_command_line_parser.py is offline; tests/test_media_parser.py and tests/test_version_manager.py hit live network URLs, and tests/test_ffmpeg_service.py:14 requires ffmpeg and a hardcoded local macOS video path.",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "starts",
+   "unit": ".",
+   "interface": "Desktop app",
+   "root": ".",
+   "argv": ["python", "Fluent-M3U8.py"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "README.md:56",
+   "has": "python Fluent-M3U8.py",
+   "also_in": ["docs/README_zh.md:58"],
+   "from_docs": true,
+   "port": null,
+   "surface": "desktop",
+   "before": [
+    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "README.md:45"}
+   ],
+   "needs": {
+    "commands": [{"name": "pip install -r requirements.txt", "at": "README.md:45"}],
+    "files": [
+     {"name": "tools/N_m3u8DL-RE", "at": "README.md:50"},
+     {"name": "tools/ffmpeg", "at": "README.md:50"}
+    ]
+   },
+   "what": "Starts the PySide6 Fluent M3U8 desktop GUI application.",
+   "note": "Native desktop GUI with no TCP listening port (uses QSharedMemory and QLocalServer named Fluent-M3U8 for single-instance IPC). The GUI launches without tools/N_m3u8DL-RE and tools/ffmpeg, which are required to execute downloads and extract covers.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "interface": "Desktop app",
+   "root": ".",
+   "argv": ["python", "Fluent-M3U8.py"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "README.md:56",
+   "has": "python Fluent-M3U8.py",
+   "also_in": ["docs/README_zh.md:58"],
+   "from_docs": true,
+   "port": null,
+   "surface": "desktop",
+   "before": [
+    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "README.md:45"}
+   ],
+   "needs": {
+    "commands": [{"name": "pip install -r requirements.txt", "at": "README.md:45"}],
+    "files": [
+     {"name": "tools/N_m3u8DL-RE", "at": "README.md:50"},
+     {"name": "tools/ffmpeg", "at": "README.md:50"}
+    ]
+   },
+   "what": "Starts the complete single-process desktop application, initializing its embedded SQLite database and QConfig store.",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "builds",
+   "unit": ".",
+   "root": ".",
+   "argv": ["python", "deploy.py"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/build-Windows.yml:30",
+   "has": "python deploy.py",
+   "also_in": [
+    ".github/workflows/build-Linux.yml:29",
+    ".github/workflows/build-macOS-Apple.yml:30",
+    ".github/workflows/build-macOS-Intel.yml:34",
+    ".github/workflows/release.yml:28",
+    ".github/workflows/release.yml:105",
+    ".github/workflows/release.yml:181",
+    ".github/workflows/release.yml:241"
+   ],
+   "before": [
+    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": ".github/workflows/build-Windows.yml:23"}
+   ],
+   "needs": {
+    "tools": [{"name": "python", "at": ".github/workflows/build-Windows.yml:17"}]
+   },
+   "what": "Builds the standalone desktop application bundle in CI using Nuitka on Windows/macOS and PyInstaller on Linux.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": ".",
+   "root": ".",
+   "argv": ["python", "deploy.py"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "README.md:64",
+   "has": "python deploy.py",
+   "also_in": ["docs/README_zh.md:66"],
+   "from_docs": true,
+   "before": [
+    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": "README.md:45"}
+   ],
+   "needs": {
+    "commands": [{"name": "pip install -r requirements.txt", "at": "README.md:45"}]
+   },
+   "what": "Runs the local packaging script to build the standalone desktop bundle.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": ".",
+   "root": ".",
+   "argv": [
+    "nuitka",
+    "--standalone",
+    "--windows-disable-console",
+    "--plugin-enable=pyside6",
+    "--include-qt-plugins=sensible,sqldrivers",
+    "--assume-yes-for-downloads",
+    "--mingw64",
+    "--show-memory",
+    "--show-progress",
+    "--windows-icon-from-ico=app/resource/images/logo.ico",
+    "--windows-file-version=$VERSION",
+    "--windows-product-version=$VERSION",
+    "--windows-file-description=\"Fluent M3U8\"",
+    "--output-dir=dist",
+    "Fluent-M3U8.py"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "deploy.py:7",
+   "has": "'nuitka'",
+   "inside": "deploy.py",
+   "needs": {
+    "tools": [{"name": "nuitka", "at": "requirements.txt:7"}]
+   },
+   "what": "Compiles the standalone Windows executable into dist/Fluent-M3U8.dist using Nuitka and MinGW64.",
+   "note": "deploy.py interpolates VERSION from app/common/setting.py:12 and executes the joined command via os.system.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": ".",
+   "root": ".",
+   "argv": [
+    "python3",
+    "-m",
+    "nuitka",
+    "--standalone",
+    "--plugin-enable=pyside6",
+    "--include-qt-plugins=sensible,sqldrivers",
+    "--show-memory",
+    "--show-progress",
+    "--macos-create-app-bundle",
+    "--assume-yes-for-download",
+    "--macos-disable-console",
+    "--macos-app-version=$VERSION",
+    "--macos-app-name=Fluent-M3U8",
+    "--macos-app-icon=app/resource/images/logo.icns",
+    "--copyright=zhiyiYo",
+    "--output-dir=dist",
+    "Fluent-M3U8.py"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "deploy.py:28",
+   "has": "'python3 -m nuitka'",
+   "inside": "deploy.py",
+   "needs": {
+    "tools": [{"name": "nuitka", "at": "requirements.txt:7"}]
+   },
+   "what": "Compiles the standalone macOS .app bundle into dist/Fluent-M3U8.app using Nuitka.",
+   "note": "deploy.py interpolates VERSION from app/common/setting.py:12 and executes the joined command via os.system.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": ".",
+   "root": ".",
+   "argv": ["pyinstaller", "-w", "Fluent-M3U8.py"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "deploy.py:46",
+   "has": "'pyinstaller'",
+   "inside": "deploy.py",
+   "needs": {
+    "tools": [{"name": "pyinstaller", "at": "requirements.txt:8"}]
+   },
+   "what": "Packages the standalone Linux desktop bundle into dist/Fluent-M3U8 using PyInstaller.",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "debug",
+   "unit": ".",
+   "interface": "Desktop app",
+   "root": ".",
+   "argv": ["python", "-m", "debugpy", "--listen", "5678", "Fluent-M3U8.py"],
+   "source": "proposal",
+   "grade": "proposto",
+   "surface": "desktop",
+   "before": [
+    {"root": ".", "argv": ["pip", "install", "-r", "requirements.txt"], "declared_in": ".github/workflows/build-Windows.yml:23"}
+   ],
+   "rests_on": ["Fluent-M3U8.py:46", "README.md:56"],
+   "why": "No debug configuration is declared in the repository; debugpy is the documented convention for attaching a debugger to a Python application launched from Fluent-M3U8.py.",
+   "what": "Starts the PySide6 desktop application under debugpy listening on port 5678.",
+   "note": "debugpy is not declared in requirements.txt and must be installed separately.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "http_proxy",
+   "secret": false,
+   "units": ["."],
+   "used_for": ["starts", "tests"],
+   "read_in": "app/common/utils.py:131",
+   "required": false,
+   "feature": "HTTP proxy for GitHub release update check on Linux or when OS proxy settings are unavailable",
+   "default_in": null,
+   "set_in": [],
+   "what": "Fallback HTTP proxy address returned by getSystemProxy() for VersionService.getLatestVersion()."
+  },
+  {
+   "name": "VERSION",
+   "secret": false,
+   "units": [],
+   "used_for": ["builds", "release"],
+   "read_in": [
+    ".github/workflows/build-Windows.yml:64",
+    ".github/workflows/build-Linux.yml:53",
+    ".github/workflows/build-macOS-Apple.yml:62",
+    ".github/workflows/build-macOS-Intel.yml:64",
+    ".github/workflows/release.yml:79"
+   ],
+   "required": false,
+   "default_in": "app/common/setting.py:12",
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/build-Windows.yml:29", "how": "variable"},
+    {"where": "ci", "at": ".github/workflows/build-Linux.yml:28", "how": "variable"},
+    {"where": "ci", "at": ".github/workflows/build-macOS-Apple.yml:29", "how": "variable"},
+    {"where": "ci", "at": ".github/workflows/build-macOS-Intel.yml:33", "how": "variable"},
+    {"where": "ci", "at": ".github/workflows/release.yml:55", "how": "variable"}
+   ],
+   "what": "Application version exported to GITHUB_ENV in CI workflows from app.common.setting.VERSION to name archives, DMGs, and release artifacts."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "no_login",
+   "unit": ".",
+   "what": "Fluent M3U8 has no user authentication or login screen",
+   "why": "local desktop GUI application with no accounts, sessions, or sign-in endpoints"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": ".",
+   "what": "Desktop app has no automated GUI tests",
+   "why": "tests/ covers only M3U8DLCommandLineParser, MediaParser, FFmpegService, and VersionService"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": ".",
+   "what": "a sample KID:KEY decryption key literal is written at tests/test_media_parser.py:33",
+   "why": "unused local variable in test_get_encrypted_live_stream_infos; its value was omitted"
+  },
+  {
+   "class": "other_kind",
+   "unit": ".",
+   "what": "release packaging, archive creation, and macOS Homebrew OpenSSL workarounds in CI: hdiutil create (.github/workflows/build-macOS-Apple.yml:60, build-macOS-Intel.yml:64, release.yml:135, 211), Compress-Archive (release.yml:62, 270), Minionguyjpro/Inno-Setup-Action on Fluent-M3U8.iss (build-Windows.yml:57, release.yml:70), softprops/action-gh-release@v2 (release.yml:75, 149, 214, 274), and brew remove/install openssl@3 (build-macOS-Intel.yml:18, 40, release.yml:165, 187)",
+   "why": "release artifact packaging, GitHub release publishing, and runner workaround steps outside the five command kinds"
+  },
+  {
+   "class": "outside_repository",
+   "unit": ".",
+   "what": "external N_m3u8DL-RE and ffmpeg executables required in tools/ plus Inno Setup ChineseSimplified.isl",
+   "why": "tools/* is gitignored; developers download them manually (README.md:48-50), and CI fetches prebuilt archives from https://github.com/zhiyiYo/Fluent-M3U8-Tools/releases/download/v0.2.0/ and raw.githubusercontent.com/jrsoftware/issrc"
+  },
+  {
+   "class": "not_established",
+   "unit": ".",
+   "what": "whether the unittest suite passes offline or outside the author's macOS environment",
+   "why": "tests/test_ffmpeg_service.py:14 hardcodes /Users/shokokawaii/Downloads/西瓜视频.mp4, while tests/test_media_parser.py and tests/test_version_manager.py make live HTTP requests to external hosts"
+  },
+  {
+   "class": "not_established",
+   "unit": ".",
+   "what": "commands to regenerate app/common/resource.py from app/resource/resource.qrc or compile .qm translations from Fluent-M3U8.pro",
+   "why": "no script or workflow declares pyside6-rcc, pyside6-lupdate, or lrelease; compiled resource.py and .qm files are committed directly"
+  },
+  {
+   "class": "not_established",
+   "unit": ".",
+   "what": "installation of macOS PyObjC packages (AppKit, Foundation) imported by Fluent-M3U8.py:29 and app/common/speed_badge/mac.py:3-4",
+   "why": "neither requirements.txt nor the macOS CI workflows explicitly install pyobjc-framework-Cocoa"
+  }
+ ]
+}

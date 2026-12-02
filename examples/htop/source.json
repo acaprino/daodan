@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/htop-dev/htop",
+ "commit": "b9dc8aae875cfe2f6f21131bd86c56b8b4c8ef6d",
+ "licence": "GPL-2.0-or-later",
+ "why": "Cross-platform C99 ncurses terminal process viewer built with GNU Autotools, featuring multi-OS platform backends, an optional Performance Co-Pilot (pcp-htop) build variant, dlopen optional libraries, and a Lua/busted PTY TUI test suite."
+}

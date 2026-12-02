@@ -1,0 +1,414 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "youtube-downloader",
+  "commit": "1a082671540dba077bb5792f691c9a4ed3c14524",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": ["YoutubeDownloader", "YoutubeDownloader.Core"],
+      "root": ".",
+      "argv": ["dotnet", "restore", "YoutubeDownloader.slnx"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "YoutubeDownloader.slnx:1",
+      "has": "<Solution>",
+      "needs": {
+        "files": [
+          {"name": "Directory.Packages.props", "at": "Directory.Packages.props:3"},
+          {"name": "NuGet.config", "at": "NuGet.config:5"}
+        ],
+        "tools": [
+          {"name": "dotnet", "at": "global.json:3"}
+        ]
+      },
+      "what": "Restores NuGet dependencies for both projects in the XML solution using Central Package Management.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [".devcontainer/onCreateCommand.sh"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:24",
+      "has": "onCreateCommand",
+      "needs": {
+        "env": [
+          {"name": "HOME", "at": ".devcontainer/onCreateCommand.sh:7"}
+        ],
+        "tools": [
+          {"name": "xfce4", "at": ".devcontainer/devcontainer.json:10"}
+        ]
+      },
+      "what": "Writes ~/.vnc/xstartup in the DevContainer so the VNC desktop launches XFCE4 on port 6080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["dotnet", "build", "-p:CSharpier_Bypass=true", "--configuration", "Release"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:37",
+      "has": "dotnet build",
+      "needs": {
+        "tools": [
+          {"name": "dotnet", "at": ".github/workflows/main.yml:32"}
+        ],
+        "env": [
+          {"name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "at": ".github/workflows/main.yml:15"},
+          {"name": "DOTNET_NOLOGO", "at": ".github/workflows/main.yml:16"},
+          {"name": "DOTNET_CLI_TELEMETRY_OPTOUT", "at": ".github/workflows/main.yml:17"}
+        ]
+      },
+      "what": "Builds the entire solution in Release mode while bypassing CSharpier formatting during compilation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "YoutubeDownloader",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "YoutubeDownloader",
+        "-p:Version=${{ github.ref_type == 'tag' && github.ref_name || format('999.9.9-ci-{0}', github.sha) }}",
+        "-p:CSharpier_Bypass=true",
+        "-p:EncryptionSalt=$ENCRYPTION_SALT",
+        "--output",
+        "YoutubeDownloader/bin/publish",
+        "--configuration",
+        "Release",
+        "--runtime",
+        "${{ matrix.rid }}",
+        "--self-contained"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:83",
+      "has": "dotnet publish YoutubeDownloader",
+      "needs": {
+        "tools": [
+          {"name": "dotnet", "at": ".github/workflows/main.yml:79"}
+        ],
+        "env": [
+          {"name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "at": ".github/workflows/main.yml:15"},
+          {"name": "DOTNET_NOLOGO", "at": ".github/workflows/main.yml:16"},
+          {"name": "DOTNET_CLI_TELEMETRY_OPTOUT", "at": ".github/workflows/main.yml:17"},
+          {"name": "ENCRYPTION_SALT", "at": ".github/workflows/main.yml:86"}
+        ]
+      },
+      "what": "Publishes self-contained Release binaries of the Avalonia desktop app for each target Windows, Linux, and macOS RID.",
+      "note": "The workflow fallback literal for EncryptionSalt at .github/workflows/main.yml:86 is replaced by $ENCRYPTION_SALT (see secret_in_source gap).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "YoutubeDownloader",
+      "root": "YoutubeDownloader",
+      "argv": ["dotnet", "build"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:1",
+      "has": "Microsoft.NET.Sdk",
+      "needs": {
+        "tools": [
+          {"name": "dotnet", "at": "global.json:3"}
+        ]
+      },
+      "what": "Builds the Avalonia desktop application project and its core library dependency.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "YoutubeDownloader.Core",
+      "root": "YoutubeDownloader.Core",
+      "argv": ["dotnet", "build"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "YoutubeDownloader.Core/YoutubeDownloader.Core.csproj:1",
+      "has": "Microsoft.NET.Sdk",
+      "needs": {
+        "tools": [
+          {"name": "dotnet", "at": "global.json:3"}
+        ]
+      },
+      "what": "Builds the YoutubeDownloader.Core class library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "YoutubeDownloader",
+      "interface": "Desktop app",
+      "root": "YoutubeDownloader",
+      "argv": ["dotnet", "run"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "YoutubeDownloader/YoutubeDownloader.csproj:3",
+      "has": "<OutputType>WinExe</OutputType>",
+      "port": null,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {"name": "dotnet", "at": "global.json:3"}
+        ]
+      },
+      "what": "Builds and launches the Avalonia cross-platform desktop GUI application.",
+      "note": "Native desktop GUI application with no listening network port. Prompts to auto-download FFmpeg on first launch if ffmpeg is not found on disk or in PATH. NativeWebView auth dialog requires Edge WebView2 on Windows, WebKitGTK 4.1 + GTK 3 + libsoup 3 on Linux, or system WebKit on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Desktop app",
+      "root": ".",
+      "argv": ["dotnet", "run", "--project", "YoutubeDownloader"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "surface": "desktop",
+      "before": [
+        {"root": ".", "argv": ["dotnet", "restore", "YoutubeDownloader.slnx"], "declared_in": "YoutubeDownloader.slnx:1"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "dotnet", "at": "global.json:3"}
+        ]
+      },
+      "rests_on": [
+        "YoutubeDownloader.slnx:11",
+        "YoutubeDownloader/YoutubeDownloader.csproj:3",
+        "YoutubeDownloader/YoutubeDownloader.csproj:56",
+        "YoutubeDownloader/Program.cs:28"
+      ],
+      "why": "No script declares a local start command; YoutubeDownloader is the sole executable in the solution and references YoutubeDownloader.Core.",
+      "what": "Starts the whole desktop application from the repository root.",
+      "note": "Native desktop GUI with no network port; in the DevContainer, the XFCE4 VNC desktop is exposed on port 6080 (.devcontainer/devcontainer.json:6).",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "YOUTUBEDOWNLOADER_SETTINGS_PATH",
+      "secret": false,
+      "units": ["YoutubeDownloader"],
+      "used_for": ["starts"],
+      "read_in": "YoutubeDownloader/StartOptions.cs:19",
+      "required": false,
+      "feature": "custom Settings.dat file or directory path",
+      "default_in": "YoutubeDownloader/StartOptions.cs:24",
+      "set_in": [],
+      "what": "Overrides the path or directory where Settings.dat is loaded and saved (defaults to AppContext.BaseDirectory/Settings.dat)."
+    },
+    {
+      "name": "YOUTUBEDOWNLOADER_ALLOW_AUTO_UPDATE",
+      "secret": false,
+      "units": ["YoutubeDownloader"],
+      "used_for": ["starts"],
+      "read_in": "YoutubeDownloader/StartOptions.cs:26",
+      "required": false,
+      "feature": "disable Windows auto-updates",
+      "default_in": "YoutubeDownloader/StartOptions.cs:25",
+      "set_in": [],
+      "what": "When set to false (case-insensitive), disables Windows Onova auto-updates and hides the Auto-update setting."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": ["YoutubeDownloader.Core"],
+      "used_for": ["starts"],
+      "read_in": [
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:29",
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:44",
+        "YoutubeDownloader.Core/Downloading/FFmpeg.cs:57"
+      ],
+      "required": false,
+      "feature": "auto-detection of a pre-installed FFmpeg binary",
+      "default_in": null,
+      "set_in": [],
+      "what": "Searched (process PATH, plus Windows User and Machine registry PATH) to find an existing ffmpeg executable before prompting to download one."
+    },
+    {
+      "name": "ENCRYPTION_SALT",
+      "secret": true,
+      "units": ["YoutubeDownloader"],
+      "used_for": ["builds", "release"],
+      "read_in": [
+        ".github/workflows/main.yml:86",
+        "YoutubeDownloader/Services/SettingsService.AuthCookiesEncryptionConverter.cs:20"
+      ],
+      "required": false,
+      "feature": "release-specific PBKDF2 salt for encrypting persisted auth cookies",
+      "default_in": "YoutubeDownloader/YoutubeDownloader.csproj:20",
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/main.yml:86", "how": "secret"}
+      ],
+      "what": "Passed as MSBuild property -p:EncryptionSalt during CI publish to override the default compile-time cookie encryption salt."
+    },
+    {
+      "name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
+      "secret": false,
+      "units": ["YoutubeDownloader", "YoutubeDownloader.Core"],
+      "used_for": ["builds"],
+      "read_in": ".github/workflows/main.yml:15",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/main.yml:15", "how": "literal"}
+      ],
+      "what": "Skips .NET SDK first-time welcome experience in CI."
+    },
+    {
+      "name": "DOTNET_NOLOGO",
+      "secret": false,
+      "units": ["YoutubeDownloader", "YoutubeDownloader.Core"],
+      "used_for": ["builds"],
+      "read_in": ".github/workflows/main.yml:16",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/main.yml:16", "how": "literal"}
+      ],
+      "what": "Suppresses the .NET CLI logo banner in CI."
+    },
+    {
+      "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
+      "secret": false,
+      "units": ["YoutubeDownloader", "YoutubeDownloader.Core"],
+      "used_for": ["builds"],
+      "read_in": ".github/workflows/main.yml:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/main.yml:17", "how": "literal"}
+      ],
+      "what": "Disables .NET CLI telemetry in CI."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [
+        ".github/workflows/main.yml:131",
+        ".github/workflows/main.yml:186"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/main.yml:131", "how": "secret"},
+        {"where": "ci", "at": ".github/workflows/main.yml:186", "how": "secret"}
+      ],
+      "what": "Authenticates gh CLI in CI to create GitHub Releases and upload platform zip assets."
+    },
+    {
+      "name": "DISCORD_WEBHOOK",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/main.yml:204",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/main.yml:204", "how": "secret"}
+      ],
+      "what": "Discord webhook URL posted to by the notify CI job after a tagged release is deployed."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [],
+      "used_for": ["prepares"],
+      "read_in": ".devcontainer/onCreateCommand.sh:7",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home directory where the DevContainer startup script writes ~/.vnc/xstartup."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Authentication dialog",
+      "unit": null,
+      "external": "Google Accounts",
+      "method": "external provider",
+      "at": "YoutubeDownloader/Views/Dialogs/AuthSetupView.axaml.cs:16",
+      "has": "accounts.google.com/ServiceLogin",
+      "checked_at": "YoutubeDownloader/ViewModels/Dialogs/AuthSetupViewModel.cs:51",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "YouTube account sign-in",
+        "YouTube account sign-out"
+      ],
+      "what": "Optional Google/YouTube account sign-in inside an embedded private NativeWebView; captures non-expired __SECURE YouTube cookies needed only for private/age-restricted videos and personal playlists (WL, LL, LM)."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "YoutubeDownloader",
+      "what": "No automated tests exist for YoutubeDownloader",
+      "why": "No test project or test files are present in YoutubeDownloader.slnx or the repository."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "YoutubeDownloader",
+      "what": "No automated UI tests exist for Desktop app",
+      "why": "No Avalonia headless or GUI test suite is present in the repository."
+    },
+    {
+      "class": "no_tests",
+      "unit": "YoutubeDownloader.Core",
+      "what": "No automated tests exist for YoutubeDownloader.Core",
+      "why": "No unit or integration test project is present in the repository."
+    },
+    {
+      "class": "not_started",
+      "unit": "YoutubeDownloader.Core",
+      "what": "YoutubeDownloader.Core has no start command",
+      "why": "YoutubeDownloader.Core is a .NET class library referenced by YoutubeDownloader, not an executable."
+    },
+    {
+      "class": "no_debug",
+      "unit": "YoutubeDownloader",
+      "what": "No declared or plain CLI debug command for YoutubeDownloader",
+      "why": "No .vscode/launch.json or CLI debug invocation is declared; attaching a .NET debugger relies on IDE tooling (MainViewModel.cs:53 inspects Debugger.IsAttached)."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Non-lifecycle CI commands in .github/workflows/main.yml: CSharpier format check (dotnet build -t:CSharpierFormat --configuration Release --no-restore, line 44), macOS bundle rename (mv, line 94), release zip packaging (zip -r, line 182), and GitHub release commands (gh release create at line 133, gh release upload at line 188)",
+      "why": "Formatting verification and release packaging/publishing steps fall outside the five command kinds."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "YoutubeDownloader",
+      "what": "Default literal value for EncryptionSalt in YoutubeDownloader/YoutubeDownloader.csproj:20 and fallback literal in .github/workflows/main.yml:86",
+      "why": "Used as the PBKDF2 salt for AES-GCM encryption of persisted YouTube auth cookies when ENCRYPTION_SALT is not supplied; omitted from argv and not copied."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "YoutubeDownloader",
+      "what": "No local or test account for YouTube authentication in Authentication dialog",
+      "why": "Signing in at AuthSetupView.axaml.cs:16 requires a real third-party Google/YouTube account via interactive WebView; public YouTube queries work without signing in."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "YoutubeDownloader",
+      "what": "Community-maintained Scoop and AUR install packages mentioned in Readme.md:34-35",
+      "why": "Maintained independently outside this repository."
+    }
+  ]
+}

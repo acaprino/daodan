@@ -1,0 +1,1480 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "czkawka",
+  "commit": "9945e3521593e5c17247062942906aa0cc04b60e",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "targets": ["czkawka_gui", "krokiet", "czkawka_core"],
+      "root": ".",
+      "argv": ["sudo", "apt", "update", "||", "true;", "sudo", "apt", "install", "-y", "libgtk-4-dev", "libasound2-dev", "-y"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/quality.yml:20",
+      "has": "libgtk-4-dev libasound2-dev",
+      "what": "Installs GTK4 and ALSA development libraries on Ubuntu for compiling czkawka_gui and Krokiet audio support.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["sudo", "apt", "update", "||", "true;", "sudo", "apt", "install", "libasound2-dev", "xvfb", "imagemagick", "libgl1-mesa-dri", "mesa-vulkan-drivers", "libxkbcommon-x11-0", "-y"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:265",
+      "has": "libasound2-dev xvfb imagemagick",
+      "what": "Installs virtual X11 display, software OpenGL/Vulkan drivers, ImageMagick, and ALSA headers for workspace and Krokiet E2E tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_core",
+      "targets": ["czkawka_core", "czkawka_cli", "krokiet", "czkawka_gui"],
+      "root": ".",
+      "argv": ["sudo", "apt", "update", "||", "true;", "sudo", "apt", "install", "ffmpeg", "-y"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:297",
+      "has": "apt install ffmpeg -y",
+      "what": "Installs ffmpeg and ffprobe required for video similarity, broken video checks, and video optimizer tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ci_tester",
+      "targets": ["ci_tester", "czkawka_cli"],
+      "root": ".",
+      "argv": ["wget", "-q", "https://github.com/qarmin/czkawka/releases/download/6.0.0/TestFiles.zip"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:310",
+      "has": "TestFiles.zip",
+      "needs": {"tools": [{"name": "wget", "at": ".github/workflows/linux.yml:310"}]},
+      "what": "Downloads the regression test archive TestFiles.zip required by ci_tester.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ci_tester",
+      "targets": ["ci_tester", "czkawka_cli"],
+      "root": ".",
+      "argv": ["wget", "https://github.com/qarmin/czkawka/releases/download/6.0.0/TestFiles.zip"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:33",
+      "has": "TestFiles.zip",
+      "needs": {"tools": [{"name": "wget", "at": "justfile:33"}]},
+      "what": "Downloads TestFiles.zip for local CLI regression testing via just itests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["rustup", "target", "add", "aarch64-linux-android"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:40",
+      "has": "rustup target add aarch64-linux-android",
+      "also_in": [".github/workflows/linux.yml:326"],
+      "what": "Installs the Android ARM64 Rust compilation target in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["rustup", "target", "add", "aarch64-linux-android"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:238",
+      "has": "rustup target add aarch64-linux-android",
+      "what": "Installs the Android ARM64 Rust compilation target locally via just setup_android.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["cargo", "install", "cargo-apk"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:41",
+      "has": "cargo install cargo-apk",
+      "what": "Installs cargo-apk in CI to compile and package Cedinia Android APKs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["cargo", "install", "cargo-apk", "--locked"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:237",
+      "has": "cargo install cargo-apk --locked",
+      "what": "Installs cargo-apk locally via just setup_android.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["just", "gen_keystores"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:373",
+      "has": "gen_keystores:",
+      "needs": {"tools": [{"name": "keytool", "at": "justfile:378"}]},
+      "what": "Generates local debug, rdebug, and release Android signing keystores under cedinia/android/keystore.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["cargo", "metadata", "--format-version", "1", "|", "python3", "misc/gen_cedinia_licenses.py", ">", "cedinia/THIRD_PARTY_LICENSES.txt"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:364",
+      "has": "cargo metadata --format-version 1",
+      "what": "Regenerates cedinia/THIRD_PARTY_LICENSES.txt from Cargo workspace dependency metadata.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["adb", "install", "-r", "target/debug/apk/cedinia.apk"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:419",
+      "has": "install -r target/debug/apk/cedinia.apk",
+      "needs": {"tools": [{"name": "adb", "at": "justfile:8"}]},
+      "what": "Installs the compiled Cedinia debug APK onto a connected Android device or emulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "test",
+      "root": ".",
+      "argv": ["uv", "sync"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:307",
+      "has": "uv sync",
+      "before": [{"root": ".", "argv": ["cp", "misc/pyproject.toml", "."], "declared_in": "justfile:306"}],
+      "needs": {"tools": [{"name": "uv", "at": "justfile:307"}]},
+      "what": "Installs Python tooling dependencies (ruff, mypy, ty, fluent.syntax, ollama, fonttools) declared in misc/pyproject.toml.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["xvfb-run", "cargo", "test", "--all-features", "--workspace", "--exclude", "czkawka_gui"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:274",
+      "has": "xvfb-run cargo test --all-features --workspace --exclude czkawka_gui",
+      "before": [
+        {"root": ".", "argv": ["rustup", "default", "1.94.1"], "declared_in": ".github/workflows/linux.yml:268"}
+      ],
+      "needs": {"tools": [{"name": "xvfb-run", "at": ".github/workflows/linux.yml:265"}]},
+      "what": "Runs unit tests for czkawka_core, czkawka_cli, krokiet, and cedinia with all features under Xvfb.",
+      "note": "CI excludes czkawka_gui so GTK4 headers are not required in the linux-tests job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["cargo", "test", "--workspace"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:334",
+      "has": "cargo test --workspace",
+      "what": "Runs all non-ignored Rust unit tests across all five workspace crates including czkawka_gui.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["cargo", "test", "--workspace", "--", "--ignored"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:339",
+      "has": "cargo test --workspace -- --ignored",
+      "what": "Runs ignored stress and slow tests across the Cargo workspace.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "czkawka_core",
+      "root": "czkawka_core",
+      "argv": ["cargo", "test"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "czkawka_core/Cargo.toml:1",
+      "has": "[package]",
+      "evidence": ["czkawka_core/src/tools/duplicate/tests.rs:12"],
+      "what": "Runs the 322 Rust unit tests in czkawka_core.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "czkawka_cli",
+      "root": "czkawka_cli",
+      "argv": ["cargo", "test"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "czkawka_cli/Cargo.toml:1",
+      "has": "[package]",
+      "evidence": ["czkawka_cli/src/parsers.rs:352"],
+      "what": "Runs the 2 CLI parser unit tests in czkawka_cli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": ["ci_tester/target/release/ci_tester", "target/debug/czkawka_cli"],
+      "runner": "ci_tester",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:315",
+      "has": "ci_tester/target/release/ci_tester target/debug/czkawka_cli",
+      "before": [
+        {"root": ".", "argv": ["cargo", "build", "--profile", "test", "--bin", "czkawka_cli"], "declared_in": ".github/workflows/linux.yml:306"},
+        {"root": ".", "argv": ["wget", "-q", "https://github.com/qarmin/czkawka/releases/download/6.0.0/TestFiles.zip"], "declared_in": ".github/workflows/linux.yml:310"},
+        {"root": "ci_tester", "argv": ["cargo", "build", "--release"], "declared_in": ".github/workflows/linux.yml:312"}
+      ],
+      "needs": {
+        "files": [{"name": "TestFiles.zip", "at": "ci_tester/src/main.rs:51"}],
+        "tools": [{"name": "ffmpeg", "at": ".github/workflows/linux.yml:297"}]
+      },
+      "what": "Runs the CI CLI regression suite against the test-profile czkawka_cli binary.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": ["ci_tester/target/release/ci_tester", "target/release/czkawka_cli"],
+      "env": {"RUST_BACKTRACE": "1"},
+      "runner": "ci_tester",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:37",
+      "has": "ci_tester/target/release/ci_tester target/release/czkawka_cli",
+      "before": [
+        {"root": ".", "argv": ["wget", "https://github.com/qarmin/czkawka/releases/download/6.0.0/TestFiles.zip"], "declared_in": "justfile:33"},
+        {"root": "ci_tester", "argv": ["cargo", "build", "--release"], "declared_in": "justfile:34"},
+        {"root": ".", "argv": ["cargo", "build", "--release", "--bin", "czkawka_cli"], "declared_in": "justfile:35"}
+      ],
+      "needs": {"files": [{"name": "TestFiles.zip", "at": "justfile:33"}]},
+      "what": "Runs the local CLI regression test suite against the release czkawka_cli binary via just itests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "czkawka_gui",
+      "root": "czkawka_gui",
+      "argv": ["cargo", "test"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "czkawka_gui/Cargo.toml:1",
+      "has": "[package]",
+      "evidence": ["czkawka_gui/src/help_functions.rs:175"],
+      "needs": {"tools": [{"name": "libgtk-4-dev", "at": ".github/workflows/quality.yml:20"}]},
+      "what": "Runs the 9 Rust unit tests in czkawka_gui.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "krokiet",
+      "root": "krokiet",
+      "argv": ["cargo", "test"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "krokiet/Cargo.toml:1",
+      "has": "[package]",
+      "evidence": ["krokiet/src/common.rs:750"],
+      "what": "Runs the 124 Rust unit tests in krokiet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "krokiet",
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": "e2e",
+      "argv": ["cargo", "run", "--release", "--", "../target/debug/krokiet"],
+      "runner": "e2e",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:281",
+      "has": "cd e2e && cargo run --release -- ../target/debug/krokiet",
+      "before": [
+        {"root": ".", "argv": ["cargo", "build", "--all-features", "--bin", "krokiet"], "declared_in": ".github/workflows/linux.yml:278"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "Xvfb", "at": "e2e/src/main.rs:15"},
+          {"name": "import", "at": "e2e/src/main.rs:15"},
+          {"name": "identify", "at": "e2e/src/main.rs:15"}
+        ]
+      },
+      "what": "Runs the Xvfb GUI end-to-end test suite (window sizing, renderers, CLI scan) against Krokiet in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "krokiet",
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": "e2e",
+      "argv": ["cargo", "run", "--release", "--", "../target/fast_release/krokiet"],
+      "runner": "e2e",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:23",
+      "has": "cd e2e && cargo run --release -- ../target/fast_release/krokiet",
+      "before": [
+        {"root": ".", "argv": ["cargo", "build", "--profile", "fast_release", "--bin", "krokiet", "--no-default-features", "--features", "winit_femtovg,winit_software,femtovg_wgpu,vello"], "declared_in": "justfile:22"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "Xvfb", "at": "e2e/src/main.rs:15"},
+          {"name": "import", "at": "e2e/src/main.rs:15"},
+          {"name": "identify", "at": "e2e/src/main.rs:15"}
+        ]
+      },
+      "what": "Runs the local Krokiet GUI E2E test suite against the all-backends fast_release build via just e2e.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "cedinia",
+      "root": "cedinia",
+      "argv": ["cargo", "test"],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "cedinia/Cargo.toml:1",
+      "has": "[package]",
+      "evidence": ["cedinia/src/settings/gui_settings_values.rs:315"],
+      "what": "Runs the 32 Rust unit tests in cedinia on the host.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["cargo", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:15",
+      "has": "cargo build",
+      "what": "Builds debug binaries and libraries for all five Cargo workspace members.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["cargo", "build", "--release"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:14",
+      "has": "cargo build --release",
+      "what": "Builds optimized release binaries and libraries for all five Cargo workspace members.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_core",
+      "root": "czkawka_core",
+      "argv": ["cargo", "check", "--target", "aarch64-linux-android", "--features", "blake_pure"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:331",
+      "has": "cargo check --target aarch64-linux-android --features \"blake_pure\"",
+      "before": [
+        {"root": ".", "argv": ["rustup", "target", "add", "aarch64-linux-android"], "declared_in": ".github/workflows/linux.yml:326"}
+      ],
+      "what": "Checks czkawka_core compilation for Android ARM64 with the pure-Rust blake3 backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": ["cargo", "build", "--release", "--bin", "czkawka_cli", "--target", "${{ matrix.target }}"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:154",
+      "has": "cargo build --release --bin czkawka_cli --target",
+      "what": "Builds the static musl release binary of czkawka_cli for Linux x86_64 or arm64 in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": ["cargo", "build", "--profile", "test", "--bin", "czkawka_cli"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:306",
+      "has": "cargo build --profile test --bin czkawka_cli",
+      "what": "Builds czkawka_cli with the test profile for the CI regression suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": ["cargo", "build", "--release", "--bin", "czkawka_cli"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:35",
+      "has": "cargo build --release --bin czkawka_cli",
+      "what": "Builds the release czkawka_cli binary.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": ["cargo", "build", "--all-features", "--bin", "krokiet"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:278",
+      "has": "cargo build --all-features --bin krokiet",
+      "what": "Builds Krokiet with all renderers and audio support enabled for Linux E2E testing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": ["cargo", "zigbuild", "--target", "${{ matrix.target }}", "--release", "--bin", "krokiet", "--no-default-features", "--features", "winit_femtovg,winit_software,femtovg_wgpu,vello"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:60",
+      "has": "winit_femtovg,winit_software,femtovg_wgpu,vello",
+      "what": "Cross-compiles the Linux all-backends Krokiet release binary targeting glibc 2.17 via cargo-zigbuild.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": ["cargo", "build", "--profile", "fast_release", "--bin", "krokiet", "--no-default-features", "--features", "winit_femtovg,winit_software,femtovg_wgpu,vello"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:22",
+      "has": "cargo build --profile fast_release --bin krokiet",
+      "what": "Builds Krokiet locally with all four Slint renderer backends using the fast_release profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": ["cargo", "build", "-p", "krokiet"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:28",
+      "has": "cargo build -p krokiet",
+      "what": "Builds the debug Krokiet binary.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["cargo", "apk", "build", "-p", "cedinia", "--lib", "--release", "--target", "aarch64-linux-android"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:89",
+      "has": "cargo apk build -p cedinia --lib --release --target aarch64-linux-android",
+      "needs": {
+        "env": [{"name": "ANDROID_HOME", "at": ".github/workflows/android.yml:47"}],
+        "tools": [{"name": "cargo-apk", "at": ".github/workflows/android.yml:41"}]
+      },
+      "what": "Builds the signed ARM64 release Android APK of Cedinia in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["cargo", "apk", "build", "-p", "cedinia", "--lib"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:405",
+      "has": "cargo apk build -p cedinia --lib",
+      "needs": {
+        "env": [
+          {"name": "ANDROID_HOME", "at": "justfile:182"},
+          {"name": "ANDROID_NDK_HOME", "at": "justfile:183"}
+        ],
+        "tools": [{"name": "cargo-apk", "at": "justfile:178"}]
+      },
+      "what": "Builds the local debug Android APK of Cedinia via cargo-apk.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["cargo", "apk", "build", "-p", "cedinia", "--lib", "--release"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:415",
+      "has": "cargo apk build -p cedinia --lib --release",
+      "needs": {
+        "env": [
+          {"name": "ANDROID_HOME", "at": "justfile:182"},
+          {"name": "ANDROID_NDK_HOME", "at": "justfile:183"}
+        ],
+        "tools": [{"name": "cargo-apk", "at": "justfile:178"}]
+      },
+      "what": "Builds the local release Android APK of Cedinia via cargo-apk.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": ["cargo", "build", "-p", "cedinia"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "cedinia/TMP_INSTALL.md:39",
+      "has": "cargo build -p cedinia",
+      "what": "Builds the Cedinia desktop development binary using the winit Slint backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "root": "cedinia/android",
+      "argv": ["gradle", "bundleRelease"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:569",
+      "has": "gradle bundleRelease",
+      "before": [
+        {"root": ".", "argv": ["cargo", "apk", "build", "-p", "cedinia", "--lib", "--release"], "declared_in": "justfile:566"}
+      ],
+      "needs": {
+        "env": [
+          {"name": "KEYSTORE_PASSWORD", "at": "cedinia/android/app/build.gradle.kts:34"},
+          {"name": "KEY_PASSWORD", "at": "cedinia/android/app/build.gradle.kts:36"}
+        ],
+        "tools": [{"name": "gradle", "at": "justfile:569"}]
+      },
+      "what": "Packages the prebuilt libcedinia.so into a signed Android App Bundle (app-release.aab).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ci_tester",
+      "root": "ci_tester",
+      "argv": ["cargo", "build", "--release"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:312",
+      "has": "cargo build --release",
+      "what": "Builds the ci_tester CLI regression test harness binary in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ci_tester",
+      "root": "ci_tester",
+      "argv": ["cargo", "build", "--release"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:34",
+      "has": "cd ci_tester && cargo build --release",
+      "what": "Builds the ci_tester CLI regression test harness binary locally via just itests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "test_image_perf",
+      "root": "misc/test_image_perf",
+      "argv": ["cargo", "build", "--release"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:329",
+      "has": "cd misc/test_image_perf; cargo build --release",
+      "what": "Builds the standalone image resize/hash performance benchmark binary.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "test_compilation_speed_size",
+      "root": "misc/test_compilation_speed_size",
+      "argv": ["cargo", "install", "--path", "."],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "misc/test_compilation_speed_size/README.md:5",
+      "has": "cargo install --path .",
+      "what": "Builds and installs the standalone compilation speed and binary size benchmark tool.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["cargo", "run", "--bin", "krokiet", "--no-default-features", "--features", "winit_femtovg"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:59",
+      "has": "cargo run --bin krokiet --no-default-features --features winit_femtovg",
+      "what": "Starts Krokiet desktop GUI with the FemtoVG OpenGL Slint renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["cargo", "run", "--bin", "krokiet", "--no-default-features", "--features", "winit_software"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:55",
+      "has": "cargo run --bin krokiet --no-default-features --features winit_software",
+      "what": "Starts Krokiet desktop GUI with the CPU software Slint renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["cargo", "run", "--bin", "krokiet", "--no-default-features", "--features", "femtovg_wgpu"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:63",
+      "has": "cargo run --bin krokiet --no-default-features --features femtovg_wgpu",
+      "what": "Starts Krokiet desktop GUI with the FemtoVG WGPU Slint renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["cargo", "run", "--bin", "krokiet", "--no-default-features", "--features", "vello"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:51",
+      "has": "cargo run --bin krokiet --no-default-features --features vello",
+      "what": "Starts Krokiet desktop GUI with the Vello GPU Slint renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["slint-viewer", "--style", "fluent-dark", "--auto-reload", "krokiet/ui/main_window.slint"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:68",
+      "has": "slint-viewer --style fluent-dark --auto-reload krokiet/ui/main_window.slint",
+      "needs": {"tools": [{"name": "slint-viewer", "at": "justfile:68"}]},
+      "what": "Previews the Krokiet Slint UI live without compiling Rust code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["cargo", "run", "--bin", "krokiet"],
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["krokiet/Cargo.toml:2", "krokiet/Cargo.toml:65", "krokiet/src/main.rs:110", "justfile:43"],
+      "why": "justfile:43 defines the generic recipe `cargo run --bin {{args}}` and krokiet enables default renderers (winit_femtovg, winit_software) in krokiet/Cargo.toml:65.",
+      "what": "Starts Krokiet desktop GUI with its default Slint renderer features.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "czkawka_gui",
+      "interface": "Czkawka GTK GUI",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["cargo", "run", "--release", "--bin", "czkawka_gui"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:104",
+      "has": "cargo run --release --bin czkawka_gui",
+      "also_in": ["czkawka_gui/README.md:115"],
+      "needs": {"tools": [{"name": "libgtk-4-dev", "at": "czkawka_gui/README.md:102"}]},
+      "what": "Compiles and launches the legacy GTK4 Czkawka desktop GUI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "czkawka_cli",
+      "interface": "CLI",
+      "root": ".",
+      "argv": ["cargo", "run", "--release", "--bin", "czkawka_cli"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_cli/README.md:23",
+      "has": "cargo run --release --bin czkawka_cli",
+      "what": "Compiles and invokes the Czkawka CLI binary (append subcommand and flags after `--`).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "cedinia",
+      "interface": "Cedinia Android app",
+      "surface": "android",
+      "root": ".",
+      "argv": ["adb", "shell", "am", "start", "-n", "io.github.qarmin.cedinia/android.app.NativeActivity"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:427",
+      "has": "shell am start -n",
+      "before": [
+        {"root": ".", "argv": ["cargo", "apk", "build", "-p", "cedinia", "--lib"], "declared_in": "justfile:405"},
+        {"root": ".", "argv": ["adb", "install", "-r", "target/debug/apk/cedinia.apk"], "declared_in": "justfile:419"}
+      ],
+      "needs": {"tools": [{"name": "adb", "at": "justfile:8"}]},
+      "what": "Launches the Cedinia Android NativeActivity on a connected Android device or emulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "cedinia",
+      "interface": "Cedinia Android app",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["cargo", "run", "-p", "cedinia"],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "cedinia/TMP_INSTALL.md:40",
+      "has": "cargo run -p cedinia",
+      "what": "Starts the Cedinia touch UI in a desktop window for local development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "root": ".",
+      "argv": ["cargo", "run", "--bin", "krokiet"],
+      "port": null,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["Cargo.toml:2", "krokiet/Cargo.toml:2", "krokiet/src/main.rs:110"],
+      "why": "The four frontends (Krokiet, Czkawka GTK GUI, Cedinia, and CLI) are standalone single-process applications linking czkawka_core in-process with no companion server; starting Krokiet launches the primary product.",
+      "what": "Starts the primary Krokiet desktop application with the embedded czkawka_core engine.",
+      "in_daodan": "not measured"
+    },
+
+    {
+      "kind": "debug",
+      "unit": "cedinia",
+      "interface": "Cedinia Android app",
+      "surface": "android",
+      "root": ".",
+      "argv": ["just", "android_asan"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:471",
+      "has": "android_asan",
+      "needs": {
+        "env": [{"name": "ANDROID_NDK_HOME", "at": "justfile:474"}],
+        "tools": [
+          {"name": "gradle", "at": "justfile:516"},
+          {"name": "adb", "at": "justfile:517"}
+        ]
+      },
+      "what": "Builds an AddressSanitizer-instrumented debug APK of Cedinia, launches it via adb, and streams symbolized ndk-stack logcat output.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "CZKAWKA_CONFIG_PATH",
+      "secret": false,
+      "units": ["czkawka_core", "czkawka_cli", "czkawka_gui", "krokiet", "cedinia"],
+      "used_for": ["starts", "tests"],
+      "read_in": "czkawka_core/src/common/config_cache_path.rs:120",
+      "required": false,
+      "feature": "custom configuration directory override",
+      "default_in": "czkawka_core/src/common/config_cache_path.rs:127",
+      "set_in": [],
+      "what": "Overrides the default OS project config directory used for settings files."
+    },
+    {
+      "name": "CZKAWKA_CACHE_PATH",
+      "secret": false,
+      "units": ["czkawka_core", "czkawka_cli", "czkawka_gui", "krokiet", "cedinia"],
+      "used_for": ["starts", "tests"],
+      "read_in": "czkawka_core/src/common/config_cache_path.rs:121",
+      "required": false,
+      "feature": "custom cache and log directory override",
+      "default_in": "czkawka_core/src/common/config_cache_path.rs:124",
+      "set_in": [],
+      "what": "Overrides the default OS project cache directory used for scan caches, thumbnails, and log files."
+    },
+    {
+      "name": "DATA_DIR",
+      "secret": false,
+      "units": ["czkawka_core", "cedinia"],
+      "used_for": ["starts"],
+      "read_in": "czkawka_core/src/common/config_cache_path.rs:37",
+      "required": false,
+      "feature": "Android app-private storage root",
+      "default_in": null,
+      "set_in": [],
+      "what": "Base app-private storage directory on Android (populated at startup by cedinia/src/lib.rs:41)."
+    },
+    {
+      "name": "ENABLE_TERMINAL_LOGS_IN_CLI",
+      "secret": false,
+      "units": ["czkawka_core", "czkawka_cli"],
+      "used_for": ["starts", "tests"],
+      "read_in": "czkawka_core/src/common/logger.rs:16",
+      "required": false,
+      "feature": "terminal info logging in czkawka_cli",
+      "default_in": null,
+      "set_in": [{"where": "script", "at": "ci_tester/src/main.rs:207", "how": "literal"}],
+      "what": "When set to 1 or true, enables Info-level log output on the terminal for czkawka_cli (also enabled by ci_tester/src/main.rs:207)."
+    },
+    {
+      "name": "DISABLE_FILE_LOGGING",
+      "secret": false,
+      "units": ["czkawka_core", "czkawka_cli", "czkawka_gui", "krokiet", "cedinia"],
+      "used_for": ["starts"],
+      "read_in": "czkawka_core/src/common/logger.rs:50",
+      "required": false,
+      "feature": "disabling rotating log files",
+      "default_in": null,
+      "set_in": [],
+      "what": "When set to 1 or true, disables writing rotating log files to the cache directory."
+    },
+    {
+      "name": "CZKAWKA_CACHE_CLEANING_INTERVAL_SECONDS",
+      "secret": false,
+      "units": ["czkawka_core"],
+      "used_for": ["builds"],
+      "read_in": "czkawka_core/src/common/cache.rs:39",
+      "required": false,
+      "feature": "custom automatic cache cleaning cadence",
+      "default_in": "czkawka_core/src/common/cache.rs:41",
+      "set_in": [],
+      "what": "Compile-time override for the interval between automatic cache cleanups (defaults to 7 days)."
+    },
+    {
+      "name": "CZKAWKA_OFFICIAL_BUILD",
+      "secret": false,
+      "units": ["czkawka_core"],
+      "used_for": ["builds", "release"],
+      "read_in": "czkawka_core/build.rs:43",
+      "required": false,
+      "feature": "official release build marker in version banner",
+      "default_in": "czkawka_core/build.rs:46",
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/linux.yml:12", "how": "variable"},
+        {"where": "ci", "at": ".github/workflows/mac.yml:12", "how": "variable"},
+        {"where": "ci", "at": ".github/workflows/windows.yml:12", "how": "variable"}
+      ],
+      "what": "Marks compiled binaries as official CI builds (1) versus local unofficial builds (0)."
+    },
+    {
+      "name": "CARGO_PROFILE_DEV_CODEGEN_BACKEND",
+      "secret": false,
+      "units": ["czkawka_core"],
+      "used_for": ["builds", "starts"],
+      "read_in": "czkawka_core/build.rs:50",
+      "required": false,
+      "feature": "Cranelift fast dev compilation warning",
+      "default_in": null,
+      "set_in": [{"where": "script", "at": "justfile:72", "how": "literal"}],
+      "what": "Selects an alternate Cargo dev codegen backend such as cranelift and sets USING_CRANELIFT."
+    },
+    {
+      "name": "CARGO_PROFILE_RELEASE_CODEGEN_BACKEND",
+      "secret": false,
+      "units": ["czkawka_core"],
+      "used_for": ["builds"],
+      "read_in": "czkawka_core/build.rs:50",
+      "required": false,
+      "feature": "Cranelift release compilation warning",
+      "default_in": null,
+      "set_in": [],
+      "what": "Selects an alternate Cargo release codegen backend such as cranelift and sets USING_CRANELIFT."
+    },
+    {
+      "name": "CZKAWKA_DONT_ANNOY_ME",
+      "secret": false,
+      "units": ["czkawka_gui"],
+      "used_for": ["builds"],
+      "read_in": "czkawka_gui/src/main.rs:96",
+      "required": false,
+      "feature": "suppressing first-run Krokiet migration notice in GTK GUI",
+      "default_in": null,
+      "set_in": [],
+      "what": "Compile-time flag suppressing the Krokiet deprecation popup dialog in czkawka_gui."
+    },
+    {
+      "name": "SLINT_STYLE",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["builds"],
+      "read_in": "krokiet/build.rs:4",
+      "required": false,
+      "feature": "custom Slint UI theme style at build time",
+      "default_in": "krokiet/build.rs:5",
+      "set_in": [],
+      "what": "Overrides Krokiet's default fluent-dark Slint compile-time style."
+    },
+    {
+      "name": "SLINT_BACKEND",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["starts", "tests"],
+      "read_in": ["krokiet/src/renderer_selection.rs:28", "krokiet/src/gpu_info.rs:21"],
+      "required": false,
+      "feature": "explicit Slint rendering backend selection",
+      "default_in": "krokiet/src/renderer_selection.rs:9",
+      "set_in": [
+        {"where": "script", "at": "misc/screens.sh:67", "how": "literal"},
+        {"where": "script", "at": "misc/pack_all_backends.sh:24", "how": "literal"},
+        {"where": "script", "at": "misc/pack_all_backends.sh:30", "how": "literal"},
+        {"where": "script", "at": "e2e/src/krokiet.rs:41", "how": "reference"},
+        {"where": "docs", "at": "krokiet/README.md:76", "how": "literal"}
+      ],
+      "what": "Selects the Slint winit renderer backend (winit-femtovg, femtovg-wgpu, vello, winit-software)."
+    },
+    {
+      "name": "KROKIET_RENDERER_ATTEMPT",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["starts"],
+      "read_in": "krokiet/src/renderer_selection.rs:21",
+      "required": false,
+      "feature": "renderer fallback retry index on startup failure",
+      "default_in": "krokiet/src/renderer_selection.rs:29",
+      "set_in": [],
+      "what": "Internal retry counter passed when Krokiet re-executes itself to try the next Slint renderer."
+    },
+    {
+      "name": "KROKIET_AUDIO_STOP_FILE",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["starts"],
+      "read_in": "krokiet/src/audio_player.rs:32",
+      "required": false,
+      "feature": "custom scan-finished notification audio file",
+      "default_in": "krokiet/src/audio_player.rs:53",
+      "set_in": [],
+      "what": "Path to a custom audio file played on scan completion when the audio feature is enabled."
+    },
+    {
+      "name": "SLINT_DEBUG_PERFORMANCE",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["starts", "debug"],
+      "read_in": "krokiet/README.md:91",
+      "required": false,
+      "feature": "Slint backend and frame-rate overlay diagnostics",
+      "default_in": null,
+      "set_in": [{"where": "docs", "at": "krokiet/README.md:91", "how": "literal"}],
+      "what": "Enables Slint performance and active renderer diagnostics output."
+    },
+    {
+      "name": "CEDINIA_ASAN_SMOKETEST",
+      "secret": false,
+      "units": ["cedinia"],
+      "used_for": ["debug"],
+      "read_in": "cedinia/src/lib.rs:78",
+      "required": false,
+      "feature": "deliberate startup heap overflow check for Android ASan",
+      "default_in": null,
+      "set_in": [{"where": "script", "at": "justfile:509", "how": "literal"}],
+      "what": "Triggers a deliberate heap buffer overflow at Android startup to verify AddressSanitizer instrumentation."
+    },
+    {
+      "name": "E2E_ARTIFACTS",
+      "secret": false,
+      "units": ["e2e"],
+      "used_for": ["tests"],
+      "read_in": "e2e/src/main.rs:34",
+      "required": false,
+      "feature": "custom E2E failure screenshot directory",
+      "default_in": "e2e/src/main.rs:34",
+      "set_in": [],
+      "what": "Output directory where e2e saves screenshots of failing Krokiet checks."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "units": ["e2e"],
+      "used_for": ["tests"],
+      "read_in": "e2e/src/report.rs:125",
+      "required": false,
+      "feature": "disabling ANSI colors in e2e output",
+      "default_in": null,
+      "set_in": [],
+      "what": "Disables colored terminal summary output in the e2e test runner."
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "secret": false,
+      "units": ["cedinia"],
+      "used_for": ["starts", "tests"],
+      "read_in": "cedinia/src/thumbnail_loader.rs:61",
+      "required": false,
+      "feature": "custom cache root for Cedinia desktop thumbnails and e2e runs",
+      "default_in": "cedinia/src/thumbnail_loader.rs:61",
+      "set_in": [{"where": "script", "at": "e2e/src/krokiet.rs:40", "how": "reference"}],
+      "what": "Overrides the default ~/.cache base directory for Cedinia desktop image thumbnails and isolated e2e Krokiet runs."
+    },
+    {
+      "name": "DISK_USAGE_BENCH_PATH",
+      "secret": false,
+      "units": ["czkawka_core"],
+      "used_for": ["tests"],
+      "read_in": "czkawka_core/benches/disk_usage_benchmark.rs:17",
+      "required": false,
+      "feature": "real directory tree input for disk_usage Criterion benchmark",
+      "default_in": "czkawka_core/benches/disk_usage_benchmark.rs:20",
+      "set_in": [],
+      "what": "Optional filesystem directory measured by czkawka_core's disk_usage_benchmark instead of a generated temporary tree."
+    },
+    {
+      "name": "BENCH_PATH",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["tests"],
+      "read_in": "krokiet/benches/disk_usage_render.rs:211",
+      "required": false,
+      "feature": "real directory tree input for disk_usage_render benchmark",
+      "default_in": null,
+      "set_in": [{"where": "script", "at": "misc/bench_disk_usage_matrix.sh:82", "how": "reference"}],
+      "what": "Optional filesystem directory scanned by the disk_usage_render benchmark instead of a synthetic tree."
+    },
+    {
+      "name": "BENCH_RUNS",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["tests"],
+      "read_in": "krokiet/benches/disk_usage_render.rs:209",
+      "required": false,
+      "feature": "iteration count override for disk_usage_render benchmark",
+      "default_in": "krokiet/benches/disk_usage_render.rs:209",
+      "set_in": [],
+      "what": "Overrides the number of measurement iterations in krokiet's disk_usage_render benchmark."
+    },
+    {
+      "name": "BENCH_WIDTH",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["tests"],
+      "read_in": "krokiet/benches/disk_usage_render.rs:210",
+      "required": false,
+      "feature": "viewport width override for disk_usage_render benchmark",
+      "default_in": "krokiet/benches/disk_usage_render.rs:210",
+      "set_in": [],
+      "what": "Overrides the rendered chart width in krokiet's disk_usage_render benchmark."
+    },
+    {
+      "name": "BENCH_HEIGHT",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["tests"],
+      "read_in": "krokiet/benches/disk_usage_render.rs:210",
+      "required": false,
+      "feature": "viewport height override for disk_usage_render benchmark",
+      "default_in": "krokiet/benches/disk_usage_render.rs:210",
+      "set_in": [],
+      "what": "Overrides the rendered chart height in krokiet's disk_usage_render benchmark."
+    },
+    {
+      "name": "BENCH_FILES",
+      "secret": false,
+      "units": ["krokiet"],
+      "used_for": ["tests"],
+      "read_in": "krokiet/benches/disk_usage_render.rs:213",
+      "required": false,
+      "feature": "synthetic file count override for disk_usage_render benchmark",
+      "default_in": "krokiet/benches/disk_usage_render.rs:213",
+      "set_in": [],
+      "what": "Overrides the synthetic tree file count in krokiet's disk_usage_render benchmark when BENCH_PATH is unset."
+    },
+    {
+      "name": "ANDROID_HOME",
+      "secret": false,
+      "units": ["cedinia", ":app"],
+      "used_for": ["builds", "prepares", "debug"],
+      "read_in": ["justfile:182", ".github/workflows/android.yml:47"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/android.yml:36", "how": "variable"},
+        {"where": "docs", "at": "cedinia/TMP_INSTALL.md:6", "how": "reference"}
+      ],
+      "what": "Path to the Android SDK installation required for building Cedinia APKs and AABs (just setup_android defaults install target to $HOME/android-sdk at justfile:233)."
+    },
+    {
+      "name": "ANDROID_NDK_HOME",
+      "secret": false,
+      "units": ["cedinia"],
+      "used_for": ["builds", "debug"],
+      "read_in": ["justfile:183", "justfile:474"],
+      "required": true,
+      "default_in": null,
+      "set_in": [{"where": "docs", "at": "cedinia/TMP_INSTALL.md:7", "how": "reference"}],
+      "what": "Path to the Android NDK directory required for cross-compiling libcedinia.so and ASan symbolization."
+    },
+    {
+      "name": "ANDROID_NDK_ROOT",
+      "secret": false,
+      "units": ["cedinia"],
+      "used_for": ["builds"],
+      "read_in": ".github/workflows/android.yml:47",
+      "required": false,
+      "feature": "Android NDK path exported for cargo-apk in CI",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/android.yml:47", "how": "reference"}],
+      "what": "NDK root path exported to GITHUB_ENV from ANDROID_HOME and NDK_VERSION in the Android CI workflow."
+    },
+    {
+      "name": "KEYSTORE_PASSWORD",
+      "secret": true,
+      "units": [":app", "cedinia"],
+      "used_for": ["builds", "release"],
+      "read_in": ["cedinia/android/app/build.gradle.kts:34", ".github/workflows/android.yml:57"],
+      "required": false,
+      "feature": "official release APK and AAB signing",
+      "default_in": "cedinia/android/app/build.gradle.kts:34",
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/android.yml:51", "how": "secret"},
+        {"where": "script", "at": "justfile:556", "how": "reference"}
+      ],
+      "what": "Password for the Android release keystore used by Gradle and the Android CI workflow."
+    },
+    {
+      "name": "KEY_PASSWORD",
+      "secret": true,
+      "units": [":app"],
+      "used_for": ["builds", "release"],
+      "read_in": "cedinia/android/app/build.gradle.kts:36",
+      "required": false,
+      "feature": "official release AAB signing key password",
+      "default_in": "cedinia/android/app/build.gradle.kts:36",
+      "set_in": [{"where": "script", "at": "justfile:557", "how": "reference"}],
+      "what": "Key password for the Android release signing configuration in Gradle."
+    },
+    {
+      "name": "KEYSTORE_B64",
+      "secret": true,
+      "units": ["cedinia"],
+      "used_for": ["release"],
+      "read_in": ".github/workflows/android.yml:57",
+      "required": false,
+      "feature": "official Android release APK signing in CI",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/android.yml:52", "how": "secret"}],
+      "what": "Base64-encoded Android signing keystore restored in CI; falls back to a throwaway local keystore if unset."
+    },
+    {
+      "name": "PAT_REPOSITORY",
+      "secret": true,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [
+        ".github/workflows/linux.yml:121",
+        ".github/workflows/linux.yml:181",
+        ".github/workflows/mac.yml:109",
+        ".github/workflows/windows.yml:105",
+        ".github/workflows/android.yml:127"
+      ],
+      "required": false,
+      "feature": "uploading Nightly release assets to GitHub Releases",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/linux.yml:121", "how": "secret"}],
+      "what": "GitHub personal access token used by softprops/action-gh-release to publish Nightly builds."
+    },
+    {
+      "name": "HAVE_PAT_REPOSITORY_TOKEN",
+      "secret": false,
+      "units": [],
+      "used_for": ["release"],
+      "read_in": [
+        ".github/workflows/linux.yml:110",
+        ".github/workflows/linux.yml:176",
+        ".github/workflows/mac.yml:97",
+        ".github/workflows/windows.yml:95",
+        ".github/workflows/android.yml:122"
+      ],
+      "required": false,
+      "feature": "enabling GitHub Nightly release upload steps",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/linux.yml:110", "how": "variable"}],
+      "what": "Repository Actions variable gating whether release upload steps run on master pushes."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [],
+      "used_for": ["tests", "builds"],
+      "read_in": [".github/workflows/quality.yml:11", ".github/workflows/linux.yml:11"],
+      "required": false,
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/quality.yml:11", "how": "literal"}],
+      "what": "Forces colored Cargo diagnostics output in GitHub Actions logs."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "the system has no user accounts, login screen, or authentication",
+      "why": "Krokiet, Czkawka GTK GUI, Cedinia, and Czkawka CLI are strictly local offline filesystem tools with no authentication"
+    },
+    {
+      "class": "not_started",
+      "unit": "czkawka_core",
+      "what": "czkawka_core is not started on its own",
+      "why": "library crate linked into czkawka_cli, czkawka_gui, krokiet, and cedinia"
+    },
+    {
+      "class": "not_started",
+      "unit": "ci_tester",
+      "what": "ci_tester is not a started application",
+      "why": "standalone CLI regression test runner invoked against a compiled czkawka_cli binary"
+    },
+    {
+      "class": "not_started",
+      "unit": "e2e",
+      "what": "e2e is not a started application",
+      "why": "standalone Xvfb end-to-end test runner invoked against a compiled krokiet binary"
+    },
+    {
+      "class": "not_started",
+      "unit": "add_icon_exe",
+      "what": "misc/add_icon_exe is not started",
+      "why": "helper crate manifest with no Rust source files in the checkout"
+    },
+    {
+      "class": "not_started",
+      "unit": "test_compilation_speed_size",
+      "what": "misc/test_compilation_speed_size is not a started application",
+      "why": "one-off developer compilation timing benchmark utility"
+    },
+    {
+      "class": "not_started",
+      "unit": "test_image_perf",
+      "what": "misc/test_image_perf is not a started application",
+      "why": "one-off developer image resizing benchmark utility"
+    },
+    {
+      "class": "not_started",
+      "unit": "test_read_perf",
+      "what": "misc/test_read_perf is not a started application",
+      "why": "one-off developer disk read throughput benchmark utility"
+    },
+    {
+      "class": "not_started",
+      "unit": ":",
+      "what": "cedinia/android root Gradle project is not started",
+      "why": "Gradle wrapper build root configuring the Android Gradle Plugin for :app"
+    },
+    {
+      "class": "not_started",
+      "unit": ":app",
+      "what": "cedinia/android/app is not started directly",
+      "why": "Gradle packaging module that wraps prebuilt libcedinia.so into an AAB/APK; app launch is declared on cedinia"
+    },
+    {
+      "class": "not_started",
+      "unit": "test",
+      "what": "misc Python tooling project is not a started application",
+      "why": "developer lint, check, license generation, and translation helper scripts"
+    },
+    {
+      "class": "no_tests",
+      "unit": "ci_tester",
+      "what": "ci_tester has no unit tests of its own",
+      "why": "no #[test] functions in ci_tester/src; it serves as the regression test runner for czkawka_cli"
+    },
+    {
+      "class": "no_tests",
+      "unit": "e2e",
+      "what": "e2e has no unit tests of its own",
+      "why": "no #[test] functions in e2e/src; it serves as the E2E test runner for krokiet"
+    },
+    {
+      "class": "no_tests",
+      "unit": "add_icon_exe",
+      "what": "misc/add_icon_exe has no tests",
+      "why": "no src/ or test files exist in misc/add_icon_exe"
+    },
+    {
+      "class": "no_tests",
+      "unit": "test_compilation_speed_size",
+      "what": "misc/test_compilation_speed_size has no tests",
+      "why": "no #[test] functions in misc/test_compilation_speed_size/src"
+    },
+    {
+      "class": "no_tests",
+      "unit": "test_image_perf",
+      "what": "misc/test_image_perf has no tests",
+      "why": "no #[test] functions in misc/test_image_perf/src"
+    },
+    {
+      "class": "no_tests",
+      "unit": "test_read_perf",
+      "what": "misc/test_read_perf has no tests",
+      "why": "no #[test] functions in misc/test_read_perf/src"
+    },
+    {
+      "class": "no_tests",
+      "unit": ":",
+      "what": "cedinia/android has no Gradle tests",
+      "why": "only declares the Android Gradle Plugin for packaging"
+    },
+    {
+      "class": "no_tests",
+      "unit": ":app",
+      "what": "cedinia/android/app has no Android instrumentation or unit tests",
+      "why": "no src/test or src/androidTest directories under cedinia/android/app"
+    },
+    {
+      "class": "no_tests",
+      "unit": "test",
+      "what": "misc Python tooling project has no test suite",
+      "why": "no pytest or unittest files exist under misc/"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "czkawka_gui",
+      "what": "Czkawka GTK GUI has no automated UI tests",
+      "why": "czkawka_gui contains only 9 unit tests and is excluded from CI tests"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "cedinia",
+      "what": "Cedinia Android app has no automated Android or desktop UI tests",
+      "why": "cedinia contains only 32 host unit tests and no UI automation harness"
+    },
+    {
+      "class": "no_debug",
+      "unit": "krokiet",
+      "what": "no interactive debugger launcher is declared for krokiet",
+      "why": "no .vscode/launch.json or gdb/lldb attach config exists; krokiet/README.md:91 documents SLINT_DEBUG_PERFORMANCE for renderer diagnostics and justfile offers parameterized runs/val/valr sanitizer and Valgrind recipes"
+    },
+    {
+      "class": "no_debug",
+      "unit": "czkawka_gui",
+      "what": "no interactive debugger launcher is declared for czkawka_gui",
+      "why": "no .vscode/launch.json or gdb/lldb attach config exists for the legacy GTK4 binary"
+    },
+    {
+      "class": "no_debug",
+      "unit": "czkawka_cli",
+      "what": "no interactive debugger launcher is declared for czkawka_cli",
+      "why": "no .vscode/launch.json or gdb/lldb attach config exists; native Rust binaries have no single runtime attach flag"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ":app",
+      "what": "fallback keystore and key passwords written in cedinia/android/app/build.gradle.kts:34 and cedinia/android/app/build.gradle.kts:36",
+      "why": "literal fallback strings are used when KEYSTORE_PASSWORD or KEY_PASSWORD is unset; their values were not copied"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "cedinia",
+      "what": "throwaway local keystore password written in .github/workflows/android.yml:67 and justfile:260",
+      "why": "fallback value written to keystore_pass when Android signing secrets are unset; its value was not copied"
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "formatting, linting, benchmarking, profiling, screenshot capture, and release scripts (cargo fmt, cargo clippy, just fix, just clip, just bench, just samply, just heaptrack, just val, just runs, just screens, just translate, just validate_translations, just pack_translations, just change-version, misc/run_checks.sh, misc/cargo/PublishCore.sh, misc/cargo/PublishOther.sh, misc/flathub.sh, misc/pack_all_backends.sh, misc/pack_macos_dmg.sh)",
+      "why": "code quality, profiling, localization, and release automation commands outside the five command kinds"
+    },
+    {
+      "class": "not_established",
+      "unit": "add_icon_exe",
+      "what": "how misc/add_icon_exe is built or invoked",
+      "why": "misc/add_icon_exe/Cargo.toml exists without any src/ files or references in CI workflows (Windows CI downloads electron/rcedit instead)"
+    }
+  ]
+}

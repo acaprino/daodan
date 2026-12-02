@@ -1,0 +1,329 @@
+{
+  "languages": [
+    {"path": "lib/main.dart", "language": "Dart"},
+    {"path": "lib/router.dart", "language": "Dart"},
+    {"path": "android/app/src/main/kotlin/com/gskinner/flutter/wonders/MainActivity.kt", "language": "Kotlin"},
+    {"path": "android/app/build.gradle.kts", "language": "Kotlin"},
+    {"path": "ios/Runner/AppDelegate.swift", "language": "Swift"},
+    {"path": "ios/WonderousWidget/WonderousWidget.swift", "language": "Swift"},
+    {"path": "macos/Runner/AppDelegate.swift", "language": "Swift"},
+    {"path": "windows/runner/main.cpp", "language": "C++"},
+    {"path": "windows/CMakeLists.txt", "language": "CMake"},
+    {"path": "ios/Podfile", "language": "Ruby"},
+    {"path": "macos/Podfile", "language": "Ruby"},
+    {"path": "web/index.html", "language": "HTML"},
+    {"path": "tools/CollectibleData_helper.html", "language": "HTML"},
+    {"path": "py/builder.py", "language": "Python"},
+    {"path": "android/app/src/main/AndroidManifest.xml", "language": "XML"},
+    {"path": "web/manifest.json", "language": "JSON"},
+    {"path": "lib/l10n/app_en.arb", "language": "JSON"},
+    {"path": "pubspec.yaml", "language": "YAML"},
+    {"path": ".github/workflows/build_web.yml", "language": "YAML"},
+    {"path": "ios/Runner/Runner-Bridging-Header.h", "language": "Objective-C"}
+  ],
+  "excluded": [
+    {"path": "android/app/.cxx/", "why": "generated"},
+    {"path": "lib/l10n/app_localizations.dart", "why": "generated"},
+    {"path": "lib/l10n/app_localizations_en.dart", "why": "generated"},
+    {"path": "lib/l10n/app_localizations_zh.dart", "why": "generated"},
+    {"path": "macos/Flutter/GeneratedPluginRegistrant.swift", "why": "generated"},
+    {"path": "windows/flutter/generated_plugin_registrant.cc", "why": "generated"},
+    {"path": "windows/flutter/generated_plugin_registrant.h", "why": "generated"},
+    {"path": "windows/flutter/generated_plugins.cmake", "why": "generated"},
+    {"path": "py/build/.last_build_id", "why": "generated"},
+    {"path": "assets/", "why": "binary"},
+    {"path": "web/favicon.png", "why": "binary"},
+    {"path": "web/icons/", "why": "binary"},
+    {"path": "web/screenshots/", "why": "binary"},
+    {"path": "web/splash/", "why": "binary"},
+    {"path": "windows/runner/resources/app_icon.ico", "why": "binary"},
+    {"path": "ios/Runner/Assets.xcassets/", "why": "binary"},
+    {"path": "macos/Runner/Assets.xcassets/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable/background.png", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-v21/background.png", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-hdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-mdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-xhdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-xxhdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-xxxhdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-night-hdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-night-mdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-night-xhdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-night-xxhdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/drawable-night-xxxhdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/mipmap-hdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/mipmap-mdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/mipmap-xhdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/mipmap-xxhdpi/", "why": "binary"},
+    {"path": "android/app/src/main/res/mipmap-xxxhdpi/", "why": "binary"},
+    {"path": "README.md", "why": "documentation"},
+    {"path": "LICENSE", "why": "documentation"},
+    {"path": "release_notes.txt", "why": "documentation"},
+    {"path": "tools/README.md", "why": "documentation"}
+  ],
+  "units": [
+    {
+      "name": "wonders",
+      "kind": "pub-package",
+      "root": ".",
+      "manifest": "pubspec.yaml",
+      "source_roots": ["lib"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["lib/main.dart", "web/index.html"],
+        "packages": ["wonders"]
+      }
+    },
+    {
+      "name": ":",
+      "kind": "gradle-project",
+      "root": "android",
+      "manifest": "android/build.gradle.kts",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": ":app",
+      "kind": "gradle-project",
+      "root": "android/app",
+      "manifest": "android/app/build.gradle.kts",
+      "source_roots": ["android/app/src/main/kotlin"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "Runner",
+      "kind": "xcode-target",
+      "root": "ios",
+      "manifest": "ios/Runner.xcodeproj/project.pbxproj",
+      "source_roots": ["ios/Runner"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "WonderousWidgetExtension",
+      "kind": "xcode-target",
+      "root": "ios",
+      "manifest": "ios/Runner.xcodeproj/project.pbxproj",
+      "source_roots": ["ios/WonderousWidget"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "wondersUITests",
+      "kind": "xcode-target",
+      "root": "ios",
+      "manifest": "ios/Runner.xcodeproj/project.pbxproj",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "Runner",
+      "kind": "xcode-target",
+      "root": "macos",
+      "manifest": "macos/Runner.xcodeproj/project.pbxproj",
+      "source_roots": ["macos/Runner"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "flutter",
+      "kind": "cmake-target",
+      "root": "windows/flutter",
+      "manifest": "windows/flutter/CMakeLists.txt",
+      "source_roots": ["windows/flutter"],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "flutter_wonders_app",
+      "kind": "cmake-target",
+      "root": "windows/runner",
+      "manifest": "windows/runner/CMakeLists.txt",
+      "source_roots": ["windows/runner"],
+      "depends_on": ["flutter"],
+      "config": {
+        "entry_files": ["windows/runner/main.cpp"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "py",
+      "manifest": null,
+      "source_roots": ["py"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["py/builder.py", "py/icon-builder.py", "py/splash-builder.py"]
+      }
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": "tools",
+      "manifest": null,
+      "source_roots": ["tools"],
+      "depends_on": [],
+      "config": {
+        "entry_files": ["tools/CollectibleData_helper.html", "tools/HighlightsData_helper.html"]
+      }
+    }
+  ],
+  "workspace": {
+    "tool": "gradle",
+    "root": "android",
+    "members": ["android", "android/app"]
+  },
+  "toolchains": [
+    {"tool": "dart", "version": "^3.12.0", "declared_in": "pubspec.yaml#environment.sdk"},
+    {"tool": "flutter", "version": "^3.44.0", "declared_in": "pubspec.yaml#environment.flutter"},
+    {"tool": "flutter", "version": "3.47.1", "declared_in": ".github/workflows/build_web.yml#jobs.build.steps.Setup Flutter.with.flutter-version"},
+    {"tool": "gradle", "version": "8.14.4", "declared_in": "android/gradle/wrapper/gradle-wrapper.properties#distributionUrl"},
+    {"tool": "java", "version": "17", "declared_in": "android/app/build.gradle.kts#kotlin.jvmToolchain"},
+    {"tool": "android-ndk", "version": "28.2.13676358", "declared_in": "android/app/build.gradle.kts#android.ndkVersion"},
+    {"tool": "ruby", "version": "2.7.5", "declared_in": "ios/.ruby-version"},
+    {"tool": "swift", "version": "5.0", "declared_in": "ios/Runner.xcodeproj/project.pbxproj#SWIFT_VERSION"},
+    {"tool": "swift", "version": "5.0", "declared_in": "macos/Runner.xcodeproj/project.pbxproj#SWIFT_VERSION"},
+    {"tool": "cocoapods", "version": "1.16.2", "declared_in": "ios/Podfile.lock#COCOAPODS"},
+    {"tool": "cocoapods", "version": "1.15.0", "declared_in": "macos/Podfile.lock#COCOAPODS"},
+    {"tool": "cmake", "version": "3.14", "declared_in": "windows/CMakeLists.txt#cmake_minimum_required"}
+  ],
+  "dependencies": [
+    {"unit": "wonders", "name": "flutter_localizations", "declared": null, "resolved": "0.0.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "collection", "declared": "^1.17.0", "resolved": "1.19.1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "desktop_window", "declared": "^0.4.0", "resolved": "0.4.4", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "drop_cap_text", "declared": "feat/adapt-for-deprecations", "resolved": "1.2.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "equatable", "declared": "^2.0.5", "resolved": "2.1.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "extra_alignments", "declared": "^1.0.0+1", "resolved": "1.0.0+1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "flextras", "declared": "^1.0.0", "resolved": "1.0.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "flutter_animate", "declared": "^4.5.0", "resolved": "4.5.2", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "flutter_circular_text", "declared": "^0.3.1", "resolved": "0.3.1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "flutter_displaymode", "declared": "^0.7.0", "resolved": "0.7.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "flutter_native_splash", "declared": "^2.3.3", "resolved": "2.4.8", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "flutter_staggered_grid_view", "declared": "^0.7.0", "resolved": "0.7.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "flutter_svg", "declared": "^2.0.1", "resolved": "2.3.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "gap", "declared": "^3.0.1", "resolved": "3.0.1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "get_it", "declared": "^7.2.0", "resolved": "7.7.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "get_it_mixin", "declared": "^4.2.2", "resolved": "4.2.2", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "google_maps_flutter", "declared": "^2.17.0", "resolved": "2.18.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "go_router", "declared": "^17.0.1", "resolved": "17.3.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "home_widget", "declared": "^0.9.3", "resolved": "0.9.3", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "http", "declared": "^1.1.0", "resolved": "1.6.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "image", "declared": "^4.1.3", "resolved": "4.9.1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "image_fade", "declared": "^0.6.2", "resolved": "0.6.2", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "intl", "declared": "^0.20.2", "resolved": "0.20.3", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "internet_connection_checker", "declared": "^3.0.1", "resolved": "3.0.1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "package_info_plus", "declared": "^10.1.0", "resolved": "10.2.1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "particle_field", "declared": "^1.0.0", "resolved": "1.0.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "path_provider", "declared": "^2.1.1", "resolved": "2.1.6", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "pointer_interceptor", "declared": "^0.10.1+1", "resolved": "0.10.1+2", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "provider", "declared": "^6.0.5", "resolved": "6.1.5+1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "rnd", "declared": "^0.2.0", "resolved": "0.2.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "shared_preferences", "declared": "^2.0.17", "resolved": "2.5.5", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "sized_context", "declared": "^1.0.0+1", "resolved": "1.0.0+4", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "smooth_page_indicator", "declared": "^2.0.1", "resolved": "2.0.1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "unsplash_client", "declared": "^3.0.0", "resolved": "3.0.0", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "url_launcher", "declared": "^6.1.14", "resolved": "6.3.2", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "webview_flutter", "declared": "^4.13.1", "resolved": "4.14.1", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "youtube_player_iframe", "declared": "^6.0.2", "resolved": "6.0.2", "scope": "runtime", "declared_in": "pubspec.yaml#dependencies"},
+    {"unit": "wonders", "name": "icons_launcher", "declared": "^3.0.0", "resolved": "3.1.0", "scope": "dev", "declared_in": "pubspec.yaml#dev_dependencies"},
+    {"unit": "wonders", "name": "flutter_lints", "declared": "^6.0.0", "resolved": "6.0.0", "scope": "dev", "declared_in": "pubspec.yaml#dev_dependencies"},
+    {"unit": "wonders", "name": "dependency_validator", "declared": "^5.0.3", "resolved": "5.0.5", "scope": "dev", "declared_in": "pubspec.yaml#dev_dependencies"},
+    {"unit": ":", "name": "dev.flutter.flutter-plugin-loader", "declared": "1.0.0", "resolved": null, "scope": "build", "declared_in": "android/settings.gradle.kts#plugins"},
+    {"unit": ":", "name": "com.android.application", "declared": "8.11.1", "resolved": null, "scope": "build", "declared_in": "android/settings.gradle.kts#plugins"},
+    {"unit": ":", "name": "org.jetbrains.kotlin.android", "declared": "2.4.0", "resolved": null, "scope": "build", "declared_in": "android/settings.gradle.kts#plugins"}
+  ],
+  "frameworks": [
+    {"name": "Flutter", "unit": "wonders", "evidence": "pubspec.yaml#L11"},
+    {"name": "GoRouter", "unit": "wonders", "evidence": "pubspec.yaml#L36"},
+    {"name": "GetIt", "unit": "wonders", "evidence": "pubspec.yaml#L33"},
+    {"name": "Provider", "unit": "wonders", "evidence": "pubspec.yaml#L49"},
+    {"name": "Android", "unit": ":app", "evidence": "android/app/build.gradle.kts#L5"},
+    {"name": "Flutter", "unit": ":app", "evidence": "android/app/build.gradle.kts#L8"},
+    {"name": "Flutter", "unit": "ios", "evidence": "ios/Runner/AppDelegate.swift#L1"},
+    {"name": "SwiftUI", "unit": "WonderousWidgetExtension", "evidence": "ios/WonderousWidget/WonderousWidget.swift#L2"},
+    {"name": "WidgetKit", "unit": "WonderousWidgetExtension", "evidence": "ios/WonderousWidget/WonderousWidget.swift#L1"},
+    {"name": "Flutter", "unit": "macos", "evidence": "macos/Runner/AppDelegate.swift#L2"},
+    {"name": "Flutter", "unit": "flutter_wonders_app", "evidence": "windows/runner/main.cpp#L1"}
+  ],
+  "services": [
+    {"name": "www.wonderous.info", "kind": "cdn", "evidence": "lib/logic/artifact_api_service.dart#L6"},
+    {"name": "The Metropolitan Museum of Art Collection API", "kind": "api", "evidence": "lib/logic/artifact_api_service.dart#L5"},
+    {"name": "Google Maps", "kind": "maps", "evidence": "web/index.html#L23"},
+    {"name": "Youtube", "kind": "video", "evidence": "lib/ui/common/modals/fullscreen_video_viewer.dart#L37"},
+    {"name": "Unsplash", "kind": "api", "evidence": "lib/logic/unsplash_service.dart#L9"},
+    {"name": "SFTP web host", "kind": "hosting", "evidence": ".github/workflows/build_and_deploy_web_production.yml#L28"}
+  ],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [
+    {
+      "kind": "app-group",
+      "key": "group.com.gskinner.flutter.wonders.widget",
+      "provided_by": ["wonders"],
+      "used_by": ["WonderousWidgetExtension"],
+      "evidence": ["lib/logic/native_widget_service.dart", "ios/WonderousWidget/WonderousWidget.swift"]
+    },
+    {
+      "kind": "deep-link",
+      "key": "wonderous:///home/collection",
+      "provided_by": ["wonders"],
+      "used_by": ["WonderousWidgetExtension"],
+      "evidence": ["lib/router.dart", "ios/WonderousWidget/WonderousWidgetView.swift"]
+    },
+    {
+      "kind": "flutter-assets",
+      "key": "assets/images/widget/",
+      "provided_by": ["wonders"],
+      "used_by": ["WonderousWidgetExtension"],
+      "evidence": ["pubspec.yaml", "ios/WonderousWidget/FlutterAssets.swift"]
+    },
+    {
+      "kind": "flutter-embed",
+      "key": "wonders",
+      "provided_by": ["wonders"],
+      "used_by": [":app", "ios", "macos", "flutter_wonders_app"],
+      "evidence": ["android/app/build.gradle.kts", "ios/Runner/AppDelegate.swift", "macos/Runner/MainFlutterWindow.swift", "windows/runner/main.cpp"]
+    }
+  ],
+  "traps": [
+    "pubspec.yaml declares drop_cap_text as a git dependency on a branch ref rather than a hosted pub.dev version",
+    "android/app/.cxx contains 168 committed generated CMake/Ninja NDK build cache files that are not project source code",
+    "ios/Runner.xcodeproj/project.pbxproj and macos/Runner.xcodeproj/project.pbxproj both define a target named Runner, and ios also defines WonderousWidgetExtension and an empty wondersUITests target with no test source files",
+    "android/settings.gradle.kts reads an uncommitted local.properties file and ios/Podfile and macos/Podfile read uncommitted Generated.xcconfig files generated by flutter pub get",
+    "UnsplashService and unsplash_client remain in pubspec.yaml and lib/logic/unsplash_service.dart only for offline dev tools under lib/_tools/; runtime photo loading hits the self-hosted mirror at www.wonderous.info/unsplash/",
+    "ArtifactDetailsScreen fetches JSON from www.wonderous.info/met/ (selfHosted: true), whereas CollectiblesLogic._updateNativeHomeWidgetData on iOS fetches from collectionapi.metmuseum.org (selfHosted: false)",
+    "No Dart unit or widget tests exist (no test/ directory and no flutter_test dev_dependency)",
+    "CocoaPods versions in ios/Podfile.lock (1.16.2) and macos/Podfile.lock (1.15.0) differ, and pubspec.yaml requests Flutter ^3.44.0 while CI pins Flutter 3.47.1",
+    "pubspec.yaml declares flutter (sdk: flutter) both under dependencies and environment.flutter; Flutter is modeled as a toolchain rather than a pub.dev package dependency",
+    "py/builder.py invokes build_runner even though build_runner is not listed in pubspec.yaml"
+  ],
+  "cases": [
+    "independent-units",
+    "no-build-file",
+    "unit-no-name",
+    "shared-name",
+    "targets-as-units",
+    "git-dependency",
+    "locked-versions",
+    "transitive-not-direct",
+    "version-range",
+    "version-in-wrapper",
+    "version-disagree",
+    "build-only-dependency",
+    "generated-file",
+    "documentation-tree",
+    "binary-file",
+    "dot-folder-facts",
+    "saas-service",
+    "service-from-config",
+    "framework-per-unit",
+    "framework-through-plugin",
+    "framework-from-files",
+    "undeclared-connections"
+  ]
+}

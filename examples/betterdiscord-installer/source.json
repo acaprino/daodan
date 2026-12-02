@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/BetterDiscord/Installer",
+  "commit": "ee51577234459dff98cd206cbaf78dae70b9b9d6",
+  "licence": "MIT",
+  "why": "Go + Wails desktop webview installer pairing a Svelte 5 and SvelteKit (Bun + Vite) frontend UI with OS-specific Discord discovery, process control, and app.asar injection backends for Windows, macOS, Linux, and WSL."
+}

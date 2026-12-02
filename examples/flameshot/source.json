@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/flameshot-org/flameshot",
+  "commit": "6a50b3a4e6f5fc53d1db57993f150608e2daf36c",
+  "licence": "GPL-3.0-or-later",
+  "why": "Cross-platform C++20 and Qt 6 native desktop screenshot and annotation application built with CMake, combining a system-tray daemon, CLI subcommands, Linux D-Bus and xdg-desktop-portal integration, single-instance IPC, optional Imgur upload, and multi-platform packaging."
+}

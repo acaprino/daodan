@@ -1,0 +1,289 @@
+{
+ "languages": [
+  {
+   "path": "Fluent-M3U8.py",
+   "language": "Python"
+  },
+  {
+   "path": "deploy.py",
+   "language": "Python"
+  },
+  {
+   "path": "app/view/main_window.py",
+   "language": "Python"
+  },
+  {
+   "path": "tests/test_command_line_parser.py",
+   "language": "Python"
+  },
+  {
+   "path": "Fluent-M3U8.pro",
+   "language": "QMake"
+  },
+  {
+   "path": "Fluent-M3U8.iss",
+   "language": "Inno Setup"
+  },
+  {
+   "path": "app/resource/resource.qrc",
+   "language": "XML"
+  },
+  {
+   "path": "app/resource/i18n/app.zh_CN.ts",
+   "language": "XML"
+  },
+  {
+   "path": "app/resource/i18n/app.zh_HK.ts",
+   "language": "XML"
+  },
+  {
+   "path": ".github/workflows/release.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "app/resource/images/icons/Settings_black.svg",
+   "language": "SVG"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "app/common/resource.py",
+   "why": "generated"
+  },
+  {
+   "path": "app/resource/i18n/app.zh_CN.qm",
+   "why": "generated"
+  },
+  {
+   "path": "app/resource/i18n/app.zh_HK.qm",
+   "why": "generated"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/README_zh.md",
+   "why": "documentation"
+  },
+  {
+   "path": "tools/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/screenshot/主界面.png",
+   "why": "binary"
+  },
+  {
+   "path": "app/resource/images/DefaultCover.jpg",
+   "why": "binary"
+  },
+  {
+   "path": "app/resource/images/M3U8DL.png",
+   "why": "binary"
+  },
+  {
+   "path": "app/resource/images/logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "app/resource/images/logo.ico",
+   "why": "binary"
+  },
+  {
+   "path": "app/resource/images/logo.icns",
+   "why": "binary"
+  },
+  {
+   "path": "app/resource/images/ico/M3U8DL.ico",
+   "why": "binary"
+  },
+  {
+   "path": "app/resource/images/png/ShakaPackager.png",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": null,
+   "kind": "python-project",
+   "root": ".",
+   "manifest": "requirements.txt",
+   "source_roots": [
+    "."
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "Fluent-M3U8.py",
+     "deploy.py"
+    ],
+    "packages": [
+     "app"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/build-Linux.yml"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/build-Windows.yml"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/build-macOS-Apple.yml"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/build-macOS-Intel.yml"
+  },
+  {
+   "tool": "python",
+   "version": "3.11",
+   "declared_in": ".github/workflows/release.yml"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": null,
+   "name": "PySide6",
+   "declared": "==6.6.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": null,
+   "name": "PySide6-Fluent-Widgets",
+   "declared": ">=1.7.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": null,
+   "name": "m3u8",
+   "declared": "==6.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": null,
+   "name": "requests",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": null,
+   "name": "mpegdash",
+   "declared": "==0.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": null,
+   "name": "ffmpeg-python",
+   "declared": "==0.2.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": null,
+   "name": "nuitka",
+   "declared": "==2.6.4",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": null,
+   "name": "pyinstaller",
+   "declared": null,
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "PySide6",
+   "unit": null,
+   "evidence": "Fluent-M3U8.py#L9"
+  },
+  {
+   "name": "QFluentWidgets",
+   "unit": null,
+   "evidence": "Fluent-M3U8.py#L12"
+  }
+ ],
+ "services": [
+  {
+   "name": "SQLite",
+   "kind": "database",
+   "evidence": "app/common/database/db_initializer.py#L20"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "app/service/version_service.py#L23"
+  },
+  {
+   "name": "N_m3u8DL-RE",
+   "kind": "cli",
+   "evidence": "app/common/config.py#L43"
+  },
+  {
+   "name": "FFmpeg",
+   "kind": "cli",
+   "evidence": "app/common/config.py#L44"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ },
+ "traps": [
+  "the only Python manifest is requirements.txt with no project name and no lockfile: the unit has name null, its dependencies have unit null, and resolved stays null",
+  "requirements.txt mixes six runtime packages with two packaging tools (nuitka==2.6.4 and pyinstaller; sys_platform==\"linux\") in one flat list without separating build scope; pyinstaller carries an environment marker and no version constraint",
+  "Python distribution names differ from import names: PySide6-Fluent-Widgets is imported as qfluentwidgets and ffmpeg-python is imported as ffmpeg",
+  "several packages are imported without being declared in requirements.txt: qframelesswindow (transitive via PySide6-Fluent-Widgets, imported directly in app/view/setting_interface.py), and AppKit/Foundation (macOS PyObjC imported in Fluent-M3U8.py and app/common/speed_badge/mac.py)",
+  "app/, app/common/, app/components/, app/service/, app/view/, and tests/ are PEP 420 implicit namespace packages without __init__.py; only app/common/concurrent/, app/common/database/**, and app/common/speed_badge/ contain __init__.py",
+  "app/resource/i18n/app.zh_CN.ts and app.zh_HK.ts use the .ts extension but are Qt Linguist XML translation files, not TypeScript; Fluent-M3U8.pro is a QMake project file for translation extraction, not Prolog",
+  "app/common/resource.py is a 43,316-line generated Qt resource bundle (pyside6-rcc for Qt 6.6.2) embedding all icons and compiled .qm catalogs; app/resource/i18n/*.qm are compiled binary Qt translation catalogs",
+  "no Python manifest declares a Python version: only the five GitHub Actions workflows specify python-version '3.11' (README.md badges show Python 3.11.11 and conda python=3.11)",
+  "external CLI executables N_m3u8DL-RE and ffmpeg are required at runtime under tools/ (or configured paths) but are not tracked in the repository: tools/ holds only tools/README.md, and CI downloads prebuilt archives from zhiyiYo/Fluent-M3U8-Tools v0.2.0; MP4Decrypt and Shaka Packager are optional decryption engines forwarded to N_m3u8DL-RE",
+  "app/common/concurrent/ is adapted from AresConnor/pyqt5_concurrent to PySide6 and maintained in-tree as project code",
+  "deploy.py dispatches to nuitka on Windows and macOS and to pyinstaller on Linux, while Fluent-M3U8.iss is an Inno Setup installer script invoked in Windows CI",
+  "tests/ holds four unittest.TestCase modules with no test runner config or CI test step; test_media_parser.py and test_version_manager.py make live network calls, and test_ffmpeg_service.py hardcodes a developer-local macOS file path"
+ ],
+ "cases": [
+  "one-unit-many-parts",
+  "unit-no-name",
+  "name-mismatch",
+  "no-lockfile",
+  "generated-file",
+  "documentation-tree",
+  "binary-file",
+  "ambiguous-extension",
+  "service-from-config",
+  "framework-from-files"
+ ]
+}

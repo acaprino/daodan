@@ -1,0 +1,904 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "flameshot",
+  "modules": [
+    {
+      "name": "flameshot",
+      "root": ".",
+      "tool": "cmake",
+      "manifest": "CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c++",
+        "cmake",
+        "xml",
+        "shell",
+        "fish",
+        "nix",
+        "makefile",
+        "rpm-spec"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.22",
+          "declared_in": "CMakeLists.txt:1"
+        },
+        {
+          "tool": "cmake",
+          "version": ">= 3.22~",
+          "declared_in": "packaging/debian/control:6"
+        },
+        {
+          "tool": "c++",
+          "version": "20",
+          "declared_in": "CMakeLists.txt:106"
+        },
+        {
+          "tool": "qt",
+          "version": "6",
+          "declared_in": "CMakeLists.txt:20"
+        },
+        {
+          "tool": "qt",
+          "version": "6.9.3",
+          "declared_in": ".github/workflows/build_cmake.yml:99"
+        },
+        {
+          "tool": "qt",
+          "version": "6.9.3",
+          "declared_in": ".github/workflows/Windows-pack.yml:39"
+        },
+        {
+          "tool": "qt",
+          "version": "6.9.3",
+          "declared_in": "appveyor.yml:6"
+        },
+        {
+          "tool": "qt",
+          "version": ">= 6.2.4~",
+          "declared_in": "packaging/debian/control:8"
+        },
+        {
+          "tool": "qt",
+          "version": ">= 6.2.4",
+          "declared_in": "packaging/rpm/flameshot.spec:27"
+        },
+        {
+          "tool": "clang-format",
+          "version": "11",
+          "declared_in": ".github/workflows/clang-format.yml:36"
+        }
+      ],
+      "technologies": [
+        "c++20",
+        "cmake",
+        "ctest",
+        "qt6",
+        "qt-core",
+        "qt-gui",
+        "qt-widgets",
+        "qt-network",
+        "qt-svg",
+        "qt-dbus",
+        "qt-linguist",
+        "kf6-guiaddons",
+        "qt-color-widgets",
+        "kdsingleapplication",
+        "qhotkey",
+        "openssl",
+        "xdg-desktop-portal",
+        "dbus",
+        "wayland",
+        "x11",
+        "win32",
+        "coregraphics",
+        "ninja",
+        "vcpkg",
+        "ccache",
+        "cpack",
+        "wix",
+        "nix",
+        "direnv",
+        "flatpak",
+        "snapcraft",
+        "appimage",
+        "debian",
+        "rpm",
+        "docker",
+        "github-actions",
+        "appveyor",
+        "signpath",
+        "clang-format",
+        "clang-tidy",
+        "cppcheck"
+      ],
+      "start": {
+        "command": "flameshot",
+        "declared_in": "data/desktopEntry/package/org.flameshot.Flameshot.desktop:40",
+        "port": null
+      },
+      "test": {
+        "command": "sh tests/action_options.sh",
+        "declared_in": "tests/action_options.sh:1",
+        "runner": "sh",
+        "source": "project"
+      }
+    },
+    {
+      "name": "flameshot-cli",
+      "root": "src",
+      "tool": "cmake",
+      "manifest": "src/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c++",
+        "cmake"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.22",
+          "declared_in": "CMakeLists.txt:1"
+        }
+      ],
+      "technologies": [
+        "c++",
+        "cmake",
+        "win32",
+        "msvc"
+      ],
+      "start": {
+        "command": "flameshot-cli.exe",
+        "declared_in": "README.md:165",
+        "port": null
+      },
+      "test": null
+    },
+    {
+      "name": null,
+      "root": "docs/dev",
+      "tool": "make",
+      "manifest": "docs/dev/Makefile",
+      "lockfile": null,
+      "languages": [
+        "makefile",
+        "shell",
+        "markdown"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "make",
+        "python",
+        "pip",
+        "mkdocs",
+        "mkdocs-material",
+        "mkdoxy",
+        "doxygen",
+        "bash",
+        "github-actions",
+        "github-pages"
+      ],
+      "start": {
+        "command": "make serve",
+        "declared_in": "docs/dev/Makefile:1",
+        "port": 8080
+      },
+      "test": null
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "flameshot-cli",
+      "to": "flameshot",
+      "kind": "process_spawn",
+      "at": "src/windows-cli.cpp:92",
+      "note": "Windows console wrapper launches sibling flameshot.exe via CreateProcessW and relays stdout/stderr and exit code."
+    },
+    {
+      "from": "docs/dev",
+      "to": "flameshot",
+      "kind": "docs_source",
+      "at": "docs/dev/mkdocs.yml:21",
+      "note": "MkDoxy reads C++ headers and sources from ../../src/ to generate API documentation pages."
+    }
+  ],
+  "externals": [
+    {
+      "name": "Imgur",
+      "type": "servizio o API",
+      "url": "https://api.imgur.com/3/image",
+      "declared_in": [
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp:88",
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp:106",
+        "src/tools/imgupload/imguploadermanager.cpp:32"
+      ],
+      "used_by": [
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::upload",
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::handleReply",
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::deleteImage"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com/repos/flameshot-org/flameshot/releases/latest",
+      "declared_in": [
+        "CMakeLists.txt:7",
+        "CMakeLists.txt:132",
+        "CMakeLists.txt:152",
+        "src/CMakeLists.txt:303"
+      ],
+      "used_by": [
+        "src/core/flameshotdaemon.cpp::FlameshotDaemon::getLatestAvailableVersion",
+        "src/core/flameshotdaemon.cpp::FlameshotDaemon::handleReplyCheckUpdates"
+      ]
+    },
+    {
+      "registry": "gitlab",
+      "type": "servizio o API",
+      "url": "https://gitlab.com/mattbas/Qt-Color-Widgets.git",
+      "declared_in": [
+        "CMakeLists.txt:44",
+        "flake.nix:31",
+        "packaging/flatpak/org.flameshot.Flameshot.yml:31"
+      ],
+      "used_by": [
+        "CMakeLists.txt",
+        "flake.nix"
+      ]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build_cmake.yml",
+        ".github/workflows/Linux-pack.yml",
+        ".github/workflows/MacOS-pack.yml",
+        ".github/workflows/Windows-pack.yml",
+        ".github/workflows/clang-format.yml",
+        ".github/workflows/deploy-dev-docs.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "url": "https://flameshot.org/docs/dev/",
+      "declared_in": [
+        ".github/workflows/deploy-dev-docs.yml:37",
+        "docs/dev/mkdocs.yml:2"
+      ],
+      "used_by": [
+        ".github/workflows/deploy-dev-docs.yml"
+      ]
+    },
+    {
+      "registry": "appveyor",
+      "type": "servizio o API",
+      "declared_in": [
+        "appveyor.yml:1"
+      ],
+      "used_by": [
+        "appveyor.yml"
+      ]
+    },
+    {
+      "name": "SignPath",
+      "type": "servizio o API",
+      "url": "https://app.signpath.io",
+      "declared_in": [
+        "appveyor.yml:35",
+        "README.md:594"
+      ],
+      "used_by": [
+        "appveyor.yml"
+      ]
+    },
+    {
+      "registry": "quay",
+      "type": "altro",
+      "url": "quay.io/flameshot-org/ci-building",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:27",
+        ".github/workflows/Linux-pack.yml:312"
+      ],
+      "used_by": [
+        ".github/workflows/Linux-pack.yml"
+      ]
+    },
+    {
+      "name": "Flathub",
+      "type": "servizio o API",
+      "url": "https://flathub.org/repo/flathub.flatpakrepo",
+      "declared_in": [
+        ".github/workflows/Linux-pack.yml:468"
+      ],
+      "used_by": [
+        ".github/workflows/Linux-pack.yml"
+      ]
+    },
+    {
+      "name": "xdg-desktop-portal Screenshot",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/utils/screengrabber.cpp:61",
+        "src/utils/request.h:31"
+      ],
+      "used_by": [
+        "src/utils/screengrabber.cpp::ScreenGrabber::freeDesktopPortal"
+      ]
+    },
+    {
+      "name": "FreeDesktop Notifications",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/utils/systemnotification.cpp:34",
+        "data/dbus/org.freedesktop.Notifications.xml:4"
+      ],
+      "used_by": [
+        "src/utils/systemnotification.cpp::SystemNotification::sendMessage"
+      ]
+    }
+  ],
+  "entry_points": {
+    "route": [],
+    "main": [
+      {
+        "module": "flameshot",
+        "symbol": "src/main.cpp::main",
+        "at": "src/main.cpp:215"
+      },
+      {
+        "module": "flameshot-cli",
+        "symbol": "src/windows-cli.cpp::wmain",
+        "at": "src/windows-cli.cpp:149"
+      }
+    ],
+    "cli": [
+      {
+        "module": "flameshot",
+        "command": "flameshot",
+        "role": "daemon launch with tray icon and D-Bus / KDSingleApplication IPC",
+        "handler": "src/main.cpp::main",
+        "at": "src/main.cpp:229"
+      },
+      {
+        "module": "flameshot",
+        "command": "flameshot gui",
+        "role": "manual interactive screenshot capture in GUI overlay",
+        "handler": "src/core/flameshot.cpp::Flameshot::gui",
+        "at": "src/main.cpp:482"
+      },
+      {
+        "module": "flameshot",
+        "command": "flameshot screen",
+        "role": "capture specified monitor or cursor monitor",
+        "handler": "src/core/flameshot.cpp::Flameshot::screen",
+        "at": "src/main.cpp:574"
+      },
+      {
+        "module": "flameshot",
+        "command": "flameshot full",
+        "role": "capture all monitors at once",
+        "handler": "src/core/flameshot.cpp::Flameshot::full",
+        "at": "src/main.cpp:544"
+      },
+      {
+        "module": "flameshot",
+        "command": "flameshot launcher",
+        "role": "open Capture Launcher dialog",
+        "handler": "src/core/flameshot.cpp::Flameshot::launcher",
+        "at": "src/main.cpp:477"
+      },
+      {
+        "module": "flameshot",
+        "command": "flameshot config",
+        "role": "open Configuration window or update/validate settings via CLI flags",
+        "handler": "src/core/flameshot.cpp::Flameshot::config",
+        "at": "src/main.cpp:632"
+      },
+      {
+        "module": "flameshot-cli",
+        "command": "flameshot-cli",
+        "role": "Windows console wrapper forwarding arguments and stdout/stderr to flameshot.exe",
+        "handler": "src/windows-cli.cpp::CallFlameshot",
+        "at": "src/windows-cli.cpp:149"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "flameshot",
+        "transport": "D-Bus (org.flameshot.Flameshot)",
+        "method": "captureScreen",
+        "handler": "src/core/flameshotdbusadapter.cpp::FlameshotDBusAdapter::captureScreen",
+        "at": "src/core/flameshotdbusadapter.cpp:14",
+        "declared_in": "data/dbus/org.flameshot.Flameshot.xml:10"
+      },
+      {
+        "module": "flameshot",
+        "transport": "D-Bus (org.flameshot.Flameshot) and KDSingleApplication",
+        "method": "attachPin",
+        "handler": "src/core/flameshotdbusadapter.cpp::FlameshotDBusAdapter::attachPin",
+        "at": "src/core/flameshotdbusadapter.cpp:30",
+        "declared_in": "data/dbus/org.flameshot.Flameshot.xml:19"
+      },
+      {
+        "module": "flameshot",
+        "transport": "D-Bus (org.flameshot.Flameshot) and KDSingleApplication",
+        "method": "attachScreenshotToClipboard",
+        "handler": "src/core/flameshotdbusadapter.cpp::FlameshotDBusAdapter::attachScreenshotToClipboard",
+        "at": "src/core/flameshotdbusadapter.cpp:19",
+        "declared_in": "data/dbus/org.flameshot.Flameshot.xml:30"
+      },
+      {
+        "module": "flameshot",
+        "transport": "D-Bus (org.flameshot.Flameshot) and KDSingleApplication",
+        "method": "attachTextToClipboard",
+        "handler": "src/core/flameshotdbusadapter.cpp::FlameshotDBusAdapter::attachTextToClipboard",
+        "at": "src/core/flameshotdbusadapter.cpp:24",
+        "declared_in": "data/dbus/org.flameshot.Flameshot.xml:42"
+      },
+      {
+        "module": "flameshot",
+        "transport": "KDSingleApplication (macOS and Windows)",
+        "method": "messageReceivedFromSecondaryInstance",
+        "handler": "src/core/flameshotdaemon.cpp::FlameshotDaemon::messageReceivedFromSecondaryInstance",
+        "at": "src/core/flameshotdaemon.cpp:482"
+      }
+    ],
+    "screen": [
+      {
+        "module": "flameshot",
+        "name": "TrayIcon",
+        "title": "Flameshot",
+        "at": "src/widgets/trayicon.cpp:21"
+      },
+      {
+        "module": "flameshot",
+        "name": "CaptureWidget",
+        "title": "Capture overlay",
+        "at": "src/widgets/capture/capturewidget.cpp:55"
+      },
+      {
+        "module": "flameshot",
+        "name": "CaptureLauncher",
+        "title": "Capture Launcher",
+        "template": "src/widgets/capturelauncher.ui",
+        "at": "src/widgets/capturelauncher.cpp:19"
+      },
+      {
+        "module": "flameshot",
+        "name": "ConfigWindow",
+        "title": "Configuration",
+        "at": "src/config/configwindow.cpp:28"
+      },
+      {
+        "module": "flameshot",
+        "name": "ConfigResolver",
+        "title": "Resolve configuration errors",
+        "at": "src/config/configresolver.cpp:10"
+      },
+      {
+        "module": "flameshot",
+        "name": "ConfigErrorDetails",
+        "title": "Configuration errors",
+        "at": "src/config/configerrordetails.cpp:10"
+      },
+      {
+        "module": "flameshot",
+        "name": "MonitorPreview",
+        "title": "Monitor selection preview",
+        "at": "src/utils/monitorpreview.cpp:13"
+      },
+      {
+        "module": "flameshot",
+        "name": "PinWidget",
+        "title": "flameshot-pin",
+        "at": "src/tools/pin/pinwidget.cpp:28"
+      },
+      {
+        "module": "flameshot",
+        "name": "AppLauncherWidget",
+        "title": "Open With",
+        "at": "src/tools/launcher/applauncherwidget.cpp:47"
+      },
+      {
+        "module": "flameshot",
+        "name": "ImgUploadDialog",
+        "title": "Upload Confirmation",
+        "at": "src/widgets/imguploaddialog.cpp:13"
+      },
+      {
+        "module": "flameshot",
+        "name": "ImgUploaderBase",
+        "title": "Upload image",
+        "at": "src/tools/imgupload/storages/imguploaderbase.cpp:34"
+      },
+      {
+        "module": "flameshot",
+        "name": "UploadHistory",
+        "title": "Upload History",
+        "template": "src/widgets/uploadhistory.ui",
+        "at": "src/widgets/uploadhistory.cpp:31"
+      },
+      {
+        "module": "flameshot",
+        "name": "InfoWindow",
+        "title": "About",
+        "template": "src/widgets/infowindow.ui",
+        "at": "src/widgets/infowindow.cpp:13"
+      }
+    ],
+    "page": [
+      {
+        "module": "docs/dev",
+        "template": "docs/dev/src/index.md",
+        "title": "Overview",
+        "at": "docs/dev/mkdocs.yml:40"
+      },
+      {
+        "module": "docs/dev",
+        "template": "docs/dev/src/debugging.md",
+        "title": "Debugging",
+        "at": "docs/dev/mkdocs.yml:41"
+      },
+      {
+        "module": "docs/dev",
+        "template": "docs/dev/src/faq.md",
+        "title": "FAQ",
+        "at": "docs/dev/mkdocs.yml:42"
+      },
+      {
+        "module": "docs/dev",
+        "template": "docs/dev/src/docs.md",
+        "title": "Maintaining the documentation",
+        "at": "docs/dev/mkdocs.yml:43"
+      }
+    ],
+    "event": [
+      {
+        "module": "flameshot",
+        "kind": "global_hotkey",
+        "name": "TAKE_SCREENSHOT (QHotkey on Windows/macOS)",
+        "handler": "src/core/flameshot.cpp::Flameshot::gui",
+        "at": "src/core/flameshot.cpp:117"
+      },
+      {
+        "module": "flameshot",
+        "kind": "global_hotkey",
+        "name": "SCREENSHOT_HISTORY (QHotkey on macOS with ENABLE_IMGUR)",
+        "handler": "src/core/flameshot.cpp::Flameshot::history",
+        "at": "src/core/flameshot.cpp:125"
+      },
+      {
+        "module": "flameshot",
+        "kind": "win32_hotkey",
+        "name": "WM_HOTKEY VK_SNAPSHOT and Shift+VK_SNAPSHOT",
+        "handler": "src/core/globalshortcutfilter.cpp::GlobalShortcutFilter::nativeEventFilter",
+        "at": "src/core/globalshortcutfilter.cpp:30"
+      },
+      {
+        "module": "flameshot",
+        "kind": "unix_signal",
+        "name": "SIGINT and SIGTERM socketpair handlers",
+        "handler": "src/core/signaldaemon.cpp::SignalDaemon::handleSigTerm",
+        "at": "src/core/signaldaemon.cpp:43"
+      },
+      {
+        "module": "flameshot",
+        "kind": "filesystem_watch",
+        "name": "QFileSystemWatcher::fileChanged on flameshot.ini",
+        "handler": "src/utils/confighandler.cpp::ConfigHandler::ConfigHandler",
+        "at": "src/utils/confighandler.cpp:236"
+      },
+      {
+        "module": "flameshot",
+        "kind": "clipboard_change",
+        "name": "QClipboard::dataChanged idle daemon check",
+        "handler": "src/core/flameshotdaemon.cpp::FlameshotDaemon::quitIfIdle",
+        "at": "src/core/flameshotdaemon.cpp:98"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "flameshot",
+        "name": "24-hour GitHub release update check",
+        "interval": "86400s",
+        "handler": "src/core/flameshotdaemon.cpp::FlameshotDaemon::getLatestAvailableVersion",
+        "at": "src/core/flameshotdaemon.cpp:249"
+      }
+    ],
+    "test": [
+      {
+        "module": "flameshot",
+        "name": "Manual CLI and GUI action options test script",
+        "at": "tests/action_options.sh:1"
+      },
+      {
+        "module": "flameshot",
+        "name": "Manual CLI save path test script",
+        "at": "tests/path_option.sh:1"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "external": "Imgur",
+      "kind": "http",
+      "method": "POST",
+      "url": "https://api.imgur.com/3/image",
+      "caller": "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::upload",
+      "at": "src/tools/imgupload/storages/imgur/imguruploader.cpp:98",
+      "note": "Compiled only when ENABLE_IMGUR=ON; authenticates via Authorization: Client-ID header from ConfigHandler::uploadClientSecret()."
+    },
+    {
+      "external": "Imgur",
+      "kind": "browser_open",
+      "url": "https://imgur.com/delete/%1",
+      "caller": "src/tools/imgupload/storages/imgur/imguruploader.cpp::ImgurUploader::deleteImage",
+      "at": "src/tools/imgupload/storages/imgur/imguruploader.cpp:105"
+    },
+    {
+      "external": "Imgur",
+      "kind": "browser_open",
+      "url": "https://imgur.com/",
+      "caller": "src/tools/imgupload/storages/imguploaderbase.cpp::ImgUploaderBase::openURL",
+      "at": "src/tools/imgupload/storages/imguploaderbase.cpp:161"
+    },
+    {
+      "external": "Imgur",
+      "kind": "browser_open",
+      "url": "https://imgur.com/",
+      "caller": "src/widgets/uploadlineitem.cpp::UploadLineItem::UploadLineItem",
+      "at": "src/widgets/uploadlineitem.cpp:42"
+    },
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/flameshot-org/flameshot/releases/latest",
+      "caller": "src/core/flameshotdaemon.cpp::FlameshotDaemon::getLatestAvailableVersion",
+      "at": "src/core/flameshotdaemon.cpp:246",
+      "note": "Compiled unless DISABLE_UPDATE_CHECKER=ON; runs on daemon startup and every 24 hours when checkForUpdates is true."
+    },
+    {
+      "external": "GitHub",
+      "kind": "browser_open",
+      "caller": "src/core/flameshotdaemon.cpp::FlameshotDaemon::checkForUpdates",
+      "at": "src/core/flameshotdaemon.cpp:262"
+    },
+    {
+      "external": "GitHub",
+      "kind": "browser_open",
+      "caller": "src/core/flameshotdaemon.cpp::FlameshotDaemon::handleReplyCheckUpdates",
+      "at": "src/core/flameshotdaemon.cpp:432"
+    },
+    {
+      "external": "GitHub",
+      "kind": "browser_open",
+      "caller": "src/widgets/updatenotificationwidget.cpp::UpdateNotificationWidget::updateButton",
+      "at": "src/widgets/updatenotificationwidget.cpp:97"
+    },
+    {
+      "external": "xdg-desktop-portal Screenshot",
+      "kind": "dbus",
+      "method": "org.freedesktop.portal.Screenshot.Screenshot",
+      "caller": "src/utils/screengrabber.cpp::ScreenGrabber::freeDesktopPortal",
+      "at": "src/utils/screengrabber.cpp:137"
+    },
+    {
+      "external": "FreeDesktop Notifications",
+      "kind": "dbus",
+      "method": "org.freedesktop.Notifications.Notify",
+      "caller": "src/utils/systemnotification.cpp::SystemNotification::sendMessage",
+      "at": "src/utils/systemnotification.cpp:100"
+    },
+    {
+      "external": "SignPath",
+      "kind": "webhook",
+      "url": "https://app.signpath.io/API/v1/042f605f-b378-45d8-ad16-b7695b071036/Integrations/AppVeyor?ProjectSlug=flameshot&SigningPolicySlug=test-signing",
+      "caller": "appveyor.yml",
+      "at": "appveyor.yml:35"
+    }
+  ],
+  "stores": {
+    "flameshot.ini": {
+      "kind": "filesystem",
+      "path_note": "~/.config/flameshot/flameshot.ini, %APPDATA%/flameshot/flameshot.ini, or <appDir>/flameshot.ini when USE_PORTABLE_CONFIG is set",
+      "declared_in": "src/utils/confighandler.cpp:222",
+      "writes": [
+        "src/utils/confighandler.cpp:283",
+        "src/utils/confighandler.cpp:366",
+        "src/config/generalconf.cpp:216",
+        "src/config/configresolver.cpp:116",
+        "src/utils/screenshotsaver.cpp:405",
+        "src/widgets/capture/capturewidget.cpp:1536",
+        "src/widgets/capture/capturewidget.cpp:1570",
+        "src/widgets/updatenotificationwidget.cpp:82",
+        "src/main.cpp:664"
+      ],
+      "reads": [
+        "src/utils/confighandler.cpp:222",
+        "src/utils/confighandler.cpp:271",
+        "src/config/generalconf.cpp:235",
+        "src/core/flameshot.cpp:118",
+        "src/core/flameshotdaemon.cpp:107",
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp:95",
+        "src/main.cpp:117"
+      ]
+    },
+    "region.txt": {
+      "kind": "filesystem",
+      "path_note": "<CacheLocation>/region.txt serialized via QDataStream",
+      "declared_in": "src/config/cacheutils.cpp:24",
+      "writes": [
+        "src/config/cacheutils.cpp:29",
+        "src/widgets/capture/capturewidget.cpp:324"
+      ],
+      "reads": [
+        "src/config/cacheutils.cpp:42",
+        "src/main.cpp:517",
+        "src/core/flameshot.cpp:150",
+        "src/widgets/capturelauncher.cpp:186"
+      ]
+    },
+    "Upload history cache": {
+      "kind": "filesystem",
+      "path_note": "$XDG_CACHE_HOME/flameshot/history/ or ~/AppData/Roaming/flameshot/history/",
+      "declared_in": "src/utils/history.cpp:18",
+      "writes": [
+        "src/utils/history.cpp:49",
+        "src/utils/history.cpp:70",
+        "src/tools/imgupload/storages/imgur/imguruploader.cpp:55",
+        "src/widgets/uploadlineitem.cpp:19"
+      ],
+      "reads": [
+        "src/utils/history.cpp:58",
+        "src/widgets/uploadhistory.cpp:46",
+        "src/widgets/uploadhistory.cpp:78"
+      ]
+    },
+    "Screenshot output files": {
+      "kind": "filesystem",
+      "path_note": "User-selected directory (default PicturesLocation) plus QDir::tempPath() temporary PNGs for Open With",
+      "declared_in": "src/utils/screenshotsaver.cpp:104",
+      "writes": [
+        "src/utils/screenshotsaver.cpp:111",
+        "src/utils/screenshotsaver.cpp:113",
+        "src/utils/screenshotsaver.cpp:395",
+        "src/utils/screenshotsaver.cpp:397",
+        "src/tools/launcher/applauncherwidget.cpp:127",
+        "src/tools/launcher/openwithprogram.cpp:27"
+      ],
+      "reads": [
+        "src/utils/screengrabber.cpp:96"
+      ]
+    },
+    "OS autostart and Windows Registry": {
+      "kind": "os_config",
+      "path_note": "~/.config/autostart/Flameshot.desktop on Linux, macOS System Events Login Items via osascript, and Windows HKCU/HKLM registry keys",
+      "declared_in": "src/utils/confighandler.cpp:321",
+      "writes": [
+        "src/utils/confighandler.cpp:293",
+        "src/utils/confighandler.cpp:327",
+        "src/utils/confighandler.cpp:344",
+        "src/config/shortcutswidget.cpp:307",
+        "src/config/shortcutswidget.cpp:389",
+        "src/config/shortcutswidget.cpp:398",
+        "src/config/shortcutswidget.cpp:408"
+      ],
+      "reads": [
+        "src/utils/confighandler.cpp:34",
+        "src/utils/confighandler.cpp:40",
+        "src/config/shortcutswidget.cpp:299",
+        "src/config/shortcutswidget.cpp:358",
+        "src/utils/winlnkfileparse.cpp:146"
+      ]
+    },
+    "OS desktop clipboard": {
+      "kind": "os_clipboard",
+      "path_note": "QClipboard (with KF6 KSystemClipboard when USE_WAYLAND_CLIPBOARD=1 and GNOME Wayland workaround)",
+      "declared_in": "src/utils/screenshotsaver.cpp:227",
+      "writes": [
+        "src/utils/screenshotsaver.cpp:227",
+        "src/utils/screenshotsaver.cpp:233",
+        "src/utils/screenshotsaver.cpp:241",
+        "src/utils/screenshotsaver.cpp:277",
+        "src/utils/screenshotsaver.cpp:345",
+        "src/core/flameshotdaemon.cpp:384"
+      ],
+      "reads": [
+        "src/core/flameshotdaemon.cpp:98"
+      ]
+    }
+  },
+  "config": [
+    {
+      "name": "CMake build options",
+      "at": "CMakeLists.txt:78",
+      "keys": [
+        "USE_PORTABLE_CONFIG",
+        "FLAMESHOT_DEBUG_CAPTURE",
+        "USE_MONOCHROME_ICON",
+        "GENERATE_TS",
+        "USE_KDSINGLEAPPLICATION",
+        "USE_BUNDLED_KDSINGLEAPPLICATION",
+        "USE_LAUNCHER_ABSOLUTE_PATH",
+        "USE_WAYLAND_CLIPBOARD",
+        "DISABLE_UPDATE_CHECKER",
+        "ENABLE_IMGUR",
+        "ENABLE_OPENSSL"
+      ]
+    },
+    {
+      "name": "flameshot.example.ini",
+      "at": "flameshot.example.ini:1",
+      "note": "Documented template of [General] and [Shortcuts] keys validated by ConfigHandler"
+    },
+    {
+      "name": "Desktop environment detection variables",
+      "at": "src/utils/desktopinfo.cpp:10",
+      "keys": [
+        "XDG_CURRENT_DESKTOP",
+        "XDG_SESSION_TYPE",
+        "WAYLAND_DISPLAY",
+        "KDE_FULL_SESSION",
+        "GNOME_DESKTOP_SESSION_ID",
+        "DESKTOP_SESSION"
+      ]
+    },
+    {
+      "name": "History cache directory variable",
+      "at": "src/utils/history.cpp:17",
+      "keys": [
+        "XDG_CACHE_HOME"
+      ]
+    },
+    {
+      "name": "Build-time environment variables",
+      "at": "src/CMakeLists.txt:275",
+      "keys": [
+        "FLAMESHOT_PREDEFINED_COLOR_PALETTE_LARGE",
+        "GIT_HASH",
+        "QTDIR",
+        "OPENSSL_ROOT_DIR"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "no HTTP routes exist in the application",
+      "why": "Flameshot is a native desktop GUI + CLI application; inter-process entry points are CLI subcommands, Linux D-Bus methods (org.flameshot.Flameshot), and KDSingleApplication messages listed under entry_points.cli and entry_points.ipc"
+    },
+    {
+      "what": "ENABLE_IMGUR upload subsystem is off by default",
+      "why": "CMakeLists.txt:93 defaults ENABLE_IMGUR to OFF, so ImgurUploader, UploadHistory, and ImgUploadDialog are only compiled when enabled"
+    },
+    {
+      "what": "platform-conditional IPC and capture backends",
+      "why": "Linux uses QtDBus (FlameshotDBusAdapter, xdg-desktop-portal, org.freedesktop.Notifications), while Windows and macOS use KDSingleApplication IPC, QHotkey, and native screen/tray APIs"
+    },
+    {
+      "what": "no automated unit or UI test suite",
+      "why": ".github/workflows/build_cmake.yml:85 runs ctest, but CMakeLists.txt defines no CTest targets; tests/action_options.sh and tests/path_option.sh are manual shell scripts"
+    },
+    {
+      "what": "uncompiled stub src/utils/waylandutils.cpp",
+      "why": "src/utils/waylandutils.cpp is not listed in src/utils/CMakeLists.txt and has an empty function body"
+    },
+    {
+      "what": "compiled dead code src/tools/launcher/openwithprogram.cpp (showOpenWithMenu)",
+      "why": "src/tools/CMakeLists.txt:32 compiles openwithprogram.cpp into flameshot, but showOpenWithMenu has no callers anywhere in src/"
+    },
+    {
+      "what": "flake.lock locks Nix flake inputs rather than CMake C++ dependencies",
+      "why": "flameshot uses CMake FetchContent pinned by Git tags in CMakeLists.txt without a CMake lockfile; flake.lock only pins nixpkgs and flake-compat for flake.nix"
+    },
+    {
+      "what": "secret literals omitted from graph",
+      "why": "src/utils/confighandler.cpp:135 embeds a default Imgur uploadClientSecret and appveyor.yml:38 embeds an encrypted SignPath authorization token; values were not read or copied"
+    }
+  ]
+}

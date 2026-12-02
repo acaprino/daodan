@@ -1,0 +1,1065 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "htop",
+ "commit": "b9dc8aae875cfe2f6f21131bd86c56b8b4c8ef6d",
+ "made": "2026-12-01",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["sudo", "apt-get", "install", "--no-install-recommends", "libncursesw5-dev"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:23",
+   "has": "sudo apt-get install --no-install-recommends libncursesw5-dev",
+   "needs": {"tools": [{"name": "apt-get", "at": ".github/workflows/ci.yml:22"}]},
+   "what": "Installs minimal ncurses development headers on Ubuntu CI runners.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["sudo", "apt-get", "install", "--no-install-recommends", "libncursesw5-dev", "libhwloc-dev", "libnl-3-dev", "libnl-genl-3-dev", "libsensors-dev", "libcap-dev", "libiberty-dev", "libunwind-dev"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:79",
+   "has": "libncursesw5-dev libhwloc-dev libnl-3-dev libnl-genl-3-dev libsensors-dev libcap-dev libiberty-dev libunwind-dev",
+   "also_in": [".github/workflows/ci.yml:228"],
+   "needs": {"tools": [{"name": "apt-get", "at": ".github/workflows/ci.yml:78"}]},
+   "what": "Installs full-featured Linux development libraries (ncurses, hwloc, libnl-3, libsensors, libcap, libiberty, libunwind) in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["sudo", "apt-get", "install", "--no-install-recommends", "libpcp3-dev", "libncursesw5-dev", "libtinfo-dev", "libgpm-dev"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:150",
+   "has": "libpcp3-dev libncursesw5-dev libtinfo-dev libgpm-dev",
+   "needs": {"tools": [{"name": "apt-get", "at": ".github/workflows/ci.yml:149"}]},
+   "what": "Installs Performance Co-Pilot and curses development packages for the pcp-htop CI build.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./autogen.sh"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:25",
+   "has": "run: ./autogen.sh",
+   "also_in": [
+    ".github/workflows/ci.yml:58",
+    ".github/workflows/ci.yml:81",
+    ".github/workflows/ci.yml:109",
+    ".github/workflows/ci.yml:132",
+    ".github/workflows/ci.yml:152",
+    ".github/workflows/ci.yml:170",
+    ".github/workflows/ci.yml:196",
+    ".github/workflows/ci.yml:230",
+    ".github/workflows/ci.yml:255",
+    ".github/workflows/ci.yml:281",
+    ".github/workflows/codeql-analysis.yml:42",
+    ".github/workflows/coverity.yml:27",
+    ".travis.yml:11"
+   ],
+   "needs": {"tools": [{"name": "autoconf", "at": "configure.ac:16"}, {"name": "automake", "at": "configure.ac:25"}]},
+   "what": "Generates the configure script and Makefile.in templates via Autotools.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["autoreconf", "--force", "--install", "--verbose", "-Wall"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "autogen.sh:2",
+   "has": "autoreconf --force --install --verbose -Wall",
+   "inside": "autogen.sh",
+   "needs": {"tools": [{"name": "autoconf", "at": "configure.ac:16"}, {"name": "automake", "at": "configure.ac:25"}]},
+   "what": "The autoreconf command inside autogen.sh that bootstraps the Autotools build system.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./configure"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/coverity.yml:30",
+   "has": "run: ./configure",
+   "before": [{"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/coverity.yml:27"}],
+   "needs": {"commands": [{"name": "./autogen.sh", "at": ".github/workflows/coverity.yml:27"}]},
+   "what": "Runs the default Autotools configure script to generate Makefile, config.h, and htop.1.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./configure"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "README.md:100",
+   "has": "./autogen.sh && ./configure && make",
+   "configured_in": "configure.ac:17",
+   "before": [{"root": ".", "argv": ["./autogen.sh"], "declared_in": "autogen.sh:2"}],
+   "what": "Documented local configure step generating Makefile and config.h.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./configure", "--enable-werror", "--enable-affinity", "--disable-unicode", "--disable-sensors", "||", "(cat", "config.log;", "exit", "1)"],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:27",
+   "has": "./configure --enable-werror --enable-affinity --disable-unicode --disable-sensors",
+   "also_in": [".github/workflows/ci.yml:60"],
+   "before": [{"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:25"}],
+   "needs": {"env": [{"name": "CPPFLAGS", "at": ".github/workflows/ci.yml:11"}]},
+   "what": "Configures a minimal non-Unicode htop build with -Werror in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./configure", "--enable-werror", "--enable-unicode", "--enable-hwloc", "--enable-delayacct", "--enable-sensors", "--enable-capabilities", "--enable-backtrace", "--enable-demangling", "||", "(", "cat", "config.log;", "exit", "1;", ")"],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:83",
+   "has": "./configure --enable-werror --enable-unicode --enable-hwloc --enable-delayacct --enable-sensors --enable-capabilities --enable-backtrace --enable-demangling",
+   "also_in": [".github/workflows/ci.yml:111", ".github/workflows/ci.yml:232"],
+   "before": [{"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:81"}],
+   "needs": {
+    "env": [
+     {"name": "CPPFLAGS", "at": ".github/workflows/ci.yml:11"},
+     {"name": "CFLAGS", "at": ".github/workflows/ci.yml:70"},
+     {"name": "LDFLAGS", "at": ".github/workflows/ci.yml:71"}
+    ]
+   },
+   "what": "Configures a full-featured Linux htop build with Unicode, hwloc, delay accounting, sensors, capabilities, backtrace, and demangling.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./configure", "--enable-static", "--enable-werror", "--enable-unicode", "--disable-hwloc", "--disable-delayacct", "--enable-sensors", "--enable-capabilities", "||", "(", "cat", "config.log;", "exit", "1;", ")"],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:134",
+   "has": "./configure --enable-static --enable-werror --enable-unicode --disable-hwloc --disable-delayacct --enable-sensors --enable-capabilities",
+   "before": [{"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:132"}],
+   "needs": {
+    "env": [
+     {"name": "CPPFLAGS", "at": ".github/workflows/ci.yml:11"},
+     {"name": "CFLAGS", "at": ".github/workflows/ci.yml:121"},
+     {"name": "LDFLAGS", "at": ".github/workflows/ci.yml:122"}
+    ]
+   },
+   "what": "Configures a statically linked Linux htop build in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./configure", "--enable-werror", "--enable-pcp", "--enable-unicode", "||", "(", "cat", "config.log;", "exit", "1;", ")"],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:154",
+   "has": "./configure --enable-werror --enable-pcp --enable-unicode",
+   "also_in": [".github/workflows/ci.yml:283"],
+   "before": [{"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:152"}],
+   "what": "Configures the Performance Co-Pilot (pcp-htop) build variant in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["scan-build-22", "-analyze-headers", "--status-bugs", "./configure", "--enable-debug", "--enable-werror", "--enable-unicode", "--enable-delayacct", "--enable-sensors", "--enable-capabilities", "--enable-backtrace", "--enable-demangling", "||", "(", "cat", "config.log;", "exit", "1;", ")"],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:198",
+   "has": "scan-build-22 -analyze-headers --status-bugs ./configure",
+   "before": [{"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:196"}],
+   "needs": {"env": [{"name": "CC", "at": ".github/workflows/ci.yml:179"}]},
+   "what": "Configures htop with debug assertions under Clang Static Analyzer.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./configure", "--enable-werror"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".travis.yml:12",
+   "has": "./configure --enable-werror",
+   "before": [{"root": ".", "argv": ["./autogen.sh"], "declared_in": ".travis.yml:11"}],
+   "what": "Configures htop with -Werror on FreeBSD in Travis CI.",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make", "-k"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:34",
+   "has": "run: make -k",
+   "also_in": [
+    ".github/workflows/ci.yml:62",
+    ".github/workflows/ci.yml:85",
+    ".github/workflows/ci.yml:113",
+    ".github/workflows/ci.yml:136",
+    ".github/workflows/ci.yml:156",
+    ".github/workflows/ci.yml:174",
+    ".github/workflows/ci.yml:234",
+    ".github/workflows/ci.yml:259",
+    ".github/workflows/ci.yml:285",
+    ".travis.yml:13"
+   ],
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:25"},
+    {"root": ".", "argv": ["./configure", "--enable-werror", "--enable-affinity", "--disable-unicode", "--disable-sensors", "||", "(cat", "config.log;", "exit", "1)"], "declared_in": ".github/workflows/ci.yml:27"}
+   ],
+   "needs": {"tools": [{"name": "make", "at": ".github/workflows/ci.yml:34"}]},
+   "what": "Compiles htop (or pcp-htop when configured with --enable-pcp) continuing past errors to report all compiler diagnostics.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/codeql-analysis.yml:48",
+   "has": "run: make",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/codeql-analysis.yml:42"},
+    {"root": ".", "argv": ["./configure", "--enable-werror", "--enable-unicode", "--enable-hwloc", "--enable-delayacct", "--enable-sensors", "--enable-capabilities"], "declared_in": ".github/workflows/codeql-analysis.yml:45"}
+   ],
+   "what": "Builds the htop binary in the CodeQL analysis workflow.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "README.md:100",
+   "has": "./autogen.sh && ./configure && make",
+   "configured_in": "Makefile.am:2",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": "autogen.sh:2"},
+    {"root": ".", "argv": ["./configure"], "declared_in": "README.md:100"}
+   ],
+   "what": "Builds the configured htop or pcp-htop binary locally.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["gmake", "-k"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:311",
+   "has": "gmake -k",
+   "also_in": [
+    ".github/workflows/ci.yml:333",
+    ".github/workflows/ci.yml:360",
+    ".github/workflows/ci.yml:396",
+    ".github/workflows/ci.yml:418"
+   ],
+   "what": "Builds htop using GNU Make on DragonFlyBSD, FreeBSD, NetBSD, OpenBSD, and Solaris CI VMs.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["scan-build-22", "-analyze-headers", "--status-bugs", "make", "-j\"$(nproc)\""],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:200",
+   "has": "scan-build-22 -analyze-headers --status-bugs make",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:196"},
+    {"root": ".", "argv": ["scan-build-22", "-analyze-headers", "--status-bugs", "./configure", "--enable-debug", "--enable-werror", "--enable-unicode", "--enable-delayacct", "--enable-sensors", "--enable-capabilities", "--enable-backtrace", "--enable-demangling", "||", "(", "cat", "config.log;", "exit", "1;", ")"], "declared_in": ".github/workflows/ci.yml:198"}
+   ],
+   "what": "Builds htop under Clang Static Analyzer failing on any reported bug.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make", "distcheck", "DISTCHECK_CONFIGURE_FLAGS=\"--enable-werror --enable-affinity --disable-unicode --disable-sensors\""],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:36",
+   "has": "make distcheck DISTCHECK_CONFIGURE_FLAGS=",
+   "also_in": [".github/workflows/ci.yml:64"],
+   "needs": {"env": [{"name": "DISTCHECK_CONFIGURE_FLAGS", "at": ".github/workflows/ci.yml:36"}]},
+   "what": "Verifies out-of-tree source tarball distribution and build with minimal configure flags.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make", "distcheck", "DISTCHECK_CONFIGURE_FLAGS='--enable-werror --enable-unicode --enable-hwloc --enable-delayacct --enable-sensors --enable-capabilities --enable-backtrace --enable-demangling'"],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:87",
+   "has": "make distcheck DISTCHECK_CONFIGURE_FLAGS='--enable-werror --enable-unicode --enable-hwloc",
+   "also_in": [".github/workflows/ci.yml:115"],
+   "needs": {"env": [{"name": "DISTCHECK_CONFIGURE_FLAGS", "at": ".github/workflows/ci.yml:87"}]},
+   "what": "Verifies out-of-tree distribution tarball build with full Linux feature flags.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make", "debug"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile.am:523",
+   "has": "debug:",
+   "what": "Builds htop with -ggdb3 -Og debug symbols and disabled optimization flags.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make", "profile"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile.am:520",
+   "has": "profile:",
+   "what": "Builds htop with gprof profiling instrumentation (-pg -O2 -DNDEBUG).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make", "coverage"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Makefile.am:526",
+   "has": "coverage:",
+   "also_in": ["test_spec.lua:28"],
+   "what": "Builds htop with gcov coverage instrumentation (-fprofile-arcs -ftest-coverage -lgcov).",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "tests",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["./htop", "-h"],
+   "runner": "htop",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:236",
+   "has": "run: ./htop -h",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:230"},
+    {"root": ".", "argv": ["./configure", "--enable-werror", "--enable-unicode", "--enable-hwloc", "--enable-delayacct", "--enable-sensors", "--enable-capabilities", "--enable-backtrace", "--enable-demangling", "||", "(", "cat", "config.log;", "exit", "1;", ")"], "declared_in": ".github/workflows/ci.yml:232"},
+    {"root": ".", "argv": ["make", "-k"], "declared_in": ".github/workflows/ci.yml:234"}
+   ],
+   "needs": {
+    "env": [
+     {"name": "ASAN_OPTIONS", "at": ".github/workflows/ci.yml:208"},
+     {"name": "UBSAN_OPTIONS", "at": ".github/workflows/ci.yml:209"}
+    ]
+   },
+   "what": "Exercises CLI help flag parsing on the ASan/UBSan-instrumented htop binary.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "htop",
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["./htop", "-n", "5"],
+   "runner": "htop",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:238",
+   "has": "run: ./htop -n 5",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:230"},
+    {"root": ".", "argv": ["./configure", "--enable-werror", "--enable-unicode", "--enable-hwloc", "--enable-delayacct", "--enable-sensors", "--enable-capabilities", "--enable-backtrace", "--enable-demangling", "||", "(", "cat", "config.log;", "exit", "1;", ")"], "declared_in": ".github/workflows/ci.yml:232"},
+    {"root": ".", "argv": ["make", "-k"], "declared_in": ".github/workflows/ci.yml:234"}
+   ],
+   "needs": {
+    "env": [
+     {"name": "TERM", "at": ".github/workflows/ci.yml:210"},
+     {"name": "HTOPRC", "at": ".github/workflows/ci.yml:211"},
+     {"name": "ASAN_OPTIONS", "at": ".github/workflows/ci.yml:208"},
+     {"name": "UBSAN_OPTIONS", "at": ".github/workflows/ci.yml:209"}
+    ],
+    "files": [{"name": ".github/workflows/htoprc", "at": ".github/workflows/ci.yml:211"}]
+   },
+   "what": "Runs the sanitized htop TUI for 5 frame updates with the CI htoprc profile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "htop",
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["./htop", "-n", "5", "-t"],
+   "runner": "htop",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:240",
+   "has": "run: ./htop -n 5 -t",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:230"},
+    {"root": ".", "argv": ["./configure", "--enable-werror", "--enable-unicode", "--enable-hwloc", "--enable-delayacct", "--enable-sensors", "--enable-capabilities", "--enable-backtrace", "--enable-demangling", "||", "(", "cat", "config.log;", "exit", "1;", ")"], "declared_in": ".github/workflows/ci.yml:232"},
+    {"root": ".", "argv": ["make", "-k"], "declared_in": ".github/workflows/ci.yml:234"}
+   ],
+   "needs": {
+    "env": [
+     {"name": "TERM", "at": ".github/workflows/ci.yml:210"},
+     {"name": "HTOPRC", "at": ".github/workflows/ci.yml:211"},
+     {"name": "ASAN_OPTIONS", "at": ".github/workflows/ci.yml:208"},
+     {"name": "UBSAN_OPTIONS", "at": ".github/workflows/ci.yml:209"}
+    ]
+   },
+   "what": "Runs the sanitized htop TUI in tree view for 5 iterations.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "htop",
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["./htop", "-d", "1", "-n", "50"],
+   "runner": "htop",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:242",
+   "has": "run: ./htop -d 1 -n 50",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": ".github/workflows/ci.yml:230"},
+    {"root": ".", "argv": ["./configure", "--enable-werror", "--enable-unicode", "--enable-hwloc", "--enable-delayacct", "--enable-sensors", "--enable-capabilities", "--enable-backtrace", "--enable-demangling", "||", "(", "cat", "config.log;", "exit", "1;", ")"], "declared_in": ".github/workflows/ci.yml:232"},
+    {"root": ".", "argv": ["make", "-k"], "declared_in": ".github/workflows/ci.yml:234"}
+   ],
+   "needs": {
+    "env": [
+     {"name": "TERM", "at": ".github/workflows/ci.yml:210"},
+     {"name": "HTOPRC", "at": ".github/workflows/ci.yml:211"},
+     {"name": "ASAN_OPTIONS", "at": ".github/workflows/ci.yml:208"},
+     {"name": "UBSAN_OPTIONS", "at": ".github/workflows/ci.yml:209"}
+    ]
+   },
+   "what": "Stress-tests 50 rapid refresh cycles (0.1s delay) under ASan and UBSan.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "htop",
+   "root": ".",
+   "argv": ["make", "installcheck"],
+   "runner": "automake",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".travis.yml:16",
+   "has": "make installcheck",
+   "what": "Runs Automake std-options installcheck (--help and --version verification) on installed binaries.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "htop",
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["busted", "test_spec.lua"],
+   "runner": "busted",
+   "scope": "ui",
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "test_spec.lua:193",
+   "has": "describe(\"htop test suite\"",
+   "evidence": ["test_spec.lua:193", "test_spec.lua:36"],
+   "needs": {
+    "tools": [
+     {"name": "lua", "at": "test_spec.lua:1"},
+     {"name": "busted", "at": "test_spec.lua:193"},
+     {"name": "luaposix", "at": "test_spec.lua:10"},
+     {"name": "rote", "at": "test_spec.lua:13"}
+    ]
+   },
+   "what": "Runs the Lua/busted PTY test suite driving ./htop interactively via rote and luaposix.",
+   "note": "test_spec.lua invokes make coverage (line 28), copies ./default.htoprc (missing from git, line 35), and runs make lcov && xdg-open at the end (line 685).",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "starts",
+   "unit": "htop",
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["htop"],
+   "interactive": true,
+   "port": null,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "htop.desktop:68",
+   "has": "Exec=htop",
+   "what": "Launches the installed htop interactive terminal process viewer.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "htop",
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["./htop"],
+   "interactive": true,
+   "port": null,
+   "source": "proposal",
+   "grade": "proposto",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": "autogen.sh:2"},
+    {"root": ".", "argv": ["./configure"], "declared_in": "README.md:100"},
+    {"root": ".", "argv": ["make"], "declared_in": "README.md:100"}
+   ],
+   "rests_on": ["htop.c:16", "Makefile.am:2", "README.md:100"],
+   "why": "No task file declares a local uninstalled run; after Autotools build, ./htop launches the interactive TUI from the project root.",
+   "what": "Starts the locally built htop TUI binary.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "htop",
+   "interface": "pcp-htop",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["./pcp-htop"],
+   "env": {"PCP_HTOP_DIR": "./pcp"},
+   "interactive": true,
+   "port": null,
+   "source": "proposal",
+   "grade": "proposto",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": "autogen.sh:2"},
+    {"root": ".", "argv": ["./configure", "--enable-pcp"], "declared_in": "configure.ac:142"},
+    {"root": ".", "argv": ["make"], "declared_in": "README.md:100"}
+   ],
+   "needs": {
+    "services": [{"name": "Performance Co-Pilot pmcd", "at": "pcp/Platform.c:374"}],
+    "env": [{"name": "PCP_HTOP_DIR", "at": "pcp/PCPDynamicColumn.c:210"}]
+   },
+   "rests_on": ["pcp-htop.c:19", "Makefile.am:5", "configure.ac:142", "pcp/PCPDynamicColumn.c:222"],
+   "why": "pcp-htop is built when --enable-pcp is passed to configure, and source comments show running it locally with PCP_HTOP_DIR=./pcp.",
+   "what": "Starts the Performance Co-Pilot pcp-htop TUI with bundled dynamic columns, meters, and screens.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["./htop"],
+   "interactive": true,
+   "port": null,
+   "source": "proposal",
+   "grade": "proposto",
+   "before": [
+    {"root": ".", "argv": ["./autogen.sh"], "declared_in": "autogen.sh:2"},
+    {"root": ".", "argv": ["./configure"], "declared_in": "README.md:100"},
+    {"root": ".", "argv": ["make"], "declared_in": "README.md:100"}
+   ],
+   "rests_on": ["htop.c:16", "Makefile.am:2", "README.md:100"],
+   "why": "htop is a standalone terminal binary requiring no companion backend services to run.",
+   "what": "Starts the complete htop TUI application after building from source.",
+   "in_daodan": "not measured"
+  },
+
+  {
+   "kind": "debug",
+   "unit": "htop",
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["./scripts/run_valgrind.sh"],
+   "interactive": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "scripts/run_valgrind.sh:1",
+   "has": "#!/bin/sh",
+   "needs": {
+    "tools": [{"name": "valgrind", "at": "scripts/run_valgrind.sh:6"}],
+    "files": [{"name": "scripts/htop_suppressions.valgrind", "at": "scripts/run_valgrind.sh:6"}]
+   },
+   "what": "Runs ./htop under Valgrind with full leak, file-descriptor, and origin tracking using project suppressions.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "htop",
+   "interface": "htop TUI",
+   "surface": "tui",
+   "root": ".",
+   "argv": ["valgrind", "--leak-check=full", "--show-reachable=yes", "--show-leak-kinds=all", "--track-fds=yes", "--errors-for-leak-kinds=all", "--track-origins=yes", "--suppressions=\"${SCRIPTDIR}/htop_suppressions.valgrind\"", "\"${SCRIPTDIR}/../htop\""],
+   "shell": true,
+   "interactive": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "scripts/run_valgrind.sh:6",
+   "has": "valgrind --leak-check=full",
+   "inside": "scripts/run_valgrind.sh",
+   "needs": {
+    "tools": [{"name": "valgrind", "at": "scripts/run_valgrind.sh:6"}],
+    "files": [{"name": "scripts/htop_suppressions.valgrind", "at": "scripts/run_valgrind.sh:6"}]
+   },
+   "what": "The valgrind invocation inside scripts/run_valgrind.sh that checks ./htop for memory and descriptor leaks.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "HTOPRC",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts", "tests"],
+   "read_in": "Settings.c:1093",
+   "required": false,
+   "feature": "custom htoprc path",
+   "default_in": "Settings.c:1106",
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/ci.yml:211", "how": "literal"},
+    {"where": "script", "at": "test_spec.lua:36", "how": "literal"}
+   ],
+   "what": "Overrides the path of the htoprc configuration file."
+  },
+  {
+   "name": "XDG_CONFIG_HOME",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts"],
+   "read_in": ["Settings.c:1098", "pcp/PCPDynamicColumn.c:209", "pcp/PCPDynamicMeter.c:254", "pcp/PCPDynamicScreen.c:302"],
+   "required": false,
+   "feature": "XDG user config directory",
+   "default_in": "Settings.c:1106",
+   "set_in": [],
+   "what": "Base directory for htoprc and user PCP dynamic columns, meters, and screens."
+  },
+  {
+   "name": "XDG_STATE_HOME",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts"],
+   "read_in": "Settings.c:1011",
+   "required": false,
+   "feature": "XDG search/filter history directory",
+   "default_in": "Settings.c:1021",
+   "set_in": [],
+   "what": "Base directory for the persisted htop_history file."
+  },
+  {
+   "name": "XDG_RUNTIME_DIR",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts"],
+   "read_in": "linux/OpenRCMeter.c:48",
+   "required": false,
+   "feature": "OpenRC user services meter",
+   "default_in": null,
+   "set_in": [],
+   "what": "Required by OpenRCUserMeter before running rc-status --user."
+  },
+  {
+   "name": "HOME",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts"],
+   "read_in": ["Settings.c:919", "pcp/PCPDynamicColumn.c:211", "pcp/PCPDynamicMeter.c:256", "pcp/PCPDynamicScreen.c:304"],
+   "required": false,
+   "default_in": "Settings.c:921",
+   "set_in": [],
+   "what": "User home directory used for config and history fallbacks when XDG variables are unset."
+  },
+  {
+   "name": "NO_COLOR",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts"],
+   "read_in": "CommandLine.c:152",
+   "required": false,
+   "feature": "monochrome output",
+   "default_in": null,
+   "set_in": [],
+   "what": "When non-empty, switches htop to monochrome mode per no-color.org."
+  },
+  {
+   "name": "LC_CTYPE",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts"],
+   "read_in": "CommandLine.c:413",
+   "required": false,
+   "default_in": "CommandLine.c:416",
+   "set_in": [],
+   "what": "Character classification locale used to determine UTF-8 support."
+  },
+  {
+   "name": "LC_ALL",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts", "tests"],
+   "read_in": "CommandLine.c:413",
+   "required": false,
+   "default_in": "CommandLine.c:416",
+   "set_in": [{"where": "script", "at": "test_spec.lua:36", "how": "literal"}],
+   "what": "Fallback locale override when LC_CTYPE is unset."
+  },
+  {
+   "name": "TERM",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts", "tests"],
+   "read_in": "CRT.c:1221",
+   "required": false,
+   "default_in": "CRT.c:1225",
+   "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:210", "how": "literal"}],
+   "what": "Terminal type controlling horizontal scroll step and custom escape-sequence key definitions."
+  },
+  {
+   "name": "PCP_HTOP_DIR",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["starts"],
+   "read_in": ["pcp/PCPDynamicColumn.c:210", "pcp/PCPDynamicMeter.c:255", "pcp/PCPDynamicScreen.c:303"],
+   "required": false,
+   "feature": "override directory for PCP dynamic extensions",
+   "default_in": null,
+   "set_in": [],
+   "what": "Developer override directory scanned first by pcp-htop for columns/, meters/, and screens/ INI files."
+  },
+  {
+   "name": "VISUALDELAY",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["tests"],
+   "read_in": "test_spec.lua:3",
+   "required": false,
+   "feature": "visual animated playback of Lua TUI tests",
+   "default_in": "test_spec.lua:6",
+   "set_in": [],
+   "what": "Enables live visual rendering of the rote PTY during test_spec.lua with the given delay in seconds."
+  },
+  {
+   "name": "CURSES_CFLAGS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares"],
+   "read_in": "configure.ac:500",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Overrides auto-detected C compiler flags for curses/ncurses."
+  },
+  {
+   "name": "CURSES_LIBS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares"],
+   "read_in": "configure.ac:501",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Overrides auto-detected linker flags for curses/ncurses."
+  },
+  {
+   "name": "LIBNL3_CFLAGS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares"],
+   "read_in": "configure.ac:1592",
+   "required": false,
+   "default_in": "configure.ac:1593",
+   "set_in": [],
+   "what": "Overrides libnl-3 header include flags for Linux delay accounting."
+  },
+  {
+   "name": "LIBNL3_LIBDIR",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares"],
+   "read_in": "configure.ac:1615",
+   "required": false,
+   "default_in": "configure.ac:1617",
+   "set_in": [],
+   "what": "Search directory baked into LIBNL3_LIBDIR for runtime dlopen of libnl-3."
+  },
+  {
+   "name": "PKG_CONFIG",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares"],
+   "read_in": "configure.ac:651",
+   "required": false,
+   "default_in": "configure.ac:480",
+   "set_in": [],
+   "what": "Path to pkg-config or pkgconf used by configure to locate ncurses, hwloc, libunwind, and libnl-3."
+  },
+  {
+   "name": "CC",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares", "builds"],
+   "read_in": "configure.ac:98",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/ci.yml:41", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:247", "how": "literal"},
+    {"where": "script", "at": "iwyu/run_iwyu.sh:13", "how": "literal"}
+   ],
+   "what": "C99 compiler executable used by configure and make."
+  },
+  {
+   "name": "CPPFLAGS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares", "builds"],
+   "read_in": "configure.ac:705",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/ci.yml:11", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/codeql-analysis.yml:25", "how": "literal"}
+   ],
+   "what": "C preprocessor flags (set to fortified/format checks in CI)."
+  },
+  {
+   "name": "CFLAGS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares", "builds"],
+   "read_in": "configure.ac:125",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/ci.yml:70", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:121", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:206", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:267", "how": "literal"}
+   ],
+   "what": "C compiler flags (used in CI for LTO and ASan/UBSan builds)."
+  },
+  {
+   "name": "LDFLAGS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["prepares", "builds"],
+   "read_in": "configure.ac:126",
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/ci.yml:71", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:122", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:207", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:268", "how": "literal"}
+   ],
+   "what": "Linker flags passed to configure and make."
+  },
+  {
+   "name": "FORCE_MAKE_DIST",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["release"],
+   "read_in": "Makefile.am:533",
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Bypasses the dist-hook error when configure was generated without pkg.m4."
+  },
+  {
+   "name": "DISTCHECK_CONFIGURE_FLAGS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["builds"],
+   "read_in": [".github/workflows/ci.yml:36", ".travis.yml:14"],
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/ci.yml:36", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:87", "how": "literal"},
+    {"where": "ci", "at": ".travis.yml:14", "how": "literal"}
+   ],
+   "what": "Configure flags forwarded into Automake make distcheck."
+  },
+  {
+   "name": "ASAN_OPTIONS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["tests"],
+   "read_in": ".github/workflows/ci.yml:208",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:208", "how": "literal"}],
+   "what": "AddressSanitizer runtime check options during CI smoke tests."
+  },
+  {
+   "name": "UBSAN_OPTIONS",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["tests"],
+   "read_in": ".github/workflows/ci.yml:209",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:209", "how": "literal"}],
+   "what": "UndefinedBehaviorSanitizer runtime check options during CI smoke tests."
+  },
+  {
+   "name": "IWYU",
+   "secret": false,
+   "units": ["htop"],
+   "used_for": ["builds"],
+   "read_in": "iwyu/run_iwyu.sh:9",
+   "required": false,
+   "default_in": "iwyu/run_iwyu.sh:9",
+   "set_in": [],
+   "what": "Include-What-You-Use binary name used by iwyu/run_iwyu.sh."
+  },
+  {
+   "name": "AUTOCONF_VERSION",
+   "secret": false,
+   "units": [],
+   "used_for": ["prepares"],
+   "read_in": ".github/workflows/ci.yml:389",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:389", "how": "variable"}],
+   "what": "Selects the autoconf meta-wrapper version on OpenBSD CI."
+  },
+  {
+   "name": "AUTOMAKE_VERSION",
+   "secret": false,
+   "units": [],
+   "used_for": ["prepares"],
+   "read_in": ".github/workflows/ci.yml:392",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/ci.yml:392", "how": "variable"}],
+   "what": "Selects the automake meta-wrapper version on OpenBSD CI."
+  },
+  {
+   "name": "COVERITY_TOKEN",
+   "secret": true,
+   "units": [],
+   "used_for": ["release"],
+   "read_in": [".github/workflows/coverity.yml:24", ".github/workflows/coverity.yml:45"],
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/coverity.yml:24", "how": "secret"},
+    {"where": "ci", "at": ".github/workflows/coverity.yml:45", "how": "secret"}
+   ],
+   "what": "GitHub Actions secret authenticating Coverity Scan tool download and tarball upload."
+  },
+  {
+   "name": "GITHUB_TOKEN",
+   "secret": true,
+   "units": [],
+   "used_for": ["release"],
+   "read_in": [".github/workflows/build_release.yml:36", ".github/workflows/build_release.yml:46"],
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/build_release.yml:36", "how": "secret"},
+    {"where": "ci", "at": ".github/workflows/build_release.yml:46", "how": "secret"}
+   ],
+   "what": "GitHub Actions token authorizing release tarball and checksum asset uploads."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "no_login",
+   "unit": null,
+   "what": "htop and pcp-htop have no application login",
+   "why": "Both binaries are local POSIX terminal programs relying on operating-system user permissions (and optional Linux capability dropping via --drop-capabilities); no authentication screen exists."
+  },
+  {
+   "class": "no_unit_tests",
+   "unit": "htop",
+   "what": "no C unit test suite is declared in Makefile.am or CI",
+   "why": "Makefile.am defines no check_PROGRAMS or TESTS targets; automated verification consists of CI sanitizer smoke runs (./htop -h/-n) and the Lua busted PTY suite test_spec.lua."
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "htop",
+   "what": "pcp-htop has no UI/TUI tests",
+   "why": "CI only compiles pcp-htop (without running it) and test_spec.lua invokes only ./htop."
+  },
+  {
+   "class": "no_debug",
+   "unit": "htop",
+   "what": "no debug launcher is declared for pcp-htop",
+   "why": "scripts/run_valgrind.sh targets only ../htop, and no gdb/lldb configuration is committed for pcp-htop."
+  },
+  {
+   "class": "other_kind",
+   "unit": "htop",
+   "what": "make install (README.md:104, .travis.yml:15), make cppcheck (Makefile.am:529), make lcov (Makefile.am:545), make target (Makefile.am:517), ./check-pcp-style.sh (.github/workflows/ci.yml:436), ./iwyu/run_iwyu.sh (iwyu/run_iwyu.sh:15), git diff-tree --check (.github/workflows/ci.yml:427), cov-build (.github/workflows/coverity.yml:33), and release tarball packaging (.github/workflows/build_release.yml:24)",
+   "why": "Installation, static linting, coverage report generation, Coverity submission, and release archiving are outside the five command kinds."
+  },
+  {
+   "class": "not_established",
+   "unit": "htop",
+   "what": "default.htoprc required by test_spec.lua:35 and libpcp-internal PCP_* environment variables",
+   "why": "test_spec.lua copies ./default.htoprc which does not exist in the repository checkout, and pcp-htop.c:31 delegates PMAPI environment variable parsing to external libpcp (pmGetOptions)."
+  }
+ ]
+}

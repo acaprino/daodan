@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/NickeManarin/ScreenToGif",
+  "commit": "a4d0a67c2131cd048ceec86cd40afc2f1a06f2fd",
+  "licence": "MS-PL",
+  "why": "Windows-only .NET 9 / WPF native desktop application in a multi-project Visual Studio solution with Central Package Management, Direct3D11/DirectShow/Win32 interop, local filesystem project storage, external CLI/DLL codecs (FFmpeg, Gifski), OAuth cloud uploaders, and a separate .NET 8 WPF companion Translator app."
+}

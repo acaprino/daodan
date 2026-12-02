@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/mithi/hexapod-robot-simulator",
+  "commit": "35d83a83880e633ce13489d14ab1b19048332f51",
+  "licence": "MIT",
+  "why": "Python Plotly Dash interactive 3D hexapod robot web simulator with client-side SPA routing, hidden-div state passing, forward and inverse kinematics solvers on NumPy, and no database or authentication"
+}

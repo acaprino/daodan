@@ -1,0 +1,871 @@
+{
+ "case": "fluent-m3u8",
+ "root": "fluent-m3u8-b78f52cc-git",
+ "scope": "sistema",
+ "commit": "b78f52cc7b63fea803b112a113511697b13a3336",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "Fluent M3U8",
+   "type": "altro",
+   "members": ["."],
+   "what": "Cross-platform PySide6 and QFluentWidgets desktop GUI for downloading M3U8 and MPD video streams and live broadcasts using N_m3u8DL-RE and FFmpeg.",
+   "proof": [
+    {"at": "Fluent-M3U8.py:25", "has": "SingletonApplication(sys.argv, \"Fluent-M3U8\")"},
+    {"at": "app/view/main_window.py:77", "has": "setWindowTitle('Fluent M3U8')"}
+   ]
+  },
+
+  {
+   "name": "Desktop app",
+   "type": "applicazione",
+   "inside": "Fluent M3U8",
+   "on": ["Windows PC", "macOS computer", "Linux PC"],
+   "members": [
+    "Fluent-M3U8.py",
+    "app/view",
+    "app/components",
+    "app/service",
+    "app/common/application.py",
+    "app/common/config.py",
+    "app/common/setting.py",
+    "app/common/signal_bus.py",
+    "app/common/media_parser.py",
+    "app/common/logger.py",
+    "app/common/exception_handler.py",
+    "app/common/utils.py",
+    "app/common/icon.py",
+    "app/common/style_sheet.py",
+    "app/common/concurrent",
+    "app/common/speed_badge",
+    "app/common/resource.py",
+    "app/resource"
+   ],
+   "what": "Native PySide6 desktop application containing the main navigation window, download configuration, task management, settings, media parsing, subprocess orchestration, and local file storage.",
+   "proof": [
+    {"at": "Fluent-M3U8.py:42", "has": "w = MainWindow()"},
+    {"at": "Fluent-M3U8.py:46", "has": "app.exec()"}
+   ]
+  },
+  {
+   "name": "Task database",
+   "type": "database",
+   "inside": "Fluent M3U8",
+   "on": ["SQLite"],
+   "members": ["app/common/database"],
+   "what": "Local SQLite database (AppData/database.db) accessed through an asynchronous Qt DatabaseThread and TaskDao to store finished and failed download tasks.",
+   "proof": [
+    {"at": "app/common/database/db_initializer.py:20", "has": "QSqlDatabase.addDatabase('QSQLITE'"},
+    {"at": "app/common/database/__init__.py:72", "has": "class DatabaseThread(QThread)"}
+   ]
+  },
+  {
+   "name": "Desktop packaging",
+   "type": "altro",
+   "inside": "Fluent M3U8",
+   "members": ["deploy.py", "Fluent-M3U8.iss", "Fluent-M3U8.pro"],
+   "what": "Build and packaging definitions: Nuitka/PyInstaller build launcher, Windows Inno Setup installer script, and Qt Linguist project file.",
+   "proof": [
+    {"at": "deploy.py:7", "has": "'nuitka'"},
+    {"at": "Fluent-M3U8.iss:16", "has": "AppName={#MyAppName}"},
+    {"at": "Fluent-M3U8.pro:11", "has": "TRANSLATIONS +="}
+   ]
+  },
+  {
+   "name": "Repository automation",
+   "type": "altro",
+   "inside": "Fluent M3U8",
+   "on": ["Github Actions"],
+   "members": [".github"],
+   "what": "GitHub Actions workflows for building and publishing Windows, macOS, and Linux binaries, plus issue templates and funding links.",
+   "proof": [
+    {"at": ".github/workflows/release.yml:1", "has": "name: Release"},
+    {"at": ".github/workflows/build-Windows.yml:1", "has": "name: Build Windows"}
+   ]
+  },
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "Fluent M3U8",
+   "members": ["tests"],
+   "what": "Four unittest test files exercising M3U8DL command-line parsing, remote M3U8/MPD stream parsing, FFmpeg cover extraction, and GitHub version checks.",
+   "proof": [
+    {"at": "tests/test_command_line_parser.py:7", "has": "class TestCommandLineParser"},
+    {"at": "tests/test_media_parser.py:6", "has": "class TestM3U8DLService"}
+   ]
+  },
+
+  {
+   "name": "Main window",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": ["Windows PC", "macOS computer", "Linux PC"],
+   "members": [
+    "Fluent-M3U8.py",
+    "app/view/main_window.py",
+    "app/common/application.py",
+    "app/components/system_tray_icon.py",
+    "app/components/menu_bar.py",
+    "app/common/signal_bus.py"
+   ],
+   "what": "Main Fluent navigation window hosting Home, Task, and Settings tabs, sponsor link, splash screen, single-instance local IPC, system tray icon, macOS menu bar, exception reporting dialog, and update prompts.",
+   "proof": [
+    {"at": "app/view/main_window.py:29", "has": "class MainWindow(MSFluentWindow)"},
+    {"at": "app/components/system_tray_icon.py:13", "has": "class SystemTrayIcon(QSystemTrayIcon)"},
+    {"at": "app/components/menu_bar.py:7", "has": "class MenuBar(QMenuBar)"}
+   ]
+  },
+  {
+   "name": "Home",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": ["Windows PC", "macOS computer", "Linux PC"],
+   "members": [
+    "app/view/home_interface.py",
+    "app/components/config_card.py",
+    "app/components/info_card.py",
+    "app/components/statistic_widget.py"
+   ],
+   "what": "Primary download setup screen with URL or batch-file input (including drag-and-drop), stream quality selector, basic/live/decryption/mux/proxy/advanced setting cards, and the N_m3u8DL-RE info card.",
+   "proof": [
+    {"at": "app/view/home_interface.py:18", "has": "class HomeInterface(ScrollArea)"},
+    {"at": "app/view/main_window.py:65", "has": "self.tr('Home')"}
+   ]
+  },
+  {
+   "name": "Task",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": ["Windows PC", "macOS computer", "Linux PC"],
+   "members": [
+    "app/view/task_interface.py",
+    "app/components/task_card.py",
+    "app/components/interface.py",
+    "app/components/empty_status_widget.py",
+    "app/common/speed_badge"
+   ],
+   "what": "Task management screen with Downloading, Finished, and Failed tabs, VOD and live progress cards, multi-select action bar, video cover thumbnails, and macOS Dock speed badge.",
+   "proof": [
+    {"at": "app/view/task_interface.py:24", "has": "class TaskInterface(Interface)"},
+    {"at": "app/view/main_window.py:66", "has": "self.tr('Task')"}
+   ]
+  },
+  {
+   "name": "Settings",
+   "type": "schermata",
+   "inside": "Desktop app",
+   "on": ["Windows PC", "macOS computer", "Linux PC"],
+   "members": [
+    "app/view/setting_interface.py",
+    "app/common/icon.py"
+   ],
+   "what": "Settings screen controlling theme, accent color, interface zoom, language, N_m3u8DL-RE and FFmpeg paths, auto-reset link, startup update check, help page, feedback, and manual update check.",
+   "proof": [
+    {"at": "app/view/setting_interface.py:30", "has": "class SettingInterface(ScrollArea)"},
+    {"at": "app/view/main_window.py:71", "has": "self.tr('Settings')"}
+   ]
+  },
+  {
+   "name": "Media stream parser",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": ["app/common/media_parser.py", "app/common/concurrent"],
+   "what": "Asynchronous M3U8 and MPEG-DASH parser executed on a Qt thread pool to inspect available video streams and detect live broadcasts.",
+   "proof": [
+    {"at": "app/common/media_parser.py:23", "has": "class MediaParser:"},
+    {"at": "app/common/concurrent/task_manager.py:86", "has": "class TaskExecutor(BaseTaskExecutor)"}
+   ]
+  },
+  {
+   "name": "Download orchestrator",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": [
+    "app/service/m3u8dl_service.py",
+    "app/service/download_task_service.py",
+    "app/service/speed_service.py",
+    "app/service/ffmpeg_service.py",
+    "app/common/utils.py"
+   ],
+   "what": "Orchestrates N_m3u8DL-RE child processes via QProcess, parses stdout progress and aggregate download speed, triggers FFmpeg cover capture, handles restarts/cancellations/deletions, and reveals files in the OS explorer.",
+   "proof": [
+    {"at": "app/service/m3u8dl_service.py:178", "has": "class M3U8DLService(QObject)"},
+    {"at": "app/service/download_task_service.py:14", "has": "class DownloadTaskService(QObject)"},
+    {"at": "app/service/ffmpeg_service.py:41", "has": "class FFmpegService(QObject)"}
+   ]
+  },
+  {
+   "name": "Update checker",
+   "type": "funzionalità",
+   "inside": "Desktop app",
+   "members": ["app/service/version_service.py"],
+   "what": "Checks the GitHub Releases API through the detected OS/environment proxy and compares the latest tag against the running version.",
+   "proof": [
+    {"at": "app/service/version_service.py:12", "has": "class VersionService:"},
+    {"at": "app/service/version_service.py:46", "has": "def hasNewVersion(self)"}
+   ]
+  },
+  {
+   "name": "Application config file",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": ["app/common/config.py", "store:config/config.json"],
+   "what": "JSON settings file (AppData/config.json or OS AppData/Fluent-M3U8/config.json) loaded and saved by QConfig for UI options, binary paths, and N_m3u8DL-RE defaults.",
+   "proof": [
+    {"at": "app/common/setting.py:29", "has": "CONFIG_FILE = CONFIG_FOLDER / \"config.json\""},
+    {"at": "app/common/config.py:89", "has": "qconfig.load(str(CONFIG_FILE.absolute()), cfg)"}
+   ]
+  },
+  {
+   "name": "Downloaded videos",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": ["app/common/database/entity/task.py::Task.videoPath", "store:filesystem/save_folder"],
+   "what": "User-selected download folder holding temporary segment folders and merged MP4 or TS video files.",
+   "proof": [
+    {"at": "app/common/config.py:42", "has": "saveFolder = ConfigItem"},
+    {"at": "app/common/database/entity/task.py:48", "has": "def videoPath(self)"}
+   ]
+  },
+  {
+   "name": "Cover images",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": ["app/common/database/entity/task.py::Task.coverPath", "store:filesystem/cover_folder"],
+   "what": "AppData/Cover folder holding JPEG first-frame thumbnails captured by FFmpeg for completed downloads.",
+   "proof": [
+    {"at": "app/common/setting.py:32", "has": "COVER_FOLDER = CONFIG_FOLDER / \"Cover\""},
+    {"at": "app/common/database/entity/task.py:70", "has": "def coverPath(self)"}
+   ]
+  },
+  {
+   "name": "Application and task logs",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": ["app/common/logger.py", "app/common/exception_handler.py", "store:filesystem/log_folder"],
+   "what": "AppData/Log folder holding application, database, cache, download, version, and per-task N_m3u8DL-RE output log files.",
+   "proof": [
+    {"at": "app/common/logger.py:9", "has": "LOG_FOLDER = CONFIG_FOLDER / \"Log\""},
+    {"at": "app/service/m3u8dl_service.py:218", "has": "Logger(\"Tasks/\" + currentTime"}
+   ]
+  },
+  {
+   "name": "Batch task file",
+   "type": "filesystem",
+   "inside": "Desktop app",
+   "members": ["app/service/m3u8dl_service.py::BatchM3U8FileParser", "store:filesystem/batch_txt"],
+   "what": "User-supplied text file with FileName,URL lines read to queue multiple video downloads at once.",
+   "proof": [
+    {"at": "app/service/m3u8dl_service.py:113", "has": "class BatchM3U8FileParser:"},
+    {"at": "app/service/m3u8dl_service.py:130", "has": "with open(file, encoding='utf-8')"}
+   ]
+  },
+
+  {
+   "name": "Download task",
+   "type": "entità",
+   "inside": "Task database",
+   "on": ["Task database"],
+   "members": ["app/common/database/entity/task.py", "store:sqlite/tbl_task"],
+   "what": "Persisted task entity (URL, live flag, filename, save folder, size, merge flags, command line, status, log path, timestamp) stored in table tbl_task.",
+   "proof": [
+    {"at": "app/common/database/entity/task.py:22", "has": "class Task(Entity):"},
+    {"at": "app/common/database/dao/task_dao.py:16", "has": "CREATE TABLE IF NOT EXISTS {self.table}"}
+   ]
+  },
+
+  {
+   "name": "Platform build workflows",
+   "type": "altro",
+   "inside": "Repository automation",
+   "on": ["Github Actions"],
+   "members": [
+    ".github/workflows/build-Windows.yml",
+    ".github/workflows/build-Linux.yml",
+    ".github/workflows/build-macOS-Apple.yml",
+    ".github/workflows/build-macOS-Intel.yml"
+   ],
+   "what": "Manual dispatch GitHub Actions workflows that build Windows, Linux, and macOS packages, bundle external CLI tools, and upload workflow artifacts.",
+   "proof": [
+    {"at": ".github/workflows/build-Windows.yml:4", "has": "workflow_dispatch:"},
+    {"at": ".github/workflows/build-Linux.yml:4", "has": "workflow_dispatch:"}
+   ]
+  },
+  {
+   "name": "Release workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "on": ["Github Actions"],
+   "members": [".github/workflows/release.yml"],
+   "what": "GitHub Actions workflow triggered on published releases that builds all platform bundles and uploads ZIP, Windows Setup EXE, and macOS DMG assets to the release.",
+   "proof": [
+    {"at": ".github/workflows/release.yml:4", "has": "release:"},
+    {"at": ".github/workflows/release.yml:75", "has": "softprops/action-gh-release@v2"}
+   ]
+  },
+
+  {
+   "name": "User",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["app/view/home_interface.py:152", "app/view/task_interface.py:98", "app/view/setting_interface.py:239"],
+   "what": "Desktop user who enters stream links or batch lists, starts and manages video downloads, and configures application preferences.",
+   "proof": [
+    {"at": "app/components/config_card.py:56", "has": "self.downloadButton = PrimaryPushButton"}
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [".github/workflows/release.yml:5", ".github/workflows/build-Windows.yml:4", "deploy.py:52"],
+   "what": "Project maintainer who triggers manual platform builds, runs local packaging, and publishes GitHub releases.",
+   "proof": [
+    {"at": ".github/workflows/release.yml:5", "has": "types: [published]"}
+   ]
+  },
+  {
+   "name": "Windows PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["app/common/config.py:35", "app/common/utils.py:70", "deploy.py:5", "Fluent-M3U8.iss:29"],
+   "what": "Windows desktop device running Fluent M3U8, with Explorer file selection, registry proxy lookup, and Inno Setup packaging.",
+   "proof": [
+    {"at": "deploy.py:5", "has": "sys.platform == \"win32\""}
+   ]
+  },
+  {
+   "name": "macOS computer",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["Fluent-M3U8.py:28", "app/common/speed_badge/mac.py:4", "app/view/main_window.py:104", "deploy.py:26"],
+   "what": "macOS desktop device running Fluent M3U8, with native menu bar, AppKit Dock speed badge, Finder selection via osascript, scutil proxy lookup, and DMG bundles.",
+   "proof": [
+    {"at": "Fluent-M3U8.py:28", "has": "sys.platform == \"darwin\""}
+   ]
+  },
+  {
+   "name": "Linux PC",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["app/common/speed_badge/__init__.py:8", "deploy.py:44", ".github/workflows/build-Linux.yml:11"],
+   "what": "Linux desktop device running Fluent M3U8, with http_proxy environment lookup, QDesktopServices file opening, and PyInstaller builds.",
+   "proof": [
+    {"at": ".github/workflows/build-Linux.yml:11", "has": "runs-on: ubuntu-20.04"}
+   ]
+  },
+  {
+   "name": "SQLite",
+   "type": "database",
+   "position": "external",
+   "registry": "sqlite",
+   "family": "provider",
+   "role": "embedded relational database engine",
+   "mode": "Qt QSQLITE driver persisting tasks to local database.db",
+   "evidence": ["app/common/database/db_initializer.py:20", "app/common/setting.py:30"],
+   "what": "Embedded SQLite engine used via PySide6 QtSql to persist download task records.",
+   "proof": [
+    {"at": "app/common/database/db_initializer.py:20", "has": "QSqlDatabase.addDatabase('QSQLITE'"}
+   ]
+  },
+  {
+   "name": "N_m3u8DL-RE",
+   "type": "altro",
+   "position": "external",
+   "family": "provider",
+   "role": "stream download and live recording CLI tool",
+   "mode": "local child process started via QProcess with CLI flags and stdout progress parsing",
+   "evidence": ["app/common/config.py:43", "app/service/m3u8dl_service.py:226", "app/service/m3u8dl_service.py:233"],
+   "what": "External cross-platform M3U8/MPD/ISM command-line downloader placed in tools/ and spawned for every download task.",
+   "proof": [
+    {"at": "app/common/config.py:43", "has": "tools/N_m3u8DL-RE"},
+    {"at": "app/service/m3u8dl_service.py:233", "has": "process.start(self.downloaderPath, options)"}
+   ]
+  },
+  {
+   "name": "FFmpeg",
+   "type": "altro",
+   "position": "external",
+   "registry": "ffmpeg",
+   "family": "provider",
+   "role": "video thumbnail extractor and optional decryption/muxing tool",
+   "mode": "local child process invoked through ffmpeg-python subprocess and configured for N_m3u8DL-RE",
+   "evidence": ["app/common/config.py:44", "app/service/ffmpeg_service.py:50", "app/components/config_card.py:610"],
+   "what": "External FFmpeg binary used to capture a first-frame JPEG cover after downloads complete and optionally passed as decryption/mux engine.",
+   "proof": [
+    {"at": "app/service/ffmpeg_service.py:50", "has": "ffmpeg.input(str(videoPath), ss=0)"}
+   ]
+  },
+  {
+   "name": "Media stream servers",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "remote hosts serving HLS/DASH playlists and media segments",
+   "mode": "HTTP GET manifest parsing in Python and segment downloading by N_m3u8DL-RE",
+   "evidence": ["app/common/media_parser.py:83", "app/common/media_parser.py:122", "app/service/m3u8dl_service.py:233"],
+   "what": "Arbitrary user-provided remote HTTP servers hosting M3U8, M3U, or MPD manifests and video/audio/subtitle segments.",
+   "proof": [
+    {"at": "app/common/media_parser.py:83", "has": "m3u8.load(self.url, timeout=3)"},
+    {"at": "app/common/media_parser.py:122", "has": "MPEGDASHParser.parse(self.url)"}
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "release update API, tool archive host, issue tracker, and release distribution",
+   "mode": "HTTPS REST request for latest release, browser links, and CI downloads/uploads",
+   "evidence": [
+    "app/service/version_service.py:23",
+    "app/common/setting.py:16",
+    "app/common/setting.py:17",
+    "app/components/info_card.py:26",
+    ".github/workflows/release.yml:34",
+    ".github/workflows/release.yml:67",
+    ".github/workflows/release.yml:75"
+   ],
+   "what": "Hosts the Fluent-M3U8 repository, Releases API for update checks, issue tracker, N_m3u8DL-RE repository page, Fluent-M3U8-Tools archives, and Inno Setup translation files.",
+   "proof": [
+    {"at": "app/service/version_service.py:23", "has": "https://api.github.com/repos/zhiyiYo/Fluent-M3U8/releases/latest"},
+    {"at": ".github/workflows/release.yml:34", "has": "github.com/zhiyiYo/Fluent-M3U8-Tools/releases"}
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI/CD runner for desktop builds and releases",
+   "mode": "workflow files triggered manually or on published releases",
+   "evidence": [
+    ".github/workflows/release.yml:1",
+    ".github/workflows/build-Windows.yml:1",
+    ".github/workflows/build-Linux.yml:1",
+    ".github/workflows/build-macOS-Apple.yml:1",
+    ".github/workflows/build-macOS-Intel.yml:1"
+   ],
+   "what": "Runs Windows, macOS, and Linux packaging jobs and uploads artifacts and GitHub release assets.",
+   "proof": [
+    {"at": ".github/workflows/release.yml:12", "has": "runs-on: windows-2019"}
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Python package index for dependencies and packagers",
+   "mode": "pip install during CI builds and local setup",
+   "evidence": [".github/workflows/release.yml:24", ".github/workflows/build-Linux.yml:23"],
+   "what": "Default Python package repository from which pip installs PySide6, QFluentWidgets, parsers, Nuitka, and PyInstaller.",
+   "proof": [
+    {"at": ".github/workflows/release.yml:24", "has": "pip install -r requirements.txt"}
+   ]
+  },
+  {
+   "name": "Fluent M3U8 website",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "official product documentation site",
+   "mode": "browser links opened from Settings and macOS Help menu",
+   "evidence": ["app/common/setting.py:14", "app/view/setting_interface.py:124", "app/view/main_window.py:111"],
+   "what": "Documentation website at https://fluent-m3u8.org opened in the user's browser.",
+   "proof": [
+    {"at": "app/common/setting.py:14", "has": "HELP_URL = \"https://fluent-m3u8.org\""}
+   ]
+  },
+  {
+   "name": "Afdian",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "sponsorship page for Simplified Chinese users",
+   "mode": "browser link opened from Sponsor navigation or macOS Help menu",
+   "evidence": ["app/common/setting.py:19", "app/view/main_window.py:221"],
+   "what": "Creator sponsorship page at https://afdian.com/a/zhiyiYo opened when the UI language is zh_CN.",
+   "proof": [
+    {"at": "app/view/main_window.py:221", "has": "openUrl(AFDIAN_URL)"}
+   ]
+  },
+  {
+   "name": "Ko-fi",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "sponsorship page for non-zh_CN users",
+   "mode": "browser link opened from Sponsor navigation or macOS Help menu",
+   "evidence": ["app/common/setting.py:21", "app/view/main_window.py:223"],
+   "what": "Creator sponsorship page at https://ko-fi.com/zhiyiyo opened when the UI language is not zh_CN.",
+   "proof": [
+    {"at": "app/view/main_window.py:223", "has": "openUrl(KOFI_URL)"}
+   ]
+  },
+  {
+   "name": "Bilibili",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "video tutorial hosting",
+   "mode": "browser link opened from macOS Help menu",
+   "evidence": ["app/common/setting.py:20", "app/view/main_window.py:113"],
+   "what": "Video tutorial hosted on Bilibili opened from the macOS menu bar Help menu.",
+   "proof": [
+    {"at": "app/view/main_window.py:113", "has": "openUrl(VIDEO_URL)"}
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Stream preview inspection",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "Home", "Media stream parser", "Media stream servers"],
+   "arrows": [
+    {"from": "User", "to": "Home", "data": "M3U8 or MPD URL typed into Download URL input", "kind": "attiva", "cite": "app/components/config_card.py:192", "has": "urlLineEdit.textChanged.connect(self._onUrlChanged)"},
+    {"from": "Home", "to": "Media stream parser", "data": "stream URL for asynchronous playlist inspection", "kind": "chiama", "cite": "app/components/config_card.py:155", "has": "TaskExecutor.runTask(self.mediaParser.getStreamInfos)"},
+    {"from": "Media stream parser", "to": "Media stream servers", "data": "HTTP request for M3U8 or MPD manifest", "kind": "chiama", "cite": "app/common/media_parser.py:83", "has": "m3u8.load(self.url, timeout=3)"},
+    {"from": "Media stream parser", "to": "Home", "data": "list of StreamInfo resolutions, codecs, and frame rates", "kind": "trasferisce", "cite": "app/components/config_card.py:157", "has": "def _onStreamInfosFetched"},
+    {"from": "Home", "to": "User", "data": "populated stream quality dropdown options", "kind": "trasferisce", "cite": "app/components/config_card.py:176", "has": "streamInfoComboBox.addItem"}
+   ],
+   "entries": [
+    {"node": "Home", "kind": "controllo dell'interfaccia", "what": "Download URL text change with supported .m3u8, .m3u, or .mpd suffix"}
+   ],
+   "effects": [
+    {"node": "Home", "kind": "shown value", "what": "Stream Info combo box displays parsed resolutions, codecs, and frame rates or resets to Default"}
+   ]
+  },
+  {
+   "name": "Single video download",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "User",
+    "Home",
+    "Download orchestrator",
+    "Media stream parser",
+    "Media stream servers",
+    "Application config file",
+    "Application and task logs",
+    "N_m3u8DL-RE",
+    "Downloaded videos",
+    "FFmpeg",
+    "Cover images",
+    "Task",
+    "Main window",
+    "Download task"
+   ],
+   "arrows": [
+    {"from": "User", "to": "Home", "data": "click on Download button", "kind": "attiva", "cite": "app/view/home_interface.py:152", "has": "downloadButton.clicked.connect(self._onDownloadButtonClicked)"},
+    {"from": "Home", "to": "Download orchestrator", "data": "assembled CLI options from basic, live, decryption, mux, proxy, and advanced cards", "kind": "chiama", "cite": "app/view/home_interface.py:102", "has": "m3u8Service.download(options, self.basicSettingCard.mediaParser)"},
+    {"from": "Download orchestrator", "to": "Media stream parser", "data": "live stream detection query", "kind": "chiama", "cite": "app/service/m3u8dl_service.py:207", "has": "TaskExecutor.runTask(parser.isLive)"},
+    {"from": "Media stream parser", "to": "Media stream servers", "data": "manifest fetch when not already cached", "kind": "chiama", "cite": "app/common/media_parser.py:106", "has": "self._parse()"},
+    {"from": "Application config file", "to": "Download orchestrator", "data": "N_m3u8DL-RE path, FFmpeg path, and keepImageSegments setting", "kind": "legge", "cite": "app/service/m3u8dl_service.py:342", "has": "cfg.get(cfg.m3u8dlPath)"},
+    {"from": "Download orchestrator", "to": "Application and task logs", "data": "download command and merged process output log", "kind": "scrive", "cite": "app/service/m3u8dl_service.py:223", "has": "taskLogger.info(message)"},
+    {"from": "Download orchestrator", "to": "N_m3u8DL-RE", "data": "download CLI arguments and optional RE_KEEP_IMAGE_SEGMENTS env var", "kind": "chiama", "cite": "app/service/m3u8dl_service.py:233", "has": "process.start(self.downloaderPath, options)"},
+    {"from": "N_m3u8DL-RE", "to": "Media stream servers", "data": "HTTP requests for playlist and media segments", "kind": "chiama", "cite": "app/service/m3u8dl_service.py:233", "has": "process.start(self.downloaderPath, options)"},
+    {"from": "N_m3u8DL-RE", "to": "Downloaded videos", "data": "temporary segment chunks and merged MP4 or TS video file", "kind": "scrive", "cite": "app/components/config_card.py:203", "has": "M3U8DLCommand.SAVE_DIR.command"},
+    {"from": "N_m3u8DL-RE", "to": "Download orchestrator", "data": "stdout progress lines for VOD chunks or live recording status", "kind": "trasferisce", "cite": "app/service/m3u8dl_service.py:251", "has": "process.readAllStandardOutput()"},
+    {"from": "Download orchestrator", "to": "Task", "data": "downloadCreated, downloadProgressChanged, downloadFinished, and coverSaved signals", "kind": "trasferisce", "cite": "app/view/task_interface.py:107", "has": "m3u8Service.downloadCreated.connect"},
+    {"from": "Downloaded videos", "to": "FFmpeg", "data": "completed video file read for first-frame extraction", "kind": "legge", "cite": "app/service/ffmpeg_service.py:50", "has": "ffmpeg.input(str(videoPath), ss=0)"},
+    {"from": "Download orchestrator", "to": "FFmpeg", "data": "cover frame capture command on normal exit", "kind": "chiama", "cite": "app/service/m3u8dl_service.py:305", "has": "TaskExecutor.runTask(ffmpegService.saveVideoCover"},
+    {"from": "FFmpeg", "to": "Cover images", "data": "JPEG thumbnail saved under AppData/Cover", "kind": "scrive", "cite": "app/service/ffmpeg_service.py:50", "has": "output(str(savePath), vframes=1"},
+    {"from": "Cover images", "to": "Task", "data": "extracted cover thumbnail displayed on finished task card", "kind": "legge", "cite": "app/components/task_card.py:272", "has": "imageLabel.setImage(str(self.task.coverPath))"},
+    {"from": "Download orchestrator", "to": "Download task", "data": "finished or failed task record inserted into tbl_task", "kind": "scrive", "cite": "app/service/m3u8dl_service.py:317", "has": "sqlRequest(\"taskService\", \"add\", task=task)"},
+    {"from": "Download orchestrator", "to": "Main window", "data": "completion or failure status for system tray notification", "kind": "trasferisce", "cite": "app/view/main_window.py:60", "has": "m3u8Service.downloadFinished.connect(self.onDownloadFinished)"},
+    {"from": "Task", "to": "User", "data": "live progress bar, speed, macOS Dock badge, and completed/failed card", "kind": "trasferisce", "cite": "app/view/task_interface.py:79", "has": "card.setInfo(info)"},
+    {"from": "Main window", "to": "User", "data": "OS system tray notification when task finishes or fails", "kind": "trasferisce", "cite": "app/view/main_window.py:182", "has": "systemTrayIcon.showMessage"}
+   ],
+   "entries": [
+    {"node": "Home", "kind": "controllo dell'interfaccia", "what": "Download button on BasicConfigCard"}
+   ],
+   "effects": [
+    {"node": "Downloaded videos", "kind": "state change", "what": "merged MP4 or TS video written to Save Folder"},
+    {"node": "Cover images", "kind": "state change", "what": "JPEG video thumbnail written to AppData/Cover"},
+    {"node": "Download task", "kind": "state change", "what": "task row inserted into tbl_task with SUCCESS or FAILED status"},
+    {"node": "Application and task logs", "kind": "state change", "what": "download command and N_m3u8DL-RE output written to download.log and Tasks/<timestamp>.log"},
+    {"node": "Task", "kind": "shown value", "what": "task moves from Downloading tab to Finished or Failed tab"}
+   ]
+  },
+  {
+   "name": "Batch download from text file",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "Main window", "Home", "Batch task file", "Download orchestrator", "N_m3u8DL-RE", "Task"],
+   "arrows": [
+    {"from": "User", "to": "Main window", "data": "File -> Open File action on macOS selecting a .txt batch file", "kind": "attiva", "cite": "app/view/main_window.py:108", "has": "openFileAct.triggered.connect(self.openFile)"},
+    {"from": "Main window", "to": "Home", "data": "selected batch file path set in Download URL input", "kind": "chiama", "cite": "app/view/main_window.py:231", "has": "homeInterface.setDownloadLink(path)"},
+    {"from": "User", "to": "Home", "data": "drag-and-drop of .txt file and click on Download button", "kind": "attiva", "cite": "app/view/home_interface.py:145", "has": "path.lower().endswith(\".txt\")"},
+    {"from": "Batch task file", "to": "Home", "data": "parsed (fileName, url) pairs from comma-separated lines", "kind": "legge", "cite": "app/components/config_card.py:232", "has": "BatchM3U8FileParser().parse(url)"},
+    {"from": "Home", "to": "Download orchestrator", "data": "one download invocation per parsed entry", "kind": "chiama", "cite": "app/view/home_interface.py:102", "has": "m3u8Service.download(options"},
+    {"from": "Download orchestrator", "to": "N_m3u8DL-RE", "data": "one child process per batch item", "kind": "chiama", "cite": "app/service/m3u8dl_service.py:233", "has": "process.start(self.downloaderPath, options)"},
+    {"from": "Download orchestrator", "to": "Task", "data": "downloadCreated signal for each batch task", "kind": "trasferisce", "cite": "app/service/m3u8dl_service.py:238", "has": "self.downloadCreated.emit(task)"},
+    {"from": "Task", "to": "User", "data": "batch downloading cards displayed in Downloading tab", "kind": "trasferisce", "cite": "app/view/task_interface.py:62", "has": "downloadingTaskView.addTask(task)"}
+   ],
+   "entries": [
+    {"node": "Home", "kind": "controllo dell'interfaccia", "what": "Drop .txt file (or type path) and click Download"},
+    {"node": "Main window", "kind": "controllo dell'interfaccia", "what": "macOS File -> Open File menu action"}
+   ],
+   "effects": [
+    {"node": "N_m3u8DL-RE", "kind": "state change", "what": "one N_m3u8DL-RE process spawned for each line in the text file"},
+    {"node": "Task", "kind": "shown value", "what": "downloading task cards added for each queued item"}
+   ]
+  },
+  {
+   "name": "Live stream recording stop",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "Task", "Download orchestrator", "N_m3u8DL-RE", "Downloaded videos", "FFmpeg", "Cover images", "Download task"],
+   "arrows": [
+    {"from": "User", "to": "Task", "data": "click on Stop recording button and confirmation", "kind": "attiva", "cite": "app/components/task_card.py:504", "has": "stopButton.clicked.connect(self._onStopButtonClicked)"},
+    {"from": "Task", "to": "Download orchestrator", "data": "request to finish live recording task", "kind": "chiama", "cite": "app/components/task_card.py:515", "has": "downloadTaskService.finishLiveRecordingTask(self.task)"},
+    {"from": "Download orchestrator", "to": "N_m3u8DL-RE", "data": "termination signal to stop live recording process", "kind": "chiama", "cite": "app/service/m3u8dl_service.py:361", "has": "process.terminate()"},
+    {"from": "Download orchestrator", "to": "Downloaded videos", "data": "removal of temporary segment folder", "kind": "scrive", "cite": "app/service/download_task_service.py:38", "has": "self._removeTmpFolder(task)"},
+    {"from": "Downloaded videos", "to": "FFmpeg", "data": "recorded video file for cover thumbnail capture", "kind": "legge", "cite": "app/service/ffmpeg_service.py:50", "has": "ffmpeg.input(str(videoPath), ss=0)"},
+    {"from": "Download orchestrator", "to": "FFmpeg", "data": "cover capture invoked during normal-exit finish handler", "kind": "chiama", "cite": "app/service/m3u8dl_service.py:305", "has": "ffmpegService.saveVideoCover"},
+    {"from": "FFmpeg", "to": "Cover images", "data": "JPEG cover thumbnail", "kind": "scrive", "cite": "app/service/ffmpeg_service.py:50", "has": "output(str(savePath), vframes=1"},
+    {"from": "Download orchestrator", "to": "Download task", "data": "completed live recording record persisted in tbl_task", "kind": "scrive", "cite": "app/service/m3u8dl_service.py:317", "has": "sqlRequest(\"taskService\", \"add\", task=task)"}
+   ],
+   "entries": [
+    {"node": "Task", "kind": "controllo dell'interfaccia", "what": "Stop recording button on LiveDownloadingTaskCard"}
+   ],
+   "effects": [
+    {"node": "N_m3u8DL-RE", "kind": "state change", "what": "live recording child process terminated"},
+    {"node": "Download task", "kind": "state change", "what": "recorded task saved to tbl_task"},
+    {"node": "Downloaded videos", "kind": "state change", "what": "temporary recording folder deleted"}
+   ]
+  },
+  {
+   "name": "Task history loading and inspection",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "Main window", "Task database", "Download task", "Task", "Cover images", "Download orchestrator", "Downloaded videos", "Application and task logs"],
+   "arrows": [
+    {"from": "Main window", "to": "Task database", "data": "database connection initialization and tbl_task creation at startup", "kind": "chiama", "cite": "app/view/main_window.py:96", "has": "DBInitializer.init()"},
+    {"from": "Task", "to": "Task database", "data": "asynchronous listBy queries for SUCCESS and FAILED tasks", "kind": "chiama", "cite": "app/view/task_interface.py:303", "has": "sqlRequest("},
+    {"from": "Download task", "to": "Task database", "data": "SQL SELECT rows mapped to Task entities", "kind": "legge", "cite": "app/common/database/service/task_service.py:26", "has": "return self.taskDao.listBy(**condition)"},
+    {"from": "Task database", "to": "Task", "data": "persisted finished and failed task records ordered by createTime", "kind": "trasferisce", "cite": "app/view/task_interface.py:312", "has": "def _loadTasks(self, tasks: List[Task])"},
+    {"from": "Cover images", "to": "Task", "data": "saved JPEG thumbnails loaded onto finished cards", "kind": "legge", "cite": "app/components/task_card.py:235", "has": "if self.task.coverPath.exists():"},
+    {"from": "Task", "to": "User", "data": "rendered finished and failed task cards", "kind": "trasferisce", "cite": "app/view/task_interface.py:317", "has": "self.addTask(task)"},
+    {"from": "User", "to": "Task", "data": "click on Show in folder or View log action on a task card", "kind": "attiva", "cite": "app/components/task_card.py:293", "has": "openFolderButton.clicked.connect(self._onOpenButtonClicked)"},
+    {"from": "Task", "to": "Download orchestrator", "data": "request to reveal downloaded video in OS file manager", "kind": "chiama", "cite": "app/components/task_card.py:276", "has": "downloadTaskService.showInFolder(self.task)"},
+    {"from": "Downloaded videos", "to": "Download orchestrator", "data": "existence check and resolved path of MP4 or TS file", "kind": "legge", "cite": "app/service/download_task_service.py:27", "has": "showInFolder(task.availableVideoPath())"},
+    {"from": "Application and task logs", "to": "Task", "data": "per-task log file opened via OS default viewer", "kind": "legge", "cite": "app/components/task_card.py:374", "has": "openUrl(self.task.logFile)"}
+   ],
+   "entries": [
+    {"node": "Main window", "kind": "avvio di un processo", "what": "Application startup initializes Task database and loads saved Finished/Failed tasks"},
+    {"node": "Task", "kind": "controllo dell'interfaccia", "what": "Show in folder or View log button on task cards"}
+   ],
+   "effects": [
+    {"node": "Task", "kind": "shown value", "what": "Finished and Failed tabs populated from SQLite with thumbnails"},
+    {"node": "Download orchestrator", "kind": "shown value", "what": "OS file manager opened on the downloaded video or error toast if deleted"}
+   ]
+  },
+  {
+   "name": "Task restart",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "Task", "Download orchestrator", "N_m3u8DL-RE"],
+   "arrows": [
+    {"from": "User", "to": "Task", "data": "click on Restart button on a finished/failed card or multi-select bar", "kind": "attiva", "cite": "app/components/task_card.py:295", "has": "redownloadButton.clicked.connect(self.redownload)"},
+    {"from": "Task", "to": "Download orchestrator", "data": "stored task command line for re-execution", "kind": "chiama", "cite": "app/view/task_interface.py:131", "has": "downloadTaskService.redownload(task)"},
+    {"from": "Download orchestrator", "to": "N_m3u8DL-RE", "data": "new child process spawned with original command options", "kind": "chiama", "cite": "app/service/download_task_service.py:23", "has": "return m3u8Service.download(options)"},
+    {"from": "Download orchestrator", "to": "Task", "data": "new downloading task card signal", "kind": "trasferisce", "cite": "app/service/m3u8dl_service.py:238", "has": "self.downloadCreated.emit(task)"}
+   ],
+   "entries": [
+    {"node": "Task", "kind": "controllo dell'interfaccia", "what": "Restart button on SuccessTaskCard, FailedTaskCard, or TaskCommandBarView"}
+   ],
+   "effects": [
+    {"node": "N_m3u8DL-RE", "kind": "state change", "what": "new download process launched for the selected task"},
+    {"node": "Task", "kind": "shown value", "what": "restarted task appears in Downloading tab"}
+   ]
+  },
+  {
+   "name": "Task deletion",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["User", "Task", "Download orchestrator", "N_m3u8DL-RE", "Download task", "Downloaded videos"],
+   "arrows": [
+    {"from": "User", "to": "Task", "data": "click on Delete button and confirmation with optional Remove file checkbox", "kind": "attiva", "cite": "app/components/task_card.py:66", "has": "DeleteTaskDialog(self.window()"},
+    {"from": "Task", "to": "Download orchestrator", "data": "task removal request with deleteFile flag", "kind": "chiama", "cite": "app/components/task_card.py:286", "has": "downloadTaskService.removedSuccessTask(self.task, deleteFile)"},
+    {"from": "Download orchestrator", "to": "N_m3u8DL-RE", "data": "process termination when deleting an active download", "kind": "chiama", "cite": "app/service/download_task_service.py:31", "has": "m3u8Service.terminateTask(task)"},
+    {"from": "Download orchestrator", "to": "Download task", "data": "DELETE by task id in tbl_task for finished or failed tasks", "kind": "scrive", "cite": "app/service/download_task_service.py:42", "has": "sqlRequest(\"taskService\", \"removeById\", id=task.id)"},
+    {"from": "Download orchestrator", "to": "Downloaded videos", "data": "optional deletion of video file or temporary segment directory", "kind": "scrive", "cite": "app/service/download_task_service.py:45", "has": "removeFile(task.availableVideoPath())"}
+   ],
+   "entries": [
+    {"node": "Task", "kind": "controllo dell'interfaccia", "what": "Delete button on task card or multi-select command bar"}
+   ],
+   "effects": [
+    {"node": "Download task", "kind": "state change", "what": "task row deleted from tbl_task"},
+    {"node": "Downloaded videos", "kind": "state change", "what": "video file or temporary directory deleted when Remove file is checked"},
+    {"node": "N_m3u8DL-RE", "kind": "state change", "what": "running child process terminated when removing an active download"}
+   ]
+  },
+  {
+   "name": "Application settings configuration",
+   "area": "funzioni principali",
+   "types": ["funzionale", "dati"],
+   "nodes": ["User", "Settings", "Home", "Application config file", "Main window"],
+   "arrows": [
+    {"from": "Application config file", "to": "Main window", "data": "saved DPI scale, UI language, and startup update toggle loaded at boot", "kind": "legge", "cite": "Fluent-M3U8.py:20", "has": "cfg.get(cfg.dpiScale)"},
+    {"from": "User", "to": "Settings", "data": "changes to theme, accent color, zoom, language, tool paths, or update toggle", "kind": "attiva", "cite": "app/view/setting_interface.py:239", "has": "m3u8dlPathCard.clicked.connect(self._onM3U8DLPathCardClicked)"},
+    {"from": "Settings", "to": "Application config file", "data": "updated personalization, binary paths, and update preferences", "kind": "scrive", "cite": "app/view/setting_interface.py:211", "has": "cfg.set(cfg.m3u8dlPath, path)"},
+    {"from": "User", "to": "Home", "data": "changes to save folder, thread count, proxy, decryption, mux, and advanced options", "kind": "attiva", "cite": "app/components/config_card.py:195", "has": "saveFolderButton.clicked.connect(self._chooseSaveFolder)"},
+    {"from": "Home", "to": "Application config file", "data": "updated download defaults saved via QConfig", "kind": "scrive", "cite": "app/components/config_card.py:184", "has": "cfg.set(cfg.saveFolder, folder)"}
+   ],
+   "entries": [
+    {"node": "Main window", "kind": "avvio di un processo", "what": "Application boot reads config.json"},
+    {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Settings cards for appearance, tool paths, and updates"},
+    {"node": "Home", "kind": "controllo dell'interfaccia", "what": "Download option cards persisting defaults"}
+   ],
+   "effects": [
+    {"node": "Application config file", "kind": "state change", "what": "config.json updated with new user preferences"},
+    {"node": "Main window", "kind": "shown value", "what": "theme, accent color, language, and scaling applied"}
+   ]
+  },
+  {
+   "name": "Application update check",
+   "area": "integrazioni esterne",
+   "types": ["funzionale", "operativo"],
+   "nodes": ["User", "Settings", "Application config file", "Main window", "Update checker", "GitHub"],
+   "arrows": [
+    {"from": "Application config file", "to": "Main window", "data": "checkUpdateAtStartUp flag checked after window initialization", "kind": "legge", "cite": "app/view/main_window.py:215", "has": "if cfg.get(cfg.checkUpdateAtStartUp):"},
+    {"from": "User", "to": "Settings", "data": "click on Check update button on About card", "kind": "attiva", "cite": "app/view/setting_interface.py:247", "has": "aboutCard.clicked.connect(signalBus.checkUpdateSig)"},
+    {"from": "Settings", "to": "Main window", "data": "checkUpdateSig signal", "kind": "chiama", "cite": "app/view/main_window.py:58", "has": "signalBus.checkUpdateSig.connect(self.checkUpdate)"},
+    {"from": "Main window", "to": "Update checker", "data": "asynchronous hasNewVersion check on thread pool", "kind": "chiama", "cite": "app/view/main_window.py:162", "has": "TaskExecutor.runTask(self.versionManager.hasNewVersion)"},
+    {"from": "Update checker", "to": "GitHub", "data": "GET request for latest Fluent-M3U8 release metadata using system proxy", "kind": "chiama", "cite": "app/service/version_service.py:34", "has": "requests.get(url, headers=headers"},
+    {"from": "Update checker", "to": "Main window", "data": "boolean indicating whether a newer release tag exists", "kind": "trasferisce", "cite": "app/view/main_window.py:163", "has": "self.onVersionInfoFetched(success, ignore)"},
+    {"from": "Main window", "to": "User", "data": "update availability message box", "kind": "trasferisce", "cite": "app/view/main_window.py:167", "has": "self.tr('Updates available')"},
+    {"from": "Main window", "to": "GitHub", "data": "browser launch to releases page when user confirms download", "kind": "chiama", "cite": "app/view/main_window.py:171", "has": "openUrl(RELEASE_URL)"}
+   ],
+   "entries": [
+    {"node": "Main window", "kind": "avvio di un processo", "what": "Automatic update check on startup when CheckUpdateAtStartUp is enabled"},
+    {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Check update button in About group"}
+   ],
+   "effects": [
+    {"node": "Main window", "kind": "shown value", "what": "MessageBox announcing available version or confirming latest version"},
+    {"node": "GitHub", "kind": "shown value", "what": "Releases page opened in system browser on user confirmation"}
+   ]
+  },
+  {
+   "name": "External help, feedback, and sponsorship links",
+   "area": "integrazioni esterne",
+   "types": ["funzionale"],
+   "nodes": ["User", "Main window", "Settings", "Home", "Fluent M3U8 website", "GitHub", "Afdian", "Ko-fi", "Bilibili"],
+   "arrows": [
+    {"from": "User", "to": "Main window", "data": "click on Sponsor navigation item or macOS Help menu items", "kind": "attiva", "cite": "app/view/main_window.py:69", "has": "'sponsor', FIF.HEART"},
+    {"from": "Main window", "to": "Fluent M3U8 website", "data": "documentation page opened via system browser", "kind": "chiama", "cite": "app/view/main_window.py:111", "has": "openUrl(DOC_URL)"},
+    {"from": "Main window", "to": "Bilibili", "data": "video tutorial URL opened via system browser on macOS", "kind": "chiama", "cite": "app/view/main_window.py:113", "has": "openUrl(VIDEO_URL)"},
+    {"from": "Main window", "to": "GitHub", "data": "issue tracker opened from macOS Help menu", "kind": "chiama", "cite": "app/view/main_window.py:114", "has": "openUrl(FEEDBACK_URL)"},
+    {"from": "Main window", "to": "Afdian", "data": "sponsorship URL opened when UI language is zh_CN", "kind": "chiama", "cite": "app/view/main_window.py:221", "has": "openUrl(AFDIAN_URL)"},
+    {"from": "Main window", "to": "Ko-fi", "data": "sponsorship URL opened when UI language is not zh_CN", "kind": "chiama", "cite": "app/view/main_window.py:223", "has": "openUrl(KOFI_URL)"},
+    {"from": "User", "to": "Settings", "data": "click on Open help page or Provide feedback cards", "kind": "attiva", "cite": "app/view/setting_interface.py:123", "has": "self.helpCard = HyperlinkCard"},
+    {"from": "Settings", "to": "Fluent M3U8 website", "data": "help URL opened from HyperlinkCard", "kind": "chiama", "cite": "app/view/setting_interface.py:124", "has": "HELP_URL,"},
+    {"from": "Settings", "to": "GitHub", "data": "issue tracker opened from Provide feedback card", "kind": "chiama", "cite": "app/view/setting_interface.py:251", "has": "QDesktopServices.openUrl(QUrl(FEEDBACK_URL))"},
+    {"from": "User", "to": "Home", "data": "click on Nilaoda hyperlink in M3U8DL info card", "kind": "attiva", "cite": "app/components/info_card.py:25", "has": "self.companyLabel = HyperlinkLabel"},
+    {"from": "Home", "to": "GitHub", "data": "N_m3u8DL-RE repository opened in system browser", "kind": "chiama", "cite": "app/components/info_card.py:26", "has": "https://github.com/nilaoda/N_m3u8DL-RE"}
+   ],
+   "entries": [
+    {"node": "Main window", "kind": "controllo dell'interfaccia", "what": "Sponsor navigation button and macOS Help menu actions"},
+    {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Open help page and Provide feedback cards"},
+    {"node": "Home", "kind": "controllo dell'interfaccia", "what": "Nilaoda hyperlink on M3U8DL info card"}
+   ],
+   "effects": [
+    {"node": "Fluent M3U8 website", "kind": "shown value", "what": "documentation site opened in browser"},
+    {"node": "GitHub", "kind": "shown value", "what": "issues or N_m3u8DL-RE repository page opened in browser"},
+    {"node": "Afdian", "kind": "shown value", "what": "Afdian sponsor page opened for zh_CN"},
+    {"node": "Ko-fi", "kind": "shown value", "what": "Ko-fi sponsor page opened for other locales"},
+    {"node": "Bilibili", "kind": "shown value", "what": "video tutorial opened on macOS"}
+   ]
+  },
+  {
+   "name": "Single-instance activation",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["User", "Main window", "Home"],
+   "arrows": [
+    {"from": "User", "to": "Main window", "data": "launch of a second Fluent M3U8 process or System Tray Show panel click", "kind": "attiva", "cite": "app/common/application.py:31", "has": "if self.memory.attach():"},
+    {"from": "Main window", "to": "Main window", "data": "show message or CLI args forwarded over QLocalSocket to existing QLocalServer", "kind": "chiama", "cite": "app/common/application.py:49", "has": "signalBus.appMessageSig.emit"},
+    {"from": "Main window", "to": "Home", "data": "navigation switch to Home when a non-show CLI message arrives", "kind": "chiama", "cite": "app/view/main_window.py:140", "has": "self.switchTo(self.homeInterface)"},
+    {"from": "Main window", "to": "User", "data": "existing window restored and raised to front", "kind": "trasferisce", "cite": "app/view/main_window.py:136", "has": "self.raise_()"}
+   ],
+   "entries": [
+    {"node": "Main window", "kind": "avvio di un processo", "what": "Second process attaches to QSharedMemory and sends message over QLocalSocket"},
+    {"node": "Main window", "kind": "controllo dell'interfaccia", "what": "System tray menu Show panel action"}
+   ],
+   "effects": [
+    {"node": "Main window", "kind": "shown value", "what": "running window is restored and focused instead of launching a duplicate instance"}
+   ]
+  },
+  {
+   "name": "Unhandled exception logging and reporting",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["Main window", "Application and task logs", "User", "GitHub"],
+   "arrows": [
+    {"from": "Main window", "to": "Application and task logs", "data": "unhandled exception traceback logged by sys.excepthook", "kind": "scrive", "cite": "app/common/application.py:76", "has": "SingletonApplication.logger.error(\"Unhandled exception\""},
+    {"from": "Main window", "to": "User", "data": "traceback copied to clipboard and error reporting MessageBox shown", "kind": "trasferisce", "cite": "app/view/main_window.py:123", "has": "Unhandled exception occurred"},
+    {"from": "User", "to": "Main window", "data": "confirmation to report the error", "kind": "attiva", "cite": "app/view/main_window.py:151", "has": "if w.exec() and yesSlot is not None:"},
+    {"from": "Main window", "to": "GitHub", "data": "issue tracker opened in browser for bug reporting", "kind": "chiama", "cite": "app/view/main_window.py:127", "has": "openUrl(FEEDBACK_URL)"}
+   ],
+   "entries": [
+    {"node": "Main window", "kind": "evento del sistema operativo", "what": "Uncaught Python exception triggers sys.excepthook"}
+   ],
+   "effects": [
+    {"node": "Application and task logs", "kind": "state change", "what": "traceback appended to AppData/Log/application.log"},
+    {"node": "GitHub", "kind": "shown value", "what": "GitHub Issues page opened if user accepts"}
+   ]
+  },
+  {
+   "name": "Cross-platform build and release packaging",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Maintainer", "Github Actions", "Platform build workflows", "Release workflow", "PyPI", "Desktop packaging", "GitHub"],
+   "arrows": [
+    {"from": "Maintainer", "to": "Platform build workflows", "data": "manual workflow_dispatch trigger", "kind": "attiva", "cite": ".github/workflows/build-Windows.yml:4", "has": "workflow_dispatch:"},
+    {"from": "Maintainer", "to": "Release workflow", "data": "published GitHub release event", "kind": "attiva", "cite": ".github/workflows/release.yml:5", "has": "types: [published]"},
+    {"from": "Platform build workflows", "to": "Github Actions", "data": "build jobs for Windows, Linux, and macOS runners", "kind": "chiama", "cite": ".github/workflows/build-Linux.yml:11", "has": "runs-on: ubuntu-20.04"},
+    {"from": "Release workflow", "to": "Github Actions", "data": "release matrix jobs across Windows, macOS, and Linux", "kind": "chiama", "cite": ".github/workflows/release.yml:12", "has": "runs-on: windows-2019"},
+    {"from": "Github Actions", "to": "PyPI", "data": "pip install of requirements.txt dependencies and Nuitka/PyInstaller", "kind": "chiama", "cite": ".github/workflows/release.yml:24", "has": "pip install -r requirements.txt"},
+    {"from": "Github Actions", "to": "Desktop packaging", "data": "execution of deploy.py and Fluent-M3U8.iss Inno Setup packaging", "kind": "chiama", "cite": ".github/workflows/release.yml:28", "has": "python deploy.py"},
+    {"from": "GitHub", "to": "Github Actions", "data": "Fluent-M3U8-Tools v0.2.0 archives and Inno Setup ChineseSimplified.isl", "kind": "legge", "cite": ".github/workflows/release.yml:34", "has": "github.com/zhiyiYo/Fluent-M3U8-Tools/releases/download/v0.2.0"},
+    {"from": "Github Actions", "to": "GitHub", "data": "uploaded Windows ZIP/Setup EXE, macOS DMG, and Linux ZIP release assets", "kind": "scrive", "cite": ".github/workflows/release.yml:75", "has": "softprops/action-gh-release@v2"}
+   ],
+   "entries": [
+    {"node": "Platform build workflows", "kind": "evento del repository", "what": "Manual workflow_dispatch on build-Windows, build-Linux, build-macOS-Apple, or build-macOS-Intel"},
+    {"node": "Release workflow", "kind": "evento del repository", "what": "GitHub release published event"}
+   ],
+   "effects": [
+    {"node": "GitHub", "kind": "state change", "what": "standalone platform packages and Windows installer attached to the GitHub release or workflow artifacts"}
+   ]
+  }
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": false},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": true},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "requirements.txt", "kind": "python-project"}
+ ],
+ "gaps": [
+  {"what": "docs/, README.md, LICENSE, and tools/README.md are not mapped as functional nodes", "why": "documentation files and a placeholder instructions file for the untracked tools/ directory"},
+  {"what": "app/common/resource.py and app/resource/i18n/*.qm are generated artifacts", "why": "compiled by Qt Resource Compiler (pyside6-rcc) and lrelease from app/resource/resource.qrc and .ts XML files"},
+  {"what": "N_m3u8DL-RE, FFmpeg, and optional decryption binaries (MP4Decrypt, Shaka Packager) are outside the repository", "why": "tools/ holds only tools/README.md; binaries are downloaded separately or fetched from zhiyiYo/Fluent-M3U8-Tools in CI, and MP4Decrypt/Shaka Packager are only passed as CLI arguments to N_m3u8DL-RE"},
+  {"what": "Update and Share buttons on M3U8DLInfoCard (app/components/info_card.py:24, 37) have no connected flows", "why": "no signal handler is wired to updateButton and the shareButton connection is commented out at line 54"},
+  {"what": "HintWidget (app/components/hint_widget.py) and StyleSheet (app/common/style_sheet.py) are unreferenced modules", "why": "neither class is imported by Home, Settings, or any other module in the repository, and no .qss files exist under app/resource/"},
+  {"what": "CLI arguments forwarded to a running instance are not parsed", "why": "MainWindow.onAppMessage (app/view/main_window.py:138) switches to Home and leaves argument parsing as a TODO"},
+  {"what": "WindowsSpeedBadge and LinuxSpeedBadge have no visible effect", "why": "app/common/speed_badge/win32.py and linux.py are empty no-op stubs; only mac.py updates the macOS Dock tile badge"},
+  {"what": "Dynamic SQL dispatch via sqlRequest('taskService', method, ...)", "why": "DatabaseThread.onFetchData (app/common/database/__init__.py:104-105) resolves service and method names dynamically with getattr"},
+  {"what": "No automated test workflow runs tests/ in CI", "why": "the five workflows under .github/workflows/ only build and release packages; three of the four tests depend on live network URLs or a developer-local macOS file path"}
+ ]
+}

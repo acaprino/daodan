@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/idursun/jjui",
+  "commit": "1c649b77f6dd2026951cdfaeeb09d43ce857cff5",
+  "licence": "MIT",
+  "why": "Go Bubble Tea terminal UI for Jujutsu (jj) featuring immediate-mode rendering, embedded GopherLua scripting, a Unix-socket askpass credential server, a code-generated action catalog, Nix packaging, and a separate cgo/libghostty PTY end-to-end test module."
+}

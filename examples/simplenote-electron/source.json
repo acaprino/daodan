@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/Automattic/simplenote-electron",
+  "commit": "a9cb2cc812488928adf09e442e49f5f6f0181961",
+  "licence": "GPL-2.0",
+  "why": "Cross-platform Electron desktop and web note-taking client (React, Redux, TypeScript, Monaco editor) sharing one renderer bundle across Electron and a WordPress VIP Express server, synchronized in real time via Simperium."
+}

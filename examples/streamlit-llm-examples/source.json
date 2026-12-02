@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/streamlit/llm-examples",
+ "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
+ "licence": "Apache-2.0",
+ "why": "Streamlit multipage LLM web app with requirements-only Python layout (no pyproject.toml or lockfile), interactive sidebar API key gates, shared st.session_state across pages, multiple external LLM/search/feedback APIs (OpenAI, Anthropic, DuckDuckGo, Trubrics), and headless Streamlit AppTest tests."
+}

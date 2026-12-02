@@ -1,0 +1,361 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "android-architecture",
+  "commit": "ee66e1526b84c026615df032c705842b7d2a521f",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": ":app",
+      "interface": "Android app",
+      "root": ".",
+      "argv": ["./gradlew", ":app:connectedCheck", "--stacktrace"],
+      "runner": "AndroidJUnitRunner",
+      "scope": "ui",
+      "surface": "android",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_test.yaml:52",
+      "has": "./gradlew :app:connectedCheck --stacktrace",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["mkdir", "-p", "~/.gradle", ";", "cp", ".github/ci-gradle.properties", "~/.gradle/gradle.properties"],
+          "declared_in": ".github/workflows/build_test.yaml:31"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "java 17 (zulu)", "at": ".github/workflows/build_test.yaml:37"},
+          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
+          {"name": "android-sdk", "at": ".github/workflows/build_test.yaml:44"},
+          {"name": "android emulator (api-level 29, x86)", "at": ".github/workflows/build_test.yaml:47"}
+        ]
+      },
+      "what": "Runs all Android instrumentation and Jetpack Compose UI tests of :app on an API 29 x86 emulator in CI.",
+      "note": "Runs 38 tests under app/src/androidTest (TaskDaoTest and Compose screen/navigation tests) using CustomTestRunner (app/build.gradle.kts:36). Does not execute the 46 local JVM unit tests under app/src/test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":app",
+      "root": ".",
+      "argv": ["./gradlew", ":app:testDebugUnitTest"],
+      "runner": "junit4",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:62",
+      "has": "testOptions.unitTests",
+      "evidence": [
+        "app/src/test/java/com/example/android/architecture/blueprints/todoapp/tasks/TasksViewModelTest.kt:43",
+        "app/src/test/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepositoryTest.kt:34"
+      ],
+      "needs": {
+        "tools": [
+          {"name": "java 17", "at": "app/build.gradle.kts:86"},
+          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
+          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+        ]
+      },
+      "what": "Runs the 46 local JVM JUnit 4 unit tests of :app (ViewModels, DefaultTaskRepository, and StatisticsUtils) without an emulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":",
+      "targets": [":", ":app", ":shared-test"],
+      "root": ".",
+      "argv": ["mkdir", "-p", "~/.gradle", ";", "cp", ".github/ci-gradle.properties", "~/.gradle/gradle.properties"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_test.yaml:31",
+      "has": "cp .github/ci-gradle.properties ~/.gradle/gradle.properties",
+      "needs": {
+        "files": [
+          {"name": ".github/ci-gradle.properties", "at": ".github/workflows/build_test.yaml:31"}
+        ]
+      },
+      "what": "Copies CI Gradle settings (disabling daemon and Kotlin incremental compilation, capping workers at 2) into ~/.gradle/gradle.properties.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "root": ".",
+      "argv": ["./gradlew", ":app:assembleDebug"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:46",
+      "has": "getByName(\"debug\")",
+      "needs": {
+        "tools": [
+          {"name": "java 17", "at": "app/build.gradle.kts:86"},
+          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
+          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+        ]
+      },
+      "what": "Builds the debug APK of :app with KSP Room and Hilt code generation and HiltTestActivity.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "root": ".",
+      "argv": ["./gradlew", ":app:assembleRelease"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "app/build.gradle.kts:53",
+      "has": "getByName(\"release\")",
+      "needs": {
+        "tools": [
+          {"name": "java 17", "at": "app/build.gradle.kts:86"},
+          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
+          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+        ]
+      },
+      "what": "Builds the minified and resource-shrunk release APK of :app using app/proguard-rules.pro.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":shared-test",
+      "root": ".",
+      "argv": ["./gradlew", ":shared-test:assembleDebug"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "shared-test/build.gradle.kts:17",
+      "has": "alias(libs.plugins.android.library)",
+      "needs": {
+        "tools": [
+          {"name": "java 17", "at": "shared-test/build.gradle.kts:31"},
+          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
+          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+        ]
+      },
+      "what": "Compiles the :shared-test Android library containing shared test fakes, CustomTestRunner, and Hilt test replacement modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":",
+      "root": ".",
+      "argv": ["./gradlew", "assemble"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "settings.gradle.kts:32",
+      "has": "include(\":app\")",
+      "needs": {
+        "tools": [
+          {"name": "java 17", "at": "app/build.gradle.kts:86"},
+          {"name": "gradle 8.11.1", "at": "gradle/wrapper/gradle-wrapper.properties:3"},
+          {"name": "android-sdk 35", "at": "gradle/libs.versions.toml:34"}
+        ]
+      },
+      "what": "Builds all Gradle variants across both :app and :shared-test from the workspace root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":app",
+      "interface": "Android app",
+      "root": ".",
+      "argv": [
+        "adb",
+        "shell",
+        "am",
+        "start",
+        "-n",
+        "com.example.android.architecture.blueprints.main/com.example.android.architecture.blueprints.todoapp.TodoActivity"
+      ],
+      "port": null,
+      "surface": "android",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["./gradlew", ":app:installDebug"],
+          "declared_in": "app/build.gradle.kts:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "java 17", "at": "app/build.gradle.kts:86"},
+          {"name": "android-sdk (adb)", "at": "gradle/libs.versions.toml:34"},
+          {"name": "android emulator or device", "at": ".github/workflows/build_test.yaml:47"}
+        ]
+      },
+      "rests_on": [
+        "app/build.gradle.kts:30",
+        "app/src/main/AndroidManifest.xml:27",
+        "app/src/main/AndroidManifest.xml:31"
+      ],
+      "why": "No script launches the app from the command line (README.md:43 instructs opening the root in Android Studio); installing the debug APK with Gradle and starting the MAIN/LAUNCHER TodoActivity under applicationId com.example.android.architecture.blueprints.main via adb is the standard Android CLI start.",
+      "what": "Installs the debug APK and launches TodoActivity on a connected Android emulator or device.",
+      "note": "Native Android app: listens on no network port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Android app",
+      "root": ".",
+      "argv": [
+        "adb",
+        "shell",
+        "am",
+        "start",
+        "-n",
+        "com.example.android.architecture.blueprints.main/com.example.android.architecture.blueprints.todoapp.TodoActivity"
+      ],
+      "port": null,
+      "surface": "android",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["./gradlew", ":app:installDebug"],
+          "declared_in": "app/build.gradle.kts:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "java 17", "at": "app/build.gradle.kts:86"},
+          {"name": "android-sdk (adb)", "at": "gradle/libs.versions.toml:34"},
+          {"name": "android emulator or device", "at": ".github/workflows/build_test.yaml:47"}
+        ]
+      },
+      "rests_on": [
+        "app/build.gradle.kts:30",
+        "app/src/main/AndroidManifest.xml:27",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/network/TaskNetworkDataSource.kt:24",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60"
+      ],
+      "why": "The entire system runs inside the single :app Android process with an embedded Room SQLite database and an in-memory simulated network data source; no external backend server needs to be started.",
+      "what": "Installs and launches the complete self-contained Android Todo application on an emulator or device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ":app",
+      "interface": "Android app",
+      "root": ".",
+      "argv": [
+        "adb",
+        "shell",
+        "am",
+        "start",
+        "-D",
+        "-n",
+        "com.example.android.architecture.blueprints.main/com.example.android.architecture.blueprints.todoapp.TodoActivity"
+      ],
+      "surface": "android",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": ["./gradlew", ":app:installDebug"],
+          "declared_in": "app/build.gradle.kts:46"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {"name": "android-sdk (adb)", "at": "gradle/libs.versions.toml:34"},
+          {"name": "jdwp debugger", "at": "app/build.gradle.kts:46"}
+        ]
+      },
+      "rests_on": [
+        "app/build.gradle.kts:30",
+        "app/build.gradle.kts:46",
+        "app/src/main/AndroidManifest.xml:27"
+      ],
+      "why": "No debug launch configuration is committed; Android debug builds support launching TodoActivity with am start -D and attaching a JDWP debugger over adb.",
+      "what": "Launches TodoActivity paused for a JDWP debugger to attach over adb.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "GRADLE_USER_HOME",
+      "secret": false,
+      "units": [":", ":app", ":shared-test"],
+      "used_for": ["tests", "builds", "prepares"],
+      "read_in": [
+        "gradle/wrapper/gradle-wrapper.properties:1",
+        "gradle/wrapper/gradle-wrapper.properties:4"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Directory used by the Gradle wrapper to store downloaded Gradle distributions and caches; defaults to ~/.gradle when unset."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": ":",
+      "what": "Root Gradle project (:) is not started",
+      "why": "build.gradle.kts is a virtual workspace root that only declares plugin versions with apply false."
+    },
+    {
+      "class": "not_started",
+      "unit": ":shared-test",
+      "what": ":shared-test module is not started",
+      "why": "shared-test/build.gradle.kts defines an Android library of test doubles, CustomTestRunner, and Hilt test replacement modules rather than a runnable application."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":",
+      "what": "Root Gradle project (:) has no tests of its own",
+      "why": "All unit and instrumentation tests live under app/src/test and app/src/androidTest."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":shared-test",
+      "what": ":shared-test has no test classes of its own",
+      "why": "shared-test/src/main/java provides shared fakes and Hilt test modules consumed by :app tests; there is no shared-test/src/test or shared-test/src/androidTest."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":",
+      "what": "No debug command for root project (:)",
+      "why": "Virtual Gradle root is not started."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":shared-test",
+      "what": "No debug command for :shared-test",
+      "why": "Test helper Android library is not started on its own."
+    },
+    {
+      "class": "no_login",
+      "unit": ":app",
+      "what": "The Android app has no login or authentication",
+      "why": "All four screens are accessible directly on launch without accounts or credentials (confirmed by source and README.md:26)."
+    },
+    {
+      "class": "other_kind",
+      "unit": ":",
+      "what": "Spotless code formatting and license checks (gradle/init.gradle.kts:37, run with --init-script gradle/init.gradle.kts --no-configuration-cache) and main-to-master branch mirroring (.github/workflows/copy-branch.yml:28)",
+      "why": "Code formatting and Git branch mirroring are outside the five command kinds."
+    },
+    {
+      "class": "not_established",
+      "unit": ":app",
+      "what": "Location of the local Android SDK (compileSdk 35)",
+      "why": "Android Gradle Plugin requires ANDROID_HOME or an untracked local.properties (sdk.dir, excluded by .gitignore:3), neither of which is committed to the repository."
+    },
+    {
+      "class": "not_established",
+      "unit": ":app",
+      "what": "CI execution of local JVM unit tests under app/src/test",
+      "why": ".github/workflows/build_test.yaml:52 only runs ./gradlew :app:connectedCheck; running :app:testDebugUnitTest is established by Gradle/AGP convention rather than a CI step."
+    }
+  ]
+}
