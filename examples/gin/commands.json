@@ -420,7 +420,7 @@
    "class": "outside_repository",
    "unit": "github.com/gin-gonic/gin",
    "what": "the build-tag commands of docs/doc.md:89, 95, 101 and 109 (go build -tags=jsoniter|go_json|sonic|nomsgpack .)",
-   "why": "the documentation addresses the reader's own program that imports Gin (docs/doc.md:84, 107); that program is not in the checkout, and no file of the repository builds the module with these tags (CI only tests with them, .github/workflows/gin.yml:40-47)"
+   "why": "the documentation addresses the reader's own program that imports Gin (docs/doc.md:84, 112); that program is not in the checkout, and no file of the repository builds the module with these tags (CI only tests with them, .github/workflows/gin.yml:40-47)"
   },
   {
    "class": "no_debug",

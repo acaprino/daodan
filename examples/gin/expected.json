@@ -8,7 +8,16 @@
  "excluded": [
   {"path": "testdata/protoexample/test.pb.go", "why": "generated"},
   {"path": "docs/", "why": "documentation"},
-  {"path": "examples/", "why": "documentation"}
+  {"path": "examples/", "why": "documentation"},
+  {"path": "README.md", "why": "documentation"},
+  {"path": "CHANGELOG.md", "why": "documentation"},
+  {"path": "BENCHMARKS.md", "why": "documentation"},
+  {"path": "CONTRIBUTING.md", "why": "documentation"},
+  {"path": "CODE_OF_CONDUCT.md", "why": "documentation"},
+  {"path": "LICENSE", "why": "documentation"},
+  {"path": "ginS/README.md", "why": "documentation"},
+  {"path": ".github/PULL_REQUEST_TEMPLATE.md", "why": "documentation"},
+  {"path": ".github/ISSUE_TEMPLATE/", "why": "documentation"}
  ],
  "units": [
   {"name": "github.com/gin-gonic/gin", "kind": "go-module", "root": ".", "manifest": "go.mod",
@@ -60,5 +69,7 @@
   ".goreleaser.yaml skips the build (builds: skip: true): a release only publishes the GitHub changelog",
   "go.sum is the lockfile; the seventeen // indirect requires are not direct dependencies"
  ],
- "unknown": []
+ "unknown": [],
+ "cases": ["generated-file", "documentation-tree", "build-variants", "version-matrix", "version-disagree", "version-range",
+           "transitive-not-direct", "dot-folder-facts"]
 }
