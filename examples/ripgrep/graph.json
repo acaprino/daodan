@@ -8,11 +8,27 @@
       "tool": "cargo",
       "manifest": "Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "cargo-deb", "lexopt", "pcre2", "rust", "serde", "serde_json", "termcolor", "tikv-jemallocator"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "cargo-deb",
+        "lexopt",
+        "pcre2",
+        "rust",
+        "serde",
+        "serde_json",
+        "termcolor",
+        "tikv-jemallocator"
+      ]
     },
     {
       "name": "grep-cli",
@@ -20,11 +36,21 @@
       "tool": "cargo",
       "manifest": "crates/cli/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "rust", "termcolor"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "termcolor"
+      ]
     },
     {
       "name": "globset",
@@ -32,11 +58,24 @@
       "tool": "cargo",
       "manifest": "crates/globset/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.88", "declared_in": "crates/globset/Cargo.toml:16" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["aho-corasick", "cargo", "regex-automata", "regex-syntax", "rust", "serde"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88",
+          "declared_in": "crates/globset/Cargo.toml:16"
+        }
+      ],
+      "technologies": [
+        "aho-corasick",
+        "cargo",
+        "regex-automata",
+        "regex-syntax",
+        "rust",
+        "serde"
+      ]
     },
     {
       "name": "grep",
@@ -44,11 +83,21 @@
       "tool": "cargo",
       "manifest": "crates/grep/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "pcre2", "rust"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "pcre2",
+        "rust"
+      ]
     },
     {
       "name": "ignore",
@@ -56,11 +105,23 @@
       "tool": "cargo",
       "manifest": "crates/ignore/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.88", "declared_in": "crates/ignore/Cargo.toml:15" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "crossbeam-deque", "regex-automata", "rust", "walkdir"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88",
+          "declared_in": "crates/ignore/Cargo.toml:15"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "crossbeam-deque",
+        "regex-automata",
+        "rust",
+        "walkdir"
+      ]
     },
     {
       "name": "grep-matcher",
@@ -68,11 +129,21 @@
       "tool": "cargo",
       "manifest": "crates/matcher/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "memchr", "rust"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "memchr",
+        "rust"
+      ]
     },
     {
       "name": "grep-pcre2",
@@ -80,11 +151,21 @@
       "tool": "cargo",
       "manifest": "crates/pcre2/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "pcre2", "rust"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "pcre2",
+        "rust"
+      ]
     },
     {
       "name": "grep-printer",
@@ -92,11 +173,23 @@
       "tool": "cargo",
       "manifest": "crates/printer/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "rust", "serde", "serde_json", "termcolor"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "rust",
+        "serde",
+        "serde_json",
+        "termcolor"
+      ]
     },
     {
       "name": "grep-regex",
@@ -104,11 +197,22 @@
       "tool": "cargo",
       "manifest": "crates/regex/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "regex-automata", "regex-syntax", "rust"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "regex-automata",
+        "regex-syntax",
+        "rust"
+      ]
     },
     {
       "name": "grep-searcher",
@@ -116,11 +220,23 @@
       "tool": "cargo",
       "manifest": "crates/searcher/Cargo.toml",
       "lockfile": "Cargo.lock",
-      "languages": ["rust"],
-      "toolchains": [
-        { "tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52" }
+      "languages": [
+        "rust"
       ],
-      "technologies": ["cargo", "encoding_rs", "memchr", "memmap2", "rust"]
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.96",
+          "declared_in": "Cargo.toml:52"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "encoding_rs",
+        "memchr",
+        "memmap2",
+        "rust"
+      ]
     },
     {
       "name": "fuzz",
@@ -128,30 +244,127 @@
       "tool": "cargo",
       "manifest": "fuzz/Cargo.toml",
       "lockfile": "fuzz/Cargo.lock",
-      "languages": ["rust"],
+      "languages": [
+        "rust"
+      ],
       "toolchains": [],
-      "technologies": ["cargo", "cargo-fuzz", "libfuzzer-sys", "rust"]
+      "technologies": [
+        "cargo",
+        "cargo-fuzz",
+        "libfuzzer-sys",
+        "rust"
+      ]
     }
   ],
   "module_edges": [
-    { "from": "ripgrep", "to": "grep", "kind": "cargo-dependency", "declared_in": "Cargo.toml:57" },
-    { "from": "ripgrep", "to": "ignore", "kind": "cargo-dependency", "declared_in": "Cargo.toml:58" },
-    { "from": "grep-cli", "to": "globset", "kind": "cargo-dependency", "declared_in": "crates/cli/Cargo.toml" },
-    { "from": "grep", "to": "grep-cli", "kind": "cargo-dependency", "declared_in": "crates/grep/Cargo.toml" },
-    { "from": "grep", "to": "grep-matcher", "kind": "cargo-dependency", "declared_in": "crates/grep/Cargo.toml" },
-    { "from": "grep", "to": "grep-pcre2", "kind": "cargo-optional-dependency", "declared_in": "crates/grep/Cargo.toml" },
-    { "from": "grep", "to": "grep-printer", "kind": "cargo-dependency", "declared_in": "crates/grep/Cargo.toml" },
-    { "from": "grep", "to": "grep-regex", "kind": "cargo-dependency", "declared_in": "crates/grep/Cargo.toml" },
-    { "from": "grep", "to": "grep-searcher", "kind": "cargo-dependency", "declared_in": "crates/grep/Cargo.toml" },
-    { "from": "ignore", "to": "globset", "kind": "cargo-dependency", "declared_in": "crates/ignore/Cargo.toml" },
-    { "from": "grep-pcre2", "to": "grep-matcher", "kind": "cargo-dependency", "declared_in": "crates/pcre2/Cargo.toml" },
-    { "from": "grep-printer", "to": "grep-matcher", "kind": "cargo-dependency", "declared_in": "crates/printer/Cargo.toml" },
-    { "from": "grep-printer", "to": "grep-searcher", "kind": "cargo-dependency", "declared_in": "crates/printer/Cargo.toml" },
-    { "from": "grep-printer", "to": "grep-regex", "kind": "cargo-dev-dependency", "declared_in": "crates/printer/Cargo.toml" },
-    { "from": "grep-regex", "to": "grep-matcher", "kind": "cargo-dependency", "declared_in": "crates/regex/Cargo.toml" },
-    { "from": "grep-searcher", "to": "grep-matcher", "kind": "cargo-dependency", "declared_in": "crates/searcher/Cargo.toml" },
-    { "from": "grep-searcher", "to": "grep-regex", "kind": "cargo-dev-dependency", "declared_in": "crates/searcher/Cargo.toml" },
-    { "from": "fuzz", "to": "globset", "kind": "cargo-dependency", "declared_in": "fuzz/Cargo.toml:12" }
+    {
+      "from": "ripgrep",
+      "to": "grep",
+      "kind": "cargo-dependency",
+      "declared_in": "Cargo.toml:57"
+    },
+    {
+      "from": "ripgrep",
+      "to": "ignore",
+      "kind": "cargo-dependency",
+      "declared_in": "Cargo.toml:58"
+    },
+    {
+      "from": "grep-cli",
+      "to": "globset",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/cli/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-cli",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-pcre2",
+      "kind": "cargo-optional-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-printer",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-regex",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "grep",
+      "to": "grep-searcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/grep/Cargo.toml"
+    },
+    {
+      "from": "ignore",
+      "to": "globset",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/ignore/Cargo.toml"
+    },
+    {
+      "from": "grep-pcre2",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/pcre2/Cargo.toml"
+    },
+    {
+      "from": "grep-printer",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/printer/Cargo.toml"
+    },
+    {
+      "from": "grep-printer",
+      "to": "grep-searcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/printer/Cargo.toml"
+    },
+    {
+      "from": "grep-printer",
+      "to": "grep-regex",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "crates/printer/Cargo.toml"
+    },
+    {
+      "from": "grep-regex",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/regex/Cargo.toml"
+    },
+    {
+      "from": "grep-searcher",
+      "to": "grep-matcher",
+      "kind": "cargo-dependency",
+      "declared_in": "crates/searcher/Cargo.toml"
+    },
+    {
+      "from": "grep-searcher",
+      "to": "grep-regex",
+      "kind": "cargo-dev-dependency",
+      "declared_in": "crates/searcher/Cargo.toml"
+    },
+    {
+      "from": "fuzz",
+      "to": "globset",
+      "kind": "cargo-dependency",
+      "declared_in": "fuzz/Cargo.toml:12"
+    }
   ],
   "externals": [
     {
@@ -213,8 +426,12 @@
     {
       "name": "Local Git CLI",
       "type": "altro",
-      "declared_in": ["build.rs:37"],
-      "used_by": ["build.rs::set_git_revision_hash"]
+      "declared_in": [
+        "build.rs:37"
+      ],
+      "used_by": [
+        "build.rs::set_git_revision_hash"
+      ]
     }
   ],
   "entry_points": {
@@ -327,52 +544,52 @@
       },
       {
         "module": "ripgrep",
-        "at": "ci/test-complete:1",
+        "at": "ci/test-complete:19",
         "kind": "integration"
       },
       {
         "module": "grep-cli",
-        "at": "crates/cli/src/decompress.rs:1",
+        "at": "crates/cli/src/decompress.rs:647",
         "kind": "unit"
       },
       {
         "module": "globset",
-        "at": "crates/globset/src/lib.rs:1",
+        "at": "crates/globset/src/lib.rs:1172",
         "kind": "unit"
       },
       {
         "module": "ignore",
-        "at": "crates/ignore/tests/gitignore_matched_path_or_any_parents_tests.rs:1",
+        "at": "crates/ignore/tests/gitignore_matched_path_or_any_parents_tests.rs:15",
         "kind": "integration"
       },
       {
         "module": "ignore",
-        "at": "crates/ignore/tests/gitignore_skip_bom.rs:1",
+        "at": "crates/ignore/tests/gitignore_skip_bom.rs:9",
         "kind": "integration"
       },
       {
         "module": "grep-matcher",
-        "at": "crates/matcher/tests/tests.rs:1",
+        "at": "crates/matcher/tests/test_matcher.rs:20",
         "kind": "integration"
       },
       {
         "module": "grep-pcre2",
-        "at": "crates/pcre2/src/matcher.rs:1",
+        "at": "crates/pcre2/src/matcher.rs:434",
         "kind": "unit"
       },
       {
         "module": "grep-printer",
-        "at": "crates/printer/src/json.rs:1",
+        "at": "crates/printer/src/json.rs:941",
         "kind": "unit"
       },
       {
         "module": "grep-regex",
-        "at": "crates/regex/src/ast.rs:1",
+        "at": "crates/regex/src/ast.rs:18",
         "kind": "unit"
       },
       {
         "module": "grep-searcher",
-        "at": "crates/searcher/src/lines.rs:1",
+        "at": "crates/searcher/src/lines.rs:217",
         "kind": "unit"
       }
     ]
@@ -383,68 +600,91 @@
       "caller": "build.rs:37",
       "to": "Local Git CLI",
       "what": "Runs git rev-parse --short=10 HEAD to embed RIPGREP_BUILD_GIT_HASH at compile time",
-      "used_by": ["build.rs::main"]
+      "used_by": [
+        "build.rs::main"
+      ]
     },
     {
       "caller": "crates/cli/src/decompress.rs:189",
       "to": "External decompression and preprocessor tools",
       "what": "Spawns decompression binary matched by file extension (gzip, bzip2, xz, lz4, brotli, zstd, uncompress)",
-      "used_by": ["crates/core/search.rs::search_decompress"]
+      "used_by": [
+        "crates/core/search.rs::search_decompress"
+      ]
     },
     {
       "caller": "crates/cli/src/decompress.rs:212",
       "to": "External decompression and preprocessor tools",
       "what": "Spawns decompression binary matched by file magic header bytes",
-      "used_by": ["crates/core/search.rs::search_decompress_by_magic"]
+      "used_by": [
+        "crates/core/search.rs::search_decompress_by_magic"
+      ]
     },
     {
       "caller": "crates/core/search.rs:305",
       "to": "External decompression and preprocessor tools",
       "what": "Spawns user-configured --pre preprocessor command with file path argument and file on stdin",
-      "used_by": ["crates/core/search.rs::search_preprocessor"]
+      "used_by": [
+        "crates/core/search.rs::search_preprocessor"
+      ]
     },
     {
       "caller": "crates/core/flags/hiargs.rs:1515",
       "to": "External decompression and preprocessor tools",
       "what": "Spawns user-configured --hostname-bin command to resolve hostname for terminal hyperlinks",
-      "used_by": ["crates/core/flags/hiargs.rs::hostname"]
+      "used_by": [
+        "crates/core/flags/hiargs.rs::hostname"
+      ]
     },
     {
       "caller": ".github/workflows/release.yml:48",
       "to": "github",
       "what": "Creates draft GitHub release via gh release create",
-      "used_by": [".github/workflows/release.yml:25"]
+      "used_by": [
+        ".github/workflows/release.yml:25"
+      ]
     },
     {
       "caller": ".github/workflows/release.yml:303",
       "to": "github",
       "what": "Uploads cross-platform release archives and SHA256 checksums via gh release upload",
-      "used_by": [".github/workflows/release.yml:57"]
+      "used_by": [
+        ".github/workflows/release.yml:57"
+      ]
     },
     {
       "caller": ".github/workflows/release.yml:392",
       "to": "github",
       "what": "Uploads Debian .deb release package and SHA256 checksum via gh release upload",
-      "used_by": [".github/workflows/release.yml:305"]
+      "used_by": [
+        ".github/workflows/release.yml:305"
+      ]
     },
     {
       "caller": "ci/sha256-releases:15",
       "to": "github",
       "what": "Downloads published GitHub release tarballs via curl to compute SHA256 sums for Homebrew formula",
-      "used_by": ["ci/sha256-releases:14"]
+      "used_by": [
+        "ci/sha256-releases:14"
+      ]
     },
     {
       "caller": ".github/workflows/publish.yml:19",
       "to": "crates-io",
       "what": "Publishes all 10 workspace crates in dependency order via cargo publish",
-      "used_by": [".github/workflows/publish.yml:5"]
+      "used_by": [
+        ".github/workflows/publish.yml:5"
+      ]
     }
   ],
   "stores": {
     "target_files": {
       "node_type": "filesystem",
       "kind": "Local directory trees and target files searched by rg",
-      "declared_in": ["crates/core/flags/hiargs.rs:897", "crates/searcher/src/searcher/mod.rs:658"],
+      "declared_in": [
+        "crates/core/flags/hiargs.rs:897",
+        "crates/searcher/src/searcher/mod.rs:658"
+      ],
       "reads": [
         "crates/ignore/src/walk.rs::build",
         "crates/ignore/src/walk.rs::build_parallel",
@@ -456,28 +696,50 @@
     "ripgrep_config": {
       "node_type": "filesystem",
       "kind": "Line-delimited CLI arguments file pointed to by RIPGREP_CONFIG_PATH",
-      "declared_in": ["crates/core/flags/config.rs:17"],
-      "reads": ["crates/core/flags/config.rs::args"],
+      "declared_in": [
+        "crates/core/flags/config.rs:17"
+      ],
+      "reads": [
+        "crates/core/flags/config.rs::args"
+      ],
       "writes": []
     },
     "pattern_files": {
       "node_type": "filesystem",
       "kind": "Line-delimited regex pattern files passed via -f/--file",
-      "declared_in": ["crates/cli/src/pattern.rs:84", "crates/core/flags/hiargs.rs:1229"],
-      "reads": ["crates/cli/src/pattern.rs::patterns_from_path", "crates/core/flags/hiargs.rs:1229"],
+      "declared_in": [
+        "crates/cli/src/pattern.rs:84",
+        "crates/core/flags/hiargs.rs:1229"
+      ],
+      "reads": [
+        "crates/cli/src/pattern.rs::patterns_from_path",
+        "crates/core/flags/hiargs.rs:1229"
+      ],
       "writes": []
     },
     "ignore_files": {
       "node_type": "filesystem",
       "kind": "Hierarchical .gitignore, .ignore, .rgignore, .git/info/exclude, and --ignore-file rule files",
-      "declared_in": ["crates/ignore/src/dir.rs:440", "crates/ignore/src/dir.rs:454", "crates/core/flags/hiargs.rs:927"],
-      "reads": ["crates/ignore/src/dir.rs:440", "crates/ignore/src/dir.rs:454", "crates/ignore/src/dir.rs:471"],
+      "declared_in": [
+        "crates/ignore/src/dir.rs:440",
+        "crates/ignore/src/dir.rs:454",
+        "crates/core/flags/hiargs.rs:927"
+      ],
+      "reads": [
+        "crates/ignore/src/dir.rs:440",
+        "crates/ignore/src/dir.rs:454",
+        "crates/ignore/src/dir.rs:471"
+      ],
       "writes": []
     },
     "git_global_config": {
       "node_type": "filesystem",
       "kind": "Global and system git config and excludes files (~/.gitconfig, /etc/gitconfig, $XDG_CONFIG_HOME/git/config, $XDG_CONFIG_HOME/git/ignore)",
-      "declared_in": ["crates/ignore/src/gitignore.rs:663", "crates/ignore/src/gitignore.rs:676", "crates/ignore/src/gitignore.rs:697"],
+      "declared_in": [
+        "crates/ignore/src/gitignore.rs:663",
+        "crates/ignore/src/gitignore.rs:676",
+        "crates/ignore/src/gitignore.rs:697"
+      ],
       "reads": [
         "crates/ignore/src/gitignore.rs::gitconfig_global_env_contents",
         "crates/ignore/src/gitignore.rs::gitconfig_system_contents",
@@ -489,35 +751,235 @@
     "windows_manifest": {
       "node_type": "filesystem",
       "kind": "Windows application manifest XML embedded at link time on MSVC targets",
-      "declared_in": ["build.rs:13", "pkg/windows/Manifest.xml:1"],
-      "reads": ["build.rs::set_windows_exe_options"],
+      "declared_in": [
+        "build.rs:13",
+        "pkg/windows/Manifest.xml:1"
+      ],
+      "reads": [
+        "build.rs::set_windows_exe_options"
+      ],
       "writes": []
     }
   },
   "config": [
-    { "key": "RIPGREP_CONFIG_PATH", "declared_in": ["crates/core/flags/config.rs:17"], "reads": ["crates/core/flags/config.rs:17"] },
-    { "key": "RIPGREP_THREADS", "declared_in": ["crates/core/flags/hiargs.rs:1376"], "reads": ["crates/core/flags/hiargs.rs:1376"] },
-    { "key": "NO_COLOR", "declared_in": ["crates/core/flags/defs.rs:727"], "reads": ["crates/core/flags/hiargs.rs:351", "crates/cli/src/wtr.rs:23"] },
-    { "key": "TERM", "declared_in": ["crates/core/flags/defs.rs:724"], "reads": ["crates/core/flags/hiargs.rs:351", "crates/cli/src/wtr.rs:23"] },
-    { "key": "WSL_DISTRO_NAME", "declared_in": ["crates/core/flags/hiargs.rs:1584"], "reads": ["crates/core/flags/hiargs.rs:1584"] },
-    { "key": "PWD", "declared_in": ["crates/core/flags/hiargs.rs:1481"], "reads": ["crates/core/flags/hiargs.rs:1481"] },
-    { "key": "PATH", "declared_in": ["crates/cli/src/decompress.rs:568"], "reads": ["crates/cli/src/decompress.rs:568"] },
-    { "key": "GIT_CONFIG_GLOBAL", "declared_in": ["crates/ignore/src/gitignore.rs:663"], "reads": ["crates/ignore/src/gitignore.rs:663"] },
-    { "key": "GIT_CONFIG_SYSTEM", "declared_in": ["crates/ignore/src/gitignore.rs:676"], "reads": ["crates/ignore/src/gitignore.rs:676"] },
-    { "key": "XDG_CONFIG_HOME", "declared_in": ["crates/ignore/src/gitignore.rs:697"], "reads": ["crates/ignore/src/gitignore.rs:697", "crates/ignore/src/gitignore.rs:711"] },
-    { "key": "RIPGREP_BUILD_GIT_HASH", "declared_in": ["build.rs:49"], "reads": ["crates/core/flags/doc/version.rs:15"] },
-    { "key": "CARGO_CFG_TARGET_OS", "declared_in": ["build.rs:15"], "reads": ["build.rs:15"] },
-    { "key": "CARGO_CFG_TARGET_ENV", "declared_in": ["build.rs:16"], "reads": ["build.rs:16"] },
-    { "key": "CARGO_PKG_VERSION", "declared_in": ["crates/core/flags/doc/version.rs:14"], "reads": ["crates/core/flags/doc/version.rs:14"] },
-    { "key": "CARGO_BIN_EXE_rg", "declared_in": ["tests/util.rs:174"], "reads": ["tests/util.rs:174"] },
-    { "key": "CROSS_RUNNER", "declared_in": ["tests/util.rs:488"], "reads": ["tests/util.rs:488", "tests/util.rs:508"] },
-    { "key": "PCRE2_SYS_STATIC", "declared_in": [".github/workflows/release.yml:76", "README.md:489"], "reads": [".github/workflows/release.yml:76", ".github/workflows/release.yml:315"] },
-    { "key": "RUST_BACKTRACE", "declared_in": [".github/workflows/ci.yml:48"], "reads": [".github/workflows/ci.yml:48", ".github/workflows/release.yml:74"] },
-    { "key": "RUSTDOCFLAGS", "declared_in": [".github/workflows/ci.yml:252"], "reads": [".github/workflows/ci.yml:252"] },
-    { "key": "TARGET_DIR", "declared_in": ["ci/test-complete:21"], "reads": ["ci/test-complete:21"] },
-    { "key": "_RG_COMPLETE_LIST_ARGS", "declared_in": ["ci/test-complete:16"], "reads": ["crates/core/flags/complete/rg.zsh:29", "crates/core/flags/complete/rg.zsh:371"] },
-    { "key": "CARGO_REGISTRY_TOKEN", "declared_in": [".github/workflows/publish.yml:22"], "reads": [".github/workflows/publish.yml:22"] },
-    { "key": "GITHUB_TOKEN", "declared_in": [".github/workflows/release.yml:46"], "reads": [".github/workflows/release.yml:46", ".github/workflows/release.yml:51", ".github/workflows/release.yml:299", ".github/workflows/release.yml:387"] }
+    {
+      "key": "RIPGREP_CONFIG_PATH",
+      "declared_in": [
+        "crates/core/flags/config.rs:17"
+      ],
+      "reads": [
+        "crates/core/flags/config.rs:17"
+      ]
+    },
+    {
+      "key": "RIPGREP_THREADS",
+      "declared_in": [
+        "crates/core/flags/hiargs.rs:1376"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:1376"
+      ]
+    },
+    {
+      "key": "NO_COLOR",
+      "declared_in": [
+        "crates/core/flags/defs.rs:727"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:351",
+        "crates/cli/src/wtr.rs:23"
+      ]
+    },
+    {
+      "key": "TERM",
+      "declared_in": [
+        "crates/core/flags/defs.rs:724"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:351",
+        "crates/cli/src/wtr.rs:23"
+      ]
+    },
+    {
+      "key": "WSL_DISTRO_NAME",
+      "declared_in": [
+        "crates/core/flags/hiargs.rs:1584"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:1584"
+      ]
+    },
+    {
+      "key": "PWD",
+      "declared_in": [
+        "crates/core/flags/hiargs.rs:1481"
+      ],
+      "reads": [
+        "crates/core/flags/hiargs.rs:1481"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [
+        "crates/cli/src/decompress.rs:568"
+      ],
+      "reads": [
+        "crates/cli/src/decompress.rs:568"
+      ]
+    },
+    {
+      "key": "GIT_CONFIG_GLOBAL",
+      "declared_in": [
+        "crates/ignore/src/gitignore.rs:663"
+      ],
+      "reads": [
+        "crates/ignore/src/gitignore.rs:663"
+      ]
+    },
+    {
+      "key": "GIT_CONFIG_SYSTEM",
+      "declared_in": [
+        "crates/ignore/src/gitignore.rs:676"
+      ],
+      "reads": [
+        "crates/ignore/src/gitignore.rs:676"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "declared_in": [
+        "crates/ignore/src/gitignore.rs:697"
+      ],
+      "reads": [
+        "crates/ignore/src/gitignore.rs:697",
+        "crates/ignore/src/gitignore.rs:711"
+      ]
+    },
+    {
+      "key": "RIPGREP_BUILD_GIT_HASH",
+      "declared_in": [
+        "build.rs:49"
+      ],
+      "reads": [
+        "crates/core/flags/doc/version.rs:15"
+      ]
+    },
+    {
+      "key": "CARGO_CFG_TARGET_OS",
+      "declared_in": [
+        "build.rs:15"
+      ],
+      "reads": [
+        "build.rs:15"
+      ]
+    },
+    {
+      "key": "CARGO_CFG_TARGET_ENV",
+      "declared_in": [
+        "build.rs:16"
+      ],
+      "reads": [
+        "build.rs:16"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "declared_in": [
+        "crates/core/flags/doc/version.rs:14"
+      ],
+      "reads": [
+        "crates/core/flags/doc/version.rs:14"
+      ]
+    },
+    {
+      "key": "CARGO_BIN_EXE_rg",
+      "declared_in": [
+        "tests/util.rs:174"
+      ],
+      "reads": [
+        "tests/util.rs:174"
+      ]
+    },
+    {
+      "key": "CROSS_RUNNER",
+      "declared_in": [
+        "tests/util.rs:488"
+      ],
+      "reads": [
+        "tests/util.rs:488",
+        "tests/util.rs:508"
+      ]
+    },
+    {
+      "key": "PCRE2_SYS_STATIC",
+      "declared_in": [
+        ".github/workflows/release.yml:76",
+        "README.md:489"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:76",
+        ".github/workflows/release.yml:315"
+      ]
+    },
+    {
+      "key": "RUST_BACKTRACE",
+      "declared_in": [
+        ".github/workflows/ci.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:48",
+        ".github/workflows/release.yml:74"
+      ]
+    },
+    {
+      "key": "RUSTDOCFLAGS",
+      "declared_in": [
+        ".github/workflows/ci.yml:252"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:252"
+      ]
+    },
+    {
+      "key": "TARGET_DIR",
+      "declared_in": [
+        "ci/test-complete:21"
+      ],
+      "reads": [
+        "ci/test-complete:21"
+      ]
+    },
+    {
+      "key": "_RG_COMPLETE_LIST_ARGS",
+      "declared_in": [
+        "ci/test-complete:16"
+      ],
+      "reads": [
+        "crates/core/flags/complete/rg.zsh:29",
+        "crates/core/flags/complete/rg.zsh:371"
+      ]
+    },
+    {
+      "key": "CARGO_REGISTRY_TOKEN",
+      "declared_in": [
+        ".github/workflows/publish.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:22"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:46"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:46",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:299",
+        ".github/workflows/release.yml:387"
+      ]
+    }
   ],
   "gaps": [
     {

@@ -467,16 +467,16 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 | --- | --- | --- |
 | integration | ripgrep | tests/tests.rs:11 |
 | unit | ripgrep | crates/core/flags/config.rs:115 |
-| integration | ripgrep | ci/test-complete:1 |
-| unit | grep-cli | crates/cli/src/decompress.rs:1 |
-| unit | globset | crates/globset/src/lib.rs:1 |
-| integration | ignore | crates/ignore/tests/gitignore_matched_path_or_any_parents_tests.rs:1 |
-| integration | ignore | crates/ignore/tests/gitignore_skip_bom.rs:1 |
-| integration | grep-matcher | crates/matcher/tests/tests.rs:1 |
-| unit | grep-pcre2 | crates/pcre2/src/matcher.rs:1 |
-| unit | grep-printer | crates/printer/src/json.rs:1 |
-| unit | grep-regex | crates/regex/src/ast.rs:1 |
-| unit | grep-searcher | crates/searcher/src/lines.rs:1 |
+| integration | ripgrep | ci/test-complete:19 |
+| unit | grep-cli | crates/cli/src/decompress.rs:647 |
+| unit | globset | crates/globset/src/lib.rs:1172 |
+| integration | ignore | crates/ignore/tests/gitignore_matched_path_or_any_parents_tests.rs:15 |
+| integration | ignore | crates/ignore/tests/gitignore_skip_bom.rs:9 |
+| integration | grep-matcher | crates/matcher/tests/test_matcher.rs:20 |
+| unit | grep-pcre2 | crates/pcre2/src/matcher.rs:434 |
+| unit | grep-printer | crates/printer/src/json.rs:941 |
+| unit | grep-regex | crates/regex/src/ast.rs:18 |
+| unit | grep-searcher | crates/searcher/src/lines.rs:217 |
 
 ## 10. Routes and their callers
 
@@ -551,22 +551,22 @@ None.
 | builds | ripgrep |  | . | cargo, deb, --profile, deb, --target, x86_64-unknown-linux-musl | ci | dichiarato | .github/workflows/release.yml:372 | cargo deb --profile deb --target | Build the static musl Debian .deb package containing rg, man page, and shell completions. |  |  | not measured | `[{"root": ".", "argv": ["cargo", "install", "cargo-deb", "--version", "3.8.0"], "declared_in": ".github/workflows/release.yml:335"}, {"root": ".", "argv": ["cargo", "build", "--target", "x86_64-unknown-linux-musl"], "declared_in": ".github/workflows/release.yml:345"}]` | `{"PCRE2_SYS_STATIC": "1", "RUST_BACKTRACE": "1"}` |  |  |  |  |
 | builds | ripgrep |  | . | cargo, build, --release | project | dichiarato | README.md:463 | cargo build --release | Build an optimized release rg binary from source without PCRE2. |  |  | not measured |  |  | yes |  |  |  |
 | builds | ripgrep |  | . | cargo, build, --release, --features, pcre2 | project | dichiarato | README.md:480 | cargo build --release --features 'pcre2' | Build an optimized release rg binary with PCRE2 support enabled. |  |  | not measured |  |  | yes |  |  |  |
-| builds | fuzz |  | fuzz | cargo, check | ci | dichiarato | .github/workflows/ci.yml:290 | cargo check | Verify that the nested fuzz workspace and fuzz_glob target compile. |  |  | not measured |  |  |  |  |  |  |
+| builds | fuzz |  | fuzz | cargo, check | ci | dichiarato | .github/workflows/ci.yml:290 | cargo check | Verify that the nested fuzz workspace and fuzz_glob target compile. |  |  | not measured | `[{"root": "fuzz", "argv": ["cargo", "install", "cargo-fuzz"], "declared_in": ".github/workflows/ci.yml:286"}]` |  |  |  |  |  |
 | tests |  |  | . | cargo, test, --verbose, --workspace, --features, pcre2 | ci | dichiarato | .github/workflows/ci.yml:186 | test --verbose --workspace --features pcre2 | Run all unit and integration tests across the workspace with both default regex and PCRE2 engines. | yes |  | not measured |  | `{"RUST_BACKTRACE": "1"}` |  | cargo test | integration |  |
 | tests |  |  | . | cargo, test, --verbose, --workspace | ci | dichiarato | .github/workflows/ci.yml:194 | test --verbose --workspace | Run all unit and integration tests across the workspace without PCRE2 (used in cross-compilation CI builds). | yes |  | not measured |  | `{"RUST_BACKTRACE": "1"}` |  | cargo test | integration |  |
 | tests |  |  | . | cargo, test, --all | project | dichiarato | README.md:513 | cargo test --all | Run the documented full workspace test suite locally. | yes |  | not measured |  |  | yes | cargo test | integration |  |
 | tests | ripgrep |  | . | ci/test-complete | ci | dichiarato | .github/workflows/ci.yml:203 | ci/test-complete | Verify that zsh completion options in crates/core/flags/complete/rg.zsh match rg --help output. |  |  | not measured | `[{"root": ".", "argv": ["cargo", "build", "--verbose", "--workspace"], "declared_in": ".github/workflows/ci.yml:165"}]` |  |  | zsh | integration |  |
 | tests | ripgrep |  | . | cargo, test, --bin, rg, flags::defs::tests::available_shorts, --, --nocapture | ci | dichiarato | .github/workflows/ci.yml:211 | flags::defs::tests::available_shorts | Run the rg binary unit test that prints remaining unused short CLI flags. |  |  | not measured |  |  |  | cargo test | unit |  |
 | tests | grep-cli |  | . | cargo, test, --manifest-path, crates/cli/Cargo.toml, --lib, print_hostname, --, --nocapture | ci | dichiarato | .github/workflows/ci.yml:207 | --manifest-path crates/cli/Cargo.toml | Run the grep-cli hostname detection unit test and print the detected hostname. |  |  | not measured |  |  |  | cargo test | unit |  |
-| tests | grep-cli |  | crates/cli | cargo, test | convention | dichiarato | crates/cli/Cargo.toml:2 | name = "grep-cli" | Run all unit tests of the grep-cli crate. |  |  | not measured |  |  |  | cargo test | unit | crates/cli/src/decompress.rs:1 |
-| tests | globset |  | crates/globset | cargo, test | convention | dichiarato | crates/globset/Cargo.toml:2 | name = "globset" | Run all unit tests of the globset crate. |  |  | not measured |  |  |  | cargo test | unit | crates/globset/src/lib.rs:1 |
+| tests | grep-cli |  | crates/cli | cargo, test | convention | dichiarato | crates/cli/Cargo.toml:2 | name = "grep-cli" | Run all unit tests of the grep-cli crate. |  |  | not measured |  |  |  | cargo test | unit | crates/cli/src/decompress.rs:647 |
+| tests | globset |  | crates/globset | cargo, test | convention | dichiarato | crates/globset/Cargo.toml:2 | name = "globset" | Run all unit tests of the globset crate. |  |  | not measured |  |  |  | cargo test | unit | crates/globset/src/lib.rs:1172 |
 | tests | ignore |  | . | cargo, +nightly, test, -p, ignore, --benches | ci | dichiarato | .github/workflows/ci.yml:266 | cargo +nightly test -p ignore --benches | Compile and test the ignore crate benchmark harness on nightly Rust. |  |  | not measured |  |  |  | cargo test | unit |  |
-| tests | ignore |  | crates/ignore | cargo, test | convention | dichiarato | crates/ignore/Cargo.toml:2 | name = "ignore" | Run all unit and integration tests of the ignore crate. |  |  | not measured |  |  |  | cargo test | integration | crates/ignore/tests/gitignore_skip_bom.rs:1 |
-| tests | grep-matcher |  | crates/matcher | cargo, test | convention | dichiarato | crates/matcher/Cargo.toml:2 | name = "grep-matcher" | Run all unit and integration tests of the grep-matcher crate. |  |  | not measured |  |  |  | cargo test | integration | crates/matcher/tests/tests.rs:1 |
-| tests | grep-pcre2 |  | crates/pcre2 | cargo, test | convention | dichiarato | crates/pcre2/Cargo.toml:2 | name = "grep-pcre2" | Run all unit tests of the grep-pcre2 crate. |  |  | not measured |  |  |  | cargo test | unit | crates/pcre2/src/matcher.rs:1 |
-| tests | grep-printer |  | crates/printer | cargo, test | convention | dichiarato | crates/printer/Cargo.toml:2 | name = "grep-printer" | Run all unit tests of the grep-printer crate. |  |  | not measured |  |  |  | cargo test | unit | crates/printer/src/json.rs:1 |
-| tests | grep-regex |  | crates/regex | cargo, test | convention | dichiarato | crates/regex/Cargo.toml:2 | name = "grep-regex" | Run all unit tests of the grep-regex crate. |  |  | not measured |  |  |  | cargo test | unit | crates/regex/src/ast.rs:1 |
-| tests | grep-searcher |  | crates/searcher | cargo, test | convention | dichiarato | crates/searcher/Cargo.toml:2 | name = "grep-searcher" | Run all unit tests of the grep-searcher crate. |  |  | not measured |  |  |  | cargo test | unit | crates/searcher/src/lines.rs:1 |
+| tests | ignore |  | crates/ignore | cargo, test | convention | dichiarato | crates/ignore/Cargo.toml:2 | name = "ignore" | Run all unit and integration tests of the ignore crate. |  |  | not measured |  |  |  | cargo test | integration | crates/ignore/tests/gitignore_skip_bom.rs:9 |
+| tests | grep-matcher |  | crates/matcher | cargo, test | convention | dichiarato | crates/matcher/Cargo.toml:2 | name = "grep-matcher" | Run all unit and integration tests of the grep-matcher crate. |  |  | not measured |  |  |  | cargo test | integration | crates/matcher/tests/test_matcher.rs:20 |
+| tests | grep-pcre2 |  | crates/pcre2 | cargo, test | convention | dichiarato | crates/pcre2/Cargo.toml:2 | name = "grep-pcre2" | Run all unit tests of the grep-pcre2 crate. |  |  | not measured |  |  |  | cargo test | unit | crates/pcre2/src/matcher.rs:434 |
+| tests | grep-printer |  | crates/printer | cargo, test | convention | dichiarato | crates/printer/Cargo.toml:2 | name = "grep-printer" | Run all unit tests of the grep-printer crate. |  |  | not measured |  |  |  | cargo test | unit | crates/printer/src/json.rs:941 |
+| tests | grep-regex |  | crates/regex | cargo, test | convention | dichiarato | crates/regex/Cargo.toml:2 | name = "grep-regex" | Run all unit tests of the grep-regex crate. |  |  | not measured |  |  |  | cargo test | unit | crates/regex/src/ast.rs:18 |
+| tests | grep-searcher |  | crates/searcher | cargo, test | convention | dichiarato | crates/searcher/Cargo.toml:2 | name = "grep-searcher" | Run all unit tests of the grep-searcher crate. |  |  | not measured |  |  |  | cargo test | unit | crates/searcher/src/lines.rs:217 |
 | tests | fuzz |  | fuzz | cargo, fuzz, run, fuzz_glob, --, -max_total_time=5 | project | dichiarato | fuzz/README.md:46 | cargo fuzz run <target> -- -max_total_time=5 | Run the globset libFuzzer target (fuzz_glob, declared with test = false in fuzz/Cargo.toml) for a bounded 5-second fuzzing pass. |  |  | not measured | `[{"root": "fuzz", "argv": ["cargo", "install", "cargo-fuzz"], "declared_in": "fuzz/README.md:20"}]` |  | yes | cargo-fuzz | unit |  |
 | starts | ripgrep | rg CLI | . | ./target/release/rg, --version | project | dichiarato | README.md:464 | ./target/release/rg --version | Run the compiled release rg binary to verify version and feature availability. |  |  | not measured | `[{"root": ".", "argv": ["cargo", "build", "--release"], "declared_in": "README.md:463"}]` |  | yes |  |  |  |
 
@@ -594,7 +594,7 @@ None.
 | CARGO_CFG_TARGET_OS | Cargo build-script variable checked by build.rs to detect Windows targets. | no | ripgrep | builds | build.rs:15 | no | Windows MSVC manifest embedding |  |  |
 | CARGO_CFG_TARGET_ENV | Cargo build-script variable checked by build.rs to detect MSVC targets. | no | ripgrep | builds | build.rs:16 | no | Windows MSVC manifest embedding |  |  |
 | CARGO_PKG_VERSION | Package version injected by Cargo and embedded in rg version strings. | no | ripgrep | builds, starts | crates/core/flags/doc/version.rs:14 | no | version string in rg --version | crates/core/flags/doc/version.rs:14 |  |
-| CARGO_BIN_EXE_rg | Path to the compiled rg binary supplied by cargo test to the integration test harness. | no | ripgrep | tests | tests/util.rs:174 | no | compiled rg binary path for integration tests | tests/util.rs:174 |  |
+| CARGO_BIN_EXE_rg | Path to the compiled rg binary supplied by cargo test to the integration test harness. | no | ripgrep | tests | tests/util.rs:174 | no | compiled rg binary path for integration tests | tests/util.rs:176 |  |
 | CROSS_RUNNER | Detects execution under cross/QEMU in integration tests so host-dependent tests adjust behavior. | no | ripgrep | tests | tests/util.rs:488, tests/util.rs:508 | no | cross-compilation QEMU test adjustment |  |  |
 | PCRE2_SYS_STATIC | Forces pcre2-sys to build and statically link PCRE2 instead of dynamically linking a system library. | no | grep-pcre2, ripgrep | builds, release | .github/workflows/release.yml:76, .github/workflows/release.yml:315 | no | static PCRE2 C library linking |  | `[{"where": "ci", "at": ".github/workflows/release.yml:76", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:315", "how": "literal"}, {"where": "docs", "at": "README.md:489", "how": "literal"}]` |
 | RUST_BACKTRACE | Enables Rust panic backtraces during CI test and release builds. | no | ripgrep | tests, builds, release | .github/workflows/ci.yml:48, .github/workflows/release.yml:74 | no | Rust panic backtraces in CI |  | `[{"where": "ci", "at": ".github/workflows/ci.yml:48", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:74", "how": "literal"}, {"where": "ci", "at": ".github/workflows/release.yml:312", "how": "literal"}]` |

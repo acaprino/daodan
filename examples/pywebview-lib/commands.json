@@ -159,14 +159,6 @@
       "declared_in": ".github/workflows/ci.yml:353",
       "has": "./run.ps1",
       "configured_in": "pyproject.toml:85",
-      "needs": {
-        "env": [
-          {
-            "name": "PYWEBVIEW_GUI",
-            "at": ".github/workflows/ci.yml:350"
-          }
-        ]
-      },
       "before": [
         {
           "root": ".",
@@ -337,12 +329,6 @@
       "declared_in": ".github/workflows/ci.yml:454",
       "has": "buildozer -v android debug",
       "needs": {
-        "env": [
-          {
-            "name": "APP_ANDROID_ARCHS",
-            "at": ".github/workflows/ci.yml:448"
-          }
-        ],
         "tools": [
           {
             "name": "buildozer",

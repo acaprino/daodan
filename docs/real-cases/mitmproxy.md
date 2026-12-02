@@ -566,12 +566,12 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | module | at | symbol | runner |
 | --- | --- | --- | --- |
-| mitmproxy | test/mitmproxy/tools/web/test_app.py:1 | test/mitmproxy/tools/web/test_app.py | pytest |
-| mitmproxy | test/mitmproxy/addons/test_proxyauth.py:1 | test/mitmproxy/addons/test_proxyauth.py | pytest |
-| mitmproxy | test/mitmproxy/addons/test_onboarding.py:1 | test/mitmproxy/addons/test_onboarding.py | pytest |
-| mitmproxy | test/examples/test_examples.py:1 | test/examples/test_examples.py | pytest |
-| mitmproxy | web/src/js/__tests__/backends/websocketSpec.tsx:1 | web/src/js/__tests__/backends/websocketSpec.tsx | jest |
-| mitmproxy | web/src/js/__tests__/components/CommandBarSpec.tsx:1 | web/src/js/__tests__/components/CommandBarSpec.tsx | jest |
+| mitmproxy | test/mitmproxy/tools/web/test_app.py:40 | test/mitmproxy/tools/web/test_app.py | pytest |
+| mitmproxy | test/mitmproxy/addons/test_proxyauth.py:23 | test/mitmproxy/addons/test_proxyauth.py | pytest |
+| mitmproxy | test/mitmproxy/addons/test_onboarding.py:13 | test/mitmproxy/addons/test_onboarding.py | pytest |
+| mitmproxy | test/examples/test_examples.py:8 | test/examples/test_examples.py | pytest |
+| mitmproxy | web/src/js/__tests__/backends/websocketSpec.tsx:32 | web/src/js/__tests__/backends/websocketSpec.tsx | jest |
+| mitmproxy | web/src/js/__tests__/components/CommandBarSpec.tsx:8 | web/src/js/__tests__/components/CommandBarSpec.tsx | jest |
 
 ## 10. Routes and their callers
 
