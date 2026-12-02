@@ -237,7 +237,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 13 | `supersonic` | `dweymouth/supersonic` | `f28980f8d79d0c6b43d43b512c99d84a66632e47` | test | Done (`680 KB`, reviewed, verified) |
 | 14 | `tiny-rdm` | `tiny-craft/tiny-rdm` | `c46b9934ff52cb82bc31bdd3738e77832520f1ea` | test | Done (`948 KB`, reviewed, verified) |
 
-### Split `val` (16/18 Done)
+### Split `val` (18/18 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 15 | `alacritty` | `alacritty/alacritty` | `791efff6d74c66bee390c259e322626ca93aadb6` | val | Done (`496 KB`, reviewed, verified) |
@@ -256,7 +256,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 28 | `ora` | `sindresorhus/ora` | `413994cb92cc3e895203ac02dae7aa7b75c01e76` | val | Done (`292 KB`, reviewed, verified) |
 | 29 | `pywebview-lib` | `r0x0r/pywebview` | `dbc7ad94f3985ed689771bdf9a3c69f3a07e5316` | val | Done (`488 KB`, reviewed, verified) |
 | 30 | `reflex-chat` | `reflex-dev/reflex-chat` | `b5c02280292a5e9550974cc242a3096ba67099b0` | val | Done (`284 KB`, reviewed, verified) |
-| 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Pending |
+| 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
 ### Split `train` (0/60 Done)
