@@ -56,7 +56,15 @@
     "request",
     "node-fetch",
     "@hapi/bourne",
-    "github-actions"
+    "github-actions",
+    "axios",
+    "bluebird",
+    "then-busboy",
+    "quick-lru",
+    "readable-stream",
+    "slow-stream",
+    "delay",
+    "create-test-server"
    ],
    "test": {
     "command": "xo && tsc --noEmit && NODE_OPTIONS='--import=tsx/esm' node --test --test-timeout=60000 'test/*.ts'",
@@ -255,7 +263,7 @@
   "cookieJar": {"kind": "caller-supplied cookie jar (tough-cookie or a promise-based jar)", "declared_in": "source/core/options.ts:2324", "writes": ["source/core/index.ts:1501"], "reads": ["source/core/index.ts:2882"]},
   "dns-cache": {"kind": "in-memory Map of resolved addresses with expiry, or a store given to DnsCache", "declared_in": "source/core/utils/dns-cache.ts:237", "writes": ["source/core/utils/dns-cache.ts:528"], "reads": ["source/core/utils/dns-cache.ts:479", "source/core/utils/dns-cache.ts:557"]},
   "http2-protocol-cache": {"kind": "module-level Map of the ALPN protocol agreed per origin", "declared_in": "source/core/utils/http2-client.ts:96", "writes": ["source/core/utils/http2-client.ts:132"], "reads": ["source/core/utils/http2-client.ts:349"]},
-  "http2-sessions": {"kind": "Map of open HTTP/2 sessions per origin in each Http2Agent", "declared_in": "source/core/utils/http2-client.ts:671", "writes": ["source/core/utils/http2-client.ts:929"], "reads": ["source/core/utils/http2-client.ts:808", "source/core/utils/http2-client.ts:1027"]},
+  "http2-sessions": {"kind": "Map of open HTTP/2 sessions per origin in each Http2Agent", "declared_in": "source/core/utils/http2-client.ts:671", "writes": ["source/core/utils/http2-client.ts:1050"], "reads": ["source/core/utils/http2-client.ts:808", "source/core/utils/http2-client.ts:1027"]},
   "dist": {"kind": "build output folder written by tsc, ignored by Git", "declared_in": "tsconfig.json:4", "writes": ["package.json:21"], "reads": ["package.json:11", "test/package-build.ts:5", "documentation/examples/pagination.js:2"]}
  },
  "config": [

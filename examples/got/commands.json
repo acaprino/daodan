@@ -306,15 +306,13 @@
    "name": "GITHUB_TOKEN",
    "secret": true,
    "units": ["got"],
-   "used_for": ["tests", "starts"],
+   "used_for": ["tests"],
    "read_in": ["documentation/examples/gh-got.js:23", "test/cache.ts:1108"],
    "required": false,
    "feature": "authenticated GitHub API requests of the GitHub client plugin example and of a skipped cache test",
    "default_in": null,
-   "set_in": [
-    {"where": "script", "at": "test/plugin-guide.ts:25", "how": "literal"}
-   ],
-   "what": "GitHub token sent as the authorization header when present."
+   "set_in": [],
+   "what": "GitHub token sent as the authorization header when present; test/plugin-guide.ts:25 rewrites the read in gh-got.js into a literal test token instead of setting the variable."
   },
   {
    "name": "CI",
@@ -401,6 +399,12 @@
    "unit": "got",
    "what": "documentation/examples/advanced-creation.js:119 writes a signing secret literally in the request context of the example",
    "why": "It is a demonstration value of the HMAC signing extension, given instead of the SECRET variable the example otherwise reads at line 93; its value is not copied here."
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "got",
+   "what": "test/helpers/run-example.ts:24 writes the SECRET value of the example tests and test/plugin-guide.ts:25 writes the GitHub token of the plugin guide test literally",
+   "why": "Test values given in the code instead of coming from a variable; their values are not copied here."
   },
   {
    "class": "not_established",
