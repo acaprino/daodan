@@ -219,7 +219,7 @@ Once all 50 new cases have verified `.daodan` files (151 total) and `D:/Projects
 
 The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the dataset `id`, `commit` = the dataset record's commit (not the repository's latest). Order: test (1-14), val (15-32), train (33-92). Written in a cloud session with the same `case-author` / `case-reviewer` method, checkers and packing as sections 3-4.
 
-### Split `test` (11/14 Done)
+### Split `test` (12/14 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 1 | `chakra-ui` | `chakra-ui/chakra-ui` | `d8d067df7c3796f7570f201e2056dfa813dafd0a` | test | Done (`836 KB`, reviewed, verified) |
@@ -234,7 +234,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 10 | `pake` | `tw93/Pake` | `ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd` | test | Done (`632 KB`, reviewed, verified) |
 | 11 | `posting` | `darrenburns/posting` | `32c45669032342cf9b95d5758af47a0d93de0ad7` | test | Done (`672 KB`, reviewed, verified) |
 | 12 | `rich` | `Textualize/rich` | `3a109ccdffe5b2d0e30684a304fbd388e99ce57b` | test | Done (`564 KB`, reviewed, verified) |
-| 13 | `supersonic` | `dweymouth/supersonic` | `f28980f8d79d0c6b43d43b512c99d84a66632e47` | test | Pending |
+| 13 | `supersonic` | `dweymouth/supersonic` | `f28980f8d79d0c6b43d43b512c99d84a66632e47` | test | Done (`680 KB`, reviewed, verified) |
 | 14 | `tiny-rdm` | `tiny-craft/tiny-rdm` | `c46b9934ff52cb82bc31bdd3738e77832520f1ea` | test | Pending |
 
 ### Split `val` (0/18 Done)
