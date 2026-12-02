@@ -676,8 +676,7 @@
    "routes": [
     "GET /",
     "GET /middleware",
-    "GET /middleware-locals",
-    "ALL /api/*"
+    "GET /middleware-locals"
    ],
    "proof": [
     {
@@ -2290,7 +2289,7 @@
    "why": "They are dependencies, not parts of the system; the arrows stop at the lib/ line that calls them."
   },
   {
-   "what": "Flows of the other twenty examples (cookies, cookie sessions, content negotiation, error pages, params, route map and the rest) are not drawn one by one.",
+   "what": "Flows of the other fourteen examples (cookies, cookie sessions, content negotiation, error pages, params, route map and the rest) are not drawn one by one.",
    "why": "Each repeats Request dispatch with its own handler; their routes are listed on their nodes."
   },
   {

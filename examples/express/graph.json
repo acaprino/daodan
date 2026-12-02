@@ -875,14 +875,6 @@
    },
    {
     "module": "express",
-    "interface": "View locals example",
-    "method": "ALL",
-    "path": "/api/*",
-    "handler": "examples/view-locals/index.js:143",
-    "at": "examples/view-locals/index.js:143"
-   },
-   {
-    "module": "express",
     "interface": "Web service example",
     "method": "GET",
     "path": "/api/users",
@@ -2137,7 +2129,7 @@
    "kind": "link"
   },
   {
-   "caller": "examples/cookies/index.js:27",
+   "caller": "examples/cookies/index.js:28",
    "module": "express",
    "method": "POST",
    "path": "/",

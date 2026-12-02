@@ -1118,7 +1118,7 @@
    ],
    "source": "proposal",
    "grade": "proposto",
-   "what": "Starts the session example: Counts page views in express-session, in memory (index.js) or in Redis through connect-redis (redis.js).",
+   "what": "Starts the session example: Counts page views in express-session with its default memory store (index.js).",
    "in_daodan": "not measured",
    "rests_on": [
     "Readme.md:146",
@@ -1142,7 +1142,8 @@
      }
     ]
    },
-   "surface": "web"
+   "surface": "web",
+   "note": "examples/session/redis.js, the Redis variant, is not given as a start: see the not_established gap."
   },
   {
    "kind": "starts",
@@ -1212,9 +1213,16 @@
       "name": "node",
       "at": "package.json:83"
      }
+    ],
+    "files": [
+     {
+      "name": "/etc/hosts entries for foo.example.com, bar.example.com and example.com pointing to 127.0.0.1",
+      "at": "examples/vhost/index.js:12"
+     }
     ]
    },
-   "surface": "web"
+   "surface": "web",
+   "note": "The apps answer only for the hosts example.com and *.example.com; a request to localhost gets a 404."
   },
   {
    "kind": "starts",
@@ -1328,49 +1336,6 @@
      }
     ]
    }
-  },
-  {
-   "kind": "starts",
-   "unit": "express",
-   "root": ".",
-   "argv": [
-    "node",
-    "examples/session/redis.js"
-   ],
-   "source": "proposal",
-   "grade": "proposto",
-   "what": "Starts the session example with its sessions in Redis through connect-redis.",
-   "in_daodan": "not measured",
-   "interface": "Session example",
-   "port": 3000,
-   "port_in": "examples/session/redis.js:38",
-   "surface": "web",
-   "rests_on": [
-    "Readme.md:146",
-    "examples/session/redis.js:38"
-   ],
-   "why": "examples/session/redis.js is a second entry of the session example that always listens on 3000.",
-   "needs": {
-    "commands": [
-     {
-      "name": "npm install",
-      "at": "Readme.md:140"
-     }
-    ],
-    "services": [
-     {
-      "name": "redis-server",
-      "at": "examples/session/index.js:8"
-     }
-    ],
-    "tools": [
-     {
-      "name": "node",
-      "at": "package.json:83"
-     }
-    ]
-   },
-   "note": "It calls require('connect-redis')(session), the factory of older connect-redis majors, while package.json asks for ^8.0.1."
   },
   {
    "kind": "debug",
@@ -1587,8 +1552,8 @@
   {
    "class": "not_established",
    "unit": "express",
-   "what": "whether examples/session/redis.js starts with the declared connect-redis ^8.0.1",
-   "why": "it calls require('connect-redis')(session), the factory of older majors; the installed package was not read"
+   "what": "examples/session/redis.js (listens on 3000 at examples/session/redis.js:38) is not given as a start",
+   "why": "it calls require('connect-redis')(session) at examples/session/redis.js:13, the factory form of older connect-redis majors, while package.json:66 asks for ^8.0.1, and it passes no Redis client to the store; it also needs a local Redis server (examples/session/index.js:8)"
   },
   {
    "class": "no_ui_tests",

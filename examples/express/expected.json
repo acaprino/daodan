@@ -580,7 +580,7 @@
   "this is the Express framework itself: lib/ is the package, and the examples require it by relative path (require('../..'), require('../../lib/express')), never by name, so express is not a dependency of anything here",
   "package.json has no main field: npm resolves the package to the root index.js, which only re-exports lib/express.js",
   ".npmrc sets package-lock=false, so there is no lockfile and no resolved version; it also sets ignore-scripts=true and allow-git=none",
-  "one npm package holds the library, 25 runnable example servers under examples/ (none has its own package.json) and the test suite; all example dependencies (ejs, hbs, express-session, connect-redis, morgan, ...) are devDependencies of the root",
+  "one npm package holds the library, 25 example servers under examples/ (none has its own package.json) and the test suite; all example dependencies (ejs, hbs, express-session, connect-redis, morgan, ...) are devDependencies of the root",
   "examples/online and examples/search require the packages redis and online, which no manifest declares (their comments say npm install redis online), and they need a running Redis server",
   "examples/session/redis.js calls require('connect-redis')(session), the factory form of older connect-redis majors, while package.json asks for connect-redis ^8.0.1",
   "the template engines ejs and hbs are never required by the code that uses them: lib/view.js:81 requires the module named after the view file's extension, and examples/ejs registers ejs for .html files, so its views/*.html are EJS templates",
