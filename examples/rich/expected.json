@@ -142,8 +142,7 @@
    "root": ".",
    "manifest": "pyproject.toml",
    "source_roots": [
-    "rich",
-    "tests"
+    "."
    ],
    "depends_on": [],
    "config": {

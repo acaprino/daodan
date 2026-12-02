@@ -498,6 +498,10 @@
      {
       "name": "SPHINXOPTS",
       "at": "docs/Makefile:6"
+     },
+     {
+      "name": "O",
+      "at": "docs/Makefile:20"
      }
     ]
    },
@@ -533,6 +537,10 @@
      },
      {
       "name": "SPHINXOPTS",
+      "at": "docs/make.bat:28"
+     },
+     {
+      "name": "O",
       "at": "docs/make.bat:28"
      }
     ]
@@ -777,7 +785,7 @@
    "required": false,
    "default_in": null,
    "set_in": [],
-   "what": "When set, forces terminal mode even when the output is not a tty."
+   "what": "A non-empty value forces terminal mode on and an empty value forces it off, even when the output is not a tty."
   },
   {
    "name": "TTY_COMPATIBLE",
@@ -1050,6 +1058,24 @@
    "default_in": "docs/Makefile:6",
    "set_in": [],
    "what": "Extra options for sphinx-build."
+  },
+  {
+   "name": "O",
+   "secret": false,
+   "units": [
+    "rich"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": [
+    "docs/Makefile:20",
+    "docs/make.bat:28"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [],
+   "what": "Shortcut for extra sphinx-build options, passed after SPHINXOPTS (docs/Makefile:18)."
   },
   {
    "name": "OS",
