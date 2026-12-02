@@ -78,7 +78,6 @@
    "interface": "Rainbow animation",
    "root": ".",
    "argv": ["node", "examples/rainbow.js"],
-   "surface": "tui",
    "source": "proposal",
    "grade": "proposto",
    "before": [
@@ -100,7 +99,6 @@
    "interface": "Style screenshot",
    "root": ".",
    "argv": ["node", "examples/screenshot.js"],
-   "surface": "tui",
    "source": "proposal",
    "grade": "proposto",
    "before": [

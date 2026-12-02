@@ -237,14 +237,14 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 13 | `supersonic` | `dweymouth/supersonic` | `f28980f8d79d0c6b43d43b512c99d84a66632e47` | test | Done (`680 KB`, reviewed, verified) |
 | 14 | `tiny-rdm` | `tiny-craft/tiny-rdm` | `c46b9934ff52cb82bc31bdd3738e77832520f1ea` | test | Pending |
 
-### Split `val` (0/18 Done)
+### Split `val` (1/18 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 15 | `alacritty` | `alacritty/alacritty` | `791efff6d74c66bee390c259e322626ca93aadb6` | val | Pending |
 | 16 | `auto-dark-mode` | `AutoDarkMode/Windows-Auto-Night-Mode` | `a199a26bdb9c4a2ad0c957248ccd3761909cf5e9` | val | Pending |
 | 17 | `blueprint` | `palantir/blueprint` | `1cb05f067987edbb730617f2400fa0f1b721a782` | val | Pending |
 | 18 | `bluesky-social-app` | `bluesky-social/social-app` | `b742690c4f83873a75f46b8f44c007ffae50ae61` | val | Pending |
-| 19 | `chalk` | `chalk/chalk` | `72110019e147683f60e13fa0ff5c14a0c27cd9fe` | val | Pending |
+| 19 | `chalk` | `chalk/chalk` | `72110019e147683f60e13fa0ff5c14a0c27cd9fe` | val | Done (`308 KB`, reviewed, verified) |
 | 20 | `clap` | `clap-rs/clap` | `275db34ea9ac56b0f07bba784ab77a535bb492cc` | val | Pending |
 | 21 | `ctk-theme-builder` | `avalon60/ctk_theme_builder` | `c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b` | val | Pending |
 | 22 | `got` | `sindresorhus/got` | `c196ad006b5c5c21717bafb93a384e68d2f33998` | val | Pending |
