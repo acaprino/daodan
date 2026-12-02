@@ -2,5 +2,5 @@
   "repo": "https://github.com/navidrome/navidrome",
   "commit": "498fb5e14acff9122c723e3791c24ff2784e704a",
   "licence": "GPL-3.0",
-  "why": "Real-world repository navidrome/navidrome (Go BE + React UI + Makefile + air)."
+  "why": "Self-hosted music server: one Go module (chi routers for a native REST API, the Subsonic/OpenSubsonic API, a Jellyfin-compatible API and API v1; SQLite with goose migrations; scanner, scheduler, WebAssembly plugin host on Extism/wazero) embedding a React-Admin/Vite UI, with a Makefile and Procfile.dev (foreman + reflex hot reload, not air), 36 nested Go/Cargo/Make plugin and tool modules."
 }

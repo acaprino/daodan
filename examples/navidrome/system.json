@@ -1,0 +1,1487 @@
+{
+  "case": "navidrome",
+  "root": "navidrome",
+  "scope": "sistema",
+  "commit": "498fb5e14acff9122c723e3791c24ff2784e704a",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Navidrome",
+      "type": "altro",
+      "members": ["main.go", "cmd", "server", "core", "model", "persistence", "db", "scanner", "scheduler", "plugins", "adapters", "conf", "consts", "ui", "utils", "log", "resources"],
+      "what": "Self-hosted music server: one Go binary serving a native REST API, the Subsonic/OpenSubsonic API, a Jellyfin-compatible API, API v1 and an embedded React-Admin web UI over a SQLite library database.",
+      "proof": [
+        {"at": "cmd/root.go:83", "has": "func runNavidrome(parentCtx context.Context) error {"},
+        {"at": "Dockerfile:216", "has": "ENTRYPOINT [\"/app/navidrome\"]"}
+      ]
+    },
+    {
+      "name": "Navidrome server",
+      "type": "applicazione",
+      "inside": "Navidrome",
+      "members": ["main.go", "cmd", "server/server.go", "server/middlewares.go", "server/serve_index.go", "conf", "consts"],
+      "what": "The navidrome process: loads configuration, migrates the database, mounts every HTTP router and starts the scanner, scheduler, watcher, jukebox, artwork worker, insights collector and plugin manager.",
+      "proof": [
+        {"at": "cmd/root.go:128", "has": "a.MountRouter(\"Native API\", consts.URLPathNativeAPI, CreateNativeAPIRouter(ctx))"},
+        {"at": "cmd/root.go:155", "has": "a.Run(ctx, conf.Server().Address, conf.Server().Port"}
+      ]
+    },
+    {
+      "name": "Web UI",
+      "type": "applicazione",
+      "inside": "Navidrome",
+      "on": ["Browser"],
+      "members": ["ui/src/App.jsx", "ui/src/index.jsx", "ui/src/authProvider.js", "ui/src/dataProvider", "ui/src/layout/Layout.jsx", "ui/src/consts.js", "ui/embed.go", "ui/vite.config.js", "ui/index.html"],
+      "what": "React 17 / React-Admin 3 single-page app built by Vite and embedded in the Go binary, talking to the native REST API and the Subsonic API.",
+      "proof": [
+        {"at": "ui/src/App.jsx:116", "has": "dataProvider={dataProvider}"},
+        {"at": "ui/embed.go:8", "has": "//go:embed all:build"}
+      ]
+    },
+    {
+      "name": "Login screen",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/layout/Login.jsx"],
+      "what": "Sign-in form, and first-admin sign-up form when no user exists yet.",
+      "proof": [
+        {"at": "ui/src/layout/Login.jsx:124", "has": "<form onSubmit={handleSubmit} noValidate>"},
+        {"at": "ui/src/layout/Login.jsx:342", "has": "login(auth, location.state ? location.state.nextPathname : '/')"}
+      ]
+    },
+    {
+      "name": "Library browsing screens",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/album", "ui/src/artist", "ui/src/song", "ui/src/radio", "ui/src/common"],
+      "what": "Album, artist, song and internet radio lists and detail pages, with cover art and artist information.",
+      "proof": [
+        {"at": "ui/src/App.jsx:127", "has": "<Resource name=\"album\" {...album}"},
+        {"at": "ui/src/subsonic/index.js:119", "has": "url('getArtistInfo', id)"}
+      ]
+    },
+    {
+      "name": "Audio player",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/audioplayer", "ui/src/subsonic", "ui/src/reducers/playerReducer.js"],
+      "what": "In-browser player that streams tracks from /rest/stream and reports playback state to /rest/reportPlayback.",
+      "proof": [
+        {"at": "ui/src/reducers/playerReducer.js:41", "has": "subsonic.streamUrl(trackId)"},
+        {"at": "ui/src/audioplayer/Player.jsx:298", "has": ".reportPlayback(info.trackId, posMs, 'starting')"}
+      ]
+    },
+    {
+      "name": "Playlist screens",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/playlist", "ui/src/dialogs/AddToPlaylistDialog.jsx"],
+      "what": "Playlist lists, playlist detail with track reordering, and the add-to-playlist dialog.",
+      "proof": [
+        {"at": "ui/src/App.jsx:136", "has": "name=\"playlist\""},
+        {"at": "ui/src/dialogs/AddToPlaylistDialog.jsx:53", "has": ".create('playlist', {"}
+      ]
+    },
+    {
+      "name": "Shares screen",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/share", "ui/src/dialogs/ShareDialog.jsx"],
+      "what": "Share dialog and share list, plus the public share player page shown to link recipients.",
+      "proof": [
+        {"at": "ui/src/App.jsx:134", "has": "config.enableSharing && <Resource name=\"share\""},
+        {"at": "ui/src/App.jsx:195", "has": "return <SharePlayer />"}
+      ]
+    },
+    {
+      "name": "Personal settings screen",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/personal", "ui/src/dialogs/ListenBrainzTokenDialog.jsx"],
+      "what": "Per-user preferences: theme, language, replay gain, and the Last.fm and ListenBrainz scrobbling toggles.",
+      "proof": [
+        {"at": "ui/src/personal/LastfmScrobbleToggle.jsx:138", "has": "id={'lastfm'}"},
+        {"at": "ui/src/dialogs/ListenBrainzTokenDialog.jsx:128", "has": "data-testid=\"listenbrainz-token-save\""}
+      ]
+    },
+    {
+      "name": "Activity panel",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/layout/ActivityPanel.jsx", "ui/src/layout/NowPlayingPanel.jsx", "ui/src/eventStream.js"],
+      "what": "App bar panel showing scan progress and now-playing sessions from the server event stream, with quick and full scan buttons.",
+      "proof": [
+        {"at": "ui/src/layout/ActivityPanel.jsx:100", "has": "subsonic.startScan({ fullScan: full })"},
+        {"at": "ui/src/eventStream.js:12", "has": "new EventSource(url)"}
+      ]
+    },
+    {
+      "name": "Administration screens",
+      "type": "schermata",
+      "inside": "Web UI",
+      "members": ["ui/src/user", "ui/src/library", "ui/src/missing", "ui/src/plugin", "ui/src/transcoding", "ui/src/player"],
+      "what": "Settings menu for users, libraries, missing files, plugins, transcoding profiles and players; most of it admin-only.",
+      "proof": [
+        {"at": "ui/src/App.jsx:140", "has": "<Resource name=\"user\" {...user}"},
+        {"at": "ui/src/plugin/PluginList.jsx:91", "has": ".rescanPlugins()"}
+      ]
+    },
+    {
+      "name": "Authentication endpoints",
+      "type": "autenticazione",
+      "inside": "Navidrome server",
+      "members": ["server/auth.go", "server/initial_setup.go", "core/auth"],
+      "what": "/auth/login and /auth/createAdmin, JWT issue and refresh, reverse-proxy header authentication and the development admin seed.",
+      "proof": [
+        {"at": "server/auth.go:140", "has": "userRepo.FindByUsernameWithPassword(ctx, userName)"},
+        {"at": "server/auth.go:59", "has": "auth.CreateToken(user)"}
+      ]
+    },
+    {
+      "name": "Native REST API",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["server/nativeapi"],
+      "what": "JSON REST API under /api used by the web UI: users, songs, albums, artists, playlists, queue, shares, libraries, plugins, missing files.",
+      "proof": [
+        {"at": "server/nativeapi/native_api.go:68", "has": "r.Use(server.Authenticator(api.ds))"},
+        {"at": "cmd/root.go:128", "has": "consts.URLPathNativeAPI"}
+      ]
+    },
+    {
+      "name": "Subsonic API",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["server/subsonic"],
+      "what": "Subsonic/OpenSubsonic API under /rest for third-party clients and the web player: browsing, streaming, scrobbling, playlists, scans, jukebox.",
+      "proof": [
+        {"at": "server/subsonic/api.go:102", "has": "r.Use(authenticate(api.ds))"},
+        {"at": "server/subsonic/api.go:295", "has": "r.HandleFunc(\"/\"+path, handle)"}
+      ]
+    },
+    {
+      "name": "Jellyfin-compatible API",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["server/jellyfin"],
+      "what": "Jellyfin API subset under /jellyfin for Jellyfin music clients (Finamp, Streamyfin), mounted when Jellyfin.Enabled is set.",
+      "proof": [
+        {"at": "server/jellyfin/api.go:78", "has": "login.Post(\"/users/authenticatebyname\", api.authenticateByName)"},
+        {"at": "cmd/root.go:138", "has": "a.MountRouter(\"Jellyfin API\", consts.URLPathJellyfinAPI"}
+      ]
+    },
+    {
+      "name": "API v1",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["server/apiv1", "api", "core/apiauth"],
+      "what": "OpenAPI-defined API under /api/v1 (login, grants, setup, capabilities, server info), mounted when DevAPIv1 is set.",
+      "proof": [
+        {"at": "server/apiv1/auth_handlers.go:19", "has": "rt.auth.Login(ctx, b.Username, b.Password"},
+        {"at": "core/apiauth/service.go:109", "has": "ds.Grant().Put(ctx, &g)"}
+      ]
+    },
+    {
+      "name": "Public share endpoints",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["server/public"],
+      "what": "Unauthenticated /share pages, streams, downloads, M3U and images for share links.",
+      "proof": [
+        {"at": "server/public/handle_shares.go:36", "has": "pub.share.Load(r.Context(), id)"},
+        {"at": "cmd/root.go:130", "has": "a.MountRouter(\"Public Endpoints\", consts.URLPathPublic, CreatePublicRouter())"}
+      ]
+    },
+    {
+      "name": "Last.fm link endpoints",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["adapters/lastfm/auth_router.go"],
+      "what": "/api/lastfm/link routes that start, complete (callback) and remove a user's Last.fm account link.",
+      "proof": [
+        {"at": "adapters/lastfm/auth_router.go:61", "has": "r.Get(\"/link/callback\", s.callback)"},
+        {"at": "adapters/lastfm/auth_router.go:139", "has": "s.sessionKeys.Put(ctx, uid, sessionKey)"}
+      ]
+    },
+    {
+      "name": "ListenBrainz link endpoints",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["adapters/listenbrainz/auth_router.go"],
+      "what": "/api/listenbrainz/link routes that validate and store or remove a user's ListenBrainz token.",
+      "proof": [
+        {"at": "adapters/listenbrainz/auth_router.go:54", "has": "r.Put(\"/link\", s.link)"},
+        {"at": "adapters/listenbrainz/auth_router.go:102", "has": "s.sessionKeys.Put(r.Context(), u.ID, payload.Token)"}
+      ]
+    },
+    {
+      "name": "Server-sent events broker",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["server/events"],
+      "what": "Event broker serving /api/events as text/event-stream to browsers (scan status, now playing, resource refresh).",
+      "proof": [
+        {"at": "server/events/sse.go:147", "has": "text/event-stream"},
+        {"at": "server/events/sse.go:83", "has": "func (b *broker) SendBroadcastMessage(ctx context.Context, evt Event) {"}
+      ]
+    },
+    {
+      "name": "Library scanner",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["scanner", "adapters/gotaglib", "core/storage"],
+      "what": "Walks each library folder, reads tags with TagLib, writes folders, tracks, albums and artists in phases, imports playlist files and watches folders for changes; can run as an external subprocess.",
+      "proof": [
+        {"at": "scanner/phase_1_folders.go:299", "has": "entry.job.fs.ReadTags(chunk...)"},
+        {"at": "scanner/external.go:71", "has": "exec.CommandContext(ctx, exe, args...)"}
+      ]
+    },
+    {
+      "name": "Media streamer and transcoder",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/stream", "core/ffmpeg"],
+      "what": "Opens the original audio file or transcodes it through FFmpeg, caching transcoded output in the transcoding cache.",
+      "proof": [
+        {"at": "core/stream/media_streamer.go:112", "has": "ms.cache.Get(ctx, job)"},
+        {"at": "core/ffmpeg/ffmpeg.go:160", "has": "exec.CommandContext(ctx, args[0], args[1:]...)"}
+      ]
+    },
+    {
+      "name": "Play tracker and scrobbler",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/scrobbler"],
+      "what": "Tracks playback sessions, increments play counts and dispatches scrobbles to enabled scrobblers through a persistent buffer.",
+      "proof": [
+        {"at": "core/scrobbler/play_tracker.go:514", "has": "tx.MediaFile().IncPlayCount(ctx, track.ID, timestamp)"},
+        {"at": "core/scrobbler/buffered_scrobbler.go:100", "has": "b.ds.ScrobbleBuffer().Enqueue(ctx, b.service, userId, s.ID, s.TimeStamp)"}
+      ]
+    },
+    {
+      "name": "Metadata agents",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/agents", "core/external"],
+      "what": "Agent chain (Agents setting, default deezer,listenbrainz plus Last.fm and plugins) that fetches artist and album information, images, similar artists and top songs.",
+      "proof": [
+        {"at": "core/external/provider.go:148", "has": "e.ag.GetAlbumInfo(ctx, albumName, album.AlbumArtist, album.MbzAlbumID)"},
+        {"at": "conf/configuration.go:1096", "has": "viper.SetDefault(\"agents\", \"deezer,listenbrainz\")"}
+      ]
+    },
+    {
+      "name": "External service adapters",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["adapters/lastfm/agent.go", "adapters/lastfm/client.go", "adapters/listenbrainz/agent.go", "adapters/listenbrainz/client.go", "adapters/deezer"],
+      "what": "HTTP clients and agents for Last.fm, ListenBrainz and Deezer used for scrobbling and metadata.",
+      "proof": [
+        {"at": "adapters/lastfm/client.go:23", "has": "https://ws.audioscrobbler.com/2.0/"},
+        {"at": "adapters/deezer/client.go:20", "has": "https://api.deezer.com"}
+      ]
+    },
+    {
+      "name": "Artwork service",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/artwork"],
+      "what": "Resolves, resizes and caches cover art and artist images; a background worker fills an artwork queue and image store.",
+      "proof": [
+        {"at": "core/artwork/image_store.go:30", "has": "consts.ArtworkFolder"},
+        {"at": "server/subsonic/media_retrieval.go:74", "has": "api.artwork.GetOrPlaceholder(ctx, id, size, square)"}
+      ]
+    },
+    {
+      "name": "Playlist service",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/playlists"],
+      "what": "Creates, edits and imports playlists (M3U/NSP files from the library or uploads).",
+      "proof": [
+        {"at": "core/playlists/import.go:136", "has": "func (s *playlists) ImportM3U(ctx context.Context, reader io.Reader)"},
+        {"at": "core/playlists/import.go:159", "has": "s.ds.Playlist().Put(ctx, pls)"}
+      ]
+    },
+    {
+      "name": "Share service",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/share.go", "core/archiver.go"],
+      "what": "Creates share records for albums, playlists or songs and loads them for public links and zip downloads.",
+      "proof": [
+        {"at": "core/share.go:83", "has": "func (r *shareRepositoryWrapper) Save(ctx context.Context, s *model.Share) (string, error) {"}
+      ]
+    },
+    {
+      "name": "Jukebox playback",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/playback"],
+      "what": "Server-side playback devices driven by the Subsonic jukeboxControl endpoint, playing tracks through mpv.",
+      "proof": [
+        {"at": "core/playback/device.go:304", "has": "mpv.NewTrack("},
+        {"at": "cmd/root.go:379", "has": "playbackInstance := GetPlaybackServer()"}
+      ]
+    },
+    {
+      "name": "Scheduler",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["scheduler"],
+      "what": "Cron scheduler running the periodic scan, backup, database analysis and artwork housekeeping jobs.",
+      "proof": [
+        {"at": "cmd/root.go:334", "has": "schedulerInstance.Run(ctx)"}
+      ]
+    },
+    {
+      "name": "Plugin manager",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["plugins/manager.go", "plugins/manager_sync.go", "plugins/manager_loader.go", "plugins/package.go", "plugins/host", "plugins/capabilities"],
+      "what": "Discovers .ndp packages in the plugins folder and runs them as WebAssembly through Extism, exposing host services and capabilities.",
+      "proof": [
+        {"at": "plugins/manager_loader.go:402", "has": "extism.NewCompiledPlugin(ctx, pluginManifest, extismConfig, hostFunctions)"},
+        {"at": "plugins/manager_sync.go:150", "has": "os.ReadDir(folder)"}
+      ]
+    },
+    {
+      "name": "Insights collector",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/metrics/insights.go", "core/metrics/insights"],
+      "what": "Collects anonymous usage statistics and posts them to the Navidrome insights endpoint when EnableInsightsCollector is on.",
+      "proof": [
+        {"at": "core/metrics/insights.go:112", "has": "http.NewRequestWithContext(ctx, http.MethodPost, consts.InsightsEndpoint, body)"}
+      ]
+    },
+    {
+      "name": "Prometheus metrics exporter",
+      "type": "servizio o API",
+      "inside": "Navidrome server",
+      "members": ["core/metrics/prometheus.go"],
+      "what": "Prometheus collectors and handler mounted at Prometheus.MetricsPath when Prometheus.Enabled is set.",
+      "proof": [
+        {"at": "core/metrics/prometheus.go:17", "has": "prometheus/promhttp"},
+        {"at": "cmd/root.go:147", "has": "a.MountRouter(\"Prometheus metrics\", conf.Server().Prometheus.MetricsPath, p.GetHandler())"}
+      ]
+    },
+    {
+      "name": "UI translations",
+      "type": "altro",
+      "inside": "Navidrome",
+      "members": ["resources/i18n", "server/nativeapi/translations.go"],
+      "what": "Translation JSON files embedded in the binary and served at /api/translation; synchronised with POEditor by CI.",
+      "proof": [
+        {"at": ".github/workflows/update-translations.sh:5", "has": "I18N_DIR=resources/i18n"},
+        {"at": "server/nativeapi/translations.go:59", "has": "resources.FS()"}
+      ]
+    },
+    {
+      "name": "Database",
+      "type": "database",
+      "inside": "Navidrome",
+      "on": ["SQLite"],
+      "members": ["db/db.go", "db/migrations", "db/sqlb", "db/repair.go", "persistence", "model/datastore.go"],
+      "what": "SQLite database navidrome.db in the data folder, migrated with goose on start and accessed through the persistence repositories.",
+      "proof": [
+        {"at": "db/db.go:132", "has": "goose.UpContext(ctx, db, migrationsFolder)"},
+        {"at": "consts/consts.go:14", "has": "navidrome.db?cache=shared"}
+      ]
+    },
+    {
+      "name": "Periodic library scan",
+      "type": "lavoro a orario",
+      "inside": "Navidrome server",
+      "members": ["cmd/root.go::schedulePeriodicScan"],
+      "what": "Scanner.Schedule job that runs a quick scan of all libraries.",
+      "proof": [
+        {"at": "cmd/root.go:181", "has": "s.ScanAll(ctx, false)"}
+      ]
+    },
+    {
+      "name": "Periodic database backup",
+      "type": "lavoro a orario",
+      "inside": "Navidrome server",
+      "members": ["cmd/root.go::schedulePeriodicBackup", "db/backup.go"],
+      "what": "Backup.Schedule job that copies the database into the backup folder and prunes old backups.",
+      "proof": [
+        {"at": "cmd/root.go:284", "has": "db.Backup(ctx)"},
+        {"at": "cmd/root.go:292", "has": "db.Prune(ctx)"}
+      ]
+    },
+    {
+      "name": "Database analyzer",
+      "type": "lavoro a orario",
+      "inside": "Navidrome server",
+      "members": ["cmd/root.go::scheduleDBAnalyzer", "db/optimize.go"],
+      "what": "Every 30 minutes, when EnableScheduledDBAnalyze is on and no scan runs, optimizes the SQLite statistics if needed.",
+      "proof": [
+        {"at": "cmd/root.go:314", "has": "consts.DBAnalyzeCheckSchedule"},
+        {"at": "consts/consts.go:44", "has": "DBAnalyzeCheckSchedule = \"@every 30m\""}
+      ]
+    },
+    {
+      "name": "Artwork housekeeping",
+      "type": "lavoro a orario",
+      "inside": "Navidrome server",
+      "members": ["cmd/root.go::scheduleArtworkHousekeeping"],
+      "what": "Hourly re-queue of entities missing artwork and daily prune of the artwork store.",
+      "proof": [
+        {"at": "cmd/root.go:415", "has": "consts.ArtworkEnqueueMissingSchedule"},
+        {"at": "cmd/root.go:421", "has": "consts.ArtworkPruneSchedule"}
+      ]
+    },
+    {
+      "name": "Users",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/user_repository.go", "model/user.go", "core/user.go"],
+      "what": "user table: accounts, encrypted passwords, admin flag, last access.",
+      "proof": [{"at": "persistence/user_repository.go:58", "has": "r.tableName = \"user\""}]
+    },
+    {
+      "name": "Libraries",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/library_repository.go", "model/library.go", "core/library.go"],
+      "what": "library table: music folders configured as libraries and their scan state; user_library links users to libraries.",
+      "proof": [{"at": "persistence/library_repository.go:40", "has": "r.tableName = \"library\""}]
+    },
+    {
+      "name": "Media files",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/mediafile_repository.go", "model/mediafile.go"],
+      "what": "media_file table: one row per audio track with path, tags and audio properties.",
+      "proof": [{"at": "persistence/mediafile_repository.go:85", "has": "r.tableName = \"media_file\""}]
+    },
+    {
+      "name": "Albums",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/album_repository.go", "model/album.go"],
+      "what": "album table aggregated from media files, with external info.",
+      "proof": [{"at": "persistence/album_repository.go:105", "has": "r.tableName = \"album\""}]
+    },
+    {
+      "name": "Artists",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/artist_repository.go", "model/artist.go", "model/artist_info.go"],
+      "what": "artist table with biography, images and similar artists fetched by the agents.",
+      "proof": [{"at": "persistence/artist_repository.go:130", "has": "r.tableName = \"artist\""}]
+    },
+    {
+      "name": "Folders",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/folder_repository.go", "model/folder.go"],
+      "what": "folder table: scanned directories with update markers.",
+      "proof": [{"at": "persistence/folder_repository.go:83", "has": "r.tableName = \"folder\""}]
+    },
+    {
+      "name": "Playlists",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/playlist_repository.go", "persistence/playlist_track_repository.go", "persistence/smart_playlist_repository.go", "model/playlist.go"],
+      "what": "playlist and playlist_tracks tables, including smart playlists.",
+      "proof": [{"at": "persistence/playlist_repository.go:55", "has": "r.tableName = \"playlist\""}]
+    },
+    {
+      "name": "Play queues",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/playqueue_repository.go", "model/playqueue.go"],
+      "what": "playqueue table: saved play queue per user.",
+      "proof": [{"at": "persistence/playqueue_repository.go:23", "has": "r.tableName = \"playqueue\""}]
+    },
+    {
+      "name": "Players",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/player_repository.go", "model/player.go", "core/players.go"],
+      "what": "player table: client players registered per user, client and IP, with transcoding preferences.",
+      "proof": [{"at": "persistence/player_repository.go:24", "has": "r.tableName = \"player\""}]
+    },
+    {
+      "name": "Shares",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/share_repository.go", "model/share.go"],
+      "what": "share table: public share links with expiry and download flag.",
+      "proof": [{"at": "persistence/share_repository.go:23", "has": "r.tableName = \"share\""}]
+    },
+    {
+      "name": "Internet radios",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/radio_repository.go", "model/radio.go"],
+      "what": "radio table: internet radio stations.",
+      "proof": [{"at": "persistence/radio_repository.go:23", "has": "r.tableName = \"radio\""}]
+    },
+    {
+      "name": "Annotations",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/sql_annotations.go", "model/annotation.go"],
+      "what": "annotation table: per-user play count, last played date, star and rating of tracks, albums and artists.",
+      "proof": [{"at": "persistence/sql_annotations.go:21", "has": "const annotationTable = \"annotation\""}]
+    },
+    {
+      "name": "Scrobble buffer",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/scrobble_buffer_repository.go", "model/scrobble_buffer.go"],
+      "what": "scrobble_buffer table: scrobbles waiting to be delivered to an external service.",
+      "proof": [{"at": "persistence/scrobble_buffer_repository.go:34", "has": "r.tableName = \"scrobble_buffer\""}]
+    },
+    {
+      "name": "Scrobble history",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/scrobble_repository.go", "model/scrobble.go"],
+      "what": "scrobbles table: local listening history.",
+      "proof": [{"at": "persistence/scrobble_repository.go:35", "has": "r.tableName = \"scrobbles\""}]
+    },
+    {
+      "name": "User properties",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/user_props_repository.go", "model/user_props.go", "core/agents/session_keys.go"],
+      "what": "user_props table: per-user key/values such as the Last.fm session key and the ListenBrainz token.",
+      "proof": [
+        {"at": "persistence/user_props_repository.go:18", "has": "r.tableName = \"user_props\""},
+        {"at": "core/agents/session_keys.go:18", "has": "sk.DataStore.UserProps().Put(ctx, userId, sk.KeyName, sessionKey)"}
+      ]
+    },
+    {
+      "name": "Plugin registry",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/plugin_repository.go", "model/plugin.go"],
+      "what": "plugin table: discovered plugins, their manifest, enabled flag, configuration and errors.",
+      "proof": [{"at": "persistence/plugin_repository.go:20", "has": "r.tableName = \"plugin\""}]
+    },
+    {
+      "name": "Server properties",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/property_repository.go", "model/properties.go"],
+      "what": "property table: server key/values such as last scan type, time and error, and the initial setup flag.",
+      "proof": [{"at": "persistence/property_repository.go:18", "has": "r.tableName = \"property\""}]
+    },
+    {
+      "name": "Transcoding profiles",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/transcoding_repository.go", "model/transcoding.go"],
+      "what": "transcoding table: target formats with their FFmpeg command templates.",
+      "proof": [{"at": "persistence/transcoding_repository.go:18", "has": "r.tableName = \"transcoding\""}]
+    },
+    {
+      "name": "API grants",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/grant_repository.go", "model/grant.go"],
+      "what": "api_grant table: API v1 credentials issued to clients, stored as secret hashes.",
+      "proof": [{"at": "persistence/grant_repository.go:19", "has": "r.tableName = \"api_grant\""}]
+    },
+    {
+      "name": "Artwork records",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/artwork_repository.go", "persistence/artwork_queue_repository.go", "model/artwork.go"],
+      "what": "artwork and artwork_queue tables: per-entity artwork state and the acquisition queue.",
+      "proof": [
+        {"at": "persistence/artwork_repository.go:26", "has": "r.tableName = \"artwork\""},
+        {"at": "persistence/artwork_queue_repository.go:28", "has": "r.tableName = \"artwork_queue\""}
+      ]
+    },
+    {
+      "name": "Tags",
+      "type": "entità",
+      "inside": "Database",
+      "members": ["persistence/sql_tags.go", "persistence/tag_repository.go", "persistence/genre_repository.go", "model/tag.go"],
+      "what": "tag table and its links to media files, albums and libraries; genres are tags.",
+      "proof": [{"at": "persistence/sql_tags.go:164", "has": "r.tableName = \"tag\""}]
+    },
+    {
+      "name": "Music folder",
+      "type": "filesystem",
+      "inside": "Navidrome server",
+      "members": ["conf/configuration.go::MusicFolder", "store:files/music"],
+      "what": "Folder(s) of audio files read by the scanner, the streamer and the watcher; ./music by default, /music in the container.",
+      "proof": [
+        {"at": "conf/configuration.go:985", "has": "viper.SetDefault(\"musicfolder\", filepath.Join(\".\", \"music\"))"},
+        {"at": "Dockerfile:206", "has": "ENV ND_MUSICFOLDER=/music"}
+      ]
+    },
+    {
+      "name": "Data folder",
+      "type": "filesystem",
+      "inside": "Navidrome server",
+      "members": ["conf/configuration.go::DataFolder", "store:files/data"],
+      "what": "Folder holding navidrome.db, the artwork image store, plugin data and, by default, the cache and plugins folders; /data in the container.",
+      "proof": [
+        {"at": "conf/configuration.go:394", "has": "s.DbPath = filepath.Join(s.DataFolder.String(), consts.DefaultDbPath)"},
+        {"at": "Dockerfile:207", "has": "ENV ND_DATAFOLDER=/data"}
+      ]
+    },
+    {
+      "name": "Cache folder",
+      "type": "filesystem",
+      "inside": "Navidrome server",
+      "members": ["conf/configuration.go::CacheFolder", "utils/cache", "store:files/data/cache"],
+      "what": "Transcoding, image and plugin compilation caches; data/cache by default.",
+      "proof": [
+        {"at": "conf/configuration.go:381", "has": "s.CacheFolder = NewDir(filepath.Join(s.DataFolder.String(), \"cache\"))"},
+        {"at": "utils/cache/file_caches.go:309", "has": "conf.Server().CacheFolder.MustPath()"}
+      ]
+    },
+    {
+      "name": "Plugins folder",
+      "type": "filesystem",
+      "inside": "Navidrome server",
+      "members": ["conf/configuration.go::Plugins", "store:files/data/plugins"],
+      "what": "Folder of .ndp plugin packages; data/plugins by default, created with mode 0700.",
+      "proof": [
+        {"at": "conf/configuration.go:386", "has": "s.Plugins.Folder = NewDirWithPerm(filepath.Join(s.DataFolder.String(), \"plugins\"), 0700)"}
+      ]
+    },
+    {
+      "name": "Plugin data stores",
+      "type": "filesystem",
+      "inside": "Navidrome server",
+      "members": ["plugins/host_kvstore.go", "plugins/host_storage.go", "store:files/data/plugins/kvstore.db"],
+      "what": "Per-plugin SQLite key-value store and storage folder under data/plugins/<name>.",
+      "proof": [
+        {"at": "plugins/host_kvstore.go:64", "has": "kvstore.db"},
+        {"at": "plugins/host_storage.go:21", "has": "\"plugins\", pluginName, \"storage\""}
+      ]
+    },
+    {
+      "name": "Backup folder",
+      "type": "filesystem",
+      "inside": "Navidrome server",
+      "members": ["db/backup.go::backupPath", "store:files/backup"],
+      "what": "Backup.Path folder receiving timestamped copies of the database.",
+      "proof": [
+        {"at": "db/backup.go:32", "has": "conf.Server().Backup.Path.MustPath()"}
+      ]
+    },
+    {
+      "name": "SQLite",
+      "type": "database",
+      "position": "external",
+      "registry": "sqlite",
+      "family": "provider",
+      "role": "embedded relational database engine",
+      "mode": "go-sqlite3 driver on the navidrome.db file (WAL, FTS5 build tag); also per-plugin kvstore.db files",
+      "evidence": ["consts/consts.go:14", "db/db.go:86", "Makefile:5"],
+      "what": "Embedded SQLite engine storing the whole server database.",
+      "proof": [{"at": "db/db.go:86", "has": "sql.Open(Driver, Path)"}]
+    },
+    {
+      "name": "FFmpeg",
+      "type": "altro",
+      "position": "external",
+      "registry": "ffmpeg",
+      "family": "provider",
+      "role": "audio transcoder and probe",
+      "mode": "ffmpeg executable spawned as a subprocess, installed in the container image",
+      "evidence": ["core/ffmpeg/ffmpeg.go:160", "Dockerfile:190"],
+      "what": "FFmpeg binary used to transcode streams and extract embedded artwork.",
+      "proof": [{"at": "Dockerfile:190", "has": "ffmpeg mpv sqlite"}]
+    },
+    {
+      "name": "mpv",
+      "type": "altro",
+      "position": "external",
+      "family": "provider",
+      "role": "audio player for the jukebox",
+      "mode": "mpv executable spawned per track, controlled over its IPC socket",
+      "evidence": ["core/playback/mpv/mpv.go:48", "Dockerfile:190"],
+      "what": "mpv media player that plays jukebox tracks on the server's audio output.",
+      "proof": [{"at": "core/playback/mpv/mpv.go:48", "has": "exec.CommandContext(ctx, j.args[0], j.args[1:]...)"}]
+    },
+    {
+      "name": "Last.fm",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "lastfm",
+      "family": "piattaforma di integrazione",
+      "role": "scrobbling and artist/album information",
+      "mode": "HTTPS REST calls to ws.audioscrobbler.com signed with the API key and secret; browser redirect to last.fm/api/auth for linking",
+      "evidence": ["adapters/lastfm/client.go:23", "ui/src/personal/LastfmScrobbleToggle.jsx:110"],
+      "what": "Last.fm web service receiving scrobbles and providing artist and album info.",
+      "proof": [{"at": "adapters/lastfm/client.go:232", "has": "c.hc.Do(req)"}]
+    },
+    {
+      "name": "ListenBrainz",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "listenbrainz",
+      "family": "piattaforma di integrazione",
+      "role": "scrobbling and artist top songs",
+      "mode": "HTTPS REST calls to api.listenbrainz.org with the user's token",
+      "evidence": ["consts/consts.go:113", "adapters/listenbrainz/agent.go:34"],
+      "what": "ListenBrainz service receiving listens and serving artist data.",
+      "proof": [{"at": "consts/consts.go:113", "has": "https://api.listenbrainz.org/1/"}]
+    },
+    {
+      "name": "Deezer API",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "artist search, images, biography, related artists and top tracks",
+      "mode": "HTTPS GET calls to api.deezer.com and pipe.deezer.com",
+      "evidence": ["adapters/deezer/client.go:20", "adapters/deezer/client.go:148"],
+      "what": "Public Deezer API used by the default metadata agent.",
+      "proof": [{"at": "adapters/deezer/client.go:57", "has": "apiBaseURL+\"/search/artist\""}]
+    },
+    {
+      "name": "Gravatar",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "gravatar",
+      "family": "provider",
+      "role": "user avatar images",
+      "mode": "avatar URL built from the user's email hash",
+      "evidence": ["utils/gravatar/gravatar.go:9"],
+      "what": "Gravatar avatars shown for users when EnableGravatar is on.",
+      "proof": [{"at": "utils/gravatar/gravatar.go:9", "has": "https://www.gravatar.com/avatar"}]
+    },
+    {
+      "name": "Navidrome insights service",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "anonymous usage statistics collector",
+      "mode": "HTTPS POST of a JSON document",
+      "evidence": ["consts/consts.go:169"],
+      "what": "insights.navidrome.org endpoint run by the Navidrome project.",
+      "proof": [{"at": "consts/consts.go:169", "has": "https://insights.navidrome.org/collect"}]
+    },
+    {
+      "name": "Navidrome background images",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "login page background images",
+      "mode": "HTTPS GET of an image index and images from www.navidrome.org, cached and served at /backgrounds",
+      "evidence": ["server/backgrounds/handler.go:23", "server/backgrounds/handler.go:24"],
+      "what": "Curated background image collection hosted on navidrome.org.",
+      "proof": [{"at": "server/backgrounds/handler.go:24", "has": "https://www.navidrome.org/images/index.yml"}]
+    },
+    {
+      "name": "Google Analytics",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "google.analytics",
+      "family": "provider",
+      "role": "web UI analytics",
+      "mode": "react-ga in the browser when a gaTrackingId is configured",
+      "evidence": ["ui/src/App.jsx:1", "ui/src/App.jsx:57"],
+      "what": "Optional Google Analytics tracking of the web UI.",
+      "proof": [{"at": "ui/src/App.jsx:57", "has": "ReactGA.initialize(config.gaTrackingId)"}]
+    },
+    {
+      "name": "Prometheus",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "prometheus",
+      "family": "provider",
+      "role": "metrics scraper",
+      "mode": "HTTP scrape of the metrics path, optionally with basic auth",
+      "evidence": ["cmd/root.go:147", "conf/configuration.go:1066"],
+      "what": "Prometheus server scraping Navidrome's metrics.",
+      "proof": [{"at": "cmd/root.go:147", "has": "Prometheus metrics"}]
+    },
+    {
+      "name": "POEditor",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "translation management",
+      "mode": "HTTPS API calls with a project id and API token from CI secrets",
+      "evidence": [".github/workflows/update-translations.sh:15", ".github/workflows/push-translations.sh:37"],
+      "what": "POEditor project holding the UI translations.",
+      "proof": [{"at": ".github/workflows/update-translations.sh:15", "has": "https://poeditor.com/api/"}]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration and release",
+      "mode": "workflows in .github/workflows",
+      "evidence": [".github/workflows/pipeline.yml:3"],
+      "what": "CI that lints, tests, builds images and binaries, releases and syncs translations.",
+      "proof": [{"at": ".github/workflows/pipeline.yml:168", "has": "go test -shuffle=on -tags netgo,sqlite_fts5 -race"}]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "container image registry",
+      "mode": "multi-arch manifest pushed by CI",
+      "evidence": [".github/workflows/pipeline.yml:526"],
+      "what": "Docker Hub repository receiving the navidrome images.",
+      "proof": [{"at": ".github/workflows/pipeline.yml:526", "has": "push-manifest-dockerhub:"}]
+    },
+    {
+      "name": "GitHub releases and container registry",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "release binaries, packages and container images",
+      "mode": "GoReleaser upload and ghcr.io manifest push from CI",
+      "evidence": [".github/workflows/pipeline.yml:490", ".github/workflows/pipeline.yml:645"],
+      "what": "GitHub releases and the GitHub Container Registry.",
+      "proof": [{"at": ".github/workflows/pipeline.yml:645", "has": "goreleaser/goreleaser-action@v7"}]
+    },
+    {
+      "name": "Reverse proxy",
+      "type": "gateway",
+      "position": "external",
+      "family": "provider",
+      "role": "authenticating proxy in front of Navidrome",
+      "mode": "sends the authenticated username in the ExtAuth.UserHeader HTTP header from a trusted IP",
+      "evidence": ["server/auth.go:185", "conf/configuration.go:1063"],
+      "what": "Optional reverse proxy that authenticates users and forwards their name.",
+      "proof": [{"at": "server/auth.go:185", "has": "func UsernameFromExtAuthHeader(r *http.Request) string {"}]
+    },
+    {
+      "name": "Listener",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["ui/src/layout/Login.jsx:124"],
+      "what": "Signed-in user who browses, plays, rates, shares and builds playlists.",
+      "proof": [{"at": "ui/src/audioplayer/Player.jsx:298", "has": "reportPlayback"}]
+    },
+    {
+      "name": "Administrator",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["server/nativeapi/native_api.go:94"],
+      "what": "Admin user who creates the first account, manages users, libraries and plugins, and starts scans.",
+      "proof": [{"at": "server/nativeapi/native_api.go:94", "has": "r.With(adminOnlyMiddleware).Group(func(r chi.Router) {"}]
+    },
+    {
+      "name": "Share recipient",
+      "type": "attore",
+      "position": "external",
+      "evidence": ["server/public/handle_shares.go:21"],
+      "what": "Anyone holding a share link, without an account.",
+      "proof": [{"at": "server/public/handle_shares.go:21", "has": "func (pub *Router) handleShares(w http.ResponseWriter, r *http.Request) {"}]
+    },
+    {
+      "name": "Maintainer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [".github/workflows/update-translations.yml:3"],
+      "what": "Project maintainer pushing code and triggering workflows.",
+      "proof": [{"at": ".github/workflows/update-translations.yml:3", "has": "workflow_dispatch:"}]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["ui/src/eventStream.js:12"],
+      "what": "Web browser running the web UI, keeping the JWT and Subsonic token in localStorage.",
+      "proof": [{"at": "ui/src/authProvider.js:17", "has": "localStorage.setItem('token', authInfo.token)"}]
+    },
+    {
+      "name": "Subsonic client app",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["server/subsonic/api.go:102"],
+      "what": "Third-party Subsonic/OpenSubsonic music client on phone or desktop.",
+      "proof": [{"at": "server/subsonic/middlewares.go:312", "has": "players.Register(ctx, playerIDFromCookie(r, userName), client, userAgent, ip)"}]
+    },
+    {
+      "name": "Jellyfin client app",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": ["server/jellyfin/api.go:82"],
+      "what": "Jellyfin music client such as Finamp or Streamyfin.",
+      "proof": [{"at": "server/jellyfin/api.go:82", "has": "Finamp and Streamyfin"}]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Sign in to the web UI",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Listener", "Login screen", "Authentication endpoints", "Users", "Browser"],
+      "arrows": [
+        {"from": "Listener", "to": "Login screen", "data": "username and password", "kind": "attiva", "cite": "ui/src/layout/Login.jsx:124", "has": "<form onSubmit={handleSubmit} noValidate>"},
+        {"from": "Login screen", "to": "Authentication endpoints", "data": "POST /auth/login with the credentials", "kind": "chiama", "cite": "ui/src/authProvider.js:30", "has": "baseUrl('/auth/login')"},
+        {"from": "Users", "to": "Authentication endpoints", "data": "user record with encrypted password", "kind": "legge", "cite": "server/auth.go:140", "has": "userRepo.FindByUsernameWithPassword(ctx, userName)"},
+        {"from": "Authentication endpoints", "to": "Login screen", "data": "JWT token, user info, Subsonic salt and token", "kind": "trasferisce", "cite": "server/auth.go:59", "has": "auth.CreateToken(user)"},
+        {"from": "Login screen", "to": "Browser", "data": "token, subsonic-salt and subsonic-token in localStorage", "kind": "scrive", "cite": "ui/src/authProvider.js:17", "has": "localStorage.setItem('token', authInfo.token)"}
+      ],
+      "entries": [
+        {"node": "Login screen", "kind": "controllo dell'interfaccia", "what": "sign-in form submit"},
+        {"node": "Authentication endpoints", "kind": "rotta", "what": "POST /auth/login"}
+      ],
+      "effects": [
+        {"node": "Browser", "kind": "state change", "what": "session token and Subsonic credentials stored in localStorage"}
+      ]
+    },
+    {
+      "name": "Create the first administrator",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Login screen", "Authentication endpoints", "Users", "Navidrome server"],
+      "arrows": [
+        {"from": "Administrator", "to": "Login screen", "data": "new admin username and password", "kind": "attiva", "cite": "ui/src/layout/Login.jsx:256", "has": "<form onSubmit={handleSubmit} noValidate>"},
+        {"from": "Login screen", "to": "Authentication endpoints", "data": "POST /auth/createAdmin", "kind": "chiama", "cite": "ui/src/authProvider.js:32", "has": "baseUrl('/auth/createAdmin')"},
+        {"from": "Authentication endpoints", "to": "Users", "data": "first admin user, only when no user exists", "kind": "scrive", "cite": "core/auth/first_admin.go:39", "has": "tx.User().Put(ctx, &u)"},
+        {"from": "Navidrome server", "to": "Authentication endpoints", "data": "initial setup at start, with ND_DEVAUTOCREATEADMINPASSWORD when set", "kind": "attiva", "cite": "server/initial_setup.go:19", "has": "func initialSetup(ctx context.Context, ds model.DataStore) error {"},
+        {"from": "Authentication endpoints", "to": "Users", "data": "development admin user", "kind": "scrive", "cite": "server/initial_setup.go:56", "has": "users.Put(ctx, &initialUser)"}
+      ],
+      "entries": [
+        {"node": "Authentication endpoints", "kind": "rotta", "what": "POST /auth/createAdmin"},
+        {"node": "Navidrome server", "kind": "avvio di un processo", "what": "initial setup when the server starts"}
+      ],
+      "effects": [
+        {"node": "Users", "kind": "state change", "what": "first admin account created"}
+      ]
+    },
+    {
+      "name": "Sign in through a reverse proxy header",
+      "area": "accesso e identità",
+      "types": ["funzionale", "tecnico"],
+      "nodes": ["Reverse proxy", "Authentication endpoints", "Users"],
+      "arrows": [
+        {"from": "Reverse proxy", "to": "Authentication endpoints", "data": "authenticated username in the ExtAuth user header", "kind": "chiama", "cite": "server/auth.go:185", "has": "func UsernameFromExtAuthHeader(r *http.Request) string {"},
+        {"from": "Users", "to": "Authentication endpoints", "data": "existing user for the header name", "kind": "legge", "cite": "server/auth.go:375", "has": "userRepo.FindByUsernameWithPassword(ctx, username)"},
+        {"from": "Authentication endpoints", "to": "Users", "data": "user created on first header login", "kind": "scrive", "cite": "server/auth.go:390", "has": "userRepo.Put(ctx, &newUser)"}
+      ],
+      "entries": [
+        {"node": "Authentication endpoints", "kind": "rotta", "what": "any request carrying the configured user header from a trusted IP"}
+      ],
+      "effects": [
+        {"node": "Users", "kind": "state change", "what": "user auto-created when missing"}
+      ]
+    },
+    {
+      "name": "Authenticate a Subsonic client",
+      "area": "accesso e identità",
+      "types": ["funzionale", "tecnico"],
+      "nodes": ["Subsonic client app", "Subsonic API", "Users", "Players"],
+      "arrows": [
+        {"from": "Subsonic client app", "to": "Subsonic API", "data": "u plus t/s token-salt, p password or apiKey query parameters", "kind": "chiama", "cite": "server/subsonic/api.go:102", "has": "r.Use(authenticate(api.ds))"},
+        {"from": "Users", "to": "Subsonic API", "data": "user with decrypted password to check the token", "kind": "legge", "cite": "server/subsonic/middlewares.go:160", "has": "ds.User().FindByUsernameWithPassword(ctx, username)"},
+        {"from": "Subsonic API", "to": "Players", "data": "player registered for the user, client name and IP", "kind": "scrive", "cite": "server/subsonic/middlewares.go:312", "has": "players.Register(ctx, playerIDFromCookie(r, userName), client, userAgent, ip)"}
+      ],
+      "entries": [
+        {"node": "Subsonic API", "kind": "rotta", "what": "any protected /rest/* request"}
+      ],
+      "effects": [
+        {"node": "Players", "kind": "state change", "what": "client player row created or refreshed"}
+      ]
+    },
+    {
+      "name": "Sign in a Jellyfin client",
+      "area": "accesso e identità",
+      "types": ["funzionale"],
+      "nodes": ["Jellyfin client app", "Jellyfin-compatible API", "Users"],
+      "arrows": [
+        {"from": "Jellyfin client app", "to": "Jellyfin-compatible API", "data": "POST /users/authenticatebyname with username and password", "kind": "chiama", "cite": "server/jellyfin/api.go:78", "has": "login.Post(\"/users/authenticatebyname\", api.authenticateByName)"},
+        {"from": "Users", "to": "Jellyfin-compatible API", "data": "user record with password", "kind": "legge", "cite": "server/jellyfin/auth.go:27", "has": "api.ds.User().FindByUsernameWithPassword(ctx, body.Username)"},
+        {"from": "Jellyfin-compatible API", "to": "Jellyfin client app", "data": "Jellyfin access token (signed API token)", "kind": "trasferisce", "cite": "server/jellyfin/auth.go:44", "has": "auth.CreateAPIToken(usr, auth.AudienceJellyfin)"}
+      ],
+      "entries": [
+        {"node": "Jellyfin-compatible API", "kind": "rotta", "what": "POST /jellyfin/users/authenticatebyname"}
+      ],
+      "effects": [
+        {"node": "Jellyfin client app", "kind": "shown value", "what": "client signed in with an access token"}
+      ]
+    },
+    {
+      "name": "Scan the music library on demand",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Administrator", "Activity panel", "Subsonic API", "Library scanner", "Music folder", "Media files", "Albums", "Artists", "Folders", "Server properties"],
+      "arrows": [
+        {"from": "Administrator", "to": "Activity panel", "data": "quick or full scan request", "kind": "attiva", "cite": "ui/src/layout/ActivityPanel.jsx:100", "has": "subsonic.startScan({ fullScan: full })"},
+        {"from": "Activity panel", "to": "Subsonic API", "data": "GET /rest/startScan", "kind": "chiama", "cite": "ui/src/subsonic/index.js:69", "has": "url('startScan', null, options)"},
+        {"from": "Subsonic API", "to": "Library scanner", "data": "full-scan flag and optional target folders", "kind": "chiama", "cite": "server/subsonic/library_scanning.go:91", "has": "api.scanner.ScanAll(ctx, fullScan)"},
+        {"from": "Music folder", "to": "Library scanner", "data": "directory entries and audio files", "kind": "legge", "cite": "scanner/walk_dir_tree.go:197", "has": "dir.ReadDir(-1)"},
+        {"from": "Library scanner", "to": "Folders", "data": "scanned folder rows", "kind": "scrive", "cite": "scanner/phase_1_folders.go:393", "has": "folderRepo.Put(ctx, folder)"},
+        {"from": "Library scanner", "to": "Artists", "data": "artists from tags", "kind": "scrive", "cite": "scanner/phase_1_folders.go:406", "has": "artistRepo.Put(ctx, &entry.artists[i]"},
+        {"from": "Library scanner", "to": "Media files", "data": "tracks with tags read by TagLib", "kind": "scrive", "cite": "scanner/phase_1_folders.go:433", "has": "mfRepo.Put(ctx, &entry.tracks[i])"},
+        {"from": "Library scanner", "to": "Albums", "data": "refreshed albums", "kind": "scrive", "cite": "scanner/phase_3_refresh_albums.go:106", "has": "tx.Album().Put(ctx, album)"},
+        {"from": "Library scanner", "to": "Server properties", "data": "last scan type, start time and error", "kind": "scrive", "cite": "scanner/scanner.go:126", "has": "s.ds.Property().Put(ctx, consts.LastScanTypeKey, scanType)"}
+      ],
+      "entries": [
+        {"node": "Activity panel", "kind": "controllo dell'interfaccia", "what": "quick scan or full scan button"},
+        {"node": "Subsonic API", "kind": "rotta", "what": "GET /rest/startScan (admin only)"}
+      ],
+      "effects": [
+        {"node": "Media files", "kind": "state change", "what": "library tables reflect the files on disk"}
+      ]
+    },
+    {
+      "name": "Rescan the library on schedule or on file changes",
+      "area": "funzioni principali",
+      "types": ["operativo", "dati"],
+      "nodes": ["Scheduler", "Periodic library scan", "Library scanner", "Music folder", "Media files", "Playlist service", "Playlists"],
+      "arrows": [
+        {"from": "Scheduler", "to": "Periodic library scan", "data": "Scanner.Schedule cron tick", "kind": "attiva", "cite": "cmd/root.go:180", "has": "schedulerInstance.Add(schedule, func() {"},
+        {"from": "Periodic library scan", "to": "Library scanner", "data": "quick scan of all libraries", "kind": "chiama", "cite": "cmd/root.go:181", "has": "s.ScanAll(ctx, false)"},
+        {"from": "Music folder", "to": "Library scanner", "data": "changed folders seen by the folder watcher", "kind": "attiva", "cite": "scanner/watcher.go:105", "has": "w.scanner.ScanFolders(ctx, false, targetSlice)"},
+        {"from": "Library scanner", "to": "Media files", "data": "new and changed tracks", "kind": "scrive", "cite": "scanner/phase_1_folders.go:433", "has": "mfRepo.Put(ctx, &entry.tracks[i])"},
+        {"from": "Library scanner", "to": "Playlist service", "data": "playlist files found in the library", "kind": "chiama", "cite": "scanner/phase_4_playlists.go:142", "has": "p.pls.ImportFromFolder(p.ctx, folder, f.Name())"},
+        {"from": "Playlist service", "to": "Playlists", "data": "imported playlist", "kind": "scrive", "cite": "core/playlists/import.go:258", "has": "s.ds.Playlist().Put(ctx, newPls)"}
+      ],
+      "entries": [
+        {"node": "Periodic library scan", "kind": "orario", "what": "Scanner.Schedule cron expression"},
+        {"node": "Library scanner", "kind": "evento del sistema operativo", "what": "file system change in a watched library folder"}
+      ],
+      "effects": [
+        {"node": "Playlists", "kind": "state change", "what": "library playlists imported or refreshed"}
+      ]
+    },
+    {
+      "name": "Stream a song in the web player",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Listener", "Audio player", "Subsonic API", "Media files", "Media streamer and transcoder", "Music folder", "FFmpeg", "Cache folder"],
+      "arrows": [
+        {"from": "Listener", "to": "Audio player", "data": "track chosen to play", "kind": "attiva", "cite": "ui/src/reducers/playerReducer.js:41", "has": "subsonic.streamUrl(trackId)"},
+        {"from": "Audio player", "to": "Subsonic API", "data": "GET /rest/stream?id with format and bitrate", "kind": "chiama", "cite": "ui/src/subsonic/index.js:149", "has": "url('stream', id, {"},
+        {"from": "Media files", "to": "Subsonic API", "data": "track path and audio properties", "kind": "legge", "cite": "server/subsonic/stream.go:30", "has": "api.ds.MediaFile().Get(ctx, id)"},
+        {"from": "Subsonic API", "to": "Media streamer and transcoder", "data": "media file and stream request", "kind": "chiama", "cite": "server/subsonic/stream.go:36", "has": "api.streamer.NewStream(ctx, mf, streamReq)"},
+        {"from": "Music folder", "to": "Media streamer and transcoder", "data": "original audio file", "kind": "legge", "cite": "core/stream/media_streamer.go:91", "has": "os.Open(filePath)"},
+        {"from": "Media streamer and transcoder", "to": "FFmpeg", "data": "transcode command for the target format and bitrate", "kind": "chiama", "cite": "core/ffmpeg/ffmpeg.go:160", "has": "exec.CommandContext(ctx, args[0], args[1:]...)"},
+        {"from": "Media streamer and transcoder", "to": "Cache folder", "data": "transcoded output", "kind": "scrive", "cite": "core/stream/media_streamer.go:112", "has": "ms.cache.Get(ctx, job)"},
+        {"from": "Subsonic API", "to": "Audio player", "data": "audio bytes with range support", "kind": "trasferisce", "cite": "server/subsonic/stream.go:51", "has": "stream.Serve(ctx, w, r)"}
+      ],
+      "entries": [
+        {"node": "Audio player", "kind": "controllo dell'interfaccia", "what": "play button on a song, album or playlist"},
+        {"node": "Subsonic API", "kind": "rotta", "what": "GET /rest/stream"}
+      ],
+      "effects": [
+        {"node": "Audio player", "kind": "shown value", "what": "track plays in the browser"}
+      ]
+    },
+    {
+      "name": "Record plays and scrobble them",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Audio player", "Subsonic API", "Play tracker and scrobbler", "Annotations", "Scrobble buffer", "User properties", "External service adapters", "Last.fm", "ListenBrainz"],
+      "arrows": [
+        {"from": "Audio player", "to": "Subsonic API", "data": "reportPlayback with media id, position and state", "kind": "chiama", "cite": "ui/src/subsonic/index.js:45", "has": "url('reportPlayback', null, { mediaId"},
+        {"from": "Subsonic API", "to": "Play tracker and scrobbler", "data": "playback report", "kind": "chiama", "cite": "server/subsonic/media_annotation.go:239", "has": "api.scrobbler.ReportPlayback(ctx, scrobbler.ReportPlaybackParams{"},
+        {"from": "Play tracker and scrobbler", "to": "Annotations", "data": "play count and last played date", "kind": "scrive", "cite": "core/scrobbler/play_tracker.go:514", "has": "tx.MediaFile().IncPlayCount(ctx, track.ID, timestamp)"},
+        {"from": "Play tracker and scrobbler", "to": "Scrobble buffer", "data": "pending scrobble per service", "kind": "scrive", "cite": "core/scrobbler/buffered_scrobbler.go:100", "has": "b.ds.ScrobbleBuffer().Enqueue(ctx, b.service, userId, s.ID, s.TimeStamp)"},
+        {"from": "Scrobble buffer", "to": "Play tracker and scrobbler", "data": "buffered scrobbles to deliver", "kind": "legge", "cite": "core/scrobbler/buffered_scrobbler.go:158", "has": "buffer.UserIDs(ctx, b.service)"},
+        {"from": "Play tracker and scrobbler", "to": "External service adapters", "data": "scrobble with track and timestamp", "kind": "chiama", "cite": "core/scrobbler/buffered_scrobbler.go:200", "has": "s.Scrobble(ctx, entry.UserID, Scrobble{"},
+        {"from": "User properties", "to": "External service adapters", "data": "Last.fm session key or ListenBrainz token", "kind": "legge", "cite": "adapters/lastfm/agent.go:408", "has": "l.sessionKeys.Get(ctx, userId)"},
+        {"from": "External service adapters", "to": "Last.fm", "data": "track.scrobble signed request", "kind": "chiama", "cite": "adapters/lastfm/client.go:232", "has": "c.hc.Do(req)"},
+        {"from": "External service adapters", "to": "ListenBrainz", "data": "submit-listens request", "kind": "chiama", "cite": "adapters/listenbrainz/client.go:181", "has": "c.hc.Do(req)"}
+      ],
+      "entries": [
+        {"node": "Subsonic API", "kind": "rotta", "what": "GET /rest/reportPlayback and /rest/scrobble"}
+      ],
+      "effects": [
+        {"node": "Annotations", "kind": "state change", "what": "play counts updated"},
+        {"node": "Last.fm", "kind": "external message", "what": "scrobble delivered"}
+      ]
+    },
+    {
+      "name": "Link a Last.fm account",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Listener", "Personal settings screen", "Last.fm link endpoints", "Last.fm", "User properties"],
+      "arrows": [
+        {"from": "Listener", "to": "Personal settings screen", "data": "Last.fm scrobbling toggle switched on", "kind": "attiva", "cite": "ui/src/personal/LastfmScrobbleToggle.jsx:138", "has": "id={'lastfm'}"},
+        {"from": "Personal settings screen", "to": "Last.fm link endpoints", "data": "GET /api/lastfm/link for a link token", "kind": "chiama", "cite": "ui/src/dataProvider/wrapperDataProvider.js:259", "has": "getLastfmLink: () => fetchData(`${REST_URL}/lastfm/link`)"},
+        {"from": "Personal settings screen", "to": "Last.fm", "data": "browser tab to the Last.fm auth page with the callback URL", "kind": "trasferisce", "cite": "ui/src/personal/LastfmScrobbleToggle.jsx:110", "has": "https://www.last.fm/api/auth/"},
+        {"from": "Last.fm", "to": "Last.fm link endpoints", "data": "callback with the authorization token", "kind": "chiama", "cite": "adapters/lastfm/auth_router.go:61", "has": "r.Get(\"/link/callback\", s.callback)"},
+        {"from": "Last.fm link endpoints", "to": "Last.fm", "data": "auth.getSession with the token", "kind": "chiama", "cite": "adapters/lastfm/auth_router.go:133", "has": "s.client.getSession(ctx, token)"},
+        {"from": "Last.fm link endpoints", "to": "User properties", "data": "Last.fm session key", "kind": "scrive", "cite": "adapters/lastfm/auth_router.go:139", "has": "s.sessionKeys.Put(ctx, uid, sessionKey)"}
+      ],
+      "entries": [
+        {"node": "Personal settings screen", "kind": "controllo dell'interfaccia", "what": "Last.fm scrobbling toggle"},
+        {"node": "Last.fm link endpoints", "kind": "rotta", "what": "GET /api/lastfm/link/callback"}
+      ],
+      "effects": [
+        {"node": "User properties", "kind": "state change", "what": "session key stored for the user"}
+      ]
+    },
+    {
+      "name": "Link a ListenBrainz account",
+      "area": "integrazioni esterne",
+      "types": ["funzionale"],
+      "nodes": ["Listener", "Personal settings screen", "ListenBrainz link endpoints", "ListenBrainz", "User properties"],
+      "arrows": [
+        {"from": "Listener", "to": "Personal settings screen", "data": "ListenBrainz user token", "kind": "attiva", "cite": "ui/src/dialogs/ListenBrainzTokenDialog.jsx:128", "has": "data-testid=\"listenbrainz-token-save\""},
+        {"from": "Personal settings screen", "to": "ListenBrainz link endpoints", "data": "PUT /api/listenbrainz/link with the token", "kind": "chiama", "cite": "ui/src/dataProvider/wrapperDataProvider.js:264", "has": "fetchData(`${REST_URL}/listenbrainz/link`, {"},
+        {"from": "ListenBrainz link endpoints", "to": "ListenBrainz", "data": "validate-token request", "kind": "chiama", "cite": "adapters/listenbrainz/auth_router.go:91", "has": "s.client.validateToken(r.Context(), payload.Token)"},
+        {"from": "ListenBrainz link endpoints", "to": "User properties", "data": "ListenBrainz token", "kind": "scrive", "cite": "adapters/listenbrainz/auth_router.go:102", "has": "s.sessionKeys.Put(r.Context(), u.ID, payload.Token)"}
+      ],
+      "entries": [
+        {"node": "Personal settings screen", "kind": "controllo dell'interfaccia", "what": "save button of the ListenBrainz token dialog"},
+        {"node": "ListenBrainz link endpoints", "kind": "rotta", "what": "PUT /api/listenbrainz/link"}
+      ],
+      "effects": [
+        {"node": "User properties", "kind": "state change", "what": "token stored for the user"}
+      ]
+    },
+    {
+      "name": "Fetch artist information from external agents",
+      "area": "integrazioni esterne",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Library browsing screens", "Subsonic API", "Metadata agents", "External service adapters", "Last.fm", "Deezer API", "Artists"],
+      "arrows": [
+        {"from": "Library browsing screens", "to": "Subsonic API", "data": "GET /rest/getArtistInfo", "kind": "chiama", "cite": "ui/src/subsonic/index.js:119", "has": "url('getArtistInfo', id)"},
+        {"from": "Subsonic API", "to": "Metadata agents", "data": "artist id, similar count", "kind": "chiama", "cite": "server/subsonic/browsing.go:293", "has": "api.provider.UpdateArtistInfo(ctx, id, count, includeNotPresent)"},
+        {"from": "Metadata agents", "to": "External service adapters", "data": "artist name and MBID lookups", "kind": "chiama", "cite": "core/external/provider.go:254", "has": "e.ag.GetArtistMBID(ctx, artist.ID, artistName)"},
+        {"from": "External service adapters", "to": "Last.fm", "data": "artist.getInfo request", "kind": "chiama", "cite": "adapters/lastfm/agent.go:316", "has": "l.client.artistGetInfo(ctx, name, lang)"},
+        {"from": "External service adapters", "to": "Deezer API", "data": "artist search", "kind": "chiama", "cite": "adapters/deezer/deezer.go:93", "has": "s.client.searchArtists(ctx, name, deezerArtistSearchLimit)"},
+        {"from": "Metadata agents", "to": "Artists", "data": "biography, images and similar artists", "kind": "scrive", "cite": "core/external/provider.go:283", "has": "e.ds.Artist().UpdateExternalInfo(ctx, &artist.Artist)"}
+      ],
+      "entries": [
+        {"node": "Library browsing screens", "kind": "controllo dell'interfaccia", "what": "artist page opened"},
+        {"node": "Subsonic API", "kind": "rotta", "what": "GET /rest/getArtistInfo and getArtistInfo2"}
+      ],
+      "effects": [
+        {"node": "Artists", "kind": "state change", "what": "external info cached on the artist"}
+      ]
+    },
+    {
+      "name": "Serve cover art",
+      "area": "funzioni principali",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Library browsing screens", "Subsonic API", "Artwork service", "Cache folder"],
+      "arrows": [
+        {"from": "Library browsing screens", "to": "Subsonic API", "data": "GET /rest/getCoverArt for an album id and size", "kind": "chiama", "cite": "ui/src/subsonic/index.js:96", "has": "url('getCoverArt', 'al-'"},
+        {"from": "Subsonic API", "to": "Artwork service", "data": "artwork id, size, square flag", "kind": "chiama", "cite": "server/subsonic/media_retrieval.go:74", "has": "api.artwork.GetOrPlaceholder(ctx, id, size, square)"},
+        {"from": "Artwork service", "to": "Cache folder", "data": "resized image", "kind": "scrive", "cite": "core/artwork/artwork.go:155", "has": "s.cache.Get(ctx, &resizedItem{"}
+      ],
+      "entries": [
+        {"node": "Subsonic API", "kind": "rotta", "what": "GET /rest/getCoverArt"}
+      ],
+      "effects": [
+        {"node": "Library browsing screens", "kind": "shown value", "what": "cover image displayed"}
+      ]
+    },
+    {
+      "name": "Manage playlists and import M3U files",
+      "area": "dati dell'utente",
+      "types": ["funzionale", "dati"],
+      "nodes": ["Listener", "Playlist screens", "Native REST API", "Playlist service", "Playlists"],
+      "arrows": [
+        {"from": "Listener", "to": "Playlist screens", "data": "tracks to add to a new or existing playlist", "kind": "attiva", "cite": "ui/src/dialogs/AddToPlaylistDialog.jsx:53", "has": ".create('playlist', {"},
+        {"from": "Playlist screens", "to": "Native REST API", "data": "POST /api/playlist/{id}/tracks with track ids", "kind": "chiama", "cite": "ui/src/dataProvider/wrapperDataProvider.js:223", "has": "fetchData(`${REST_URL}/playlist/${playlistId}/tracks`, {"},
+        {"from": "Native REST API", "to": "Playlist service", "data": "uploaded M3U body when the content type is not JSON", "kind": "chiama", "cite": "server/nativeapi/native_api.go:135", "has": "createPlaylistFromM3U(api.playlists)(w, r)"},
+          {"from": "Native REST API", "to": "Playlist service", "data": "track ids to append, from POST /api/playlist/{id}/tracks", "kind": "chiama", "cite": "server/nativeapi/playlists.go:183", "has": "pls.AddTracks(ctx, playlistId, payload.Ids)"},
+        {"from": "Playlist service", "to": "Playlists", "data": "playlist parsed from the M3U", "kind": "scrive", "cite": "core/playlists/import.go:159", "has": "s.ds.Playlist().Put(ctx, pls)"},
+        {"from": "Playlist service", "to": "Playlists", "data": "playlist with added tracks", "kind": "scrive", "cite": "core/playlists/playlists.go:302", "has": "s.ds.Playlist().Tracks(ctx, playlistID, false).Add(ctx, ids)"}
+      ],
+      "entries": [
+        {"node": "Playlist screens", "kind": "controllo dell'interfaccia", "what": "add to playlist dialog"},
+        {"node": "Native REST API", "kind": "rotta", "what": "POST /api/playlist and POST /api/playlist/{playlistId}/tracks"}
+      ],
+      "effects": [
+        {"node": "Playlists", "kind": "state change", "what": "playlist created or updated"}
+      ]
+    },
+    {
+      "name": "Share music through a public link",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Listener", "Shares screen", "Native REST API", "Share service", "Shares", "Share recipient", "Public share endpoints", "Media streamer and transcoder"],
+      "arrows": [
+        {"from": "Listener", "to": "Shares screen", "data": "share of selected albums, playlist or songs with options", "kind": "attiva", "cite": "ui/src/dialogs/ShareDialog.jsx:82", "has": "createShare()"},
+        {"from": "Shares screen", "to": "Native REST API", "data": "POST /api/share", "kind": "chiama", "cite": "ui/src/dialogs/ShareDialog.jsx:43", "has": "useCreate("},
+        {"from": "Native REST API", "to": "Share service", "data": "share record", "kind": "chiama", "cite": "server/nativeapi/native_api.go:82", "has": "rx(r, \"/share\", api.share.Repository(), true)"},
+        {"from": "Share service", "to": "Shares", "data": "share with resource ids, expiry and format", "kind": "scrive", "cite": "core/share.go:115", "has": "r.ShareRepository.Save(ctx, s)"},
+        {"from": "Share recipient", "to": "Public share endpoints", "data": "GET /share/{id} and stream requests", "kind": "chiama", "cite": "server/public/public.go:54", "has": "r.HandleFunc(\"/{id}\", pub.handleShares)"},
+        {"from": "Shares", "to": "Public share endpoints", "data": "share and its tracks", "kind": "legge", "cite": "server/public/handle_shares.go:36", "has": "pub.share.Load(r.Context(), id)"},
+        {"from": "Public share endpoints", "to": "Media streamer and transcoder", "data": "shared track stream request", "kind": "chiama", "cite": "server/public/handle_streams.go:64", "has": "pub.streamer.NewStream(ctx, mf, streamReq)"}
+      ],
+      "entries": [
+        {"node": "Shares screen", "kind": "controllo dell'interfaccia", "what": "share dialog save"},
+        {"node": "Public share endpoints", "kind": "rotta", "what": "GET /share/{id}, /share/s/{id}"}
+      ],
+      "effects": [
+        {"node": "Shares", "kind": "state change", "what": "share link created"},
+        {"node": "Share recipient", "kind": "shown value", "what": "public player page plays the shared music"}
+      ]
+    },
+    {
+      "name": "Play music on a Jellyfin client",
+      "area": "funzioni principali",
+      "types": ["funzionale"],
+      "nodes": ["Jellyfin client app", "Jellyfin-compatible API", "Media streamer and transcoder", "Music folder", "Play tracker and scrobbler", "Annotations"],
+      "arrows": [
+        {"from": "Jellyfin client app", "to": "Jellyfin-compatible API", "data": "GET /audio/{itemId}/stream", "kind": "chiama", "cite": "server/jellyfin/api.go:183", "has": "r.Get(\"/audio/{itemId}/stream\", api.streamAudio)"},
+        {"from": "Jellyfin-compatible API", "to": "Media streamer and transcoder", "data": "media file and stream request", "kind": "chiama", "cite": "server/jellyfin/stream.go:188", "has": "api.streamer.NewStream(ctx, mf, streamReq)"},
+        {"from": "Music folder", "to": "Media streamer and transcoder", "data": "original audio file", "kind": "legge", "cite": "core/stream/media_streamer.go:91", "has": "os.Open(filePath)"},
+        {"from": "Jellyfin client app", "to": "Jellyfin-compatible API", "data": "POST /sessions/playing start, progress and stop reports", "kind": "chiama", "cite": "server/jellyfin/api.go:202", "has": "r.Post(\"/sessions/playing\", api.reportPlaybackStart)"},
+        {"from": "Jellyfin-compatible API", "to": "Play tracker and scrobbler", "data": "playback report", "kind": "chiama", "cite": "server/jellyfin/sessions.go:73", "has": "api.scrobbler.ReportPlayback(ctx, scrobbler.ReportPlaybackParams{"},
+        {"from": "Play tracker and scrobbler", "to": "Annotations", "data": "play recorded when the track is played long enough", "kind": "scrive", "cite": "core/scrobbler/play_tracker.go:381", "has": "p.incPlay(ctx, mf, now)"}
+      ],
+      "entries": [
+        {"node": "Jellyfin-compatible API", "kind": "rotta", "what": "GET /jellyfin/audio/{itemId}/stream"}
+      ],
+      "effects": [
+        {"node": "Jellyfin client app", "kind": "shown value", "what": "track plays on the client"}
+      ]
+    },
+    {
+      "name": "Control the server-side jukebox",
+      "area": "funzioni principali",
+      "types": ["funzionale", "hardware"],
+      "nodes": ["Subsonic client app", "Subsonic API", "Jukebox playback", "mpv"],
+      "arrows": [
+        {"from": "Subsonic client app", "to": "Subsonic API", "data": "jukeboxControl action (get, set, start, stop, skip...)", "kind": "chiama", "cite": "server/subsonic/api.go:223", "has": "h(r, \"jukeboxControl\", api.JukeboxControl)"},
+        {"from": "Subsonic API", "to": "Jukebox playback", "data": "user's playback device and action", "kind": "chiama", "cite": "server/subsonic/jukebox.go:47", "has": "api.playback.GetDeviceForUser(user.UserName)"},
+        {"from": "Jukebox playback", "to": "mpv", "data": "mpv process for the current track", "kind": "chiama", "cite": "core/playback/mpv/mpv.go:48", "has": "exec.CommandContext(ctx, j.args[0], j.args[1:]...)"}
+      ],
+      "entries": [
+        {"node": "Subsonic API", "kind": "rotta", "what": "/rest/jukeboxControl (only when Jukebox.Enabled)"}
+      ],
+      "effects": [
+        {"node": "mpv", "kind": "external message", "what": "audio played on the server's sound device"}
+      ]
+    },
+    {
+      "name": "Rescan and load plugins",
+      "area": "amministrazione",
+      "types": ["funzionale", "tecnico"],
+      "nodes": ["Administrator", "Administration screens", "Native REST API", "Plugin manager", "Plugins folder", "Plugin registry", "Cache folder", "Navidrome server"],
+      "arrows": [
+        {"from": "Administrator", "to": "Administration screens", "data": "rescan request", "kind": "attiva", "cite": "ui/src/plugin/PluginList.jsx:107", "has": "label=\"resources.plugin.actions.rescan\""},
+        {"from": "Administration screens", "to": "Native REST API", "data": "POST /api/plugin/rescan", "kind": "chiama", "cite": "ui/src/dataProvider/wrapperDataProvider.js:271", "has": "plugin/rescan"},
+        {"from": "Native REST API", "to": "Plugin manager", "data": "rescan of the plugins folder", "kind": "chiama", "cite": "server/nativeapi/plugin.go:35", "has": "api.pluginManager.RescanPlugins(ctx)"},
+        {"from": "Navidrome server", "to": "Plugin manager", "data": "start when Plugins.Enabled is set", "kind": "attiva", "cite": "cmd/root.go:447", "has": "manager.Start(ctx)"},
+        {"from": "Plugins folder", "to": "Plugin manager", "data": ".ndp packages", "kind": "legge", "cite": "plugins/manager_sync.go:150", "has": "os.ReadDir(folder)"},
+        {"from": "Plugin manager", "to": "Plugin registry", "data": "plugin manifest, state and errors", "kind": "scrive", "cite": "plugins/manager.go:367", "has": "repo.Put(adminCtx, plugin)"},
+        {"from": "Plugin manager", "to": "Cache folder", "data": "compiled WebAssembly cache", "kind": "scrive", "cite": "plugins/manager.go:176", "has": "wazero.NewCompilationCacheWithDir(cacheDir)"}
+      ],
+      "entries": [
+        {"node": "Administration screens", "kind": "controllo dell'interfaccia", "what": "rescan button of the plugin list"},
+        {"node": "Navidrome server", "kind": "avvio di un processo", "what": "server start"}
+      ],
+      "effects": [
+        {"node": "Plugin registry", "kind": "state change", "what": "plugins discovered, updated or removed"}
+      ]
+    },
+    {
+      "name": "Manage user accounts",
+      "area": "amministrazione",
+      "types": ["funzionale"],
+      "nodes": ["Administrator", "Administration screens", "Native REST API", "Users"],
+      "arrows": [
+        {"from": "Administrator", "to": "Administration screens", "data": "new or edited user", "kind": "attiva", "cite": "ui/src/App.jsx:140", "has": "<Resource name=\"user\" {...user}"},
+        {"from": "Administration screens", "to": "Native REST API", "data": "POST/PUT/DELETE /api/user through the react-admin data provider", "kind": "chiama", "cite": "ui/src/dataProvider/wrapperDataProvider.js:5", "has": "jsonServerProvider(REST_URL, httpClient)"},
+        {"from": "Native REST API", "to": "Users", "data": "user record with encrypted password", "kind": "scrive", "cite": "server/nativeapi/native_api.go:71", "has": "rx(r, \"/user\", api.users.Repository(), true)"}
+      ],
+      "entries": [
+        {"node": "Native REST API", "kind": "rotta", "what": "POST /api/user, PUT /api/user/{id}, DELETE /api/user/{id}"}
+      ],
+      "effects": [
+        {"node": "Users", "kind": "state change", "what": "user created, changed or deleted"}
+      ]
+    },
+    {
+      "name": "Maintain the database on schedule",
+      "area": "esercizio",
+      "types": ["operativo"],
+      "nodes": ["Scheduler", "Periodic database backup", "Database", "Backup folder", "Database analyzer", "Artwork housekeeping", "Artwork service", "Artwork records"],
+      "arrows": [
+        {"from": "Scheduler", "to": "Periodic database backup", "data": "Backup.Schedule cron tick", "kind": "attiva", "cite": "cmd/root.go:282", "has": "schedulerInstance.Add(schedule, func() {"},
+        {"from": "Database", "to": "Periodic database backup", "data": "live database pages", "kind": "legge", "cite": "db/backup.go:148", "has": "copyDatabase(ctx, backupDb, Db())"},
+        {"from": "Periodic database backup", "to": "Backup folder", "data": "timestamped database copy", "kind": "scrive", "cite": "db/backup.go:142", "has": "openBackupFile(destPath)"},
+        {"from": "Periodic database backup", "to": "Backup folder", "data": "removal of backups beyond Backup.Count", "kind": "scrive", "cite": "cmd/root.go:292", "has": "db.Prune(ctx)"},
+        {"from": "Scheduler", "to": "Database analyzer", "data": "30-minute tick", "kind": "attiva", "cite": "cmd/root.go:314", "has": "schedulerInstance.Add(consts.DBAnalyzeCheckSchedule, func() {"},
+        {"from": "Database analyzer", "to": "Database", "data": "optimize statistics when needed", "kind": "chiama", "cite": "cmd/root.go:321", "has": "db.OptimizeIfNeeded(ctx)"},
+        {"from": "Scheduler", "to": "Artwork housekeeping", "data": "hourly and daily ticks", "kind": "attiva", "cite": "cmd/root.go:415", "has": "schedulerInstance.Add(consts.ArtworkEnqueueMissingSchedule, func() {"},
+        {"from": "Artwork housekeeping", "to": "Artwork service", "data": "requeue entities without artwork, prune store", "kind": "chiama", "cite": "cmd/root.go:416", "has": "worker.EnqueueMissingAll"},
+        {"from": "Artwork service", "to": "Artwork records", "data": "artwork queue entries", "kind": "scrive", "cite": "core/artwork/housekeeping.go:99", "has": "queue.EnqueueAllMissing(ctx, kind, model.ArtworkPriorityRecheck)"}
+      ],
+      "entries": [
+        {"node": "Periodic database backup", "kind": "orario", "what": "Backup.Schedule"},
+        {"node": "Database analyzer", "kind": "orario", "what": "@every 30m"},
+        {"node": "Artwork housekeeping", "kind": "orario", "what": "@every 1h and @daily"}
+      ],
+      "effects": [
+        {"node": "Backup folder", "kind": "state change", "what": "new backup file, old ones pruned"}
+      ]
+    },
+    {
+      "name": "Send anonymous usage insights",
+      "area": "esercizio",
+      "types": ["operativo", "dati"],
+      "nodes": ["Navidrome server", "Insights collector", "Media files", "Navidrome insights service"],
+      "arrows": [
+        {"from": "Navidrome server", "to": "Insights collector", "data": "start after DevInsightsInitialDelay when EnableInsightsCollector is on", "kind": "attiva", "cite": "cmd/root.go:353", "has": "ic.Run(ctx)"},
+        {"from": "Media files", "to": "Insights collector", "data": "library counts", "kind": "legge", "cite": "core/metrics/insights.go:322", "has": "c.ds.MediaFile().CountAll(ctx)"},
+        {"from": "Insights collector", "to": "Navidrome insights service", "data": "anonymous JSON usage report", "kind": "chiama", "cite": "core/metrics/insights.go:112", "has": "http.MethodPost, consts.InsightsEndpoint"}
+      ],
+      "entries": [
+        {"node": "Navidrome server", "kind": "avvio di un processo", "what": "server start with the insights collector enabled"}
+      ],
+      "effects": [
+        {"node": "Navidrome insights service", "kind": "external message", "what": "usage report received"}
+      ]
+    },
+    {
+      "name": "Expose Prometheus metrics",
+      "area": "esercizio",
+      "types": ["operativo", "tecnico"],
+      "nodes": ["Subsonic API", "Prometheus metrics exporter", "Prometheus"],
+      "arrows": [
+        {"from": "Subsonic API", "to": "Prometheus metrics exporter", "data": "per-endpoint request duration and status", "kind": "chiama", "cite": "server/subsonic/api.go:91", "has": "r.Use(recordStats(api.metrics))"},
+        {"from": "Prometheus", "to": "Prometheus metrics exporter", "data": "scrape of the metrics path", "kind": "chiama", "cite": "cmd/root.go:147", "has": "a.MountRouter(\"Prometheus metrics\", conf.Server().Prometheus.MetricsPath, p.GetHandler())"}
+      ],
+      "entries": [
+        {"node": "Prometheus metrics exporter", "kind": "rotta", "what": "GET Prometheus.MetricsPath (default /metrics)"}
+      ],
+      "effects": [
+        {"node": "Prometheus", "kind": "shown value", "what": "metrics collected"}
+      ]
+    },
+    {
+      "name": "Push live server events to the web UI",
+      "area": "comunicazioni",
+      "types": ["tecnico"],
+      "nodes": ["Activity panel", "Server-sent events broker", "Library scanner", "Play tracker and scrobbler"],
+      "arrows": [
+        {"from": "Activity panel", "to": "Server-sent events broker", "data": "EventSource connection to /api/events", "kind": "chiama", "cite": "ui/src/eventStream.js:8", "has": "baseUrl(`${REST_URL}/events`)"},
+        {"from": "Library scanner", "to": "Server-sent events broker", "data": "scan status", "kind": "chiama", "cite": "scanner/controller.go:389", "has": "s.broker.SendBroadcastMessage(ctx, status)"},
+        {"from": "Play tracker and scrobbler", "to": "Server-sent events broker", "data": "now-playing count", "kind": "chiama", "cite": "core/scrobbler/play_tracker.go:433", "has": "p.broker.SendBroadcastMessage(ctx, &events.NowPlayingCount{Count: p.playMap.Len()})"},
+        {"from": "Server-sent events broker", "to": "Activity panel", "data": "text/event-stream messages", "kind": "trasferisce", "cite": "server/events/sse.go:147", "has": "text/event-stream"}
+      ],
+      "entries": [
+        {"node": "Server-sent events broker", "kind": "rotta", "what": "GET /api/events"}
+      ],
+      "effects": [
+        {"node": "Activity panel", "kind": "shown value", "what": "live scan progress and now-playing count"}
+      ]
+    },
+    {
+      "name": "Test and lint in continuous integration",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Maintainer", "Github Actions", "Navidrome server", "Web UI", "Plugin manager"],
+      "arrows": [
+        {"from": "Maintainer", "to": "Github Actions", "data": "push or pull request", "kind": "attiva", "cite": ".github/workflows/pipeline.yml:3", "has": "push:"},
+        {"from": "Github Actions", "to": "Navidrome server", "data": "go test -race over all packages except plugins", "kind": "chiama", "cite": ".github/workflows/pipeline.yml:168", "has": "go test -shuffle=on -tags netgo,sqlite_fts5 -race"},
+        {"from": "Github Actions", "to": "Plugin manager", "data": "ginkgo plugin suite with test WebAssembly plugins", "kind": "chiama", "cite": ".github/workflows/pipeline.yml:206", "has": "go tool ginkgo -p -race -tags netgo,sqlite_fts5"},
+        {"from": "Github Actions", "to": "Web UI", "data": "prettier, eslint, vitest and vite build", "kind": "chiama", "cite": ".github/workflows/pipeline.yml:355", "has": "npm test"}
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "evento del repository", "what": "push or pull request"}
+      ],
+      "effects": [
+        {"node": "Github Actions", "kind": "shown value", "what": "check results on the commit"}
+      ]
+    },
+    {
+      "name": "Publish container images and releases",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Github Actions", "Web UI", "Navidrome server", "Docker Hub", "GitHub releases and container registry"],
+      "arrows": [
+        {"from": "Github Actions", "to": "Web UI", "data": "npm build of the UI bundle in the Dockerfile ui stage", "kind": "usa", "cite": "Dockerfile:39", "has": "RUN npm run build -- --outDir=/build"},
+        {"from": "Github Actions", "to": "Navidrome server", "data": "cross-compiled binaries from the Dockerfile binary target", "kind": "usa", "cite": ".github/workflows/pipeline.yml:424", "has": "uses: docker/build-push-action@v7"},
+        {"from": "Github Actions", "to": "GitHub releases and container registry", "data": "ghcr.io multi-arch manifest", "kind": "trasferisce", "cite": ".github/workflows/pipeline.yml:490", "has": "push-manifest-ghcr:"},
+        {"from": "Github Actions", "to": "Docker Hub", "data": "Docker Hub multi-arch manifest", "kind": "trasferisce", "cite": ".github/workflows/pipeline.yml:526", "has": "push-manifest-dockerhub:"},
+        {"from": "Github Actions", "to": "GitHub releases and container registry", "data": "GoReleaser archives and packages", "kind": "trasferisce", "cite": ".github/workflows/pipeline.yml:645", "has": "goreleaser/goreleaser-action@v7"}
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "evento del repository", "what": "push to master or a version tag"}
+      ],
+      "effects": [
+        {"node": "Docker Hub", "kind": "external message", "what": "new image published"}
+      ]
+    },
+    {
+      "name": "Sync UI translations with POEditor",
+      "area": "esercizio",
+      "types": ["devops"],
+      "nodes": ["Maintainer", "Github Actions", "POEditor", "UI translations"],
+      "arrows": [
+        {"from": "Maintainer", "to": "Github Actions", "data": "manual dispatch or daily schedule", "kind": "attiva", "cite": ".github/workflows/update-translations.yml:3", "has": "workflow_dispatch:"},
+        {"from": "Github Actions", "to": "POEditor", "data": "export request per language", "kind": "chiama", "cite": ".github/workflows/update-translations.sh:15", "has": "curl -s -X POST https://poeditor.com/api/"},
+        {"from": "POEditor", "to": "Github Actions", "data": "exported translation JSON", "kind": "trasferisce", "cite": ".github/workflows/update-translations.sh:25", "has": "curl -sSL \"$url\" > poeditor.json"},
+        {"from": "Github Actions", "to": "UI translations", "data": "changed language files, opened as a pull request", "kind": "scrive", "cite": ".github/workflows/update-translations.sh:33", "has": "mv poeditor.json \"$filename\""},
+        {"from": "UI translations", "to": "POEditor", "data": "changed English source terms pushed on merge", "kind": "trasferisce", "cite": ".github/workflows/push-translations.sh:71", "has": "https://api.poeditor.com/v2/languages/update"}
+      ],
+      "entries": [
+        {"node": "Github Actions", "kind": "orario", "what": "cron 0 10 * * * of update-translations.yml"}
+      ],
+      "effects": [
+        {"node": "UI translations", "kind": "state change", "what": "translation files updated through a pull request"}
+      ]
+    }
+  ],
+  "areas": [
+    {"name": "accesso e identità", "present": true},
+    {"name": "funzioni principali", "present": true},
+    {"name": "pagamenti e abbonamenti", "present": false},
+    {"name": "dati dell'utente", "present": true},
+    {"name": "integrazioni esterne", "present": true},
+    {"name": "comunicazioni", "present": true},
+    {"name": "amministrazione", "present": true},
+    {"name": "esercizio", "present": true}
+  ],
+  "packages": [
+    {"path": ".", "manifest": "go.mod", "kind": "go-module"},
+    {"path": "ui", "manifest": "ui/package.json", "kind": "npm-package"},
+    {"path": "plugins/cmd/ndpgen", "manifest": "plugins/cmd/ndpgen/go.mod", "kind": "go-module"},
+    {"path": "plugins/pdk/go", "manifest": "plugins/pdk/go/go.mod", "kind": "go-module"},
+    {"path": "tools/ctxvariant", "manifest": "tools/ctxvariant/go.mod", "kind": "go-module"},
+    {"path": "tools/sqltext", "manifest": "tools/sqltext/go.mod", "kind": "go-module"},
+    {"path": "plugins/examples/crypto-ticker", "manifest": "plugins/examples/crypto-ticker/go.mod", "kind": "go-module"},
+    {"path": "plugins/examples/minimal", "manifest": "plugins/examples/minimal/go.mod", "kind": "go-module"},
+    {"path": "plugins/examples/wikimedia", "manifest": "plugins/examples/wikimedia/go.mod", "kind": "go-module"},
+    {"path": "plugins/examples/discord-rich-presence-rs", "manifest": "plugins/examples/discord-rich-presence-rs/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "plugins/examples/library-inspector-rs", "manifest": "plugins/examples/library-inspector-rs/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "plugins/examples/webhook-rs", "manifest": "plugins/examples/webhook-rs/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "plugins/examples/coverartarchive-py", "manifest": "plugins/examples/coverartarchive-py/Makefile", "kind": "make-target"},
+    {"path": "plugins/examples/nowplaying-py", "manifest": "plugins/examples/nowplaying-py/Makefile", "kind": "make-target"},
+    {"path": "plugins/pdk/rust/nd-pdk", "manifest": "plugins/pdk/rust/nd-pdk/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "plugins/pdk/rust/nd-pdk-host", "manifest": "plugins/pdk/rust/nd-pdk-host/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "plugins/pdk/rust/nd-pdk-types", "manifest": "plugins/pdk/rust/nd-pdk-types/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "plugins/pdk/rust/nd-pdk-capabilities", "manifest": "plugins/pdk/rust/nd-pdk-capabilities/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "plugins/testdata/test-streams-rs", "manifest": "plugins/testdata/test-streams-rs/Cargo.toml", "kind": "cargo-crate"},
+    {"path": "plugins/testdata/partial-metadata-agent", "manifest": "plugins/testdata/partial-metadata-agent/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-artwork", "manifest": "plugins/testdata/test-artwork/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-cache-plugin", "manifest": "plugins/testdata/test-cache-plugin/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-config", "manifest": "plugins/testdata/test-config/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-kvstore", "manifest": "plugins/testdata/test-kvstore/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-library", "manifest": "plugins/testdata/test-library/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-lyrics", "manifest": "plugins/testdata/test-lyrics/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-matcher", "manifest": "plugins/testdata/test-matcher/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-metadata-agent", "manifest": "plugins/testdata/test-metadata-agent/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-scheduler", "manifest": "plugins/testdata/test-scheduler/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-scrobble-retriever", "manifest": "plugins/testdata/test-scrobble-retriever/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-scrobbler", "manifest": "plugins/testdata/test-scrobbler/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-sonic-similarity", "manifest": "plugins/testdata/test-sonic-similarity/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-storage-plugin", "manifest": "plugins/testdata/test-storage-plugin/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-streams", "manifest": "plugins/testdata/test-streams/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-subsonicapi-plugin", "manifest": "plugins/testdata/test-subsonicapi-plugin/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-taskqueue", "manifest": "plugins/testdata/test-taskqueue/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-users", "manifest": "plugins/testdata/test-users/go.mod", "kind": "go-module"},
+    {"path": "plugins/testdata/test-websocket", "manifest": "plugins/testdata/test-websocket/go.mod", "kind": "go-module"}
+  ],
+  "gaps": [
+    {"what": "Example plugins (plugins/examples), the plugin development kits (plugins/pdk), the ndpgen generator, the test plugins (plugins/testdata) and the tools/ analyzers", "why": "Separate build units that run inside the Plugin manager as WebAssembly or only at development time; listed in packages, not mapped as nodes."},
+    {"what": "Plugin capabilities and host services (scrobbler, metadata agent, lyrics, sonic similarity, scheduler, task queue, websocket, Subsonic API, cache, config, users, library, artwork, streams)", "why": "Grouped in the Plugin manager node; their behaviour depends on the plugins installed."},
+    {"what": "Most of the 68 Subsonic endpoints and 92 Jellyfin route registrations (all listed in graph.json) (bookmarks, play queue, lyrics, internet radio, search, ratings, similar songs, instant mix, quick connect), plus the h501/h410 stubs", "why": "Represented by the API nodes and the flows that reach the data that matters; not every endpoint has its own flow."},
+    {"what": "Jellyfin UDP discovery on port 7359, profiling endpoints under /debug, the external scanner subprocess and the Windows MSI build", "why": "Secondary operational paths; cited in graph.json and commands.json where relevant."},
+    {"what": "MusicBrainz and Unsplash mentions", "why": "MusicBrainz appears only as outbound links on album and artist pages (ui/src/album/AlbumExternalLinks.jsx:44); Unsplash appears in comments and in a UI default (ui/src/config.js:10) that the page config from the server replaces with UILoginBackgroundURL (server/serve_index.go:48); no server-side call to either was found."}
+  ]
+}

@@ -1,6 +1,6 @@
 # Daodan Corpus Expansion Plan: 101 → 151 Command-Training Cases
 
-> **Goal:** Add **50 diverse, zero-overlap real-world repositories** (any licence) under `D:/Projects/daodan/examples/` to grow the verified corpus from **101 to 151 cases** (currently **108 / 151 `.daodan` done**, **7 / 50** in this expansion), optimized as high-signal training data for identifying and synthesizing startup, prepare, build, test, and debug commands across modules, UI/GUI surfaces, workers, daemons, and backend services.
+> **Goal:** Add **50 diverse, zero-overlap real-world repositories** (any licence) under `D:/Projects/daodan/examples/` to grow the verified corpus from **101 to 151 cases** (currently **117 / 151 `.daodan` done**, **16 / 50** in this expansion), optimized as high-signal training data for identifying and synthesizing startup, prepare, build, test, and debug commands across modules, UI/GUI surfaces, workers, daemons, and backend services.
 
 ## 1. Resume Procedure for a New Session
 
@@ -102,7 +102,7 @@ if ($LASTEXITCODE -ne 0) { throw "verify failed" }
 Remove-Item -Recurse -Force 'D:\Projects\daodan-cases\<slug>-<short>-git'
 ```
 
-## 5. 50-Project Batch Tracker (Snapshot: 2026-12-02 15:24 — 108 / 151 `.daodan` Done)
+## 5. 50-Project Batch Tracker (Snapshot: 2026-12-02 17:54 — 117 / 151 `.daodan` Done)
 
 ### Batch 8 — Multi-Process BE + Workers + `Procfile` / Mix (5/5 Done)
 | # | Slug | Repo | Commit | Licence | Training Focus | Status |
@@ -113,28 +113,28 @@ Remove-Item -Recurse -Force 'D:\Projects\daodan-cases\<slug>-<short>-git'
 | 4 | `litestar-fullstack` | `litestar-org/litestar-fullstack` | `1e88da3c6709c2290831f8a4657b9cb012bd72c3` | `MIT` | Python Litestar + Vite/React + SAQ worker | Done (`980 KB`, verified) |
 | 5 | `teslamate` | `teslamate-org/teslamate` | `4f4cbfe291d7e85c03fceb02743daeb38d9f7757` | `AGPL-3.0-or-later` | Elixir Phoenix + Postgres + MQTT + Grafana | Done (`888 KB`, verified) |
 
-### Batch 9 — Orchestrators & Multi-Runtime Workers (2/5 Done)
+### Batch 9 — Orchestrators & Multi-Runtime Workers (5/5 Done)
 | # | Slug | Repo | Commit | Licence | Training Focus | Status |
 |---|---|---|---|---|---|---|
 | 6 | `tilt-example-microservices` | `tilt-dev/tilt-avatars` | `2223f74df7c7c2a62fe0f0dcdfd24e1d93d47894` | `NONE` | Tiltfile + Go/Python/React multi-service dev | Done (`360 KB`, verified) |
 | 7 | `dokploy` | `Dokploy/dokploy` | `6e37e1a4d4fb99df7f5d87dc7158f7d4dc54b1b5` | `Apache-2.0 AND Dokploy Source Available License (DSAL) 1.0 (for /proprietary); apps/monitoring is MIT` | Turborepo + Next + Drizzle + Traefik/Docker | Done (`1,340 KB`, verified) |
-| 8 | `linkwarden` | `linkwarden/linkwarden` | `7edc0198daf4f3647f3070de251fff132346c172` | `AGPL-3.0` | Next.js + Prisma + Playwright worker + Postgres | WIP (5/5 JSON, cloned; needs review & pack) |
-| 9 | `anything-llm` | `Mintplex-Labs/anything-llm` | `b01447009150507ae0cfd1304e3492fcaf2a92d8` | `MIT` | Express BE + React/Vite FE + Python collector | WIP (4/5 JSON, cloned) |
-| 10 | `karakeep` | `karakeep-app/karakeep` | `c95ec8a7264289e7fd021a286f4ffb109bf689fd` | `AGPL-3.0` | Turborepo + Next + Workers + Meilisearch + Chrome | WIP (3/5 JSON, cloned) |
+| 8 | `linkwarden` | `linkwarden/linkwarden` | `7edc0198daf4f3647f3070de251fff132346c172` | `AGPL-3.0` | Next.js + Prisma + Playwright worker + Postgres | Done (`1,196 KB`, verified) |
+| 9 | `anything-llm` | `Mintplex-Labs/anything-llm` | `b01447009150507ae0cfd1304e3492fcaf2a92d8` | `MIT` | Express BE + React/Vite FE + Python collector | Done (`1,024 KB`, verified) |
+| 10 | `karakeep` | `karakeep-app/karakeep` | `c95ec8a7264289e7fd021a286f4ffb109bf689fd` | `AGPL-3.0` | Turborepo + Next + Workers + Meilisearch + Chrome | Done (`1,156 KB`, verified) |
 
-### Batch 10 — Go BE + Embedded/SPA Web UIs + `Procfile.dev` / Makefile (0/5 Done)
+### Batch 10 — Go BE + Embedded/SPA Web UIs + `Procfile.dev` / Makefile (5/5 Done)
 | # | Slug | Repo | Commit | Licence | Training Focus | Status |
 |---|---|---|---|---|---|---|
-| 11 | `gotify` | `gotify/server` | `03dfc3d7cbb4c1f5a99f28ad560bf05a42445f3d` | `MIT AND CC-BY-4.0` | Go BE + React UI + WebSockets + Makefile | WIP (3/5 JSON, cloned) |
-| 12 | `beszel` | `henrygd/beszel` | `4c8b62b42ead4f6440a16eaca4c0d97d13ebf0a2` | `MIT` | Go PocketBase hub + agent daemon + React UI | WIP (2/5 JSON, cloned) |
-| 13 | `asynqmon` | `hibiken/asynqmon` | `d1b889456de3c98c22de24642b6f836a29da3140` | `MIT` | Go Redis queue monitor BE + React UI | WIP (2/5 JSON, cloned) |
-| 14 | `navidrome` | `navidrome/navidrome` | `498fb5e14acff9122c723e3791c24ff2784e704a` | `GPL-3.0` | Go BE + React UI + Makefile + air | WIP (1/5 JSON, cloned) |
-| 15 | `pocket-id` | `pocket-id/pocket-id` | `6f00a50bc603812d68d9e44ceed7ccd17fae9028` | `BSD-2-Clause` | Go BE + SvelteKit FE + OIDC/Passkeys | WIP (1/5 JSON, cloned) |
+| 11 | `gotify` | `gotify/server` | `03dfc3d7cbb4c1f5a99f28ad560bf05a42445f3d` | `MIT AND CC-BY-4.0` | Go BE + React UI + WebSockets + Makefile | Done (`788 KB`, verified) |
+| 12 | `beszel` | `henrygd/beszel` | `4c8b62b42ead4f6440a16eaca4c0d97d13ebf0a2` | `MIT` | Go PocketBase hub + agent daemon + React UI | Done (`980 KB`, verified) |
+| 13 | `asynqmon` | `hibiken/asynqmon` | `d1b889456de3c98c22de24642b6f836a29da3140` | `MIT` | Go Redis queue monitor BE + React UI | Done (`764 KB`, verified) |
+| 14 | `navidrome` | `navidrome/navidrome` | `498fb5e14acff9122c723e3791c24ff2784e704a` | `GPL-3.0` | Go BE + React UI + Makefile + reflex | Done (`964 KB`, verified) |
+| 15 | `pocket-id` | `pocket-id/pocket-id` | `6f00a50bc603812d68d9e44ceed7ccd17fae9028` | `BSD-2-Clause` | Go BE + SvelteKit FE + OIDC/Passkeys | Done (`1,092 KB`, verified) |
 
-### Batch 11 — Pure BE Services, Daemons, gRPC/HTTP/Haskell/Rust (0/5 Done)
+### Batch 11 — Pure BE Services, Daemons, gRPC/HTTP/Haskell/Rust (1/5 Done)
 | # | Slug | Repo | Commit | Licence | Training Focus | Status |
 |---|---|---|---|---|---|---|
-| 16 | `mediamtx` | `bluenviron/mediamtx` | `a84d3ac0123bdeb898d59ddd306b1f13c33d2746` | `MIT` | Go RTSP/WebRTC/HLS media server daemon + API | Pending clone |
+| 16 | `mediamtx` | `bluenviron/mediamtx` | `a84d3ac0123bdeb898d59ddd306b1f13c33d2746` | `MIT` | Go RTSP/WebRTC/HLS media server daemon + API | Done (`660 KB`, verified) |
 | 17 | `dex` | `dexidp/dex` | `5bd1b03ab2efb3ec20607df2b0541d7344ec86fe` | `Apache-2.0` | Go OIDC IdP BE + gRPC + HTTP + SQL | Pending clone |
 | 18 | `openfga` | `openfga/openfga` | `a6d23adba6a686d94d337958816559acb191f4c1` | `Apache-2.0` | Go gRPC+HTTP AuthZ BE + Playground UI | Pending clone |
 | 19 | `postgrest` | `PostgREST/postgrest` | `ad0180282780070d4f8affe1fe3f557a3ca19c5a` | `MIT` | Haskell Cabal/Nix + Postgres REST BE | Pending clone |

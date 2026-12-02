@@ -339,7 +339,7 @@
     "internal/site has 10 bun:test unit tests (in tests/ and src/lib/) but package.json declares no test script.",
     "Makefile test target runs go test -tags='testing no_ui' ./..., yet no file carries a no_ui build tag and internal/site/embed.go embeds all:dist unconditionally, so internal/site/dist must exist before running Go tests or building the hub.",
     "Six Dockerfiles live under internal/ with lowercase names and no extension (dockerfile_hub, dockerfile_agent, dockerfile_agent_alpine, dockerfile_agent_intel, dockerfile_agent_nvidia, dockerfile_agent_nvidia_slim).",
-    "github.com/stretchr/testify is declared in go.mod require (Go lacks a dev/test dependency scope) but is only imported by *_test.go files.",
+    "github.com/stretchr/testify is declared in go.mod require (Go lacks a dev/test dependency scope) but is only imported by *_test.go files and by internal/tests/hub.go, which compiles only with the testing build tag.",
     "internal/tests/api.go is copied from PocketBase's tests/api.go and agent/test-data/amdgpu.ids is vendored from libdrm (also copied into Docker agent images)."
   ],
   "cases": [
