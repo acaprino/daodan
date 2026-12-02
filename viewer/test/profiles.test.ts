@@ -141,7 +141,7 @@ test('Map and App scenes mark diverging nodes, always label profile edges, and d
     { id: 'component:ledgerwriter->component:ledgermonolith declared @ledgermonolith', source: 'component:ledgerwriter', target: 'component:ledgermonolith', counts: { calls: 1 }, status: 'declared', profile: 'ledgermonolith', evidence: [] },
   ];
   const layout = {
-    nodes: Object.fromEntries(nodes.map((n, i) => [n.id, { x: i * 300, y: 0 }])),
+    nodes: Object.fromEntries(nodes.map((n, i) => [n.id, { x: i * 300, y: 0, width: 256, height: 64 }])),
     edges: Object.fromEntries(edges.map(e => [e.id, [{ x: 0, y: 0 }, { x: 300, y: 0 }]])),
   };
 
