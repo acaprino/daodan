@@ -170,21 +170,10 @@ def unpack_archive_safe(archive: Path, destination: Path) -> None:
         return
     if lower.endswith((".tar", ".tar.gz", ".tgz", ".tar.xz", ".tar.bz2")):
         with tarfile.open(src, mode="r:*") as bundle:
-            for member in bundle.getmembers():
-                if member.issym() or member.islnk() or member.isdev():
-                    raise ValueError(f"tar archive contains unsafe entry: {member.name!r}")
-                target = _check_archive_member(member.name, dest_root)
-                if member.isdir():
-                    target.mkdir(parents=True, exist_ok=True)
-                elif member.isfile():
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    extracted = bundle.extractfile(member)
-                    if extracted is None:
-                        continue
-                    with extracted, target.open("wb") as writer:
-                        shutil.copyfileobj(extracted, writer, length=_CHUNK_BYTES)
-                    if member.mode and os.name != "nt":
-                        os.chmod(target, member.mode & 0o755)
+            try:
+                bundle.extractall(dest_root, filter="data")
+            except (tarfile.TarError, OSError) as error:
+                raise ValueError(f"tar archive contains unsafe entry: {error}") from error
         return
     raise ValueError(f"unsupported archive format: {src.name!r}")
 
@@ -195,13 +184,20 @@ def _free_loopback_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def _sanitized_env() -> dict[str, str]:
+def _sanitized_env(binary_dir: Path | None = None) -> dict[str, str]:
     env: dict[str, str] = {}
     for key, value in os.environ.items():
         upper = key.upper()
         if upper in _STRIP_ENV_EXACT or upper.startswith(_STRIP_ENV_PREFIXES):
             continue
         env[key] = value
+    if binary_dir is not None:
+        if os.name != "nt":
+            lib_dir = str(binary_dir)
+            if os.uname().sysname == "Darwin":
+                env["DYLD_LIBRARY_PATH"] = lib_dir
+            else:
+                env["LD_LIBRARY_PATH"] = lib_dir
     return env
 
 
@@ -320,7 +316,7 @@ class ManagedLlamaServer:
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                env=_sanitized_env(),
+                env=_sanitized_env(self.binary.parent),
             )
             self._proc = proc
             self._port = port

@@ -918,6 +918,31 @@ def test_download_verified_and_safe_archive_unpack(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="unsafe entry"):
         ui.unpack_archive_safe(evil_tar, tmp_path / "out-evil-tar")
 
+    # Relative escaping symlink in tarball is rejected, while internal shared-library symlinks unpack cleanly.
+    rel_evil_tar = tmp_path / "rel-evil.tar.gz"
+    with tarfile.open(rel_evil_tar, "w:gz") as tf:
+        info = tarfile.TarInfo(name="bin/escape")
+        info.type = tarfile.SYMTYPE
+        info.linkname = "../../outside"
+        tf.addfile(info)
+    with pytest.raises(ValueError, match="unsafe entry"):
+        ui.unpack_archive_safe(rel_evil_tar, tmp_path / "out-rel-evil")
+
+    good_tar = tmp_path / "good.tar.gz"
+    with tarfile.open(good_tar, "w:gz") as tf:
+        lib_bytes = b"fake-libllama-so"
+        lib_info = tarfile.TarInfo(name="llama-b12924/libllama.so.0")
+        lib_info.size = len(lib_bytes)
+        tf.addfile(lib_info, io.BytesIO(lib_bytes))
+        sym_info = tarfile.TarInfo(name="llama-b12924/libllama.so")
+        sym_info.type = tarfile.SYMTYPE
+        sym_info.linkname = "libllama.so.0"
+        tf.addfile(sym_info)
+    out_tar = tmp_path / "out-tar"
+    ui.unpack_archive_safe(good_tar, out_tar)
+    assert (out_tar / "llama-b12924" / "libllama.so.0").read_bytes() == lib_bytes
+    assert (out_tar / "llama-b12924" / "libllama.so").read_bytes() == lib_bytes
+
 
 def test_managed_llama_server_lifecycle_and_cli(tmp_path: Path) -> None:
     fake_server_code = """

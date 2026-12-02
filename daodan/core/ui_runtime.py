@@ -21,13 +21,40 @@ from daodan.core import engine_tools
 from daodan.core.embedding_worker import shared_cache_dir
 from daodan.ui import server as ui_server
 
-# Pinned prebuilt llama.cpp release checksums per `engine_tools._platform()` key:
+# Pinned official ggml-org/llama.cpp prebuilt CPU release checksums per `engine_tools._platform()` key:
 #   platform_key -> (download_url, sha256)
-# Populated when the external fine-tuned GGUF & matching llama.cpp release are pinned.
-LLAMA_RELEASE: str | None = None
-LLAMA_ASSETS: dict[str, tuple[str, str]] = {}
+# Verified against GitHub release asset digests for ggml-org/llama.cpp b12924 (2026-12-02).
+LLAMA_RELEASE: str | None = "b12924"
+_LLAMA_BASE = f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_RELEASE}"
+LLAMA_ASSETS: dict[str, tuple[str, str]] = {
+    "win-x64": (
+        f"{_LLAMA_BASE}/llama-{LLAMA_RELEASE}-bin-win-cpu-x64.zip",
+        "d2e3a1375f8471c4e9e79b401f28149b1d9dc5982d681e598c240482c728b834",
+    ),
+    "win-arm64": (
+        f"{_LLAMA_BASE}/llama-{LLAMA_RELEASE}-bin-win-cpu-arm64.zip",
+        "efee696a0bd804b30a401252c74c571cd9307f0e0d07bf5150fcf527b176e6f0",
+    ),
+    "linux-x64": (
+        f"{_LLAMA_BASE}/llama-{LLAMA_RELEASE}-bin-ubuntu-x64.tar.gz",
+        "c5fa7720c4e5b4f4a4ebe7e8656866131926ff769f754c58e6c943d45194362f",
+    ),
+    "linux-arm64": (
+        f"{_LLAMA_BASE}/llama-{LLAMA_RELEASE}-bin-ubuntu-arm64.tar.gz",
+        "d3d11610ffef1da499b54c62cc653b3d68caf61fd0b9a160e5cc6f45cc50d82b",
+    ),
+    "osx-arm64": (
+        f"{_LLAMA_BASE}/llama-{LLAMA_RELEASE}-bin-macos-arm64.tar.gz",
+        "aae2ae96e488e5baedb171d5ded5a9412bb5079f1dd3035cb7db70353f300643",
+    ),
+    "osx-x64": (
+        f"{_LLAMA_BASE}/llama-{LLAMA_RELEASE}-bin-macos-x64.tar.gz",
+        "e9b31ebfdddc26d6d8feebd2f4595cc91d1c0c3fb1eb617fc29d20867d375c50",
+    ),
+}
 
 # Optional default pinned GGUF asset: (filename, download_url, sha256).
+# Populated once the external fine-tuned daodan-ui GGUF is published with a verified digest.
 GGUF_ASSET: tuple[str, str, str] | None = None
 
 _LOCK = threading.Lock()

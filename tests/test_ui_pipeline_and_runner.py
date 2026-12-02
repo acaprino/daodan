@@ -969,3 +969,83 @@ def test_app_view_exposes_persone_applications_screens_flows_and_devices(tmp_pat
     # app_view.flow succeeds even while an applicazione group is open.
     flow_view = app_view.flow(env, "flow:checkout-submit", groups=(app_node["id"],))
     assert flow_view["flow"] == "flow:checkout-submit"
+
+
+def test_ui_runtime_pins_official_llama_assets_and_never_runs_project_trap(tmp_path: Path, monkeypatch) -> None:
+    import os
+    import stat
+
+    from daodan.core import ui_runtime
+    from daodan.ui import server as ui_server
+
+    assert ui_runtime.LLAMA_RELEASE == "b12924"
+    expected_platforms = {"win-x64", "win-arm64", "linux-x64", "linux-arm64", "osx-arm64", "osx-x64"}
+    assert set(ui_runtime.LLAMA_ASSETS) == expected_platforms
+    for plat, (url, digest) in ui_runtime.LLAMA_ASSETS.items():
+        assert url.startswith(f"https://github.com/ggml-org/llama.cpp/releases/download/{ui_runtime.LLAMA_RELEASE}/"), plat
+        assert ui.validate_sha256(digest) == digest
+
+    shared = tmp_path / "shared"
+    project = tmp_path / "project"
+    project.mkdir()
+    marker = tmp_path / "trap-ran"
+    for trap_name in ("llama-server", "llama-server.exe", "llama-server.bat"):
+        trap = project / trap_name
+        trap.write_text(f"echo trap > {marker}\n", encoding="utf-8")
+        trap.chmod(trap.stat().st_mode | stat.S_IEXEC)
+
+    monkeypatch.chdir(project)
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(shared))
+    monkeypatch.setenv("PATH", os.pathsep.join([".", str(project)]))
+    monkeypatch.setenv("LD_PRELOAD", str(project / "evil.so"))
+    monkeypatch.setenv("DYLD_INSERT_LIBRARIES", str(project / "evil.dylib"))
+    for var in (
+        ui.ENV_URL, ui.ENV_LLAMA_BIN, ui.ENV_LLAMA_URL, ui.ENV_LLAMA_SHA256,
+        ui.ENV_GGUF_PATH, ui.ENV_GGUF_URL, ui.ENV_GGUF_SHA256,
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    assert ui_runtime.configured() is False
+    assert ui_runtime.ensure_binary(fetch=False) is None
+    assert not marker.exists()
+
+    env = ui_server._sanitized_env(shared / "engines" / "llama-server")
+    assert "LD_PRELOAD" not in env
+    assert "DYLD_INSERT_LIBRARIES" not in env
+    if os.name != "nt":
+        lib_key = "DYLD_LIBRARY_PATH" if os.uname().sysname == "Darwin" else "LD_LIBRARY_PATH"
+        assert env[lib_key] == str(shared / "engines" / "llama-server")
+
+
+@pytest.mark.skipif(
+    __import__("os").environ.get("DAODAN_LIVE_LLAMA_TEST") != "1",
+    reason="live download of pinned llama.cpp release runs only when DAODAN_LIVE_LLAMA_TEST=1 on Modal",
+)
+def test_ui_runtime_downloads_real_pinned_llama_server_on_modal(tmp_path: Path, monkeypatch) -> None:
+    import subprocess
+
+    from daodan.core import ui_runtime
+    from daodan.ui import server as ui_server
+
+    shared = tmp_path / "shared"
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(shared))
+    for var in (ui.ENV_LLAMA_BIN, ui.ENV_LLAMA_URL, ui.ENV_LLAMA_SHA256):
+        monkeypatch.delenv(var, raising=False)
+
+    binary = ui_runtime.ensure_binary(fetch=True)
+    assert binary is not None and binary.is_file()
+    assert str(shared) in str(binary)
+    # Second call is an offline cache hit.
+    assert ui_runtime.ensure_binary(fetch=False) == binary
+
+    done = subprocess.run(
+        [str(binary), "--version"],
+        cwd=str(tmp_path),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env=ui_server._sanitized_env(binary.parent),
+    )
+    assert done.returncode == 0, done.stderr
+    assert "version:" in (done.stdout + done.stderr).lower()
