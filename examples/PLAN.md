@@ -214,3 +214,111 @@ Once all 50 new cases have verified `.daodan` files (151 total) and `D:/Projects
    - All 151 `.daodan` open cleanly with `project_file.open_project`, non-empty nodes & flows, **zero `simbolo` nodes**.
    - `D:/Projects/daodan-cases` removed/empty.
 4. Commit and push to `develop` (where GitHub Actions runs `references.yml`).
+
+## 7. Curated-92 Tracker (`datasets/ui/curated.json`, request of 2026-12-02)
+
+The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the dataset `id`, `commit` = the dataset record's commit (not the repository's latest). Order: test (1-14), val (15-32), train (33-92). Written in a cloud session with the same `case-author` / `case-reviewer` method, checkers and packing as sections 3-4.
+
+### Split `test` (0/14 Done)
+| # | Slug | Repo | Commit | Split | Status |
+|---|---|---|---|---|---|
+| 1 | `chakra-ui` | `chakra-ui/chakra-ui` | `d8d067df7c3796f7570f201e2056dfa813dafd0a` | test | Pending |
+| 2 | `cjson` | `DaveGamble/cJSON` | `6d9f2443ab071f86e5d9b43025a40929ec41c46c` | test | Pending |
+| 3 | `echo` | `labstack/echo` | `59aacddc4a13904b8a80a76f1ec838c495b5feca` | test | Pending |
+| 4 | `elia` | `darrenburns/elia` | `3236532d20370317819d7023b832e9064c0e6eb0` | test | Pending |
+| 5 | `express` | `expressjs/express` | `43fca52d28a422c8be48fd489cbd4f2d6152bab6` | test | Pending |
+| 6 | `frogmouth` | `Textualize/frogmouth` | `15c3e85a6e84b2e4a6845723acf12beb54c81eb2` | test | Pending |
+| 7 | `gin` | `gin-gonic/gin` | `eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8` | test | Pending |
+| 8 | `hono` | `honojs/hono` | `717dc17cb80bff270ddc557614fe3c3e1b916a1f` | test | Pending |
+| 9 | `nowinandroid` | `android/nowinandroid` | `2982e63cb691ad49cd009aab43dc206fee6699c2` | test | Pending |
+| 10 | `pake` | `tw93/Pake` | `ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd` | test | Pending |
+| 11 | `posting` | `darrenburns/posting` | `32c45669032342cf9b95d5758af47a0d93de0ad7` | test | Pending |
+| 12 | `rich` | `Textualize/rich` | `3a109ccdffe5b2d0e30684a304fbd388e99ce57b` | test | Pending |
+| 13 | `supersonic` | `dweymouth/supersonic` | `f28980f8d79d0c6b43d43b512c99d84a66632e47` | test | Pending |
+| 14 | `tiny-rdm` | `tiny-craft/tiny-rdm` | `c46b9934ff52cb82bc31bdd3738e77832520f1ea` | test | Pending |
+
+### Split `val` (0/18 Done)
+| # | Slug | Repo | Commit | Split | Status |
+|---|---|---|---|---|---|
+| 15 | `alacritty` | `alacritty/alacritty` | `791efff6d74c66bee390c259e322626ca93aadb6` | val | Pending |
+| 16 | `auto-dark-mode` | `AutoDarkMode/Windows-Auto-Night-Mode` | `a199a26bdb9c4a2ad0c957248ccd3761909cf5e9` | val | Pending |
+| 17 | `blueprint` | `palantir/blueprint` | `1cb05f067987edbb730617f2400fa0f1b721a782` | val | Pending |
+| 18 | `bluesky-social-app` | `bluesky-social/social-app` | `b742690c4f83873a75f46b8f44c007ffae50ae61` | val | Pending |
+| 19 | `chalk` | `chalk/chalk` | `72110019e147683f60e13fa0ff5c14a0c27cd9fe` | val | Pending |
+| 20 | `clap` | `clap-rs/clap` | `275db34ea9ac56b0f07bba784ab77a535bb492cc` | val | Pending |
+| 21 | `ctk-theme-builder` | `avalon60/ctk_theme_builder` | `c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b` | val | Pending |
+| 22 | `got` | `sindresorhus/got` | `c196ad006b5c5c21717bafb93a384e68d2f33998` | val | Pending |
+| 23 | `graphiql` | `graphql/graphiql` | `7a6311da0c617e7d2759b59036442c6ef26ced3d` | val | Pending |
+| 24 | `heroui` | `heroui-inc/heroui` | `9adb9c89305ed814ff160a7368b7e8575a50f790` | val | Pending |
+| 25 | `icecubesapp` | `Dimillian/IceCubesApp` | `98098b9c4b5928f89f338203193c2bf40ab7f38c` | val | Pending |
+| 26 | `mitmproxy` | `mitmproxy/mitmproxy` | `046618526875cad96d23043bef78b3ffd422b033` | val | Pending |
+| 27 | `mremoteng` | `mRemoteNG/mRemoteNG` | `647e51342c41d7c8f609f5fef50ef5238ab1e9ff` | val | Pending |
+| 28 | `ora` | `sindresorhus/ora` | `413994cb92cc3e895203ac02dae7aa7b75c01e76` | val | Pending |
+| 29 | `pywebview-lib` | `r0x0r/pywebview` | `dbc7ad94f3985ed689771bdf9a3c69f3a07e5316` | val | Pending |
+| 30 | `reflex-chat` | `reflex-dev/reflex-chat` | `b5c02280292a5e9550974cc242a3096ba67099b0` | val | Pending |
+| 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Pending |
+| 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Pending |
+
+### Split `train` (0/60 Done)
+| # | Slug | Repo | Commit | Split | Status |
+|---|---|---|---|---|---|
+| 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Pending |
+| 34 | `axum` | `tokio-rs/axum` | `216d1aebdd00e94fcd0ca0af8561dcdc42a899de` | train | Pending |
+| 35 | `bandwhich` | `imsnif/bandwhich` | `1899870cea8bb377948f05cfea64733ec6ea2cd6` | train | Pending |
+| 36 | `beekeeper-studio` | `beekeeper-studio/beekeeper-studio` | `ec4c91edbf5ae8dd22be572a5e748fceba35498f` | train | Pending |
+| 37 | `bottom` | `ClementTsang/bottom` | `7f0faeb32da8b77de15c0e26680fb7ab20bc9485` | train | Pending |
+| 38 | `bruno` | `usebruno/bruno` | `ad05959d45893743d618b2c3c73b05a8d18566db` | train | Pending |
+| 39 | `bubbletea-lib` | `charmbracelet/bubbletea` | `61462ec8dab90dc853fcbe9de2c1316db4b1e8dc` | train | Pending |
+| 40 | `clash-verge-rev` | `clash-verge-rev/clash-verge-rev` | `186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4` | train | Pending |
+| 41 | `clsx` | `lukeed/clsx` | `925494cf31bcd97d3337aacd34e659e80cae7fe2` | train | Pending |
+| 42 | `customtkinter-lib` | `TomSchimansky/CustomTkinter` | `33a77cb1dbe40a7d869d7d13567090e21e8846af` | train | Pending |
+| 43 | `eartrumpet` | `File-New-Project/EarTrumpet` | `e6d957f75bdba105cf580d379d5f5e2591af652d` | train | Pending |
+| 44 | `ecopaste` | `ayangweb/EcoPaste` | `5139d30b0f4c1309356a9b308c05092f1038bc9b` | train | Pending |
+| 45 | `electron-fiddle` | `electron/fiddle` | `3d6d12b2ee55b8e61a108d731adf25cde013d54f` | train | Pending |
+| 46 | `fd` | `sharkdp/fd` | `c74413f5015d0f99006592321321e96521e5168b` | train | Pending |
+| 47 | `files-winui` | `files-community/Files` | `0876258a61b1fbb96bf29543b4327e50195352e6` | train | Pending |
+| 48 | `flow-launcher` | `Flow-Launcher/Flow.Launcher` | `282500d336abd0b349175ecc52d09f38110bc0f0` | train | Pending |
+| 49 | `fyne-lib` | `fyne-io/fyne` | `da3b739741cbf523c7583af356340f5aaade68bc` | train | Pending |
+| 50 | `gh-dash` | `dlvhdr/gh-dash` | `38fca36ba753805ad2df3598e68ea5f0790425b7` | train | Pending |
+| 51 | `git-tui` | `ArthurSonzogni/git-tui` | `43e954de171444168ab1b896200491506487ff4f` | train | Pending |
+| 52 | `gitui` | `extrawurst/gitui` | `d7214eccb3cac52ce3f8d9ca18f218671821eeee` | train | Pending |
+| 53 | `glow` | `charmbracelet/glow` | `6ede681f674bf55802295860dd53cd43cdbfb50e` | train | Pending |
+| 54 | `gorm` | `go-gorm/gorm` | `ead4e04ba7c6a49654649131e587133b1d9f3eca` | train | Pending |
+| 55 | `gpg-tui` | `orhun/gpg-tui` | `575dfc59b962a9965acff594637725a61bc9fd61` | train | Pending |
+| 56 | `gui-for-singbox` | `GUI-for-Cores/GUI.for.SingBox` | `4e457a9f8ec26f51be896fb3067c59e668a684e7` | train | Pending |
+| 57 | `gum` | `charmbracelet/gum` | `b4a8eceee6552a61d683934ff736b998e3d4c80b` | train | Pending |
+| 58 | `iced-lib` | `iced-rs/iced` | `280cd8f8a6e6478417872597800131e8cbd2bfa6` | train | Pending |
+| 59 | `ilspy` | `icsharpcode/ILSpy` | `4008485e638a9554c7b913fb61af462d69cc718b` | train | Pending |
+| 60 | `indicatif` | `console-rs/indicatif` | `e42a8031e837efa55642c410b20be83738d9f304` | train | Pending |
+| 61 | `ink-lib` | `vadimdemedes/ink` | `011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098` | train | Pending |
+| 62 | `ionic-react-conference` | `ionic-team/ionic-react-conference-app` | `695f3e039d75fcd29026112e101d89e32a9fe731` | train | Pending |
+| 63 | `k9s` | `derailed/k9s` | `a54dd89573168e82e0746048ffbce06221941f49` | train | Pending |
+| 64 | `koa` | `koajs/koa` | `22eb9fa6262c33a2083d64b5de0271aa6948bb92` | train | Pending |
+| 65 | `kotaemon` | `Cinnamon/kotaemon` | `9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9` | train | Pending |
+| 66 | `ladle` | `tajo/ladle` | `592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e` | train | Pending |
+| 67 | `lazydocker` | `jesseduffield/lazydocker` | `596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb` | train | Pending |
+| 68 | `lazygit` | `jesseduffield/lazygit` | `509975043a0ac3965d1e72235a569063033e5703` | train | Pending |
+| 69 | `lipgloss-lib` | `charmbracelet/lipgloss` | `22b09d7f356617c2ed6f9fa8a4bdd697c04effef` | train | Pending |
+| 70 | `lively` | `rocksdanister/lively` | `25a0a5f4ed1988ff42117d3a17feb321062237fe` | train | Pending |
+| 71 | `mantine` | `mantinedev/mantine` | `49e2bcbfe10f2b231370cd7761d7e777dcca5f16` | train | Pending |
+| 72 | `neovide` | `neovide/neovide` | `89ef6d59254cd546e7f12ddf7ef75fe74575d095` | train | Pending |
+| 73 | `nicegui-fastapi-template` | `jaehyeon-kim/nicegui-fastapi-template` | `2fad9e80bd714dd44acbde2641f32e0ad6eb4612` | train | Pending |
+| 74 | `normcap` | `dynobo/normcap` | `acaccb7604d548a56d80a91209647026ec1a9165` | train | Pending |
+| 75 | `pot-desktop` | `pot-app/pot-desktop` | `594d32ede96acd106b0256deaa8bb440ffcdff40` | train | Pending |
+| 76 | `primer-react` | `primer/react` | `ed62894b21a6aec190ce2feb390efc3a0cb853e6` | train | Pending |
+| 77 | `pyfa` | `pyfa-org/Pyfa` | `dd627f7988f7469086be9d2c3f8c841a1e6f61b3` | train | Pending |
+| 78 | `radix-themes` | `radix-ui/themes` | `1faff10ac26ae17f09944d418c6949b93fc6b566` | train | Pending |
+| 79 | `ratatui-lib` | `ratatui/ratatui` | `9ecdde77b658b899a447c076c264f9011df2d8a6` | train | Pending |
+| 80 | `react-email` | `resend/react-email` | `02cbb444c3a8ba1d338ea20ad82fdfada0852b46` | train | Pending |
+| 81 | `requests` | `psf/requests` | `3c7baaa05ab4aa49cc819ce3a819d260de19c157` | train | Pending |
+| 82 | `responsively-app` | `responsively-org/responsively-app` | `048d018de294791dab42e628269844dfb6471a0a` | train | Pending |
+| 83 | `sharex` | `ShareX/ShareX` | `9a806cad31da045b8d474f406a2ddc20280a86df` | train | Pending |
+| 84 | `sqlmodel` | `fastapi/sqlmodel` | `8debceb2d5bf1574b92c0d86199767d5efe7028c` | train | Pending |
+| 85 | `subtitleedit` | `SubtitleEdit/subtitleedit` | `65e74c985991acec4bbb6813c72f39dc7807b7ca` | train | Pending |
+| 86 | `superfile` | `yorukot/superfile` | `59e64c57384bdef070a90323f5b2678a54790e6f` | train | Pending |
+| 87 | `tailwind-merge` | `dcastil/tailwind-merge` | `583baa23a75e6ccd6bc3982379657bdf41668e53` | train | Pending |
+| 88 | `tqdm` | `tqdm/tqdm` | `9cf5a12b1f955468a17f0ba3c59092b23e4258ac` | train | Pending |
+| 89 | `typer` | `fastapi/typer` | `6d6383fca42f7f451cc04c49b7bf828e18245a53` | train | Pending |
+| 90 | `wikipedia-ios` | `wikimedia/wikipedia-ios` | `13a5863a501f800b07c2d511a3688a55817f7f83` | train | Pending |
+| 91 | `winui-gallery` | `microsoft/WinUI-Gallery` | `6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a` | train | Pending |
+| 92 | `zustand` | `pmndrs/zustand` | `5d66d53be80363b94491868b41325ea058fd16bb` | train | Pending |
