@@ -1,0 +1,2143 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "hono",
+ "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "test"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:63",
+   "has": "pnpm run test",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "install"
+     ],
+     "declared_in": ".github/workflows/ci.yml:54"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "run",
+      "check"
+     ],
+     "declared_in": ".github/workflows/ci.yml:58"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/ci.yml:62"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:45"
+     },
+     {
+      "name": "bun",
+      "at": ".github/workflows/ci.yml:48"
+     },
+     {
+      "name": "pnpm",
+      "at": ".github/workflows/ci.yml:51"
+     }
+    ]
+   },
+   "what": "Type-checks the tests and runs the Vitest projects main, jsx-runtime-default, jsx-runtime-dom and the runtime-tests projects with coverage, in the Main job.",
+   "note": "vitest.config.ts:25 also takes runtime-tests/*/vitest.config.ts as projects, so node, workerd and fastly run here too unless filtered; workerd starts a local worker through wrangler.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.spec.json",
+    "&&",
+    "vp",
+    "test",
+    "--run"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:14",
+   "has": "tsc -p tsconfig.spec.json && vp test --run",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": ".tool-versions:1"
+     },
+     {
+      "name": "pnpm",
+      "at": ".tool-versions:4"
+     }
+    ]
+   },
+   "what": "Type-checks the test files with tsc, then runs every Vitest project once through vite-plus.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "vp",
+    "test",
+    "--watch"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:15",
+   "has": "vp test --watch",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Runs the Vitest projects in watch mode.",
+   "note": "It keeps running and re-runs on file changes.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "vp",
+    "test",
+    "--run",
+    "--coverage"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:32",
+   "has": "vp test --run --coverage",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Runs the Vitest projects once with v8 coverage written to coverage/raw/default.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "test",
+    "&&",
+    "pnpm",
+    "run",
+    "test:deno",
+    "&&",
+    "pnpm",
+    "run",
+    "test:bun"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:21",
+   "has": "pnpm run test && pnpm run test:deno && pnpm run test:bun",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ],
+    "tools": [
+     {
+      "name": "node",
+      "at": ".tool-versions:1"
+     },
+     {
+      "name": "pnpm",
+      "at": ".tool-versions:4"
+     },
+     {
+      "name": "deno",
+      "at": ".tool-versions:3"
+     },
+     {
+      "name": "bun",
+      "at": ".tool-versions:2"
+     }
+    ]
+   },
+   "what": "Runs the Vitest suite, then the Deno and Bun runtime tests.",
+   "note": "Three runners in sequence: vitest, deno test and bun test.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "deno",
+    "test",
+    "--allow-read",
+    "--allow-env",
+    "--allow-write",
+    "--allow-net",
+    "-c",
+    "runtime-tests/deno/deno.json",
+    "runtime-tests/deno",
+    "&&",
+    "deno",
+    "test",
+    "--no-lock",
+    "-c",
+    "runtime-tests/deno-jsx/deno.precompile.json",
+    "runtime-tests/deno-jsx",
+    "&&",
+    "deno",
+    "test",
+    "--no-lock",
+    "-c",
+    "runtime-tests/deno-jsx/deno.react-jsx.json",
+    "runtime-tests/deno-jsx"
+   ],
+   "runner": "deno test",
+   "scope": "integration",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:16",
+   "has": "deno test --allow-read --allow-env --allow-write --allow-net -c runtime-tests/deno/deno.json",
+   "needs": {
+    "tools": [
+     {
+      "name": "deno",
+      "at": ".tool-versions:3"
+     }
+    ]
+   },
+   "what": "Runs the Deno runtime tests and the Deno JSX tests with the precompile and react-jsx configurations.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "runtime-tests/deno",
+   "root": ".",
+   "argv": [
+    "env",
+    "NAME=Deno",
+    "deno",
+    "test",
+    "--coverage=coverage/raw/deno-runtime",
+    "--allow-read",
+    "--allow-env",
+    "--allow-write",
+    "--allow-net",
+    "-c",
+    "runtime-tests/deno/deno.json",
+    "runtime-tests/deno"
+   ],
+   "runner": "deno test",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:97",
+   "has": "env NAME=Deno deno test --coverage=coverage/raw/deno-runtime",
+   "needs": {
+    "env": [
+     {
+      "name": "NAME",
+      "at": ".github/workflows/ci.yml:97"
+     }
+    ],
+    "tools": [
+     {
+      "name": "deno",
+      "at": ".github/workflows/ci.yml:94"
+     }
+    ]
+   },
+   "what": "Runs the framework, middleware and streaming tests on Deno with coverage, in the Deno job.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "deno",
+    "test",
+    "-c",
+    "runtime-tests/deno-jsx/deno.precompile.json",
+    "--coverage=coverage/raw/deno-precompile-jsx",
+    "runtime-tests/deno-jsx"
+   ],
+   "runner": "deno test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:98",
+   "has": "deno test -c runtime-tests/deno-jsx/deno.precompile.json",
+   "needs": {
+    "tools": [
+     {
+      "name": "deno",
+      "at": ".github/workflows/ci.yml:94"
+     }
+    ]
+   },
+   "what": "Runs the JSX tests on Deno with the precompile JSX transform.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "deno",
+    "test",
+    "-c",
+    "runtime-tests/deno-jsx/deno.react-jsx.json",
+    "--coverage=coverage/raw/deno-react-jsx",
+    "runtime-tests/deno-jsx"
+   ],
+   "runner": "deno test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:99",
+   "has": "deno test -c runtime-tests/deno-jsx/deno.react-jsx.json",
+   "needs": {
+    "tools": [
+     {
+      "name": "deno",
+      "at": ".github/workflows/ci.yml:94"
+     }
+    ]
+   },
+   "what": "Runs the JSX tests on Deno with the react-jsx transform.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "test:bun"
+   ],
+   "runner": "bun test",
+   "scope": "integration",
+   "also_in": [
+    ".github/workflows/ci.yml:143"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:122",
+   "has": "pnpm run test:bun",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "install"
+     ],
+     "declared_in": ".github/workflows/ci.yml:118"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "bun",
+      "at": ".github/workflows/ci.yml:112"
+     },
+     {
+      "name": "pnpm",
+      "at": ".github/workflows/ci.yml:115"
+     }
+    ]
+   },
+   "what": "Runs the Bun runtime tests on Linux and on Windows.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "bun",
+    "test",
+    "--jsx-import-source",
+    "../../src/jsx",
+    "runtime-tests/bun"
+   ],
+   "runner": "bun test",
+   "scope": "integration",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:17",
+   "has": "bun test --jsx-import-source ../../src/jsx runtime-tests/bun",
+   "needs": {
+    "tools": [
+     {
+      "name": "bun",
+      "at": ".tool-versions:2"
+     }
+    ],
+    "files": [
+     {
+      "name": "bunfig.toml",
+      "at": "bunfig.toml:2"
+     }
+    ]
+   },
+   "what": "Runs the framework, middleware and JSX tests on Bun, with coverage from bunfig.toml.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "test:fastly"
+   ],
+   "runner": "vitest",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:161",
+   "has": "pnpm run test:fastly",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "install"
+     ],
+     "declared_in": ".github/workflows/ci.yml:156"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/ci.yml:160"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:45"
+     },
+     {
+      "name": "bun",
+      "at": ".github/workflows/ci.yml:48"
+     },
+     {
+      "name": "pnpm",
+      "at": ".github/workflows/ci.yml:51"
+     }
+    ]
+   },
+   "what": "Runs the fastly Vitest project: the framework on Fastly Compute through vite-plugin-fastly-js-compute.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "vp",
+    "test",
+    "--run",
+    "--project",
+    "fastly"
+   ],
+   "runner": "vitest",
+   "scope": "integration",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:18",
+   "has": "vp test --run --project fastly",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Runs only the fastly Vitest project.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "test:node"
+   ],
+   "runner": "vitest",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:185",
+   "has": "pnpm run test:node",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "install"
+     ],
+     "declared_in": ".github/workflows/ci.yml:180"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/ci.yml:184"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:45"
+     },
+     {
+      "name": "bun",
+      "at": ".github/workflows/ci.yml:48"
+     },
+     {
+      "name": "pnpm",
+      "at": ".github/workflows/ci.yml:51"
+     }
+    ]
+   },
+   "what": "Runs the node Vitest project: the framework on Node.js through @hono/node-server, on Node 20, 22 and 24 in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "vp",
+    "test",
+    "--run",
+    "--project",
+    "node"
+   ],
+   "runner": "vitest",
+   "scope": "integration",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:19",
+   "has": "vp test --run --project node",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Runs only the node Vitest project.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "test:workerd"
+   ],
+   "runner": "vitest",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:206",
+   "has": "pnpm run test:workerd",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "install"
+     ],
+     "declared_in": ".github/workflows/ci.yml:201"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/ci.yml:205"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:45"
+     },
+     {
+      "name": "bun",
+      "at": ".github/workflows/ci.yml:48"
+     },
+     {
+      "name": "pnpm",
+      "at": ".github/workflows/ci.yml:51"
+     }
+    ]
+   },
+   "what": "Runs the workerd Vitest project: the framework on workerd, starting runtime-tests/workerd/index.ts with wrangler's unstable_dev.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "vp",
+    "test",
+    "--run",
+    "--project",
+    "workerd"
+   ],
+   "runner": "vitest",
+   "scope": "integration",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:20",
+   "has": "vp test --run --project workerd",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Runs only the workerd Vitest project.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "-r",
+    "--filter",
+    "./adapters/*",
+    "run",
+    "test"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:37",
+   "has": "pnpm -r --filter \\\"./adapters/*\\\" run test",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Runs the test script of every adapter package.",
+   "note": "The Bun adapter's test script runs bun test instead of Vitest.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "test:adapters"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci-adapters.yml:48",
+   "has": "pnpm run test:adapters",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "install"
+     ],
+     "declared_in": ".github/workflows/ci-adapters.yml:40"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/ci-adapters.yml:46"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "run",
+      "build:adapters"
+     ],
+     "declared_in": ".github/workflows/ci-adapters.yml:47"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci-adapters.yml:31"
+     },
+     {
+      "name": "bun",
+      "at": ".github/workflows/ci-adapters.yml:34"
+     },
+     {
+      "name": "pnpm",
+      "at": ".github/workflows/ci-adapters.yml:37"
+     }
+    ]
+   },
+   "what": "Runs every adapter's tests after building hono and the adapters, in the Adapters job.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/aws-lambda",
+   "root": "adapters/aws-lambda",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.json",
+    "&&",
+    "vp",
+    "test",
+    "--run"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/aws-lambda/package.json:18",
+   "has": "tsc -p tsconfig.json && vp test --run",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     },
+     {
+      "name": "pnpm run build",
+      "at": ".github/workflows/ci-adapters.yml:46"
+     }
+    ]
+   },
+   "what": "Type-checks the aws-lambda adapter and runs its tests.",
+   "note": "The adapter imports hono through the workspace link; CI builds hono first (ci-adapters.yml:46).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/bun",
+   "root": "adapters/bun",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.json",
+    "&&",
+    "bun",
+    "test"
+   ],
+   "runner": "bun test",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/bun/package.json:18",
+   "has": "tsc -p tsconfig.json && bun test",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     },
+     {
+      "name": "pnpm run build",
+      "at": ".github/workflows/ci-adapters.yml:46"
+     }
+    ]
+   },
+   "what": "Type-checks the bun adapter and runs its tests.",
+   "note": "The adapter imports hono through the workspace link; CI builds hono first (ci-adapters.yml:46).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/cloudflare-workers",
+   "root": "adapters/cloudflare-workers",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.json",
+    "&&",
+    "vp",
+    "test",
+    "--run"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/cloudflare-workers/package.json:18",
+   "has": "tsc -p tsconfig.json && vp test --run",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     },
+     {
+      "name": "pnpm run build",
+      "at": ".github/workflows/ci-adapters.yml:46"
+     }
+    ]
+   },
+   "what": "Type-checks the cloudflare-workers adapter and runs its tests.",
+   "note": "The adapter imports hono through the workspace link; CI builds hono first (ci-adapters.yml:46).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/deno",
+   "root": "adapters/deno",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.json",
+    "&&",
+    "vp",
+    "test",
+    "--run"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/deno/package.json:18",
+   "has": "tsc -p tsconfig.json && vp test --run",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     },
+     {
+      "name": "pnpm run build",
+      "at": ".github/workflows/ci-adapters.yml:46"
+     }
+    ]
+   },
+   "what": "Type-checks the deno adapter and runs its tests.",
+   "note": "The adapter imports hono through the workspace link; CI builds hono first (ci-adapters.yml:46).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/lambda-edge",
+   "root": "adapters/lambda-edge",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.json",
+    "&&",
+    "vp",
+    "test",
+    "--run"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/lambda-edge/package.json:18",
+   "has": "tsc -p tsconfig.json && vp test --run",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     },
+     {
+      "name": "pnpm run build",
+      "at": ".github/workflows/ci-adapters.yml:46"
+     }
+    ]
+   },
+   "what": "Type-checks the lambda-edge adapter and runs its tests.",
+   "note": "The adapter imports hono through the workspace link; CI builds hono first (ci-adapters.yml:46).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/netlify",
+   "root": "adapters/netlify",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.json",
+    "&&",
+    "vp",
+    "test",
+    "--run"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/netlify/package.json:18",
+   "has": "tsc -p tsconfig.json && vp test --run",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     },
+     {
+      "name": "pnpm run build",
+      "at": ".github/workflows/ci-adapters.yml:46"
+     }
+    ]
+   },
+   "what": "Type-checks the netlify adapter and runs its tests.",
+   "note": "The adapter imports hono through the workspace link; CI builds hono first (ci-adapters.yml:46).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/service-worker",
+   "root": "adapters/service-worker",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.json",
+    "&&",
+    "vp",
+    "test",
+    "--run"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/service-worker/package.json:18",
+   "has": "tsc -p tsconfig.json && vp test --run",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     },
+     {
+      "name": "pnpm run build",
+      "at": ".github/workflows/ci-adapters.yml:46"
+     }
+    ]
+   },
+   "what": "Type-checks the service-worker adapter and runs its tests.",
+   "note": "The adapter imports hono through the workspace link; CI builds hono first (ci-adapters.yml:46).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/vercel",
+   "root": "adapters/vercel",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.json",
+    "&&",
+    "vp",
+    "test",
+    "--run"
+   ],
+   "runner": "vitest",
+   "scope": "unit",
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/vercel/package.json:18",
+   "has": "tsc -p tsconfig.json && vp test --run",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     },
+     {
+      "name": "pnpm run build",
+      "at": ".github/workflows/ci-adapters.yml:46"
+     }
+    ]
+   },
+   "what": "Type-checks the vercel adapter and runs its tests.",
+   "note": "The adapter imports hono through the workspace link; CI builds hono first (ci-adapters.yml:46).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/deno",
+   "root": "adapters/deno",
+   "argv": [
+    "deno",
+    "test",
+    "--allow-read",
+    "--allow-env",
+    "--allow-write",
+    "--allow-net",
+    "-c",
+    "test/deno.json",
+    "test"
+   ],
+   "runner": "deno test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/deno/package.json:19",
+   "has": "deno test --allow-read --allow-env --allow-write --allow-net -c test/deno.json test",
+   "needs": {
+    "tools": [
+     {
+      "name": "deno",
+      "at": ".tool-versions:3"
+     }
+    ]
+   },
+   "what": "Runs the Deno adapter tests on Deno against the local src/ through test/deno.json.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "adapters/deno/test",
+   "root": "adapters/deno",
+   "argv": [
+    "deno",
+    "test",
+    "--allow-read",
+    "--allow-env",
+    "--allow-write",
+    "--allow-net",
+    "-c",
+    "test/deno.json",
+    "test"
+   ],
+   "runner": "deno test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/deno/package.json:19",
+   "has": "deno test --allow-read --allow-env --allow-write --allow-net -c test/deno.json test",
+   "needs": {
+    "tools": [
+     {
+      "name": "deno",
+      "at": ".tool-versions:3"
+     }
+    ]
+   },
+   "what": "Runs the tests of this folder with its deno.json, from adapters/deno.",
+   "note": "The same script as the @hono/deno entry: the folder is that script's target.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "@hono/deno",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "--filter",
+    "@hono/deno",
+    "run",
+    "test:deno"
+   ],
+   "runner": "deno test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci-adapters.yml:52",
+   "has": "pnpm --filter @hono/deno run test:deno",
+   "needs": {
+    "tools": [
+     {
+      "name": "deno",
+      "at": ".github/workflows/ci-adapters.yml:49"
+     }
+    ]
+   },
+   "what": "Runs the Deno adapter tests on Deno in the Adapters job.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "build"
+   ],
+   "also_in": [
+    ".github/workflows/ci.yml:160",
+    ".github/workflows/ci.yml:184",
+    ".github/workflows/ci.yml:205",
+    ".github/workflows/ci-adapters.yml:46",
+    ".github/workflows/release.yml:39",
+    ".github/workflows/cr.yml:46"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:62",
+   "has": "pnpm run build",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "install"
+     ],
+     "declared_in": ".github/workflows/ci.yml:54"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "node",
+      "at": ".github/workflows/ci.yml:45"
+     },
+     {
+      "name": "bun",
+      "at": ".github/workflows/ci.yml:48"
+     },
+     {
+      "name": "pnpm",
+      "at": ".github/workflows/ci.yml:51"
+     }
+    ]
+   },
+   "what": "Builds dist/ with vp pack and checks the package with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "remove-dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "pnpm",
+    "run",
+    "copy:package.cjs.json",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:30",
+   "has": "pnpm run remove-dist && vp pack && pnpm run copy:package.cjs.json && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ],
+    "files": [
+     {
+      "name": "vite.config.ts",
+      "at": "vite.config.ts:339"
+     }
+    ]
+   },
+   "what": "Removes dist/, builds ESM, CJS and declarations from src/ with vp pack, copies package.cjs.json into the CJS and types folders and runs publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "vp",
+    "pack"
+   ],
+   "inside": "package.json:30",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:30",
+   "has": "vp pack",
+   "needs": {
+    "files": [
+     {
+      "name": "vite.config.ts",
+      "at": "vite.config.ts:339"
+     }
+    ]
+   },
+   "what": "Builds dist/, dist/cjs and dist/types from src/**/*.ts as vite.config.ts declares.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "cp",
+    "./package.cjs.json",
+    "./dist/cjs/package.json",
+    "&&",
+    "cp",
+    "./package.cjs.json",
+    "./dist/types/package.json"
+   ],
+   "shell": true,
+   "inside": "package.json:30",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:29",
+   "has": "cp ./package.cjs.json ./dist/cjs/package.json",
+   "what": "Marks the CJS and types output folders as CommonJS.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "remove-dist",
+    "&&",
+    "vp",
+    "pack",
+    "--watch",
+    "&&",
+    "pnpm",
+    "run",
+    "copy:package.cjs.json"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:31",
+   "has": "vp pack --watch",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Rebuilds dist/ on every change.",
+   "note": "vp pack --watch does not end, so the copy step after it runs only when the watcher stops.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "-r",
+    "--filter",
+    "./adapters/*",
+    "run",
+    "build"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:36",
+   "has": "pnpm -r --filter \\\"./adapters/*\\\" run build",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds every adapter package.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "run",
+    "build:adapters"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci-adapters.yml:47",
+   "has": "pnpm run build:adapters",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "pnpm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/ci-adapters.yml:46"
+    }
+   ],
+   "what": "Builds every adapter package in the Adapters job.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "--filter",
+    "${{ steps.pkg.outputs.name }}",
+    "run",
+    "build"
+   ],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:95",
+   "has": "run build",
+   "what": "Builds the adapter named by an @hono/<name>@<version> tag before packing it.",
+   "note": "The package is chosen at run time from the tag (release.yml:92-94).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "exec",
+    "tsc",
+    "--build"
+   ],
+   "shell": true,
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/actions/perf-measures/action.yml:24",
+   "has": "pnpm exec tsc --build",
+   "what": "Builds the TypeScript project references before the performance measures.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@hono/aws-lambda",
+   "root": "adapters/aws-lambda",
+   "argv": [
+    "rm",
+    "-rf",
+    "dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/aws-lambda/package.json:17",
+   "has": "rm -rf dist && vp pack && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds adapters/aws-lambda/dist (ESM and declarations) with vp pack and checks it with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@hono/bun",
+   "root": "adapters/bun",
+   "argv": [
+    "rm",
+    "-rf",
+    "dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/bun/package.json:17",
+   "has": "rm -rf dist && vp pack && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds adapters/bun/dist (ESM and declarations) with vp pack and checks it with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@hono/cloudflare-workers",
+   "root": "adapters/cloudflare-workers",
+   "argv": [
+    "rm",
+    "-rf",
+    "dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/cloudflare-workers/package.json:17",
+   "has": "rm -rf dist && vp pack && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds adapters/cloudflare-workers/dist (ESM and declarations) with vp pack and checks it with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@hono/deno",
+   "root": "adapters/deno",
+   "argv": [
+    "rm",
+    "-rf",
+    "dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/deno/package.json:17",
+   "has": "rm -rf dist && vp pack && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds adapters/deno/dist (ESM and declarations) with vp pack and checks it with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@hono/lambda-edge",
+   "root": "adapters/lambda-edge",
+   "argv": [
+    "rm",
+    "-rf",
+    "dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/lambda-edge/package.json:17",
+   "has": "rm -rf dist && vp pack && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds adapters/lambda-edge/dist (ESM and declarations) with vp pack and checks it with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@hono/netlify",
+   "root": "adapters/netlify",
+   "argv": [
+    "rm",
+    "-rf",
+    "dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/netlify/package.json:17",
+   "has": "rm -rf dist && vp pack && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds adapters/netlify/dist (ESM and declarations) with vp pack and checks it with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@hono/service-worker",
+   "root": "adapters/service-worker",
+   "argv": [
+    "rm",
+    "-rf",
+    "dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/service-worker/package.json:17",
+   "has": "rm -rf dist && vp pack && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds adapters/service-worker/dist (ESM and declarations) with vp pack and checks it with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@hono/vercel",
+   "root": "adapters/vercel",
+   "argv": [
+    "rm",
+    "-rf",
+    "dist",
+    "&&",
+    "vp",
+    "pack",
+    "&&",
+    "publint"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "adapters/vercel/package.json:17",
+   "has": "rm -rf dist && vp pack && publint",
+   "needs": {
+    "commands": [
+     {
+      "name": "pnpm install --frozen-lockfile",
+      "at": "docs/CONTRIBUTING.md:36"
+     }
+    ]
+   },
+   "what": "Builds adapters/vercel/dist (ESM and declarations) with vp pack and checks it with publint.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "jsx",
+   "root": "benchmarks/jsx",
+   "argv": [
+    "esbuild",
+    "--minify",
+    "--minify-syntax",
+    "--tree-shaking=true",
+    "--bundle",
+    "src/{hono,react,preact,nano}.ts",
+    "--outdir=dist"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "benchmarks/jsx/package.json:9",
+   "has": "esbuild --minify --minify-syntax --tree-shaking=true --bundle",
+   "what": "Bundles the four JSX renderers to compare their sizes.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "install"
+   ],
+   "also_in": [
+    ".github/workflows/ci.yml:83",
+    ".github/workflows/ci.yml:118",
+    ".github/workflows/ci.yml:139",
+    ".github/workflows/ci.yml:156",
+    ".github/workflows/ci.yml:180",
+    ".github/workflows/ci.yml:201",
+    ".github/workflows/ci-adapters.yml:40",
+    ".github/workflows/release.yml:34",
+    ".github/workflows/release.yml:83",
+    ".github/workflows/cr.yml:40"
+   ],
+   "targets": [
+    "hono",
+    "@hono/aws-lambda",
+    "@hono/bun",
+    "@hono/cloudflare-workers",
+    "@hono/deno",
+    "@hono/lambda-edge",
+    "@hono/netlify",
+    "@hono/service-worker",
+    "@hono/vercel"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:54",
+   "has": "run_install: true",
+   "needs": {
+    "tools": [
+     {
+      "name": "pnpm",
+      "at": ".github/workflows/ci.yml:51"
+     }
+    ]
+   },
+   "what": "Installs the workspace dependencies (pnpm/action-setup with run_install) in every job that needs them.",
+   "note": "The words are the action's: run_install: true runs pnpm install; pnpm-workspace.yaml:5 turns off the install scripts of esbuild, msw, sharp, unrs-resolver and workerd.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "pnpm",
+    "install",
+    "--frozen-lockfile"
+   ],
+   "from_docs": true,
+   "configured_in": "pnpm-lock.yaml:1",
+   "targets": [
+    "hono",
+    "@hono/aws-lambda",
+    "@hono/bun",
+    "@hono/cloudflare-workers",
+    "@hono/deno",
+    "@hono/lambda-edge",
+    "@hono/netlify",
+    "@hono/service-worker",
+    "@hono/vercel"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docs/CONTRIBUTING.md:36",
+   "has": "pnpm install --frozen-lockfile",
+   "needs": {
+    "tools": [
+     {
+      "name": "pnpm",
+      "at": ".tool-versions:4"
+     },
+     {
+      "name": "node",
+      "at": ".tool-versions:1"
+     },
+     {
+      "name": "bun",
+      "at": ".tool-versions:2"
+     }
+    ]
+   },
+   "what": "Installs the workspace dependencies from pnpm-lock.yaml for local development.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install",
+    "-g",
+    "npm@11.17.0"
+   ],
+   "also_in": [
+    ".github/workflows/release.yml:87"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:38",
+   "has": "npm install -g npm@11.17.0",
+   "what": "Installs the npm version that has npm stage publish, before a release.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "hono",
+   "root": ".",
+   "argv": [
+    "deno",
+    "install",
+    "--no-lock",
+    "--allow-scripts"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:58",
+   "has": "deno install --no-lock --allow-scripts",
+   "needs": {
+    "tools": [
+     {
+      "name": "deno",
+      "at": ".github/workflows/release.yml:55"
+     }
+    ]
+   },
+   "what": "Installs the dependencies Deno sees before the JSR publish of @hono/hono.",
+   "note": "--allow-scripts runs the dependencies' install scripts.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "benchmarks/routers",
+   "root": "benchmarks/routers",
+   "argv": [
+    "bun",
+    "install",
+    "--frozen-lockfile"
+   ],
+   "from_docs": true,
+   "configured_in": "benchmarks/routers/bun.lock:1",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "benchmarks/routers/README.md:19",
+   "has": "bun install --frozen-lockfile",
+   "needs": {
+    "tools": [
+     {
+      "name": "bun",
+      "at": ".tool-versions:2"
+     }
+    ]
+   },
+   "what": "Installs the compared router libraries for the router benchmark.",
+   "note": "bun.lock pins versions outside the ranges of package.json (express, find-my-way, koa-router, memoirist, rou3), so a frozen install is expected to refuse it.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "NAME",
+   "secret": false,
+   "units": [
+    "hono",
+    "runtime-tests/deno"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": [
+    "runtime-tests/workerd/index.ts:10",
+    "runtime-tests/deno/hono.test.ts:32",
+    "runtime-tests/bun/index.test.tsx:46"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:97",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": "runtime-tests/node/vitest.config.ts:6",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": "runtime-tests/workerd/index.test.ts:10",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": "runtime-tests/deno/hono.test.ts:9",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": "runtime-tests/bun/index.test.tsx:19",
+     "how": "literal"
+    }
+   ],
+   "what": "Runtime name the runtime tests read through env(c) to check that environment variables and bindings reach the app."
+  },
+  {
+   "name": "NO_COLOR",
+   "secret": false,
+   "units": [
+    "hono"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": [
+    "src/utils/color.ts:23",
+    "src/utils/color.ts:48"
+   ],
+   "required": false,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": "src/utils/color.test.ts:13",
+     "how": "literal"
+    },
+    {
+     "where": "script",
+     "at": "runtime-tests/workerd/index.test.ts:46",
+     "how": "literal"
+    }
+   ],
+   "feature": "coloured logger output when set",
+   "what": "When present, the logger prints without colours; the colour tests set it to check that."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "not_started",
+   "unit": "hono",
+   "what": "hono is not started",
+   "why": "a framework library imported by applications: no file of the repository starts it; README.md:37 points to npm create hono@latest, outside the repository"
+  },
+  {
+   "class": "not_started",
+   "unit": "@hono/aws-lambda",
+   "what": "@hono/aws-lambda is not started",
+   "why": "adapter library that an application imports to run on its platform"
+  },
+  {
+   "class": "not_started",
+   "unit": "@hono/bun",
+   "what": "@hono/bun is not started",
+   "why": "adapter library that an application imports to run on its platform"
+  },
+  {
+   "class": "not_started",
+   "unit": "@hono/cloudflare-workers",
+   "what": "@hono/cloudflare-workers is not started",
+   "why": "adapter library that an application imports to run on its platform"
+  },
+  {
+   "class": "not_started",
+   "unit": "@hono/deno",
+   "what": "@hono/deno is not started",
+   "why": "adapter library that an application imports to run on its platform"
+  },
+  {
+   "class": "not_started",
+   "unit": "@hono/lambda-edge",
+   "what": "@hono/lambda-edge is not started",
+   "why": "adapter library that an application imports to run on its platform"
+  },
+  {
+   "class": "not_started",
+   "unit": "@hono/netlify",
+   "what": "@hono/netlify is not started",
+   "why": "adapter library that an application imports to run on its platform"
+  },
+  {
+   "class": "not_started",
+   "unit": "@hono/service-worker",
+   "what": "@hono/service-worker is not started",
+   "why": "adapter library that an application imports to run on its platform"
+  },
+  {
+   "class": "not_started",
+   "unit": "@hono/vercel",
+   "what": "@hono/vercel is not started",
+   "why": "adapter library that an application imports to run on its platform"
+  },
+  {
+   "class": "not_started",
+   "unit": "adapters/deno/test",
+   "what": "adapters/deno/test is not started",
+   "why": "test folder of the Deno adapter"
+  },
+  {
+   "class": "not_started",
+   "unit": "runtime-tests/deno",
+   "what": "runtime-tests/deno is not started",
+   "why": "test folder of the Deno runtime tests"
+  },
+  {
+   "class": "not_started",
+   "unit": "benchmarks/routers-deno",
+   "what": "benchmarks/routers-deno is not started",
+   "why": "benchmark scripts, run as benchmarks and not started as a service"
+  },
+  {
+   "class": "not_started",
+   "unit": "benchmarks/fetch",
+   "what": "benchmarks/fetch is not started",
+   "why": "benchmark scripts, run as benchmarks and not started as a service"
+  },
+  {
+   "class": "not_started",
+   "unit": "jsx",
+   "what": "jsx is not started",
+   "why": "benchmark scripts, run as benchmarks and not started as a service"
+  },
+  {
+   "class": "not_started",
+   "unit": "benchmarks/query-param",
+   "what": "benchmarks/query-param is not started",
+   "why": "benchmark scripts, run as benchmarks and not started as a service"
+  },
+  {
+   "class": "not_started",
+   "unit": "benchmarks/routers",
+   "what": "benchmarks/routers is not started",
+   "why": "benchmark scripts, run as benchmarks and not started as a service"
+  },
+  {
+   "class": "not_started",
+   "unit": "benchmarks/utils",
+   "what": "benchmarks/utils is not started",
+   "why": "benchmark scripts, run as benchmarks and not started as a service"
+  },
+  {
+   "class": "no_tests",
+   "unit": "benchmarks/routers-deno",
+   "what": "benchmarks/routers-deno has no tests",
+   "why": "the folder holds benchmark scripts only"
+  },
+  {
+   "class": "no_tests",
+   "unit": "benchmarks/fetch",
+   "what": "benchmarks/fetch has no tests",
+   "why": "the folder holds benchmark scripts only"
+  },
+  {
+   "class": "no_tests",
+   "unit": "jsx",
+   "what": "jsx has no tests",
+   "why": "the folder holds benchmark scripts only"
+  },
+  {
+   "class": "no_tests",
+   "unit": "benchmarks/query-param",
+   "what": "benchmarks/query-param has no tests",
+   "why": "the folder holds benchmark scripts only"
+  },
+  {
+   "class": "no_tests",
+   "unit": "benchmarks/routers",
+   "what": "benchmarks/routers has no tests",
+   "why": "the folder holds benchmark scripts only"
+  },
+  {
+   "class": "no_tests",
+   "unit": "benchmarks/utils",
+   "what": "benchmarks/utils has no tests",
+   "why": "the folder holds benchmark scripts only"
+  },
+  {
+   "class": "not_started",
+   "unit": null,
+   "what": "no whole-system start exists",
+   "why": "Hono is a framework: the repository has no application, compose file or root script that starts anything"
+  },
+  {
+   "class": "no_debug",
+   "unit": "hono",
+   "what": "no debug command or configuration is declared",
+   "why": ".vscode/ holds only extensions.json and settings.json, and no module is started, so no attach can be proposed"
+  },
+  {
+   "class": "no_login",
+   "unit": null,
+   "what": "the system has no login",
+   "why": "basic, bearer, JWT and JWK authentication are middleware for applications; no part of the repository asks anyone to sign in"
+  },
+  {
+   "class": "other_kind",
+   "unit": "hono",
+   "what": "package.json:22-28 check, check:fix, lint, lint:fix, format, format:fix, editorconfig-checker (CI: ci.yml:58-59, ci-adapters.yml:44-45, autofix.yml:33); package.json:33-35 prerelease, release (np --no-publish), remove-dist; package.json:38 release:adapter; ci.yml:87 pnpm dlx jsr publish --dry-run; ci.yml:100-101 deno cache and deno coverage; release.yml:41, 60, 97-99, 111-113 publishing; cr.yml:50 pkg-pr-new publish; perf.yml:58-66 and .github/actions/perf-measures/action.yml:27-48 performance measures; benchmarks/http-server/benchmark.ts and benchmarks/jsx-dom/benchmark.ts",
+   "why": "lint, format, release, publish, coverage and benchmark commands are none of the five kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "benchmarks/fetch",
+   "what": "benchmarks/fetch/README.md:6-7 bun bench.mts and node bench.mts; compare.sh",
+   "why": "benchmarks"
+  },
+  {
+   "class": "other_kind",
+   "unit": "jsx",
+   "what": "benchmarks/jsx/package.json:6-8 bench:node, bench:bun, bench:react-jsx:node",
+   "why": "benchmarks"
+  },
+  {
+   "class": "other_kind",
+   "unit": "benchmarks/query-param",
+   "what": "benchmarks/query-param/package.json:3-4 bench:node, bench:bun",
+   "why": "benchmarks"
+  },
+  {
+   "class": "other_kind",
+   "unit": "benchmarks/routers",
+   "what": "benchmarks/routers/package.json:3-6 bench:node, bench:bun, bench-includes-init:node, bench-includes-init:bun",
+   "why": "benchmarks"
+  },
+  {
+   "class": "other_kind",
+   "unit": "benchmarks/routers-deno",
+   "what": "benchmarks/routers-deno/README.md:18 deno run --allow-read --allow-run src/bench.mts",
+   "why": "benchmark"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "hono",
+   "what": "port of the app benchmarks/http-server/benchmark.ts starts with bun",
+   "why": "the template calls no listen; the script fetches http://127.0.0.1:3000 (benchmark.ts:137), Bun's default port, which no configuration names"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "hono",
+   "what": "test credentials and keys written in test files (basic-auth, bearer-auth, jwt and jwk tests under src/middleware, runtime-tests/*/index.test.ts)",
+   "why": "fixtures of the authentication tests; values not copied"
+  },
+  {
+   "class": "not_established",
+   "unit": "benchmarks/routers",
+   "what": "whether bun install --frozen-lockfile works in benchmarks/routers",
+   "why": "bun.lock pins express 4.21.2, find-my-way 9.3.0, koa-router 12.0.1, memoirist 0.4.0 and rou3 0.7.3, outside the ranges of package.json"
+  },
+  {
+   "class": "not_established",
+   "unit": "hono",
+   "what": "whether pnpm run test runs the node, workerd and fastly projects as well",
+   "why": "vitest.config.ts:25 includes runtime-tests/*/vitest.config.ts among the projects, while CI also runs them one by one after a build"
+  }
+ ]
+}

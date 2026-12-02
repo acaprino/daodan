@@ -1,0 +1,2387 @@
+{
+ "case": "rich",
+ "root": "rich",
+ "scope": "sistema",
+ "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Rich",
+   "type": "altro",
+   "members": [
+    "rich",
+    "tests",
+    "docs",
+    "examples",
+    "tools",
+    "benchmarks",
+    ".github",
+    "pyproject.toml",
+    "uv.lock"
+   ],
+   "what": "Python library that renders styled text, tables, progress displays, syntax, markdown, tracebacks and logs to terminals and Jupyter, with its demos, examples, tests, documentation, benchmarks and repository automation.",
+   "proof": [
+    {
+     "at": "pyproject.toml:2",
+     "has": "name = \"rich\""
+    },
+    {
+     "at": "pyproject.toml:4",
+     "has": "Render rich text"
+    }
+   ]
+  },
+  {
+   "name": "Rich library",
+   "type": "funzionalità",
+   "inside": "Rich",
+   "members": [
+    "rich"
+   ],
+   "what": "The importable package rich, built by uv_build from the project root (module-root \"\"), that programs import to write rich output.",
+   "proof": [
+    {
+     "at": "pyproject.toml:53",
+     "has": "module-root = \"\""
+    },
+    {
+     "at": "rich/__init__.py:53",
+     "has": "def print("
+    }
+   ]
+  },
+  {
+   "name": "Demo CLI",
+   "type": "applicazione",
+   "inside": "Rich",
+   "members": [
+    "rich/__main__.py",
+    "rich/diagnose.py"
+   ],
+   "on": [
+    "Terminal"
+   ],
+   "what": "The runnable demos of the package: python -m rich prints a test card, python -m rich.diagnose prints a report of the console and its environment.",
+   "proof": [
+    {
+     "at": "rich/__main__.py:209",
+     "has": "if __name__ == \"__main__\":"
+    },
+    {
+     "at": "README.md:57",
+     "has": "python -m rich"
+    },
+    {
+     "at": "rich/diagnose.py:10",
+     "has": "def report()"
+    }
+   ]
+  },
+  {
+   "name": "Examples",
+   "type": "applicazione",
+   "inside": "Rich",
+   "members": [
+    "examples"
+   ],
+   "on": [
+    "Terminal"
+   ],
+   "what": "Thirty-six standalone scripts that demonstrate Rich features, run one at a time with python example.py.",
+   "proof": [
+    {
+     "at": "examples/README.md:3",
+     "has": "python example.py"
+    }
+   ]
+  },
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "Rich",
+   "members": [
+    "tests",
+    ".coveragerc"
+   ],
+   "what": "The pytest suite of 63 test modules over the package, with coverage settings.",
+   "proof": [
+    {
+     "at": "pyproject.toml:71",
+     "has": "testpaths = [\"tests\"]"
+    },
+    {
+     "at": ".coveragerc:1",
+     "has": "[run]"
+    }
+   ]
+  },
+  {
+   "name": "Documentation",
+   "type": "altro",
+   "inside": "Rich",
+   "members": [
+    "docs",
+    ".readthedocs.yml",
+    "README.md",
+    "CONTRIBUTING.md"
+   ],
+   "on": [
+    "Read The Docs"
+   ],
+   "what": "Sphinx sources of the user guide and API reference, built on Read the Docs, plus the README and contributing guide.",
+   "proof": [
+    {
+     "at": ".readthedocs.yml:9",
+     "has": "configuration: docs/source/conf.py"
+    },
+    {
+     "at": "docs/source/conf.py:41",
+     "has": "sphinx.ext.autodoc"
+    }
+   ]
+  },
+  {
+   "name": "Benchmarks",
+   "type": "altro",
+   "inside": "Rich",
+   "members": [
+    "benchmarks/benchmarks.py",
+    "benchmarks/snippets.py",
+    "benchmarks/__init__.py",
+    "benchmarks/README.md",
+    "asv.conf.json",
+    "asvhashfile"
+   ],
+   "what": "Airspeed Velocity (asv) benchmark suites over text, rendering, pretty printing, syntax and tables, with the list of tags to benchmark.",
+   "proof": [
+    {
+     "at": "benchmarks/benchmarks.py:14",
+     "has": "class TextSuite"
+    },
+    {
+     "at": "asv.conf.json:3",
+     "has": "\"project\": \"rich\""
+    }
+   ]
+  },
+  {
+   "name": "Benchmark results",
+   "type": "filesystem",
+   "inside": "Benchmarks",
+   "members": [
+    "benchmarks/results"
+   ],
+   "what": "The asv result files of past benchmark runs, committed per machine and commit.",
+   "proof": [
+    {
+     "at": "asv.conf.json:22",
+     "has": "\"results_dir\": \"./benchmarks/results\""
+    }
+   ]
+  },
+  {
+   "name": "Development tools",
+   "type": "altro",
+   "inside": "Rich",
+   "members": [
+    "tools"
+   ],
+   "what": "Maintainer scripts that regenerate the Unicode width tables and the emoji table, and profile or stress pretty printing.",
+   "proof": [
+    {
+     "at": "tools/README.md:3",
+     "has": "scripts used in the development of Rich"
+    },
+    {
+     "at": "tools/make_width_tables.py:11",
+     "has": "list_versions()"
+    }
+   ]
+  },
+  {
+   "name": "Packaging",
+   "type": "altro",
+   "inside": "Rich",
+   "members": [
+    "pyproject.toml",
+    "uv.lock",
+    "Makefile",
+    "make.bat",
+    "tox.ini",
+    ".python-version",
+    ".pre-commit-config.yaml"
+   ],
+   "what": "Project manifest, lockfile, Makefile targets, tox environments, pre-commit hooks and the pinned Python version.",
+   "proof": [
+    {
+     "at": "pyproject.toml:50",
+     "has": "build-backend = \"uv_build\""
+    },
+    {
+     "at": "Makefile:2",
+     "has": "uv run pytest"
+    }
+   ]
+  },
+  {
+   "name": "Repository automation",
+   "type": "altro",
+   "inside": "Rich",
+   "members": [
+    ".github",
+    "faq.yml",
+    "questions",
+    ".faq"
+   ],
+   "what": "GitHub workflows, Dependabot settings, issue templates and the FAQ sources that the issue workflows read.",
+   "proof": [
+    {
+     "at": ".github/workflows/pythonpackage.yml:1",
+     "has": "name: Test Rich module"
+    },
+    {
+     "at": "faq.yml:5",
+     "has": "questions_path: \"./questions\""
+    }
+   ]
+  },
+  {
+   "name": "Console",
+   "type": "servizio o API",
+   "inside": "Rich library",
+   "members": [
+    "rich/console.py",
+    "rich/__init__.py",
+    "rich/segment.py",
+    "rich/style.py",
+    "rich/color.py",
+    "rich/color_triplet.py",
+    "rich/control.py",
+    "rich/theme.py",
+    "rich/themes.py",
+    "rich/default_styles.py",
+    "rich/measure.py",
+    "rich/protocol.py",
+    "rich/abc.py",
+    "rich/pager.py",
+    "rich/region.py",
+    "rich/palette.py",
+    "rich/_palettes.py",
+    "rich/_null_file.py",
+    "rich/_fileno.py",
+    "rich/errors.py",
+    "rich/_pick.py",
+    "rich/_loop.py",
+    "rich/_ratio.py",
+    "rich/_stack.py",
+    "rich/_wrap.py",
+    "rich/filesize.py",
+    "rich/py.typed"
+   ],
+   "what": "The Console class and its core: options, segments, styles, colors, themes, control codes, measurement, the pager and the global console behind rich.print.",
+   "proof": [
+    {
+     "at": "rich/console.py:575",
+     "has": "class Console:"
+    },
+    {
+     "at": "rich/console.py:1646",
+     "has": "def print("
+    }
+   ]
+  },
+  {
+   "name": "Text and markup",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/text.py",
+    "rich/markup.py",
+    "rich/highlighter.py",
+    "rich/emoji.py",
+    "rich/_emoji_codes.py",
+    "rich/_emoji_replace.py",
+    "rich/ansi.py",
+    "rich/containers.py"
+   ],
+   "what": "Styled Text, the console markup language, highlighters, emoji codes and the ANSI decoder.",
+   "proof": [
+    {
+     "at": "rich/text.py:106",
+     "has": "class Text("
+    },
+    {
+     "at": "rich/markup.py:106",
+     "has": "def render("
+    }
+   ]
+  },
+  {
+   "name": "Renderables",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/table.py",
+    "rich/panel.py",
+    "rich/tree.py",
+    "rich/columns.py",
+    "rich/layout.py",
+    "rich/padding.py",
+    "rich/align.py",
+    "rich/rule.py",
+    "rich/box.py",
+    "rich/bar.py",
+    "rich/constrain.py",
+    "rich/styled.py",
+    "rich/markdown.py",
+    "rich/syntax.py",
+    "rich/json.py"
+   ],
+   "what": "Layout renderables: tables, panels, trees, columns, layouts, padding, alignment, rules, boxes, bars, markdown, syntax and JSON.",
+   "proof": [
+    {
+     "at": "rich/table.py:143",
+     "has": "class Table("
+    },
+    {
+     "at": "rich/table.py:465",
+     "has": "def __rich_console__("
+    }
+   ]
+  },
+  {
+   "name": "Live display and progress",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/live.py",
+    "rich/live_render.py",
+    "rich/progress.py",
+    "rich/progress_bar.py",
+    "rich/spinner.py",
+    "rich/_spinners.py",
+    "rich/status.py",
+    "rich/screen.py",
+    "rich/file_proxy.py",
+    "rich/_timer.py"
+   ],
+   "what": "Live updating displays, progress bars and tracking, spinners, status and full-screen output, refreshed by a background thread.",
+   "proof": [
+    {
+     "at": "rich/live.py:22",
+     "has": "class _RefreshThread(Thread):"
+    },
+    {
+     "at": "rich/progress.py:97",
+     "has": "def track("
+    }
+   ]
+  },
+  {
+   "name": "Pretty printing and inspect",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/pretty.py",
+    "rich/repr.py",
+    "rich/_inspect.py",
+    "rich/scope.py",
+    "rich/_extension.py"
+   ],
+   "what": "Pretty printing of Python objects, the REPL display hook, rich repr support, inspect and the IPython extension.",
+   "proof": [
+    {
+     "at": "rich/pretty.py:155",
+     "has": "def install("
+    },
+    {
+     "at": "rich/_extension.py:4",
+     "has": "def load_ipython_extension"
+    }
+   ]
+  },
+  {
+   "name": "Tracebacks",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/traceback.py"
+   ],
+   "what": "Rendering of exception tracebacks with highlighted source and locals, installable as the exception hook.",
+   "proof": [
+    {
+     "at": "rich/traceback.py:72",
+     "has": "def install("
+    },
+    {
+     "at": "rich/traceback.py:205",
+     "has": "sys.excepthook = excepthook"
+    }
+   ]
+  },
+  {
+   "name": "Logging handler",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/logging.py",
+    "rich/_log_render.py"
+   ],
+   "what": "RichHandler, a logging handler that renders log records with time, level, path and highlighted message.",
+   "proof": [
+    {
+     "at": "rich/logging.py:24",
+     "has": "class RichHandler(Handler):"
+    }
+   ]
+  },
+  {
+   "name": "Prompts",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/prompt.py"
+   ],
+   "what": "Prompt, IntPrompt, FloatPrompt and Confirm, which ask the user for validated input.",
+   "proof": [
+    {
+     "at": "rich/prompt.py:30",
+     "has": "class PromptBase"
+    },
+    {
+     "at": "rich/prompt.py:209",
+     "has": "console.input("
+    }
+   ]
+  },
+  {
+   "name": "Export",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/_export_format.py",
+    "rich/terminal_theme.py"
+   ],
+   "what": "HTML and SVG templates and terminal color themes used to export recorded console output.",
+   "proof": [
+    {
+     "at": "rich/_export_format.py:20",
+     "has": "CONSOLE_SVG_FORMAT"
+    },
+    {
+     "at": "rich/terminal_theme.py:7",
+     "has": "class TerminalTheme"
+    }
+   ]
+  },
+  {
+   "name": "Jupyter integration",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/jupyter.py"
+   ],
+   "what": "Rendering of console output as HTML for Jupyter and IPython display.",
+   "proof": [
+    {
+     "at": "rich/jupyter.py:84",
+     "has": "def display("
+    },
+    {
+     "at": "rich/jupyter.py:91",
+     "has": "ipython_display("
+    }
+   ]
+  },
+  {
+   "name": "Windows console support",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/_windows.py",
+    "rich/_win32_console.py",
+    "rich/_windows_renderer.py"
+   ],
+   "what": "Detection of Windows console features and the legacy renderer that styles text through the Win32 console API.",
+   "proof": [
+    {
+     "at": "rich/_windows_renderer.py:7",
+     "has": "def legacy_windows_render"
+    },
+    {
+     "at": "rich/_win32_console.py:331",
+     "has": "class LegacyWindowsTerm"
+    }
+   ]
+  },
+  {
+   "name": "Cell width tables",
+   "type": "funzionalità",
+   "inside": "Rich library",
+   "members": [
+    "rich/cells.py",
+    "rich/_unicode_data"
+   ],
+   "what": "Terminal cell width of characters, with generated tables per Unicode version chosen by UNICODE_VERSION.",
+   "proof": [
+    {
+     "at": "rich/cells.py:98",
+     "has": "def cell_len("
+    },
+    {
+     "at": "rich/_unicode_data/__init__.py:61",
+     "has": "UNICODE_VERSION"
+    }
+   ]
+  },
+  {
+   "name": "Test workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/workflows/pythonpackage.yml"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "Pull request workflow: on Windows, Ubuntu and macOS with Python 3.10 to 3.15 it syncs the lockfile, checks formatting and types, runs pytest with coverage and uploads it.",
+   "proof": [
+    {
+     "at": ".github/workflows/pythonpackage.yml:3",
+     "has": "on: [pull_request]"
+    },
+    {
+     "at": ".github/workflows/pythonpackage.yml:32",
+     "has": "uv run pytest tests"
+    }
+   ]
+  },
+  {
+   "name": "Spelling workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/workflows/codespell.yml"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "Workflow that runs codespell on every push and pull request.",
+   "proof": [
+    {
+     "at": ".github/workflows/codespell.yml:9",
+     "has": "codespell --ignore-words-list"
+    }
+   ]
+  },
+  {
+   "name": "CodeQL workflow",
+   "type": "lavoro a orario",
+   "inside": "Repository automation",
+   "members": [
+    ".github/workflows/codeql.yml"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "CodeQL analysis of the Python code on pushes and pull requests to master and every Friday.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql.yml:10",
+     "has": "cron: '38 19 * * 5'"
+    }
+   ]
+  },
+  {
+   "name": "Issue reply workflows",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/workflows/newissue.yml",
+    ".github/workflows/comment.yml"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "Workflows that comment on issues: an FAQ suggestion when an issue is opened, a thank-you note when it is closed.",
+   "proof": [
+    {
+     "at": ".github/workflows/newissue.yml:19",
+     "has": "faqtory suggest"
+    },
+    {
+     "at": ".github/workflows/comment.yml:11",
+     "has": "Did I solve your problem?"
+    }
+   ]
+  },
+  {
+   "name": "README notification workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/workflows/readmechanged.yml"
+   ],
+   "on": [
+    "Github Actions"
+   ],
+   "what": "Workflow that posts a comment to a GitHub discussion when README.md changes on master.",
+   "proof": [
+    {
+     "at": ".github/workflows/readmechanged.yml:1",
+     "has": "name: README.md Changed"
+    }
+   ]
+  },
+  {
+   "name": "FAQ",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    "faq.yml",
+    "questions",
+    ".faq",
+    "FAQ.md"
+   ],
+   "what": "Question files and FAQtory templates from which FAQ.md and the issue suggestions are made.",
+   "proof": [
+    {
+     "at": "faq.yml:5",
+     "has": "questions_path: \"./questions\""
+    },
+    {
+     "at": "faq.yml:7",
+     "has": "templates_path: \".faq\""
+    }
+   ]
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [
+    ".github/dependabot.yml"
+   ],
+   "what": "Dependabot settings: daily updates of pip and GitHub Actions dependencies.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:8",
+     "has": "package-ecosystem: \"pip\""
+    }
+   ]
+  },
+  {
+   "name": "Exported files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "rich/console.py:2343",
+    "rich/console.py:2630"
+   ],
+   "what": "HTML, SVG or text files written by Console.save_html, save_svg and save_text from recorded output.",
+   "proof": [
+    {
+     "at": "rich/console.py:2630",
+     "has": "with open(path, \"w\", encoding=\"utf-8\")"
+    }
+   ]
+  },
+  {
+   "name": "Program source files",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "rich/traceback.py:823"
+   ],
+   "what": "Source files of the running program, read through linecache to show the code of each traceback frame.",
+   "proof": [
+    {
+     "at": "rich/traceback.py:823",
+     "has": "linecache.getlines(frame.filename)"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "README.md:65",
+    "rich/__init__.py:53"
+   ],
+   "what": "A programmer whose Python program imports rich to print, log, prompt, show progress or install tracebacks.",
+   "proof": [
+    {
+     "at": "README.md:65",
+     "has": "from rich import print"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "CONTRIBUTING.md:26",
+    "benchmarks/README.md:15"
+   ],
+   "what": "A contributor of Rich who syncs the environment, runs tests and benchmarks, regenerates tables and opens pull requests.",
+   "proof": [
+    {
+     "at": "CONTRIBUTING.md:26",
+     "has": "uv sync"
+    }
+   ]
+  },
+  {
+   "name": "Terminal",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "rich/console.py:753",
+    "rich/console.py:799"
+   ],
+   "what": "The terminal or console where standard output and error are shown and from which input is read.",
+   "proof": [
+    {
+     "at": "rich/console.py:753",
+     "has": "sys.stderr if self.stderr else sys.stdout"
+    }
+   ]
+  },
+  {
+   "name": "Jupyter notebook",
+   "type": "altro",
+   "position": "external",
+   "evidence": [
+    "rich/jupyter.py:89",
+    "rich/live.py:256",
+    "pyproject.toml:29"
+   ],
+   "registry": "jupyter",
+   "family": "piattaforma di integrazione",
+   "role": "notebook front end that shows the rendered output",
+   "mode": "IPython display of HTML and text bundles, and ipywidgets Output for live displays",
+   "what": "A Jupyter or IPython front end that shows rendered output as HTML.",
+   "proof": [
+    {
+     "at": "rich/jupyter.py:89",
+     "has": "from IPython.display import display"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/pythonpackage.yml:1",
+    ".github/workflows/codeql.yml:1"
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI and workflow runner",
+   "mode": "workflow files triggered by pull requests, pushes, issues and a schedule",
+   "what": "Runs the test, spelling, CodeQL, issue and README workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/pythonpackage.yml:11",
+     "has": "os: [windows-latest, ubuntu-latest, macos-latest]"
+    }
+   ]
+  },
+  {
+   "name": "Codecov",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/pythonpackage.yml:34"
+   ],
+   "registry": "codecov",
+   "family": "provider",
+   "role": "coverage reporting",
+   "mode": "upload of coverage.xml by the codecov action",
+   "what": "Receives the coverage report of the test workflow.",
+   "proof": [
+    {
+     "at": ".github/workflows/pythonpackage.yml:34",
+     "has": "codecov/codecov-action@v4"
+    }
+   ]
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/codeql.yml:36",
+    ".github/workflows/codeql.yml:63"
+   ],
+   "registry": "github.codeql",
+   "family": "provider",
+   "role": "static security analysis",
+   "mode": "codeql-action init, autobuild and analyze steps",
+   "what": "Analyzes the Python code for vulnerabilities.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql.yml:63",
+     "has": "github/codeql-action/analyze@v3"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/dependabot.yml:8",
+    ".github/dependabot.yml:12"
+   ],
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency update bot",
+   "mode": "settings file read by GitHub Dependabot",
+   "what": "Opens daily dependency update pull requests for pip and GitHub Actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:11",
+     "has": "interval: \"daily\""
+    }
+   ]
+  },
+  {
+   "name": "Read The Docs",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".readthedocs.yml:5",
+    "pyproject.toml:33"
+   ],
+   "registry": "readthedocs",
+   "family": "provider",
+   "role": "documentation build and hosting",
+   "mode": "build configuration file read on each repository change",
+   "what": "Builds the Sphinx documentation in all formats and hosts it.",
+   "proof": [
+    {
+     "at": ".readthedocs.yml:12",
+     "has": "formats: all"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    ".github/workflows/comment.yml:12",
+    ".github/workflows/readmechanged.yml:24"
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "repository, issue and discussion host",
+   "mode": "issue events, issue comments through an action, GraphQL discussion comments",
+   "what": "Hosts the repository, its issues and discussions; the workflows comment on issues and discussions.",
+   "proof": [
+    {
+     "at": ".github/workflows/readmechanged.yml:24",
+     "has": "gh api graphql"
+    }
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "uv.lock:13",
+    ".github/workflows/codespell.yml:8",
+    ".github/workflows/newissue.yml:15"
+   ],
+   "family": "provider",
+   "role": "package index for dependencies and tools",
+   "mode": "HTTPS downloads by uv sync and pip install",
+   "what": "Python package index from which uv, pip and Read the Docs download the locked and tool packages.",
+   "proof": [
+    {
+     "at": "uv.lock:13",
+     "has": "https://pypi.org/simple"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Styled printing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Text and markup",
+    "Cell width tables",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "objects and markup strings to print",
+     "kind": "chiama",
+     "cite": "rich/console.py:1646",
+     "has": "def print("
+    },
+    {
+     "from": "Console",
+     "to": "Text and markup",
+     "data": "markup string to parse into styled text",
+     "kind": "chiama",
+     "cite": "rich/console.py:1436",
+     "has": "render_markup("
+    },
+    {
+     "from": "Text and markup",
+     "to": "Cell width tables",
+     "data": "plain text to measure in terminal cells",
+     "kind": "chiama",
+     "cite": "rich/text.py:215",
+     "has": "cell_len(self.plain)"
+    },
+    {
+     "from": "Text and markup",
+     "to": "Console",
+     "data": "styled segments of the text",
+     "kind": "trasferisce",
+     "cite": "rich/text.py:677",
+     "has": "def __rich_console__("
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "rotta",
+     "what": "console.print() or rich.print()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "styled, highlighted text in the terminal"
+    }
+   ]
+  },
+  {
+   "name": "Renderable output",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Renderables",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Renderables",
+     "data": "rows, columns and content of a table, panel, tree or other renderable",
+     "kind": "chiama",
+     "cite": "rich/table.py:143",
+     "has": "class Table("
+    },
+    {
+     "from": "Console",
+     "to": "Renderables",
+     "data": "console options with the available width",
+     "kind": "chiama",
+     "cite": "rich/console.py:1313",
+     "has": "renderable.__rich_console__(self, _options)"
+    },
+    {
+     "from": "Renderables",
+     "to": "Console",
+     "data": "segments laid out to the width",
+     "kind": "trasferisce",
+     "cite": "rich/table.py:465",
+     "has": "def __rich_console__("
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Renderables",
+     "kind": "rotta",
+     "what": "a renderable built by the program and passed to console.print()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "the laid-out table, panel or tree"
+    }
+   ]
+  },
+  {
+   "name": "Live progress display",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Live display and progress",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Live display and progress",
+     "data": "iterable or tasks to track",
+     "kind": "chiama",
+     "cite": "rich/progress.py:97",
+     "has": "def track("
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Console",
+     "data": "registration of the live display",
+     "kind": "chiama",
+     "cite": "rich/live.py:122",
+     "has": "self.console.set_live(self)"
+    },
+    {
+     "from": "Live display and progress",
+     "to": "Console",
+     "data": "refreshed render with cursor control, from the refresh thread",
+     "kind": "chiama",
+     "cite": "rich/live.py:271",
+     "has": "self.console.print(Control())"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Live display and progress",
+     "kind": "rotta",
+     "what": "track(), Progress, Live or console.status()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "progress bars or live content redrawn in place"
+    }
+   ]
+  },
+  {
+   "name": "Exception traceback",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Tracebacks",
+    "Program source files",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Tracebacks",
+     "data": "installation of the exception hook",
+     "kind": "chiama",
+     "cite": "rich/traceback.py:72",
+     "has": "def install("
+    },
+    {
+     "from": "Program source files",
+     "to": "Tracebacks",
+     "data": "source lines around each frame",
+     "kind": "legge",
+     "cite": "rich/traceback.py:823",
+     "has": "linecache.getlines(frame.filename)"
+    },
+    {
+     "from": "Tracebacks",
+     "to": "Console",
+     "data": "rendered traceback with highlighted code and locals",
+     "kind": "chiama",
+     "cite": "rich/traceback.py:152",
+     "has": "traceback_console.print(exception_traceback)"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Tracebacks",
+     "kind": "rotta",
+     "what": "traceback.install(), then an uncaught exception reaches sys.excepthook"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "formatted traceback on standard error"
+    }
+   ]
+  },
+  {
+   "name": "Log record rendering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Logging handler",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Logging handler",
+     "data": "log records through the logging module",
+     "kind": "chiama",
+     "cite": "rich/logging.py:138",
+     "has": "def emit("
+    },
+    {
+     "from": "Logging handler",
+     "to": "Console",
+     "data": "rendered log line with time, level and path",
+     "kind": "chiama",
+     "cite": "rich/logging.py:186",
+     "has": "self.console.print(log_renderable)"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Logging handler",
+     "kind": "rotta",
+     "what": "logging call on a logger whose handler is RichHandler"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "formatted log line"
+    }
+   ]
+  },
+  {
+   "name": "Pretty REPL output",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Pretty printing and inspect",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Pretty printing and inspect",
+     "data": "installation of the display hook",
+     "kind": "chiama",
+     "cite": "rich/pretty.py:155",
+     "has": "def install("
+    },
+    {
+     "from": "Pretty printing and inspect",
+     "to": "Console",
+     "data": "pretty-printed value of a REPL expression",
+     "kind": "chiama",
+     "cite": "rich/pretty.py:189",
+     "has": "console.print("
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Pretty printing and inspect",
+     "kind": "rotta",
+     "what": "pretty.install(), then a REPL expression value reaches sys.displayhook"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "pretty-printed, highlighted value"
+    }
+   ]
+  },
+  {
+   "name": "Prompted input",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Prompts",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Prompts",
+     "data": "question, choices and default",
+     "kind": "chiama",
+     "cite": "rich/prompt.py:110",
+     "has": "def ask("
+    },
+    {
+     "from": "Prompts",
+     "to": "Console",
+     "data": "styled prompt to show",
+     "kind": "chiama",
+     "cite": "rich/prompt.py:209",
+     "has": "console.input("
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "styled prompt",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Console",
+     "data": "line typed by the user",
+     "kind": "legge",
+     "cite": "rich/console.py:2183",
+     "has": "result = input()"
+    },
+    {
+     "from": "Prompts",
+     "to": "Developer",
+     "data": "validated answer",
+     "kind": "trasferisce",
+     "cite": "rich/prompt.py:225",
+     "has": "def process_response("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Prompts",
+     "kind": "rotta",
+     "what": "Prompt.ask(), IntPrompt.ask() or Confirm.ask()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Developer",
+     "kind": "valore restituito",
+     "what": "the validated answer"
+    }
+   ]
+  },
+  {
+   "name": "Console export",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Export",
+    "Exported files"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "request to save recorded output",
+     "kind": "chiama",
+     "cite": "rich/console.py:2595",
+     "has": "def save_svg("
+    },
+    {
+     "from": "Export",
+     "to": "Console",
+     "data": "HTML and SVG templates and terminal theme",
+     "kind": "legge",
+     "cite": "rich/console.py:32",
+     "has": "from ._export_format import CONSOLE_HTML_FORMAT, CONSOLE_SVG_FORMAT"
+    },
+    {
+     "from": "Console",
+     "to": "Exported files",
+     "data": "exported SVG, HTML or text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2631",
+     "has": "write_file.write(svg)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "rotta",
+     "what": "Console(record=True) then save_svg(), save_html() or save_text()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Exported files",
+     "kind": "cambio di stato",
+     "what": "file written with the recorded output"
+    }
+   ]
+  },
+  {
+   "name": "Jupyter display",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Console",
+    "Jupyter integration",
+    "Jupyter notebook"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Console",
+     "data": "objects to print inside a notebook",
+     "kind": "chiama",
+     "cite": "rich/console.py:1646",
+     "has": "def print("
+    },
+    {
+     "from": "Console",
+     "to": "Jupyter integration",
+     "data": "buffered segments",
+     "kind": "chiama",
+     "cite": "rich/console.py:2065",
+     "has": "display(self._buffer"
+    },
+    {
+     "from": "Jupyter integration",
+     "to": "Jupyter notebook",
+     "data": "HTML and text bundle",
+     "kind": "trasferisce",
+     "cite": "rich/jupyter.py:91",
+     "has": "ipython_display("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "rotta",
+     "what": "console.print() in a Jupyter kernel (is_jupyter)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Jupyter notebook",
+     "kind": "valore mostrato",
+     "what": "rendered HTML output in the cell"
+    }
+   ]
+  },
+  {
+   "name": "Terminal capability detection",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal",
+    "Console",
+    "Windows console support"
+   ],
+   "arrows": [
+    {
+     "from": "Terminal",
+     "to": "Console",
+     "data": "TERM, COLORTERM, NO_COLOR, FORCE_COLOR, COLUMNS, LINES and whether the stream is a tty",
+     "kind": "legge",
+     "cite": "rich/console.py:799",
+     "has": "COLORTERM"
+    },
+    {
+     "from": "Console",
+     "to": "Windows console support",
+     "data": "probe of the Windows console features",
+     "kind": "chiama",
+     "cite": "rich/console.py:792",
+     "has": "get_windows_console_features()"
+    },
+    {
+     "from": "Terminal",
+     "to": "Windows console support",
+     "data": "console mode of the standard output handle",
+     "kind": "legge",
+     "cite": "rich/_windows.py:48",
+     "has": "GetConsoleMode(handle)"
+    },
+    {
+     "from": "Windows console support",
+     "to": "Console",
+     "data": "virtual terminal and truecolor support",
+     "kind": "trasferisce",
+     "cite": "rich/_windows.py:53",
+     "has": "vt = bool("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "rotta",
+     "what": "Console() constructed, or the global console first used"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Console",
+     "kind": "cambio di stato",
+     "what": "color system, size and terminal mode chosen"
+    }
+   ]
+  },
+  {
+   "name": "Legacy Windows console output",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico",
+    "hardware"
+   ],
+   "nodes": [
+    "Console",
+    "Windows console support",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Console",
+     "to": "Windows console support",
+     "data": "buffered segments",
+     "kind": "chiama",
+     "cite": "rich/console.py:2085",
+     "has": "legacy_windows_render(buffer, LegacyWindowsTerm(self.file))"
+    },
+    {
+     "from": "Windows console support",
+     "to": "Terminal",
+     "data": "text and Win32 console attributes",
+     "kind": "scrive",
+     "cite": "rich/_win32_console.py:396",
+     "has": "def write_text("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Console",
+     "kind": "rotta",
+     "what": "console.print() on a Windows console without virtual terminal processing"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "comando a un dispositivo",
+     "what": "styled text drawn through the Win32 console API"
+    }
+   ]
+  },
+  {
+   "name": "Demo test card",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Demo CLI",
+    "Renderables",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Demo CLI",
+     "data": "python -m rich",
+     "kind": "attiva",
+     "cite": "rich/__main__.py:209",
+     "has": "if __name__ == \"__main__\":"
+    },
+    {
+     "from": "Demo CLI",
+     "to": "Renderables",
+     "data": "test card with tables, syntax, markdown and pretty data",
+     "kind": "chiama",
+     "cite": "rich/__main__.py:216",
+     "has": "make_test_card()"
+    },
+    {
+     "from": "Demo CLI",
+     "to": "Console",
+     "data": "test card and render timings",
+     "kind": "chiama",
+     "cite": "rich/__main__.py:230",
+     "has": "c.print(test_card)"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Demo CLI",
+     "kind": "comando",
+     "what": "python -m rich"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "feature test card and sponsorship panel"
+    }
+   ]
+  },
+  {
+   "name": "Environment diagnosis",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Demo CLI",
+    "Terminal",
+    "Pretty printing and inspect",
+    "Console"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Demo CLI",
+     "data": "python -m rich.diagnose",
+     "kind": "attiva",
+     "cite": "rich/diagnose.py:38",
+     "has": "if __name__ == \"__main__\":"
+    },
+    {
+     "from": "Terminal",
+     "to": "Demo CLI",
+     "data": "terminal-related environment variables",
+     "kind": "legge",
+     "cite": "rich/diagnose.py:32",
+     "has": "os.getenv(name)"
+    },
+    {
+     "from": "Demo CLI",
+     "to": "Pretty printing and inspect",
+     "data": "console and Windows features to inspect",
+     "kind": "chiama",
+     "cite": "rich/diagnose.py:13",
+     "has": "inspect(console)"
+    },
+    {
+     "from": "Demo CLI",
+     "to": "Console",
+     "data": "report panels",
+     "kind": "chiama",
+     "cite": "rich/diagnose.py:33",
+     "has": "console.print(Panel.fit("
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Demo CLI",
+     "kind": "comando",
+     "what": "python -m rich.diagnose"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "report of the console, its features and environment"
+    }
+   ]
+  },
+  {
+   "name": "Example run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Examples",
+    "Renderables",
+    "Console",
+    "Terminal"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Examples",
+     "data": "python example.py",
+     "kind": "attiva",
+     "cite": "examples/README.md:3",
+     "has": "python example.py"
+    },
+    {
+     "from": "Examples",
+     "to": "Renderables",
+     "data": "table of films",
+     "kind": "chiama",
+     "cite": "examples/table.py:8",
+     "has": "Table(title=\"Star Wars Movies\")"
+    },
+    {
+     "from": "Examples",
+     "to": "Console",
+     "data": "table to print centred",
+     "kind": "chiama",
+     "cite": "examples/table.py:20",
+     "has": "console.print(table"
+    },
+    {
+     "from": "Console",
+     "to": "Terminal",
+     "data": "ANSI-styled text",
+     "kind": "scrive",
+     "cite": "rich/console.py:2118",
+     "has": "self.file.write(text)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Examples",
+     "kind": "comando",
+     "what": "python examples/table.py, or another example script"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "the demonstrated feature"
+    }
+   ]
+  },
+  {
+   "name": "Pull request checks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Test workflow",
+    "Packaging",
+    "PyPI",
+    "Rich library",
+    "Test suite",
+    "Codecov"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Test workflow",
+     "data": "pull request event on the OS and Python matrix",
+     "kind": "attiva",
+     "cite": ".github/workflows/pythonpackage.yml:3",
+     "has": "on: [pull_request]"
+    },
+    {
+     "from": "Packaging",
+     "to": "Test workflow",
+     "data": "locked dependency set",
+     "kind": "legge",
+     "cite": ".github/workflows/pythonpackage.yml:26",
+     "has": "uv sync --locked"
+    },
+    {
+     "from": "Test workflow",
+     "to": "PyPI",
+     "data": "download of the locked packages",
+     "kind": "usa",
+     "cite": ".github/workflows/pythonpackage.yml:26",
+     "has": "uv sync --locked"
+    },
+    {
+     "from": "Test workflow",
+     "to": "Packaging",
+     "data": "format check and type check through the Makefile",
+     "kind": "chiama",
+     "cite": ".github/workflows/pythonpackage.yml:28",
+     "has": "make format-check"
+    },
+    {
+     "from": "Rich library",
+     "to": "Packaging",
+     "data": "package sources checked by mypy",
+     "kind": "legge",
+     "cite": "Makefile:10",
+     "has": "uv run mypy -p rich --no-incremental"
+    },
+    {
+     "from": "Test workflow",
+     "to": "Test suite",
+     "data": "pytest run with coverage",
+     "kind": "attiva",
+     "cite": ".github/workflows/pythonpackage.yml:32",
+     "has": "uv run pytest tests"
+    },
+    {
+     "from": "Test suite",
+     "to": "Rich library",
+     "data": "calls under test",
+     "kind": "chiama",
+     "cite": "tests/test_console.py:11",
+     "has": "from rich import errors"
+    },
+    {
+     "from": "Test workflow",
+     "to": "Codecov",
+     "data": "coverage.xml",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/pythonpackage.yml:34",
+     "has": "codecov/codecov-action@v4"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "pull request opened or updated"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codecov",
+     "kind": "valore mostrato",
+     "what": "coverage report"
+    },
+    {
+     "node": "Test workflow",
+     "kind": "valore restituito",
+     "what": "pass or fail of format, type and test checks"
+    }
+   ]
+  },
+  {
+   "name": "Spelling check",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Spelling workflow",
+    "PyPI",
+    "Rich library"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Spelling workflow",
+     "data": "push or pull request event",
+     "kind": "attiva",
+     "cite": ".github/workflows/codespell.yml:2",
+     "has": "on: [pull_request, push]"
+    },
+    {
+     "from": "Spelling workflow",
+     "to": "PyPI",
+     "data": "codespell download",
+     "kind": "usa",
+     "cite": ".github/workflows/codespell.yml:8",
+     "has": "pip install codespell"
+    },
+    {
+     "from": "Rich library",
+     "to": "Spelling workflow",
+     "data": "source text to check",
+     "kind": "legge",
+     "cite": ".github/workflows/codespell.yml:9",
+     "has": "codespell --ignore-words-list"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push or pull request"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Spelling workflow",
+     "kind": "valore restituito",
+     "what": "spelling errors found, or none"
+    }
+   ]
+  },
+  {
+   "name": "Code scanning",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "operativo"
+   ],
+   "nodes": [
+    "Github Actions",
+    "CodeQL workflow",
+    "GitHub CodeQL"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "CodeQL workflow",
+     "data": "push, pull request or Friday schedule",
+     "kind": "attiva",
+     "cite": ".github/workflows/codeql.yml:10",
+     "has": "cron: '38 19 * * 5'"
+    },
+    {
+     "from": "CodeQL workflow",
+     "to": "GitHub CodeQL",
+     "data": "Python code to analyze",
+     "kind": "chiama",
+     "cite": ".github/workflows/codeql.yml:63",
+     "has": "github/codeql-action/analyze@v3"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CodeQL workflow",
+     "kind": "orario",
+     "what": "every Friday at 19:38 UTC"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push or pull request to master"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub CodeQL",
+     "kind": "valore mostrato",
+     "what": "code scanning alerts"
+    }
+   ]
+  },
+  {
+   "name": "FAQ suggestion on new issues",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "GitHub",
+    "Issue reply workflows",
+    "PyPI",
+    "FAQ"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Issue reply workflows",
+     "data": "issue opened event with its title",
+     "kind": "attiva",
+     "cite": ".github/workflows/newissue.yml:4",
+     "has": "types: [opened]"
+    },
+    {
+     "from": "Issue reply workflows",
+     "to": "PyPI",
+     "data": "FAQtory download",
+     "kind": "usa",
+     "cite": ".github/workflows/newissue.yml:15",
+     "has": "pip install FAQtory"
+    },
+    {
+     "from": "FAQ",
+     "to": "Issue reply workflows",
+     "data": "FAQ questions matched to the title",
+     "kind": "legge",
+     "cite": ".github/workflows/newissue.yml:19",
+     "has": "faqtory suggest"
+    },
+    {
+     "from": "Issue reply workflows",
+     "to": "GitHub",
+     "data": "suggestion comment on the issue",
+     "kind": "scrive",
+     "cite": ".github/workflows/newissue.yml:26",
+     "has": "create-or-update-comment"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "messaggio",
+     "what": "issue opened"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "comment with matching FAQ entries"
+    }
+   ]
+  },
+  {
+   "name": "Thank-you comment on closed issues",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "GitHub",
+    "Issue reply workflows"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Issue reply workflows",
+     "data": "issue closed event",
+     "kind": "attiva",
+     "cite": ".github/workflows/comment.yml:4",
+     "has": "types: [closed]"
+    },
+    {
+     "from": "Issue reply workflows",
+     "to": "GitHub",
+     "data": "thank-you and sponsorship comment",
+     "kind": "scrive",
+     "cite": ".github/workflows/comment.yml:12",
+     "has": "create-or-update-comment"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "messaggio",
+     "what": "issue closed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "comment on the closed issue"
+    }
+   ]
+  },
+  {
+   "name": "README change announcement",
+   "area": "comunicazioni",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "GitHub",
+    "README notification workflow"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "README notification workflow",
+     "data": "push to master that changes README.md",
+     "kind": "attiva",
+     "cite": ".github/workflows/readmechanged.yml:8",
+     "has": "'README.md'"
+    },
+    {
+     "from": "README notification workflow",
+     "to": "GitHub",
+     "data": "discussion comment naming the commit",
+     "kind": "scrive",
+     "cite": ".github/workflows/readmechanged.yml:24",
+     "has": "addDiscussionComment"
+    }
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "push to master changing README.md"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "comment added to the translators' discussion"
+    }
+   ]
+  },
+  {
+   "name": "Dependency updates",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Dependency update settings",
+    "Dependabot",
+    "Packaging"
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update settings",
+     "to": "Dependabot",
+     "data": "ecosystems, directory and daily schedule",
+     "kind": "legge",
+     "cite": ".github/dependabot.yml:8",
+     "has": "package-ecosystem: \"pip\""
+    },
+    {
+     "from": "Packaging",
+     "to": "Dependabot",
+     "data": "pip manifest and lockfile at the root",
+     "kind": "legge",
+     "cite": ".github/dependabot.yml:9",
+     "has": "directory: \"/\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "daily"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Dependabot",
+     "kind": "evento emesso",
+     "what": "dependency update pull requests"
+    }
+   ]
+  },
+  {
+   "name": "Documentation build",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Read The Docs",
+    "Documentation",
+    "PyPI",
+    "Packaging",
+    "Rich library"
+   ],
+   "arrows": [
+    {
+     "from": "Read The Docs",
+     "to": "Documentation",
+     "data": "build of the Sphinx configuration",
+     "kind": "attiva",
+     "cite": ".readthedocs.yml:9",
+     "has": "configuration: docs/source/conf.py"
+    },
+    {
+     "from": "Documentation",
+     "to": "PyPI",
+     "data": "docs requirements and the package installed with pip",
+     "kind": "usa",
+     "cite": ".readthedocs.yml:21",
+     "has": "requirements: docs/requirements.txt"
+    },
+    {
+     "from": "Packaging",
+     "to": "Documentation",
+     "data": "installed package version",
+     "kind": "legge",
+     "cite": "docs/source/conf.py:32",
+     "has": "Distribution.from_name(\"rich\").version"
+    },
+    {
+     "from": "Rich library",
+     "to": "Documentation",
+     "data": "docstrings of the modules",
+     "kind": "legge",
+     "cite": "docs/source/reference/console.rst:4",
+     "has": "automodule:: rich.console"
+    },
+    {
+     "from": "Documentation",
+     "to": "Read The Docs",
+     "data": "HTML, PDF and ePub documentation",
+     "kind": "trasferisce",
+     "cite": ".readthedocs.yml:12",
+     "has": "formats: all"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Read The Docs",
+     "kind": "evento del repository",
+     "what": "change of the repository"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Read The Docs",
+     "kind": "valore mostrato",
+     "what": "published documentation site"
+    }
+   ]
+  },
+  {
+   "name": "Benchmark runs",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Benchmarks",
+    "Rich library",
+    "Benchmark results"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Benchmarks",
+     "data": "asv run against master or the tags of asvhashfile",
+     "kind": "attiva",
+     "cite": "benchmarks/README.md:15",
+     "has": "asv run"
+    },
+    {
+     "from": "Benchmarks",
+     "to": "Rich library",
+     "data": "timed rendering calls",
+     "kind": "chiama",
+     "cite": "benchmarks/benchmarks.py:5",
+     "has": "from rich.console import Console"
+    },
+    {
+     "from": "Benchmarks",
+     "to": "Benchmark results",
+     "data": "timings per commit and machine",
+     "kind": "scrive",
+     "cite": "asv.conf.json:22",
+     "has": "\"results_dir\": \"./benchmarks/results\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Benchmarks",
+     "kind": "comando",
+     "what": "asv run"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Benchmark results",
+     "kind": "cambio di stato",
+     "what": "new result files"
+    }
+   ]
+  },
+  {
+   "name": "Unicode width table generation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Development tools",
+    "Cell width tables"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Development tools",
+     "data": "python make_width_tables.py from tools/",
+     "kind": "attiva",
+     "cite": "tools/make_width_tables.py:14",
+     "has": "../rich/_unicode_data/_versions.py"
+    },
+    {
+     "from": "Development tools",
+     "to": "Cell width tables",
+     "data": "one width table per Unicode version and the list of versions",
+     "kind": "scrive",
+     "cite": "tools/make_width_tables.py:51",
+     "has": "file_out.write(table_file)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Development tools",
+     "kind": "comando",
+     "what": "python make_width_tables.py"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cell width tables",
+     "kind": "cambio di stato",
+     "what": "regenerated rich/_unicode_data modules"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": false
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": true
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "pyproject.toml",
+   "kind": "python-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "The emoji table generation (tools/make_emoji.py) is not a flow.",
+   "why": "tools/make_emoji.py:11 writes _emoji_codes.py in the current working directory, not into rich/; how the file reaches rich/_emoji_codes.py and was reformatted is not written in the repository."
+  },
+  {
+   "what": "The network calls of three examples are not nodes: examples/columns.py:25 (randomuser.me), examples/file_progress.py:7 (textualize.io) and examples/downloader.py:50 (any URL given on the command line).",
+   "why": "Demonstration scripts only; the library itself makes no network call."
+  },
+  {
+   "what": "Paged output (Console.pager, rich/pager.py) is not a flow.",
+   "why": "rich/pager.py:21 hands the text to pydoc.pager, which chooses an external pager program outside the repository."
+  },
+  {
+   "what": "The 44 other module demos (if __name__ == \"__main__\" blocks in rich/*.py, such as python -m rich.spinner and python -m rich.tree, README.md:306 and README.md:323) are not nodes of their own.",
+   "why": "Each is a short manual demonstration inside a library module; they are part of the modules that hold them."
+  },
+  {
+   "what": "Publishing of the benchmark dashboard (asv publish, then copy to the rich-benchmarks repository) and of releases to PyPI.",
+   "why": "benchmarks/README.md:25-29 describes a manual copy to another repository, and no workflow or script of this repository uploads the package; both happen outside the checkout."
+  },
+  {
+   "what": "The asv build command (asv.conf.json:15-16) cannot work at this commit.",
+   "why": "It runs pip install poetry and python setup.py build, but there is no setup.py; the project is built by uv_build."
+  },
+  {
+   "what": "The root make.bat cannot work at this commit.",
+   "why": "It is a Sphinx batch file with SOURCEDIR=source (make.bat:10), and there is no source/ folder at the root; docs/make.bat is the working one."
+  },
+  {
+   "what": "The IPython extension (%load_ext rich, rich/_extension.py:4) and the IPython traceback path (rich/traceback.py:199) are not separate flows.",
+   "why": "They install the same display and exception hooks as the Pretty REPL output and Exception traceback flows, inside an IPython kernel."
+  }
+ ]
+}
