@@ -15,6 +15,7 @@ export type ExplorerState = {
   filter: string;
   natures: Nature[];
   natureMode: NatureMode;
+  compact: boolean;
   flow: string | null;
   panel: Panel;
   warning: string | null;
@@ -29,6 +30,7 @@ export type Action =
   | { type: 'filter'; text: string }
   | { type: 'toggleNature'; nature: Nature }
   | { type: 'natureMode'; mode: NatureMode }
+  | { type: 'compact'; compact: boolean }
   | { type: 'resetFilters' }
   | { type: 'flow'; ref: string | null }
   | { type: 'info' }
@@ -48,6 +50,7 @@ export function initialState(kept?: Partial<MapKept>): ExplorerState {
     filter: '',
     natures: normalizeNatures(kept?.natures),
     natureMode: normalizeNatureMode(kept?.natureMode),
+    compact: Boolean(kept?.compact),
     flow: null,
     panel: null,
     warning: null,
@@ -67,7 +70,7 @@ const underChoice = (panel: Panel): Panel => (panel === 'project' ? null : panel
 export function reduce(state: ExplorerState, action: Action): ExplorerState {
   switch (action.type) {
     case 'reset':
-      return initialState({ natures: state.natures, natureMode: state.natureMode });
+      return initialState({ natures: state.natures, natureMode: state.natureMode, compact: state.compact });
     case 'select':
       return {
         ...state,
@@ -110,6 +113,8 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
       return { ...state, natures: toggleNature(state.natures, action.nature) };
     case 'natureMode':
       return { ...state, natureMode: normalizeNatureMode(action.mode) };
+    case 'compact':
+      return { ...state, compact: action.compact };
     case 'resetFilters':
       return { ...state, filter: '', natures: [] };
     case 'flow':

@@ -36,3 +36,19 @@ export function NatureControls({ natures, mode, disabled, onToggle, onMode }: Na
     </ToggleGroup>
   </>;
 }
+
+export type DensityMode = 'full' | 'compact';
+
+type CompactToggleProps = {
+  compact: boolean;
+  disabled: boolean;
+  onCompact: (compact: boolean) => void;
+};
+
+// Shared compact-face switch (`T2.D.10`): stays in place in every state (R14).
+export function CompactToggle({ compact, disabled, onCompact }: CompactToggleProps) {
+  return <ToggleGroup<DensityMode> aria-label="Vista dei nodi" value={compact ? 'compact' : 'full'} onValueChange={value => onCompact(value === 'compact')}>
+    <ToggleGroupItem value="full" disabled={disabled}>Estesa</ToggleGroupItem>
+    <ToggleGroupItem value="compact" disabled={disabled}>Compatta</ToggleGroupItem>
+  </ToggleGroup>;
+}

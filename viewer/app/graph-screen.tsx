@@ -11,7 +11,7 @@ import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
 import { flowEdgeIds } from '../src/flow-steps.ts';
 import { FLOW_ICON } from '../src/icons.ts';
 import { entryName } from '../src/names.ts';
-import { NatureControls } from '../src/nature-controls.tsx';
+import { CompactToggle, NatureControls } from '../src/nature-controls.tsx';
 import { absentLabel, toggleNature } from '../src/natures.ts';
 import { focusIdsFor } from '../src/projection.ts';
 import type { FlowDetail, FlowSummary } from '../src/projection.ts';
@@ -98,6 +98,7 @@ function Filters({ ready, compactFlows, onPickFlow }: {
     <NatureControls natures={kept.natures} mode={kept.natureMode} disabled={!ready}
       onToggle={nature => model.keep({ natures: toggleNature(kept.natures, nature) })}
       onMode={natureMode => model.keep({ natureMode })} />
+    <CompactToggle compact={kept.graphCompact} disabled={!ready} onCompact={graphCompact => model.keep({ graphCompact })} />
     <SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
       onValueChange={graphSearch => model.keep({ graphSearch })} />
     <Select size="sm" aria-label="Direzione" disabled={!ready} value={kept.graphDirection} options={DIRECTIONS}
@@ -142,14 +143,14 @@ function InView({ graph, visible }: { graph: Graph; visible: Visible }) {
   return <>{levels && `${levels} · `}{`${visible.nodes.length} / ${graph.nodes.length} nodi`} · <Text aria-live="polite">{loading ? 'Lettura del grafo…' : plural(visible.edges.length, 'relazione visibile', 'relazioni visibili')}</Text></>;
 }
 
-// Drawn again when the graph, what is in view of it, the active flow or the choice is another: an event of the run does not touch the canvas.
-const Canvas = memo(function Canvas({ graph, visible, flow, selected, selectedEdge, onSelect, onSelectEdge }: {
-  graph: Graph; visible: Visible; flow: FlowDetail | null; selected: string | null; selectedEdge: string | null;
+// Drawn again when the graph, what is in view of it, the active flow, compact face or the choice is another: an event of the run does not touch the canvas.
+const Canvas = memo(function Canvas({ graph, visible, flow, compact, selected, selectedEdge, onSelect, onSelectEdge }: {
+  graph: Graph; visible: Visible; flow: FlowDetail | null; compact: boolean; selected: string | null; selectedEdge: string | null;
   onSelect: (id: string | null) => void; onSelectEdge: (id: string | null) => void;
 }) {
   const narrow = useNarrow();  // a phone has no foot for the key
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
-  const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures, flow }), [visible, graph.open, graph.natures, flow]);
+  const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures, flow, compact }), [visible, graph.open, graph.natures, flow, compact]);
   const key = `${direction}|${layoutKeyOf(drawing)}`;
   const laid = useLayout(drawing, key, direction === 'down' ? 'DOWN' : 'RIGHT', true, drawing.nodes.length > 0 || drawing.open.length > 0, graphOf);
   const scene = useMemo(() => laid.layout && sceneOf(laid.drawing, model.markUrl, laid.layout), [laid.drawing, laid.layout]);
@@ -179,7 +180,7 @@ const Canvas = memo(function Canvas({ graph, visible, flow, selected, selectedEd
   const activeEdge = selectedEdge && scene.edges.some(edge => edge.id === selectedEdge) ? selectedEdge : null;
   return <Column fill aria-busy={laid.waiting || undefined}>
     <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
-      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps}
+      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps} compact={Boolean(laid.drawing.compact)}
       onSelect={onSelect} onSelectEdge={onSelectEdge} onToggle={model.toggleGroup} />
     {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </Column>;
@@ -212,6 +213,7 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
   const activeFlowRef = useModelSlice(s => s.activeFlowRef);
   const activeFlow = useModelSlice(s => s.activeFlow);
   const flowEdge = useModelSlice(s => s.flowEdge);
+  const compact = useModelSlice(s => s.kept.graphCompact);
   const flow = activeFlow && activeFlow.flow === activeFlowRef ? activeFlow : null;
   const flowEdges = useMemo(() => flowEdgeIds(flow), [flow]);
   const shown = groupOf(detail);
@@ -245,7 +247,7 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
     model.selectFlowEdge(null);
     show(next);
   }, [graph, flow, flowEdges, flows, flowEdge, chosenEdge, show, close, hush]);
-  return <Canvas graph={graph} visible={visible} flow={flow} selected={shown} selectedEdge={activeEdge} onSelect={choose} onSelectEdge={chooseEdge} />;
+  return <Canvas graph={graph} visible={visible} flow={flow} compact={compact} selected={shown} selectedEdge={activeEdge} onSelect={choose} onSelectEdge={chooseEdge} />;
 }
 
 // What is in view of the graph with the filters. Where the whole graph is, a choice alone does not lay it out again: only the depth is

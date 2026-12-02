@@ -151,3 +151,22 @@ test('an active flow on the App graph highlights only its exact parallel edge, p
   assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
   assert.deepEqual(legendFor(edges, flow).map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
 });
+
+test('compact view on the App graph omits detail, uses narrower 144x32 boxes, keeps logos/icons and changes layout key', () => {
+  const nodes = [
+    node('web', { projects: [{ mark: 'react', name: 'React', category: 'framework', evidence: [] }] }),
+    node('db', { location: 'external', node_type: 'database', mark: 'postgresql', files: [] }),
+    node('srv', { kind: 'component' }),
+  ];
+  const edges = [edge('confirmed', { source: 'web', target: 'srv' })];
+  const full = sceneOf({ nodes, edges });
+  const compact = sceneOf({ nodes, edges, compact: true });
+  assert.notEqual(full.key, compact.key);
+  assert.ok(graphOf({ nodes, edges, compact: true }).nodes.every(item => item.width === 144 && item.height === 32));
+  assert.ok(compact.nodes.every(item => item.detail === undefined && item.width === 144 && item.height === 32));
+  assert.deepEqual(compact.nodes.map(item => [item.id, item.image, item.icon]), [
+    ['srv', undefined, 'structure'],
+    ['web', '/mark/react', 'folder'],
+    ['db', '/mark/postgresql', 'data'],
+  ]);
+});

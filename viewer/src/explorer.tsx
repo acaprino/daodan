@@ -10,7 +10,7 @@ import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
 import { flowEdgeIds } from './flow-steps.ts';
 import type { Model, Shown } from './model.ts';
 import { levelsTitle } from './names.ts';
-import { NatureControls } from './nature-controls.tsx';
+import { CompactToggle, NatureControls } from './nature-controls.tsx';
 import { absentLabel } from './natures.ts';
 import { focusIdsFor, toggledGroup } from './projection.ts';
 import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
@@ -41,8 +41,8 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
   // Where the sidebar is not full the content is a column, and the ranks go down it.
   const direction = useAppShell().sidebar === 'full' ? 'right' : 'down';
   const drawing = useMemo<Drawing>(
-    () => ({ nodes: visible.nodes, open: visible.open, edges: visible.edges, direction, flow: activeFlow, natures: view?.natures ?? state.natures }),
-    [visible, direction, activeFlow, view?.natures, state.natures],
+    () => ({ nodes: visible.nodes, open: visible.open, edges: visible.edges, direction, flow: activeFlow, natures: view?.natures ?? state.natures, compact: state.compact }),
+    [visible, direction, activeFlow, view?.natures, state.natures, state.compact],
   );
   const hasItems = drawing.nodes.length > 0 || drawing.open.length > 0;
   const graph = useLayout(drawing, layoutKeyOf(drawing), direction === 'down' ? 'DOWN' : 'RIGHT', ready, hasItems, graphOf);
@@ -94,6 +94,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
     <NatureControls natures={state.natures} mode={state.natureMode} disabled={!ready}
       onToggle={nature => dispatch({ type: 'toggleNature', nature })}
       onMode={mode => dispatch({ type: 'natureMode', mode })} />
+    <CompactToggle compact={state.compact} disabled={!ready} onCompact={compact => dispatch({ type: 'compact', compact })} />
     <SearchField ref={search} disabled={!ready} aria-label="Cerca per nome" placeholder="Cerca per nome" value={state.filter}
       onValueChange={text => dispatch({ type: 'filter', text })} />
     <Button variant="ghost" size="sm" disabled={!filtersActive} onClick={reset}><Icon name="clearFilter" />Azzera filtri ({plural(filtered, 'nascosto', 'nascosti')})</Button>
@@ -127,7 +128,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
           ? <Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} />
           : <>
               <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill nodes={scene.nodes} edges={scene.edges} direction={scene.direction}
-                layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} movable animated
+                layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} compact={Boolean(graph.drawing.compact)} movable animated
                 onSelect={id => dispatch({ type: 'select', id })}
                 onSelectEdge={id => dispatch({ type: 'selectEdge', id, keepFlow: id !== null && state.flow !== null && activeFlowEdges.has(id) })}
                 onToggle={id => dispatch({ type: 'toggleGroup', id, view })} />

@@ -18,6 +18,7 @@ export type Drawing = {
   direction: 'right' | 'down';
   flow?: FlowDetail | null;
   natures?: readonly string[];
+  compact?: boolean;
 };
 
 export type Scene = {
@@ -32,8 +33,10 @@ export type Scene = {
 
 export type ImageOf = (mark: string | undefined) => string | undefined;
 
-// Wide enough for a group's name beside its count, its steps and its toggle arrow.
+// Wide enough for a group's name beside its count, its steps and its toggle arrow; compact matches Sigrid's `GraphCanvas compact` box.
 const SIZE = { width: 256, height: 64 };
+const COMPACT_SIZE = { width: 144, height: 32 };
+const sizeOf = (compact?: boolean) => (compact ? COMPACT_SIZE : SIZE);
 
 const viewEdgeKind = (edge: ViewEdge, onPath = false): LineKind =>
   (edge.conflict || edge.status === 'uncertain' ? 'uncertain' : onPath ? 'flow' : edge.status === 'observed' ? 'observed' : 'relation');
@@ -66,26 +69,27 @@ function visibleIdSet(nodes: readonly ViewNode[], open: readonly OpenGroup[]): S
   return new Set<string>([...nodes.map(n => n.id), ...open.map(g => g.id)]);
 }
 
-export function layoutKeyOf({ nodes, open, edges, direction, flow }: Drawing): string {
+export function layoutKeyOf({ nodes, open, edges, direction, flow, compact }: Drawing): string {
   const things = inOrder(nodes, open);
   const ids = visibleIdSet(nodes, open);
   const projection = flowPathProjection(flow ?? null, ids, viewEdgeIdSet(edges));
   const nodePart = things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',');
   const edgePart = [...projection.fallbackEdges.map(e => e.id), ...edges.map((e, i) => viewEdgeId(e, i))].join(',');
-  return `${direction}|${nodePart}|${edgePart}`;
+  return `${compact ? 'compact|' : ''}${direction}|${nodePart}|${edgePart}`;
 }
 
-export function graphOf({ nodes, open, edges, flow }: Drawing): LayoutGraph {
+export function graphOf({ nodes, open, edges, flow, compact }: Drawing): LayoutGraph {
   const things = inOrder(nodes, open);
   const groups = new Set(open.map(group => group.id));
   const ids = visibleIdSet(nodes, open);
   const projection = flowPathProjection(flow ?? null, ids, viewEdgeIdSet(edges));
+  const size = sizeOf(compact);
   const parentOf = (thing: Thing) => {
     const holder = isOpenGroup(thing) ? thing.parent : thing.group;
     return holder !== null && groups.has(holder) ? holder : undefined;
   };
   return {
-    nodes: things.map(thing => ({ id: thing.id, ...SIZE, parent: parentOf(thing) })),
+    nodes: things.map(thing => ({ id: thing.id, ...size, parent: parentOf(thing) })),
     edges: [
       ...projection.fallbackEdges.map(edge => ({ id: edge.id, source: edge.source, target: edge.target })),
       ...edges.map((edge, index) => ({ id: viewEdgeId(edge, index), source: edge.source, target: edge.target })),
@@ -100,15 +104,15 @@ function hiddenCountOf(node: ViewNode): number | undefined {
   return count > 0 ? count : undefined;
 }
 
-function nodeOf(thing: Thing, layout: Layout, imageOf: ImageOf, natures?: readonly string[]): GraphNode {
-  const base = { ...SIZE, ...layout.nodes[thing.id], id: thing.id, label: nodeName(thing), icon: thingIcon(thing) || undefined, image: imageOf(markOf(thing)) };
+function nodeOf(thing: Thing, layout: Layout, imageOf: ImageOf, natures?: readonly string[], compact = false): GraphNode {
+  const base = { ...sizeOf(compact), ...layout.nodes[thing.id], id: thing.id, label: nodeName(thing), icon: thingIcon(thing) || undefined, image: imageOf(markOf(thing)) };
   if (isOpenGroup(thing)) return { ...base, open: true, group: thing.parent ?? undefined };
   const canOpen = opens(thing);
   const lit = litLabel(thing.lit, natures);
   const meta = nodeMeta({ ...thing, location: undefined });  // «esterno» is the canvas's own word
   return {
     ...base,
-    detail: [lit, meta].filter(Boolean).join(' · ') || undefined,
+    detail: compact ? undefined : [lit, meta].filter(Boolean).join(' · ') || undefined,
     external: thing.location === 'external',
     open: canOpen ? false : undefined,
     group: thing.group ?? undefined,
@@ -138,7 +142,7 @@ function flowLineOf(edge: FlowEdge, layout: Layout): GraphEdge {
 }
 
 export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () => undefined): Scene {
-  const { nodes, open, edges, direction, flow, natures } = drawing;
+  const { nodes, open, edges, direction, flow, natures, compact = false } = drawing;
   const things = inOrder(nodes, open);
   const ids = visibleIdSet(nodes, open);
   const projection = flowPathProjection(flow ?? null, ids, viewEdgeIdSet(edges));
@@ -147,7 +151,7 @@ export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () 
     ...edges.map((edge, index) => viewEdgeKind(edge, projection.pathEdgeIds.has(viewEdgeId(edge, index)))),
   ];
   return {
-    nodes: things.map(thing => nodeOf(thing, layout, imageOf, natures)),
+    nodes: things.map(thing => nodeOf(thing, layout, imageOf, natures, compact)),
     edges: [
       ...projection.fallbackEdges.map(edge => flowLineOf(edge, layout)),
       ...edges.map((edge, index) => {

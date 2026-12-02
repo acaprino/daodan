@@ -99,8 +99,9 @@ test('nature filter and edge selection keep mutual exclusion and survive run res
   let state = after({ type: 'toggleNature', nature: 'fisico' }, { type: 'toggleNature', nature: 'dati' }, { type: 'natureMode', mode: 'hide' });
   assert.deepEqual([state.natures, state.natureMode], [['dati', 'fisico'], 'hide']);
   // Switching run keeps saved nature preferences while clearing open groups and selection.
-  state = reduce(reduce(state, { type: 'toggleGroup', id: 'component:web' }), { type: 'reset' });
-  assert.deepEqual([state.open, state.natures, state.natureMode], [[], ['dati', 'fisico'], 'hide']);
+  state = reduce(reduce(state, { type: 'compact', compact: true }), { type: 'toggleGroup', id: 'component:web' });
+  state = reduce(state, { type: 'reset' });
+  assert.deepEqual([state.open, state.natures, state.natureMode, state.compact], [[], ['dati', 'fisico'], 'hide', true]);
   // Edge selection opens edge details and clears node selection (and vice versa).
   state = reduce(state, { type: 'select', id: 'component:server' });
   state = reduce(state, { type: 'selectEdge', id: 'e:via' });

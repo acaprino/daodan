@@ -64,16 +64,18 @@ test('labels format menu count, lit closed groups, absent natures and contracted
   assert.equal(isViaEdge({}), false);
 });
 
-test('readMapKept and writeMapKept persist validated nature choices and survive broken storage', () => {
+test('readMapKept and writeMapKept persist validated nature and compact choices and survive broken storage', () => {
   const store = memoryStorage();
   assert.deepEqual(readMapKept(() => store), MAP_DEFAULTS);
-  writeMapKept({ natures: ['fisico', 'dati'], natureMode: 'hide' }, () => store);
-  assert.deepEqual(JSON.parse(store.data[MAP_STORAGE]), { natures: ['dati', 'fisico'], natureMode: 'hide' });
-  assert.deepEqual(readMapKept(() => store), { natures: ['dati', 'fisico'], natureMode: 'hide' });
+  writeMapKept({ natures: ['fisico', 'dati'], natureMode: 'hide', compact: true }, () => store);
+  assert.deepEqual(JSON.parse(store.data[MAP_STORAGE]), { natures: ['dati', 'fisico'], natureMode: 'hide', compact: true });
+  assert.deepEqual(readMapKept(() => store), { natures: ['dati', 'fisico'], natureMode: 'hide', compact: true });
+  const badCompact = memoryStorage({ [MAP_STORAGE]: JSON.stringify({ natures: ['dati'], natureMode: 'highlight', compact: 'yes' }) });
+  assert.equal(readMapKept(() => badCompact).compact, false);
 
   const corrupt = memoryStorage({ [MAP_STORAGE]: '{broken' });
   assert.deepEqual(readMapKept(() => corrupt), MAP_DEFAULTS);
   const throwing = (): StorageLike => { throw new Error('blocked'); };
   assert.deepEqual(readMapKept(throwing), MAP_DEFAULTS);
-  assert.doesNotThrow(() => writeMapKept({ natures: ['dati'], natureMode: 'highlight' }, throwing));
+  assert.doesNotThrow(() => writeMapKept({ natures: ['dati'], natureMode: 'highlight', compact: false }, throwing));
 });

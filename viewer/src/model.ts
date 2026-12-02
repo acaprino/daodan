@@ -48,10 +48,10 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
   const readRef = useRef(read);
   readRef.current = read;
 
-  // Persist nature filter selection and mode across page openings.
+  // Persist nature filter selection, mode and compact face preference across page openings.
   useEffect(() => {
-    writeMapKept({ natures: state.natures, natureMode: state.natureMode });
-  }, [state.natures, state.natureMode]);
+    writeMapKept({ natures: state.natures, natureMode: state.natureMode, compact: state.compact });
+  }, [state.natures, state.natureMode, state.compact]);
 
   // Switching run resets open groups and selection before fetching, so old open ids are never sent to another run.
   useEffect(() => {

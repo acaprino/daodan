@@ -18,8 +18,10 @@ import type { Graph, GraphEdge, GraphNode, OpenGroup, Thing } from './graph.ts';
 // `key` is the name of what is laid out: the canvas fits its view again when it changes.
 export type Scene = { nodes: Drawn[]; edges: Line[]; legend: GraphLegendEntry[]; key: string; steps?: ReadonlyMap<string, readonly number[]> };
 
-// Same node size as the map's ELK layout, wide enough for a group name beside its count and controls.
+// Same node sizes as the map's ELK layout: full for group name + facts, compact matching Sigrid's `GraphCanvas compact`.
 const SIZE = { width: 256, height: 64 };
+const COMPACT_SIZE = { width: 144, height: 32 };
+const sizeOf = (compact?: boolean) => (compact ? COMPACT_SIZE : SIZE);
 
 const kindOf = (edge: GraphEdge, onPath = false): LineKind => (edge.conflict || edge.status === 'uncertain' ? 'uncertain'
   : onPath ? 'flow'
@@ -48,9 +50,9 @@ function inOrder(nodes: readonly GraphNode[], open: readonly OpenGroup[]): Thing
   return within(null);
 }
 
-function drawn(thing: Thing, imageOf: ImageOf, layout?: Layout, natures?: readonly string[]): Drawn {
+function drawn(thing: Thing, imageOf: ImageOf, layout?: Layout, natures?: readonly string[], compact = false): Drawn {
   const face = { id: thing.id, label: nodeName(thing), icon: iconOf(thing) || undefined, image: imageOf(markOf(thing)) };
-  const place = layout ? { ...SIZE, ...layout.nodes[thing.id] } : {};
+  const place = layout ? { ...sizeOf(compact), ...layout.nodes[thing.id] } : compact && !isOpenGroup(thing) ? sizeOf(true) : {};
   if (isOpenGroup(thing)) return { ...place, ...face, open: true, group: thing.parent ?? undefined };
   const external = thing.location === 'external';
   const baseDetail = external ? thing.node_type || undefined : nodeFacts(thing);  // «esterno» is the canvas's own word
@@ -58,7 +60,7 @@ function drawn(thing: Thing, imageOf: ImageOf, layout?: Layout, natures?: readon
   const hiddenCount = isMoreBlock(thing) ? blockCount(thing) : undefined;
   return {
     ...place, ...face,
-    external, detail: [lit, baseDetail].filter(Boolean).join(' · ') || undefined,
+    external, detail: compact ? undefined : [lit, baseDetail].filter(Boolean).join(' · ') || undefined,
     open: opens(thing) ? false : undefined, group: thing.group ?? undefined,
     ...(hiddenCount !== undefined ? { hiddenCount } : {}),
     ...(thing.dim ? { dimmed: true } : {}),
@@ -100,7 +102,7 @@ export function legendFor(edges: readonly GraphEdge[], flow?: FlowDetail | null,
   ]);
 }
 
-type GraphSlice = Pick<Graph, 'nodes' | 'edges'> & Partial<Pick<Graph, 'open' | 'natures'>> & { flow?: FlowDetail | null };
+type GraphSlice = Pick<Graph, 'nodes' | 'edges'> & Partial<Pick<Graph, 'open' | 'natures'>> & { flow?: FlowDetail | null; compact?: boolean };
 
 function projectionOf({ nodes, edges, open = [], flow }: GraphSlice) {
   const ids = new Set<string>([...nodes.map(n => n.id), ...open.map(g => g.id)]);
@@ -109,25 +111,26 @@ function projectionOf({ nodes, edges, open = [], flow }: GraphSlice) {
 }
 
 export function layoutKeyOf(slice: GraphSlice): string {
-  const { nodes, edges, open = [] } = slice;
+  const { nodes, edges, open = [], compact } = slice;
   const things = inOrder(nodes, open);
   const projection = projectionOf(slice);
   const edgePart = [...projection.fallbackEdges.map(edge => edge.id), ...edges.map(edge => `${edge.source}→${edge.target}`)].join(',');
-  return `${things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',')}|${edgePart}`;
+  return `${compact ? 'compact|' : ''}${things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',')}|${edgePart}`;
 }
 
 // What ELK is asked to lay out for the App's graph: nested open groups and every line by its id.
 export function graphOf(slice: GraphSlice): LayoutGraph {
-  const { nodes, edges, open = [] } = slice;
+  const { nodes, edges, open = [], compact } = slice;
   const things = inOrder(nodes, open);
   const groups = new Set(open.map(group => group.id));
   const projection = projectionOf(slice);
+  const size = sizeOf(compact);
   const parentOf = (thing: Thing) => {
     const holder = isOpenGroup(thing) ? thing.parent : thing.group;
     return holder !== null && groups.has(holder) ? holder : undefined;
   };
   return {
-    nodes: things.map(thing => ({ id: thing.id, ...SIZE, parent: parentOf(thing) })),
+    nodes: things.map(thing => ({ id: thing.id, ...size, parent: parentOf(thing) })),
     edges: [
       ...projection.fallbackEdges.map(edge => ({ id: edge.id, source: edge.source, target: edge.target })),
       ...edges.map((edge, index) => ({ id: graphEdgeId(edge, index), source: edge.source, target: edge.target })),
@@ -136,7 +139,7 @@ export function graphOf(slice: GraphSlice): LayoutGraph {
 }
 
 export function sceneOf(slice: GraphSlice, imageOf: ImageOf, layout?: Layout): Scene {
-  const { nodes, edges, open = [], natures, flow } = slice;
+  const { nodes, edges, open = [], natures, flow, compact = false } = slice;
   const things = inOrder(nodes, open);
   const projection = projectionOf(slice);
   const kinds: LineKind[] = [
@@ -144,7 +147,7 @@ export function sceneOf(slice: GraphSlice, imageOf: ImageOf, layout?: Layout): S
     ...edges.map((edge, index) => kindOf(edge, projection.pathEdgeIds.has(graphEdgeId(edge, index)))),
   ];
   return {
-    nodes: things.map(thing => drawn(thing, imageOf, layout, natures)),
+    nodes: things.map(thing => drawn(thing, imageOf, layout, natures, compact)),
     edges: [
       ...projection.fallbackEdges.map(edge => flowLineOf(edge, layout)),
       ...edges.map((edge, index) => {

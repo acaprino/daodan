@@ -923,7 +923,7 @@ try {
     await tab('Grafo').click();
     const unread = panel.getByRole('alert').filter({ hasText: 'Grafo non disponibile.' });
     assert.match(await unread.innerText(), /Errore[\s\S]*grafo non letto[\s\S]*Riprova/);
-    for (const control of [button(panel, 'Nature'), button(panel, 'Evidenzia'), button(panel, 'Nascondi'), search, filter('Direzione'), filter('Profondità'), filter('Relazioni'), clear]) assert.ok(await control.isDisabled());
+    for (const control of [button(panel, 'Nature'), button(panel, 'Evidenzia'), button(panel, 'Nascondi'), button(panel, 'Estesa'), button(panel, 'Compatta'), search, filter('Direzione'), filter('Profondità'), filter('Relazioni'), clear]) assert.ok(await control.isDisabled());
     await page.keyboard.press('Control+f');
     await page.getByText('Questa vista non ha una ricerca.').last().waitFor();
     mode.graphStatus = 200;
@@ -1146,6 +1146,19 @@ try {
     await appFlow.waitFor({ state: 'hidden' });
     mode.appFlows = false;
     await page.reload();
+    await thing('Client').waitFor();
+    // Compact view in the App (T2.D.10): smaller boxes without second line, logo/icon kept, saved across reload.
+    await button(panel, 'Compatta').click();
+    await canvas.and(page.locator('[data-compact]')).waitFor();
+    await button(canvas, 'Client').waitFor();
+    assert.equal(await canvas.getByText('1 file · confermato', { exact: true }).count(), 0);
+    assert.equal(await button(panel, 'Compatta').getAttribute('aria-pressed'), 'true');
+    await page.reload();
+    await canvas.and(page.locator('[data-compact]')).waitFor();
+    await button(canvas, 'Client').waitFor();
+    assert.equal(await button(panel, 'Compatta').getAttribute('aria-pressed'), 'true');
+    await button(panel, 'Estesa').click();
+    await canvas.and(page.locator(':not([data-compact])')).waitFor();
     await thing('Client').waitFor();
     // The things move, by the keys too, and one button puts them back.
     await thing('Server').focus();
@@ -1656,6 +1669,22 @@ try {
   assert.equal(await main.getByRole('alert').count(), 0);
   assert.equal(await main.getByText(/no group to open/).count(), 0);
   assert.deepEqual(viewRequests.slice(beforeBigMap).map(r => r.open), [['component:server'], ['component:server', 'more:component:server#1'], []]);
+  await fitAll();
+  // Compact view on the map (T2.D.10): smaller logo/icon + name nodes without second line, persisted in daodan-map-v1.
+  const compactMap = main.getByRole('button', { name: 'Compatta', exact: true });
+  const fullMap = main.getByRole('button', { name: 'Estesa', exact: true });
+  await compactMap.click();
+  await canvas.and(page.locator('[data-compact]')).waitFor();
+  await canvas.getByRole('button', { name: 'web, contiene 3 elementi', exact: true }).waitFor();
+  assert.equal(await canvas.getByText('componente', { exact: true }).count(), 0);
+  assert.equal(await compactMap.getAttribute('aria-pressed'), 'true');
+  await page.reload();
+  await canvas.and(page.locator('[data-compact]')).waitFor();
+  await canvas.getByRole('button', { name: 'web, contiene 3 elementi', exact: true }).waitFor();
+  assert.equal(await compactMap.getAttribute('aria-pressed'), 'true');
+  await fullMap.click();
+  await canvas.and(page.locator(':not([data-compact])')).waitFor();
+  await canvas.getByRole('button', { name: 'web, contiene 3 elementi, componente', exact: true }).waitFor();
   await fitAll();
   // A thing moves from the keyboard, and Riordina puts it back.
   await thing('Cliente').waitFor();

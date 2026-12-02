@@ -247,3 +247,19 @@ test('a flow with resolved step.edge highlights only that parallel view edge and
   assert.deepEqual([obsEdge.path, obsEdge.labelShown, obsEdge.label], [true, 'always', 'passi 1, 3 · 1 chiamata · osservata in esecuzione']);
   assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
 });
+
+test('compact view omits node detail, shrinks ELK node boxes, keeps logo and species icon, and changes layoutKey', () => {
+  const full = drawing();
+  const compact = drawing({ compact: true });
+  assert.notEqual(layoutKeyOf(full), layoutKeyOf(compact));
+  const elk = graphOf(compact);
+  assert.ok(elk.nodes.every(item => item.width === 144 && item.height === 32));
+  const drawn = sceneOf(compact, {
+    nodes: Object.fromEntries(elk.nodes.map((item, n) => [item.id, { x: 10 * n, y: 50 * n, width: item.width, height: item.height }])),
+    edges: Object.fromEntries(elk.edges.map(edge => [edge.id, [{ x: 0, y: 0 }, { x: 10, y: 10 }]])),
+  }, mark => markAddress('./api/mark', mark, 'tok'));
+  assert.ok(drawn.nodes.every(item => item.detail === undefined && item.width === 144 && item.height === 32));
+  assert.deepEqual([node(drawn, 'component:web')?.image, node(drawn, 'component:web')?.icon], ['./api/mark?id=react&token=tok', 'structure']);
+  assert.deepEqual([node(drawn, 'external:stripe')?.image, node(drawn, 'external:stripe')?.icon], ['./api/mark?id=stripe&token=tok', 'service']);
+  assert.deepEqual([node(drawn, 'store:db/orders')?.image, node(drawn, 'store:db/orders')?.icon], [undefined, 'data']);
+});

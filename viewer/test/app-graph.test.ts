@@ -98,9 +98,12 @@ test('nature filter shapes query params, cache key, filter state, via words and 
   assert.equal(filtersOn({ ...DEFAULTS, natures: ['dati'] }), true);
   assert.equal(relationWords({ counts: { calls: 1 }, through: ['component:web', 'component:server'] }), 'attraverso 2 · 1 chiamata');
 
-  const stored = JSON.stringify({ natures: ['fisico', 'bogus', 'dati'], natureMode: 'hide' });
+  const stored = JSON.stringify({ natures: ['fisico', 'bogus', 'dati'], natureMode: 'hide', graphCompact: true });
   const loaded = readKept(() => ({ getItem: (k: string) => (k === STORAGE ? stored : null), setItem: () => {} }) as unknown as Storage);
-  assert.deepEqual([loaded.kept.natures, loaded.kept.natureMode], [['dati', 'fisico'], 'hide']);
+  assert.deepEqual([loaded.kept.natures, loaded.kept.natureMode, loaded.kept.graphCompact], [['dati', 'fisico'], 'hide', true]);
+  assert.equal(filtersOn({ ...DEFAULTS, graphCompact: true }), false);
+  const bad = readKept(() => ({ getItem: () => JSON.stringify({ graphCompact: 'yes' }), setItem: () => {} }) as unknown as Storage);
+  assert.equal(bad.kept.graphCompact, false);
 });
 
 test('persone UI nodes expose expandable applications, screen flow counts, levels, and UI relations', () => {
