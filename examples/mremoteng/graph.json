@@ -1,0 +1,802 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "mremoteng",
+  "modules": [
+    {
+      "name": "mRemoteNG",
+      "root": "mRemoteNG",
+      "tool": "dotnet",
+      "manifest": "mRemoteNG/mRemoteNG.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml", "json"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNG/mRemoteNG.csproj:11"}
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "winforms",
+        "wpf",
+        "dockpanelsuite",
+        "objectlistview",
+        "webview2",
+        "mstsc-activex",
+        "rdp",
+        "vnc",
+        "ssh-net",
+        "putty",
+        "bouncycastle",
+        "microsoft-data-sqlclient",
+        "mssql",
+        "mysql-data",
+        "mysql",
+        "microsoft-data-sqlite",
+        "sqlite",
+        "system-data-odbc",
+        "log4net",
+        "newtonsoft-json",
+        "consolecontrol",
+        "zxcvbn-core",
+        "wmi",
+        "ldap",
+        "win32"
+      ],
+      "start": {
+        "command": "mRemoteNG\\bin\\x64\\Debug\\mRemoteNG.exe",
+        "declared_in": "mRemoteNG/mRemoteNG.csproj:10",
+        "surface": "windows"
+      }
+    },
+    {
+      "name": "ExternalConnectors",
+      "root": "ExternalConnectors",
+      "tool": "dotnet",
+      "manifest": "ExternalConnectors/ExternalConnectors.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "ExternalConnectors/ExternalConnectors.csproj:3"}
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "winforms",
+        "aws-sdk-ec2",
+        "vaultsharp",
+        "bouncycastle",
+        "newtonsoft-json",
+        "nswag",
+        "1password-cli",
+        "win32-registry"
+      ]
+    },
+    {
+      "name": "mRemoteNG.PluginContracts",
+      "root": "mRemoteNG.PluginContracts",
+      "tool": "dotnet",
+      "manifest": "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet", "winforms"]
+    },
+    {
+      "name": "ObjectListView.NetCore",
+      "root": "ObjectListView",
+      "tool": "dotnet",
+      "manifest": "ObjectListView/ObjectListView.NetCore.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "ObjectListView/ObjectListView.NetCore.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet", "winforms", "objectlistview"]
+    },
+    {
+      "name": "mRemoteNGTests",
+      "root": "mRemoteNGTests",
+      "tool": "dotnet",
+      "manifest": "mRemoteNGTests/mRemoteNGTests.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:3"}
+      ],
+      "technologies": [
+        "csharp",
+        "dotnet",
+        "nunit",
+        "nsubstitute",
+        "coverlet",
+        "microsoft-testing-platform",
+        "sqlite",
+        "bouncycastle",
+        "opentelemetry"
+      ],
+      "test": {
+        "command": "dotnet test mRemoteNGTests/mRemoteNGTests.csproj",
+        "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:26",
+        "runner": "nunit",
+        "source": "convention"
+      }
+    },
+    {
+      "name": "mRemoteNGSpecs",
+      "root": "mRemoteNGSpecs",
+      "tool": "dotnet",
+      "manifest": "mRemoteNGSpecs/mRemoteNGSpecs.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "gherkin", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNGSpecs/mRemoteNGSpecs.csproj:4"}
+      ],
+      "technologies": ["csharp", "dotnet", "winforms", "nunit", "specflow"],
+      "test": {
+        "command": "dotnet test mRemoteNGSpecs/mRemoteNGSpecs.csproj",
+        "declared_in": "mRemoteNGSpecs/mRemoteNGSpecs.csproj:22",
+        "runner": "nunit",
+        "source": "convention"
+      }
+    },
+    {
+      "name": "CustomActions",
+      "root": "mRemoteNGInstaller/CustomActions",
+      "tool": "dotnet",
+      "manifest": "mRemoteNGInstaller/CustomActions/CustomActions.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net481", "declared_in": "mRemoteNGInstaller/CustomActions/CustomActions.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet-framework", "wix-dtf", "windows-installer"]
+    },
+    {
+      "name": "Installer",
+      "root": "mRemoteNGInstaller/Installer",
+      "tool": "msbuild",
+      "manifest": "mRemoteNGInstaller/Installer/Installer.wixproj",
+      "lockfile": null,
+      "languages": ["xml", "xslt"],
+      "toolchains": [
+        {"tool": "wix", "version": "7.0.0", "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:1"}
+      ],
+      "technologies": ["wix-toolset", "windows-installer", "msbuild", "xslt"]
+    },
+    {
+      "name": "mRemoteNG.Plugins.PortScan",
+      "root": "mRemoteNG.Plugins.PortScan",
+      "tool": "dotnet",
+      "manifest": "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet", "winforms", "tcp-sockets"]
+    },
+    {
+      "name": "mRemoteNG.Plugins.AWS",
+      "root": "mRemoteNG.Plugins.AWS",
+      "tool": "dotnet",
+      "manifest": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet", "winforms", "aws-ec2"]
+    },
+    {
+      "name": "mRemoteNG.Plugins.SshTransfer",
+      "root": "mRemoteNG.Plugins.SshTransfer",
+      "tool": "dotnet",
+      "manifest": "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet", "winforms", "ssh-net", "scp", "sftp"]
+    },
+    {
+      "name": "mRemoteNG.Plugins.MultiAddress",
+      "root": "mRemoteNG.Plugins.MultiAddress",
+      "tool": "dotnet",
+      "manifest": "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet", "winforms", "dns"]
+    },
+    {
+      "name": "mRemoteNG.Plugins.PortScan.Tests",
+      "root": "mRemoteNG.Plugins.PortScan.Tests",
+      "tool": "dotnet",
+      "manifest": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet", "nunit", "coverlet"],
+      "test": {
+        "command": "dotnet test mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj",
+        "declared_in": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj:15",
+        "runner": "nunit",
+        "source": "convention"
+      }
+    },
+    {
+      "name": "mRemoteNG.Plugins.MultiAddress.Tests",
+      "root": "mRemoteNG.Plugins.MultiAddress.Tests",
+      "tool": "dotnet",
+      "manifest": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj",
+      "lockfile": null,
+      "languages": ["csharp", "xml"],
+      "toolchains": [
+        {"tool": "dotnet", "version": "net11.0-windows10.0.26100.0", "declared_in": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj:3"}
+      ],
+      "technologies": ["csharp", "dotnet", "nunit", "nsubstitute", "coverlet"],
+      "test": {
+        "command": "dotnet test mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj",
+        "declared_in": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj:16",
+        "runner": "nunit",
+        "source": "convention"
+      }
+    }
+  ],
+  "module_edges": [
+    {"from": "mRemoteNG", "to": "ExternalConnectors", "kind": "project_reference", "declared_in": "mRemoteNG/mRemoteNG.csproj:541"},
+    {"from": "mRemoteNG", "to": "mRemoteNG.PluginContracts", "kind": "project_reference", "declared_in": "mRemoteNG/mRemoteNG.csproj:542"},
+    {"from": "mRemoteNG", "to": "ObjectListView.NetCore", "kind": "project_reference", "declared_in": "mRemoteNG/mRemoteNG.csproj:543"},
+    {"from": "mRemoteNGTests", "to": "mRemoteNG", "kind": "project_reference", "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:55"},
+    {"from": "mRemoteNGTests", "to": "mRemoteNG", "kind": "interop_assembly_reference", "declared_in": "mRemoteNGTests/mRemoteNGTests.csproj:60"},
+    {"from": "mRemoteNGSpecs", "to": "mRemoteNG", "kind": "project_reference", "declared_in": "mRemoteNGSpecs/mRemoteNGSpecs.csproj:25"},
+    {"from": "Installer", "to": "CustomActions", "kind": "project_reference", "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:24"},
+    {"from": "Installer", "to": "mRemoteNG", "kind": "build_output_harvest", "declared_in": "mRemoteNGInstaller/Installer/Installer.wixproj:12"},
+    {"from": "mRemoteNG.Plugins.PortScan", "to": "mRemoteNG.PluginContracts", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj:14"},
+    {"from": "mRemoteNG.Plugins.AWS", "to": "ExternalConnectors", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj:14"},
+    {"from": "mRemoteNG.Plugins.AWS", "to": "mRemoteNG.PluginContracts", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj:15"},
+    {"from": "mRemoteNG.Plugins.SshTransfer", "to": "mRemoteNG.PluginContracts", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj:18"},
+    {"from": "mRemoteNG.Plugins.MultiAddress", "to": "mRemoteNG.PluginContracts", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj:13"},
+    {"from": "mRemoteNG.Plugins.PortScan.Tests", "to": "mRemoteNG.PluginContracts", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj:27"},
+    {"from": "mRemoteNG.Plugins.PortScan.Tests", "to": "mRemoteNG.Plugins.PortScan", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj:28"},
+    {"from": "mRemoteNG.Plugins.MultiAddress.Tests", "to": "mRemoteNG.PluginContracts", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj:28"},
+    {"from": "mRemoteNG.Plugins.MultiAddress.Tests", "to": "mRemoteNG.Plugins.MultiAddress", "kind": "project_reference", "declared_in": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj:29"},
+    {"from": "mRemoteNG", "to": "mRemoteNG.Plugins.PortScan", "kind": "runtime_plugin_load", "declared_in": "mRemoteNG/Plugins/PluginService.cs:152"},
+    {"from": "mRemoteNG", "to": "mRemoteNG.Plugins.AWS", "kind": "runtime_plugin_load", "declared_in": "mRemoteNG/Plugins/PluginService.cs:152"},
+    {"from": "mRemoteNG", "to": "mRemoteNG.Plugins.SshTransfer", "kind": "runtime_plugin_load", "declared_in": "mRemoteNG/Plugins/PluginService.cs:152"},
+    {"from": "mRemoteNG", "to": "mRemoteNG.Plugins.MultiAddress", "kind": "runtime_plugin_load", "declared_in": "mRemoteNG/Plugins/PluginService.cs:152"}
+  ],
+  "externals": [
+    {
+      "registry": "microsoft-sql-server",
+      "type": "database",
+      "declared_in": [
+        "mRemoteNG/mRemoteNG.csproj:137",
+        "mRemoteNG/Config/DatabaseConnectors/MSSqlDatabaseConnector.cs",
+        "mRemoteNG/Config/DatabaseConnectors/DatabaseConnectorFactory.cs:28"
+      ],
+      "used_by": [
+        "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Load",
+        "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Save",
+        "mRemoteNG/Config/Connections/SqlConnectionsLoader.cs::SqlConnectionsLoader.Load",
+        "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.Save",
+        "mRemoteNG/Config/Connections/Multiuser/SqlConnectionsUpdateChecker.cs::SqlConnectionsUpdateChecker.IsUpdateAvailable"
+      ]
+    },
+    {
+      "registry": "mysql",
+      "type": "database",
+      "declared_in": [
+        "mRemoteNG/mRemoteNG.csproj:142",
+        "mRemoteNG/Config/DatabaseConnectors/MySqlDatabaseConnector.cs",
+        "mRemoteNG/Config/DatabaseConnectors/DatabaseConnectorFactory.cs:26"
+      ],
+      "used_by": [
+        "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Load",
+        "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Save",
+        "mRemoteNG/Config/Connections/SqlConnectionsLoader.cs::SqlConnectionsLoader.Load",
+        "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.Save",
+        "mRemoteNG/Config/Connections/Multiuser/SqlConnectionsUpdateChecker.cs::SqlConnectionsUpdateChecker.IsUpdateAvailable"
+      ]
+    },
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "mRemoteNG/mRemoteNG.csproj:138",
+        "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs:18",
+        "mRemoteNG/Config/Settings/Store/SettingsStoreInitializer.cs:22"
+      ],
+      "used_by": [
+        "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs::SqliteUserProfileStore.Authenticate",
+        "mRemoteNG/Config/UserProfiles/EncryptedSqliteConnectionProfileProvider.cs::EncryptedSqliteConnectionProfileProvider.Load",
+        "mRemoteNG/Config/UserProfiles/EncryptedSqliteConnectionProfileProvider.cs::EncryptedSqliteConnectionProfileProvider.Save",
+        "mRemoteNG/Config/Settings/Store/SqliteSettingsStore.cs::SqliteSettingsStore.Get",
+        "mRemoteNG/Config/Settings/Store/SqliteSettingsStore.cs::SqliteSettingsStore.Set"
+      ]
+    },
+    {
+      "name": "Active Directory",
+      "type": "servizio o API",
+      "declared_in": [
+        "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs:92",
+        "mRemoteNG/Tools/ADhelper.cs:26"
+      ],
+      "used_by": [
+        "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs::ActiveDirectoryDeserializer.ImportComputers",
+        "mRemoteNG/Tools/ADhelper.cs::AdHelper"
+      ]
+    },
+    {
+      "name": "Delinea Secret Server",
+      "type": "servizio o API",
+      "declared_in": [
+        "ExternalConnectors/DSS/SecretServerInterface.cs:145",
+        "ExternalConnectors/DSS/SecretServerInterface.cs:316"
+      ],
+      "used_by": [
+        "ExternalConnectors/DSS/SecretServerInterface.cs::SecretServerInterface.FetchSecretFromServer",
+        "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol",
+        "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase"
+      ]
+    },
+    {
+      "name": "Passwordstate",
+      "type": "servizio o API",
+      "declared_in": [
+        "ExternalConnectors/CPS/PasswordstateInterface.cs:150",
+        "ExternalConnectors/CPS/PasswordstateInterface.cs:166"
+      ],
+      "used_by": [
+        "ExternalConnectors/CPS/PasswordstateInterface.cs::PasswordstateInterface.FetchSecretFromServer",
+        "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol",
+        "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase"
+      ]
+    },
+    {
+      "registry": "1password",
+      "type": "servizio o API",
+      "declared_in": [
+        "ExternalConnectors/OP/OnePasswordCli.cs:15",
+        "ExternalConnectors/OP/OnePasswordCli.cs:114"
+      ],
+      "used_by": [
+        "ExternalConnectors/OP/OnePasswordCli.cs::OnePasswordCli.ReadPassword",
+        "ExternalConnectors/OP/OnePasswordCli.cs::OnePasswordCli.ReadPasswordAsync",
+        "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol",
+        "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase"
+      ]
+    },
+    {
+      "registry": "hashicorp_vault",
+      "type": "servizio o API",
+      "declared_in": [
+        "ExternalConnectors/ExternalConnectors.csproj:22",
+        "ExternalConnectors/VO/VaultOpenbao.cs:29"
+      ],
+      "used_by": [
+        "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadOtpSSH",
+        "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadPasswordSSH",
+        "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadPasswordRDP",
+        "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol",
+        "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase"
+      ]
+    },
+    {
+      "registry": "aws.ec2",
+      "type": "servizio o API",
+      "declared_in": [
+        "ExternalConnectors/ExternalConnectors.csproj:19",
+        "ExternalConnectors/AWS/EC2FetchDataService.cs:40"
+      ],
+      "used_by": [
+        "ExternalConnectors/AWS/EC2FetchDataService.cs::EC2FetchDataService.GetEC2InstanceDataAsync",
+        "mRemoteNG.Plugins.AWS/AwsConnectionPlugin.cs::AwsConnectionPlugin.ResolveAsync"
+      ]
+    },
+    {
+      "name": "mRemoteNG Update Server",
+      "type": "servizio o API",
+      "url": "https://mremoteng.org/",
+      "declared_in": [
+        "mRemoteNG/Properties/OptionsUpdatesPage.settings:12",
+        "mRemoteNG/App/Info/UpdateChannelInfo.cs:70"
+      ],
+      "used_by": [
+        "mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.GetUpdateInfoAsync",
+        "mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.DownloadUpdateAsync",
+        "mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.GetChangeLogAsync"
+      ]
+    },
+    {
+      "name": "Remote Syslog Server",
+      "type": "servizio o API",
+      "declared_in": [
+        "mRemoteNG/App/Logger.cs:103",
+        "mRemoteNG/App/Logger.cs:139"
+      ],
+      "used_by": [
+        "mRemoteNG/App/Logger.cs::Logger.ConfigureSyslog",
+        "mRemoteNG/App/Logger.cs::Logger.BuildSyslogAppender"
+      ]
+    },
+    {
+      "name": "Remote Hosts",
+      "type": "servizio o API",
+      "declared_in": [
+        "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:232",
+        "mRemoteNG/Connection/Protocol/PuttyBase.cs:621",
+        "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs:66",
+        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:129",
+        "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:46",
+        "mRemoteNG.Plugins.PortScan/PortScanService.cs:32",
+        "mRemoteNG/Tools/WakeOnLan.cs:91"
+      ],
+      "used_by": [
+        "mRemoteNG/Connection/ConnectionInitiator.cs::ConnectionInitiator.OpenConnection",
+        "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Upload",
+        "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.ScanAsync",
+        "mRemoteNG/Tools/WakeOnLan.cs::WakeOnLan"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/Build_mR-NB.yml:396",
+        "mRemoteNG/UI/Forms/FrmAbout.cs:78"
+      ],
+      "used_by": [
+        ".github/workflows/Build_mR-NB.yml",
+        "mRemoteNG/UI/Forms/FrmAbout.cs::frmAbout"
+      ]
+    },
+    {
+      "registry": "nuget",
+      "type": "servizio o API",
+      "declared_in": [
+        "Directory.Packages.props",
+        ".github/workflows/Build_mR-NB.yml:150"
+      ],
+      "used_by": [
+        ".github/workflows/Build_mR-NB.yml"
+      ]
+    },
+    {
+      "registry": "reddit",
+      "type": "servizio o API",
+      "url": "https://oauth.reddit.com/api/submit",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:31",
+        ".github/workflows/post_2_Reddit.yml:47"
+      ],
+      "used_by": [
+        ".github/workflows/post_2_Reddit.yml"
+      ]
+    },
+    {
+      "registry": "readthedocs",
+      "type": "servizio o API",
+      "declared_in": [".readthedocs.yaml:10"],
+      "used_by": [".readthedocs.yaml"]
+    },
+    {
+      "registry": "renovate",
+      "type": "servizio o API",
+      "declared_in": ["renovate.json:1"],
+      "used_by": ["renovate.json"]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "mRemoteNG",
+        "symbol": "mRemoteNG/App/ProgramRoot.cs::ProgramRoot.Main",
+        "at": "mRemoteNG/App/ProgramRoot.cs:38",
+        "kind": "winforms_desktop_entry"
+      }
+    ],
+    "window": [
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/frmMain.cs::FrmMain", "at": "mRemoteNG/UI/Forms/frmMain.cs:47", "kind": "main_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/FrmSplashScreenNew.xaml.cs::FrmSplashScreenNew", "at": "mRemoteNG/UI/Forms/FrmSplashScreenNew.xaml.cs:11", "kind": "wpf_splash_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Window/ConnectionTreeWindow.cs::ConnectionTreeWindow", "at": "mRemoteNG/UI/Window/ConnectionTreeWindow.cs:28", "kind": "dock_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Window/ConnectionWindow.cs::ConnectionWindow", "at": "mRemoteNG/UI/Window/ConnectionWindow.cs:31", "kind": "dock_document_panel"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Window/ConfigWindow.cs::ConfigWindow", "at": "mRemoteNG/UI/Window/ConfigWindow.cs:24", "kind": "dock_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Window/OptionsWindow.cs::OptionsWindow", "at": "mRemoteNG/UI/Window/OptionsWindow.cs:13", "kind": "dock_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/frmOptions.cs::FrmOptions", "at": "mRemoteNG/UI/Forms/frmOptions.cs:19", "kind": "options_host_form"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Window/ActiveDirectoryImportWindow.cs::ActiveDirectoryImportWindow", "at": "mRemoteNG/UI/Window/ActiveDirectoryImportWindow.cs:14", "kind": "dock_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Window/ExternalToolsWindow.cs::ExternalToolsWindow", "at": "mRemoteNG/UI/Window/ExternalToolsWindow.cs:18", "kind": "dock_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Window/UpdateWindow.cs::UpdateWindow", "at": "mRemoteNG/UI/Window/UpdateWindow.cs:20", "kind": "dock_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Window/ErrorAndInfoWindow.cs::ErrorAndInfoWindow", "at": "mRemoteNG/UI/Window/ErrorAndInfoWindow.cs:19", "kind": "dock_window"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/FrmExport.cs::FrmExport", "at": "mRemoteNG/UI/Forms/FrmExport.cs:16", "kind": "modal_dialog"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/FrmPassword.cs::FrmPassword", "at": "mRemoteNG/UI/Forms/FrmPassword.cs:16", "kind": "modal_dialog"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/ProfileSelectionDialog.cs::ProfileSelectionDialog", "at": "mRemoteNG/UI/Forms/ProfileSelectionDialog.cs:9", "kind": "modal_dialog"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/FrmUnhandledException.cs::FrmUnhandledException", "at": "mRemoteNG/UI/Forms/FrmUnhandledException.cs:14", "kind": "modal_dialog"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/frmChoosePanel.cs::FrmChoosePanel", "at": "mRemoteNG/UI/Forms/frmChoosePanel.cs:11", "kind": "modal_dialog"},
+      {"module": "ExternalConnectors", "symbol": "ExternalConnectors/AWS/AWSConnectionForm.cs::AWSConnectionForm", "at": "ExternalConnectors/AWS/AWSConnectionForm.cs:3", "kind": "modal_dialog"},
+      {"module": "ExternalConnectors", "symbol": "ExternalConnectors/CPS/CPSConnectionForm.cs::CPSConnectionForm", "at": "ExternalConnectors/CPS/CPSConnectionForm.cs:3", "kind": "modal_dialog"},
+      {"module": "ExternalConnectors", "symbol": "ExternalConnectors/DSS/SSConnectionForm.cs::SSConnectionForm", "at": "ExternalConnectors/DSS/SSConnectionForm.cs:3", "kind": "modal_dialog"},
+      {"module": "ExternalConnectors", "symbol": "ExternalConnectors/VO/VaultOpenbaoConnectionForm.cs::VaultOpenbaoConnectionForm", "at": "ExternalConnectors/VO/VaultOpenbaoConnectionForm.cs:3", "kind": "modal_dialog"},
+      {"module": "mRemoteNG.Plugins.PortScan", "symbol": "mRemoteNG.Plugins.PortScan/PortScanControl.cs::PortScanControl", "at": "mRemoteNG.Plugins.PortScan/PortScanPlugin.cs:40", "kind": "plugin_tool_window"},
+      {"module": "mRemoteNG.Plugins.SshTransfer", "symbol": "mRemoteNG.Plugins.SshTransfer/SshTransferControl.cs::SshTransferControl", "at": "mRemoteNG.Plugins.SshTransfer/SshTransferPlugin.cs:44", "kind": "plugin_tool_window"}
+    ],
+    "plugin": [
+      {"module": "mRemoteNG.Plugins.PortScan", "symbol": "mRemoteNG.Plugins.PortScan/PortScanPlugin.cs::PortScanPlugin", "at": "mRemoteNG.Plugins.PortScan/PortScanPlugin.cs:7", "id": "mRp.PortScan"},
+      {"module": "mRemoteNG.Plugins.SshTransfer", "symbol": "mRemoteNG.Plugins.SshTransfer/SshTransferPlugin.cs::SshTransferPlugin", "at": "mRemoteNG.Plugins.SshTransfer/SshTransferPlugin.cs:7", "id": "mRp.SshTransfer"},
+      {"module": "mRemoteNG.Plugins.AWS", "symbol": "mRemoteNG.Plugins.AWS/AwsConnectionPlugin.cs::AwsConnectionPlugin", "at": "mRemoteNG.Plugins.AWS/AwsConnectionPlugin.cs:9", "id": "mRp.AWS"},
+      {"module": "mRemoteNG.Plugins.MultiAddress", "symbol": "mRemoteNG.Plugins.MultiAddress/MultiAddressPlugin.cs::MultiAddressPlugin", "at": "mRemoteNG.Plugins.MultiAddress/MultiAddressPlugin.cs:12", "id": "mRp.MultiAddress"}
+    ],
+    "action": [
+      {"module": "mRemoteNG", "label": "Open connection from tree", "in": "mRemoteNG/UI/Window/ConnectionTreeWindow.cs", "at": "mRemoteNG/UI/Window/ConnectionTreeWindow.cs:394", "does": "opens selected connection via ConnectionInitiator.OpenConnection"},
+      {"module": "mRemoteNG", "label": "Quick Connect", "in": "mRemoteNG/UI/Controls/QuickConnectToolStrip.cs", "at": "mRemoteNG/UI/Controls/QuickConnectToolStrip.cs:191", "does": "parses host/user/port and opens an ad-hoc protocol session"},
+      {"module": "mRemoteNG", "label": "New Connection File", "in": "mRemoteNG/UI/Menu/msMain/FileMenu.cs", "at": "mRemoteNG/UI/Menu/msMain/FileMenu.cs:138", "does": "creates and loads a new confCons.xml file"},
+      {"module": "mRemoteNG", "label": "Open Connection File", "in": "mRemoteNG/UI/Menu/msMain/FileMenu.cs", "at": "mRemoteNG/UI/Menu/msMain/FileMenu.cs:151", "does": "loads a user-selected XML connection file"},
+      {"module": "mRemoteNG", "label": "Save Connection File", "in": "mRemoteNG/UI/Menu/msMain/FileMenu.cs", "at": "mRemoteNG/UI/Menu/msMain/FileMenu.cs:171", "does": "saves the active connection tree asynchronously"},
+      {"module": "mRemoteNG", "label": "Import from File", "in": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs", "at": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:1026", "does": "imports XML, CSV, RDP, RDG, PuTTY CM, SecureCRT, or RoyalTS files"},
+      {"module": "mRemoteNG", "label": "Export to File", "in": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs", "at": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:1058", "does": "opens FrmExport and writes XML or CSV output"},
+      {"module": "mRemoteNG", "label": "Import from Active Directory", "in": "mRemoteNG/UI/Window/ActiveDirectoryImportWindow.cs", "at": "mRemoteNG/UI/Window/ActiveDirectoryImportWindow.cs:54", "does": "queries LDAP OU and imports computer entries as RDP connections"},
+      {"module": "mRemoteNG", "label": "Check for Updates", "in": "mRemoteNG/UI/Window/UpdateWindow.cs", "at": "mRemoteNG/UI/Window/UpdateWindow.cs:86", "does": "fetches channel descriptor and changelog from mremoteng.org"},
+      {"module": "mRemoteNG", "label": "Download Update", "in": "mRemoteNG/UI/Window/UpdateWindow.cs", "at": "mRemoteNG/UI/Window/UpdateWindow.cs:91", "does": "downloads, verifies Authenticode/SHA-512, and queues MSI update"},
+      {"module": "mRemoteNG", "label": "Open External Tools", "in": "mRemoteNG/UI/Menu/msMain/ToolsMenu.cs", "at": "mRemoteNG/UI/Menu/msMain/ToolsMenu.cs:104", "does": "shows ExternalToolsWindow to edit and launch desktop tools"},
+      {"module": "mRemoteNG", "label": "Open Plugin Tool Window", "in": "mRemoteNG/UI/Menu/msMain/ToolsMenu.cs", "at": "mRemoteNG/UI/Menu/msMain/ToolsMenu.cs:91", "does": "opens a discovered IToolWindowPlugin inside the dock panel"},
+      {"module": "mRemoteNG.Plugins.PortScan", "label": "Start Port Scan", "in": "mRemoteNG.Plugins.PortScan/PortScanControl.cs", "at": "mRemoteNG.Plugins.PortScan/PortScanControl.cs:269", "does": "scans TCP ports across an IP range via PortScanService.ScanAsync"},
+      {"module": "mRemoteNG.Plugins.PortScan", "label": "Import Port Scan Results", "in": "mRemoteNG.Plugins.PortScan/PortScanControl.cs", "at": "mRemoteNG.Plugins.PortScan/PortScanControl.cs:348", "does": "imports discovered hosts via IConnectionImportService.ImportConnections"},
+      {"module": "mRemoteNG.Plugins.SshTransfer", "label": "Transfer File over SCP/SFTP", "in": "mRemoteNG.Plugins.SshTransfer/SshTransferControl.cs", "at": "mRemoteNG.Plugins.SshTransfer/SshTransferControl.cs:207", "does": "uploads a local file to a remote SSH server via SecureTransferService"}
+    ],
+    "scheduled": [
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/Config/Connections/Multiuser/RemoteConnectionsSyncronizer.cs::RemoteConnectionsSyncronizer", "at": "mRemoteNG/Config/Connections/Multiuser/RemoteConnectionsSyncronizer.cs:24", "interval": "3000ms timer polling tblUpdate"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/frmMain.cs::FrmMain.TmrAutoSave_Tick", "at": "mRemoteNG/UI/Forms/frmMain.cs:651", "interval": "AutoSaveEveryMinutes WinForms timer"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/App/Startup.cs::Startup.CheckForUpdate", "at": "mRemoteNG/App/Startup.cs:80", "interval": "CheckForUpdatesFrequencyDays startup check"}
+    ],
+    "event": [
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/Config/Putty/PuttySessionsRegistryProvider.cs::PuttySessionsRegistryProvider.StartWatcher", "at": "mRemoteNG/Config/Putty/PuttySessionsRegistryProvider.cs:118", "kind": "wmi_registry_watcher"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/UI/Forms/frmMain.cs::FrmMain.WndProc", "at": "mRemoteNG/UI/Forms/frmMain.cs:688", "kind": "win32_message_hook"},
+      {"module": "mRemoteNG", "symbol": "mRemoteNG/App/ProgramRoot.cs::ProgramRoot.OnAssemblyResolve", "at": "mRemoteNG/App/ProgramRoot.cs:166", "kind": "assembly_resolve_hook"}
+    ],
+    "custom_action": [
+      {"module": "CustomActions", "symbol": "mRemoteNGInstaller/CustomActions/CustomActions.cs::CustomActions.IsMinimumRdpVersionInstalled", "at": "mRemoteNGInstaller/CustomActions/CustomActions.cs:8"},
+      {"module": "CustomActions", "symbol": "mRemoteNGInstaller/CustomActions/CustomActions.cs::CustomActions.IsRdpDtlsUpdateInstalled", "at": "mRemoteNGInstaller/CustomActions/CustomActions.cs:18"},
+      {"module": "CustomActions", "symbol": "mRemoteNGInstaller/CustomActions/CustomActions.cs::CustomActions.IsLegacyVersionInstalled", "at": "mRemoteNGInstaller/CustomActions/CustomActions.cs:28"},
+      {"module": "CustomActions", "symbol": "mRemoteNGInstaller/CustomActions/CustomActions.cs::CustomActions.UninstallLegacyVersion", "at": "mRemoteNGInstaller/CustomActions/CustomActions.cs:46"}
+    ],
+    "workflow": [
+      {"module": null, "at": ".github/workflows/Build_mR-NB.yml:1", "name": "Build_and_Release_mR-NB_MultiDeploy"},
+      {"module": null, "at": ".github/workflows/post_2_Reddit.yml:1", "name": "Post to Reddit via PowerShell"},
+      {"module": null, "at": ".github/workflows/add_PR_2_chlog.yml:1", "name": "Update Changelog After Renovate PR Merge"},
+      {"module": null, "at": ".github/workflows/filter-links.yml:1", "name": "Remove other GitHub repo links"}
+    ],
+    "test": [
+      {"module": "mRemoteNGTests", "at": "mRemoteNGTests/App/ProgramRootTests.cs:8", "runner": "nunit", "note": "representative of 188 test files under mRemoteNGTests/"},
+      {"module": "mRemoteNGSpecs", "at": "mRemoteNGSpecs/Features/CredentialRepository.feature:1", "runner": "nunit", "note": "SpecFlow/NUnit feature (2 feature files under mRemoteNGSpecs/)"},
+      {"module": "mRemoteNG.Plugins.PortScan.Tests", "at": "mRemoteNG.Plugins.PortScan.Tests/PortScanServiceTests.cs:10", "runner": "nunit", "note": "representative of 4 test files under mRemoteNG.Plugins.PortScan.Tests/"},
+      {"module": "mRemoteNG.Plugins.MultiAddress.Tests", "at": "mRemoteNG.Plugins.MultiAddress.Tests/MultiAddressPluginTests.cs:13", "runner": "nunit"}
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {"caller": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Load", "at": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs:23", "target": "Microsoft SQL Server / MySQL", "protocol": "SQL", "what": "reads tblCons connection rows"},
+    {"caller": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Save", "at": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs:61", "target": "Microsoft SQL Server", "protocol": "TDS", "what": "commits tblCons updates in a serializable transaction"},
+    {"caller": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Save", "at": "mRemoteNG/Config/DataProviders/SqlDataProvider.cs:75", "target": "MySQL", "protocol": "MySQL", "what": "commits tblCons updates in a serializable transaction"},
+    {"caller": "mRemoteNG/Config/Connections/Multiuser/SqlConnectionsUpdateChecker.cs::SqlConnectionsUpdateChecker.GetLastUpdateTimeFromDbResponse", "at": "mRemoteNG/Config/Connections/Multiuser/SqlConnectionsUpdateChecker.cs:77", "target": "Microsoft SQL Server / MySQL", "protocol": "SQL", "what": "polls tblUpdate LastUpdate timestamp every 3 seconds"},
+    {"caller": "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs::ActiveDirectoryDeserializer.ImportComputers", "at": "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs:97", "target": "Active Directory", "protocol": "LDAP/LDAPS", "what": "queries organizational units and computer objects"},
+    {"caller": "ExternalConnectors/DSS/SecretServerInterface.cs::SecretServerInterface.GetTokenFresh", "at": "ExternalConnectors/DSS/SecretServerInterface.cs:316", "target": "Delinea Secret Server", "protocol": "HTTPS", "what": "requests OAuth2 access token with username/password/OTP"},
+    {"caller": "ExternalConnectors/DSS/SecretServerInterface.cs::SecretServerInterface.FetchSecret", "at": "ExternalConnectors/DSS/SecretServerInterface.cs:153", "target": "Delinea Secret Server", "protocol": "HTTPS", "what": "fetches secret fields and SSH private key by secret ID"},
+    {"caller": "ExternalConnectors/CPS/PasswordstateInterface.cs::PasswordstateInterface.FetchDataAPIKeyAuth", "at": "ExternalConnectors/CPS/PasswordstateInterface.cs:174", "target": "Passwordstate", "protocol": "HTTPS", "what": "fetches secret JSON from /api/passwords/{id} using APIKey/OTP"},
+    {"caller": "ExternalConnectors/CPS/PasswordstateInterface.cs::PasswordstateInterface.FetchDataWinAuth", "at": "ExternalConnectors/CPS/PasswordstateInterface.cs:157", "target": "Passwordstate", "protocol": "HTTPS", "what": "fetches secret JSON from /winapi/passwords/{id} using Windows auth"},
+    {"caller": "ExternalConnectors/OP/OnePasswordCli.cs::OnePasswordCli.ItemGet", "at": "ExternalConnectors/OP/OnePasswordCli.cs:114", "target": "1Password", "protocol": "CLI (op.exe)", "what": "invokes op.exe item get --format json to read credentials and SSH keys"},
+    {"caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadOtpSSH", "at": "ExternalConnectors/VO/VaultOpenbao.cs:64", "target": "Vault / OpenBao", "protocol": "HTTPS", "what": "requests dynamic SSH OTP credentials via VaultSharp"},
+    {"caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadPasswordRDP", "at": "ExternalConnectors/VO/VaultOpenbao.cs:85", "target": "Vault / OpenBao", "protocol": "HTTPS", "what": "reads KV v2 or dynamic/static OpenLDAP credentials via VaultSharp"},
+    {"caller": "ExternalConnectors/AWS/EC2FetchDataService.cs::EC2FetchDataService.GetEC2IPDataAsync", "at": "ExternalConnectors/AWS/EC2FetchDataService.cs:47", "target": "AWS Compute (EC2)", "protocol": "HTTPS", "what": "calls EC2 DescribeInstancesAsync to resolve instance public IP"},
+    {"caller": "mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.GetUpdateInfoAsync", "at": "mRemoteNG/App/Checks/AppUpdater.cs:228", "target": "mRemoteNG Update Server", "protocol": "HTTPS", "what": "fetches update channel descriptor from mremoteng.org"},
+    {"caller": "mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.DownloadUpdateAsync", "at": "mRemoteNG/App/Checks/AppUpdater.cs:136", "target": "mRemoteNG Update Server", "protocol": "HTTPS", "what": "streams MSI or portable ZIP update package"},
+    {"caller": "mRemoteNG/App/Checks/InternetConnection.cs::InternetConnection.IsPosible", "at": "mRemoteNG/App/Checks/InternetConnection.cs:18", "target": "https://www.microsoft.com", "protocol": "HTTPS", "what": "probes internet connectivity before opening VC++ redistributable download link"},
+    {"caller": "mRemoteNG/App/Logger.cs::Logger.BuildSyslogAppender", "at": "mRemoteNG/App/Logger.cs:139", "target": "Remote Syslog Server", "protocol": "UDP (RFC 3164)", "what": "forwards log4net application messages to configured remote syslog host"},
+    {"caller": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol.Connect", "at": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:232", "target": "Remote Hosts", "protocol": "RDP", "what": "connects MSTSCLib ActiveX client to remote Windows desktop"},
+    {"caller": "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase.Connect", "at": "mRemoteNG/Connection/Protocol/PuttyBase.cs:621", "target": "Remote Hosts", "protocol": "SSH/Telnet/rlogin/RAW", "what": "spawns and embeds PuTTYNG.exe session"},
+    {"caller": "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs::ProtocolVNC.Connect", "at": "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs:66", "target": "Remote Hosts", "protocol": "RFB/VNC", "what": "connects VncSharpCore client to remote VNC server"},
+    {"caller": "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs::HTTPBase.Connect", "at": "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:129", "target": "Remote Hosts", "protocol": "HTTP/HTTPS", "what": "navigates embedded WebView2 browser tab to remote web endpoint"},
+    {"caller": "mRemoteNG/Tools/WakeOnLan.cs::WakeOnLan", "at": "mRemoteNG/Tools/WakeOnLan.cs:91", "target": "Remote Hosts", "protocol": "UDP broadcast", "what": "broadcasts Wake-on-LAN magic packet"},
+    {"caller": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Connect", "at": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:46", "target": "Remote Hosts", "protocol": "SCP/SFTP", "what": "connects SSH.NET client to upload local files"},
+    {"caller": "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.ScanAsync", "at": "mRemoteNG.Plugins.PortScan/PortScanService.cs:32", "target": "Remote Hosts", "protocol": "TCP", "what": "probes target IP ranges for open remote-management ports"},
+    {"caller": ".github/workflows/post_2_Reddit.yml", "at": ".github/workflows/post_2_Reddit.yml:47", "target": "Reddit", "protocol": "HTTPS", "what": "submits release announcement post via Reddit OAuth2 API"},
+    {"caller": ".github/workflows/Build_mR-NB.yml", "at": ".github/workflows/Build_mR-NB.yml:396", "target": "GitHub", "protocol": "HTTPS", "what": "publishes combined nightly ZIP release via softprops/action-gh-release"}
+  ],
+  "stores": {
+    "sql/tblCons": {
+      "node_type": "database",
+      "kind": "Microsoft SQL Server or MySQL table storing shared connection tree nodes",
+      "declared_in": ["mRemoteNG/Config/DataProviders/SqlDataProvider.cs:19"],
+      "writes": [
+        "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Save",
+        "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.UpdateConnectionsTable"
+      ],
+      "reads": [
+        "mRemoteNG/Config/DataProviders/SqlDataProvider.cs::SqlDataProvider.Load",
+        "mRemoteNG/Config/Connections/SqlConnectionsLoader.cs::SqlConnectionsLoader.Load"
+      ]
+    },
+    "sql/tblRoot": {
+      "node_type": "database",
+      "kind": "Microsoft SQL Server or MySQL table storing root node metadata, protection probe, and schema version",
+      "declared_in": ["mRemoteNG/Config/Connections/SqlConnectionsSaver.cs:145"],
+      "writes": [
+        "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.Save",
+        "mRemoteNG/Config/Serializers/ConnectionSerializers/Sql/SqlDatabaseMetaDataRetriever.cs::SqlDatabaseMetaDataRetriever.WriteDatabaseMetaData"
+      ],
+      "reads": [
+        "mRemoteNG/Config/Connections/SqlConnectionsLoader.cs::SqlConnectionsLoader.Load",
+        "mRemoteNG/Config/Serializers/ConnectionSerializers/Sql/SqlDatabaseMetaDataRetriever.cs::SqlDatabaseMetaDataRetriever.GetDatabaseMetaData"
+      ]
+    },
+    "sql/tblUpdate": {
+      "node_type": "database",
+      "kind": "Microsoft SQL Server or MySQL table storing LastUpdate timestamp for multi-user polling",
+      "declared_in": ["mRemoteNG/Config/Connections/Multiuser/SqlConnectionsUpdateChecker.cs:24"],
+      "writes": [
+        "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.UpdateUpdatesTable"
+      ],
+      "reads": [
+        "mRemoteNG/Config/Connections/Multiuser/SqlConnectionsUpdateChecker.cs::SqlConnectionsUpdateChecker.GetLastUpdateTimeFromDbResponse"
+      ]
+    },
+    "sqlite/mremoteng.profiles.db": {
+      "node_type": "database",
+      "kind": "Local SQLite database storing RBAC user accounts, PBKDF2 password hashes, and connection profile access grants",
+      "declared_in": ["mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs:18"],
+      "writes": [
+        "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs::SqliteUserProfileStore.EnsureFirstRunUsers",
+        "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs::SqliteUserProfileStore.AddUser",
+        "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs::SqliteUserProfileStore.SetPassword"
+      ],
+      "reads": [
+        "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs::SqliteUserProfileStore.Authenticate",
+        "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs::SqliteUserProfileStore.GetUsers"
+      ]
+    },
+    "sqlite/connections.profile.db": {
+      "node_type": "database",
+      "kind": "Encrypted per-profile SQLite database storing serialized connection tree XML in connection_data",
+      "declared_in": ["mRemoteNG/App/Runtime.cs:115", "mRemoteNG/Config/UserProfiles/EncryptedSqliteConnectionProfileProvider.cs:55"],
+      "writes": [
+        "mRemoteNG/Config/UserProfiles/EncryptedSqliteConnectionProfileProvider.cs::EncryptedSqliteConnectionProfileProvider.Save",
+        "mRemoteNG/Config/Connections/ProfileConnectionsSaver.cs::ProfileConnectionsSaver.Save"
+      ],
+      "reads": [
+        "mRemoteNG/Config/UserProfiles/EncryptedSqliteConnectionProfileProvider.cs::EncryptedSqliteConnectionProfileProvider.Load",
+        "mRemoteNG/Config/Connections/ProfileConnectionsLoader.cs::ProfileConnectionsLoader.Load"
+      ]
+    },
+    "sqlite/mremoteng.settings.db": {
+      "node_type": "database",
+      "kind": "Local SQLite settings database with keystore-wrapped DEK (mremoteng.keystore.json / mremoteng.dpapi.bin)",
+      "declared_in": [
+        "mRemoteNG/Config/Settings/Store/SettingsStoreInitializer.cs:22",
+        "mRemoteNG/Config/Settings/Store/SettingsStoreInitializer.cs:39"
+      ],
+      "writes": [
+        "mRemoteNG/Config/Settings/Store/SqliteSettingsStore.cs::SqliteSettingsStore.Set",
+        "mRemoteNG/Config/Settings/Store/SqliteSettingsStore.cs::SqliteSettingsStore.Remove"
+      ],
+      "reads": [
+        "mRemoteNG/Config/Settings/Store/SqliteSettingsStore.cs::SqliteSettingsStore.Get",
+        "mRemoteNG/Config/Settings/Store/SqliteSettingsStore.cs::SqliteSettingsStore.GetAll"
+      ]
+    },
+    "filesystem/confCons.xml": {
+      "node_type": "filesystem",
+      "kind": "Primary local XML connections file with atomic save and rolling backups",
+      "declared_in": ["mRemoteNG/App/Info/ConnectionsFileInfo.cs:10"],
+      "writes": [
+        "mRemoteNG/Config/Connections/XmlConnectionsSaver.cs::XmlConnectionsSaver.Save",
+        "mRemoteNG/App/Export.cs::Export.SaveExportFile"
+      ],
+      "reads": [
+        "mRemoteNG/Config/Connections/XmlConnectionsLoader.cs::XmlConnectionsLoader.Load",
+        "mRemoteNG/App/Import.cs::Import.HeadlessFileImport"
+      ]
+    },
+    "filesystem/pnlLayout.xml": {
+      "node_type": "filesystem",
+      "kind": "DockPanelSuite layout XML file in SettingsPath",
+      "declared_in": ["mRemoteNG/App/Info/SettingsFileInfo.cs:18"],
+      "writes": ["mRemoteNG/Config/Settings/DockPanelLayoutSaver.cs::DockPanelLayoutSaver.Save"],
+      "reads": ["mRemoteNG/Config/Settings/DockPanelLayoutLoader.cs::DockPanelLayoutLoader.LoadPanelsFromXml"]
+    },
+    "filesystem/extApps.xml": {
+      "node_type": "filesystem",
+      "kind": "External desktop tools XML configuration file in SettingsPath",
+      "declared_in": ["mRemoteNG/App/Info/SettingsFileInfo.cs:19"],
+      "writes": ["mRemoteNG/Config/Settings/ExternalAppsSaver.cs::ExternalAppsSaver.Save"],
+      "reads": ["mRemoteNG/Config/Settings/ExternalAppsLoader.cs::ExternalAppsLoader.LoadExternalAppsFromXML"]
+    },
+    "filesystem/LocalConnectionProperties.xml": {
+      "node_type": "filesystem",
+      "kind": "Local per-machine connection state (expanded, favorite, connected) paired with shared SQL connections",
+      "declared_in": ["mRemoteNG/App/Info/SettingsFileInfo.cs:21"],
+      "writes": ["mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.UpdateLocalConnectionProperties"],
+      "reads": ["mRemoteNG/Config/Connections/SqlConnectionsLoader.cs::SqlConnectionsLoader.ApplyLocalConnectionProperties"]
+    },
+    "filesystem/mRemoteNG.log": {
+      "node_type": "filesystem",
+      "kind": "log4net rolling text log file in %LOCALAPPDATA%/mRemoteNG or portable startup directory",
+      "declared_in": ["mRemoteNG/App/Logger.cs:159", "mRemoteNG/log4net.config"],
+      "writes": ["mRemoteNG/Messages/MessageWriters/TextLogMessageWriter.cs::TextLogMessageWriter.Write"],
+      "reads": []
+    },
+    "filesystem/plugins-directory": {
+      "node_type": "filesystem",
+      "kind": "<AppBase>/Plugins directory (or PluginFolderPath) scanned for reflection-loaded mRp.*.dll plugins",
+      "declared_in": ["mRemoteNG/Plugins/PluginService.cs:72"],
+      "writes": [],
+      "reads": [
+        "mRemoteNG/Plugins/PluginService.cs::PluginService.LoadPlugins",
+        "mRemoteNG/Plugins/PluginService.cs::PluginService.GetPluginCatalog"
+      ]
+    },
+    "filesystem/temp-update-installer": {
+      "node_type": "filesystem",
+      "kind": "Downloaded update MSI in %TEMP% (or user-selected ZIP path in portable builds)",
+      "declared_in": ["mRemoteNG/App/Checks/AppUpdater.cs:116"],
+      "writes": ["mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.DownloadUpdateAsync"],
+      "reads": ["mRemoteNG/App/Shutdown.cs::Shutdown.RunUpdateFile"]
+    },
+    "registry/windows-registry": {
+      "node_type": "filesystem",
+      "kind": "Windows Registry keys for policy overrides, PuTTY sessions, IE emulation, installer path, and external connector URLs/keys",
+      "declared_in": [
+        "mRemoteNG/Config/Putty/PuttySessionsRegistryProvider.cs:19",
+        "mRemoteNG/Config/Settings/Registry/RegistryLoader.cs:83",
+        "ExternalConnectors/AWS/EC2FetchDataService.cs:82",
+        "ExternalConnectors/DSS/SecretServerInterface.cs:33",
+        "ExternalConnectors/CPS/PasswordstateInterface.cs:42",
+        "ExternalConnectors/VO/VaultOpenbao.cs:14"
+      ],
+      "writes": [
+        "ExternalConnectors/AWS/EC2FetchDataService.cs::AWSConnectionData.Init",
+        "ExternalConnectors/DSS/SecretServerInterface.cs::SSConnectionData.Init",
+        "ExternalConnectors/CPS/PasswordstateInterface.cs::CPSConnectionData.Init",
+        "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.GetClient",
+        "mRemoteNG/Tools/IeBrowserEmulation.cs::IeBrowserEmulation.Register"
+      ],
+      "reads": [
+        "mRemoteNG/Config/Settings/Registry/RegistryLoader.cs::RegistryLoader.LoadAllAsync",
+        "mRemoteNG/Config/Putty/PuttySessionsRegistryProvider.cs::PuttySessionsRegistryProvider.GetSessionNames",
+        "mRemoteNG/Config/Putty/PuttySessionsRegistryProvider.cs::PuttySessionsRegistryProvider.GetSession",
+        "ExternalConnectors/AWS/EC2FetchDataService.cs::AWSConnectionData.Init",
+        "ExternalConnectors/DSS/SecretServerInterface.cs::SSConnectionData.Init",
+        "ExternalConnectors/CPS/PasswordstateInterface.cs::CPSConnectionData.Init",
+        "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.GetClient"
+      ]
+    },
+    "ipc/single-instance-mutex": {
+      "node_type": "coda",
+      "kind": "Named Windows Mutex mRemoteNG_SingleInstanceMutex preventing duplicate instances when SingleInstance is enabled",
+      "declared_in": ["mRemoteNG/App/ProgramRoot.cs:285"],
+      "writes": ["mRemoteNG/App/ProgramRoot.cs::ProgramRoot.StartApplicationAsSingleInstance"],
+      "reads": ["mRemoteNG/App/ProgramRoot.cs::ProgramRoot.StartApplicationAsSingleInstance"]
+    }
+  },
+  "config": [
+    {"key": "MREMOTENG_SKIP_RUNTIME_CHECKS", "kind": "environment variable skipping Visual C++ Redistributable check at startup", "declared_in": ["mRemoteNG/App/ProgramRoot.cs:152"], "reads": ["mRemoteNG/App/ProgramRoot.cs:152"]},
+    {"key": "COMSPEC", "kind": "Windows environment variable locating cmd.exe for Terminal protocol", "declared_in": ["mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs:73"], "reads": ["mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs:73"]},
+    {"key": "PORTABLE / DEBUG", "kind": "MSBuild DefineConstants build tags switching portable storage paths and dev options repository", "declared_in": ["mRemoteNG/mRemoteNG.csproj:40", "mRemoteNG/mRemoteNG.csproj:78"], "reads": ["mRemoteNG/App/ProgramRoot.cs:129", "mRemoteNG/App/Startup.cs:51"]},
+    {"key": "Options*.settings / Settings.settings", "kind": ".NET ApplicationSettingsBase user and application settings (including UpdateAddress https://mremoteng.org/ and SQL/security/theme options)", "declared_in": ["mRemoteNG/Properties/OptionsUpdatesPage.settings:11", "mRemoteNG/Properties/Settings.settings:1"], "reads": ["mRemoteNG/Config/Settings/SettingsLoader.cs:48", "mRemoteNG/Config/DatabaseConnectors/DatabaseConnectorFactory.cs:13"]},
+    {"key": "GITHUB_TOKEN", "kind": "GitHub Actions secret publishing nightly releases", "declared_in": [".github/workflows/Build_mR-NB.yml:398"], "reads": [".github/workflows/Build_mR-NB.yml:398"]},
+    {"key": "REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET / REDDIT_USERNAME / REDDIT_PASSWORD / REDDIT_SUBREDDIT", "kind": "GitHub Actions secrets authenticating Reddit release announcements", "declared_in": [".github/workflows/post_2_Reddit.yml:13"], "reads": [".github/workflows/post_2_Reddit.yml:21", ".github/workflows/post_2_Reddit.yml:28", ".github/workflows/post_2_Reddit.yml:41"]},
+    {"key": "APPVEYOR_BUILD_FOLDER / APPVEYOR_PROJECT_NAME / APPVEYOR_BUILD_VERSION / APPVEYOR_REPO_NAME / ACCESS_TOKEN / WEBSITE_TARGET_OWNER / WEBSITE_TARGET_REPOSITORY / WEBSITE_UPDATE_ENABLED / NightlyBuildTagName / cert_path / cert_decrypt_pwd / CertPath / CertPassword", "kind": "Legacy AppVeyor/WiX post-build signing and release script variables", "declared_in": ["mRemoteNGInstaller/Installer/Installer.wixproj:35", "Tools/postbuild_installer.ps1:43", "Tools/sign_binaries.ps1:41", "Tools/github_functions.ps1:11"], "reads": ["Tools/postbuild_installer.ps1:45", "Tools/sign_binaries.ps1:41", "Tools/github_functions.ps1:11"]}
+  ],
+  "gaps": [
+    {"what": "mRemoteNG is a native Windows Forms/WPF desktop application and exposes no HTTP server routes; graph.routes is empty and entry_points uses desktop-specific kinds (main, window, plugin, action, scheduled, event, custom_action, workflow, test).", "class": "no_http_server"},
+    {"what": "15 OptionsPage controls under mRemoteNG/UI/Forms/OptionsPages/, secondary dialogs (FrmAbout, FrmInputBox, frmTaskDialog), and menu items across SessionsMenu/ViewMenu/HelpMenu/ConnectionContextMenu are not individually enumerated in entry_points.action.", "class": "unenumerated_ui_dialogs"},
+    {"what": "188 test files in mRemoteNGTests/, 2 SpecFlow features in mRemoteNGSpecs/, and 4 test files in mRemoteNG.Plugins.PortScan.Tests/ are summarized by representative entries rather than enumerating every test fixture.", "class": "unenumerated_tests"},
+    {"what": "Plugin assemblies (mRp.PortScan.dll, mRp.SshTransfer.dll, mRp.AWS.dll, mRp.MultiAddress.dll) are built in a separate solution (mRemoteNG.Plugins.sln) and loaded dynamically via AssemblyLoadContext reflection from Plugins/; there is no compile-time ProjectReference from mRemoteNG to any plugin project.", "class": "runtime_plugin_loading"},
+    {"what": "UltraVNCWindow (mRemoteNG/UI/Window/UltraVNCWindow.cs) has its ActiveX VNC listener commented out and menu entry hidden, Runtime.UseCredentialManager is hardcoded to false, and OdbcDatabaseConnector is blocked with NotSupportedException in DatabaseConnectorFactory.", "class": "disabled_or_unwired_features"},
+    {"what": "ExternalConnectors.AWS writes AWS access key ID and secret key to HKCU\\SOFTWARE\\mRemoteAWSInterface in the Windows Registry at runtime (ExternalConnectors/AWS/EC2FetchDataService.cs:111-112).", "class": "note"}
+  ]
+}
