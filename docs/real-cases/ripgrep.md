@@ -380,9 +380,9 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | name | root | tool | manifest | lockfile | languages | toolchains | technologies |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ripgrep | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, cargo-deb, lexopt, pcre2, rust, serde, termcolor |
+| ripgrep | . | cargo | Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, cargo-deb, lexopt, pcre2, rust, serde, serde_json, termcolor, tikv-jemallocator |
 | grep-cli | crates/cli | cargo | crates/cli/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, rust, termcolor |
-| globset | crates/globset | cargo | crates/globset/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88", "declared_in": "crates/globset/Cargo.toml:16"}]` | aho-corasick, cargo, regex-automata, rust, serde |
+| globset | crates/globset | cargo | crates/globset/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88", "declared_in": "crates/globset/Cargo.toml:16"}]` | aho-corasick, cargo, regex-automata, regex-syntax, rust, serde |
 | grep | crates/grep | cargo | crates/grep/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, pcre2, rust |
 | ignore | crates/ignore | cargo | crates/ignore/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.88", "declared_in": "crates/ignore/Cargo.toml:15"}]` | cargo, crossbeam-deque, regex-automata, rust, walkdir |
 | grep-matcher | crates/matcher | cargo | crates/matcher/Cargo.toml | Cargo.lock | rust | `[{"tool": "rust", "version": "1.96", "declared_in": "Cargo.toml:52"}]` | cargo, memchr, rust |
