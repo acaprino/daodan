@@ -1,0 +1,2693 @@
+{
+ "case": "ctk-theme-builder",
+ "root": "ctk-theme-builder",
+ "scope": "sistema",
+ "commit": "c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "CTk Theme Builder",
+   "type": "altro",
+   "members": [
+    "."
+   ],
+   "what": "CustomTkinter theme editor: a desktop control panel with a live preview process, a QA sample app, an icon browser, migration and installer tools, and shell release scripts.",
+   "proof": [
+    {
+     "at": "pyproject.toml:2",
+     "has": "name = \"ctk-theme-builder\""
+    },
+    {
+     "at": "pyproject.toml:4",
+     "has": "A desktop theme editor"
+    }
+   ]
+  },
+  {
+   "name": "Desktop application",
+   "type": "applicazione",
+   "inside": "CTk Theme Builder",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/__init__.py",
+    "ctk_tb/__main__.py",
+    "ctk_tb/controller/__init__.py",
+    "ctk_tb/controller/ctk_theme_builder.py",
+    "ctk_tb/model",
+    "ctk_tb/view",
+    "ctk_tb/paths.py",
+    "ctk_tb/runtime_init.py",
+    "ctk_tb/utils/__init__.py",
+    "ctk_tb/utils/cbtk_kit.py",
+    "ctk_tb/utils/color_constants.py",
+    "ctk_tb/utils/loggerutl.py",
+    "ctk_tb/utils/theme_compat.py",
+    "ctk_tb/utils/tooltip_compat.py",
+    "ctk_tb/utils/update_check.py",
+    "ctk_tb/utils/launcher_generator.py",
+    "ctk_tb/utils/upgrade_script_generator.py",
+    "ctk_tb/utils/ctk_theme_builder_qa_app.py",
+    "ctk_tb/utils/ctk_theme_builder_qa_app.sh",
+    "ctk_tb/utils/ctk_theme_builder_qa_app.bat",
+    "assets",
+    "user_themes"
+   ],
+   "what": "The ctk-theme-builder desktop program: control panel, preview and QA processes, dialogs, theme model, runtime initialisation and the bundled assets it reads.",
+   "proof": [
+    {
+     "at": "pyproject.toml:64",
+     "has": "ctk-theme-builder = \"ctk_tb.controller.ctk_theme_builder:main\""
+    },
+    {
+     "at": "ctk_tb/controller/ctk_theme_builder.py:62",
+     "has": "def main():"
+    }
+   ]
+  },
+  {
+   "name": "Command-line entry point",
+   "type": "funzionalità",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/controller/ctk_theme_builder.py",
+    "ctk_tb/__main__.py"
+   ],
+   "what": "Parses -a/--set-appearance and -t/--set-theme, initialises the runtime, then opens the Control Panel or, with a theme file, the Preview Panel.",
+   "proof": [
+    {
+     "at": "ctk_tb/controller/ctk_theme_builder.py:85",
+     "has": "if theme_file is not None:"
+    },
+    {
+     "at": "ctk_tb/__main__.py:1",
+     "has": "from ctk_tb.controller.ctk_theme_builder import main"
+    }
+   ]
+  },
+  {
+   "name": "Runtime initialisation",
+   "type": "funzionalità",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/runtime_init.py",
+    "ctk_tb/paths.py",
+    "assets/config/repo_updates.json"
+   ],
+   "what": "Creates ~/CTkThemeBuilder folders and the SQLite database, seeds bundled themes and palettes, and applies version-gated SQL updates from repo_updates.json.",
+   "proof": [
+    {
+     "at": "ctk_tb/runtime_init.py:307",
+     "has": "def initialise_runtime_state()"
+    },
+    {
+     "at": "ctk_tb/runtime_init.py:185",
+     "has": "repo_updates.json"
+    }
+   ]
+  },
+  {
+   "name": "Theme model and command stack",
+   "type": "funzionalità",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/model/ctk_theme_builder.py",
+    "ctk_tb/utils/theme_compat.py",
+    "ctk_tb/utils/cbtk_kit.py",
+    "ctk_tb/utils/color_constants.py"
+   ],
+   "what": "Theme constants, merge and patch helpers, undo/redo command stack and the client that sends JSON commands to the preview listener.",
+   "proof": [
+    {
+     "at": "ctk_tb/model/ctk_theme_builder.py:865",
+     "has": "class CommandStack"
+    },
+    {
+     "at": "ctk_tb/model/ctk_theme_builder.py:676",
+     "has": "def send_command_json("
+    }
+   ]
+  },
+  {
+   "name": "Update check",
+   "type": "funzionalità",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/utils/update_check.py"
+   ],
+   "what": "Best-effort lookup of the latest ctk-theme-builder version on PyPI with a 2.5 second timeout.",
+   "proof": [
+    {
+     "at": "ctk_tb/utils/update_check.py:23",
+     "has": "def fetch_update_status("
+    }
+   ]
+  },
+  {
+   "name": "Launcher and upgrade script generators",
+   "type": "funzionalità",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/utils/launcher_generator.py",
+    "ctk_tb/utils/upgrade_script_generator.py"
+   ],
+   "what": "Write platform launchers (Linux .desktop, macOS .app, Windows .bat and .lnk) and pip upgrade scripts tied to the current Python environment.",
+   "proof": [
+    {
+     "at": "ctk_tb/utils/launcher_generator.py:434",
+     "has": "def generate_platform_launcher("
+    },
+    {
+     "at": "ctk_tb/utils/upgrade_script_generator.py:151",
+     "has": "def generate_upgrade_script("
+    }
+   ]
+  },
+  {
+   "name": "Control Panel",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/control_panel.py::ControlPanel",
+    "ctk_tb/view/colour_drag.py",
+    "ctk_tb/view/ctk_button_dnd.py",
+    "ctk_tb/view/view_utils.py",
+    "assets/views"
+   ],
+   "what": "Main window: theme menu, palette tiles, widget property colour tiles, File and Tools menus; it starts and commands the other processes.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/control_panel.py:319",
+     "has": "class ControlPanel(ctk.CTk)"
+    }
+   ]
+  },
+  {
+   "name": "Preview Panel",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/ctk_theme_preview.py"
+   ],
+   "what": "Separate process that renders sample CustomTkinter widgets with the working theme and applies commands received from the Control Panel.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/ctk_theme_preview.py:75",
+     "has": "class PreviewPanel"
+    }
+   ]
+  },
+  {
+   "name": "QA Application",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/utils/ctk_theme_builder_qa_app.py",
+    "ctk_tb/utils/ctk_theme_builder_qa_app.sh",
+    "ctk_tb/utils/ctk_theme_builder_qa_app.bat"
+   ],
+   "what": "Separate sample CustomTkinter application started on the working theme to check it on a realistic layout.",
+   "proof": [
+    {
+     "at": "ctk_tb/utils/ctk_theme_builder_qa_app.py:38",
+     "has": "class App(customtkinter.CTk)"
+    }
+   ]
+  },
+  {
+   "name": "Icon Browser",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/ctk_fa_browser.py"
+   ],
+   "what": "Separate process browsing Font Awesome icons through ctkfontawesome and copying names or code snippets to the clipboard.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/ctk_fa_browser.py:93",
+     "has": "class IconBrowser(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Preferences",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/preferences.py::PreferencesDialog"
+   ],
+   "what": "Dialog editing author, theme folder, tooltips, scaling, listener port, logging and other preferences.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/preferences.py:132",
+     "has": "class PreferencesDialog(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Runtime Log Viewer",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/preferences.py::LogViewerDialog"
+   ],
+   "what": "Dialog showing and copying the runtime log.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/preferences.py:37",
+     "has": "class LogViewerDialog(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Colour Harmonics",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/harmonics_dialog.py"
+   ],
+   "what": "Dialog generating harmony colours from a keystone colour and copying them to the theme palette.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/harmonics_dialog.py:32",
+     "has": "class HarmonicsDialog(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Merge Themes",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/theme_merger.py"
+   ],
+   "what": "Dialog merging the chosen appearance modes of two themes into a new theme.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/theme_merger.py:18",
+     "has": "class ThemeMerger(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Widget Geometry",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/geometry_dialog.py"
+   ],
+   "what": "Dialog editing geometry properties (corner radius, border width and others) of one widget type.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/geometry_dialog.py:19",
+     "has": "class GeometryDialog(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Export and Import Theme",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/export_import.py"
+   ],
+   "what": "Dialogs copying a theme file to a chosen folder or importing one into the theme folder.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/export_import.py:24",
+     "has": "class Exporter(ctk.CTkToplevel)"
+    },
+    {
+     "at": "ctk_tb/view/export_import.py:162",
+     "has": "class Importer(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Provenance",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/provenance_dialog.py"
+   ],
+   "what": "Dialog showing the theme's provenance block (author, dates, harmony method, keystone colour).",
+   "proof": [
+    {
+     "at": "ctk_tb/view/provenance_dialog.py:21",
+     "has": "class ProvenanceDialog(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "About",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/about.py"
+   ],
+   "what": "Dialog with version, licence and a background update check.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/about.py:22",
+     "has": "class About(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Launcher and Upgrade Script dialogs",
+   "type": "schermata",
+   "inside": "Desktop application",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/view/control_panel.py::LauncherGeneratorDialog",
+    "ctk_tb/view/control_panel.py::UpgradeScriptDialog"
+   ],
+   "what": "Dialogs reporting a generated launcher or upgrade script and installing the launcher in the applications menu or on the desktop.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/control_panel.py:81",
+     "has": "class LauncherGeneratorDialog(ctk.CTkToplevel)"
+    },
+    {
+     "at": "ctk_tb/view/control_panel.py:227",
+     "has": "class UpgradeScriptDialog(ctk.CTkToplevel)"
+    }
+   ]
+  },
+  {
+   "name": "Preview command listener",
+   "type": "servizio o API",
+   "inside": "Preview Panel",
+   "members": [
+    "ctk_tb/view/ctk_theme_preview.py::_method_listener",
+    "ctk_tb/view/ctk_theme_preview.py::_handle_client",
+    "ctk_tb/view/ctk_theme_preview.py::_exec_client_command"
+   ],
+   "routes": [
+    "RPC /program/quit",
+    "RPC /program/refresh",
+    "RPC /program/set_appearance_mode",
+    "RPC /program/set_widget_scaling",
+    "RPC /program/render_preview_disabled",
+    "RPC /program/render_preview_enabled",
+    "RPC /program/render_top_frame",
+    "RPC /program/render_base_frame",
+    "RPC /colour/update_widget_colour",
+    "RPC /geometry/update_widget_geometry"
+   ],
+   "what": "TCP server on 127.0.0.1 at the listener_port preference (5051 by default) taking length-prefixed JSON commands (program, colour, geometry) and handing them to the Tk loop.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/ctk_theme_preview.py:849",
+     "has": "server.bind(METHOD_LISTENER_ADDRESS)"
+    },
+    {
+     "at": "ctk_tb/model/ctk_theme_builder.py:53",
+     "has": "SERVER = '127.0.0.1'"
+    }
+   ]
+  },
+  {
+   "name": "Theme files",
+   "type": "filesystem",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/paths.py::THEMES_DIR",
+    "user_themes",
+    "assets/themes"
+   ],
+   "what": "Theme JSON files in ~/CTkThemeBuilder/themes (the theme_json_dir preference), seeded from user_themes/ and assets/themes/.",
+   "proof": [
+    {
+     "at": "ctk_tb/paths.py:23",
+     "has": "THEMES_DIR = USER_DATA_HOME / \"themes\""
+    }
+   ]
+  },
+  {
+   "name": "Palette files",
+   "type": "filesystem",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/paths.py::PALETTES_DIR",
+    "assets/palettes"
+   ],
+   "what": "Per-theme palette JSON files in ~/CTkThemeBuilder/palettes, seeded from assets/palettes/.",
+   "proof": [
+    {
+     "at": "ctk_tb/paths.py:24",
+     "has": "PALETTES_DIR = USER_DATA_HOME / \"palettes\""
+    }
+   ]
+  },
+  {
+   "name": "Work-in-progress files",
+   "type": "filesystem",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/paths.py::TMP_DIR",
+    "ctk_tb/paths.py::QA_STOP_FILE",
+    "ctk_tb/paths.py::QA_STARTED_FILE"
+   ],
+   "what": "~/CTkThemeBuilder/tmp: the working copy of the open theme and palette, and the QA app started and stop marker files.",
+   "proof": [
+    {
+     "at": "ctk_tb/paths.py:26",
+     "has": "TMP_DIR = USER_DATA_HOME / \"tmp\""
+    },
+    {
+     "at": "ctk_tb/paths.py:33",
+     "has": "QA_STOP_FILE = TMP_DIR / \"qa_application.stop\""
+    }
+   ]
+  },
+  {
+   "name": "Runtime state markers",
+   "type": "filesystem",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/paths.py::DELETED_SEED_THEMES_FILE",
+    "ctk_tb/runtime_init.py::RUNTIME_LAYOUT_MARKER"
+   ],
+   "what": "~/CTkThemeBuilder/state JSON markers: the runtime layout version and the seeded themes the user deleted.",
+   "proof": [
+    {
+     "at": "ctk_tb/paths.py:36",
+     "has": "DELETED_SEED_THEMES_FILE = STATE_DIR / \"deleted_seed_themes.json\""
+    },
+    {
+     "at": "ctk_tb/runtime_init.py:19",
+     "has": "runtime_layout_version.json"
+    }
+   ]
+  },
+  {
+   "name": "Runtime log",
+   "type": "filesystem",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/utils/loggerutl.py"
+   ],
+   "what": "Loguru log file runtime.log in ~/CTkThemeBuilder/logs.",
+   "proof": [
+    {
+     "at": "ctk_tb/utils/loggerutl.py:37",
+     "has": "RUNTIME_LOG = \"runtime.log\""
+    },
+    {
+     "at": "ctk_tb/utils/loggerutl.py:98",
+     "has": "logr.add(sink=Path(f\"{LOG_DIR}/{log_filename}\")"
+    }
+   ]
+  },
+  {
+   "name": "Generated launchers and upgrade scripts",
+   "type": "filesystem",
+   "inside": "Desktop application",
+   "members": [
+    "ctk_tb/paths.py::LAUNCHERS_DIR",
+    "ctk_tb/paths.py::UPGRADES_DIR"
+   ],
+   "what": "~/CTkThemeBuilder/launchers and ~/CTkThemeBuilder/upgrades, written by the generators.",
+   "proof": [
+    {
+     "at": "ctk_tb/paths.py:29",
+     "has": "LAUNCHERS_DIR = USER_DATA_HOME / \"launchers\""
+    },
+    {
+     "at": "ctk_tb/paths.py:30",
+     "has": "UPGRADES_DIR = USER_DATA_HOME / \"upgrades\""
+    }
+   ]
+  },
+  {
+   "name": "Theme",
+   "type": "entità",
+   "inside": "Theme files",
+   "on": [
+    "Theme files"
+   ],
+   "members": [
+    "assets/etc/default_theme.json",
+    "ctk_tb/utils/theme_compat.py::normalise_theme"
+   ],
+   "what": "A CustomTkinter theme: per-widget colour pairs (light, dark), geometry and fonts, plus a provenance block.",
+   "proof": [
+    {
+     "at": "assets/etc/default_theme.json:1",
+     "has": "{"
+    }
+   ]
+  },
+  {
+   "name": "Theme palette",
+   "type": "entità",
+   "inside": "Palette files",
+   "on": [
+    "Palette files"
+   ],
+   "members": [
+    "assets/etc/default_palette.json"
+   ],
+   "what": "The colour tiles kept beside a theme, one JSON file per theme.",
+   "proof": [
+    {
+     "at": "assets/etc/default_palette.json:1",
+     "has": "{"
+    }
+   ]
+  },
+  {
+   "name": "Preferences database",
+   "type": "database",
+   "inside": "CTk Theme Builder",
+   "on": [
+    "SQLite"
+   ],
+   "members": [
+    "ctk_tb/runtime_init.py::create_database",
+    "ctk_tb/model/preferences.py",
+    "assets/config/repo_updates.json"
+   ],
+   "what": "SQLite file ~/CTkThemeBuilder/state/ctk_theme_builder.db holding preferences, the recorded application version and palette metadata.",
+   "proof": [
+    {
+     "at": "ctk_tb/paths.py:31",
+     "has": "DB_FILE_PATH = STATE_DIR / \"ctk_theme_builder.db\""
+    },
+    {
+     "at": "ctk_tb/runtime_init.py:52",
+     "has": "preferences ("
+    }
+   ]
+  },
+  {
+   "name": "Preference",
+   "type": "entità",
+   "inside": "Preferences database",
+   "on": [
+    "Preferences database"
+   ],
+   "members": [
+    "store:ctk_theme_builder.db/preferences",
+    "ctk_tb/model/preferences.py::upsert_preference"
+   ],
+   "what": "One (scope, preference_name) row: user preferences, window geometry, scaling, auto-save state, listener port, logger settings.",
+   "proof": [
+    {
+     "at": "ctk_tb/runtime_init.py:52",
+     "has": "preferences ("
+    }
+   ]
+  },
+  {
+   "name": "Application version record",
+   "type": "entità",
+   "inside": "Preferences database",
+   "on": [
+    "Preferences database"
+   ],
+   "members": [
+    "store:ctk_theme_builder.db/application_control",
+    "ctk_tb/runtime_init.py::update_app_version"
+   ],
+   "what": "The single application_control row with the current and previous application versions.",
+   "proof": [
+    {
+     "at": "ctk_tb/runtime_init.py:66",
+     "has": "application_control ("
+    }
+   ]
+  },
+  {
+   "name": "Palette tile",
+   "type": "entità",
+   "inside": "Preferences database",
+   "on": [
+    "Preferences database"
+   ],
+   "members": [
+    "store:ctk_theme_builder.db/colour_palette_entries",
+    "ctk_tb/model/ctk_theme_builder.py::colour_palette_entries"
+   ],
+   "what": "One colour_palette_entries row: tile position and label.",
+   "proof": [
+    {
+     "at": "ctk_tb/runtime_init.py:79",
+     "has": "colour_palette_entries ("
+    }
+   ]
+  },
+  {
+   "name": "Colour cascade mapping",
+   "type": "entità",
+   "inside": "Preferences database",
+   "on": [
+    "Preferences database"
+   ],
+   "members": [
+    "store:ctk_theme_builder.db/colour_cascade_properties",
+    "ctk_tb/model/ctk_theme_builder.py::cascade_dict"
+   ],
+   "what": "One colour_cascade_properties row: which widget properties a palette tile cascades to.",
+   "proof": [
+    {
+     "at": "ctk_tb/runtime_init.py:89",
+     "has": "colour_cascade_properties ("
+    }
+   ]
+  },
+  {
+   "name": "Asset migration command",
+   "type": "applicazione",
+   "inside": "CTk Theme Builder",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/controller/migrate_assets.py"
+   ],
+   "what": "ctktb-migrate-assets: copies themes and matching palettes from a legacy install into the current user-data area.",
+   "proof": [
+    {
+     "at": "pyproject.toml:65",
+     "has": "ctktb-migrate-assets"
+    },
+    {
+     "at": "ctk_tb/controller/migrate_assets.py:88",
+     "has": "def migrate_assets("
+    }
+   ]
+  },
+  {
+   "name": "V4 to V5 theme migrator",
+   "type": "applicazione",
+   "inside": "CTk Theme Builder",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "ctk_tb/utils/ctk_theme_migrate.py",
+    "ctk_tb/utils/ctk_theme_migrate.bat",
+    "assets/etc/theme_skeleton.json"
+   ],
+   "what": "Legacy script converting a CustomTkinter v4 theme JSON to the v5 format from a skeleton file.",
+   "proof": [
+    {
+     "at": "ctk_tb/utils/ctk_theme_migrate.py:1",
+     "has": "V4 -> V5 Theme Migrator"
+    }
+   ]
+  },
+  {
+   "name": "Legacy ZIP installer",
+   "type": "applicazione",
+   "inside": "CTk Theme Builder",
+   "on": [
+    "Desktop computer"
+   ],
+   "members": [
+    "theme_builder_setup.py"
+   ],
+   "what": "theme_builder_setup.py: installs or upgrades a pre-wheel ZIP release, creates its database and runs build_app.",
+   "proof": [
+    {
+     "at": "theme_builder_setup.py:452",
+     "has": "def unpack_package("
+    },
+    {
+     "at": "theme_builder_setup.py:96",
+     "has": "\"--package\""
+    }
+   ]
+  },
+  {
+   "name": "Source launch and build scripts",
+   "type": "altro",
+   "inside": "CTk Theme Builder",
+   "members": [
+    "ctk_theme_builder.sh",
+    "ctk_theme_builder.bat",
+    "build_app.sh",
+    "build_app.bat",
+    "get-pip.py",
+    "requirements.txt",
+    "poetry.toml"
+   ],
+   "what": "Launchers and venv builders for a source checkout: ctk_theme_builder.sh/.bat, build_app.sh/.bat, the vendored get-pip.py and the exported requirements.txt.",
+   "proof": [
+    {
+     "at": "ctk_theme_builder.sh:54",
+     "has": "${PYTHON} ${THEME_BUILDER_PY} $*"
+    },
+    {
+     "at": "build_app.sh:79",
+     "has": "pip install -r requirements.txt"
+    }
+   ]
+  },
+  {
+   "name": "Release scripts",
+   "type": "altro",
+   "inside": "CTk Theme Builder",
+   "members": [
+    "utils",
+    ".bumpversion.cfg",
+    "ctk_tb/utils/package.sh",
+    "ctk_tb/utils/tb-package.sh",
+    "ctk_tb/utils/bom.lst",
+    "poetry.lock"
+   ],
+   "what": "Version bumping (bump2version), wheel and release-ZIP packaging with Poetry, Twine publishing, wheel install checks, and the legacy ZIP packager.",
+   "proof": [
+    {
+     "at": "utils/package.sh:131",
+     "has": "eval \"${POETRY}\" build"
+    },
+    {
+     "at": "utils/publish.sh:233",
+     "has": "eval \"${TWINE}\" upload"
+    }
+   ]
+  },
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "CTk Theme Builder",
+   "members": [
+    "tests"
+   ],
+   "what": "pytest unit tests of helpers, preferences, launchers, theme normalisation and preview commands, with an isolated HOME.",
+   "proof": [
+    {
+     "at": "tests/conftest.py:8",
+     "has": "os.environ[\"HOME\"] = _TEST_HOME"
+    },
+    {
+     "at": "pyproject.toml:82",
+     "has": "testpaths = [\"tests\"]"
+    }
+   ]
+  },
+  {
+   "name": "Theme designer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "ctk_tb/view/control_panel.py:902",
+    "README.md:68"
+   ],
+   "what": "Person designing, previewing, saving, exporting and migrating CustomTkinter themes.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/control_panel.py:902",
+     "has": "label='Save'"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": [
+    "utils/package.sh:39",
+    "docs/release-artefact-guide.md:60"
+   ],
+   "what": "Developer bumping versions, packaging and publishing releases and setting up a source checkout.",
+   "proof": [
+    {
+     "at": "utils/package.sh:39",
+     "has": "./utils/package.sh -v 3.2.0"
+    }
+   ]
+  },
+  {
+   "name": "Desktop computer",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": [
+    "pyproject.toml:14",
+    "pyproject.toml:15",
+    "pyproject.toml:16"
+   ],
+   "what": "Linux (X11), macOS or Windows desktop with Tk, a clipboard, an applications menu and a desktop folder.",
+   "proof": [
+    {
+     "at": "pyproject.toml:14",
+     "has": "Environment :: X11 Applications"
+    }
+   ]
+  },
+  {
+   "name": "SQLite",
+   "type": "database",
+   "position": "external",
+   "evidence": [
+    "ctk_tb/runtime_init.py:47",
+    "ctk_tb/model/preferences.py:7"
+   ],
+   "registry": "sqlite",
+   "family": "provider",
+   "role": "embedded engine of the preferences database",
+   "mode": "in-process sqlite3 calls on a local file",
+   "what": "Embedded SQLite engine reached through Python's sqlite3 module.",
+   "proof": [
+    {
+     "at": "ctk_tb/runtime_init.py:47",
+     "has": "sqlite3.connect(db_file_path)"
+    }
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "evidence": [
+    "ctk_tb/utils/update_check.py:18",
+    "utils/publish.sh:233",
+    "build_app.sh:79"
+   ],
+   "family": "provider",
+   "role": "package registry and source of the latest released version",
+   "mode": "HTTPS JSON API, Twine upload and pip install",
+   "what": "Python Package Index: source of the latest-version JSON, target of Twine uploads (PyPI or TestPyPI) and source of pip installs and upgrades.",
+   "proof": [
+    {
+     "at": "ctk_tb/utils/update_check.py:18",
+     "has": "https://pypi.org/pypi/ctk-theme-builder/json"
+    }
+   ]
+  },
+  {
+   "name": "User-chosen folders",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "ctk_tb/view/export_import.py:117",
+    "ctk_tb/utils/ctk_theme_migrate.py:70"
+   ],
+   "what": "Folders the user picks outside the data home: export targets, import sources, and the input and output of the V4 to V5 migrator.",
+   "proof": [
+    {
+     "at": "ctk_tb/view/export_import.py:117",
+     "has": "export_theme_path"
+    }
+   ]
+  },
+  {
+   "name": "Applications menu and desktop folders",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "ctk_tb/utils/launcher_generator.py:88",
+    "ctk_tb/utils/launcher_generator.py:105"
+   ],
+   "what": "~/.local/share/applications, ~/Applications or the Start Menu, and the user's Desktop, where launchers are installed.",
+   "proof": [
+    {
+     "at": "ctk_tb/utils/launcher_generator.py:88",
+     "has": "\".local\" / \"share\" / \"applications\""
+    }
+   ]
+  },
+  {
+   "name": "Legacy install folder",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "ctk_tb/controller/migrate_assets.py:43",
+    "theme_builder_setup.py:464"
+   ],
+   "what": "A pre-wheel installation tree (assets/data/ctk_theme_builder.db, theme and palette folders) read by the migration command and written by the ZIP installer.",
+   "proof": [
+    {
+     "at": "ctk_tb/controller/migrate_assets.py:43",
+     "has": "\"assets\" / \"data\" / \"ctk_theme_builder.db\""
+    }
+   ]
+  },
+  {
+   "name": "Release artefacts folder",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "utils/package.sh:50",
+    "utils/package.sh:154"
+   ],
+   "what": "dist/ and dist/release/ (not tracked): wheel, sdist, exported requirements, SHA256SUMS and the release ZIP.",
+   "proof": [
+    {
+     "at": "utils/package.sh:50",
+     "has": "DIST_DIR=\"${APP_HOME}/dist\""
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Startup initialisation",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Command-line entry point",
+    "Runtime initialisation",
+    "Preferences database",
+    "Runtime state markers",
+    "Theme files",
+    "Palette files",
+    "Preference",
+    "Application version record",
+    "Control Panel"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Command-line entry point",
+     "data": "ctk-theme-builder command with optional appearance and theme options",
+     "kind": "attiva",
+     "cite": "ctk_tb/controller/ctk_theme_builder.py:80",
+     "has": "args_list = vars(ap.parse_args())"
+    },
+    {
+     "from": "Command-line entry point",
+     "to": "Runtime initialisation",
+     "data": "startup call",
+     "kind": "chiama",
+     "cite": "ctk_tb/controller/ctk_theme_builder.py:66",
+     "has": "initialise_runtime_state()"
+    },
+    {
+     "from": "Runtime initialisation",
+     "to": "Preferences database",
+     "data": "tables created when the database is missing",
+     "kind": "scrive",
+     "cite": "ctk_tb/runtime_init.py:170",
+     "has": "create_database(app_paths.DB_FILE_PATH)"
+    },
+    {
+     "from": "Runtime state markers",
+     "to": "Runtime initialisation",
+     "data": "layout version and deleted seed theme names",
+     "kind": "legge",
+     "cite": "ctk_tb/runtime_init.py:175",
+     "has": "deleted_names = app_paths.deleted_seed_themes()"
+    },
+    {
+     "from": "Runtime initialisation",
+     "to": "Theme files",
+     "data": "bundled seed themes not yet present",
+     "kind": "scrive",
+     "cite": "ctk_tb/runtime_init.py:176",
+     "has": "copy_missing_files(app_paths.INSTALL_ROOT / \"user_themes\""
+    },
+    {
+     "from": "Runtime initialisation",
+     "to": "Palette files",
+     "data": "bundled seed palettes not yet present",
+     "kind": "scrive",
+     "cite": "ctk_tb/runtime_init.py:177",
+     "has": "copy_missing_files(app_paths.ASSETS_DIR / \"palettes\""
+    },
+    {
+     "from": "Runtime initialisation",
+     "to": "Preference",
+     "data": "version-gated preference rows from repo_updates.json",
+     "kind": "scrive",
+     "cite": "ctk_tb/runtime_init.py:212",
+     "has": "cur.execute(sql_statement)"
+    },
+    {
+     "from": "Runtime initialisation",
+     "to": "Application version record",
+     "data": "current application version",
+     "kind": "scrive",
+     "cite": "ctk_tb/runtime_init.py:221",
+     "has": "update_app_version(db_file_path, target_app_version)"
+    },
+    {
+     "from": "Command-line entry point",
+     "to": "Control Panel",
+     "data": "control panel window opened when no theme option is given",
+     "kind": "chiama",
+     "cite": "ctk_tb/controller/ctk_theme_builder.py:90",
+     "has": "controller = ControlPanel()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Command-line entry point",
+     "kind": "avvio di un processo",
+     "what": "ctk-theme-builder or python -m ctk_tb"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Preferences database",
+     "what": "database ready"
+    },
+    {
+     "node": "Theme files",
+     "what": "seed themes in place"
+    },
+    {
+     "node": "Application version record",
+     "what": "version recorded"
+    },
+    {
+     "node": "Control Panel",
+     "what": "control panel shown"
+    }
+   ]
+  },
+  {
+   "name": "Theme opening",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Theme files",
+    "Work-in-progress files",
+    "Palette files",
+    "Command-line entry point",
+    "Preview Panel",
+    "Preference"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "theme chosen in the theme menu",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:2016",
+     "has": "selected_theme = self.opm_theme.get()"
+    },
+    {
+     "from": "Theme files",
+     "to": "Control Panel",
+     "data": "selected theme JSON",
+     "kind": "legge",
+     "cite": "ctk_tb/view/control_panel.py:2038",
+     "has": "shutil.copyfile(self.source_json_file, self.wip_json)"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Work-in-progress files",
+     "data": "normalised working copy of the theme",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:2046",
+     "has": "json.dump(self.theme_json_data, f, indent=2)"
+    },
+    {
+     "from": "Palette files",
+     "to": "Control Panel",
+     "data": "theme palette",
+     "kind": "legge",
+     "cite": "ctk_tb/view/control_panel.py:2085",
+     "has": "shutil.copyfile(self.source_palette_file, self.wip_palette_file)"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Command-line entry point",
+     "data": "new process python -m ctk_tb -a MODE -t WORKING_THEME",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:3043",
+     "has": "self.process = sp.Popen(program)"
+    },
+    {
+     "from": "Command-line entry point",
+     "to": "Preview Panel",
+     "data": "preview panel for the theme file",
+     "kind": "chiama",
+     "cite": "ctk_tb/controller/ctk_theme_builder.py:53",
+     "has": "PreviewPanel(appearance_mode=appearance_mode, theme_file=theme_file)"
+    },
+    {
+     "from": "Work-in-progress files",
+     "to": "Preview Panel",
+     "data": "working theme JSON",
+     "kind": "legge",
+     "cite": "ctk_tb/view/ctk_theme_preview.py:85",
+     "has": "ctk.set_default_color_theme(self._theme_file)"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Preference",
+     "data": "last opened theme (auto_save/selected_theme)",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:2096",
+     "has": "preference_name='selected_theme'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "theme menu selection"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Preview Panel",
+     "what": "theme rendered on sample widgets"
+    },
+    {
+     "node": "Preference",
+     "what": "last theme remembered"
+    }
+   ]
+  },
+  {
+   "name": "Widget colour change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Theme model and command stack",
+    "Preview command listener",
+    "Preview Panel"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "colour picked, pasted or dropped on a widget property tile",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:2567",
+     "has": "new_colour = askcolor("
+    },
+    {
+     "from": "Control Panel",
+     "to": "Theme model and command stack",
+     "data": "change vector for update_widget_colour",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:868",
+     "has": "self.command_stack.exec_command(property_vector=change_vector)"
+    },
+    {
+     "from": "Theme model and command stack",
+     "to": "Preview command listener",
+     "data": "length-prefixed JSON command over TCP to 127.0.0.1",
+     "kind": "chiama",
+     "cite": "ctk_tb/model/ctk_theme_builder.py:787",
+     "has": "client.connect(address)"
+    },
+    {
+     "from": "Preview command listener",
+     "to": "Preview Panel",
+     "data": "<<exec_widget_command>> event carrying the command",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/ctk_theme_preview.py:830",
+     "has": "self.preview.event_generate('<<exec_widget_command>>'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "colour picker, paste or drag on a property tile"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Preview Panel",
+     "what": "widget recoloured live"
+    }
+   ]
+  },
+  {
+   "name": "Widget geometry change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Widget Geometry",
+    "Theme model and command stack",
+    "Work-in-progress files",
+    "Preview command listener",
+    "Preview Panel"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "geometry button of a widget type",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:1376",
+     "has": "self.launch_widget_geometry('CTkButton')"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Widget Geometry",
+     "data": "widget type to edit",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:1562",
+     "has": "geometry_dialog = GeometryDialog("
+    },
+    {
+     "from": "Widget Geometry",
+     "to": "Theme model and command stack",
+     "data": "change vector for update_widget_geometry",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/geometry_dialog.py:493",
+     "has": "self.command_stack.exec_command(property_vector=change_vector)"
+    },
+    {
+     "from": "Widget Geometry",
+     "to": "Work-in-progress files",
+     "data": "theme with the new geometry",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/geometry_dialog.py:502",
+     "has": "json.dump(self.theme_json_data, f, indent=2)"
+    },
+    {
+     "from": "Theme model and command stack",
+     "to": "Preview command listener",
+     "data": "length-prefixed JSON command over TCP to 127.0.0.1",
+     "kind": "chiama",
+     "cite": "ctk_tb/model/ctk_theme_builder.py:787",
+     "has": "client.connect(address)"
+    },
+    {
+     "from": "Preview command listener",
+     "to": "Preview Panel",
+     "data": "<<exec_widget_command>> event carrying the command",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/ctk_theme_preview.py:830",
+     "has": "self.preview.event_generate('<<exec_widget_command>>'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "geometry button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Preview Panel",
+     "what": "widget geometry updated"
+    },
+    {
+     "node": "Work-in-progress files",
+     "what": "working theme updated"
+    }
+   ]
+  },
+  {
+   "name": "Theme saving",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Work-in-progress files",
+    "Theme files",
+    "Palette files"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "File > Save",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:902",
+     "has": "label='Save', command=self.save_theme"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Work-in-progress files",
+     "data": "working theme with updated provenance",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:3136",
+     "has": "self.update_wip_file()"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Theme files",
+     "data": "working theme copied over the theme file",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:3137",
+     "has": "shutil.copyfile(self.wip_json, self.source_json_file)"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Palette files",
+     "data": "working palette copied over the palette file",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:1339",
+     "has": "shutil.copyfile(self.wip_palette_file, self.source_palette_file)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "File > Save"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme files",
+     "what": "theme saved"
+    },
+    {
+     "node": "Palette files",
+     "what": "palette saved"
+    }
+   ]
+  },
+  {
+   "name": "New theme creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Theme files",
+    "Palette files"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "File > New Theme and a theme name",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:897",
+     "has": "label='New Theme'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Theme files",
+     "data": "copy of assets/etc/default_theme.json under the new name",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:2292",
+     "has": "shutil.copyfile(source_file, new_theme_path)"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Palette files",
+     "data": "default palette for the new theme",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:878",
+     "has": "json.dump(self.theme_palette, f, indent=2)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "File > New Theme"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme files",
+     "what": "new theme file"
+    },
+    {
+     "node": "Palette files",
+     "what": "new palette file"
+    }
+   ]
+  },
+  {
+   "name": "Theme deletion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Theme files",
+    "Palette files",
+    "Runtime state markers"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "File > Delete and confirmation",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:906",
+     "has": "label='Delete'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Theme files",
+     "data": "theme file removed",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:2337",
+     "has": "theme_path.unlink()"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Palette files",
+     "data": "palette file removed",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:2339",
+     "has": "palette_path.unlink()"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Runtime state markers",
+     "data": "name of a deleted seeded theme, so it is not reseeded",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:2344",
+     "has": "mark_seed_theme_deleted"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "File > Delete"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme files",
+     "what": "theme gone"
+    },
+    {
+     "node": "Runtime state markers",
+     "what": "seed suppressed"
+    }
+   ]
+  },
+  {
+   "name": "Theme merging",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Merge Themes",
+    "Theme model and command stack",
+    "Theme files"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "Tools > Merge Themes",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:922",
+     "has": "label='Merge Themes'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Merge Themes",
+     "data": "merge dialog",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:935",
+     "has": "ThemeMerger(master=self)"
+    },
+    {
+     "from": "Merge Themes",
+     "to": "Theme model and command stack",
+     "data": "primary and secondary theme, their modes and the new name",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/theme_merger.py:298",
+     "has": "mod.merge_themes("
+    },
+    {
+     "from": "Theme files",
+     "to": "Theme model and command stack",
+     "data": "the two source themes",
+     "kind": "legge",
+     "cite": "ctk_tb/model/ctk_theme_builder.py:560",
+     "has": "primary_theme_dict = json_dict(primary_file)"
+    },
+    {
+     "from": "Theme model and command stack",
+     "to": "Theme files",
+     "data": "merged theme",
+     "kind": "scrive",
+     "cite": "ctk_tb/model/ctk_theme_builder.py:578",
+     "has": "json.dump(new_theme_dict, f, indent=2)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tools > Merge Themes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme files",
+     "what": "merged theme file"
+    }
+   ]
+  },
+  {
+   "name": "Theme export",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Export and Import Theme",
+    "Theme files",
+    "User-chosen folders"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "File > Export Theme",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:912",
+     "has": "label='Export Theme'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Export and Import Theme",
+     "data": "export dialog",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:1042",
+     "has": "Exporter(master=self)"
+    },
+    {
+     "from": "Theme files",
+     "to": "Export and Import Theme",
+     "data": "theme file to export",
+     "kind": "legge",
+     "cite": "ctk_tb/view/export_import.py:117",
+     "has": "shutil.copyfile(self.theme_pathname / theme"
+    },
+    {
+     "from": "Export and Import Theme",
+     "to": "User-chosen folders",
+     "data": "copy of the theme file",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/export_import.py:117",
+     "has": "export_theme_path)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "File > Export Theme"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User-chosen folders",
+     "what": "theme exported"
+    }
+   ]
+  },
+  {
+   "name": "Theme import",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Export and Import Theme",
+    "User-chosen folders",
+    "Theme files"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "File > Import Theme",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:913",
+     "has": "label='Import Theme'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Export and Import Theme",
+     "data": "import dialog",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:1049",
+     "has": "Importer(master=self)"
+    },
+    {
+     "from": "User-chosen folders",
+     "to": "Export and Import Theme",
+     "data": "theme file chosen for import",
+     "kind": "legge",
+     "cite": "ctk_tb/view/export_import.py:301",
+     "has": "shutil.copyfile(self.theme_import_path"
+    },
+    {
+     "from": "Export and Import Theme",
+     "to": "Theme files",
+     "data": "imported theme",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/export_import.py:301",
+     "has": "self.theme_json_dir / theme_json)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "File > Import Theme"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme files",
+     "what": "theme imported"
+    }
+   ]
+  },
+  {
+   "name": "Colour harmony palette",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Colour Harmonics"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "Tools > Colour Harmonics",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:921",
+     "has": "label='Colour Harmonics'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Colour Harmonics",
+     "data": "theme name and theme data",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:2134",
+     "has": "HarmonicsDialog(theme_name=self.theme"
+    },
+    {
+     "from": "Colour Harmonics",
+     "to": "Control Panel",
+     "data": "keystone and harmony colours for the palette tiles",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/harmonics_dialog.py:727",
+     "has": "self.master.set_palette_colour(palette_button_id=idx, colour=colour)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Colour Harmonics",
+     "kind": "controllo dell'interfaccia",
+     "what": "copy harmonics to palette"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Control Panel",
+     "what": "palette tiles set"
+    }
+   ]
+  },
+  {
+   "name": "QA application preview",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Work-in-progress files",
+    "QA Application"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "File > Launch QA App",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:910",
+     "has": "label='Launch QA App'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Work-in-progress files",
+     "data": "current working theme",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:1122",
+     "has": "self.update_wip_file()"
+    },
+    {
+     "from": "Control Panel",
+     "to": "QA Application",
+     "data": "new process python -m ctk_tb.utils.ctk_theme_builder_qa_app -a MODE -t WORKING_THEME",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:1132",
+     "has": "self.qa_process = sp.Popen(program)"
+    },
+    {
+     "from": "Work-in-progress files",
+     "to": "QA Application",
+     "data": "working theme JSON",
+     "kind": "legge",
+     "cite": "ctk_tb/utils/ctk_theme_builder_qa_app.py:278",
+     "has": "customtkinter.set_default_color_theme(theme_json_file)"
+    },
+    {
+     "from": "QA Application",
+     "to": "Work-in-progress files",
+     "data": "QA started marker",
+     "kind": "scrive",
+     "cite": "ctk_tb/utils/ctk_theme_builder_qa_app.py:207",
+     "has": "mod.qa_app_started()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "File > Launch QA App"
+    }
+   ],
+   "effects": [
+    {
+     "node": "QA Application",
+     "what": "sample app shown in the theme"
+    }
+   ]
+  },
+  {
+   "name": "QA application shutdown",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Control Panel",
+    "Work-in-progress files",
+    "QA Application"
+   ],
+   "arrows": [
+    {
+     "from": "Control Panel",
+     "to": "Work-in-progress files",
+     "data": "QA stop request file",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/control_panel.py:1159",
+     "has": "mod.request_close_qa_app()"
+    },
+    {
+     "from": "Work-in-progress files",
+     "to": "QA Application",
+     "data": "stop request seen by the polling thread",
+     "kind": "legge",
+     "cite": "ctk_tb/utils/ctk_theme_builder_qa_app.py:243",
+     "has": "mod.close_qa_app_requested()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Quit or reload while the QA app runs"
+    }
+   ],
+   "effects": [
+    {
+     "node": "QA Application",
+     "what": "QA app closed"
+    }
+   ]
+  },
+  {
+   "name": "Preferences update",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Preferences",
+    "Preference",
+    "Preview command listener",
+    "Preview Panel"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "Tools > Preferences",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:920",
+     "has": "label='Preferences'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Preferences",
+     "data": "preferences dialog",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:1059",
+     "has": "PreferencesDialog(master=self)"
+    },
+    {
+     "from": "Preferences",
+     "to": "Preference",
+     "data": "changed preferences such as the listener port",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/preferences.py:833",
+     "has": "mod.update_preference_value("
+    },
+    {
+     "from": "Preferences",
+     "to": "Preview command listener",
+     "data": "set_widget_scaling command",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/preferences.py:811",
+     "has": "mod.send_command_json(command_type='program',"
+    },
+    {
+     "from": "Preview command listener",
+     "to": "Preview Panel",
+     "data": "<<exec_widget_command>> event carrying the command",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/ctk_theme_preview.py:830",
+     "has": "self.preview.event_generate('<<exec_widget_command>>'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tools > Preferences"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Preference",
+     "what": "preferences stored"
+    },
+    {
+     "node": "Preview Panel",
+     "what": "preview rescaled"
+    }
+   ]
+  },
+  {
+   "name": "Icon browsing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Icon Browser",
+    "Preference",
+    "Desktop computer"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "Tools > Browse Icons",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:923",
+     "has": "label='Browse Icons'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Icon Browser",
+     "data": "new process python -m ctk_tb.view.ctk_fa_browser",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:1008",
+     "has": "self.icon_browser_process = sp.Popen(program)"
+    },
+    {
+     "from": "Preference",
+     "to": "Icon Browser",
+     "data": "control panel theme, mode and icon browser scaling",
+     "kind": "legge",
+     "cite": "ctk_tb/view/ctk_fa_browser.py:54",
+     "has": "control_panel_theme = pref.preference_setting("
+    },
+    {
+     "from": "Icon Browser",
+     "to": "Desktop computer",
+     "data": "icon name or code snippet on the clipboard",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/ctk_fa_browser.py:670",
+     "has": "cbtk.clipboard_copy(code, self)"
+    },
+    {
+     "from": "Icon Browser",
+     "to": "Preference",
+     "data": "icon browser window geometry",
+     "kind": "scrive",
+     "cite": "ctk_tb/view/ctk_fa_browser.py:325",
+     "has": "pref.upsert_preference("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tools > Browse Icons"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "snippet copied"
+    },
+    {
+     "node": "Preference",
+     "what": "geometry remembered"
+    }
+   ]
+  },
+  {
+   "name": "Update availability check",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Control Panel",
+    "Update check",
+    "PyPI"
+   ],
+   "arrows": [
+    {
+     "from": "Control Panel",
+     "to": "Update check",
+     "data": "running application version",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:981",
+     "has": "fetch_update_status(mod.app_version())"
+    },
+    {
+     "from": "Update check",
+     "to": "PyPI",
+     "data": "GET https://pypi.org/pypi/ctk-theme-builder/json",
+     "kind": "chiama",
+     "cite": "ctk_tb/utils/update_check.py:40",
+     "has": "urllib.request.urlopen(PYPI_PROJECT_JSON_URL"
+    },
+    {
+     "from": "PyPI",
+     "to": "Update check",
+     "data": "latest released version",
+     "kind": "legge",
+     "cite": "ctk_tb/utils/update_check.py:42",
+     "has": "payload['info']['version']"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "avvio di un processo",
+     "what": "1.5 seconds after the control panel opens (also when About opens)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Update check",
+     "what": "update availability shown in the status bar"
+    }
+   ]
+  },
+  {
+   "name": "Desktop launcher installation",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Launcher and upgrade script generators",
+    "Generated launchers and upgrade scripts",
+    "Launcher and Upgrade Script dialogs",
+    "Applications menu and desktop folders"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "Tools > Generate Launcher",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:924",
+     "has": "label='Generate Launcher'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Launcher and upgrade script generators",
+     "data": "launcher request for the current platform",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:1015",
+     "has": "generate_platform_launcher()"
+    },
+    {
+     "from": "Launcher and upgrade script generators",
+     "to": "Generated launchers and upgrade scripts",
+     "data": "launcher files for the platform",
+     "kind": "scrive",
+     "cite": "ctk_tb/utils/launcher_generator.py:453",
+     "has": "_write_text_file("
+    },
+    {
+     "from": "Control Panel",
+     "to": "Launcher and Upgrade Script dialogs",
+     "data": "generated launcher bundle",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:1021",
+     "has": "LauncherGeneratorDialog(master=self, launcher_bundle=launcher_bundle)"
+    },
+    {
+     "from": "Launcher and Upgrade Script dialogs",
+     "to": "Launcher and upgrade script generators",
+     "data": "install to applications menu request",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:202",
+     "has": "install_to_applications_menu(self.launcher_bundle)"
+    },
+    {
+     "from": "Launcher and upgrade script generators",
+     "to": "Applications menu and desktop folders",
+     "data": "launcher copy or Windows shortcut",
+     "kind": "scrive",
+     "cite": "ctk_tb/utils/launcher_generator.py:544",
+     "has": "_copy_launcher_artifact(launcher_bundle.launcher_path, target_path"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tools > Generate Launcher"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Applications menu and desktop folders",
+     "what": "launcher installed"
+    }
+   ]
+  },
+  {
+   "name": "Upgrade script generation",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Control Panel",
+    "Launcher and upgrade script generators",
+    "Generated launchers and upgrade scripts"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Control Panel",
+     "data": "Tools > Generate Upgrade Script",
+     "kind": "attiva",
+     "cite": "ctk_tb/view/control_panel.py:925",
+     "has": "label='Generate Upgrade Script'"
+    },
+    {
+     "from": "Control Panel",
+     "to": "Launcher and upgrade script generators",
+     "data": "upgrade script request",
+     "kind": "chiama",
+     "cite": "ctk_tb/view/control_panel.py:1029",
+     "has": "generate_upgrade_script()"
+    },
+    {
+     "from": "Launcher and upgrade script generators",
+     "to": "Generated launchers and upgrade scripts",
+     "data": "script running pip install --upgrade ctk-theme-builder",
+     "kind": "scrive",
+     "cite": "ctk_tb/utils/upgrade_script_generator.py:173",
+     "has": "_write_text_file(script_path, _linux_upgrade_text"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Control Panel",
+     "kind": "controllo dell'interfaccia",
+     "what": "Tools > Generate Upgrade Script"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Generated launchers and upgrade scripts",
+     "what": "upgrade script written"
+    }
+   ]
+  },
+  {
+   "name": "Legacy asset migration",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Asset migration command",
+    "Legacy install folder",
+    "Preference",
+    "Theme files",
+    "Palette files"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Asset migration command",
+     "data": "ctktb-migrate-assets LEGACY_INSTALL_ROOT",
+     "kind": "attiva",
+     "cite": "ctk_tb/controller/migrate_assets.py:178",
+     "has": "args = build_parser().parse_args(argv)"
+    },
+    {
+     "from": "Legacy install folder",
+     "to": "Asset migration command",
+     "data": "legacy theme_json_dir preference and theme files",
+     "kind": "legge",
+     "cite": "ctk_tb/controller/migrate_assets.py:128",
+     "has": "legacy_themes_dir.glob(\"*.json\")"
+    },
+    {
+     "from": "Preference",
+     "to": "Asset migration command",
+     "data": "current theme_json_dir preference",
+     "kind": "legge",
+     "cite": "ctk_tb/controller/migrate_assets.py:65",
+     "has": "current_theme_dir_pref = preference_value("
+    },
+    {
+     "from": "Asset migration command",
+     "to": "Theme files",
+     "data": "themes not yet present",
+     "kind": "scrive",
+     "cite": "ctk_tb/controller/migrate_assets.py:130",
+     "has": "theme_copied = copy_if_missing(source_theme, target_theme)"
+    },
+    {
+     "from": "Asset migration command",
+     "to": "Palette files",
+     "data": "matching palettes",
+     "kind": "scrive",
+     "cite": "ctk_tb/controller/migrate_assets.py:142",
+     "has": "copy_with_overwrite(source_palette, target_palette)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Asset migration command",
+     "kind": "comando",
+     "what": "ctktb-migrate-assets"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme files",
+     "what": "legacy themes copied"
+    },
+    {
+     "node": "Palette files",
+     "what": "legacy palettes copied"
+    }
+   ]
+  },
+  {
+   "name": "V4 theme conversion",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Theme designer",
+    "V4 to V5 theme migrator",
+    "User-chosen folders"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "V4 to V5 theme migrator",
+     "data": "-i input and -o output theme paths",
+     "kind": "attiva",
+     "cite": "ctk_tb/utils/ctk_theme_migrate.py:45",
+     "has": "args_list = vars(ap.parse_args())"
+    },
+    {
+     "from": "User-chosen folders",
+     "to": "V4 to V5 theme migrator",
+     "data": "CustomTkinter v4 theme JSON",
+     "kind": "legge",
+     "cite": "ctk_tb/utils/ctk_theme_migrate.py:70",
+     "has": "with open(self.theme_file_in) as json_file:"
+    },
+    {
+     "from": "V4 to V5 theme migrator",
+     "to": "User-chosen folders",
+     "data": "converted v5 theme JSON",
+     "kind": "scrive",
+     "cite": "ctk_tb/utils/ctk_theme_migrate.py:201",
+     "has": "json.dump(self.json_theme_v5, f, indent=2)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "V4 to V5 theme migrator",
+     "kind": "comando",
+     "what": "ctk_theme_migrate.py -i IN -o OUT"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User-chosen folders",
+     "what": "v5 theme written"
+    }
+   ]
+  },
+  {
+   "name": "Legacy ZIP installation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Theme designer",
+    "Legacy ZIP installer",
+    "Legacy install folder",
+    "Source launch and build scripts"
+   ],
+   "arrows": [
+    {
+     "from": "Theme designer",
+     "to": "Legacy ZIP installer",
+     "data": "-p package ZIP and optional -i install location",
+     "kind": "attiva",
+     "cite": "theme_builder_setup.py:103",
+     "has": "args_list = vars(ap.parse_args())"
+    },
+    {
+     "from": "Legacy ZIP installer",
+     "to": "Legacy install folder",
+     "data": "unpacked release and its database",
+     "kind": "scrive",
+     "cite": "theme_builder_setup.py:464",
+     "has": "archive.extractall(extract_location)"
+    },
+    {
+     "from": "Legacy ZIP installer",
+     "to": "Source launch and build scripts",
+     "data": "build_app run that creates the venv",
+     "kind": "chiama",
+     "cite": "theme_builder_setup.py:640",
+     "has": "os.system('./build_app.sh > build_app.log 2>&1')"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Legacy ZIP installer",
+     "kind": "comando",
+     "what": "python theme_builder_setup.py -p PACKAGE.zip"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Legacy install folder",
+     "what": "application installed"
+    }
+   ]
+  },
+  {
+   "name": "Source checkout setup",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Source launch and build scripts",
+    "PyPI"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Source launch and build scripts",
+     "data": "build_app.sh run",
+     "kind": "attiva",
+     "cite": "build_app.sh:48",
+     "has": "echo \"CTK Theme Builder build started...\""
+    },
+    {
+     "from": "Source launch and build scripts",
+     "to": "PyPI",
+     "data": "pip install -r requirements.txt into .venv",
+     "kind": "usa",
+     "cite": "build_app.sh:79",
+     "has": "pip install -r requirements.txt"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Source launch and build scripts",
+     "kind": "comando",
+     "what": "./build_app.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Source launch and build scripts",
+     "what": "virtual environment ready"
+    }
+   ]
+  },
+  {
+   "name": "Release packaging",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Release scripts",
+    "Source launch and build scripts",
+    "Release artefacts folder"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Release scripts",
+     "data": "./utils/package.sh -v VERSION",
+     "kind": "attiva",
+     "cite": "utils/package.sh:57",
+     "has": "while getopts \"v:V\" options"
+    },
+    {
+     "from": "Release scripts",
+     "to": "Source launch and build scripts",
+     "data": "requirements.txt exported from Poetry",
+     "kind": "scrive",
+     "cite": "utils/package.sh:128",
+     "has": "export --format requirements.txt --without-hashes --only main"
+    },
+    {
+     "from": "Release scripts",
+     "to": "Release artefacts folder",
+     "data": "wheel, sdist, SHA256SUMS and release ZIP",
+     "kind": "scrive",
+     "cite": "utils/package.sh:131",
+     "has": "eval \"${POETRY}\" build"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release scripts",
+     "kind": "comando",
+     "what": "./utils/package.sh -v VERSION"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Release artefacts folder",
+     "what": "release artefacts built"
+    }
+   ]
+  },
+  {
+   "name": "Release publishing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Release scripts",
+    "Release artefacts folder",
+    "PyPI"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Release scripts",
+     "data": "./utils/publish.sh -v VERSION [-r testpypi]",
+     "kind": "attiva",
+     "cite": "utils/publish.sh:152",
+     "has": "while getopts \"v:r:V\" options"
+    },
+    {
+     "from": "Release artefacts folder",
+     "to": "Release scripts",
+     "data": "wheel and sdist of the version",
+     "kind": "legge",
+     "cite": "utils/publish.sh:215",
+     "has": "WHEEL_FILE=$(find \"${DIST_DIR}\""
+    },
+    {
+     "from": "Release scripts",
+     "to": "PyPI",
+     "data": "Twine upload of wheel and sdist",
+     "kind": "trasferisce",
+     "cite": "utils/publish.sh:233",
+     "has": "eval \"${TWINE}\" upload \"${WHEEL_FILE}\" \"${SDIST_FILE}\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release scripts",
+     "kind": "comando",
+     "what": "./utils/publish.sh -v VERSION"
+    }
+   ],
+   "effects": [
+    {
+     "node": "PyPI",
+     "what": "release published"
+    }
+   ]
+  },
+  {
+   "name": "Version bump",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Release scripts",
+    "Theme model and command stack"
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Release scripts",
+     "data": "./utils/bump_patch.sh (or minor, major)",
+     "kind": "attiva",
+     "cite": "utils/bump_patch.sh:28",
+     "has": "poetry run bump2version patch"
+    },
+    {
+     "from": "Release scripts",
+     "to": "Theme model and command stack",
+     "data": "new __version__ in the model module",
+     "kind": "scrive",
+     "cite": ".bumpversion.cfg:12",
+     "has": "__version__ = \"{current_version}\""
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release scripts",
+     "kind": "comando",
+     "what": "./utils/bump_patch.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme model and command stack",
+     "what": "version bumped"
+    }
+   ]
+  },
+  {
+   "name": "Application version",
+   "area": "esercizio",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Release scripts",
+    "Theme model and command stack",
+    "Application version record"
+   ],
+   "arrows": [
+    {
+     "from": "Release scripts",
+     "to": "Theme model and command stack",
+     "data": "version 6.0.0 in .bumpversion.cfg and pyproject.toml, and __version__ in the model",
+     "kind": "stessa informazione",
+     "cite": ".bumpversion.cfg:2",
+     "has": "current_version = 6.0.0"
+    },
+    {
+     "from": "Theme model and command stack",
+     "to": "Application version record",
+     "data": "version read from the model and recorded in application_control",
+     "kind": "stessa informazione",
+     "cite": "ctk_tb/runtime_init.py:221",
+     "has": "update_app_version(db_file_path, target_app_version)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Release scripts",
+     "kind": "cambio di un dato",
+     "what": "version bump"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application version record",
+     "what": "recorded version"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": ".",
+   "manifest": "pyproject.toml",
+   "kind": "python-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "docs/, README.md, AGENT_CONTEXT.md, LICENSE, release-notes-3.2.md, release-notes-3.3.md and index.html are not owned by a runtime node",
+   "why": "documentation (index.html is a one-paragraph description page)"
+  },
+  {
+   "what": ".agents/, .claude/, .codex/, .codex_sdk and .entire/ are not owned by a node",
+   "why": "AI-agent tooling configuration and skills, not part of the product"
+  },
+  {
+   "what": "the V4 to V5 theme migrator looks for its skeleton at ctk_tb/utils/assets/etc/theme_skeleton.json",
+   "why": "ctk_theme_migrate.py sets application_home to its own folder (line 20) and joins assets/etc/theme_skeleton.json to it (lines 58-59); the skeleton lives at assets/etc/theme_skeleton.json, so the script cannot load it at this commit"
+  },
+  {
+   "what": "ctk_tb/utils/package.sh (and tb-package.sh, which execs it) cannot build at this commit",
+   "why": "it checks model/ctk_theme_builder.py relative to the working folder and copies the entries of ctk_tb/utils/bom.lst (assets, model, build_app.sh, ...) relative to ctk_tb/, where they no longer sit after the move to the package layout"
+  },
+  {
+   "what": "the preview command channel has no authentication",
+   "why": "any local process can connect to 127.0.0.1 on the listener port; the port (5051 by default, 5051-5055 selectable) comes from the listener_port preference seeded by assets/config/repo_updates.json"
+  },
+  {
+   "what": "no CI workflow exists",
+   "why": "the repository has no .github, GitLab or other CI configuration; tests and releases run by hand"
+  }
+ ]
+}

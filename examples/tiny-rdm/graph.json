@@ -459,13 +459,13 @@
    "writes": ["frontend/src/stores/preferences.js:512", "frontend/src/stores/preferences.js:515", "frontend/src/components/content/ContentServerPane.vue:24"],
    "reads": ["frontend/src/components/content/ContentServerPane.vue:29", "frontend/src/components/content/ContentServerPane.vue:42", "frontend/src/components/content/ContentServerPane.vue:47"]},
   "pinia/connections": {"node_type": "entità", "kind": "Pinia store", "declared_in": ["frontend/src/stores/connections.js:24"],
-   "writes": ["frontend/src/stores/connections.js:73"], "reads": ["frontend/src/components/sidebar/ConnectionTree.vue:291"]},
+   "writes": ["frontend/src/stores/connections.js:73"], "reads": ["frontend/src/components/sidebar/ConnectionTree.vue:441"]},
   "pinia/browser": {"node_type": "entità", "kind": "Pinia store", "declared_in": ["frontend/src/stores/browser.js:56"],
    "writes": ["frontend/src/stores/browser.js:246"], "reads": ["frontend/src/components/sidebar/BrowserPane.vue:165"]},
   "pinia/preferences": {"node_type": "entità", "kind": "Pinia store", "declared_in": ["frontend/src/stores/preferences.js:22"],
    "writes": ["frontend/src/stores/preferences.js:311"], "reads": ["frontend/src/components/dialogs/PreferencesDialog.vue:176"]},
   "pinia/tab": {"node_type": "entità", "kind": "Pinia store", "declared_in": ["frontend/src/stores/tab.js:8"], "reads": ["frontend/src/AppContent.vue:47"]},
-  "pinia/dialog": {"node_type": "entità", "kind": "Pinia store", "declared_in": ["frontend/src/stores/dialog.js:13"], "writes": ["frontend/src/components/sidebar/ConnectionPane.vue:52"]}
+  "pinia/dialog": {"node_type": "entità", "kind": "Pinia store", "declared_in": ["frontend/src/stores/dialog.js:13"], "writes": ["frontend/src/components/sidebar/ConnectionPane.vue:52"], "reads": ["frontend/src/components/dialogs/ConnectionDialog.vue:256"]}
  },
  "config": [
   {"key": "PORT", "declared_in": ["main_web.go:53", "Dockerfile:52", "docker-compose.yml:9"], "reads": ["main_web.go:53"], "value": "8088", "note": "default in main_web.go:55"},

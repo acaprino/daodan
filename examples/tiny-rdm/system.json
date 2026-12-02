@@ -348,6 +348,7 @@
    "nodes": ["User", "Connection dialog", "UI state stores", "Connection service", "Redis server", "Connection"],
    "arrows": [
     {"from": "User", "to": "Connection dialog", "data": "connection parameters and Save click", "kind": "attiva", "cite": "frontend/src/components/dialogs/ConnectionDialog.vue:856", "has": "@click=\"onSaveConnection\""},
+    {"from": "User", "to": "Connection dialog", "data": "Test click before saving", "kind": "attiva", "cite": "frontend/src/components/dialogs/ConnectionDialog.vue:845", "has": "@click=\"onTestConnection\""},
     {"from": "Connection dialog", "to": "Connection service", "data": "connection parameters to test", "kind": "chiama", "cite": "frontend/src/components/dialogs/ConnectionDialog.vue:281", "has": "TestConnection(generalForm.value)"},
     {"from": "Connection service", "to": "Redis server", "data": "PING on a new client", "kind": "chiama", "cite": "backend/services/connection_service.go:370", "has": "client.Ping(c.ctx)"},
     {"from": "Connection dialog", "to": "UI state stores", "data": "connection to save", "kind": "chiama", "cite": "frontend/src/components/dialogs/ConnectionDialog.vue:233", "has": "connectionStore.saveConnection("},
@@ -715,8 +716,8 @@
   {"what": "bound service methods without a caller in the front end: DeleteOneKey, GetLanguage, GetWindowSize, GetWindowPosition, GetScanSize, GetDecoder, UpdatePreferences and the Start, Stop, CloseAll, StopAll life-cycle methods", "why": "exported methods of bound structs that only Go code calls, or that nothing calls"},
   {"what": "routes without a caller in the front end: POST /api/connection/export, POST /api/connection/import, GET /api/preferences/font-list, POST /api/preferences/update, GET /api/system/download", "why": "frontend/src/utils/api.js uses export-download, import-upload and browser fonts instead, and calls no download route"},
   {"what": "Web sign-out, key rename, TTL, flush, hash/list/set/zset/stream field editing, client list, sentinel master listing and URL parsing", "why": "they follow the same screen, store, service and Redis path as the drawn flows and are not drawn one by one"},
-  {"what": "docs/, screenshots/, README_*.md, .github/ISSUE_TEMPLATE and .github/CONTRIBUTING*.md", "why": "documentation and images; docs/index.html only redirects to the repository"},
+  {"what": "docs/, screenshots/, README.md, README_*.md, build/README.md, LICENSE, .github/ISSUE_TEMPLATE and .github/CONTRIBUTING*.md", "why": "documentation and images; docs/index.html only redirects to the repository"},
   {"what": "macOS signing and notarisation", "why": "commented out in .github/workflows/release-macos.yaml"},
-  {"what": "root files go.sum, .gitignore, .prettierignore and frontend/.prettierrc", "why": "lockfile and tooling configuration"}
+  {"what": "root files go.mod (manifest of the package .), go.sum, .gitignore, .prettierignore and frontend/.prettierrc", "why": "lockfile and tooling configuration"}
  ]
 }

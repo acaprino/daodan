@@ -132,7 +132,7 @@
   {"name": "Site staging folder", "type": "filesystem", "inside": "Blueprint", "members": ["site"],
    "what": "The site/ folder where the landing page, documentation and Storybook builds are copied, previewed and pushed to the gh-pages branch; holds the old v1 and v2 docs builds.",
    "proof": [{"at": "package.json:15", "has": "\"copy:docs-app\": \"cp -rf packages/docs-app/dist/ site/docs\""}]},
-  {"name": "Package build output", "type": "filesystem", "position": "external", "evidence": ["nx.json:46", "nx.json:76", ".gitignore:29"],
+  {"name": "Package build output", "type": "filesystem", "position": "external", "evidence": ["nx.json:5", "nx.json:76", ".gitignore:29"],
    "what": "The git-ignored lib folders of the libraries and dist folders of the apps that the compile, dist and bundle targets write.",
    "proof": [{"at": "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32", "has": "fs.outputFileSync(outputFilepath, result.css"}]},
   {"name": "Generated icon sources", "type": "filesystem", "position": "external", "evidence": ["packages/icons/scripts/common.mjs:62", ".gitignore:31"],

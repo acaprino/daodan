@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/sindresorhus/got",
+ "commit": "c196ad006b5c5c21717bafb93a384e68d2f33998",
+ "licence": "MIT",
+ "why": "Got is a TypeScript ESM HTTP client library for Node.js (promise and stream APIs, its own HTTP/2 client and DNS cache, cacheable-request caching, pagination, hooks, diagnostics channels); the case proves a library published only as tsc output in dist/ that a prepare script builds on every install, with no lockfile (package-lock=false), node:test tests run through tsx under a 'test/*.ts' glob, type tests checked only by tsc, documentation examples and a package test that import the built dist/, a node:bench benchmark with its own HTTPS server, and a Node 26/24/22 CI matrix."
+}
