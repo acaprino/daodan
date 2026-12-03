@@ -213,9 +213,9 @@ None.
 | tests | zustand |  | . | pnpm, run, test:spec | ci | dichiarato | .github/workflows/test.yml:28 | pnpm run test:spec | Runs the isolated Vitest suite. | not measured |  | `[{"root": ".", "argv": ["pnpm", "install"], "declared_in": ".github/workflows/test.yml:24"}]` | Vitest |  |  |
 | prepares | zustand-starter |  | examples/starter | pnpm, install | project | dichiarato | examples/starter/README.md:12 | pnpm install | Installs the starter's own dependencies; its Zustand comes from the registry. | not measured | yes |  |  |  |  |
 | starts | zustand-starter | Vite starter | examples/starter | pnpm, dev | project | dichiarato | examples/starter/README.md:15 | pnpm dev | Starts the starter Vite development server. | not measured | yes | `[{"root": "examples/starter", "argv": ["pnpm", "install"], "declared_in": "examples/starter/README.md:12"}]` |  | web |  |
-| builds | zustand-starter |  | examples/starter | pnpm, run, build | project | dichiarato | examples/starter/package.json:8 | tsc && vite build | Type-checks and builds the starter browser application. | not measured |  |  |  | web |  |
+| builds | zustand-starter |  | examples/starter | pnpm, run, build | project | dichiarato | examples/starter/package.json:8 | tsc && vite build | Type-checks and builds the starter browser application. | not measured |  |  |  |  |  |
 | starts | zustand-demo | Vite demo | examples/demo | pnpm, run, dev | project | dichiarato | examples/demo/package.json:7 | vite | Starts the independent Vite demo app. | not measured |  |  |  | web | Install the example's own dependencies first. |
-| builds | zustand-demo |  | examples/demo | pnpm, run, build | project | dichiarato | examples/demo/package.json:8 | vite build | Builds the full browser demo. | not measured |  |  |  | web |  |
+| builds | zustand-demo |  | examples/demo | pnpm, run, build | project | dichiarato | examples/demo/package.json:8 | vite build | Builds the full browser demo. | not measured |  |  |  |  |  |
 
 ## 15. Commands proposed where the project declares none
 

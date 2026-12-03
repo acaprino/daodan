@@ -205,7 +205,7 @@ None.
 
 ## 14. Commands the project declares
 
-| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | note | runner | scope | surface | from_docs | port | port_in |
+| kind | unit | interface | root | argv | source | grade | declared_in | has | what | in_daodan | note | runner | scope | from_docs | surface | port | port_in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | prepares | sqlmodel |  | . | uv, sync, --no-dev, --group, tests | ci | dichiarato | .github/workflows/test.yml:101 | uv sync --no-dev --group tests | Prepares the test dependency group for SQLite, MySQL and MariaDB. | not measured |  |  |  |  |  |  |  |
 | prepares | sqlmodel |  | . | uv, sync, --no-dev, --group, tests, --group, tests-postgres | ci | dichiarato | .github/workflows/test.yml:101 | --group tests-postgres | Adds Psycopg for the PostgreSQL matrix jobs. | not measured |  |  |  |  |  |  |  |
@@ -214,11 +214,11 @@ None.
 | prepares | sqlmodel |  | . | docker, compose, up, --wait, --wait-timeout, 120, mariadb | ci | dichiarato | .github/workflows/test.yml:104 | docker compose up --wait | Starts the selected integration-test database fixture. | not measured | MariaDB test database is optional, requires Docker Compose and listens on loopback port 13307. |  |  |  |  |  |  |
 | tests | sqlmodel |  | . | uv, run, bash, scripts/test.sh | ci | dichiarato | .github/workflows/test.yml:107 | uv run bash scripts/test.sh | Runs pytest under coverage, combines results and writes reports. | not measured | Default test configuration uses SQLite. Set DATABASE_URL for the selected optional Compose fixture. CI runs both highest and lowest-direct dependency resolutions. | coverage run -m pytest | integration |  |  |  |  |
 | prepares | sqlmodel |  | . | uv, sync, --locked, --no-dev, --group, docs | ci | dichiarato | .github/workflows/build-docs.yml:67 | uv sync --locked --no-dev --group docs | Prepares the locked documentation dependencies. | not measured |  |  |  |  |  |  |  |
-| builds | sqlmodel |  | . | uv, run, ./scripts/docs.py, build | ci | dichiarato | .github/workflows/build-docs.yml:69 | uv run ./scripts/docs.py build | Builds the Zensical documentation. | not measured |  |  |  | web |  |  |  |
+| builds | sqlmodel |  | . | uv, run, ./scripts/docs.py, build | ci | dichiarato | .github/workflows/build-docs.yml:69 | uv run ./scripts/docs.py build | Builds the Zensical documentation. | not measured |  |  |  |  |  |  |  |
 | builds | sqlmodel |  | . | uv, build | ci | dichiarato | .github/workflows/publish.yml:41 | uv build | Builds the source distribution and wheel using the PDM backend. | not measured |  |  |  |  |  |  |  |
-| prepares | sqlmodel |  | . | uv, add, sqlmodel | project | dichiarato | README.md:70 | uv add sqlmodel | Adds the published library to a consumer project. | not measured | Run inside the consumer project. |  |  |  | yes |  |  |
-| prepares | sqlmodel |  | . | uv, add, fastapi, uvicorn[standard] | project | dichiarato | docs/tutorial/fastapi/simple-hero-api.md:16 | uv add fastapi "uvicorn[standard]" | Adds the documented FastAPI tutorial dependencies to a consumer project. | not measured | Run inside the consumer project after adding SQLModel. |  |  |  | yes |  |  |
-| starts | sqlmodel | FastAPI tutorial application | . | uv, run, fastapi, dev, main.py | project | dichiarato | docs/tutorial/fastapi/simple-hero-api.md:148 | uv run fastapi dev main.py | Runs the tutorial FastAPI app with reload. | not measured | Consumer example: create main.py from the tutorial and install the documented dependencies first. |  |  | web | yes | 8000 | docs/tutorial/fastapi/simple-hero-api.md:150 |
+| prepares | sqlmodel |  | . | uv, add, sqlmodel | project | dichiarato | README.md:70 | uv add sqlmodel | Adds the published library to a consumer project. | not measured | Run inside the consumer project. |  |  | yes |  |  |  |
+| prepares | sqlmodel |  | . | uv, add, fastapi, uvicorn[standard] | project | dichiarato | docs/tutorial/fastapi/simple-hero-api.md:16 | uv add fastapi "uvicorn[standard]" | Adds the documented FastAPI tutorial dependencies to a consumer project. | not measured | Run inside the consumer project after adding SQLModel. |  |  | yes |  |  |  |
+| starts | sqlmodel | FastAPI tutorial application | . | uv, run, fastapi, dev, main.py | project | dichiarato | docs/tutorial/fastapi/simple-hero-api.md:148 | uv run fastapi dev main.py | Runs the tutorial FastAPI app with reload. | not measured | Consumer example: create main.py from the tutorial and install the documented dependencies first. |  |  | yes | web | 8000 | docs/tutorial/fastapi/simple-hero-api.md:150 |
 
 ## 15. Commands proposed where the project declares none
 

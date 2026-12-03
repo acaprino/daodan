@@ -373,7 +373,7 @@ Written by `python tests/references/case_pages.py` from the references in `examp
 
 | name | module | at |
 | --- | --- | --- |
-| Resource tooling tests | ShareX | Scripts/Test-ResxTools.ps1:1 |
+| Resource tooling tests | ShareX | Scripts/Test-ResxTools.ps1:15 |
 
 ## 10. Routes and their callers
 

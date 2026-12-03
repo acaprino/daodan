@@ -251,7 +251,7 @@ None.
 | kind | unit | root | argv | source | grade | what | why | rests_on | in_daodan | surface | interactive | runner | scope |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | starts | charm.land/gum/v2 | . | go, run, ., input | proposal | proposto | Runs the pinned input command directly. | Uses the conventional Go tool invocation for the pinned main module and its checked-in source. | main.go:32, input/command.go:19, README.md:188 | not measured | tui | yes |  |  |
-| builds | charm.land/gum/v2 | . | go, build, -o, gum, . | proposal | proposto | Builds the local terminal CLI executable. | Uses the conventional Go tool invocation for the pinned main module and its checked-in source. | go.mod:1, main.go:32, Dockerfile:2 | not measured | tui |  |  |  |
+| builds | charm.land/gum/v2 | . | go, build, -o, gum, . | proposal | proposto | Builds the local terminal CLI executable. | Uses the conventional Go tool invocation for the pinned main module and its checked-in source. | go.mod:1, main.go:32, Dockerfile:2 | not measured |  |  |  |  |
 | tests | charm.land/gum/v2 | . | go, test, ./... | proposal | proposto | Runs Go tests for the pinned module. | Uses the conventional Go tool invocation for the pinned main module and its checked-in source. | go.mod:1, filter/filter_test.go:10 | not measured |  |  | go test | unit |
 
 ## 16. Environment variables and credentials
