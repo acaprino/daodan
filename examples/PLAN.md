@@ -259,12 +259,12 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
-### Split `train` (0/60 Done)
+### Split `train` (1/60 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Pending |
 | 34 | `axum` | `tokio-rs/axum` | `216d1aebdd00e94fcd0ca0af8561dcdc42a899de` | train | Pending |
-| 35 | `bandwhich` | `imsnif/bandwhich` | `1899870cea8bb377948f05cfea64733ec6ea2cd6` | train | Pending |
+| 35 | `bandwhich` | `imsnif/bandwhich` | `1899870cea8bb377948f05cfea64733ec6ea2cd6` | train | Done (`360 KB`, reviewed, verified) |
 | 36 | `beekeeper-studio` | `beekeeper-studio/beekeeper-studio` | `ec4c91edbf5ae8dd22be572a5e748fceba35498f` | train | Pending |
 | 37 | `bottom` | `ClementTsang/bottom` | `7f0faeb32da8b77de15c0e26680fb7ab20bc9485` | train | Pending |
 | 38 | `bruno` | `usebruno/bruno` | `ad05959d45893743d618b2c3c73b05a8d18566db` | train | Pending |

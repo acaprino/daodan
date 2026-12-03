@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/imsnif/bandwhich",
+  "commit": "1899870cea8bb377948f05cfea64733ec6ea2cd6",
+  "licence": "MIT",
+  "why": "Single-crate Rust terminal bandwidth utilization monitor (ratatui + crossterm TUI and --raw CLI mode) with multi-platform OS packet sniffing (libpnet, /proc, lsof, netstat2/sysinfo), background Tokio/Hickory reverse DNS, a build.rs generating shell completions/man page and fetching the Windows Npcap SDK, and feature-gated UI snapshot tests."
+}

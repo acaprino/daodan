@@ -1,0 +1,404 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "bandwhich",
+  "modules": [
+    {
+      "name": "bandwhich",
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": ["rust"],
+      "toolchains": [
+        { "tool": "rust", "version": "1.88.0", "declared_in": "Cargo.toml:20" },
+        { "tool": "rust-edition", "version": "2021", "declared_in": "Cargo.toml:13" }
+      ],
+      "technologies": [
+        "rust",
+        "cargo",
+        "cargo-features",
+        "build-script",
+        "ratatui",
+        "crossterm",
+        "clap",
+        "clap-verbosity-flag",
+        "clap_complete",
+        "clap_mangen",
+        "tokio",
+        "hickory-resolver",
+        "pnet",
+        "procfs",
+        "lsof",
+        "netstat2",
+        "sysinfo",
+        "ctrlc",
+        "chrono",
+        "simplelog",
+        "log",
+        "eyre",
+        "thiserror",
+        "itertools",
+        "once_cell",
+        "derive_more",
+        "strum",
+        "unicode-width",
+        "regex",
+        "http_req",
+        "zip",
+        "insta",
+        "rstest",
+        "packet-builder",
+        "cargo-test",
+        "cross",
+        "github-actions"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "DNS server",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": ["src/network/dns/resolver.rs:30", "src/network/dns/resolver.rs:33"],
+      "used_by": ["src/network/dns/resolver.rs::Resolver"]
+    },
+    {
+      "name": "Npcap distribution server",
+      "type": "servizio o API",
+      "url": "https://npcap.com/dist/npcap-sdk-1.13.zip",
+      "declared_in": ["build.rs:54"],
+      "used_by": ["build.rs::download_windows_npcap_sdk"]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://api.github.com/repos/imsnif/bandwhich/pulls",
+      "declared_in": [
+        ".github/workflows/release.yaml:33",
+        ".github/workflows/release.yaml:150",
+        ".github/workflows/require-changelog-for-PRs.yml:20"
+      ],
+      "used_by": [".github/workflows/release.yaml", ".github/workflows/require-changelog-for-PRs.yml"]
+    },
+    {
+      "name": "GitHub (packet-builder git dev-dependency)",
+      "registry": "github",
+      "type": "servizio o API",
+      "url": "https://github.com/cyqsimon/packet_builder.git",
+      "declared_in": ["Cargo.toml:63", "Cargo.lock"],
+      "used_by": ["Cargo.toml"]
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [
+        ".github/workflows/ci.yaml:1",
+        ".github/workflows/release.yaml:17",
+        ".github/workflows/publish-crate.yaml:7",
+        ".github/workflows/require-changelog-for-PRs.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yaml",
+        ".github/workflows/release.yaml",
+        ".github/workflows/publish-crate.yaml",
+        ".github/workflows/require-changelog-for-PRs.yml"
+      ]
+    },
+    {
+      "registry": "crates-io",
+      "type": "servizio o API",
+      "url": null,
+      "declared_in": [".github/workflows/publish-crate.yaml:28"],
+      "used_by": [".github/workflows/publish-crate.yaml"]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "url": null,
+      "declared_in": ["src/main.rs:62", "src/os/shared.rs:53"],
+      "used_by": ["src/main.rs::main", "src/display/ui.rs::Ui", "src/os/shared.rs::TerminalEvents"]
+    },
+    {
+      "name": "Host machine",
+      "type": "dispositivo",
+      "url": null,
+      "declared_in": [
+        "src/os/shared.rs:69",
+        "src/os/linux.rs:15",
+        "src/os/lsof_utils.rs:152",
+        "src/os/windows.rs:20"
+      ],
+      "used_by": [
+        "src/os/shared.rs::get_datalink_channel",
+        "src/os/linux.rs::get_open_sockets",
+        "src/os/lsof_utils.rs::run",
+        "src/os/windows.rs::get_open_sockets"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "bandwhich",
+        "symbol": "src/main.rs::main",
+        "at": "src/main.rs:41",
+        "how": "the bandwhich binary; parses Opt, sets up optional file logging and OS packet capture, and runs either RawTerminalBackend or CrosstermBackend TUI"
+      }
+    ],
+    "build_script": [
+      {
+        "module": "bandwhich",
+        "symbol": "build.rs::main",
+        "at": "build.rs:8",
+        "what": "generates shell completions and bandwhich.1 man page from src/cli.rs into BANDWHICH_GEN_DIR or OUT_DIR, and on Windows downloads/extracts npcap-sdk-1.13.zip Packet.lib"
+      }
+    ],
+    "cli": [
+      {
+        "module": "bandwhich",
+        "command": "bandwhich",
+        "role": "monitor network bandwidth utilization by process, connection, and remote address in interactive TUI or --raw text mode",
+        "handler": "src/main.rs::main",
+        "at": "src/cli.rs:10"
+      }
+    ],
+    "screen": [
+      {
+        "module": "bandwhich",
+        "name": "Utilization dashboard",
+        "title": "bandwhich",
+        "at": "src/display/ui.rs:130"
+      }
+    ],
+    "event": [
+      {
+        "module": "bandwhich",
+        "kind": "signal",
+        "name": "SIGINT",
+        "handler": "src/main.rs::start",
+        "at": "src/main.rs:109"
+      },
+      {
+        "module": "bandwhich",
+        "kind": "terminal_event",
+        "name": "crossterm keyboard (q, Space, Tab) and terminal Resize events",
+        "handler": "src/main.rs::start",
+        "at": "src/main.rs:201"
+      },
+      {
+        "module": "bandwhich",
+        "kind": "packet_capture",
+        "name": "per-interface libpnet datalink frame capture",
+        "handler": "src/network/sniffer.rs::next",
+        "at": "src/main.rs:295"
+      }
+    ],
+    "test": [
+      {
+        "module": "bandwhich",
+        "at": "src/display/components/display_bandwidth.rs:96",
+        "symbol": "src/display/components/display_bandwidth.rs::tests",
+        "runner": "cargo test",
+        "tests": 1,
+        "note": "insta snapshot test for DisplayBandwidth across all four UnitFamily variants"
+      },
+      {
+        "module": "bandwhich",
+        "at": "src/os/lsof_utils.rs:180",
+        "symbol": "src/os/lsof_utils.rs::tests",
+        "runner": "cargo test",
+        "tests": 10,
+        "note": "compiled only on macOS and FreeBSD (src/os/mod.rs:7)"
+      },
+      {
+        "module": "bandwhich",
+        "at": "src/tests/cases/raw_mode.rs:50",
+        "symbol": "src/tests/cases/raw_mode.rs::one_ip_packet_of_traffic",
+        "runner": "cargo test",
+        "tests": 13,
+        "note": "end-to-end --raw mode snapshot tests with synthetic packets and fake OS input"
+      },
+      {
+        "module": "bandwhich",
+        "at": "src/tests/cases/ui.rs:29",
+        "symbol": "src/tests/cases/ui.rs::basic_startup",
+        "runner": "cargo test",
+        "tests": 30,
+        "note": "ratatui TUI snapshot tests (16 #[test] and 14 #[rstest], with layout expanding 5 #[case] variants) gated behind --features ui_test (src/tests/cases/mod.rs:3)"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "bandwhich",
+        "at": ".github/workflows/ci.yaml:2",
+        "what": "CI on push to main, pull requests, and workflow_dispatch: get MSRV, rustfmt check, and build/clippy/test matrix across 10 targets and 3 Rust channels"
+      },
+      {
+        "module": "bandwhich",
+        "at": ".github/workflows/release.yaml:18",
+        "what": "draft GitHub release on vX.Y.Z tags: builds stripped binaries plus completions and man page across 10 targets and uploads archives"
+      },
+      {
+        "module": "bandwhich",
+        "at": ".github/workflows/publish-crate.yaml:8",
+        "what": "publishes bandwhich to crates.io when a GitHub release is published"
+      },
+      {
+        "module": "bandwhich",
+        "at": ".github/workflows/require-changelog-for-PRs.yml:3",
+        "what": "checks non-Dependabot pull requests for a matching CHANGELOG.md entry referencing the PR number and submitter"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "external": "DNS server",
+      "kind": "dns",
+      "url": null,
+      "caller": "src/network/dns/resolver.rs::Resolver",
+      "at": "src/network/dns/resolver.rs:41",
+      "note": "asynchronous reverse PTR lookup using system resolver or --dns-server"
+    },
+    {
+      "external": "Host machine",
+      "kind": "process_spawn",
+      "url": null,
+      "caller": "src/os/lsof_utils.rs::run",
+      "at": "src/os/lsof_utils.rs:152",
+      "note": "macOS and FreeBSD only: runs lsof -n -P -i4 -i6 +c 0 to map open TCP/UDP sockets to processes"
+    },
+    {
+      "external": "Npcap distribution server",
+      "kind": "http",
+      "method": "GET",
+      "url": "https://npcap.com/dist/npcap-sdk-1.13.zip",
+      "caller": "build.rs::download_windows_npcap_sdk",
+      "at": "build.rs:70",
+      "note": "Windows build-time download when target/npcap-sdk-1.13.zip is not yet cached"
+    },
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "GET",
+      "url": "https://api.github.com/repos/imsnif/bandwhich/pulls/${PR_NUMBER}",
+      "caller": ".github/workflows/require-changelog-for-PRs.yml",
+      "at": ".github/workflows/require-changelog-for-PRs.yml:20",
+      "note": "fetches the PR author login for changelog validation"
+    },
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "url": "https://api.github.com/repos/imsnif/bandwhich/releases",
+      "caller": ".github/workflows/release.yaml",
+      "at": ".github/workflows/release.yaml:33",
+      "note": "creates a draft GitHub release via actions/create-release@v1"
+    },
+    {
+      "external": "GitHub",
+      "kind": "http",
+      "method": "POST",
+      "url": "${{ needs.create-release.outputs.upload_url }}",
+      "caller": ".github/workflows/release.yaml",
+      "at": ".github/workflows/release.yaml:150",
+      "note": "uploads platform tar.gz and zip archives via actions/upload-release-asset@v1"
+    },
+    {
+      "external": "crates.io",
+      "kind": "http",
+      "method": "PUT",
+      "url": "https://crates.io/api/v1/crates/new",
+      "caller": ".github/workflows/publish-crate.yaml",
+      "at": ".github/workflows/publish-crate.yaml:28",
+      "note": "publishes the bandwhich crate via katyo/publish-crates@v2"
+    }
+  ],
+  "stores": {
+    "Debug log file": {
+      "kind": "filesystem",
+      "path_note": "user-specified path passed via --log-to <LOG_TO>, opened with create_new(true)",
+      "declared_in": "src/main.rs:45",
+      "writes": ["src/main.rs:50"],
+      "reads": []
+    },
+    "Network utilization buffer": {
+      "kind": "memory",
+      "path_note": "Arc<Mutex<Utilization>> written by per-interface sniffer threads and cloned/reset every second by display_handler",
+      "declared_in": "src/main.rs:124",
+      "writes": ["src/main.rs:296", "src/main.rs:142"],
+      "reads": ["src/main.rs:142"]
+    },
+    "Reverse DNS cache": {
+      "kind": "memory",
+      "path_note": "Arc<Mutex<IpTable>> inside dns::Client caching resolved IP-to-hostname entries",
+      "declared_in": "src/network/dns/client.rs:31",
+      "writes": ["src/network/dns/client.rs:51"],
+      "reads": ["src/network/dns/client.rs:84"]
+    },
+    "UI rolling history": {
+      "kind": "memory",
+      "path_note": "VecDeque<UtilizationData> of up to RECALL_LENGTH=5 seconds (or cumulative totals with --total-utilization) inside UIState",
+      "declared_in": "src/display/ui_state.rs:93",
+      "writes": ["src/display/ui_state.rs:107"],
+      "reads": ["src/display/ui_state.rs:121"]
+    },
+    "Generated man page and completions": {
+      "kind": "filesystem",
+      "path_note": "shell completion files and bandwhich.1 written by build.rs into BANDWHICH_GEN_DIR (fallback OUT_DIR)",
+      "declared_in": "build.rs:21",
+      "writes": ["build.rs:28", "build.rs:34"],
+      "reads": [".github/workflows/release.yaml:137"]
+    },
+    "Windows Npcap SDK cache": {
+      "kind": "filesystem",
+      "path_note": "target/npcap-sdk-1.13.zip cache and extracted OUT_DIR/npcap_sdk/Packet.lib on Windows builds",
+      "declared_in": "build.rs:56",
+      "writes": ["build.rs:75", "build.rs:99"],
+      "reads": ["build.rs:58"]
+    },
+    "Insta snapshot baselines": {
+      "kind": "filesystem",
+      "path_note": "73 committed .snap files under src/display/components/snapshots/ and src/tests/cases/snapshots/ compared by insta::assert_snapshot!",
+      "declared_in": "src/tests/cases/raw_mode.rs:64",
+      "writes": [],
+      "reads": [
+        "src/display/components/display_bandwidth.rs:127",
+        "src/tests/cases/raw_mode.rs:64",
+        "src/tests/cases/ui.rs:40"
+      ]
+    }
+  },
+  "config": [
+    { "name": "Cargo features", "at": "Cargo.toml:23", "keys": ["default", "ui_test"] },
+    { "name": "Release profile", "at": "Cargo.toml:81", "keys": ["codegen-units", "opt-level", "lto", "panic", "strip"] },
+    { "name": "Cross environment passthrough", "at": "Cross.toml:1", "keys": ["passthrough"] },
+    {
+      "name": "CLI options",
+      "at": "src/cli.rs:10",
+      "keys": [
+        "interface",
+        "raw",
+        "no_resolve",
+        "show_dns",
+        "dns_server",
+        "log_to",
+        "verbosity",
+        "processes",
+        "connections",
+        "addresses",
+        "unit_family",
+        "total_utilization"
+      ]
+    },
+    { "name": "Build-time output directory override", "at": "build.rs:21", "keys": ["BANDWHICH_GEN_DIR"] }
+  ],
+  "gaps": [
+    { "what": "no HTTP routes", "why": "bandwhich is a native terminal utility; its entry points are the CLI, crossterm keyboard/resize events, SIGINT, and libpnet datalink packet streams" },
+    { "what": "UI snapshot tests are excluded by default", "why": "src/tests/cases/mod.rs:3 gates pub mod ui behind #[cfg(feature = \"ui_test\")], which is not enabled in Cargo.toml default features" },
+    { "what": "individual #[test] and #[rstest] functions are counted per module", "why": "54 tests across 4 modules (1 display_bandwidth, 10 macOS/FreeBSD lsof_utils, 13 raw_mode, 30 ui_test)" },
+    { "what": "OS socket-lookup modules are mutually exclusive by target OS", "why": "src/os/mod.rs:1-11 compiles linux.rs on Linux/Android, lsof.rs and lsof_utils.rs on macOS/FreeBSD, and windows.rs on Windows" }
+  ]
+}
