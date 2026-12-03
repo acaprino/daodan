@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/neovide/neovide",
+  "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
+  "licence": "MIT",
+  "why": "Rust desktop GUI for Neovim with a separate settings derive crate, embedded process lifecycle and redraw RPC, and a cross-platform desktop build and test matrix."
+}

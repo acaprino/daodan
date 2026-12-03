@@ -259,7 +259,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
-### Split `train` (38/60 Done)
+### Split `train` (43/60 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Done (`960 KB`, reviewed, verified) |
@@ -299,18 +299,18 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 67 | `lazydocker` | `jesseduffield/lazydocker` | `596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb` | train | Done (`288 KB`, reviewed, verified) |
 | 68 | `lazygit` | `jesseduffield/lazygit` | `509975043a0ac3965d1e72235a569063033e5703` | train | Done (`216 KB`, reviewed, verified) |
 | 69 | `lipgloss-lib` | `charmbracelet/lipgloss` | `22b09d7f356617c2ed6f9fa8a4bdd697c04effef` | train | Done (`224 KB`, reviewed, verified) |
-| 70 | `lively` | `rocksdanister/lively` | `25a0a5f4ed1988ff42117d3a17feb321062237fe` | train | Pending |
-| 71 | `mantine` | `mantinedev/mantine` | `49e2bcbfe10f2b231370cd7761d7e777dcca5f16` | train | Pending |
-| 72 | `neovide` | `neovide/neovide` | `89ef6d59254cd546e7f12ddf7ef75fe74575d095` | train | Pending |
+| 70 | `lively` | `rocksdanister/lively` | `25a0a5f4ed1988ff42117d3a17feb321062237fe` | train | Done (`400 KB`, reviewed, verified) |
+| 71 | `mantine` | `mantinedev/mantine` | `49e2bcbfe10f2b231370cd7761d7e777dcca5f16` | train | Done (`580 KB`, reviewed, verified) |
+| 72 | `neovide` | `neovide/neovide` | `89ef6d59254cd546e7f12ddf7ef75fe74575d095` | train | Done (`224 KB`, reviewed, verified) |
 | 73 | `nicegui-fastapi-template` | `jaehyeon-kim/nicegui-fastapi-template` | `2fad9e80bd714dd44acbde2641f32e0ad6eb4612` | train | Done (`236 KB`, reviewed, verified) |
-| 74 | `normcap` | `dynobo/normcap` | `acaccb7604d548a56d80a91209647026ec1a9165` | train | Pending |
+| 74 | `normcap` | `dynobo/normcap` | `acaccb7604d548a56d80a91209647026ec1a9165` | train | Done (`224 KB`, reviewed, verified) |
 | 75 | `pot-desktop` | `pot-app/pot-desktop` | `594d32ede96acd106b0256deaa8bb440ffcdff40` | train | Pending |
 | 76 | `primer-react` | `primer/react` | `ed62894b21a6aec190ce2feb390efc3a0cb853e6` | train | Pending |
 | 77 | `pyfa` | `pyfa-org/Pyfa` | `dd627f7988f7469086be9d2c3f8c841a1e6f61b3` | train | Pending |
 | 78 | `radix-themes` | `radix-ui/themes` | `1faff10ac26ae17f09944d418c6949b93fc6b566` | train | Pending |
 | 79 | `ratatui-lib` | `ratatui/ratatui` | `9ecdde77b658b899a447c076c264f9011df2d8a6` | train | Pending |
 | 80 | `react-email` | `resend/react-email` | `02cbb444c3a8ba1d338ea20ad82fdfada0852b46` | train | Pending |
-| 81 | `requests` | `psf/requests` | `3c7baaa05ab4aa49cc819ce3a819d260de19c157` | train | Pending |
+| 81 | `requests` | `psf/requests` | `3c7baaa05ab4aa49cc819ce3a819d260de19c157` | train | Done (`224 KB`, reviewed, verified) |
 | 82 | `responsively-app` | `responsively-org/responsively-app` | `048d018de294791dab42e628269844dfb6471a0a` | train | Pending |
 | 83 | `sharex` | `ShareX/ShareX` | `9a806cad31da045b8d474f406a2ddc20280a86df` | train | Pending |
 | 84 | `sqlmodel` | `fastapi/sqlmodel` | `8debceb2d5bf1574b92c0d86199767d5efe7028c` | train | Pending |

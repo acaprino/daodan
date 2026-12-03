@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/mantinedev/mantine",
+  "commit": "49e2bcbfe10f2b231370cd7761d7e777dcca5f16",
+  "licence": "MIT",
+  "why": "React components and hooks monorepo with Yarn workspaces, build orchestration, Storybook and Jest, two Next.js documentation sites and a documentation MCP package."
+}

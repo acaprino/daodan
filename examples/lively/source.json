@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/rocksdanister/lively",
+  "commit": "25a0a5f4ed1988ff42117d3a17feb321062237fe",
+  "licence": "GPL-3.0-only",
+  "why": "Windows live-wallpaper application with a resident WPF core, separate WinUI front end, gRPC named pipes, and native and browser renderer processes."
+}

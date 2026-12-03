@@ -1,0 +1,1019 @@
+{
+  "case": "mantine",
+  "root": "mantine",
+  "scope": "sistema",
+  "commit": "49e2bcbfe10f2b231370cd7761d7e777dcca5f16",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Mantine monorepo",
+      "type": "applicazione",
+      "what": "Yarn workspace holds published React packages, private docs apps and common build tooling.",
+      "proof": [
+        {
+          "at": "package.json:4",
+          "has": "Mantine Components Monorepo"
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "React developer",
+      "type": "attore",
+      "what": "Develops an app with Mantine or explores an example.",
+      "proof": [
+        {
+          "at": "README.md:24",
+          "has": "@mantine/core"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Theme and provider",
+      "type": "funzionalità",
+      "what": "Provides the merged theme and applies its CSS variables to React consumers.",
+      "proof": [
+        {
+          "at": "packages/@mantine/core/src/core/MantineProvider/MantineProvider.tsx:114",
+          "has": "<MantineThemeProvider theme={theme}>"
+        }
+      ],
+      "members": [
+        "packages/@mantine/core/src/core/MantineProvider"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Color scheme manager",
+      "type": "funzionalità",
+      "what": "Resolves the active scheme and updates the document attribute. The default manager persists browser preference.",
+      "proof": [
+        {
+          "at": "packages/@mantine/core/src/core/MantineProvider/use-mantine-color-scheme/use-provider-color-scheme.ts:17",
+          "has": "data-mantine-color-scheme"
+        }
+      ],
+      "members": [
+        "packages/@mantine/core/src/core/MantineProvider/use-mantine-color-scheme/use-provider-color-scheme.ts",
+        "packages/@mantine/core/src/core/MantineProvider/color-scheme-managers/local-storage-manager.ts"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Browser color preference",
+      "type": "entità",
+      "what": "Browser localStorage stores the selected color scheme.",
+      "proof": [
+        {
+          "at": "packages/@mantine/core/src/core/MantineProvider/color-scheme-managers/local-storage-manager.ts:30",
+          "has": "window.localStorage.setItem"
+        }
+      ],
+      "members": [
+        "packages/@mantine/core/src/core/MantineProvider/color-scheme-managers/local-storage-manager.ts"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "React form state",
+      "type": "funzionalità",
+      "what": "Hook binds input props and values, runs validation and invokes the caller's success or failure function.",
+      "proof": [
+        {
+          "at": "packages/@mantine/form/src/use-form.ts:281",
+          "has": "const getInputProps"
+        }
+      ],
+      "members": [
+        "packages/@mantine/form/src"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Notification API and renderer",
+      "type": "funzionalità",
+      "what": "Notification API updates the queue while the React component subscribes and renders visible messages.",
+      "proof": [
+        {
+          "at": "packages/@mantine/notifications/src/Notifications.tsx:183",
+          "has": "useNotifications(store)"
+        }
+      ],
+      "members": [
+        "packages/@mantine/notifications/src"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Notification store",
+      "type": "entità",
+      "what": "Shared in-memory store holds visible and waiting notifications.",
+      "proof": [
+        {
+          "at": "packages/@mantine/notifications/src/notifications.store.ts:106",
+          "has": "createStore<NotificationsState>"
+        }
+      ],
+      "members": [
+        "packages/@mantine/notifications/src/notifications.store.ts"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Mantine documentation",
+      "type": "schermata",
+      "what": "Next static documentation site renders MDX pages, component examples and props tables.",
+      "proof": [
+        {
+          "at": "apps/mantine.dev/next.config.mjs:22",
+          "has": "output: 'export'"
+        }
+      ],
+      "members": [
+        "apps/mantine.dev"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Mantine help centre",
+      "type": "schermata",
+      "what": "Separate static Next app renders FAQ pages such as contributor guidance.",
+      "proof": [
+        {
+          "at": "apps/help.mantine.dev/next.config.mjs:13",
+          "has": "output: 'export'"
+        }
+      ],
+      "members": [
+        "apps/help.mantine.dev"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Documentation search",
+      "type": "funzionalità",
+      "what": "Spotlight search ranks local navigation items with Fuse and opens the selected docs page.",
+      "proof": [
+        {
+          "at": "apps/mantine.dev/src/components/Search/Search.tsx:27",
+          "has": "fuse.search(query)"
+        }
+      ],
+      "members": [
+        "apps/mantine.dev/src/components/Search/Search.tsx"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Storybook component catalogue",
+      "type": "schermata",
+      "what": "Storybook loads colocated component stories and optional single-component filters.",
+      "proof": [
+        {
+          "at": ".storybook/main.ts:32",
+          "has": "stories: storiesPath"
+        }
+      ],
+      "members": [
+        ".storybook"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Package build pipeline",
+      "type": "funzionalità",
+      "what": "Root build selects all or one package and generates JavaScript bundles, declarations and CSS.",
+      "proof": [
+        {
+          "at": "scripts/build/index.ts:13",
+          "has": "buildAllPackages()"
+        }
+      ],
+      "members": [
+        "scripts/build"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Generated documentation data",
+      "type": "filesystem",
+      "what": "Documentation generation produces props declarations and a searchable static MCP dataset.",
+      "proof": [
+        {
+          "at": "scripts/llm/compile-mcp-data.ts:19",
+          "has": "publicMcpPath:"
+        }
+      ],
+      "members": [
+        "scripts/docgen",
+        "scripts/llm"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Mantine documentation MCP server",
+      "type": "funzionalità",
+      "what": "Node stdio MCP service exposes read-only documentation list, search and lookup tools.",
+      "proof": [
+        {
+          "at": "packages/@mantine/mcp-server/src/server.ts:11",
+          "has": "serveStdio("
+        }
+      ],
+      "members": [
+        "packages/@mantine/mcp-server"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Documentation MCP client",
+      "type": "attore",
+      "what": "Local MCP client invokes documentation tools over stdio.",
+      "proof": [
+        {
+          "at": "packages/@mantine/mcp-server/src/server.ts:6",
+          "has": "over stdio"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Published Mantine MCP data",
+      "type": "servizio o API",
+      "what": "The installed MCP package downloads the published JSON dataset from the documentation site by default.",
+      "proof": [
+        {
+          "at": "packages/@mantine/mcp-server/src/server.ts:9",
+          "has": "https://mantine.dev/mcp"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Static documentation data",
+      "mode": "HTTPS JSON"
+    },
+    {
+      "name": "Open Collective",
+      "type": "servizio o API",
+      "what": "Publishes the sponsors JSON used when generating the docs site.",
+      "proof": [
+        {
+          "at": "scripts/docs/sponsors.ts:21",
+          "has": "opencollective.com/mantinedev/members/all.json"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Public sponsor metadata",
+      "mode": "HTTPS JSON"
+    },
+    {
+      "name": "Repository checks and Jest",
+      "type": "funzionalità",
+      "what": "Jest tests React components and hooks with jsdom. The root check also formats, lints, type-checks and validates docs links.",
+      "proof": [
+        {
+          "at": "jest.config.ts:3",
+          "has": "jest-environment-jsdom"
+        }
+      ],
+      "members": [
+        "jest.config.ts",
+        "packages/@mantine/core/src/components/Button",
+        "packages/@mantine/form/src/tests"
+      ],
+      "inside": "Mantine monorepo"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Pull request CI installs dependencies, builds packages and checks generated exports and unit tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/npm_test.yml:37",
+          "has": "npm test"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Monorepo continuous integration",
+      "mode": "Github Actions workflows"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Apply a React theme and color scheme",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "React developer",
+        "Theme and provider",
+        "Color scheme manager",
+        "Browser color preference"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Theme and provider",
+          "kind": "attiva",
+          "data": "Wrap application content with a theme",
+          "cite": "apps/mantine.dev/src/pages/_app.tsx:85",
+          "has": "<MantineProvider theme={theme}"
+        },
+        {
+          "from": "Theme and provider",
+          "to": "Color scheme manager",
+          "kind": "chiama",
+          "data": "Resolve provider color preference",
+          "cite": "packages/@mantine/core/src/core/MantineProvider/MantineProvider.tsx:85",
+          "has": "useProviderColorScheme({"
+        },
+        {
+          "from": "Browser color preference",
+          "to": "Color scheme manager",
+          "kind": "legge",
+          "data": "Read a previously stored choice",
+          "cite": "packages/@mantine/core/src/core/MantineProvider/color-scheme-managers/local-storage-manager.ts:21",
+          "has": "window.localStorage.getItem(key)"
+        },
+        {
+          "from": "Color scheme manager",
+          "to": "Browser color preference",
+          "kind": "scrive",
+          "data": "Persist a changed preference",
+          "cite": "packages/@mantine/core/src/core/MantineProvider/color-scheme-managers/local-storage-manager.ts:30",
+          "has": "window.localStorage.setItem(key, value)"
+        },
+        {
+          "from": "Color scheme manager",
+          "to": "Theme and provider",
+          "kind": "trasferisce",
+          "data": "Apply the computed scheme to the provider root",
+          "cite": "packages/@mantine/core/src/core/MantineProvider/use-mantine-color-scheme/use-provider-color-scheme.ts:17",
+          "has": "data-mantine-color-scheme"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "avvio di un processo",
+          "what": "The consuming React application mounts MantineProvider."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Theme and provider",
+          "what": "The selected scheme is reflected on the document and components inherit the resolved CSS variables."
+        }
+      ]
+    },
+    {
+      "name": "Validate and submit a form",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "React developer",
+        "React form state"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "React form state",
+          "kind": "chiama",
+          "data": "Bind field props in the React app",
+          "cite": "packages/@mantine/form/src/use-form.ts:281",
+          "has": "const getInputProps"
+        },
+        {
+          "from": "React developer",
+          "to": "React form state",
+          "kind": "attiva",
+          "data": "Submit through the hook as demonstrated in the test",
+          "cite": "packages/@mantine/form/src/tests/use-form/onSubmit.test.ts:18",
+          "has": "hook.result.current.onSubmit"
+        },
+        {
+          "from": "React form state",
+          "to": "React developer",
+          "kind": "trasferisce",
+          "data": "Invoke the failure callback with errors",
+          "cite": "packages/@mantine/form/src/use-form.ts:346",
+          "has": "handleValidationFailure?.(results.errors"
+        },
+        {
+          "from": "React form state",
+          "to": "React developer",
+          "kind": "trasferisce",
+          "data": "Supply transformed current values after successful validation",
+          "cite": "packages/@mantine/form/src/use-form.ts:350",
+          "has": "transformValues($values.refValues.current)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The consumer submits a form using the hook's onSubmit handler."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React developer",
+          "what": "The success handler receives transformed values, or the failure handler receives validation errors."
+        }
+      ]
+    },
+    {
+      "name": "Render a notification",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "React developer",
+        "Notification API and renderer",
+        "Notification store"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Notification API and renderer",
+          "kind": "chiama",
+          "data": "Enqueue a message from a component",
+          "cite": "packages/@mantine/notifications/src/Notifications.story.tsx:19",
+          "has": "showNotification({"
+        },
+        {
+          "from": "Notification API and renderer",
+          "to": "Notification store",
+          "kind": "scrive",
+          "data": "Update the selected notification store",
+          "cite": "packages/@mantine/notifications/src/notifications.store.ts:146",
+          "has": "updateNotificationsState(store"
+        },
+        {
+          "from": "Notification store",
+          "to": "Notification API and renderer",
+          "kind": "legge",
+          "data": "Subscribe to live notification data",
+          "cite": "packages/@mantine/notifications/src/Notifications.tsx:183",
+          "has": "useNotifications(store)"
+        },
+        {
+          "from": "Notification API and renderer",
+          "to": "React developer",
+          "kind": "trasferisce",
+          "data": "Render a notification container",
+          "cite": "packages/@mantine/notifications/src/Notifications.tsx:472",
+          "has": "<NotificationContainer"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "A consumer event calls showNotification."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Notification API and renderer",
+          "what": "The notification renderer subscribes to state and displays the selected message."
+        }
+      ]
+    },
+    {
+      "name": "Browse documentation and component examples",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "React developer",
+        "Documentation search",
+        "Mantine documentation",
+        "Theme and provider",
+        "Mantine help centre"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Documentation search",
+          "kind": "attiva",
+          "data": "Use the documentation Spotlight widget",
+          "cite": "apps/mantine.dev/src/components/Search/Search.tsx:63",
+          "has": "<Spotlight"
+        },
+        {
+          "from": "Documentation search",
+          "to": "Mantine documentation",
+          "kind": "attiva",
+          "data": "Navigate to a matching docs page",
+          "cite": "apps/mantine.dev/src/components/Search/Search.tsx:59",
+          "has": "router.push(page.slug)"
+        },
+        {
+          "from": "Mantine documentation",
+          "to": "Theme and provider",
+          "kind": "chiama",
+          "data": "Wrap docs pages in the shared Mantine theme",
+          "cite": "apps/mantine.dev/src/pages/_app.tsx:85",
+          "has": "<MantineProvider theme={theme}"
+        },
+        {
+          "from": "Mantine documentation",
+          "to": "React developer",
+          "kind": "trasferisce",
+          "data": "Render the Button example on its MDX page",
+          "cite": "apps/mantine.dev/src/pages/core/button.mdx:9",
+          "has": "<Demo data={ButtonDemos.configurator}"
+        },
+        {
+          "from": "Mantine help centre",
+          "to": "React developer",
+          "kind": "trasferisce",
+          "data": "Serve the separate contributor help article",
+          "cite": "apps/help.mantine.dev/src/pages/q/how-can-i-contribute.mdx:7",
+          "has": "how-can-i-contribute"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer browses a component in the docs or opens the site search."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mantine documentation",
+          "what": "A selected search result opens its MDX page and the embedded component demo uses the shared theme."
+        }
+      ]
+    },
+    {
+      "name": "Explore source components in Storybook",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "React developer",
+        "Storybook component catalogue",
+        "Theme and provider"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Storybook component catalogue",
+          "kind": "attiva",
+          "data": "Start the Storybook development server",
+          "cite": "package.json:29",
+          "has": "storybook dev -p 2356"
+        },
+        {
+          "from": "Theme and provider",
+          "to": "Storybook component catalogue",
+          "kind": "legge",
+          "data": "Discover source stories in the component packages",
+          "cite": ".storybook/main.ts:12",
+          "has": "packages/@mantine/*/src/**/"
+        },
+        {
+          "from": "Storybook component catalogue",
+          "to": "React developer",
+          "kind": "trasferisce",
+          "data": "Expose the configured story list in the browser catalogue",
+          "cite": ".storybook/main.ts:32",
+          "has": "stories: storiesPath"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "avvio di un processo",
+          "what": "The contributor runs the Storybook development command."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Storybook component catalogue",
+          "what": "Storybook discovers source stories for the selected component or the full catalogue."
+        }
+      ]
+    },
+    {
+      "name": "Build packages and generate documentation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "React developer",
+        "Package build pipeline",
+        "Theme and provider",
+        "Generated documentation data",
+        "Mantine documentation",
+        "Open Collective"
+      ],
+      "arrows": [
+        {
+          "from": "React developer",
+          "to": "Package build pipeline",
+          "kind": "chiama",
+          "data": "Dispatch a package build",
+          "cite": "package.json:44",
+          "has": "tsx scripts/build"
+        },
+        {
+          "from": "Package build pipeline",
+          "to": "Theme and provider",
+          "kind": "trasferisce",
+          "data": "Compile package runtime code",
+          "cite": "scripts/build/build-package.ts:120",
+          "has": "compile(config)"
+        },
+        {
+          "from": "Generated documentation data",
+          "to": "Mantine documentation",
+          "kind": "trasferisce",
+          "data": "Generate declaration data for the docs build",
+          "cite": "scripts/docgen/index.ts:5",
+          "has": "generateDeclarations({"
+        },
+        {
+          "from": "Mantine documentation",
+          "to": "Generated documentation data",
+          "kind": "scrive",
+          "data": "Generate the public documentation datasets before next build",
+          "cite": "package.json:36",
+          "has": "npm run compile:llm && npm run compile:mcp"
+        },
+        {
+          "from": "Generated documentation data",
+          "to": "Open Collective",
+          "kind": "chiama",
+          "data": "Fetch public sponsor metadata during the docs workflow",
+          "cite": "scripts/docs/sponsors.ts:21",
+          "has": "opencollective.com/mantinedev/members/all.json"
+        }
+      ],
+      "entries": [
+        {
+          "node": "React developer",
+          "kind": "avvio di un processo",
+          "what": "The root scripts build the public packages and generate data before a docs export."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mantine documentation",
+          "what": "Generated data feeds the documentation build, while the package pipeline emits libraries and styles."
+        }
+      ]
+    },
+    {
+      "name": "Retrieve documentation over MCP",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico",
+        "funzionale"
+      ],
+      "nodes": [
+        "Documentation MCP client",
+        "Mantine documentation MCP server",
+        "Published Mantine MCP data"
+      ],
+      "arrows": [
+        {
+          "from": "Documentation MCP client",
+          "to": "Mantine documentation MCP server",
+          "kind": "chiama",
+          "data": "Invoke the documentation service through the stdio transport",
+          "cite": "packages/@mantine/mcp-server/src/server.ts:11",
+          "has": "serveStdio("
+        },
+        {
+          "from": "Mantine documentation MCP server",
+          "to": "Published Mantine MCP data",
+          "kind": "chiama",
+          "data": "Load documentation JSON with a timeout",
+          "cite": "packages/@mantine/mcp-server/src/data-client.ts:67",
+          "has": "fetch(url, { signal: controller.signal, headers })"
+        },
+        {
+          "from": "Published Mantine MCP data",
+          "to": "Mantine documentation MCP server",
+          "kind": "trasferisce",
+          "data": "Parse the returned JSON and preserve its ETag",
+          "cite": "packages/@mantine/mcp-server/src/data-client.ts:77",
+          "has": "await response.json()"
+        },
+        {
+          "from": "Mantine documentation MCP server",
+          "to": "Documentation MCP client",
+          "kind": "trasferisce",
+          "data": "Return ranked documentation results",
+          "cite": "packages/@mantine/mcp-server/src/tools.ts:46",
+          "has": "text(await client.search(args))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Documentation MCP client",
+          "kind": "avvio di un processo",
+          "what": "An MCP host launches the package on a stdio channel."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Documentation MCP client",
+          "what": "The requested doc, prop shape, or matching item is returned from the indexed data."
+        }
+      ]
+    },
+    {
+      "name": "Validate a pull request",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Mantine monorepo",
+        "Package build pipeline",
+        "Generated documentation data",
+        "Repository checks and Jest"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Mantine monorepo",
+          "kind": "attiva",
+          "data": "Install the Yarn workspace",
+          "cite": ".github/workflows/npm_test.yml:27",
+          "has": "run: yarn"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Package build pipeline",
+          "kind": "attiva",
+          "data": "Build all public packages",
+          "cite": ".github/workflows/npm_test.yml:31",
+          "has": "npm run build all"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Generated documentation data",
+          "kind": "attiva",
+          "data": "Compile LLM and MCP docs data",
+          "cite": ".github/workflows/npm_test.yml:35",
+          "has": "npm run compile:llm && npm run compile:mcp"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Repository checks and Jest",
+          "kind": "attiva",
+          "data": "Run root test scripts",
+          "cite": ".github/workflows/npm_test.yml:37",
+          "has": "npm test"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A pull request schedules the root CI workflow."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Repository checks and Jest",
+          "what": "The workflow checks generated package entry points, documentation data, lint, types and Jest assertions."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/help.mantine.dev",
+      "manifest": "apps/help.mantine.dev/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/mantine.dev",
+      "manifest": "apps/mantine.dev/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@docs/demos",
+      "manifest": "packages/@docs/demos/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@docs/styles-api",
+      "manifest": "packages/@docs/styles-api/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine-tests/core",
+      "manifest": "packages/@mantine-tests/core/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine-tests/dates",
+      "manifest": "packages/@mantine-tests/dates/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/carousel",
+      "manifest": "packages/@mantine/carousel/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/charts",
+      "manifest": "packages/@mantine/charts/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/code-highlight",
+      "manifest": "packages/@mantine/code-highlight/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/colors-generator",
+      "manifest": "packages/@mantine/colors-generator/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/core",
+      "manifest": "packages/@mantine/core/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/dates",
+      "manifest": "packages/@mantine/dates/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/dropzone",
+      "manifest": "packages/@mantine/dropzone/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/emoji",
+      "manifest": "packages/@mantine/emoji/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/emotion",
+      "manifest": "packages/@mantine/emotion/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/form",
+      "manifest": "packages/@mantine/form/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/hooks",
+      "manifest": "packages/@mantine/hooks/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/lightbox",
+      "manifest": "packages/@mantine/lightbox/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/mcp-server",
+      "manifest": "packages/@mantine/mcp-server/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/modals",
+      "manifest": "packages/@mantine/modals/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/notifications",
+      "manifest": "packages/@mantine/notifications/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/nprogress",
+      "manifest": "packages/@mantine/nprogress/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/schedule",
+      "manifest": "packages/@mantine/schedule/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/spotlight",
+      "manifest": "packages/@mantine/spotlight/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/store",
+      "manifest": "packages/@mantine/store/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/tiptap",
+      "manifest": "packages/@mantine/tiptap/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantine/vanilla-extract",
+      "manifest": "packages/@mantine/vanilla-extract/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantinex/colors-generator",
+      "manifest": "packages/@mantinex/colors-generator/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantinex/demo",
+      "manifest": "packages/@mantinex/demo/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantinex/dev-icons",
+      "manifest": "packages/@mantinex/dev-icons/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantinex/mantine-header",
+      "manifest": "packages/@mantinex/mantine-header/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantinex/mantine-logo",
+      "manifest": "packages/@mantinex/mantine-logo/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/@mantinex/mantine-meta",
+      "manifest": "packages/@mantinex/mantine-meta/package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Consumer usage",
+      "why": "The library provides reusable React components and hooks. Their application's runtime and remote services are chosen by the consumer."
+    }
+  ]
+}
