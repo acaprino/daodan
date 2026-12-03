@@ -1,0 +1,669 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "bubbletea-lib",
+  "modules": [
+    {
+      "name": "charm.land/bubbletea/v2",
+      "root": ".",
+      "tool": "go",
+      "manifest": "go.mod",
+      "lockfile": "go.sum",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.0",
+          "declared_in": "go.mod:5"
+        }
+      ],
+      "technologies": [
+        "ansi",
+        "bubbletea",
+        "cancelreader",
+        "colorprofile",
+        "go",
+        "go-colorful",
+        "ultraviolet"
+      ]
+    },
+    {
+      "name": "examples",
+      "root": "examples",
+      "tool": "go",
+      "manifest": "examples/go.mod",
+      "lockfile": "examples/go.sum",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.26.7",
+          "declared_in": "examples/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "ansi",
+        "bubbles",
+        "bubbletea",
+        "colorprofile",
+        "glamour",
+        "go",
+        "go-colorful",
+        "harmonica",
+        "ksuid",
+        "lipgloss"
+      ]
+    },
+    {
+      "name": "tutorial",
+      "root": "tutorials",
+      "tool": "go",
+      "manifest": "tutorials/go.mod",
+      "lockfile": "tutorials/go.sum",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.24.2",
+          "declared_in": "tutorials/go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "go1.24.10",
+          "declared_in": "tutorials/go.mod:5"
+        }
+      ],
+      "technologies": [
+        "bubbletea",
+        "go"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "examples",
+      "to": "charm.land/bubbletea/v2",
+      "kind": "replace",
+      "declared_in": "examples/go.mod:5",
+      "at": "examples/go.mod:5"
+    },
+    {
+      "from": "tutorial",
+      "to": "charm.land/bubbletea/v2",
+      "kind": "replace",
+      "declared_in": "tutorials/go.mod:29",
+      "at": "tutorials/go.mod:29"
+    }
+  ],
+  "externals": [
+    {
+      "name": "GitHub API",
+      "registry": "github",
+      "declared_in": "examples/autocomplete/main.go:32",
+      "type": "servizio o API"
+    },
+    {
+      "name": "Charm website",
+      "declared_in": "examples/http/main.go:14",
+      "type": "servizio o API"
+    },
+    {
+      "name": "Codecov",
+      "registry": "codecov",
+      "declared_in": ".github/workflows/coverage.yml:26",
+      "type": "servizio o API"
+    },
+    {
+      "name": "User-supplied HTTP URL",
+      "type": "servizio o API",
+      "declared_in": "examples/progress-download/main.go:43",
+      "what": "The progress-download example fetches the URL selected by the user."
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "examples",
+        "name": "altscreen-toggle",
+        "at": "examples/altscreen-toggle/main.go:79"
+      },
+      {
+        "module": "examples",
+        "name": "autocomplete",
+        "at": "examples/autocomplete/main.go:16"
+      },
+      {
+        "module": "examples",
+        "name": "canvas",
+        "at": "examples/canvas/main.go:90"
+      },
+      {
+        "module": "examples",
+        "name": "capability",
+        "at": "examples/capability/main.go:59"
+      },
+      {
+        "module": "examples",
+        "name": "cellbuffer",
+        "at": "examples/cellbuffer/main.go:194"
+      },
+      {
+        "module": "examples",
+        "name": "chat",
+        "at": "examples/chat/main.go:18"
+      },
+      {
+        "module": "examples",
+        "name": "clickable",
+        "at": "examples/clickable/main.go:342"
+      },
+      {
+        "module": "examples",
+        "name": "colorprofile",
+        "at": "examples/colorprofile/main.go:46"
+      },
+      {
+        "module": "examples",
+        "name": "composable-views",
+        "at": "examples/composable-views/main.go:157"
+      },
+      {
+        "module": "examples",
+        "name": "cursor-style",
+        "at": "examples/cursor-style/main.go:73"
+      },
+      {
+        "module": "examples",
+        "name": "debounce",
+        "at": "examples/debounce/main.go:61"
+      },
+      {
+        "module": "examples",
+        "name": "doom-fire",
+        "at": "examples/doom-fire/main.go:128"
+      },
+      {
+        "module": "examples",
+        "name": "dynamic-textarea",
+        "at": "examples/dynamic-textarea/main.go:12"
+      },
+      {
+        "module": "examples",
+        "name": "exec",
+        "at": "examples/exec/main.go:63"
+      },
+      {
+        "module": "examples",
+        "name": "eyes",
+        "at": "examples/eyes/main.go:46"
+      },
+      {
+        "module": "examples",
+        "name": "file-picker",
+        "at": "examples/file-picker/main.go:85"
+      },
+      {
+        "module": "examples",
+        "name": "focus-blur",
+        "at": "examples/focus-blur/main.go:11"
+      },
+      {
+        "module": "examples",
+        "name": "fullscreen",
+        "at": "examples/fullscreen/main.go:18"
+      },
+      {
+        "module": "examples",
+        "name": "glamour",
+        "at": "examples/glamour/main.go:136"
+      },
+      {
+        "module": "examples",
+        "name": "help",
+        "at": "examples/help/main.go:133"
+      },
+      {
+        "module": "examples",
+        "name": "http",
+        "at": "examples/http/main.go:27"
+      },
+      {
+        "module": "examples",
+        "name": "isbn-form",
+        "at": "examples/isbn-form/main.go:15"
+      },
+      {
+        "module": "examples",
+        "name": "keyboard-enhancements",
+        "at": "examples/keyboard-enhancements/main.go:103"
+      },
+      {
+        "module": "examples",
+        "name": "list-default",
+        "at": "examples/list-default/main.go:52"
+      },
+      {
+        "module": "examples",
+        "name": "list-fancy",
+        "at": "examples/list-fancy/main.go:218"
+      },
+      {
+        "module": "examples",
+        "name": "list-simple",
+        "at": "examples/list-simple/main.go:146"
+      },
+      {
+        "module": "examples",
+        "name": "mouse",
+        "at": "examples/mouse/main.go:12"
+      },
+      {
+        "module": "examples",
+        "name": "package-manager",
+        "at": "examples/package-manager/main.go:126"
+      },
+      {
+        "module": "examples",
+        "name": "pager",
+        "at": "examples/pager/main.go:118"
+      },
+      {
+        "module": "examples",
+        "name": "paginator",
+        "at": "examples/paginator/main.go:94"
+      },
+      {
+        "module": "examples",
+        "name": "pipe",
+        "at": "examples/pipe/main.go:20"
+      },
+      {
+        "module": "examples",
+        "name": "prevent-quit",
+        "at": "examples/prevent-quit/main.go:22"
+      },
+      {
+        "module": "examples",
+        "name": "print-key",
+        "at": "examples/print-key/main.go:46"
+      },
+      {
+        "module": "examples",
+        "name": "program-resume",
+        "at": "examples/program-resume/main.go:71"
+      },
+      {
+        "module": "examples",
+        "name": "program-status",
+        "at": "examples/program-status/main.go:89"
+      },
+      {
+        "module": "examples",
+        "name": "progress-animated",
+        "at": "examples/progress-animated/main.go:28"
+      },
+      {
+        "module": "examples",
+        "name": "progress-bar",
+        "at": "examples/progress-bar/main.go:60"
+      },
+      {
+        "module": "examples",
+        "name": "progress-download",
+        "at": "examples/progress-download/main.go:53"
+      },
+      {
+        "module": "examples",
+        "name": "progress-static",
+        "at": "examples/progress-static/main.go:41"
+      },
+      {
+        "module": "examples",
+        "name": "query-term",
+        "at": "examples/query-term/main.go:97"
+      },
+      {
+        "module": "examples",
+        "name": "realtime",
+        "at": "examples/realtime/main.go:80"
+      },
+      {
+        "module": "examples",
+        "name": "result",
+        "at": "examples/result/main.go:72"
+      },
+      {
+        "module": "examples",
+        "name": "send-msg",
+        "at": "examples/send-msg/main.go:104"
+      },
+      {
+        "module": "examples",
+        "name": "sequence",
+        "at": "examples/sequence/main.go:66"
+      },
+      {
+        "module": "examples",
+        "name": "set-terminal-color",
+        "at": "examples/set-terminal-color/main.go:187"
+      },
+      {
+        "module": "examples",
+        "name": "set-window-title",
+        "at": "examples/set-window-title/main.go:37"
+      },
+      {
+        "module": "examples",
+        "name": "simple",
+        "at": "examples/simple/main.go:14"
+      },
+      {
+        "module": "examples",
+        "name": "space",
+        "at": "examples/space/main.go:126"
+      },
+      {
+        "module": "examples",
+        "name": "spinner",
+        "at": "examples/spinner/main.go:67"
+      },
+      {
+        "module": "examples",
+        "name": "spinners",
+        "at": "examples/spinners/main.go:31"
+      },
+      {
+        "module": "examples",
+        "name": "splash",
+        "at": "examples/splash/main.go:170"
+      },
+      {
+        "module": "examples",
+        "name": "split-editors",
+        "at": "examples/split-editors/main.go:230"
+      },
+      {
+        "module": "examples",
+        "name": "stopwatch",
+        "at": "examples/stopwatch/main.go:73"
+      },
+      {
+        "module": "examples",
+        "name": "suspend",
+        "at": "examples/suspend/main.go:49"
+      },
+      {
+        "module": "examples",
+        "name": "table-resize",
+        "at": "examples/table-resize/main.go:55"
+      },
+      {
+        "module": "examples",
+        "name": "table",
+        "at": "examples/table/main.go:49"
+      },
+      {
+        "module": "examples",
+        "name": "tabs",
+        "at": "examples/tabs/main.go:121"
+      },
+      {
+        "module": "examples",
+        "name": "textarea",
+        "at": "examples/textarea/main.go:15"
+      },
+      {
+        "module": "examples",
+        "name": "textinput",
+        "at": "examples/textinput/main.go:14"
+      },
+      {
+        "module": "examples",
+        "name": "textinputs",
+        "at": "examples/textinputs/main.go:191"
+      },
+      {
+        "module": "examples",
+        "name": "timer",
+        "at": "examples/timer/main.go:93"
+      },
+      {
+        "module": "examples",
+        "name": "tui-daemon-combo",
+        "at": "examples/tui-daemon-combo/main.go:23"
+      },
+      {
+        "module": "examples",
+        "name": "vanish",
+        "at": "examples/vanish/main.go:31"
+      },
+      {
+        "module": "examples",
+        "name": "views",
+        "at": "examples/views/main.go:43"
+      },
+      {
+        "module": "examples",
+        "name": "window-size",
+        "at": "examples/window-size/main.go:11"
+      },
+      {
+        "module": "tutorial",
+        "name": "basics",
+        "at": "tutorials/basics/main.go:84"
+      },
+      {
+        "module": "tutorial",
+        "name": "commands",
+        "at": "tutorials/commands/main.go:73"
+      }
+    ],
+    "test": [
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestEvery",
+        "at": "commands_test.go:8"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestCursedRendererEnablesUnicodeModeForGraphemeWidth",
+        "at": "cursed_renderer_test.go:15"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestTeaExec",
+        "at": "exec_test.go:55"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestLogToFile",
+        "at": "logging_test.go:11"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestOptions",
+        "at": "options_test.go:11"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestCursedRenderer_programResume",
+        "at": "programresume_test.go:47"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestCursedRenderer_programStatus",
+        "at": "programstatus_test.go:12"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestProgramQuitUnstarted",
+        "at": "quit_lifecycle_test.go:41"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestRendererStopsTickingWhenIdle",
+        "at": "renderer_park_test.go:205"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestViewModel",
+        "at": "screen_test.go:61"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestShutdownWaitsForCancelableInput",
+        "at": "shutdown_input_test.go:25"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestHandleSignalsReturnsAfterContextCancelDuringPendingSend",
+        "at": "signals_test.go:18"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestTeaModel",
+        "at": "tea_test.go:74"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestRunDefaultInputWASM",
+        "at": "tea_webasm_test.go:13"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestDrainQueryReplies",
+        "at": "tty_drain_test.go:82"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestReleaseRestoreTerminalClosesCancelReader",
+        "at": "tty_linux_test.go:50"
+      },
+      {
+        "module": "charm.land/bubbletea/v2",
+        "name": "TestFallbackDimensions",
+        "at": "tty_test.go:31"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "module": "examples",
+      "method": "GET",
+      "target": "https://api.github.com/orgs/charmbracelet/repos",
+      "at": "examples/autocomplete/main.go:43",
+      "to": "GitHub API",
+      "caller": "examples/autocomplete/main.go:43"
+    },
+    {
+      "module": "examples",
+      "method": "GET",
+      "target": "https://charm.sh/",
+      "at": "examples/http/main.go:75",
+      "to": "Charm website",
+      "caller": "examples/http/main.go:75"
+    },
+    {
+      "module": "tutorial",
+      "method": "GET",
+      "target": "https://charm.sh/",
+      "at": "tutorials/commands/main.go:21",
+      "to": "Charm website",
+      "caller": "tutorials/commands/main.go:21"
+    },
+    {
+      "module": "examples",
+      "method": "GET",
+      "target": "dynamic --url flag",
+      "at": "examples/progress-download/main.go:43",
+      "to": "User-supplied HTTP URL",
+      "caller": "examples/progress-download/main.go:43"
+    }
+  ],
+  "stores": {
+    "log_and_trace_files": {
+      "kind": "filesystem",
+      "writes": [
+        "logging.go:37",
+        "tea.go:1109",
+        "tea.go:1496",
+        "tea.go:1528",
+        "examples/progress-download/main.go:77"
+      ],
+      "reads": []
+    },
+    "pager_sample_file": {
+      "kind": "filesystem",
+      "writes": [],
+      "reads": [
+        "examples/pager/main.go:120"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "go.mod",
+      "what": "Root Go module manifest (charm.land/bubbletea/v2)"
+    },
+    {
+      "at": "examples/go.mod",
+      "what": "Examples Go module manifest with local replace directive"
+    },
+    {
+      "at": "tutorials/go.mod",
+      "what": "Tutorials Go module manifest (module tutorial) with local replace directive"
+    },
+    {
+      "at": "Taskfile.yaml",
+      "what": "Task runner defining lint, test, release, and fetch-tags tasks"
+    },
+    {
+      "at": ".golangci.yml",
+      "what": "golangci-lint v2 linter and formatter configuration"
+    },
+    {
+      "at": ".goreleaser.yml",
+      "what": "GoReleaser v2 config including remote charmbracelet/meta/main/goreleaser-lib.yaml"
+    },
+    {
+      "at": ".github/workflows/build.yml",
+      "what": "CI workflow for native reusable builds and wasip1/js WASM tests and example builds"
+    },
+    {
+      "at": ".github/workflows/coverage.yml",
+      "what": "CI workflow running race coverage tests and uploading coverage.txt to Codecov"
+    },
+    {
+      "at": ".github/workflows/examples.yml",
+      "what": "CI workflow tidying examples/ and tutorials/ Go modules"
+    },
+    {
+      "at": ".github/workflows/lint.yml",
+      "what": "CI workflow delegating golangci-lint to charmbracelet/meta"
+    },
+    {
+      "at": ".github/workflows/release.yml",
+      "what": "CI workflow delegating tag releases to charmbracelet/meta goreleaser workflow"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No active tests in examples or tutorial modules",
+      "why": "examples/simple/main_test.go is completely wrapped in a /* ... */ block comment, and tutorials/ contains no *_test.go files."
+    },
+    {
+      "what": "No HTTP routes or databases",
+      "why": "Bubble Tea is a Go terminal UI framework library and collection of standalone TUI examples; it exposes no HTTP server routes or database schemas."
+    },
+    {
+      "what": "External reusable CI workflows and GoReleaser template",
+      "why": ".github/workflows/build.yml, lint.yml, release.yml, dependabot-sync.yml, lint-sync.yml, and .goreleaser.yml delegate to charmbracelet/meta outside this repository."
+    }
+  ]
+}
