@@ -1,0 +1,886 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "flow-launcher",
+  "commit": "282500d336abd0b349175ecc52d09f38110bc0f0",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "Flow Launcher"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:66",
+      "has": "winget install \"Flow Launcher\"",
+      "what": "Installs the published Windows app through Winget.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "windows",
+      "interface": "Launcher window"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "Flow-Launcher"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:72",
+      "has": "scoop install Flow-Launcher",
+      "what": "Installs the published Windows app through Scoop.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "windows",
+      "interface": "Launcher window"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "Flow-Launcher"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:78",
+      "has": "choco install Flow-Launcher",
+      "what": "Installs the published Windows app through Chocolatey.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "windows",
+      "interface": "Launcher window"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "Microsoft.DotNet.SDK.9"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:442",
+      "has": "winget install Microsoft.DotNet.SDK.9",
+      "what": "Installs the documented .NET 9 development SDK.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "nuget",
+        "restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dotnet.yml:44",
+      "has": "nuget restore",
+      "what": "Restores packages for Flow.Launcher.sln.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "NuGet CLI",
+            "at": ".github/workflows/dotnet.yml:44"
+          }
+        ]
+      },
+      "also_in": [
+        "appveyor.yml:32"
+      ],
+      "env": {
+        "NUGET_CERT_REVOCATION_MODE": "offline"
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "-g",
+        "vpk"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dotnet.yml:42",
+      "has": "dotnet tool install -g vpk",
+      "what": "Installs the vpk CLI in the Workflow runner.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Flow.Launcher.Test",
+      "root": ".",
+      "argv": [
+        "sc",
+        "config",
+        "WSearch",
+        "start=",
+        "auto"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dotnet.yml:49",
+      "has": "sc config WSearch start= auto",
+      "what": "Configures the Windows Search service to start automatically on the CI runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows service control privileges",
+            "at": ".github/workflows/dotnet.yml:49"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Flow.Launcher.Test",
+      "root": ".",
+      "argv": [
+        "net",
+        "start",
+        "WSearch"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dotnet.yml:50",
+      "has": "net start WSearch",
+      "what": "Starts the Windows Search service needed by Explorer coverage.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sc",
+            "config",
+            "WSearch",
+            "start=",
+            "auto"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:49"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "--no-restore",
+        "-c",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dotnet.yml:46",
+      "has": "dotnet build --no-restore -c Release",
+      "what": "Builds the .NET 9 Windows solution and its bundled plugins using restored packages.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "surface": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:44"
+        }
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Flow.Launcher.Test",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--no-build",
+        "--verbosity",
+        "normal",
+        "-c",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dotnet.yml:52",
+      "has": "dotnet test --no-build",
+      "what": "Runs the NUnit test project after the solution build. Explorer tests require WSearch.",
+      "in_daodan": "not measured",
+      "runner": "NUnit",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ],
+        "services": [
+          {
+            "name": "Windows Search (WSearch)",
+            "at": "Flow.Launcher.Test/Plugins/ExplorerTest.cs:19"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "--no-restore",
+            "-c",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:46"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sc",
+            "config",
+            "WSearch",
+            "start=",
+            "auto"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:49"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "net",
+            "start",
+            "WSearch"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:50"
+        }
+      ],
+      "note": "The same suite also includes unit coverage."
+    },
+    {
+      "kind": "tests",
+      "unit": "Flow.Launcher.Test",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--no-build",
+        "-c",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:45",
+      "has": "dotnet test --no-build -c Release",
+      "what": "Runs the Release NUnit suite in AppVeyor after the solution build.",
+      "in_daodan": "not measured",
+      "runner": "NUnit",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ],
+        "services": [
+          {
+            "name": "Windows Search (WSearch)",
+            "at": "Flow.Launcher.Test/Plugins/ExplorerTest.cs:19"
+          }
+        ]
+      },
+      "note": "The AppVeyor file leaves service initialization to the runner environment."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "powershell",
+        "-File",
+        ".\\Scripts\\post_build.ps1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/dotnet.yml:55",
+      "has": ".\\Scripts\\post_build.ps1",
+      "what": "Publishes a self-contained win-x64 build, creates the Squirrel installer and produces the portable ZIP.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "surface": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "--no-restore",
+            "-c",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:46"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          },
+          {
+            "name": "Windows PowerShell and restored Squirrel.Windows 1.9.0",
+            "at": "Scripts/post_build.ps1:36"
+          }
+        ]
+      },
+      "also_in": [
+        "appveyor.yml:47"
+      ],
+      "note": "The script reads a version from its environment or the compiled DLL. CI builds the solution before invoking this package stage."
+    },
+    {
+      "kind": "starts",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "Flow.Launcher/Flow.Launcher.csproj",
+        "--configuration",
+        "Debug",
+        "--no-build"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "Flow.Launcher/Flow.Launcher.csproj:7",
+        "Flow.Launcher/Flow.Launcher.csproj:22",
+        "Flow.Launcher/App.xaml.cs:129",
+        "Flow.Launcher.sln"
+      ],
+      "why": "The WPF project defines the startup object. Building the solution first includes the bundled plugin projects.",
+      "what": "Starts the locally built launcher and bundled plugins on Windows.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "Flow.Launcher.sln",
+            "-c",
+            "Debug"
+          ],
+          "rests_on": [
+            "Flow.Launcher.sln",
+            "Flow.Launcher/Flow.Launcher.csproj:17"
+          ]
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      },
+      "surface": "windows",
+      "interface": "Launcher window"
+    },
+    {
+      "kind": "debug",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "README.md:434",
+        "README.md:438",
+        "Flow.Launcher/Flow.Launcher.csproj:17",
+        "Flow.Launcher.sln"
+      ],
+      "why": "The development guide specifies Visual Studio 2022 and .NET 9. The source solution exposes a Debug WPF startup project.",
+      "what": "Opens the WPF startup project for debugging in Visual Studio.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "visual-studio",
+        "solution": "Flow.Launcher.sln",
+        "project": "Flow.Launcher",
+        "configuration": "Debug",
+        "action": "debug"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 17.12+ and .NET 9 SDK",
+            "at": "README.md:438"
+          }
+        ]
+      },
+      "surface": "windows",
+      "interface": "Launcher window"
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.BrowserBookmark",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Flow.Launcher.Plugin.BrowserBookmark.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.BrowserBookmark"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:45",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled BrowserBookmark plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Calculator",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.Calculator/Flow.Launcher.Plugin.Calculator.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.Calculator"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:68",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled Calculator plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Explorer",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.Explorer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:91",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled Explorer plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.PluginIndicator",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.PluginIndicator/Flow.Launcher.Plugin.PluginIndicator.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.PluginIndicator"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:114",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled PluginIndicator plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.PluginsManager",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.PluginsManager/Flow.Launcher.Plugin.PluginsManager.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.PluginsManager"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:137",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled PluginsManager plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.ProcessKiller",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.ProcessKiller/Flow.Launcher.Plugin.ProcessKiller.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.ProcessKiller"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:160",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled ProcessKiller plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Program",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.Program/Flow.Launcher.Plugin.Program.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.Program"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:183",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled Program plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Shell",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.Shell/Flow.Launcher.Plugin.Shell.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.Shell"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:206",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled Shell plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Sys",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.Sys/Flow.Launcher.Plugin.Sys.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.Sys"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:229",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled Sys plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Url",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.Url/Flow.Launcher.Plugin.Url.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.Url"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:252",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled Url plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.WebSearch",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.WebSearch/Flow.Launcher.Plugin.WebSearch.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.WebSearch"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:275",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled WebSearch plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.WindowsSettings",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Flow.Launcher.Plugin.WindowsSettings.csproj",
+        "-c",
+        "Release",
+        "-o",
+        "Flow.Launcher.Plugin.WindowsSettings"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:298",
+      "has": "dotnet publish",
+      "what": "Publishes the bundled WindowsSettings plugin for its separate package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": ".github/workflows/dotnet.yml:34"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "FlowVersion",
+      "unit": "Flow.Launcher",
+      "units": [
+        "Flow.Launcher"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Scripts/post_build.ps1:8",
+        "Scripts/post_build.ps1:12"
+      ],
+      "default_in": "Scripts/post_build.ps1:9",
+      "used_for": [
+        "builds"
+      ],
+      "what": "Release version override. Without it the packaging script reads the compiled assembly version."
+    },
+    {
+      "name": "NUGET_CERT_REVOCATION_MODE",
+      "unit": null,
+      "units": [
+        "Flow.Launcher"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/dotnet.yml:44"
+      ],
+      "default_in": ".github/workflows/dotnet.yml:20",
+      "used_for": [
+        "prepares"
+      ],
+      "what": "NuGet restore setting supplied by the GitHub Actions runner."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "Flow.Launcher.Core",
+      "what": "Only the WPF launcher starts as a separate desktop app.",
+      "why": "The core, infrastructure, plugin SDK and bundled plugin projects build as libraries; the NUnit project runs via dotnet test."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "Flow.Launcher",
+      "what": "Third-party plugin runtime installation varies by plugin.",
+      "why": "The checkout provides the plugin host, Python/Node settings and catalog links, while plugin-specific launch dependencies live outside the solution."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "External release publication uses managed credentials.",
+      "why": "The release deployment jobs invoke package registry and repository publishing services."
+    },
+    {
+      "class": "no_login",
+      "unit": "Flow.Launcher",
+      "what": "No sign-in for the local launcher.",
+      "why": "The mapped flows use desktop settings and public update endpoints. External plugins can implement their own integrations."
+    }
+  ]
+}

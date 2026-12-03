@@ -1,0 +1,477 @@
+{
+ "case": "files-winui",
+ "root": "files-winui",
+ "scope": "sistema",
+ "commit": "0876258a61b1fbb96bf29543b4327e50195352e6",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Files desktop app",
+   "type": "applicazione",
+   "members": [
+    "src/Files.App/Program.cs",
+    "src/Files.App/App.xaml.cs",
+    "src/Files.App/Package.appxmanifest"
+   ],
+   "what": "WinUI application entry and Windows activation.",
+   "proof": [
+    {
+     "at": "src/Files.App/Program.cs:153",
+     "has": "Application.Start"
+    }
+   ]
+  },
+  {
+   "name": "File browser and settings",
+   "type": "schermata",
+   "members": [
+    "src/Files.App/Views",
+    "src/Files.App/ViewModels",
+    "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs"
+   ],
+   "what": "File navigation and setting preferences from the WinUI interface.",
+   "proof": [
+    {
+     "at": "src/Files.App/App.xaml.cs:168",
+     "has": "MainWindow.Instance.ShowMainPage"
+    }
+   ]
+  },
+  {
+   "name": "Files COM server",
+   "type": "applicazione",
+   "members": [
+    "src/Files.App.Server/Program.cs",
+    "src/Files.App.Server/Services",
+    "src/Files.App.Server/Settings"
+   ],
+   "what": "Out-of-process WinRT service activates managed components and persists per-package settings.",
+   "proof": [
+    {
+     "at": "src/Files.App.Server/Program.cs:73",
+     "has": "RoRegisterActivationFactories"
+    }
+   ]
+  },
+  {
+   "name": "Storage and shell integration",
+   "type": "funzionalità",
+   "members": [
+    "src/Files.Storage",
+    "src/Files.App.OpenDialog",
+    "src/Files.App.SaveDialog",
+    "src/Files.App.Launcher"
+   ],
+   "what": "Storage abstractions and native Windows shell components, including the launcher and Open/Save dialogs.",
+   "proof": [
+    {
+     "at": "src/Files.App.Launcher/FilesLauncher.cpp:39",
+     "has": "WINAPI WinMain"
+    }
+   ]
+  },
+  {
+   "name": "Interaction test automation",
+   "type": "altro",
+   "members": [
+    "tests/Files.InteractionTests",
+    "tests/Files.App.UITests",
+    ".github/workflows"
+   ],
+   "what": "Solution validation packages the Windows app and runs Appium interaction tests.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:351",
+     "has": "dotnet test"
+    }
+   ]
+  },
+  {
+   "name": "Windows user",
+   "type": "attore",
+   "position": "external",
+   "what": "Opens the desktop file manager and uses its views.",
+   "proof": [
+    {
+     "at": "src/Files.App/App.xaml.cs:168",
+     "has": "ShowMainPage"
+    }
+   ]
+  },
+  {
+   "name": "Windows desktop",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Provides WinUI windows, packaged activation and the COM runtime.",
+   "proof": [
+    {
+     "at": "src/Files.App.Server/Program.cs:42",
+     "has": "RoInitialize"
+    }
+   ]
+  },
+  {
+   "name": "Package-local settings files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Holds settings files in the server package local folder.",
+   "proof": [
+    {
+     "at": "src/Files.App.Server/Settings/SettingsStore.cs:35",
+     "has": "ApplicationData.Current.LocalFolder.Path"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Builds and tests the Windows artifacts.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:10",
+     "has": "name: Files CI"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "Windows CI and release automation",
+   "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "Windows filesystem",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Supplies local file and folder entries requested by the browser.",
+   "proof": [
+    {
+     "at": "src/Files.App/ViewModels/ShellViewModel.cs:2470",
+     "has": "FindFirstFileExFromAppSafe"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "Windows file browser startup",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Windows desktop",
+    "Files desktop app",
+    "File browser and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Windows desktop",
+     "kind": "attiva",
+     "data": "Launch the file manager",
+     "cite": "src/Files.App/Program.cs:49",
+     "has": "Main("
+    },
+    {
+     "from": "Windows desktop",
+     "to": "Files desktop app",
+     "kind": "attiva",
+     "data": "Start the WinUI application",
+     "cite": "src/Files.App/Program.cs:153",
+     "has": "Application.Start"
+    },
+    {
+     "from": "Files desktop app",
+     "to": "File browser and settings",
+     "kind": "chiama",
+     "data": "Show the main file browser page",
+     "cite": "src/Files.App/App.xaml.cs:168",
+     "has": "MainWindow.Instance.ShowMainPage"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "avvio di un processo",
+     "what": "Start Files from Windows"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "Main browser page displayed"
+    }
+   ]
+  },
+  {
+   "name": "Directory navigation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "File browser and settings",
+    "Windows filesystem"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "File browser and settings",
+     "kind": "attiva",
+     "data": "Enter a directory path in the navigation toolbar",
+     "cite": "src/Files.App/ViewModels/UserControls/NavigationToolbarViewModel.cs:709",
+     "has": "NavigateToPath(pathToNavigate)"
+    },
+    {
+     "from": "Windows filesystem",
+     "to": "File browser and settings",
+     "kind": "legge",
+     "data": "Read directory entries using Windows enumeration",
+     "cite": "src/Files.App/ViewModels/ShellViewModel.cs:2470",
+     "has": "FindFirstFileExFromAppSafe"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Request a directory in the navigation toolbar"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File browser and settings",
+     "what": "Directory entries are available to the file browser"
+    }
+   ]
+  },
+  {
+   "name": "Read and update preferences",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "File browser and settings",
+    "Files COM server",
+    "Package-local settings files"
+   ],
+   "arrows": [
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Request settings data from the WinRT server",
+     "cite": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:32",
+     "has": "Server.SettingsService.GetSettings"
+    },
+    {
+     "from": "Package-local settings files",
+     "to": "Files COM server",
+     "kind": "legge",
+     "data": "Read values from the package-local settings file",
+     "cite": "src/Files.App.Server/Services/SettingsService.cs:12",
+     "has": "ReadValues()"
+    },
+    {
+     "from": "File browser and settings",
+     "to": "Files COM server",
+     "kind": "chiama",
+     "data": "Set a preference via the WinRT settings interface",
+     "cite": "src/Files.App/Utils/Serialization/Implementation/ServerSettingsDatabase.cs:75",
+     "has": "Server.SettingsService.SetSetting"
+    },
+    {
+     "from": "Files COM server",
+     "to": "Package-local settings files",
+     "kind": "scrive",
+     "data": "Flush changes for the selected settings file",
+     "cite": "src/Files.App.Server/Services/SettingsService.cs:20",
+     "has": "SettingsStore.Get(fileName).Flush()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "File browser and settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "Load or update a preference"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Package-local settings files",
+     "what": "Updated preferences can be persisted by the server"
+    }
+   ]
+  },
+  {
+   "name": "Windows package and interaction test validation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Interaction test automation",
+    "Files desktop app"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Interaction test automation",
+     "kind": "attiva",
+     "data": "Run Windows CI for a push or pull request",
+     "cite": ".github/workflows/ci.yml:13",
+     "has": "push:"
+    },
+    {
+     "from": "Interaction test automation",
+     "to": "Files desktop app",
+     "kind": "chiama",
+     "data": "Build and stage a Windows package",
+     "cite": ".github/workflows/ci.yml:148",
+     "has": "GenerateAppxPackageOnBuild=true"
+    },
+    {
+     "from": "Interaction test automation",
+     "to": "Files desktop app",
+     "kind": "chiama",
+     "data": "Run packaged app interaction tests via Appium",
+     "cite": ".github/workflows/ci.yml:351",
+     "has": "dotnet test"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Run Files CI"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interaction test automation",
+     "what": "Records interaction test results and diagnostics"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": false
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": "src/Files.SourceGenerators",
+   "manifest": "src/Files.SourceGenerators/Files.SourceGenerators.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "src/Files.Storage",
+   "manifest": "src/Files.Storage/Files.Storage.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "src/Files.Shared",
+   "manifest": "src/Files.Shared/Files.Shared.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "src/Files.App.BackgroundTasks",
+   "manifest": "src/Files.App.BackgroundTasks/Files.App.BackgroundTasks.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "src/Files.App.Controls",
+   "manifest": "src/Files.App.Controls/Files.App.Controls.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "src/Files.App.Launcher",
+   "manifest": "src/Files.App.Launcher/Files.App.Launcher.vcxproj",
+   "kind": "msbuild-project"
+  },
+  {
+   "path": "src/Files.App.OpenDialog",
+   "manifest": "src/Files.App.OpenDialog/Files.App.OpenDialog.vcxproj",
+   "kind": "msbuild-project"
+  },
+  {
+   "path": "src/Files.App.OpenDialog",
+   "manifest": "src/Files.App.OpenDialog/Files.App.OpenDialog.Win32.vcxproj",
+   "kind": "msbuild-project"
+  },
+  {
+   "path": "src/Files.App.SaveDialog",
+   "manifest": "src/Files.App.SaveDialog/Files.App.SaveDialog.vcxproj",
+   "kind": "msbuild-project"
+  },
+  {
+   "path": "src/Files.App.SaveDialog",
+   "manifest": "src/Files.App.SaveDialog/Files.App.SaveDialog.Win32.vcxproj",
+   "kind": "msbuild-project"
+  },
+  {
+   "path": "src/Files.App.Server",
+   "manifest": "src/Files.App.Server/Files.App.Server.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "src/Files.App",
+   "manifest": "src/Files.App/Files.App.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "tests/Files.App.UITests",
+   "manifest": "tests/Files.App.UITests/Files.App.UITests.csproj",
+   "kind": "dotnet-project"
+  },
+  {
+   "path": "tests/Files.InteractionTests",
+   "manifest": "tests/Files.InteractionTests/Files.InteractionTests.csproj",
+   "kind": "dotnet-project"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "External services and Windows integrations",
+   "why": "The reference covers the local file manager, preference storage, Windows packaging and tests. Optional provider integrations are outside these flows."
+  },
+  {
+   "what": "Test UI controls gallery",
+   "why": "Files.App.UITests is a separate WinUI visual exercise app. The CI interaction test runner is the distinct Files.InteractionTests project."
+  }
+ ]
+}

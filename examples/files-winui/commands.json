@@ -1,0 +1,824 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "files-winui",
+ "commit": "0876258a61b1fbb96bf29543b4327e50195352e6",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": null,
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "$env:SOLUTION_PATH",
+    "-t:Restore",
+    "-p:Platform=$env:ARCHITECTURE",
+    "-p:Configuration=$env:CONFIGURATION",
+    "-p:PublishReadyToRun=true",
+    "-v:quiet"
+   ],
+   "declared_in": ".github/workflows/ci.yml:111",
+   "has": "msbuild $env:SOLUTION_PATH",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Restore NuGet packages for the Windows solution matrix leg.",
+   "in_daodan": "not measured",
+   "shell": true,
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   },
+   "note": "CI supplies SOLUTION_PATH=Files.slnx and selects ARCHITECTURE and CONFIGURATION from the matrix.",
+   "whole_system": true
+  },
+  {
+   "kind": "builds",
+   "unit": null,
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "-restore",
+    "Files.slnx",
+    "-p:Configuration=Debug",
+    "-p:Platform=x64",
+    "-v:quiet",
+    "-clp:ErrorsOnly"
+   ],
+   "declared_in": "AGENTS.md:68",
+   "has": "msbuild -restore Files.slnx",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Build the solution in Debug x64 after restoring NuGet packages.",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   },
+   "surface": "windows",
+   "whole_system": true
+  },
+  {
+   "kind": "builds",
+   "unit": "Files.Shared",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "-restore",
+    "src/Files.Shared/Files.Shared.csproj",
+    "-p:Configuration=Debug",
+    "-p:Platform=x64",
+    "-v:quiet",
+    "-clp:ErrorsOnly"
+   ],
+   "declared_in": "AGENTS.md:85",
+   "has": "msbuild -restore src/Files.Shared/Files.Shared.csproj",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Build Files.Shared in Debug x64 after restoring NuGet packages.",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "builds",
+   "unit": "Files.SourceGenerators",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "-restore",
+    "src/Files.SourceGenerators/Files.SourceGenerators.csproj",
+    "-p:Configuration=Debug",
+    "-p:Platform=x64",
+    "-v:quiet",
+    "-clp:ErrorsOnly"
+   ],
+   "declared_in": "AGENTS.md:86",
+   "has": "msbuild -restore src/Files.SourceGenerators/Files.SourceGenerators.csproj",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Build Files.SourceGenerators in Debug x64 after restoring NuGet packages.",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "builds",
+   "unit": "Files.App",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "-restore",
+    "src/Files.App/Files.App.csproj",
+    "-p:Configuration=Debug",
+    "-p:Platform=x64",
+    "-v:quiet",
+    "-clp:ErrorsOnly"
+   ],
+   "declared_in": "AGENTS.md:87",
+   "has": "msbuild -restore src/Files.App/Files.App.csproj",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Build Files.App in Debug x64 after restoring NuGet packages.",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   },
+   "surface": "windows"
+  },
+  {
+   "kind": "builds",
+   "unit": "Files.App",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "-warnaserror",
+    "-warnnotaserror:CS0612,CS0618,CS0672,IL2104",
+    "$env:APP_PROJECT_PATH",
+    "-t:Build",
+    "-p:Configuration=$env:CONFIGURATION",
+    "-p:Platform=$env:ARCHITECTURE",
+    "-p:AppxBundle=Never",
+    "-p:GenerateAppxPackageOnBuild=false",
+    "-v:quiet"
+   ],
+   "declared_in": ".github/workflows/ci.yml:121",
+   "has": "msbuild",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the Debug x64 or arm64 app without packaging.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "shell": true,
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "msbuild",
+      "$env:SOLUTION_PATH",
+      "-t:Restore",
+      "-p:Platform=$env:ARCHITECTURE",
+      "-p:Configuration=$env:CONFIGURATION",
+      "-p:PublishReadyToRun=true",
+      "-v:quiet"
+     ],
+     "declared_in": ".github/workflows/ci.yml:111",
+     "shell": true
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "builds",
+   "unit": "Files.App",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "-warnaserror",
+    "-warnnotaserror:CS0612,CS0618,CS0672,IL2104",
+    "$env:APP_PROJECT_PATH",
+    "-t:Build",
+    "-p:Configuration=$env:CONFIGURATION",
+    "-p:Platform=$env:ARCHITECTURE",
+    "-p:AppxBundlePlatforms=$env:ARCHITECTURE",
+    "-p:AppxBundle=Always",
+    "-p:GenerateAppxPackageOnBuild=true",
+    "-p:UapAppxPackageBuildMode=SideloadOnly",
+    "-p:AppxPackageDir=$env:APPX_PACKAGE_DIR",
+    "-p:AppxPackageSigningEnabled=false",
+    "-v:quiet"
+   ],
+   "declared_in": ".github/workflows/ci.yml:160",
+   "has": "msbuild",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the unsigned Release arm64 sideload package.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "shell": true,
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "msbuild",
+      "$env:SOLUTION_PATH",
+      "-t:Restore",
+      "-p:Platform=$env:ARCHITECTURE",
+      "-p:Configuration=$env:CONFIGURATION",
+      "-p:PublishReadyToRun=true",
+      "-v:quiet"
+     ],
+     "declared_in": ".github/workflows/ci.yml:111",
+     "shell": true
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "builds",
+   "unit": "Files.App",
+   "root": ".",
+   "argv": [],
+   "declared_in": ".github/workflows/ci.yml:137",
+   "has": "Build & package Files",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the signed Release x64 package for interaction tests.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "launcher": {
+    "tool": "github-actions",
+    "workflow": ".github/workflows/ci.yml",
+    "job": "build",
+    "step": "Build & package Files",
+    "configuration": "Release",
+    "platform": "x64"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "msbuild",
+      "$env:SOLUTION_PATH",
+      "-t:Restore",
+      "-p:Platform=$env:ARCHITECTURE",
+      "-p:Configuration=$env:CONFIGURATION",
+      "-p:PublishReadyToRun=true",
+      "-v:quiet"
+     ],
+     "declared_in": ".github/workflows/ci.yml:111",
+     "shell": true
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   },
+   "note": "CI generates a self-signed certificate in the previous step."
+  },
+  {
+   "kind": "builds",
+   "unit": "Files.InteractionTests",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "$env:AUTOMATED_TESTS_PROJECT_PATH",
+    "-t:Build",
+    "-p:Configuration=$env:CONFIGURATION",
+    "-p:Platform=$env:AUTOMATED_TESTS_ARCHITECTURE",
+    "-v:quiet"
+   ],
+   "declared_in": ".github/workflows/ci.yml:203",
+   "has": "msbuild $env:AUTOMATED_TESTS_PROJECT_PATH",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the Release x64 interaction test assembly before artifact staging.",
+   "in_daodan": "not measured",
+   "shell": true,
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "msbuild",
+      "$env:SOLUTION_PATH",
+      "-t:Restore",
+      "-p:Platform=$env:ARCHITECTURE",
+      "-p:Configuration=$env:CONFIGURATION",
+      "-p:PublishReadyToRun=true",
+      "-v:quiet"
+     ],
+     "declared_in": ".github/workflows/ci.yml:111",
+     "shell": true
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "unit": "Files.InteractionTests",
+   "root": ".",
+   "argv": [
+    "winget",
+    "install",
+    "Microsoft.WindowsApplicationDriver"
+   ],
+   "declared_in": ".github/CONTRIBUTING.md:48",
+   "has": "winget install Microsoft.WindowsApplicationDriver",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Install WinAppDriver.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "Files.InteractionTests",
+   "root": ".",
+   "argv": [
+    "winget",
+    "install",
+    "OpenJS.NodeJS"
+   ],
+   "declared_in": ".github/CONTRIBUTING.md:49",
+   "has": "winget install OpenJS.NodeJS",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Install Node.js for Appium.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "Files.InteractionTests",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install",
+    "--global",
+    "appium"
+   ],
+   "declared_in": ".github/CONTRIBUTING.md:53",
+   "has": "npm install --global appium",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Install Appium on PATH.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "Files.InteractionTests",
+   "root": ".",
+   "argv": [
+    "appium",
+    "driver",
+    "install",
+    "--source=npm",
+    "appium-windows-driver"
+   ],
+   "declared_in": ".github/CONTRIBUTING.md:54",
+   "has": "appium driver install --source=npm appium-windows-driver",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Install the Appium Windows driver.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "Files.InteractionTests",
+   "root": ".",
+   "argv": [
+    "dotnet",
+    "test",
+    "--test-modules",
+    "**\\Files.InteractionTests.dll",
+    "--root-directory",
+    "$env:AUTOMATED_TESTS_ASSEMBLY_DIR",
+    "--results-directory",
+    "$env:AUTOMATED_TESTS_ASSEMBLY_DIR",
+    "--report-trx",
+    "--report-trx-filename",
+    "testResults.trx"
+   ],
+   "declared_in": ".github/workflows/ci.yml:351",
+   "has": "dotnet test",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Run the packaged Files app interaction suite and write a TRX report.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "shell": true,
+   "runner": "Microsoft.Testing.Platform / MSTest",
+   "scope": "ui",
+   "needs": {
+    "tools": [
+     {
+      "name": "WinAppDriver and installed test MSIX",
+      "at": ".github/workflows/ci.yml:324"
+     }
+    ]
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "install",
+      "--global",
+      "appium@3"
+     ],
+     "declared_in": ".github/workflows/ci.yml:336"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "appium",
+      "driver",
+      "install",
+      "--source=npm",
+      "appium-windows-driver@6"
+     ],
+     "declared_in": ".github/workflows/ci.yml:337"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "pwsh",
+      "-Command",
+      "Start-Process -FilePath \"appium.cmd\" -ArgumentList \"--log\",\"$env:AUTOMATED_TESTS_ASSEMBLY_DIR\\appium.log\""
+     ],
+     "declared_in": ".github/workflows/ci.yml:341"
+    }
+   ],
+   "note": "CI supplies staged test assemblies and installs the Windows App Runtime and signed package before launching Appium (lines 315–341)."
+  },
+  {
+   "kind": "tests",
+   "unit": "Files.InteractionTests",
+   "root": ".",
+   "argv": [],
+   "declared_in": ".github/CONTRIBUTING.md:59",
+   "has": "test explorer in Visual Studio",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Run the interaction suite after registering the debug app package.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "runner": "Visual Studio Test Explorer / MSTest",
+   "scope": "ui",
+   "launcher": {
+    "tool": "visual-studio",
+    "solution": "Files.slnx",
+    "project": "Files.InteractionTests",
+    "action": "test"
+   },
+   "needs": {
+    "tools": [
+     {
+      "name": "Registered Files debug package",
+      "at": ".github/CONTRIBUTING.md:58"
+     },
+     {
+      "name": "Appium on PATH and WinAppDriver",
+      "at": ".github/CONTRIBUTING.md:56"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "Files.App",
+   "root": ".",
+   "argv": [],
+   "launcher": {
+    "tool": "visual-studio",
+    "solution": "Files.slnx",
+    "project": "Files.App",
+    "action": "start"
+   },
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    ".github/CONTRIBUTING.md:58",
+    "Files.slnx:50",
+    "src/Files.App/Package.appxmanifest:94"
+   ],
+   "why": "The older guide names Files.Package; the pinned solution puts the manifest in Files.App.",
+   "what": "Deploy and launch the debug Files application from the current Visual Studio solution.",
+   "surface": "windows",
+   "interface": "Files desktop app",
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+      "at": "AGENTS.md:71"
+     },
+     {
+      "name": ".NET SDK 10.0.403",
+      "at": "global.json:3"
+     }
+    ]
+   },
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "SOLUTION_PATH",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/ci.yml:111"
+   ],
+   "default_in": ".github/workflows/ci.yml:32",
+   "units": [
+    "Files.App",
+    "Files.InteractionTests"
+   ],
+   "used_for": [
+    "prepares",
+    "builds",
+    "tests"
+   ],
+   "what": "Windows solution path used by CI restore.",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:32",
+     "how": "variable"
+    }
+   ]
+  },
+  {
+   "name": "APP_PROJECT_PATH",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/ci.yml:124"
+   ],
+   "default_in": ".github/workflows/ci.yml:33",
+   "units": [
+    "Files.App",
+    "Files.InteractionTests"
+   ],
+   "used_for": [
+    "prepares",
+    "builds",
+    "tests"
+   ],
+   "what": "App project path used by CI builds.",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:33",
+     "how": "variable"
+    }
+   ]
+  },
+  {
+   "name": "ARCHITECTURE",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/ci.yml:113"
+   ],
+   "default_in": ".github/workflows/ci.yml:93",
+   "units": [
+    "Files.App",
+    "Files.InteractionTests"
+   ],
+   "used_for": [
+    "prepares",
+    "builds",
+    "tests"
+   ],
+   "what": "Target architecture from the CI matrix.",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:93",
+     "how": "variable"
+    }
+   ]
+  },
+  {
+   "name": "CONFIGURATION",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/ci.yml:114"
+   ],
+   "default_in": ".github/workflows/ci.yml:92",
+   "units": [
+    "Files.App",
+    "Files.InteractionTests"
+   ],
+   "used_for": [
+    "prepares",
+    "builds",
+    "tests"
+   ],
+   "what": "Build configuration from the CI matrix.",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:92",
+     "how": "variable"
+    }
+   ]
+  },
+  {
+   "name": "APPX_PACKAGE_DIR",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/ci.yml:171"
+   ],
+   "default_in": ".github/workflows/ci.yml:40",
+   "units": [
+    "Files.App",
+    "Files.InteractionTests"
+   ],
+   "used_for": [
+    "prepares",
+    "builds",
+    "tests"
+   ],
+   "what": "Destination for staged MSIX packages.",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:40",
+     "how": "variable"
+    }
+   ]
+  },
+  {
+   "name": "AUTOMATED_TESTS_PROJECT_PATH",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/ci.yml:203"
+   ],
+   "default_in": ".github/workflows/ci.yml:37",
+   "units": [
+    "Files.App",
+    "Files.InteractionTests"
+   ],
+   "used_for": [
+    "prepares",
+    "builds",
+    "tests"
+   ],
+   "what": "Interaction test project input for CI.",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:37",
+     "how": "variable"
+    }
+   ]
+  },
+  {
+   "name": "AUTOMATED_TESTS_ARCHITECTURE",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/ci.yml:206"
+   ],
+   "default_in": ".github/workflows/ci.yml:34",
+   "units": [
+    "Files.App",
+    "Files.InteractionTests"
+   ],
+   "used_for": [
+    "prepares",
+    "builds",
+    "tests"
+   ],
+   "what": "Architecture of the CI interaction suite.",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:34",
+     "how": "variable"
+    }
+   ]
+  },
+  {
+   "name": "AUTOMATED_TESTS_ASSEMBLY_DIR",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/ci.yml:353"
+   ],
+   "default_in": ".github/workflows/ci.yml:38",
+   "units": [
+    "Files.App",
+    "Files.InteractionTests"
+   ],
+   "used_for": [
+    "prepares",
+    "builds",
+    "tests"
+   ],
+   "what": "Staged test assembly and output directory.",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:38",
+     "how": "variable"
+    }
+   ]
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "no_debug",
+   "unit": "Files.App",
+   "what": "No standalone debugger launcher is pinned.",
+   "why": "The Visual Studio solution has a debug build command. Local deployment is documented against an older package project name."
+  },
+  {
+   "class": "outside_repository",
+   "unit": null,
+   "what": "Store submission and release signing use external accounts.",
+   "why": "Release workflows separate signing, packaging and publishing from development and tests."
+  },
+  {
+   "class": "not_started",
+   "unit": "Files.App.Server",
+   "what": "No independent development startup command is declared for the COM server.",
+   "why": "The package manifest registers the out-of-process server and Windows activates it on demand."
+  },
+  {
+   "class": "other_kind",
+   "unit": "Files.App.UITests",
+   "what": "The UI test project is a controls showcase rather than the CI interaction suite.",
+   "why": "Its WinUI application entry contrasts with the MSTest project and the dotnet test workflow."
+  }
+ ]
+}

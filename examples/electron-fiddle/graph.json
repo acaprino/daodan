@@ -1,0 +1,173 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "electron-fiddle",
+ "modules": [
+  {
+   "name": "electron-fiddle-monorepo",
+   "root": ".",
+   "manifest": "package.json",
+   "tool": "yarn",
+   "lockfile": "yarn.lock",
+   "languages": [
+    "typescript",
+    "javascript"
+   ],
+   "technologies": [
+    "yarn",
+    "vitest",
+    "typescript"
+   ]
+  },
+  {
+   "name": "electron-fiddle",
+   "root": "packages/app",
+   "manifest": "packages/app/package.json",
+   "tool": "yarn",
+   "lockfile": "yarn.lock",
+   "languages": [
+    "typescript",
+    "javascript"
+   ],
+   "technologies": [
+    "electron",
+    "react",
+    "vite",
+    "electron-forge",
+    "vitest"
+   ]
+  },
+  {
+   "name": "@electron/fiddle-core",
+   "root": "packages/core",
+   "manifest": "packages/core/package.json",
+   "tool": "yarn",
+   "lockfile": "yarn.lock",
+   "languages": [
+    "typescript",
+    "javascript"
+   ],
+   "technologies": [
+    "node",
+    "vitest",
+    "@electron/get"
+   ]
+  }
+ ],
+ "module_edges": [
+  {
+   "from": "electron-fiddle-monorepo",
+   "to": "electron-fiddle",
+   "kind": "workspace-member",
+   "at": "package.json:5"
+  },
+  {
+   "from": "electron-fiddle-monorepo",
+   "to": "@electron/fiddle-core",
+   "kind": "workspace-member",
+   "at": "package.json:5"
+  },
+  {
+   "from": "electron-fiddle",
+   "to": "@electron/fiddle-core",
+   "kind": "workspace-dependency",
+   "at": "packages/app/package.json:30"
+  }
+ ],
+ "externals": [
+  {
+   "name": "Electron binary distribution",
+   "type": "servizio o API",
+   "used_by": [
+    "packages/core/src/installer.ts:402"
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "used_by": [
+    ".github/workflows/ci.yml:1"
+   ]
+  }
+ ],
+ "entry_points": {
+  "main": [
+   {
+    "module": "electron-fiddle",
+    "at": "packages/app/src/main/index.ts:63",
+    "symbol": "packages/app/src/main/index.ts::main"
+   },
+   {
+    "module": "electron-fiddle",
+    "at": "packages/app/src/preload/index.ts:6"
+   }
+  ],
+  "test": [
+   {
+    "module": "electron-fiddle",
+    "at": "packages/app/e2e/vitest.config.mts"
+   },
+   {
+    "module": "@electron/fiddle-core",
+    "at": "packages/core/vitest.config.ts"
+   }
+  ]
+ },
+ "routes": [
+  {
+   "method": "INVOKE",
+   "path": "EditFile",
+   "caller": "packages/app/src/renderer/editor/models.ts:81",
+   "handler": "packages/app/src/main/documents/ipc.ts:25",
+   "at": "packages/app/src/ipc/fiddle.eipc:132"
+  }
+ ],
+ "external_calls": [
+  {
+   "caller": "packages/core/src/installer.ts:402",
+   "to": "Electron binary distribution",
+   "kind": "SDK",
+   "operation": "Download requested Electron binary"
+  }
+ ],
+ "stores": {
+  "settings": {
+   "kind": "JSON",
+   "declared_in": "packages/app/src/main/settings/index.ts:61",
+   "reads": [
+    "packages/app/src/main/index.ts:71"
+   ],
+   "writes": [
+    "packages/app/src/main/settings/index.ts:126"
+   ]
+  },
+  "electron_versions": {
+   "kind": "filesystem",
+   "declared_in": "packages/core/src/installer.ts:32",
+   "reads": [],
+   "writes": [
+    "packages/core/src/installer.ts:562"
+   ]
+  }
+ },
+ "config": [
+  {
+   "name": "Node engine and Yarn package manager",
+   "at": "package.json:8"
+  },
+  {
+   "name": "Electron Forge with Vite",
+   "at": "packages/app/forge.config.ts:391"
+  },
+  {
+   "name": "Generated EIPC document contract",
+   "at": "packages/app/src/ipc/fiddle.eipc:132"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Desktop APIs are exposed through EIPC rather than HTTP",
+   "why": "The app bootstraps preload bindings and registers per-document handlers. Only a representative editor invocation is shown."
+  }
+ ]
+}

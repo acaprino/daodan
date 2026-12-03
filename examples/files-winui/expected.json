@@ -1,0 +1,812 @@
+{
+ "languages": [
+  {
+   "path": "src/Files.App/Program.cs",
+   "language": "C#"
+  },
+  {
+   "path": "src/Files.App/Views/MainPage.xaml",
+   "language": "XML"
+  },
+  {
+   "path": "Files.slnx",
+   "language": "XML"
+  },
+  {
+   "path": "src/Files.App.Launcher/FilesLauncher.cpp",
+   "language": "C++"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "global.json",
+   "language": "JSON"
+  },
+  {
+   "path": ".github/CONTRIBUTING.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": ".github/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": "AGENTS.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CLAUDE.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE-MIT",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE-MPL",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "Files.SourceGenerators",
+   "kind": "dotnet-project",
+   "root": "src/Files.SourceGenerators",
+   "manifest": "src/Files.SourceGenerators/Files.SourceGenerators.csproj",
+   "source_roots": [
+    "src/Files.SourceGenerators"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "Files.Storage",
+   "kind": "dotnet-project",
+   "root": "src/Files.Storage",
+   "manifest": "src/Files.Storage/Files.Storage.csproj",
+   "source_roots": [
+    "src/Files.Storage"
+   ],
+   "depends_on": [
+    "Files.SourceGenerators",
+    "Files.Shared"
+   ],
+   "config": {}
+  },
+  {
+   "name": "Files.Shared",
+   "kind": "dotnet-project",
+   "root": "src/Files.Shared",
+   "manifest": "src/Files.Shared/Files.Shared.csproj",
+   "source_roots": [
+    "src/Files.Shared"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "Files.App.BackgroundTasks",
+   "kind": "dotnet-project",
+   "root": "src/Files.App.BackgroundTasks",
+   "manifest": "src/Files.App.BackgroundTasks/Files.App.BackgroundTasks.csproj",
+   "source_roots": [
+    "src/Files.App.BackgroundTasks"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "Files.App.Controls",
+   "kind": "dotnet-project",
+   "root": "src/Files.App.Controls",
+   "manifest": "src/Files.App.Controls/Files.App.Controls.csproj",
+   "source_roots": [
+    "src/Files.App.Controls"
+   ],
+   "depends_on": [
+    "Files.SourceGenerators"
+   ],
+   "config": {}
+  },
+  {
+   "name": "Files.App.Launcher",
+   "kind": "msbuild-project",
+   "root": "src/Files.App.Launcher",
+   "manifest": "src/Files.App.Launcher/Files.App.Launcher.vcxproj",
+   "source_roots": [
+    "src/Files.App.Launcher"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "src/Files.App.Launcher/FilesLauncher.cpp"
+    ]
+   }
+  },
+  {
+   "name": "Files.App.OpenDialog",
+   "kind": "msbuild-project",
+   "root": "src/Files.App.OpenDialog",
+   "manifest": "src/Files.App.OpenDialog/Files.App.OpenDialog.vcxproj",
+   "source_roots": [
+    "src/Files.App.OpenDialog"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "Files.App.OpenDialog.Win32",
+   "kind": "msbuild-project",
+   "root": "src/Files.App.OpenDialog",
+   "manifest": "src/Files.App.OpenDialog/Files.App.OpenDialog.Win32.vcxproj",
+   "source_roots": [
+    "src/Files.App.OpenDialog"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "Files.App.SaveDialog",
+   "kind": "msbuild-project",
+   "root": "src/Files.App.SaveDialog",
+   "manifest": "src/Files.App.SaveDialog/Files.App.SaveDialog.vcxproj",
+   "source_roots": [
+    "src/Files.App.SaveDialog"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "Files.App.SaveDialog.Win32",
+   "kind": "msbuild-project",
+   "root": "src/Files.App.SaveDialog",
+   "manifest": "src/Files.App.SaveDialog/Files.App.SaveDialog.Win32.vcxproj",
+   "source_roots": [
+    "src/Files.App.SaveDialog"
+   ],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "Files.App.Server",
+   "kind": "dotnet-project",
+   "root": "src/Files.App.Server",
+   "manifest": "src/Files.App.Server/Files.App.Server.csproj",
+   "source_roots": [
+    "src/Files.App.Server"
+   ],
+   "depends_on": [
+    "Files.Storage",
+    "Files.Shared"
+   ],
+   "config": {
+    "entry_files": [
+     "src/Files.App.Server/Program.cs"
+    ]
+   }
+  },
+  {
+   "name": "Files.App",
+   "kind": "dotnet-project",
+   "root": "src/Files.App",
+   "manifest": "src/Files.App/Files.App.csproj",
+   "source_roots": [
+    "src/Files.App"
+   ],
+   "depends_on": [
+    "Files.App.BackgroundTasks",
+    "Files.App.Controls",
+    "Files.Storage",
+    "Files.Shared",
+    "Files.SourceGenerators",
+    "Files.App.Launcher",
+    "Files.App.OpenDialog",
+    "Files.App.OpenDialog.Win32",
+    "Files.App.SaveDialog",
+    "Files.App.SaveDialog.Win32",
+    "Files.App.Server"
+   ],
+   "config": {
+    "entry_files": [
+     "src/Files.App/Program.cs",
+     "src/Files.App/Package.appxmanifest"
+    ]
+   }
+  },
+  {
+   "name": "Files.App.UITests",
+   "kind": "dotnet-project",
+   "root": "tests/Files.App.UITests",
+   "manifest": "tests/Files.App.UITests/Files.App.UITests.csproj",
+   "source_roots": [
+    "tests/Files.App.UITests"
+   ],
+   "depends_on": [
+    "Files.App.Controls"
+   ],
+   "config": {
+    "entry_files": [
+     "tests/Files.App.UITests/App.xaml"
+    ]
+   }
+  },
+  {
+   "name": "Files.InteractionTests",
+   "kind": "dotnet-project",
+   "root": "tests/Files.InteractionTests",
+   "manifest": "tests/Files.InteractionTests/Files.InteractionTests.csproj",
+   "source_roots": [
+    "tests/Files.InteractionTests"
+   ],
+   "depends_on": [],
+   "config": {}
+  }
+ ],
+ "workspace": {
+  "tool": "msbuild",
+  "root": ".",
+  "members": [
+   "src/Files.SourceGenerators",
+   "src/Files.Storage",
+   "src/Files.Shared",
+   "src/Files.App.BackgroundTasks",
+   "src/Files.App.Controls",
+   "src/Files.App.Launcher",
+   "src/Files.App.OpenDialog",
+   "src/Files.App.SaveDialog",
+   "src/Files.App.Server",
+   "src/Files.App",
+   "tests/Files.App.UITests",
+   "tests/Files.InteractionTests"
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "dotnet",
+   "version": "10.0.403",
+   "declared_in": "global.json#sdk.version"
+  },
+  {
+   "tool": "Windows SDK",
+   "version": "10.0.26100.0",
+   "declared_in": "Directory.Build.props#L7"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "Files.SourceGenerators",
+   "name": "Microsoft.CodeAnalysis.CSharp",
+   "declared": "5.9.0",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "src/Files.SourceGenerators/Files.SourceGenerators.csproj"
+  },
+  {
+   "unit": "Files.SourceGenerators",
+   "name": "PolySharp",
+   "declared": "1.17.1",
+   "resolved": null,
+   "scope": "build",
+   "declared_in": "src/Files.SourceGenerators/Files.SourceGenerators.csproj"
+  },
+  {
+   "unit": "Files.Storage",
+   "name": "Microsoft.Windows.CsWin32",
+   "declared": "0.3.371",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.Storage/Files.Storage.csproj"
+  },
+  {
+   "unit": "Files.Storage",
+   "name": "OwlCore.Storage",
+   "declared": "0.15.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.Storage/Files.Storage.csproj"
+  },
+  {
+   "unit": "Files.Storage",
+   "name": "DiscUtils.Udf",
+   "declared": "0.16.13",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.Storage/Files.Storage.csproj"
+  },
+  {
+   "unit": "Files.Storage",
+   "name": "System.Drawing.Common",
+   "declared": "10.0.15",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.Storage/Files.Storage.csproj"
+  },
+  {
+   "unit": "Files.Shared",
+   "name": "Microsoft.Extensions.Logging",
+   "declared": "11.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.Shared/Files.Shared.csproj"
+  },
+  {
+   "unit": "Files.Shared",
+   "name": "System.IO.Hashing",
+   "declared": "11.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.Shared/Files.Shared.csproj"
+  },
+  {
+   "unit": "Files.App.BackgroundTasks",
+   "name": "Microsoft.Windows.CsWinRT",
+   "declared": "2.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.BackgroundTasks/Files.App.BackgroundTasks.csproj"
+  },
+  {
+   "unit": "Files.App.Controls",
+   "name": "CommunityToolkit.WinUI.Extensions",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Controls/Files.App.Controls.csproj"
+  },
+  {
+   "unit": "Files.App.Controls",
+   "name": "CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator",
+   "declared": "0.1.261027-build.2704",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Controls/Files.App.Controls.csproj"
+  },
+  {
+   "unit": "Files.App.Controls",
+   "name": "Microsoft.WindowsAppSDK",
+   "declared": "2.7.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Controls/Files.App.Controls.csproj"
+  },
+  {
+   "unit": "Files.App.Controls",
+   "name": "Microsoft.Windows.SDK.BuildTools",
+   "declared": "10.0.28000.2957",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Controls/Files.App.Controls.csproj"
+  },
+  {
+   "unit": "Files.App.Controls",
+   "name": "Microsoft.Windows.CsWinRT",
+   "declared": "2.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Controls/Files.App.Controls.csproj"
+  },
+  {
+   "unit": "Files.App.Launcher",
+   "name": "Microsoft.Windows.CppWinRT",
+   "declared": "3.0.260818.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Launcher/Files.App.Launcher.vcxproj"
+  },
+  {
+   "unit": "Files.App.Launcher",
+   "name": "Microsoft.Windows.ImplementationLibrary",
+   "declared": "1.0.260126.7",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Launcher/Files.App.Launcher.vcxproj"
+  },
+  {
+   "unit": "Files.App.Server",
+   "name": "Microsoft.Windows.CsWinRT",
+   "declared": "2.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Server/Files.App.Server.csproj"
+  },
+  {
+   "unit": "Files.App.Server",
+   "name": "Microsoft.Data.Sqlite.Core",
+   "declared": "11.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Server/Files.App.Server.csproj"
+  },
+  {
+   "unit": "Files.App.Server",
+   "name": "SQLitePCLRaw.provider.winsqlite3",
+   "declared": "3.0.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Server/Files.App.Server.csproj"
+  },
+  {
+   "unit": "Files.App.Server",
+   "name": "System.Drawing.Common",
+   "declared": "10.0.15",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App.Server/Files.App.Server.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "ByteSize",
+   "declared": "2.1.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "ColorCode.WinUI",
+   "declared": "2.0.15",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.Labs.WinUI.Controls.MarkdownTextBlock",
+   "declared": "0.1.261027-build.2704",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator",
+   "declared": "0.1.261027-build.2704",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.Mvvm",
+   "declared": "8.4.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Behaviors",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Controls.ColorPicker",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Controls.Primitives",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Controls.SettingsControls",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Controls.Sizers",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Converters",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Extensions",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Helpers",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "CommunityToolkit.WinUI.Triggers",
+   "declared": "8.2.251219",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "DiscUtils.Udf",
+   "declared": "0.16.13",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "FluentFTP",
+   "declared": "55.1.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "LibGit2Sharp",
+   "declared": "0.999.32",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "MessageFormat",
+   "declared": "8.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.Extensions.DependencyInjection",
+   "declared": "11.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.Extensions.Logging",
+   "declared": "11.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.Extensions.Logging.Debug",
+   "declared": "11.0.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.Windows.SDK.BuildTools",
+   "declared": "10.0.28000.2957",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.Xaml.Behaviors.WinUI.Managed",
+   "declared": "3.0.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Sentry",
+   "declared": "6.12.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "SevenZipSharp",
+   "declared": "1.0.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "SharpZipLib",
+   "declared": "1.4.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "System.Drawing.Common",
+   "declared": "10.0.15",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.WindowsAppSDK",
+   "declared": "2.7.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.Graphics.Win2D",
+   "declared": "1.4.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "TagLibSharp",
+   "declared": "2.3.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "UTF.Unknown",
+   "declared": "2.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.Windows.CsWinRT",
+   "declared": "2.3.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.WindowsAppSDK.ML",
+   "declared": "2.7.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.Windows.AI.MachineLearning",
+   "declared": "2.5.96",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App",
+   "name": "Microsoft.WindowsAppSDK.Widgets",
+   "declared": "2.7.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "src/Files.App/Files.App.csproj"
+  },
+  {
+   "unit": "Files.App.UITests",
+   "name": "Microsoft.Windows.SDK.BuildTools",
+   "declared": "10.0.28000.2957",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "tests/Files.App.UITests/Files.App.UITests.csproj"
+  },
+  {
+   "unit": "Files.App.UITests",
+   "name": "Microsoft.WindowsAppSDK",
+   "declared": "2.7.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "tests/Files.App.UITests/Files.App.UITests.csproj"
+  },
+  {
+   "unit": "Files.InteractionTests",
+   "name": "Appium.WebDriver",
+   "declared": "9.0.0",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "tests/Files.InteractionTests/Files.InteractionTests.csproj"
+  },
+  {
+   "unit": "Files.InteractionTests",
+   "name": "Axe.Windows",
+   "declared": "2.4.2",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "tests/Files.InteractionTests/Files.InteractionTests.csproj"
+  },
+  {
+   "unit": "Files.InteractionTests",
+   "name": "MSTest.TestAdapter",
+   "declared": "4.5.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "tests/Files.InteractionTests/Files.InteractionTests.csproj"
+  },
+  {
+   "unit": "Files.InteractionTests",
+   "name": "MSTest.TestFramework",
+   "declared": "4.5.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "tests/Files.InteractionTests/Files.InteractionTests.csproj"
+  },
+  {
+   "unit": "Files.InteractionTests",
+   "name": "Microsoft.Testing.Extensions.TrxReport",
+   "declared": "2.5.3",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "tests/Files.InteractionTests/Files.InteractionTests.csproj"
+  },
+  {
+   "unit": "Files.InteractionTests",
+   "name": "Microsoft.Windows.CsWin32",
+   "declared": "0.3.371",
+   "resolved": null,
+   "scope": "test",
+   "declared_in": "tests/Files.InteractionTests/Files.InteractionTests.csproj"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "WinUI",
+   "unit": "Files.App",
+   "evidence": "src/Files.App/Files.App.csproj#L32"
+  },
+  {
+   "name": "MSTest",
+   "unit": "Files.InteractionTests",
+   "evidence": "tests/Files.InteractionTests/Files.InteractionTests.csproj#L18"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": false,
+  "reason": "The app and Appium interaction tests require Windows, MSBuild desktop and native Windows tooling, and a desktop session."
+ },
+ "traps": [
+  "Native C++ projects are part of the solution alongside C# projects. OpenDialog and SaveDialog each have a separate Win32 variant in the same root.",
+  "Files.App.Server is an out-of-process COM server, packaged with the WinUI app and not an ordinary project reference from the app.",
+  "Files.App.UITests is a WinUI controls gallery, while the interaction runner is Files.InteractionTests with Appium and Microsoft.Testing.Platform.",
+  "NuGet versions are centrally declared in Directory.Packages.props and base Windows target frameworks in Directory.Build.props."
+ ]
+}

@@ -1,0 +1,955 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "ecopaste",
+  "commit": "5139d30b0f4c1309356a9b308c05092f1038bc9b",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:78",
+      "has": "pnpm install",
+      "what": "Installs JavaScript dependencies through the declared package manager and runs the package lifecycle hooks.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-check.yml:74",
+      "has": "pnpm install --frozen-lockfile",
+      "what": "Installs locked frontend and build-tool dependencies in CI.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/pr-check.yml:112",
+        ".github/workflows/release.yml:187",
+        ".github/workflows/nightly.yml:197"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build:icon"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "\"build:icon\": \"tsx scripts/buildIcon.ts\"",
+      "what": "Generates Tauri icon assets from the logo selected for the platform.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/pr-check.yml:115",
+        ".github/workflows/release.yml:190",
+        ".github/workflows/nightly.yml:235"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Native desktop application"
+    },
+    {
+      "kind": "starts",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "run-s build:icon dev:vite",
+      "what": "Runs icon generation and then starts the Vite frontend. This is the hook called by Tauri development.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Clipboard webview",
+      "port": 1420,
+      "port_in": "vite.config.ts:32",
+      "also_in": [
+        "src-tauri/tauri.conf.json:37"
+      ],
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dev:vite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "\"dev:vite\": \"vite\"",
+      "what": "Runs the Vite frontend without the icon step or native Tauri host.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Clipboard webview",
+      "port": 1420,
+      "port_in": "vite.config.ts:32",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "\"preview\": \"vite preview\"",
+      "what": "Previews the built renderer through Vite. Desktop clipboard IPC requires the native app.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Clipboard webview",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        },
+        {
+          "argv": [
+            "pnpm",
+            "build:vite"
+          ],
+          "root": ".",
+          "declared_in": "package.json:28"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "tauri",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:84",
+      "has": "pnpm tauri dev",
+      "what": "Starts the native desktop development application and runs pnpm dev through the Tauri hook.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Native desktop application",
+      "port": 1420,
+      "port_in": "src-tauri/tauri.conf.json:38",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          },
+          {
+            "name": "Rust 1.96.0",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Tauri platform prerequisites for macOS or Windows",
+            "at": "CONTRIBUTING.md:70"
+          }
+        ]
+      },
+      "also_in": [
+        "src-tauri/tauri.conf.json:37"
+      ],
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build:vite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "\"build:vite\": \"vite build\"",
+      "what": "Compiles the frontend renderer assets through Vite.",
+      "in_daodan": "not measured",
+      "surface": "webview",
+      "interface": "Clipboard webview",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "run-s tsc build:*",
+      "what": "Type checks the frontend, generates Tauri icons and builds the renderer assets.",
+      "in_daodan": "not measured",
+      "surface": "webview",
+      "interface": "Clipboard webview",
+      "also_in": [
+        "src-tauri/tauri.conf.json:36"
+      ],
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "tauri",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:90",
+      "has": "pnpm tauri build",
+      "what": "Builds the platform desktop package. Tauri first runs pnpm build for the renderer and assets.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Native desktop application",
+      "from_docs": true,
+      "also_in": [
+        "src-tauri/tauri.conf.json:36",
+        "src-tauri/tauri.conf.json:69"
+      ],
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          },
+          {
+            "name": "Rust 1.96.0",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Tauri platform prerequisites for macOS or Windows",
+            "at": "CONTRIBUTING.md:70"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "tests",
+      "unit": "EcoPaste",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:108",
+      "has": "cargo test",
+      "what": "Runs the Rust tests from the native crate directory.",
+      "in_daodan": "not measured",
+      "runner": "cargo test",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:78"
+        },
+        {
+          "argv": [
+            "pnpm",
+            "build:icon"
+          ],
+          "root": ".",
+          "declared_in": "package.json:27"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          },
+          {
+            "name": "Rust 1.96.0",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Tauri platform prerequisites for macOS or Windows",
+            "at": "CONTRIBUTING.md:70"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "EcoPaste",
+      "root": "src-tauri",
+      "argv": [
+        "cargo",
+        "test",
+        "--all-targets",
+        "--all-features"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pr-check.yml:134",
+      "has": "cargo test --all-targets --all-features",
+      "what": "Runs the all-target and all-feature native tests on the macOS and Windows PR matrix.",
+      "in_daodan": "not measured",
+      "runner": "cargo test",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/pr-check.yml:112"
+        },
+        {
+          "argv": [
+            "pnpm",
+            "build:icon"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/pr-check.yml:115"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          },
+          {
+            "name": "Rust 1.96.0",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Tauri platform prerequisites for macOS or Windows",
+            "at": "CONTRIBUTING.md:70"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/pr-check.yml:117"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:260",
+      "has": "uses: tauri-apps/tauri-action@v1",
+      "what": "Builds and uploads the release desktop artifacts for the selected target.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Native desktop application",
+      "launcher": {
+        "type": "Github Actions step",
+        "action": "tauri-apps/tauri-action@v1",
+        "job": "build-app",
+        "args": "--target ${{ matrix.target }}",
+        "platforms": [
+          "macOS Apple Silicon",
+          "macOS Intel",
+          "Windows x64",
+          "Windows ARM64"
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/release.yml:187"
+        },
+        {
+          "argv": [
+            "pnpm",
+            "build:icon"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/release.yml:190"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/release.yml:268",
+        ".github/workflows/release.yml:175"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          },
+          {
+            "name": "Rust 1.96.0",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Tauri platform prerequisites for macOS or Windows",
+            "at": "CONTRIBUTING.md:70"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:263"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:265"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/release.yml:266"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:245",
+      "has": "uses: tauri-apps/tauri-action@v1",
+      "what": "Builds and uploads the nightly desktop artifacts for the selected target.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Native desktop application",
+      "launcher": {
+        "type": "Github Actions step",
+        "action": "tauri-apps/tauri-action@v1",
+        "job": "build-app",
+        "args": "--target ${{ matrix.target }}",
+        "platforms": [
+          "macOS Apple Silicon",
+          "macOS Intel",
+          "Windows x64",
+          "Windows ARM64"
+        ]
+      },
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/nightly.yml:197"
+        },
+        {
+          "argv": [
+            "pnpm",
+            "build:icon"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/nightly.yml:235"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/nightly.yml:253",
+        ".github/workflows/nightly.yml:185"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 20 or newer",
+            "at": "package.json:19"
+          },
+          {
+            "name": "pnpm 10.33.1",
+            "at": "package.json:17"
+          },
+          {
+            "name": "Rust 1.96.0",
+            "at": "rust-toolchain.toml:2"
+          },
+          {
+            "name": "Tauri platform prerequisites for macOS or Windows",
+            "at": "CONTRIBUTING.md:70"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/nightly.yml:248"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY",
+            "at": ".github/workflows/nightly.yml:250"
+          },
+          {
+            "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+            "at": ".github/workflows/nightly.yml:251"
+          }
+        ]
+      },
+      "whole_system": true
+    }
+  ],
+  "environment": [
+    {
+      "name": "PLATFORM",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/buildIcon.ts:6",
+      "default_in": "scripts/buildIcon.ts:6",
+      "units": [
+        "eco-paste"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Overrides host-platform detection for icon generation.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/pr-check.yml:117"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/release.yml:192"
+        }
+      ]
+    },
+    {
+      "name": "TAURI_DEV_HOST",
+      "secret": false,
+      "required": false,
+      "read_in": "vite.config.ts:6",
+      "default_in": "vite.config.ts:31",
+      "units": [
+        "eco-paste"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "what": "Optional Tauri development host override. Vite binds the development port 1420 and uses HMR port 1421 when a host is provided.",
+      "set_in": []
+    },
+    {
+      "name": "ECOPASTE_UPDATE_ENDPOINT",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/update.rs:313",
+      "default_in": "src-tauri/src/update.rs:16",
+      "units": [
+        "EcoPaste"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional runtime override of the stable update metadata endpoint.",
+      "set_in": []
+    },
+    {
+      "name": "ECOPASTE_UPDATE_BETA_ENDPOINT",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/update.rs:315",
+      "default_in": "src-tauri/src/update.rs:17",
+      "units": [
+        "EcoPaste"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional runtime override of the beta update metadata endpoint.",
+      "set_in": []
+    },
+    {
+      "name": "ECOPASTE_UPDATE_NIGHTLY_ENDPOINT",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/update.rs:317",
+      "default_in": "src-tauri/src/update.rs:18",
+      "units": [
+        "EcoPaste"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional runtime override of the nightly update metadata endpoint.",
+      "set_in": []
+    },
+    {
+      "name": "TAURI_UPDATER_PUBLIC_KEY",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/lib.rs:83",
+      "default_in": "src-tauri/tauri.conf.json:76",
+      "units": [
+        "EcoPaste"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional verification public-key override for the updater.",
+      "set_in": []
+    },
+    {
+      "name": "TAURI_SIGNING_PUBLIC_KEY",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/lib.rs:84",
+      "default_in": "src-tauri/tauri.conf.json:76",
+      "units": [
+        "EcoPaste"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Fallback verification public-key override when the first environment variable is absent.",
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:263",
+        ".github/workflows/nightly.yml:248"
+      ],
+      "default_in": null,
+      "units": [
+        "EcoPaste"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Allows the CI release step to upload artifacts to the GitHub release.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:263"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:248"
+        }
+      ]
+    },
+    {
+      "name": "TAURI_SIGNING_PRIVATE_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:265",
+        ".github/workflows/nightly.yml:250"
+      ],
+      "default_in": null,
+      "units": [
+        "EcoPaste"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Signs updater artifacts during CI packaging.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:265"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:250"
+        }
+      ]
+    },
+    {
+      "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yml:266",
+        ".github/workflows/nightly.yml:251"
+      ],
+      "default_in": null,
+      "units": [
+        "EcoPaste"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Unlocks the CI signing key when it is password protected.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/release.yml:266"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/nightly.yml:251"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "eco-paste",
+      "what": "Frontend PR checks run Biome and TypeScript.",
+      "why": "The root package does not declare a JavaScript test runner; cargo test covers the native project."
+    },
+    {
+      "class": "no_debug",
+      "unit": null,
+      "what": "No debugger launch configuration was identified.",
+      "why": "The documented pnpm tauri dev launches development mode; the checked-in editor files provide settings and recommendations."
+    },
+    {
+      "class": "no_login",
+      "unit": "EcoPaste",
+      "what": "Clipboard history is available without a service account.",
+      "why": "The application stores history locally. Optional archive protection applies to files, while CI uses separate signing credentials."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Publication, version bumping and static checks have separate commands.",
+      "why": "The manifests and workflows declare release-it, Biome, rustfmt, Clippy, and TypeScript checks outside these lifecycle command records."
+    }
+  ]
+}

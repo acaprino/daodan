@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/electron/fiddle",
+ "commit": "3d6d12b2ee55b8e61a108d731adf25cde013d54f",
+ "licence": "MIT",
+ "why": "Yarn workspaces for an Electron Forge/Vite desktop editor and reusable Electron runtime installer. The app has isolated main, preload and React renderer entry points, generated EIPC document bindings, local settings, and unit and desktop end-to-end workflows."
+}

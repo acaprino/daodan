@@ -1,0 +1,609 @@
+{
+ "languages": [
+  {
+   "path": "packages/app/src/main/index.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "packages/app/src/renderer/App.tsx",
+   "language": "TSX"
+  },
+  {
+   "path": "packages/app/tools/generate.mjs",
+   "language": "JavaScript"
+  },
+  {
+   "path": "package.json",
+   "language": "JSON"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "README.md",
+   "language": "Markdown"
+  }
+ ],
+ "excluded": [
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CONTRIBUTING.md",
+   "why": "documentation"
+  }
+ ],
+ "units": [
+  {
+   "name": "electron-fiddle-monorepo",
+   "root": ".",
+   "manifest": "package.json",
+   "kind": "npm-package",
+   "source_roots": [],
+   "depends_on": [],
+   "config": {}
+  },
+  {
+   "name": "electron-fiddle",
+   "root": "packages/app",
+   "manifest": "packages/app/package.json",
+   "kind": "npm-package",
+   "source_roots": [
+    "packages/app/src"
+   ],
+   "depends_on": [
+    "@electron/fiddle-core"
+   ],
+   "config": {
+    "entry_files": [
+     "packages/app/src/main/index.ts",
+     "packages/app/src/preload/index.ts",
+     "packages/app/src/renderer/App.tsx"
+    ]
+   }
+  },
+  {
+   "name": "@electron/fiddle-core",
+   "root": "packages/core",
+   "manifest": "packages/core/package.json",
+   "kind": "npm-package",
+   "source_roots": [
+    "packages/core/src"
+   ],
+   "depends_on": [],
+   "config": {}
+  }
+ ],
+ "workspace": {
+  "tool": "yarn",
+  "root": ".",
+  "members": [
+   "packages/app",
+   "packages/core"
+  ]
+ },
+ "toolchains": [
+  {
+   "tool": "node",
+   "version": "^22.22.2 || ^24.15.0 || >=26.0.0",
+   "declared_in": "package.json#engines"
+  },
+  {
+   "tool": "node",
+   "version": "24",
+   "declared_in": ".nvmrc"
+  },
+  {
+   "tool": "yarn",
+   "version": "4.10.3",
+   "declared_in": "package.json#packageManager"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "@eslint/js",
+   "declared": "^10.0.0",
+   "resolved": "10.0.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "@types/node",
+   "declared": "^24.19.2",
+   "resolved": "24.19.2",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "@vitest/coverage-v8",
+   "declared": "5.0.5",
+   "resolved": "5.0.5",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "eslint",
+   "declared": "^10.10.0",
+   "resolved": "10.10.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "eslint-plugin-i18next",
+   "declared": "^6.1.5",
+   "resolved": "6.1.5",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "eslint-plugin-react-hooks",
+   "declared": "^7.1.1",
+   "resolved": "7.1.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "jiti",
+   "declared": "^2.4.2",
+   "resolved": "2.7.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "jsdom",
+   "declared": "^30.1.3",
+   "resolved": "30.1.3",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "prettier",
+   "declared": "^3.9.10",
+   "resolved": "3.9.10",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "typescript",
+   "declared": "~6.0.3",
+   "resolved": "6.0.3",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "typescript-eslint",
+   "declared": "^8.69.0",
+   "resolved": "8.69.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "vite",
+   "declared": "8.2.2",
+   "resolved": "8.2.2",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle-monorepo",
+   "name": "vitest",
+   "declared": "^5.0.5",
+   "resolved": "5.0.5",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-internal/extract-zip",
+   "declared": "^1.0.8",
+   "resolved": "1.0.8",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron/asar",
+   "declared": "^4.0.1",
+   "resolved": "4.3.0",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@sentry/electron",
+   "declared": "^8.3.0",
+   "resolved": "8.3.0",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "i18next",
+   "declared": "^26.5.7",
+   "resolved": "26.5.7",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "monaco-editor",
+   "declared": "^0.57.0",
+   "resolved": "0.57.0",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "prettier",
+   "declared": "^3.9.10",
+   "resolved": "3.9.10",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "react",
+   "declared": "^19.2.8",
+   "resolved": "19.2.8",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "react-aria-components",
+   "declared": "^1.21.1",
+   "resolved": "1.21.1",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "react-dom",
+   "declared": "^19.2.8",
+   "resolved": "19.2.8",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "react-i18next",
+   "declared": "^17.0.13",
+   "resolved": "17.0.13",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "semver",
+   "declared": "^7.8.5",
+   "resolved": "7.8.5",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "sfw",
+   "declared": "2.0.6",
+   "resolved": "2.0.6",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "update-electron-app",
+   "declared": "^3.3.0",
+   "resolved": "3.3.0",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "zod",
+   "declared": "^4.5.4",
+   "resolved": "4.6.7",
+   "scope": "runtime",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/cli",
+   "declared": "8.0.0-alpha.10",
+   "resolved": "8.0.0-alpha.10",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/maker-deb",
+   "declared": "8.0.0-alpha.10",
+   "resolved": "8.0.0-alpha.10",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/maker-msix",
+   "declared": "8.0.0-alpha.10",
+   "resolved": "8.0.0-alpha.10",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/maker-rpm",
+   "declared": "8.0.0-alpha.10",
+   "resolved": "8.0.0-alpha.10",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/maker-squirrel",
+   "declared": "8.0.1",
+   "resolved": "8.0.1",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/maker-zip",
+   "declared": "8.0.0-alpha.10",
+   "resolved": "8.0.0-alpha.10",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/plugin-fuses",
+   "declared": "8.0.1",
+   "resolved": "8.0.1",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/plugin-vite",
+   "declared": "8.0.1",
+   "resolved": "8.0.1",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/publisher-github",
+   "declared": "8.0.0-alpha.10",
+   "resolved": "8.0.0-alpha.10",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron-forge/shared-types",
+   "declared": "8.0.0-alpha.10",
+   "resolved": "8.0.0-alpha.10",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@electron/fuses",
+   "declared": "^2.1.3",
+   "resolved": "2.1.3",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@marshallofsound/ipc",
+   "declared": "^2.7.1",
+   "resolved": "2.7.1",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@reforged/maker-appimage",
+   "declared": "^5.3.1",
+   "resolved": "5.3.1",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@testing-library/dom",
+   "declared": "^10.4.1",
+   "resolved": "10.4.1",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@testing-library/react",
+   "declared": "^16.3.3",
+   "resolved": "16.3.3",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@types/react",
+   "declared": "^19.2.18",
+   "resolved": "19.2.18",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@types/react-dom",
+   "declared": "^19.2.7",
+   "resolved": "19.2.7",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@types/semver",
+   "declared": "^7.8.0",
+   "resolved": "7.8.0",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "@vitejs/plugin-react",
+   "declared": "^6.1.1",
+   "resolved": "6.1.1",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "electron",
+   "declared": "^45.1.0",
+   "resolved": "45.1.0",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "electron-fiddle",
+   "name": "vite",
+   "declared": "8.2.2",
+   "resolved": "8.2.2",
+   "scope": "dev",
+   "declared_in": "packages/app/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "@electron-internal/extract-zip",
+   "declared": "^1.0.8",
+   "resolved": "1.0.8",
+   "scope": "runtime",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "@electron/get",
+   "declared": "^5.0.0",
+   "resolved": "5.1.0",
+   "scope": "runtime",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "debug",
+   "declared": "^4.4.3",
+   "resolved": "4.4.3",
+   "scope": "runtime",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "semver",
+   "declared": "^7.5.4",
+   "resolved": "7.8.5",
+   "scope": "runtime",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "@types/debug",
+   "declared": "^4.1.12",
+   "resolved": "4.1.13",
+   "scope": "dev",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "@types/node",
+   "declared": "^24.19.2",
+   "resolved": "24.19.2",
+   "scope": "dev",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "@types/semver",
+   "declared": "^7.5.6",
+   "resolved": "7.8.0",
+   "scope": "dev",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "env-paths",
+   "declared": "^3.0.0",
+   "resolved": "3.0.0",
+   "scope": "dev",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "typescript",
+   "declared": "^6.0.2",
+   "resolved": "6.0.3",
+   "scope": "dev",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "vite",
+   "declared": "8.2.2",
+   "resolved": "8.2.2",
+   "scope": "dev",
+   "declared_in": "packages/core/package.json"
+  },
+  {
+   "unit": "@electron/fiddle-core",
+   "name": "vitest",
+   "declared": "^5.0.5",
+   "resolved": "5.0.5",
+   "scope": "dev",
+   "declared_in": "packages/core/package.json"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "Electron",
+   "unit": "electron-fiddle",
+   "evidence": "packages/app/package.json#L64"
+  },
+  {
+   "name": "React",
+   "unit": "electron-fiddle",
+   "evidence": "packages/app/package.json#L35"
+  },
+  {
+   "name": "Vitest",
+   "unit": "@electron/fiddle-core",
+   "evidence": "packages/core/package.json#L31"
+  }
+ ],
+ "services": [],
+ "needs": {
+  "container": false,
+  "reason": "The desktop app and end-to-end tests use an OS Electron runtime. Linux end-to-end tests use a virtual display."
+ },
+ "traps": [
+  "Root Yarn scripts delegate to the desktop workspace; @electron/fiddle-core is a library rather than a standalone app.",
+  "Build and test use the generated EIPC and locale outputs; dependency installation downloads Electron through app postinstall.",
+  "Packaged artifacts are generated inside packages/app/out/. Platform-dependent desktop and signing tools are distinct from the unit tests."
+ ]
+}

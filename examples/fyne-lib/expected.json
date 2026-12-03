@@ -1,0 +1,402 @@
+{
+  "languages": [
+    {
+      "path": "app/app.go",
+      "language": "Go"
+    },
+    {
+      "path": "widget/button.go",
+      "language": "Go"
+    },
+    {
+      "path": "cmd/hello/main.go",
+      "language": "Go"
+    },
+    {
+      "path": "app/app_darwin.m",
+      "language": "Objective-C"
+    },
+    {
+      "path": "app/app_mobile_and.c",
+      "language": "C"
+    },
+    {
+      "path": ".github/workflows/platform_tests.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "fyne.io/fyne/v2",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        "app",
+        "widget",
+        "container",
+        "internal",
+        "cmd",
+        "test"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "cmd/hello/main.go",
+          "cmd/fyne_demo/main.go",
+          "cmd/fyne_settings/main.go",
+          "cmd/fyne/main.go"
+        ],
+        "build_tags": [
+          "ci",
+          "no_glfw",
+          "mobile",
+          "wayland",
+          "migrated_fynedo"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.22.0",
+      "declared_in": "go.mod#go"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "fyne.io/systray",
+      "declared": "v1.12.3-0.20260810170012-af4e8e793ec4",
+      "resolved": "v1.12.3-0.20260810170012-af4e8e793ec4",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/BurntSushi/toml",
+      "declared": "v1.6.0",
+      "resolved": "v1.6.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/FyshOS/fancyfs",
+      "declared": "v0.0.2",
+      "resolved": "v0.0.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/anthonynsimon/bild",
+      "declared": "v0.14.0",
+      "resolved": "v0.14.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/fogleman/gg",
+      "declared": "v1.3.0",
+      "resolved": "v1.3.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/fsnotify/fsnotify",
+      "declared": "v1.9.0",
+      "resolved": "v1.9.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/fyne-io/gl-js",
+      "declared": "v0.2.1-0.20261121122654-840fe93a293a",
+      "resolved": "v0.2.1-0.20261121122654-840fe93a293a",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/fyne-io/glfw-js",
+      "declared": "v0.4.0",
+      "resolved": "v0.4.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/fyne-io/image",
+      "declared": "v0.1.1",
+      "resolved": "v0.1.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/fyne-io/oksvg",
+      "declared": "v0.2.1-0.20260918172519-a9af55fa95d9",
+      "resolved": "v0.2.1-0.20260918172519-a9af55fa95d9",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/go-gl/gl",
+      "declared": "v0.0.0-20260331235117-4566fea9a276",
+      "resolved": "v0.0.0-20260331235117-4566fea9a276",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/go-gl/glfw/v3.4/glfw",
+      "declared": "v0.1.0-pre.2",
+      "resolved": "v0.1.0-pre.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/go-ole/go-ole",
+      "declared": "v1.3.0",
+      "resolved": "v1.3.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/go-text/render",
+      "declared": "v0.2.1",
+      "resolved": "v0.2.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/go-text/typesetting",
+      "declared": "v0.3.5",
+      "resolved": "v0.3.5",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/godbus/dbus/v5",
+      "declared": "v5.2.2",
+      "resolved": "v5.2.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/hack-pad/go-indexeddb",
+      "declared": "v0.3.2",
+      "resolved": "v0.3.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/jackmordaunt/icns/v2",
+      "declared": "v2.2.7",
+      "resolved": "v2.2.7",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/jeandeaual/go-locale",
+      "declared": "v0.0.0-20250612000132-0ef82f21eade",
+      "resolved": "v0.0.0-20250612000132-0ef82f21eade",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/josephspurrier/goversioninfo",
+      "declared": "v1.7.0",
+      "resolved": "v1.7.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/lucor/goinfo",
+      "declared": "v0.9.0",
+      "resolved": "v0.9.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/mattn/go-runewidth",
+      "declared": "v0.0.24",
+      "resolved": "v0.0.24",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/mcuadros/go-version",
+      "declared": "v0.0.0-20190830083331-035f6764e8d2",
+      "resolved": "v0.0.0-20190830083331-035f6764e8d2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/natefinch/atomic",
+      "declared": "v1.0.1",
+      "resolved": "v1.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/nfnt/resize",
+      "declared": "v0.0.0-20180221191011-83c6a9932646",
+      "resolved": "v0.0.0-20180221191011-83c6a9932646",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/nicksnyder/go-i18n/v2",
+      "declared": "v2.5.1",
+      "resolved": "v2.5.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/rymdport/portal",
+      "declared": "v0.4.2",
+      "resolved": "v0.4.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/srwiley/rasterx",
+      "declared": "v0.0.0-20220730225603-2ab79fcdd4ef",
+      "resolved": "v0.0.0-20220730225603-2ab79fcdd4ef",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/stretchr/testify",
+      "declared": "v1.11.1",
+      "resolved": "v1.11.1",
+      "scope": "test",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/urfave/cli/v2",
+      "declared": "v2.27.7",
+      "resolved": "v2.27.7",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "github.com/yuin/goldmark",
+      "declared": "v1.8.2",
+      "resolved": "v1.8.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "golang.org/x/image",
+      "declared": "v0.24.0",
+      "resolved": "v0.24.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "golang.org/x/mod",
+      "declared": "v0.23.0",
+      "resolved": "v0.23.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "golang.org/x/sys",
+      "declared": "v0.30.0",
+      "resolved": "v0.30.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "golang.org/x/text",
+      "declared": "v0.22.0",
+      "resolved": "v0.22.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "golang.org/x/tools",
+      "declared": "v0.30.0",
+      "resolved": "v0.30.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "fyne.io/fyne/v2",
+      "name": "golang.org/x/tools/go/vcs",
+      "declared": "v0.1.0-deprecated",
+      "resolved": "v0.1.0-deprecated",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Fyne",
+      "unit": "fyne.io/fyne/v2",
+      "evidence": "go.mod#L1"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The library does not require services. Native desktop builds need an OS toolchain and a display for normal GUI startup."
+  },
+  "traps": [
+    "Native GUI development requires Go, a C compiler and platform development tools.",
+    "The primary Go module contains executable examples; nested testdata go.mod files are fixtures.",
+    "The local demo displays a notice directing users to the separate fyne.io/demo repository. The local packaging CLI is also deprecated.",
+    "CI uses separate tags for Go platform, Wayland and mobile-simulation tests. Web CI builds js/wasm."
+  ]
+}

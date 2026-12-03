@@ -1,0 +1,420 @@
+{
+ "case": "electron-fiddle",
+ "root": "electron-fiddle",
+ "scope": "sistema",
+ "commit": "3d6d12b2ee55b8e61a108d731adf25cde013d54f",
+ "made": "2026-12-02",
+ "nodes": [
+  {
+   "name": "Fiddle desktop app",
+   "type": "applicazione",
+   "members": [
+    "packages/app/src/main/index.ts",
+    "packages/app/src/preload",
+    "packages/app/forge.config.ts"
+   ],
+   "what": "Electron app initializes the platform, settings and document windows.",
+   "proof": [
+    {
+     "at": "packages/app/src/main/index.ts:63",
+     "has": "await app.whenReady()"
+    }
+   ]
+  },
+  {
+   "name": "Fiddle editor",
+   "type": "schermata",
+   "members": [
+    "packages/app/src/renderer",
+    "packages/app/src/ipc/fiddle.eipc"
+   ],
+   "what": "React editor keeps model revisions in sync through generated EIPC calls.",
+   "proof": [
+    {
+     "at": "packages/app/src/renderer/editor/models.ts:81",
+     "has": "documentsApi.EditFile"
+    }
+   ]
+  },
+  {
+   "name": "Document service",
+   "type": "funzionalità",
+   "members": [
+    "packages/app/src/main/documents"
+   ],
+   "what": "Main-process document service mediates edits and file operations.",
+   "proof": [
+    {
+     "at": "packages/app/src/main/documents/ipc.ts:25",
+     "has": "EditFile:"
+    }
+   ]
+  },
+  {
+   "name": "Settings service",
+   "type": "funzionalità",
+   "members": [
+    "packages/app/src/main/settings"
+   ],
+   "what": "Reads user settings from the application data directory.",
+   "proof": [
+    {
+     "at": "packages/app/src/main/settings/index.ts:61",
+     "has": "settings.json"
+    }
+   ]
+  },
+  {
+   "name": "Electron version installer",
+   "type": "funzionalità",
+   "members": [
+    "packages/core/src",
+    "packages/app/src/main/versions"
+   ],
+   "what": "Installs a selected Electron version and atomically stages version-specific local artifacts.",
+   "proof": [
+    {
+     "at": "packages/core/src/installer.ts:562",
+     "has": "renameIntoPlace"
+    }
+   ]
+  },
+  {
+   "name": "Build and test automation",
+   "type": "altro",
+   "members": [
+    ".github/workflows",
+    "packages/app/e2e",
+    "vitest.config.ts",
+    "package.json"
+   ],
+   "what": "Generates source, runs unit tests and desktop end-to-end tests, and packages via Electron Forge.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:89",
+     "has": "yarn test:e2e"
+    }
+   ]
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "what": "Starts Fiddle or edits a document in the desktop app.",
+   "proof": [
+    {
+     "at": "CONTRIBUTING.md:31",
+     "has": "yarn start"
+    }
+   ]
+  },
+  {
+   "name": "Local application storage",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Holds the user's settings and version-specific Electron downloads.",
+   "proof": [
+    {
+     "at": "packages/app/src/main/settings/index.ts:61",
+     "has": "settings.json"
+    }
+   ]
+  },
+  {
+   "name": "Electron binary distribution",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Provides Electron binary archives through the Electron get library.",
+   "proof": [
+    {
+     "at": "packages/core/src/installer.ts:402",
+     "has": "electronDownload(version"
+    }
+   ],
+   "family": "provider",
+   "role": "Download requested Electron release binaries",
+   "mode": "Electron get library"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Runs installation, generated-file, test and distribution workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/ci.yml:1",
+     "has": "name: CI"
+    }
+   ],
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI and distribution automation",
+   "mode": "GitHub Actions workflow"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Desktop editor startup",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Fiddle desktop app",
+    "Settings service",
+    "Local application storage",
+    "Document service"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Fiddle desktop app",
+     "kind": "attiva",
+     "data": "Start the development desktop app",
+     "cite": "CONTRIBUTING.md:31",
+     "has": "yarn start"
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Settings service",
+     "kind": "chiama",
+     "data": "Load settings from user data",
+     "cite": "packages/app/src/main/index.ts:71",
+     "has": "loadSettings()"
+    },
+    {
+     "from": "Local application storage",
+     "to": "Settings service",
+     "kind": "legge",
+     "data": "Read settings.json",
+     "cite": "packages/app/src/main/settings/index.ts:61",
+     "has": "settings.json"
+    },
+    {
+     "from": "Fiddle desktop app",
+     "to": "Document service",
+     "kind": "chiama",
+     "data": "Start document window lifecycle",
+     "cite": "packages/app/src/main/index.ts:122",
+     "has": "await startDocuments()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "Launch the application"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document service",
+     "what": "Document window startup initialized"
+    }
+   ]
+  },
+  {
+   "name": "Editor text synchronization",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Fiddle editor",
+    "Document service"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Fiddle editor",
+     "kind": "attiva",
+     "data": "Change a file in the Fiddle editor",
+     "cite": "packages/app/src/renderer/editor/models.ts:81",
+     "has": "documentsApi.EditFile"
+    },
+    {
+     "from": "Fiddle editor",
+     "to": "Document service",
+     "kind": "chiama",
+     "data": "Send changed text and document revision through EIPC",
+     "cite": "packages/app/src/renderer/editor/models.ts:81",
+     "has": "documentsApi.EditFile(name, text, rev)"
+    },
+    {
+     "from": "Document service",
+     "to": "Fiddle editor",
+     "kind": "trasferisce",
+     "data": "Return the updated document revision",
+     "cite": "packages/app/src/ipc/fiddle.eipc:132",
+     "has": "fiddleRev: number) -> number"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edit file text"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Fiddle editor",
+     "what": "Renderer receives the document edit revision"
+    }
+   ]
+  },
+  {
+   "name": "Electron version installation",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Fiddle desktop app",
+    "Electron version installer",
+    "Electron binary distribution",
+    "Local application storage"
+   ],
+   "arrows": [
+    {
+     "from": "Fiddle desktop app",
+     "to": "Electron version installer",
+     "kind": "chiama",
+     "data": "Install selected Electron version",
+     "cite": "packages/app/src/main/versions/service.ts:175",
+     "has": "installer.install(version"
+    },
+    {
+     "from": "Electron version installer",
+     "to": "Electron binary distribution",
+     "kind": "chiama",
+     "data": "Request the matching Electron release binary",
+     "cite": "packages/core/src/installer.ts:402",
+     "has": "electronDownload(version"
+    },
+    {
+     "from": "Electron version installer",
+     "to": "Local application storage",
+     "kind": "scrive",
+     "data": "Move the unpacked version into its cache location",
+     "cite": "packages/core/src/installer.ts:562",
+     "has": "renameIntoPlace(tmp, dir)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Fiddle desktop app",
+     "kind": "controllo dell'interfaccia",
+     "what": "Select an Electron runtime version"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local application storage",
+     "what": "Selected binary staged in its version directory"
+    }
+   ]
+  },
+  {
+   "name": "Continuous integration test execution",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build and test automation",
+    "Fiddle desktop app"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build and test automation",
+     "kind": "attiva",
+     "data": "Install pinned workspace dependencies",
+     "cite": ".github/workflows/ci.yml:56",
+     "has": "yarn install --immutable"
+    },
+    {
+     "from": "Build and test automation",
+     "to": "Fiddle desktop app",
+     "kind": "chiama",
+     "data": "Run end-to-end tests against a real app build",
+     "cite": ".github/workflows/ci.yml:89",
+     "has": "yarn test:e2e"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "Run CI for eligible repository events"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build and test automation",
+     "what": "Records test status on the platform matrix"
+    }
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "name": "accesso e identità",
+   "present": false
+  },
+  {
+   "name": "funzioni principali",
+   "present": true
+  },
+  {
+   "name": "pagamenti e abbonamenti",
+   "present": false
+  },
+  {
+   "name": "dati dell'utente",
+   "present": true
+  },
+  {
+   "name": "integrazioni esterne",
+   "present": true
+  },
+  {
+   "name": "comunicazioni",
+   "present": false
+  },
+  {
+   "name": "amministrazione",
+   "present": false
+  },
+  {
+   "name": "esercizio",
+   "present": true
+  }
+ ],
+ "packages": [
+  {
+   "path": "packages/app",
+   "manifest": "packages/app/package.json",
+   "kind": "npm-package"
+  },
+  {
+   "path": "packages/core",
+   "manifest": "packages/core/package.json",
+   "kind": "npm-package"
+  }
+ ],
+ "gaps": [
+  {
+   "what": "Desktop permissions and execution policies",
+   "why": "The reference models desktop editor, storage and build lifecycle. OS-level execution and access controls are outside its scope."
+  },
+  {
+   "what": "Optional GitHub integration",
+   "why": "Dedicated integration code is in packages/app/src/main/github; account or authenticated publishing behavior is not measured."
+  }
+ ]
+}
