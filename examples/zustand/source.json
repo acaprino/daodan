@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/pmndrs/zustand",
+  "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+  "licence": "MIT",
+  "why": "React state management library with an independent vanilla store and optional persistence middleware. The Vite examples are independent consumers of published versions."
+}

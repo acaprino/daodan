@@ -1,0 +1,290 @@
+{
+  "case": "radix-themes",
+  "root": "radix-themes",
+  "scope": "sistema",
+  "commit": "1faff10ac26ae17f09944d418c6949b93fc6b566",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Contributor",
+      "type": "attore",
+      "what": "Explores components or runs workspace tasks.",
+      "proof": [
+        {
+          "at": ".github/CONTRIBUTING.md:104",
+          "has": "pnpm dev"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Playground web app",
+      "type": "applicazione",
+      "what": "Next.js app demonstrates local workspace component variants.",
+      "proof": [
+        {
+          "at": "apps/playground/app/layout.tsx:4",
+          "has": "@radix-ui/themes/styles.css"
+        }
+      ],
+      "members": [
+        "apps/playground/app"
+      ]
+    },
+    {
+      "name": "Theme provider",
+      "type": "funzionalità",
+      "what": "Provides an inherited theme context and renders attributes used by CSS.",
+      "proof": [
+        {
+          "at": "packages/radix-ui-themes/src/components/theme.tsx:159",
+          "has": "ThemeContext.Provider"
+        }
+      ],
+      "members": [
+        "packages/radix-ui-themes/src/components/theme.tsx"
+      ]
+    },
+    {
+      "name": "Themed Button",
+      "type": "schermata",
+      "what": "Renders the button variants under the standard Radix styling.",
+      "proof": [
+        {
+          "at": "packages/radix-ui-themes/src/components/button.tsx:10",
+          "has": "<BaseButton"
+        }
+      ],
+      "members": [
+        "packages/radix-ui-themes/src/components/button.tsx",
+        "apps/playground/app/(themeable)/sink/button/page.tsx"
+      ]
+    },
+    {
+      "name": "Playwright visual suite",
+      "type": "funzionalità",
+      "what": "Navigates into demo routes and checks screenshot snapshots.",
+      "proof": [
+        {
+          "at": "apps/playground/tests/visual-regression.spec.ts:270",
+          "has": "toHaveScreenshot("
+        }
+      ],
+      "members": [
+        "apps/playground/tests/visual-regression.spec.ts",
+        "apps/playground/playwright.config.ts"
+      ]
+    },
+    {
+      "name": "Workspace package build",
+      "type": "funzionalità",
+      "what": "Builds package JavaScript, definitions and CSS.",
+      "proof": [
+        {
+          "at": "packages/radix-ui-themes/package.json:80",
+          "has": "pnpm build:js && pnpm build:css"
+        }
+      ],
+      "members": [
+        "packages/radix-ui-themes/scripts",
+        "turbo.json"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Render themed button variants in the playground",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Contributor",
+        "Playground web app",
+        "Theme provider",
+        "Themed Button"
+      ],
+      "entries": [
+        {
+          "node": "Contributor",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens a component demo in the playground."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Themed Button",
+          "what": "Shows Button variants styled by Radix Themes."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Playground web app",
+          "kind": "attiva",
+          "data": "Open the documented development playground",
+          "cite": ".github/CONTRIBUTING.md:107",
+          "has": "http://localhost:3000/sink"
+        },
+        {
+          "from": "Playground web app",
+          "to": "Theme provider",
+          "kind": "chiama",
+          "data": "Wrap the component demos in the configured Theme",
+          "cite": "apps/playground/app/(themeable)/layout.tsx:5",
+          "has": "<Theme appearance=\"dark\" accentColor=\"violet\">"
+        },
+        {
+          "from": "Playground web app",
+          "to": "Themed Button",
+          "kind": "chiama",
+          "data": "Render a Button with selected size and variant",
+          "cite": "apps/playground/app/(themeable)/sink/button/page.tsx:34",
+          "has": "<Button size={size} variant={variant}>"
+        },
+        {
+          "from": "Theme provider",
+          "to": "Themed Button",
+          "kind": "scrive",
+          "data": "Expose the active color through theme attributes",
+          "cite": "packages/radix-ui-themes/src/components/theme.tsx:197",
+          "has": "data-accent-color={accentColor}"
+        }
+      ]
+    },
+    {
+      "name": "Build workspace package artifacts",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Contributor",
+        "Workspace package build"
+      ],
+      "entries": [
+        {
+          "node": "Contributor",
+          "kind": "comando",
+          "what": "Invokes the workspace build."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Workspace package build",
+          "what": "Generates the library's JavaScript and CSS artifacts."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Workspace package build",
+          "kind": "attiva",
+          "data": "Build the workspace in dependency order",
+          "cite": "package.json:7",
+          "has": "turbo run build"
+        }
+      ]
+    },
+    {
+      "name": "Compare the rendered button against snapshots",
+      "area": "esercizio",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Contributor",
+        "Playwright visual suite",
+        "Playground web app"
+      ],
+      "entries": [
+        {
+          "node": "Contributor",
+          "kind": "comando",
+          "what": "Runs Playwright visual regression tests."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Playwright visual suite",
+          "what": "Compares a component screenshot after opening the playground."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Playwright visual suite",
+          "kind": "attiva",
+          "data": "Run the visual regression suite",
+          "cite": ".github/workflows/ci.yml:84",
+          "has": "pnpm test:vr"
+        },
+        {
+          "from": "Playwright visual suite",
+          "to": "Playground web app",
+          "kind": "attiva",
+          "data": "Open the button demo route",
+          "cite": "apps/playground/tests/visual-regression.spec.ts:268",
+          "has": "page.goto('/sink/button')"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "apps/playground",
+      "manifest": "apps/playground/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "packages/radix-ui-themes",
+      "manifest": "packages/radix-ui-themes/package.json",
+      "kind": "npm-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "The component library is imported by a consumer.",
+      "why": "A running playground is provided in a separate workspace."
+    }
+  ]
+}

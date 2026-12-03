@@ -259,7 +259,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
-### Split `train` (48/60 Done)
+### Split `train` (54/60 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Done (`960 KB`, reviewed, verified) |
@@ -307,18 +307,18 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 75 | `pot-desktop` | `pot-app/pot-desktop` | `594d32ede96acd106b0256deaa8bb440ffcdff40` | train | Done (`244 KB`, reviewed, verified) |
 | 76 | `primer-react` | `primer/react` | `ed62894b21a6aec190ce2feb390efc3a0cb853e6` | train | Done (`360 KB`, reviewed, verified) |
 | 77 | `pyfa` | `pyfa-org/Pyfa` | `dd627f7988f7469086be9d2c3f8c841a1e6f61b3` | train | Done (`308 KB`, reviewed, verified) |
-| 78 | `radix-themes` | `radix-ui/themes` | `1faff10ac26ae17f09944d418c6949b93fc6b566` | train | Pending |
+| 78 | `radix-themes` | `radix-ui/themes` | `1faff10ac26ae17f09944d418c6949b93fc6b566` | train | Done (`232 KB`, reviewed, verified) |
 | 79 | `ratatui-lib` | `ratatui/ratatui` | `9ecdde77b658b899a447c076c264f9011df2d8a6` | train | Done (`396 KB`, reviewed, verified) |
 | 80 | `react-email` | `resend/react-email` | `02cbb444c3a8ba1d338ea20ad82fdfada0852b46` | train | Pending |
 | 81 | `requests` | `psf/requests` | `3c7baaa05ab4aa49cc819ce3a819d260de19c157` | train | Done (`224 KB`, reviewed, verified) |
 | 82 | `responsively-app` | `responsively-org/responsively-app` | `048d018de294791dab42e628269844dfb6471a0a` | train | Pending |
-| 83 | `sharex` | `ShareX/ShareX` | `9a806cad31da045b8d474f406a2ddc20280a86df` | train | Pending |
-| 84 | `sqlmodel` | `fastapi/sqlmodel` | `8debceb2d5bf1574b92c0d86199767d5efe7028c` | train | Pending |
+| 83 | `sharex` | `ShareX/ShareX` | `9a806cad31da045b8d474f406a2ddc20280a86df` | train | Done (`392 KB`, reviewed, verified) |
+| 84 | `sqlmodel` | `fastapi/sqlmodel` | `8debceb2d5bf1574b92c0d86199767d5efe7028c` | train | Done (`236 KB`, reviewed, verified) |
 | 85 | `subtitleedit` | `SubtitleEdit/subtitleedit` | `65e74c985991acec4bbb6813c72f39dc7807b7ca` | train | Pending |
 | 86 | `superfile` | `yorukot/superfile` | `59e64c57384bdef070a90323f5b2678a54790e6f` | train | Done (`224 KB`, reviewed, verified) |
 | 87 | `tailwind-merge` | `dcastil/tailwind-merge` | `583baa23a75e6ccd6bc3982379657bdf41668e53` | train | Pending |
-| 88 | `tqdm` | `tqdm/tqdm` | `9cf5a12b1f955468a17f0ba3c59092b23e4258ac` | train | Pending |
-| 89 | `typer` | `fastapi/typer` | `6d6383fca42f7f451cc04c49b7bf828e18245a53` | train | Pending |
+| 88 | `tqdm` | `tqdm/tqdm` | `9cf5a12b1f955468a17f0ba3c59092b23e4258ac` | train | Done (`224 KB`, reviewed, verified) |
+| 89 | `typer` | `fastapi/typer` | `6d6383fca42f7f451cc04c49b7bf828e18245a53` | train | Done (`208 KB`, reviewed, verified) |
 | 90 | `wikipedia-ios` | `wikimedia/wikipedia-ios` | `13a5863a501f800b07c2d511a3688a55817f7f83` | train | Pending |
 | 91 | `winui-gallery` | `microsoft/WinUI-Gallery` | `6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a` | train | Pending |
-| 92 | `zustand` | `pmndrs/zustand` | `5d66d53be80363b94491868b41325ea058fd16bb` | train | Pending |
+| 92 | `zustand` | `pmndrs/zustand` | `5d66d53be80363b94491868b41325ea058fd16bb` | train | Done (`224 KB`, reviewed, verified) |

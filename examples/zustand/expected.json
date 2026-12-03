@@ -1,0 +1,153 @@
+{
+  "languages": [
+    {
+      "path": "src/vanilla.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src/react.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "src/middleware/persist.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "examples/demo/src/main.jsx",
+      "language": "JavaScript"
+    },
+    {
+      "path": "examples/starter/src/index.tsx",
+      "language": "TypeScript"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "zustand",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "zustand-demo",
+      "kind": "npm-package",
+      "root": "examples/demo",
+      "manifest": "examples/demo/package.json",
+      "source_roots": [
+        "examples/demo/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "zustand-starter",
+      "kind": "npm-package",
+      "root": "examples/starter",
+      "manifest": "examples/starter/package.json",
+      "source_roots": [
+        "examples/starter/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "pnpm",
+      "version": "11.3.0",
+      "declared_in": "package.json"
+    },
+    {
+      "tool": "Node.js",
+      "version": ">=12.20.0",
+      "declared_in": "package.json"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "zustand",
+      "name": "react",
+      "declared": "^19.3.1",
+      "resolved": "19.3.1",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "rollup",
+      "declared": "^4.67.5",
+      "resolved": "4.67.5",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "vitest",
+      "declared": "^5.1.0",
+      "resolved": "5.1.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand",
+      "name": "use-sync-external-store",
+      "declared": "^1.7.0",
+      "resolved": "1.7.0",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "zustand-demo",
+      "name": "zustand",
+      "declared": "^4.3.9",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/demo/package.json"
+    },
+    {
+      "unit": "zustand-starter",
+      "name": "zustand",
+      "declared": "^5.0.2",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/starter/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "React",
+      "unit": "zustand",
+      "evidence": "package.json"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The declared workflows use the native package toolchain."
+  },
+  "traps": [
+    "Root pnpm lockfile has only the root importer.",
+    "Both example manifests depend on published Zustand ranges, independently of the source library under test.",
+    "The documentation preview requires the separate pmndrs/docs repository."
+  ]
+}
