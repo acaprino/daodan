@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/jaehyeon-kim/nicegui-fastapi-template",
+  "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
+  "licence": "MIT",
+  "why": "Single Python process combines NiceGUI pages with FastAPI HTTP endpoints and a shared SQLModel repository layer. PostgreSQL runs as a separate Docker Compose service. The browser pages call repositories directly, while API clients use independently declared routes."
+}

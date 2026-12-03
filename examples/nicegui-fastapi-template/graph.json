@@ -1,0 +1,157 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "nicegui-fastapi-template",
+  "modules": [
+    {
+      "name": "nicegui-fastapi-template",
+      "root": ".",
+      "manifest": "requirements.txt",
+      "tool": "pip",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "sql",
+        "yaml"
+      ],
+      "technologies": [
+        "NiceGUI",
+        "FastAPI",
+        "Uvicorn",
+        "SQLModel",
+        "PostgreSQL",
+        "Docker Compose"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Postgres database",
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": "docker-compose.yml:3",
+      "used_by": [
+        "src/db/session.py:6",
+        "src/repositories/item.py:104"
+      ]
+    }
+  ],
+  "entry_points": {
+    "server": [
+      {
+        "module": "nicegui-fastapi-template",
+        "at": "app.py:48",
+        "port": 8000
+      }
+    ],
+    "pages": [
+      {
+        "module": "nicegui-fastapi-template",
+        "path": "/",
+        "at": "src/frontend/pages/home.py:5"
+      },
+      {
+        "module": "nicegui-fastapi-template",
+        "path": "/login",
+        "at": "src/frontend/pages/login.py:11"
+      },
+      {
+        "module": "nicegui-fastapi-template",
+        "path": "/items",
+        "at": "src/frontend/pages/items.py:11"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/items/",
+      "handler": "src/backend/endpoints/items.py:12",
+      "at": "src/backend/endpoints/items.py:11"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/item/",
+      "handler": "src/backend/endpoints/items.py:21",
+      "at": "src/backend/endpoints/items.py:20"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/item/{item_id}",
+      "handler": "src/backend/endpoints/items.py:32",
+      "at": "src/backend/endpoints/items.py:31"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/item/{item_id}",
+      "handler": "src/backend/endpoints/items.py:46",
+      "at": "src/backend/endpoints/items.py:45"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/user/",
+      "handler": "src/backend/endpoints/users.py:11",
+      "at": "src/backend/endpoints/users.py:10"
+    },
+    {
+      "method": "POST",
+      "path": "/login/access-token",
+      "handler": "src/backend/endpoints/login.py:13",
+      "at": "src/backend/endpoints/login.py:12"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/db/session.py:6",
+      "to": "Postgres database",
+      "kind": "SQLModel",
+      "what": "Connects to the configured PostgreSQL database."
+    },
+    {
+      "caller": "src/repositories/item.py:84",
+      "to": "Postgres database",
+      "kind": "SQLModel",
+      "what": "Queries stored item records."
+    },
+    {
+      "caller": "src/repositories/item.py:104",
+      "to": "Postgres database",
+      "kind": "SQLModel",
+      "what": "Commits the created item."
+    }
+  ],
+  "stores": {
+    "application database": {
+      "kind": "postgresql",
+      "declared_in": "docker-compose.yml:3",
+      "reads": [
+        "src/repositories/item.py:84",
+        "src/repositories/user.py:21"
+      ],
+      "writes": [
+        "src/db/init_db.py:11",
+        "src/repositories/item.py:104"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "app.py:50",
+      "what": "The combined web app listens on port 8000."
+    },
+    {
+      "at": "docker-compose.yml:6",
+      "what": "Local Compose database publishes port 5432."
+    },
+    {
+      "at": "README.md:119",
+      "what": "The documented local setup derives an environment file from the template."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "HTTP callers are outside the repository.",
+      "why": "NiceGUI page handlers call Python repositories in-process, while HTTP endpoints are for external callers."
+    }
+  ]
+}

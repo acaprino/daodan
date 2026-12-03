@@ -1,0 +1,1674 @@
+{
+  "languages": [
+    {
+      "path": "package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": "turbo.json",
+      "language": "JSON"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "packages/ladle/lib/cli/cli.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "packages/ladle/lib/cli/vite-dev.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "packages/ladle/lib/app/src/index.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "packages/ladle/lib/app/src/history.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "packages/ladle/lib/app/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "packages/ladle/lib/app/ladle.css",
+      "language": "CSS"
+    },
+    {
+      "path": "packages/example/src/controls.stories.tsx",
+      "language": "TSX"
+    },
+    {
+      "path": "packages/example/src/docs.stories.mdx",
+      "language": "MDX"
+    },
+    {
+      "path": "packages/website/docusaurus.config.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "packages/website/docs/cli.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "e2e/playwright/playwright.config.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "e2e/programmatic/serve.js",
+      "language": "JavaScript"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "packages/website/docs/setup.mdx",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "ladle",
+      "kind": "npm-package",
+      "root": ".",
+      "manifest": "package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {
+        "nested_modules": [
+          "packages/example",
+          "packages/ladle",
+          "packages/website",
+          "e2e/addons",
+          "e2e/babel",
+          "e2e/config",
+          "e2e/config-ts",
+          "e2e/css",
+          "e2e/decorators",
+          "e2e/playwright",
+          "e2e/playwright-config",
+          "e2e/programmatic",
+          "e2e/provider",
+          "e2e/baseweb",
+          "e2e/msw"
+        ]
+      }
+    },
+    {
+      "name": "example",
+      "kind": "npm-package",
+      "root": "packages/example",
+      "manifest": "packages/example/package.json",
+      "source_roots": [
+        "packages/example/src",
+        "packages/example/.ladle"
+      ],
+      "depends_on": [
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "@ladle/react",
+      "kind": "npm-package",
+      "root": "packages/ladle",
+      "manifest": "packages/ladle/package.json",
+      "source_roots": [
+        "packages/ladle/api",
+        "packages/ladle/lib",
+        "packages/ladle/tests",
+        "packages/ladle/scripts"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "packages/ladle/lib/cli/cli.js",
+          "packages/ladle/lib/app/src/index.tsx",
+          "packages/ladle/lib/app/exports.ts"
+        ]
+      }
+    },
+    {
+      "name": "website",
+      "kind": "npm-package",
+      "root": "packages/website",
+      "manifest": "packages/website/package.json",
+      "source_roots": [
+        "packages/website/docs",
+        "packages/website/blog",
+        "packages/website/src",
+        "packages/website/static"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "test-addons",
+      "kind": "npm-package",
+      "root": "e2e/addons",
+      "manifest": "e2e/addons/package.json",
+      "source_roots": [
+        "e2e/addons/src",
+        "e2e/addons/tests",
+        "e2e/addons/.ladle"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-babel",
+      "kind": "npm-package",
+      "root": "e2e/babel",
+      "manifest": "e2e/babel/package.json",
+      "source_roots": [
+        "e2e/babel/src",
+        "e2e/babel/tests"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-config",
+      "kind": "npm-package",
+      "root": "e2e/config",
+      "manifest": "e2e/config/package.json",
+      "source_roots": [
+        "e2e/config/src",
+        "e2e/config/tests",
+        "e2e/config/.ladle"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-config-ts",
+      "kind": "npm-package",
+      "root": "e2e/config-ts",
+      "manifest": "e2e/config-ts/package.json",
+      "source_roots": [
+        "e2e/config-ts/src",
+        "e2e/config-ts/tests",
+        "e2e/config-ts/.ladle"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-css",
+      "kind": "npm-package",
+      "root": "e2e/css",
+      "manifest": "e2e/css/package.json",
+      "source_roots": [
+        "e2e/css/src",
+        "e2e/css/tests",
+        "e2e/css/.ladle"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-decorators",
+      "kind": "npm-package",
+      "root": "e2e/decorators",
+      "manifest": "e2e/decorators/package.json",
+      "source_roots": [
+        "e2e/decorators/src",
+        "e2e/decorators/tests"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-playwright",
+      "kind": "npm-package",
+      "root": "e2e/playwright",
+      "manifest": "e2e/playwright/package.json",
+      "source_roots": [
+        "e2e/playwright/src",
+        "e2e/playwright/tests"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "@ladle/playwright-config",
+      "kind": "npm-package",
+      "root": "e2e/playwright-config",
+      "manifest": "e2e/playwright-config/package.json",
+      "source_roots": [
+        "e2e/playwright-config/src"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "test-programmatic",
+      "kind": "npm-package",
+      "root": "e2e/programmatic",
+      "manifest": "e2e/programmatic/package.json",
+      "source_roots": [
+        "e2e/programmatic/src",
+        "e2e/programmatic/tests"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-provider",
+      "kind": "npm-package",
+      "root": "e2e/provider",
+      "manifest": "e2e/provider/package.json",
+      "source_roots": [
+        "e2e/provider/src",
+        "e2e/provider/tests",
+        "e2e/provider/.ladle"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-baseweb",
+      "kind": "npm-package",
+      "root": "e2e/baseweb",
+      "manifest": "e2e/baseweb/package.json",
+      "source_roots": [
+        "e2e/baseweb/src",
+        "e2e/baseweb/tests",
+        "e2e/baseweb/.ladle"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    },
+    {
+      "name": "test-msw",
+      "kind": "npm-package",
+      "root": "e2e/msw",
+      "manifest": "e2e/msw/package.json",
+      "source_roots": [
+        "e2e/msw/src",
+        "e2e/msw/tests",
+        "e2e/msw/.ladle"
+      ],
+      "depends_on": [
+        "@ladle/playwright-config",
+        "@ladle/react"
+      ]
+    }
+  ],
+  "workspace": {
+    "tool": "pnpm",
+    "root": ".",
+    "members": [
+      "packages/example",
+      "packages/ladle",
+      "packages/website",
+      "e2e/addons",
+      "e2e/babel",
+      "e2e/config",
+      "e2e/config-ts",
+      "e2e/css",
+      "e2e/decorators",
+      "e2e/playwright",
+      "e2e/playwright-config",
+      "e2e/programmatic",
+      "e2e/provider",
+      "e2e/baseweb",
+      "e2e/msw"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "node",
+      "version": ">=22.12.0",
+      "declared_in": "package.json#engines.node"
+    },
+    {
+      "tool": "pnpm",
+      "version": "11.9.0",
+      "declared_in": "package.json#packageManager"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "ladle",
+      "name": "@changesets/changelog-github",
+      "scope": "dev",
+      "declared": "^0.7.0",
+      "resolved": "0.7.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "@changesets/cli",
+      "scope": "dev",
+      "declared": "^2.31.0",
+      "resolved": "2.31.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "@commitlint/cli",
+      "scope": "dev",
+      "declared": "^21.1.0",
+      "resolved": "21.1.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "@commitlint/config-conventional",
+      "scope": "dev",
+      "declared": "^21.1.0",
+      "resolved": "21.1.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "@eslint/js",
+      "scope": "dev",
+      "declared": "^10.0.1",
+      "resolved": "10.0.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "@playwright/test",
+      "scope": "dev",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "@types/eslint__js",
+      "scope": "dev",
+      "declared": "^9.14.0",
+      "resolved": "9.14.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "@types/react",
+      "scope": "dev",
+      "declared": "^19.2.17",
+      "resolved": "19.2.17",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "@types/react-dom",
+      "scope": "dev",
+      "declared": "^19.2.3",
+      "resolved": "19.2.3",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "eslint",
+      "scope": "dev",
+      "declared": "^10.6.0",
+      "resolved": "10.6.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "eslint-plugin-prettier",
+      "scope": "dev",
+      "declared": "^5.5.6",
+      "resolved": "5.5.6",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "eslint-plugin-react",
+      "scope": "dev",
+      "declared": "^7.37.5",
+      "resolved": "7.37.5",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "globals",
+      "scope": "dev",
+      "declared": "^17.7.0",
+      "resolved": "17.7.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "husky",
+      "scope": "dev",
+      "declared": "^9.1.7",
+      "resolved": "9.1.7",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "lint-staged",
+      "scope": "dev",
+      "declared": "^17.0.8",
+      "resolved": "17.0.8",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "prettier",
+      "scope": "dev",
+      "declared": "^3.9.1",
+      "resolved": "3.9.1",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "turbo",
+      "scope": "dev",
+      "declared": "^2.10.0",
+      "resolved": "2.10.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "typescript",
+      "scope": "dev",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "ladle",
+      "name": "typescript-eslint",
+      "scope": "dev",
+      "declared": "^8.62.0",
+      "resolved": "8.62.0",
+      "declared_in": "package.json#devDependencies"
+    },
+    {
+      "unit": "example",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "packages/example/package.json#dependencies"
+    },
+    {
+      "unit": "example",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "packages/example/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@babel/code-frame",
+      "scope": "runtime",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@babel/core",
+      "scope": "runtime",
+      "declared": "^8.0.1",
+      "resolved": "8.0.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@babel/generator",
+      "scope": "runtime",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@babel/parser",
+      "scope": "runtime",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@babel/template",
+      "scope": "runtime",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@babel/traverse",
+      "scope": "runtime",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@babel/types",
+      "scope": "runtime",
+      "declared": "^8.0.0",
+      "resolved": "8.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@ladle/react-context",
+      "scope": "runtime",
+      "declared": "^1.0.1",
+      "resolved": "1.0.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@mdx-js/mdx",
+      "scope": "runtime",
+      "declared": "^3.1.1",
+      "resolved": "3.1.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@mdx-js/react",
+      "scope": "runtime",
+      "declared": "^3.1.1",
+      "resolved": "3.1.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@vitejs/plugin-react",
+      "scope": "runtime",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@vitejs/plugin-react-swc",
+      "scope": "runtime",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "axe-core",
+      "scope": "runtime",
+      "declared": "^4.12.1",
+      "resolved": "4.12.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "boxen",
+      "scope": "runtime",
+      "declared": "^8.0.1",
+      "resolved": "8.0.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "chokidar",
+      "scope": "runtime",
+      "declared": "^5.0.0",
+      "resolved": "5.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "classnames",
+      "scope": "runtime",
+      "declared": "^2.5.1",
+      "resolved": "2.5.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "commander",
+      "scope": "runtime",
+      "declared": "^15.0.0",
+      "resolved": "15.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "cross-spawn",
+      "scope": "runtime",
+      "declared": "^7.0.6",
+      "resolved": "7.0.6",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "debug",
+      "scope": "runtime",
+      "declared": "^4.4.3",
+      "resolved": "4.4.3",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "get-port",
+      "scope": "runtime",
+      "declared": "^7.2.0",
+      "resolved": "7.2.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "globby",
+      "scope": "runtime",
+      "declared": "^16.2.0",
+      "resolved": "16.2.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "history",
+      "scope": "runtime",
+      "declared": "^5.3.0",
+      "resolved": "5.3.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "koa",
+      "scope": "runtime",
+      "declared": "^3.2.1",
+      "resolved": "3.2.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "lodash.merge",
+      "scope": "runtime",
+      "declared": "^4.6.2",
+      "resolved": "4.6.2",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "msw",
+      "scope": "runtime",
+      "declared": "^2.14.6",
+      "resolved": "2.14.6",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "open",
+      "scope": "runtime",
+      "declared": "^11.0.0",
+      "resolved": "11.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "prism-react-renderer",
+      "scope": "runtime",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "prop-types",
+      "scope": "runtime",
+      "declared": "^15.8.1",
+      "resolved": "15.8.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "query-string",
+      "scope": "runtime",
+      "declared": "^9.4.0",
+      "resolved": "9.4.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "react-hotkeys-hook",
+      "scope": "runtime",
+      "declared": "^5.3.3",
+      "resolved": "5.3.3",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "react-inspector",
+      "scope": "runtime",
+      "declared": "^9.0.0",
+      "resolved": "9.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "rehype-class-names",
+      "scope": "runtime",
+      "declared": "^2.0.0",
+      "resolved": "2.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "rehype-raw",
+      "scope": "runtime",
+      "declared": "^7.0.0",
+      "resolved": "7.0.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "remark-gfm",
+      "scope": "runtime",
+      "declared": "^4.0.1",
+      "resolved": "4.0.1",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "source-map",
+      "scope": "runtime",
+      "declared": "^0.7.6",
+      "resolved": "0.7.6",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "vfile",
+      "scope": "runtime",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "vite",
+      "scope": "runtime",
+      "declared": "^8.1.0",
+      "resolved": "8.1.0",
+      "declared_in": "packages/ladle/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@babel/cli",
+      "scope": "dev",
+      "declared": "^8.0.1",
+      "resolved": "8.0.1",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/babel__code-frame",
+      "scope": "dev",
+      "declared": "^7.27.0",
+      "resolved": "7.27.0",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/babel__core",
+      "scope": "dev",
+      "declared": "^7.20.5",
+      "resolved": "7.20.5",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/babel__generator",
+      "scope": "dev",
+      "declared": "^7.27.0",
+      "resolved": "7.27.0",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/babel__template",
+      "scope": "dev",
+      "declared": "^7.4.4",
+      "resolved": "7.4.4",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/babel__traverse",
+      "scope": "dev",
+      "declared": "^7.28.0",
+      "resolved": "7.28.0",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/cross-spawn",
+      "scope": "dev",
+      "declared": "^6.0.6",
+      "resolved": "6.0.6",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/debug",
+      "scope": "dev",
+      "declared": "^4.1.13",
+      "resolved": "4.1.13",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/express",
+      "scope": "dev",
+      "declared": "^5.0.6",
+      "resolved": "5.0.6",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/koa",
+      "scope": "dev",
+      "declared": "^3.0.3",
+      "resolved": "3.0.3",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/lodash.merge",
+      "scope": "dev",
+      "declared": "^4.6.9",
+      "resolved": "4.6.9",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/node",
+      "scope": "dev",
+      "declared": "^26.0.1",
+      "resolved": "26.0.1",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "@types/ws",
+      "scope": "dev",
+      "declared": "^8.18.1",
+      "resolved": "8.18.1",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "cross-env",
+      "scope": "dev",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "react",
+      "scope": "dev",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "react-dom",
+      "scope": "dev",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "vitest",
+      "scope": "dev",
+      "declared": "^4.1.9",
+      "resolved": "4.1.9",
+      "declared_in": "packages/ladle/package.json#devDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "react",
+      "scope": "peer",
+      "declared": ">=18.0.0",
+      "resolved": null,
+      "declared_in": "packages/ladle/package.json#peerDependencies"
+    },
+    {
+      "unit": "@ladle/react",
+      "name": "react-dom",
+      "scope": "peer",
+      "declared": ">=18.0.0",
+      "resolved": null,
+      "declared_in": "packages/ladle/package.json#peerDependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@algolia/client-search",
+      "scope": "runtime",
+      "declared": "^5.55.1",
+      "resolved": "5.55.1",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@docusaurus/core",
+      "scope": "runtime",
+      "declared": "^3.10.1",
+      "resolved": "3.10.1",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@docusaurus/plugin-ideal-image",
+      "scope": "runtime",
+      "declared": "^3.10.1",
+      "resolved": "3.10.1",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@docusaurus/preset-classic",
+      "scope": "runtime",
+      "declared": "^3.10.1",
+      "resolved": "3.10.1",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@docusaurus/theme-common",
+      "scope": "runtime",
+      "declared": "^3.10.1",
+      "resolved": "3.10.1",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@mdx-js/react",
+      "scope": "runtime",
+      "declared": "^3.1.1",
+      "resolved": "3.1.1",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "@types/react",
+      "scope": "runtime",
+      "declared": "^19.2.17",
+      "resolved": "19.2.17",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "clsx",
+      "scope": "runtime",
+      "declared": "^2.1.1",
+      "resolved": "2.1.1",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "prism-react-renderer",
+      "scope": "runtime",
+      "declared": "^2.4.1",
+      "resolved": "2.4.1",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "website",
+      "name": "typescript",
+      "scope": "runtime",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "packages/website/package.json#dependencies"
+    },
+    {
+      "unit": "test-addons",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/addons/package.json#dependencies"
+    },
+    {
+      "unit": "test-addons",
+      "name": "axe-playwright",
+      "scope": "runtime",
+      "declared": "^2.2.2",
+      "resolved": "2.2.2",
+      "declared_in": "e2e/addons/package.json#dependencies"
+    },
+    {
+      "unit": "test-addons",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/addons/package.json#dependencies"
+    },
+    {
+      "unit": "test-addons",
+      "name": "query-string",
+      "scope": "runtime",
+      "declared": "^9.4.0",
+      "resolved": "9.4.0",
+      "declared_in": "e2e/addons/package.json#dependencies"
+    },
+    {
+      "unit": "test-addons",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/addons/package.json#dependencies"
+    },
+    {
+      "unit": "test-addons",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/addons/package.json#dependencies"
+    },
+    {
+      "unit": "test-babel",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/babel/package.json#dependencies"
+    },
+    {
+      "unit": "test-babel",
+      "name": "@vitejs/plugin-react",
+      "scope": "runtime",
+      "declared": "^6.0.3",
+      "resolved": "6.0.3",
+      "declared_in": "e2e/babel/package.json#dependencies"
+    },
+    {
+      "unit": "test-babel",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/babel/package.json#dependencies"
+    },
+    {
+      "unit": "test-babel",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/babel/package.json#dependencies"
+    },
+    {
+      "unit": "test-babel",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/babel/package.json#dependencies"
+    },
+    {
+      "unit": "test-config",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/config/package.json#dependencies"
+    },
+    {
+      "unit": "test-config",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/config/package.json#dependencies"
+    },
+    {
+      "unit": "test-config",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/config/package.json#dependencies"
+    },
+    {
+      "unit": "test-config",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/config/package.json#dependencies"
+    },
+    {
+      "unit": "test-config-ts",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/config-ts/package.json#dependencies"
+    },
+    {
+      "unit": "test-config-ts",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/config-ts/package.json#dependencies"
+    },
+    {
+      "unit": "test-config-ts",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/config-ts/package.json#dependencies"
+    },
+    {
+      "unit": "test-config-ts",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/config-ts/package.json#dependencies"
+    },
+    {
+      "unit": "test-css",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/css/package.json#dependencies"
+    },
+    {
+      "unit": "test-css",
+      "name": "@tailwindcss/postcss",
+      "scope": "runtime",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "declared_in": "e2e/css/package.json#dependencies"
+    },
+    {
+      "unit": "test-css",
+      "name": "autoprefixer",
+      "scope": "runtime",
+      "declared": "^10.5.2",
+      "resolved": "10.5.2",
+      "declared_in": "e2e/css/package.json#dependencies"
+    },
+    {
+      "unit": "test-css",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/css/package.json#dependencies"
+    },
+    {
+      "unit": "test-css",
+      "name": "postcss",
+      "scope": "runtime",
+      "declared": "^8.5.15",
+      "resolved": "8.5.15",
+      "declared_in": "e2e/css/package.json#dependencies"
+    },
+    {
+      "unit": "test-css",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/css/package.json#dependencies"
+    },
+    {
+      "unit": "test-css",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/css/package.json#dependencies"
+    },
+    {
+      "unit": "test-css",
+      "name": "tailwindcss",
+      "scope": "runtime",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "declared_in": "e2e/css/package.json#dependencies"
+    },
+    {
+      "unit": "test-decorators",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/decorators/package.json#dependencies"
+    },
+    {
+      "unit": "test-decorators",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/decorators/package.json#dependencies"
+    },
+    {
+      "unit": "test-decorators",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/decorators/package.json#dependencies"
+    },
+    {
+      "unit": "test-decorators",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/decorators/package.json#dependencies"
+    },
+    {
+      "unit": "test-playwright",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/playwright/package.json#dependencies"
+    },
+    {
+      "unit": "test-playwright",
+      "name": "@types/sync-fetch",
+      "scope": "runtime",
+      "declared": "^0.4.4",
+      "resolved": "0.4.4",
+      "declared_in": "e2e/playwright/package.json#dependencies"
+    },
+    {
+      "unit": "test-playwright",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/playwright/package.json#dependencies"
+    },
+    {
+      "unit": "test-playwright",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/playwright/package.json#dependencies"
+    },
+    {
+      "unit": "test-playwright",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/playwright/package.json#dependencies"
+    },
+    {
+      "unit": "test-playwright",
+      "name": "start-server-and-test",
+      "scope": "runtime",
+      "declared": "^3.0.11",
+      "resolved": "3.0.11",
+      "declared_in": "e2e/playwright/package.json#dependencies"
+    },
+    {
+      "unit": "test-playwright",
+      "name": "sync-fetch",
+      "scope": "runtime",
+      "declared": "0.6.0",
+      "resolved": "0.6.0",
+      "declared_in": "e2e/playwright/package.json#dependencies"
+    },
+    {
+      "unit": "@ladle/playwright-config",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/playwright-config/package.json#dependencies"
+    },
+    {
+      "unit": "test-programmatic",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/programmatic/package.json#dependencies"
+    },
+    {
+      "unit": "test-programmatic",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/programmatic/package.json#dependencies"
+    },
+    {
+      "unit": "test-programmatic",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/programmatic/package.json#dependencies"
+    },
+    {
+      "unit": "test-programmatic",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/programmatic/package.json#dependencies"
+    },
+    {
+      "unit": "test-provider",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/provider/package.json#dependencies"
+    },
+    {
+      "unit": "test-provider",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/provider/package.json#dependencies"
+    },
+    {
+      "unit": "test-provider",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/provider/package.json#dependencies"
+    },
+    {
+      "unit": "test-provider",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/provider/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "autoprefixer",
+      "scope": "runtime",
+      "declared": "^10.5.2",
+      "resolved": "10.5.2",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "baseui",
+      "scope": "runtime",
+      "declared": "^18.1.0",
+      "resolved": "18.1.0",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "postcss",
+      "scope": "runtime",
+      "declared": "^8.5.15",
+      "resolved": "8.5.15",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "styletron-engine-monolithic",
+      "scope": "runtime",
+      "declared": "^1.0.0",
+      "resolved": "1.0.0",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "styletron-react",
+      "scope": "runtime",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-baseweb",
+      "name": "tailwindcss",
+      "scope": "runtime",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "declared_in": "e2e/baseweb/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "@playwright/test",
+      "scope": "runtime",
+      "declared": "^1.61.1",
+      "resolved": "1.61.1",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "autoprefixer",
+      "scope": "runtime",
+      "declared": "^10.5.2",
+      "resolved": "10.5.2",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "baseui",
+      "scope": "runtime",
+      "declared": "^18.1.0",
+      "resolved": "18.1.0",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "cross-env",
+      "scope": "runtime",
+      "declared": "^10.1.0",
+      "resolved": "10.1.0",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "postcss",
+      "scope": "runtime",
+      "declared": "^8.5.15",
+      "resolved": "8.5.15",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "react",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "react-dom",
+      "scope": "runtime",
+      "declared": "^19.2.7",
+      "resolved": "19.2.7",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "styletron-engine-monolithic",
+      "scope": "runtime",
+      "declared": "^1.0.0",
+      "resolved": "1.0.0",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "styletron-react",
+      "scope": "runtime",
+      "declared": "^6.1.1",
+      "resolved": "6.1.1",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    },
+    {
+      "unit": "test-msw",
+      "name": "tailwindcss",
+      "scope": "runtime",
+      "declared": "^4.3.1",
+      "resolved": "4.3.1",
+      "declared_in": "e2e/msw/package.json#dependencies"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "React",
+      "unit": "@ladle/react",
+      "evidence": "packages/ladle/lib/app/src/index.tsx#L2"
+    },
+    {
+      "name": "Vite",
+      "unit": "@ladle/react",
+      "evidence": "packages/ladle/lib/cli/vite-dev.js#L1"
+    },
+    {
+      "name": "Babel",
+      "unit": "@ladle/react",
+      "evidence": "packages/ladle/package.json#L40"
+    },
+    {
+      "name": "Vitest",
+      "unit": "@ladle/react",
+      "evidence": "packages/ladle/tests/get-meta-json.test.ts#L1"
+    },
+    {
+      "name": "Docusaurus",
+      "unit": "website",
+      "evidence": "packages/website/package.json#L18"
+    },
+    {
+      "name": "Playwright",
+      "unit": "test-playwright",
+      "evidence": "e2e/playwright/tests/snapshot.spec.ts#L1"
+    },
+    {
+      "name": "Turborepo",
+      "unit": "ladle",
+      "evidence": "package.json#L12"
+    }
+  ],
+  "services": [
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/ci.yml#L1"
+    },
+    {
+      "name": "Algolia",
+      "kind": "search",
+      "evidence": "packages/website/docusaurus.config.js#L25"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "The CLI loads user JavaScript and Vite config. Builds and tests require Node/pnpm and the end-to-end fixtures need Playwright browsers."
+  },
+  "traps": [
+    "The private root package dispatches workspace tasks with Turbo. The browser examples run from their own working directories using the local @ladle/react link.",
+    "The workspace file includes e2e/commonjs but that path has no manifest or lock importer in this commit.",
+    "Development discovers stories from the process working directory and can use a fallback port when the requested port is unavailable.",
+    "Production preview serves an existing output directory. Test fixtures start their own development or preview server according to TYPE."
+  ]
+}

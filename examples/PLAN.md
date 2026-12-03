@@ -259,7 +259,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
-### Split `train` (32/60 Done)
+### Split `train` (38/60 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Done (`960 KB`, reviewed, verified) |
@@ -294,15 +294,15 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 62 | `ionic-react-conference` | `ionic-team/ionic-react-conference-app` | `695f3e039d75fcd29026112e101d89e32a9fe731` | train | Done (`284 KB`, reviewed, verified) |
 | 63 | `k9s` | `derailed/k9s` | `a54dd89573168e82e0746048ffbce06221941f49` | train | Done (`280 KB`, reviewed, verified) |
 | 64 | `koa` | `koajs/koa` | `22eb9fa6262c33a2083d64b5de0271aa6948bb92` | train | Done (`232 KB`, reviewed, verified) |
-| 65 | `kotaemon` | `Cinnamon/kotaemon` | `9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9` | train | Pending |
-| 66 | `ladle` | `tajo/ladle` | `592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e` | train | Pending |
-| 67 | `lazydocker` | `jesseduffield/lazydocker` | `596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb` | train | Pending |
-| 68 | `lazygit` | `jesseduffield/lazygit` | `509975043a0ac3965d1e72235a569063033e5703` | train | Pending |
-| 69 | `lipgloss-lib` | `charmbracelet/lipgloss` | `22b09d7f356617c2ed6f9fa8a4bdd697c04effef` | train | Pending |
+| 65 | `kotaemon` | `Cinnamon/kotaemon` | `9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9` | train | Done (`276 KB`, reviewed, verified) |
+| 66 | `ladle` | `tajo/ladle` | `592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e` | train | Done (`384 KB`, reviewed, verified) |
+| 67 | `lazydocker` | `jesseduffield/lazydocker` | `596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb` | train | Done (`288 KB`, reviewed, verified) |
+| 68 | `lazygit` | `jesseduffield/lazygit` | `509975043a0ac3965d1e72235a569063033e5703` | train | Done (`216 KB`, reviewed, verified) |
+| 69 | `lipgloss-lib` | `charmbracelet/lipgloss` | `22b09d7f356617c2ed6f9fa8a4bdd697c04effef` | train | Done (`224 KB`, reviewed, verified) |
 | 70 | `lively` | `rocksdanister/lively` | `25a0a5f4ed1988ff42117d3a17feb321062237fe` | train | Pending |
 | 71 | `mantine` | `mantinedev/mantine` | `49e2bcbfe10f2b231370cd7761d7e777dcca5f16` | train | Pending |
 | 72 | `neovide` | `neovide/neovide` | `89ef6d59254cd546e7f12ddf7ef75fe74575d095` | train | Pending |
-| 73 | `nicegui-fastapi-template` | `jaehyeon-kim/nicegui-fastapi-template` | `2fad9e80bd714dd44acbde2641f32e0ad6eb4612` | train | Pending |
+| 73 | `nicegui-fastapi-template` | `jaehyeon-kim/nicegui-fastapi-template` | `2fad9e80bd714dd44acbde2641f32e0ad6eb4612` | train | Done (`236 KB`, reviewed, verified) |
 | 74 | `normcap` | `dynobo/normcap` | `acaccb7604d548a56d80a91209647026ec1a9165` | train | Pending |
 | 75 | `pot-desktop` | `pot-app/pot-desktop` | `594d32ede96acd106b0256deaa8bb440ffcdff40` | train | Pending |
 | 76 | `primer-react` | `primer/react` | `ed62894b21a6aec190ce2feb390efc3a0cb853e6` | train | Pending |

@@ -1,0 +1,173 @@
+{
+  "languages": [
+    {
+      "path": "app.py",
+      "language": "Python"
+    },
+    {
+      "path": "src/backend/endpoints/items.py",
+      "language": "Python"
+    },
+    {
+      "path": "src/frontend/pages/items.py",
+      "language": "Python"
+    },
+    {
+      "path": "db_init.sql",
+      "language": "SQL"
+    },
+    {
+      "path": "docker-compose.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "nicegui-fastapi-template",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "requirements.txt",
+      "source_roots": [
+        "src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "app.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [],
+  "dependencies": [
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "fastapi",
+      "declared": "==0.121.2",
+      "resolved": "0.121.2",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "uvicorn",
+      "declared": "==0.38.0",
+      "resolved": "0.38.0",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "nicegui",
+      "declared": "==3.3.0",
+      "resolved": "3.3.0",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "sqlmodel",
+      "declared": "==0.0.27",
+      "resolved": "0.0.27",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "psycopg2-binary",
+      "declared": "==2.9.11",
+      "resolved": "2.9.11",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "python-jose",
+      "declared": "==3.5.0",
+      "resolved": "3.5.0",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "passlib",
+      "declared": "==1.7.4",
+      "resolved": "1.7.4",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "bcrypt",
+      "declared": "==3.2.0",
+      "resolved": "3.2.0",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "pydantic",
+      "declared": "==2.12.4",
+      "resolved": "2.12.4",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "pydantic-settings",
+      "declared": "==2.12.0",
+      "resolved": "2.12.0",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    },
+    {
+      "unit": "nicegui-fastapi-template",
+      "name": "python-multipart",
+      "declared": "==0.0.20",
+      "resolved": "0.0.20",
+      "scope": "runtime",
+      "declared_in": "requirements.txt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "FastAPI",
+      "unit": "nicegui-fastapi-template",
+      "evidence": "requirements.txt#L1"
+    },
+    {
+      "name": "NiceGUI",
+      "unit": "nicegui-fastapi-template",
+      "evidence": "requirements.txt#L3"
+    }
+  ],
+  "services": [
+    {
+      "name": "postgres",
+      "kind": "database",
+      "source": "docker-compose.yml",
+      "port": 5432,
+      "evidence": "docker-compose.yml#L3"
+    }
+  ],
+  "needs": {
+    "container": true,
+    "reason": "The documented setup starts PostgreSQL with Docker Compose; Python runs directly with that database."
+  },
+  "traps": [
+    "NiceGUI pages do not require a separate JS or HTTP backend process.",
+    "REST handlers under /api/v1 and the login route are distinct from the browser page callbacks.",
+    "The app entry point initializes database schema before serving requests."
+  ]
+}
