@@ -1,0 +1,528 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "eartrumpet",
+ "commit": "e6d957f75bdba105cf580d379d5f5e2591af652d",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": null,
+   "root": ".",
+   "argv": [
+    "nuget",
+    "restore",
+    "EarTrumpet.vs15.sln"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/main.yml:94",
+   "has": "nuget restore EarTrumpet.vs15.sln",
+   "what": "Restore solution NuGet packages, including the legacy packages.config dependencies.",
+   "in_daodan": "not measured",
+   "whole_system": true,
+   "also_in": [
+    ".azure-pipelines.yml:82"
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "NuGet CLI",
+      "at": ".github/workflows/main.yml:89"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "prepares",
+   "unit": "EarTrumpet",
+   "root": ".",
+   "argv": [
+    "winget",
+    "install",
+    "File-New-Project.EarTrumpet"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "README.md:63",
+   "has": "winget install File-New-Project.EarTrumpet",
+   "what": "Install the published Windows application from Winget.",
+   "in_daodan": "not measured",
+   "from_docs": true
+  },
+  {
+   "kind": "prepares",
+   "unit": "EarTrumpet",
+   "root": ".",
+   "argv": [
+    "choco",
+    "install",
+    "eartrumpet"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "README.md:64",
+   "has": "choco install eartrumpet",
+   "what": "Install the published Windows application from Chocolatey.",
+   "in_daodan": "not measured",
+   "from_docs": true
+  },
+  {
+   "kind": "builds",
+   "unit": "EarTrumpet.Package",
+   "root": ".",
+   "argv": [],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "COMPILING.md:17",
+   "has": "build the `EarTrumpet.Package` project",
+   "what": "Open the solution in Visual Studio, select x86 and build the package project.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "from_docs": true,
+   "launcher": {
+    "tool": "visual-studio",
+    "solution": "EarTrumpet.vs15.sln",
+    "project": "EarTrumpet.Package",
+    "platform": "x86",
+    "action": "build"
+   },
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
+      "at": "COMPILING.md:11"
+     }
+    ]
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "nuget",
+      "restore",
+      "EarTrumpet.vs15.sln"
+     ],
+     "declared_in": ".github/workflows/main.yml:94"
+    }
+   ]
+  },
+  {
+   "kind": "builds",
+   "unit": "EarTrumpet.Package",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "EarTrumpet.Package/EarTrumpet.Package.wapproj",
+    "/p:Platform=%BUILD_PLATFORM%",
+    "/p:Configuration=%BUILD_CONFIGURATION%",
+    "/p:AppxBundle=Always",
+    "/p:Channel=${{ matrix.channel }}",
+    "/p:AppxPackageDir=%ARTIFACTS_BASE%\\appxupload\\",
+    "/p:AppxPackageSigningEnabled=false",
+    "/p:UapAppxPackageBuildMode=CI",
+    "-maxcpucount"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/main.yml:140",
+   "has": "msbuild EarTrumpet.Package/EarTrumpet.Package.wapproj",
+   "what": "Build the unsigned Store appxupload bundle.",
+   "in_daodan": "not measured",
+   "shell": true,
+   "surface": "windows",
+   "env": {
+    "BUILD_PLATFORM": "x86",
+    "BUILD_CONFIGURATION": "Release"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "nuget",
+      "restore",
+      "EarTrumpet.vs15.sln"
+     ],
+     "declared_in": ".github/workflows/main.yml:94"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
+      "at": "COMPILING.md:11"
+     }
+    ]
+   },
+   "note": "Executed in the GitHub Actions Store path. Matrix and artifact path substitutions refer to that workflow."
+  },
+  {
+   "kind": "builds",
+   "unit": "EarTrumpet",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "EarTrumpet/EarTrumpet.csproj",
+    "/p:Platform=%BUILD_PLATFORM%",
+    "/p:Configuration=%BUILD_CONFIGURATION%",
+    "/p:Channel=${{ matrix.channel }}",
+    "/p:OutputPath=%ARTIFACTS_BASE%\\loose\\",
+    "-maxcpucount"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/main.yml:158",
+   "has": "msbuild EarTrumpet/EarTrumpet.csproj",
+   "what": "Build the loose Release x86 executable for Chocolatey.",
+   "in_daodan": "not measured",
+   "shell": true,
+   "surface": "windows",
+   "env": {
+    "BUILD_PLATFORM": "x86",
+    "BUILD_CONFIGURATION": "Release"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "nuget",
+      "restore",
+      "EarTrumpet.vs15.sln"
+     ],
+     "declared_in": ".github/workflows/main.yml:94"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
+      "at": "COMPILING.md:11"
+     }
+    ]
+   },
+   "note": "Executed in the GitHub Actions Chocolatey path. Matrix and artifact path substitutions refer to that workflow.",
+   "interface": "EarTrumpet desktop app"
+  },
+  {
+   "kind": "builds",
+   "unit": "EarTrumpet.Package",
+   "root": ".",
+   "argv": [
+    "msbuild",
+    "EarTrumpet.Package/EarTrumpet.Package.wapproj",
+    "/p:Platform=%BUILD_PLATFORM%",
+    "/p:Configuration=%BUILD_CONFIGURATION%",
+    "/p:AppxBundle=Always",
+    "/p:Channel=${{ matrix.channel }}",
+    "/p:AppxPackageDir=%ARTIFACTS_BASE%\\sideload\\",
+    "/p:AppxPackageSigningEnabled=false",
+    "/p:UapAppxPackageBuildMode=SideloadOnly",
+    "/p:GenerateAppInstallerFile=true",
+    "/p:AppxPackageTestDir=%ARTIFACTS_BASE%\\sideload\\",
+    "/p:AppInstallerUri=\"https://install.eartrumpet.app\"",
+    "-maxcpucount"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/main.yml:174",
+   "has": "msbuild EarTrumpet.Package/EarTrumpet.Package.wapproj",
+   "what": "Build unsigned sideload bundles and AppInstaller metadata.",
+   "in_daodan": "not measured",
+   "shell": true,
+   "surface": "windows",
+   "env": {
+    "BUILD_PLATFORM": "x86",
+    "BUILD_CONFIGURATION": "Release"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "nuget",
+      "restore",
+      "EarTrumpet.vs15.sln"
+     ],
+     "declared_in": ".github/workflows/main.yml:94"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
+      "at": "COMPILING.md:11"
+     }
+    ]
+   },
+   "note": "Executed in the GitHub Actions AppInstaller and Chocolatey path. Matrix and artifact path substitutions refer to that workflow."
+  },
+  {
+   "kind": "builds",
+   "unit": "EarTrumpet.Package",
+   "root": ".",
+   "argv": [
+    "choco",
+    "pack",
+    "$env:ARTIFACTS_BASE\\chocolatey\\eartrumpet.nuspec",
+    "--out",
+    "$env:ARTIFACTS_BASE\\chocolatey"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/main.yml:410",
+   "has": "choco pack",
+   "what": "Assemble the Chocolatey package after release signing and staging.",
+   "in_daodan": "not measured",
+   "shell": true,
+   "surface": "windows",
+   "note": "PowerShell CI context. Requires staged and signed release.zip and the version-adjusted nuspec."
+  },
+  {
+   "kind": "starts",
+   "unit": "EarTrumpet",
+   "root": ".",
+   "argv": [
+    ".\\Build\\Debug\\EarTrumpet.exe"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "EarTrumpet/EarTrumpet.csproj:31",
+    "EarTrumpet/App.xaml.cs:45"
+   ],
+   "why": "The WPF WinExe emits to Build/Debug under x86 Debug or VSDebug.",
+   "what": "Start the locally compiled unpackaged tray executable.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "interface": "EarTrumpet desktop app",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "nuget",
+      "restore",
+      "EarTrumpet.vs15.sln"
+     ],
+     "declared_in": ".github/workflows/main.yml:94"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "msbuild",
+      "EarTrumpet/EarTrumpet.csproj",
+      "/p:Configuration=Debug",
+      "/p:Platform=x86"
+     ],
+     "declared_in": "EarTrumpet/EarTrumpet.csproj:29"
+    }
+   ]
+  },
+  {
+   "kind": "starts",
+   "unit": "EarTrumpet.ColorTool",
+   "root": ".",
+   "argv": [
+    ".\\Build\\Debug\\EarTrumpet.ColorTool.exe"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:24",
+    "EarTrumpet.ColorTool/App.xaml:5"
+   ],
+   "why": "The independent ColorTool WPF application emits to Build/Debug in Debug x86.",
+   "what": "Open the locally compiled WPF color inspection tool.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "interface": "Color tool",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "nuget",
+      "restore",
+      "EarTrumpet.vs15.sln"
+     ],
+     "declared_in": ".github/workflows/main.yml:94"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "msbuild",
+      "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj",
+      "/p:Configuration=Debug",
+      "/p:Platform=x86"
+     ],
+     "declared_in": "EarTrumpet.ColorTool/EarTrumpet.ColorTool.csproj:22"
+    }
+   ]
+  },
+  {
+   "kind": "debug",
+   "unit": "EarTrumpet",
+   "root": ".",
+   "argv": [],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "EarTrumpet/README.md:216",
+   "has": "EarTrumpet can be debugged via",
+   "what": "Debug the unpackaged WPF application in Visual Studio.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "from_docs": true,
+   "interface": "EarTrumpet desktop app",
+   "launcher": {
+    "tool": "visual-studio",
+    "solution": "EarTrumpet.vs15.sln",
+    "project": "EarTrumpet",
+    "platform": "x86",
+    "action": "debug"
+   },
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
+      "at": "COMPILING.md:11"
+     }
+    ]
+   },
+   "note": "The solution supports Debug and VSDebug. VSDebug has its own documented behavior."
+  },
+  {
+   "kind": "debug",
+   "unit": "EarTrumpet.Package",
+   "root": ".",
+   "argv": [],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "EarTrumpet/README.md:216",
+   "has": "EarTrumpet can be debugged via",
+   "what": "Debug the packaged Desktop Bridge application in Visual Studio.",
+   "in_daodan": "not measured",
+   "surface": "windows",
+   "from_docs": true,
+   "interface": "EarTrumpet desktop app",
+   "launcher": {
+    "tool": "visual-studio",
+    "solution": "EarTrumpet.vs15.sln",
+    "project": "EarTrumpet.Package",
+    "platform": "x86",
+    "action": "debug"
+   },
+   "needs": {
+    "tools": [
+     {
+      "name": "Visual Studio MSBuild with .NET desktop development and Windows packaging tools",
+      "at": "COMPILING.md:11"
+     }
+    ]
+   },
+   "note": "The solution supports Debug and VSDebug. VSDebug has its own documented behavior."
+  }
+ ],
+ "environment": [
+  {
+   "name": "BUILD_CONFIGURATION",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/main.yml:141"
+   ],
+   "default_in": ".github/workflows/main.yml:25",
+   "used_for": [
+    "builds"
+   ],
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/main.yml:25",
+     "how": "literal"
+    }
+   ],
+   "what": "Release configuration passed to MSBuild.",
+   "units": [
+    "EarTrumpet",
+    "EarTrumpet.Package"
+   ]
+  },
+  {
+   "name": "BUILD_PLATFORM",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/main.yml:141"
+   ],
+   "default_in": ".github/workflows/main.yml:26",
+   "used_for": [
+    "builds"
+   ],
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/main.yml:26",
+     "how": "literal"
+    }
+   ],
+   "what": "x86 platform passed to MSBuild.",
+   "units": [
+    "EarTrumpet",
+    "EarTrumpet.Package"
+   ]
+  },
+  {
+   "name": "ARTIFACTS_BASE",
+   "secret": false,
+   "required": true,
+   "read_in": [
+    ".github/workflows/main.yml:143"
+   ],
+   "default_in": ".github/workflows/main.yml:27",
+   "used_for": [
+    "builds"
+   ],
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/main.yml:27",
+     "how": "literal"
+    }
+   ],
+   "what": "Root of CI-generated artifact and version metadata staging directories.",
+   "units": [
+    "EarTrumpet",
+    "EarTrumpet.Package"
+   ]
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "no_tests",
+   "unit": null,
+   "what": "No automated test runner or test project is declared.",
+   "why": "The solution has three production/tooling projects. EarTrumpet/README.md:223 documents manual Windows smoke checks rather than an executable test command."
+  },
+  {
+   "class": "not_started",
+   "unit": "EarTrumpet.Package",
+   "what": "Desktop Bridge packaging has no separate runtime.",
+   "why": "Package.appxmanifest launches the EarTrumpet executable and provides the Windows startup task."
+  },
+  {
+   "class": "no_login",
+   "unit": "EarTrumpet",
+   "what": "No end-user account is required by the local audio mixer.",
+   "why": "The local application uses Windows interfaces. Optional error reporting and release signing are separate from app usage."
+  },
+  {
+   "class": "external_account_required",
+   "unit": null,
+   "what": "Release signing and publication depend on externally managed credentials.",
+   "why": "The workflows use managed signing and external publishing accounts, which are outside the checkout."
+  },
+  {
+   "class": "no_debug",
+   "unit": "EarTrumpet.ColorTool",
+   "what": "No separate ColorTool debug launcher is documented.",
+   "why": "The documented Visual Studio debug paths select EarTrumpet or EarTrumpet.Package; ColorTool is an independent WPF executable."
+  }
+ ]
+}

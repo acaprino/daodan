@@ -1,0 +1,310 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "customtkinter-lib",
+  "modules": [
+    {
+      "name": "customtkinter",
+      "root": ".",
+      "tool": "setuptools",
+      "manifest": "pyproject.toml",
+      "lockfile": null,
+      "languages": [
+        "python",
+        "toml",
+        "ini",
+        "json",
+        "yaml",
+        "markdown"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.7",
+          "declared_in": "setup.cfg:22"
+        }
+      ],
+      "technologies": [
+        "python",
+        "tkinter",
+        "setuptools",
+        "wheel",
+        "darkdetect",
+        "pillow",
+        "packaging",
+        "typing_extensions",
+        "tbump"
+      ],
+      "note": "One setuptools distribution defined by setup.cfg and built via pyproject.toml; desktop examples and tests are scripts in that source tree."
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Tkinter desktop toolkit",
+      "registry": "tkinter",
+      "type": "servizio o API",
+      "declared_in": "customtkinter/windows/ctk_tk.py:1"
+    },
+    {
+      "name": "Windows display API",
+      "type": "servizio o API",
+      "declared_in": [
+        "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
+        "customtkinter/windows/widgets/font/font_manager.py:41"
+      ]
+    },
+    {
+      "name": "darkdetect appearance provider",
+      "type": "servizio o API",
+      "declared_in": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:3"
+    },
+    {
+      "name": "Pillow image toolkit",
+      "registry": "pillow",
+      "type": "servizio o API",
+      "declared_in": "customtkinter/windows/widgets/image/ctk_image.py:3"
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/ctk_tk.py::CTk",
+        "at": "customtkinter/windows/ctk_tk.py:18",
+        "what": "Host application root window"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/ctk_button.py::CTkButton",
+        "at": "customtkinter/windows/widgets/ctk_button.py:13",
+        "what": "Widget with configured user callbacks"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/__init__.py::set_appearance_mode",
+        "at": "customtkinter/__init__.py:55",
+        "what": "Switch between light, dark and system modes"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/__init__.py::set_default_color_theme",
+        "at": "customtkinter/__init__.py:68",
+        "what": "Choose a built-in theme or theme file"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/__init__.py::set_widget_scaling",
+        "at": "customtkinter/__init__.py:73",
+        "what": "Set widget scaling"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/__init__.py::set_window_scaling",
+        "at": "customtkinter/__init__.py:78",
+        "what": "Set window scaling"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/windows/widgets/image/ctk_image.py::CTkImage",
+        "at": "customtkinter/windows/widgets/image/ctk_image.py:8",
+        "what": "Construct scalable appearance-sensitive images"
+      },
+      {
+        "module": "customtkinter",
+        "symbol": "customtkinter/__init__.py::run_showroom",
+        "at": "customtkinter/__init__.py:92",
+        "what": "Open the built-in desktop widget showroom"
+      }
+    ],
+    "main": [
+      {
+        "module": "customtkinter",
+        "at": "examples/simple_example.py:72",
+        "what": "Simple widget showcase"
+      },
+      {
+        "module": "customtkinter",
+        "at": "examples/complex_example.py:164",
+        "what": "Complex desktop demo with appearance and scaling controls"
+      },
+      {
+        "module": "customtkinter",
+        "at": "examples/example_background_image.py:61",
+        "what": "Background-image desktop example"
+      },
+      {
+        "module": "customtkinter",
+        "at": "examples/image_example.py:117",
+        "what": "Light and dark image asset example"
+      },
+      {
+        "module": "customtkinter",
+        "at": "examples/scrollable_frame_example.py:133",
+        "what": "Scrollable checkboxes, radiobuttons and image rows"
+      }
+    ],
+    "test": [
+      {
+        "module": "customtkinter",
+        "at": "test/unit_tests/test_all.py:5",
+        "runner": "python",
+        "scope": "unit",
+        "what": "Runs the CTk, CTkToplevel and CTkButton test harnesses sequentially."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/unit_tests/test_ctk.py:107",
+        "runner": "python",
+        "scope": "unit",
+        "what": "Exercises CTk geometry, scaling, appearance mode and iconification."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/unit_tests/test_ctk_button.py:38",
+        "runner": "python",
+        "scope": "unit",
+        "what": "Exercises window iconification with a button."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/unit_tests/test_ctk_entry.py:55",
+        "runner": "python",
+        "scope": "unit",
+        "what": "Checks CTkEntry configuration and StringVar binding in a window that needs closing."
+      },
+      {
+        "module": "customtkinter",
+        "at": "test/manual_integration_tests/test_theme_colors.py:85",
+        "runner": "python",
+        "scope": "ui",
+        "what": "Opens a visual integration check for widget colors and appearance mode."
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:35",
+        "what": "Schedule appearance polling on the Tk root."
+      },
+      {
+        "module": "customtkinter",
+        "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:83",
+        "what": "Schedule per-window DPI checks."
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "to": "Tkinter desktop toolkit",
+      "caller": "customtkinter/windows/ctk_tk.py:170",
+      "at": "customtkinter/windows/ctk_tk.py:170",
+      "what": "Run the Tk event loop"
+    },
+    {
+      "to": "Tkinter desktop toolkit",
+      "caller": "customtkinter/windows/widgets/core_rendering/draw_engine.py:139",
+      "at": "customtkinter/windows/widgets/core_rendering/draw_engine.py:139",
+      "what": "Create a Tk canvas polygon for rounded widget geometry"
+    },
+    {
+      "to": "Windows display API",
+      "caller": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
+      "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
+      "what": "Read effective Windows monitor DPI"
+    },
+    {
+      "to": "Windows display API",
+      "caller": "customtkinter/windows/widgets/font/font_manager.py:46",
+      "at": "customtkinter/windows/widgets/font/font_manager.py:46",
+      "what": "Register a private Windows font"
+    },
+    {
+      "to": "darkdetect appearance provider",
+      "caller": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
+      "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
+      "what": "Detect dark or light system appearance"
+    },
+    {
+      "to": "Pillow image toolkit",
+      "caller": "customtkinter/windows/widgets/image/ctk_image.py:101",
+      "at": "customtkinter/windows/widgets/image/ctk_image.py:101",
+      "what": "Resize the source and build a Tk photo image"
+    }
+  ],
+  "stores": {
+    "theme JSON files": {
+      "kind": "filesystem",
+      "reads": [
+        "customtkinter/windows/widgets/theme/theme_manager.py:21",
+        "customtkinter/windows/widgets/theme/theme_manager.py:24"
+      ],
+      "writes": []
+    },
+    "bundled font files": {
+      "kind": "filesystem",
+      "reads": [
+        "customtkinter/windows/widgets/font/__init__.py:14",
+        "customtkinter/windows/widgets/font/__init__.py:15",
+        "customtkinter/windows/widgets/font/__init__.py:18"
+      ],
+      "writes": []
+    },
+    "Linux user font directory": {
+      "kind": "filesystem",
+      "reads": [],
+      "writes": [
+        "customtkinter/windows/widgets/font/font_manager.py:17",
+        "customtkinter/windows/widgets/font/font_manager.py:58"
+      ]
+    },
+    "demo image assets": {
+      "kind": "filesystem",
+      "reads": [
+        "examples/image_example.py:19",
+        "examples/example_background_image.py:21"
+      ],
+      "writes": []
+    }
+  },
+  "config": [
+    {
+      "at": "pyproject.toml:3",
+      "what": "PEP 517 setuptools build backend"
+    },
+    {
+      "at": "pyproject.toml:8",
+      "what": "tbump release version configuration"
+    },
+    {
+      "at": "setup.cfg:22",
+      "what": "Supported Python and package discovery configuration"
+    },
+    {
+      "at": "setup.cfg:35",
+      "what": "Runtime dependency declarations"
+    },
+    {
+      "at": "requirements.txt:1",
+      "what": "Separate development dependency constraints"
+    },
+    {
+      "at": "MANIFEST.in:1",
+      "what": "Include theme, icon and font assets"
+    },
+    {
+      "at": "customtkinter/windows/widgets/theme/theme_manager.py:11",
+      "what": "Built-in theme names and custom JSON file handling"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Network routes or external data services",
+      "why": "The mapped library and examples present local desktop windows and call local libraries and OS APIs."
+    },
+    {
+      "what": "Optional Pillow installation",
+      "why": "The package imports Pillow conditionally and checks for it in CTkImage, but does not declare it in setup.cfg install_requires."
+    }
+  ]
+}

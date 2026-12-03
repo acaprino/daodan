@@ -1,0 +1,399 @@
+{
+  "case": "fd",
+  "root": "fd",
+  "scope": "sistema",
+  "commit": "c74413f5015d0f99006592321321e96521e5168b",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "fd",
+      "type": "applicazione",
+      "what": "File-search binary fd from the fd-find Cargo package.",
+      "members": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "src"
+      ],
+      "proof": [
+        {
+          "at": "Cargo.toml:30",
+          "has": "name = \"fd\""
+        }
+      ]
+    },
+    {
+      "name": "Command and matching",
+      "type": "funzionalità",
+      "what": "Parses options, resolves starting paths, and builds the smart-case pattern matcher.",
+      "inside": "fd",
+      "members": [
+        "src/main.rs",
+        "src/cli.rs",
+        "src/patterns.rs"
+      ],
+      "proof": [
+        {
+          "at": "src/main.rs:84",
+          "has": "Opts::parse()"
+        }
+      ]
+    },
+    {
+      "name": "Parallel traversal",
+      "type": "funzionalità",
+      "what": "Walks directories concurrently and filters entries using ignore rules and search configuration.",
+      "inside": "fd",
+      "members": [
+        "src/walk.rs",
+        "src/filter"
+      ],
+      "proof": [
+        {
+          "at": "src/walk.rs:400",
+          "has": "build_parallel()"
+        }
+      ]
+    },
+    {
+      "name": "Result formatter",
+      "type": "funzionalità",
+      "what": "Streams paths with optional custom format, colors, hyperlinks, and NUL separators.",
+      "inside": "fd",
+      "members": [
+        "src/output.rs",
+        "src/fmt"
+      ],
+      "proof": [
+        {
+          "at": "src/output.rs:17",
+          "has": "fn print_entry"
+        }
+      ]
+    },
+    {
+      "name": "Command runner",
+      "type": "funzionalità",
+      "what": "Applies user-selected commands to individual results or groups, with output and exit-code handling.",
+      "inside": "fd",
+      "members": [
+        "src/exec"
+      ],
+      "proof": [
+        {
+          "at": "src/exec/command.rs:76",
+          "has": "cmd.spawn()"
+        }
+      ]
+    },
+    {
+      "name": "Build and test automation",
+      "type": "altro",
+      "what": "Cargo CI checks the minimum Rust version and builds and tests the cross-platform release targets.",
+      "inside": "fd",
+      "members": [
+        ".github/workflows/CICD.yml",
+        "Makefile",
+        "tests"
+      ],
+      "proof": [
+        {
+          "at": ".github/workflows/CICD.yml:184",
+          "has": "build --locked --release"
+        }
+      ]
+    },
+    {
+      "name": "Terminal user",
+      "type": "attore",
+      "what": "Supplies a pattern and optional paths and consumes the results.",
+      "position": "external",
+      "proof": [
+        {
+          "at": "README.md:102",
+          "has": "fd -e md"
+        }
+      ]
+    },
+    {
+      "name": "Local filesystem",
+      "type": "filesystem",
+      "what": "Searchable paths and directory metadata, Git ignore files, local .fdignore, and the optional per-user fd ignore file.",
+      "position": "external",
+      "proof": [
+        {
+          "at": "src/walk.rs:350",
+          "has": "WalkBuilder::new(first_path)"
+        }
+      ]
+    },
+    {
+      "name": "Terminal or pipe",
+      "type": "dispositivo",
+      "what": "Receives paths or command output on standard output.",
+      "position": "external",
+      "proof": [
+        {
+          "at": "src/output.rs:41",
+          "has": "writeln!(stdout)"
+        }
+      ]
+    },
+    {
+      "name": "User-selected child command",
+      "type": "servizio o API",
+      "what": "Executable chosen by the user for command execution mode.",
+      "position": "external",
+      "proof": [
+        {
+          "at": "src/exec/command.rs:72",
+          "has": "let output = if enable_output_buffering"
+        }
+      ],
+      "family": "provider",
+      "role": "user-selected command execution",
+      "mode": "local subprocess"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs Cargo build and test jobs for declared CI triggers.",
+      "registry": "github.actions",
+      "position": "external",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository events",
+      "evidence": [
+        ".github/workflows/CICD.yml:1"
+      ],
+      "proof": [
+        {
+          "at": ".github/workflows/CICD.yml:1",
+          "has": "name: CICD"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Search for matching paths",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Parallel traversal",
+        "Local filesystem",
+        "Result formatter",
+        "Terminal or pipe"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Supplies a pattern or filters to fd."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Command arguments",
+          "cite": "src/main.rs:84",
+          "has": "Opts::parse()"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Paths, matcher, and configuration",
+          "cite": "src/main.rs:118",
+          "has": "walk::scan(&search_paths, matcher, config)"
+        },
+        {
+          "from": "Local filesystem",
+          "to": "Parallel traversal",
+          "kind": "legge",
+          "data": "Directory entries and ignore rules",
+          "cite": "src/walk.rs:350",
+          "has": "WalkBuilder::new(first_path)"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Result formatter",
+          "kind": "chiama",
+          "data": "Matching directory entry",
+          "cite": "src/walk.rs:251",
+          "has": "output::print_entry"
+        },
+        {
+          "from": "Result formatter",
+          "to": "Terminal or pipe",
+          "kind": "scrive",
+          "data": "Formatted output with record separator",
+          "cite": "src/output.rs:41",
+          "has": "writeln!(stdout)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal or pipe",
+          "what": "Receives the matching paths."
+        }
+      ]
+    },
+    {
+      "name": "Run a command for search results",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command and matching",
+        "Parallel traversal",
+        "Command runner",
+        "User-selected child command"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Supplies search options together with a command to run on matching paths."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command and matching",
+          "kind": "attiva",
+          "data": "Search and optional exec flags",
+          "cite": "src/cli.rs:36",
+          "has": "args(&[\"exec\", \"exec_batch\", \"list_details\"])"
+        },
+        {
+          "from": "Command and matching",
+          "to": "Parallel traversal",
+          "kind": "chiama",
+          "data": "Search configuration including command mode",
+          "cite": "src/main.rs:118",
+          "has": "walk::scan(&search_paths, matcher, config)"
+        },
+        {
+          "from": "Parallel traversal",
+          "to": "Command runner",
+          "kind": "chiama",
+          "data": "Matches forwarded to command job",
+          "cite": "src/walk.rs:423",
+          "has": "exec::job"
+        },
+        {
+          "from": "Command runner",
+          "to": "User-selected child command",
+          "kind": "attiva",
+          "data": "Command execution with substituted result paths",
+          "cite": "src/exec/command.rs:76",
+          "has": "cmd.spawn()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-selected child command",
+          "what": "Runs with the matched paths according to the selected command mode."
+        }
+      ]
+    },
+    {
+      "name": "Build and test target binaries",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Build and test automation",
+        "fd"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Starts the declared build and test matrix for a repository event."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Build and test automation",
+          "kind": "attiva",
+          "data": "Build matrix target",
+          "cite": ".github/workflows/CICD.yml:184",
+          "has": "build --locked --release"
+        },
+        {
+          "from": "Build and test automation",
+          "to": "fd",
+          "kind": "attiva",
+          "data": "Target-specific test execution",
+          "cite": ".github/workflows/CICD.yml:220",
+          "has": "test --locked --target"
+        }
+      ],
+      "effects": [
+        {
+          "node": "fd",
+          "what": "Gets a target build and test result."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "fd-find",
+      "path": ".",
+      "manifest": "Cargo.toml"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "OS and toolchain matrix behavior was not run.",
+      "why": "The case is a static reference to the checked-in source and pipeline."
+    }
+  ]
+}

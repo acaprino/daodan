@@ -1,0 +1,298 @@
+{
+  "languages": [
+    {
+      "path": "Cargo.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "src/main.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "src/cli.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "src/walk.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "tests/tests.rs",
+      "language": "Rust"
+    },
+    {
+      "path": ".github/workflows/CICD.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE-APACHE",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE-MIT",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "fd-find",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "kind": "cargo-crate",
+      "source_roots": [
+        "src",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/main.rs"
+        ],
+        "build_tags": [
+          "use-jemalloc",
+          "completions",
+          "base",
+          "default"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "rust",
+      "version": "1.90.0",
+      "declared_in": "Cargo.toml#package.rust-version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "fd-find",
+      "name": "aho-corasick",
+      "declared": "1.1",
+      "resolved": "1.1.5",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "nu-ansi-term",
+      "declared": "0.50",
+      "resolved": "0.50.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "argmax",
+      "declared": "0.4.0",
+      "resolved": "0.4.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "ignore",
+      "declared": "0.4.28",
+      "resolved": "0.4.34",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "regex",
+      "declared": "1.12.2",
+      "resolved": "1.13.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "regex-syntax",
+      "declared": "0.8",
+      "resolved": "0.8.11",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "ctrlc",
+      "declared": "3.5",
+      "resolved": "3.5.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "globset",
+      "declared": "0.4.19",
+      "resolved": "0.4.21",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "anyhow",
+      "declared": "1.0",
+      "resolved": "1.0.104",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "etcetera",
+      "declared": "0.11",
+      "resolved": "0.11.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "normpath",
+      "declared": "1.5.1",
+      "resolved": "1.5.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "crossbeam-channel",
+      "declared": "0.5.15",
+      "resolved": "0.5.17",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "clap_complete",
+      "declared": "4.6.5",
+      "resolved": "4.6.11",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "faccess",
+      "declared": "0.2.4",
+      "resolved": "0.2.4",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "jiff",
+      "declared": "1.0",
+      "resolved": "1.0.1",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "memchr",
+      "declared": "2.8.0",
+      "resolved": "2.8.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "clap",
+      "declared": "4.6.1",
+      "resolved": "4.6.7",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "lscolors",
+      "declared": "0.21",
+      "resolved": "0.21.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "nix",
+      "declared": "0.31.1",
+      "resolved": "0.31.3",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "libc",
+      "declared": "0.2",
+      "resolved": "0.2.191",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "tikv-jemallocator",
+      "declared": "0.7.0",
+      "resolved": "0.7.0",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "diff",
+      "declared": "0.1",
+      "resolved": "0.1.13",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "tempfile",
+      "declared": "3.27",
+      "resolved": "3.27.0",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "filetime",
+      "declared": "0.2",
+      "resolved": "0.2.29",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "fd-find",
+      "name": "test-case",
+      "declared": "3.3",
+      "resolved": "3.4.0",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "clap",
+      "unit": "fd-find",
+      "evidence": "Cargo.toml#L51"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "Local file search has no server dependencies; CI uses cross selectively."
+  },
+  "traps": [
+    "Cargo package fd-find exports a differently named local binary, fd.",
+    "jemalloc is conditional on both a feature and target-specific manifest predicates.",
+    "The release pipeline uses Cargo or cross for a mixed native and cross-compiled target matrix.",
+    "The custom debugging profile carries full debug information, unlike the default development profile."
+  ]
+}

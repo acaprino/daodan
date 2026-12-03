@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/sharkdp/fd",
+  "commit": "c74413f5015d0f99006592321321e96521e5168b",
+  "licence": "MIT OR Apache-2.0",
+  "why": "Rust command-line file finder with parallel traversal, Git-style ignore rules, smart-case regex and other match modes, streamed output, and optional per-result or batched command execution. CI exercises a target matrix with Cargo or cross."
+}
