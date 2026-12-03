@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/dcastil/tailwind-merge",
+  "commit": "583baa23a75e6ccd6bc3982379657bdf41668e53",
+  "licence": "MIT",
+  "why": "Tailwind CSS class conflict merger with Vite and Next.js plugins and CI gates for built and packed npm package artifacts."
+}

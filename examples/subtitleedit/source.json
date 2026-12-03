@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/SubtitleEdit/subtitleedit",
+  "commit": "65e74c985991acec4bbb6813c72f39dc7807b7ca",
+  "licence": "MIT",
+  "why": "Cross-platform Avalonia subtitle editor with timing and video preview, a shared subtitle format library, and the headless SeConv converter."
+}

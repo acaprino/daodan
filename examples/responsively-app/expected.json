@@ -1,0 +1,146 @@
+{
+  "languages": [
+    {
+      "path": "desktop-app/src/main/main.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "desktop-app/src/renderer/components/Previewer/Device/useWebviewLifecycle.ts",
+      "language": "TypeScript"
+    },
+    {
+      "path": "browser-extension/src/popup.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "responsively-mcp/index.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "Responsively-App",
+      "kind": "npm-package",
+      "root": "desktop-app",
+      "manifest": "desktop-app/package.json",
+      "source_roots": [
+        "desktop-app/src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "desktop-app/src/main/main.ts"
+        ]
+      }
+    },
+    {
+      "name": "Responsively-Helper",
+      "kind": "npm-package",
+      "root": "browser-extension",
+      "manifest": "browser-extension/package.json",
+      "source_roots": [
+        "browser-extension/src"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "@responsively/mcp",
+      "kind": "npm-package",
+      "root": "responsively-mcp",
+      "manifest": "responsively-mcp/package.json",
+      "source_roots": [
+        "responsively-mcp"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "ResponsivelyApp",
+      "kind": "npm-package",
+      "root": "desktop-app/release/app",
+      "manifest": "desktop-app/release/app/package.json",
+      "source_roots": [],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "Node.js",
+      "version": "24.19.0",
+      "declared_in": ".tool-versions"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "Responsively-App",
+      "name": "electron",
+      "declared": "44.11.5",
+      "resolved": "44.11.5",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "webpack",
+      "declared": "^5.112.2",
+      "resolved": "5.112.2",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "vitest",
+      "declared": "^4.1.12",
+      "resolved": "4.1.12",
+      "scope": "dev",
+      "declared_in": "desktop-app/package.json"
+    },
+    {
+      "unit": "Responsively-App",
+      "name": "react",
+      "declared": "^19.3.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "desktop-app/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Electron",
+      "unit": "Responsively-App",
+      "evidence": "desktop-app/package.json"
+    },
+    {
+      "name": "React",
+      "unit": "Responsively-App",
+      "evidence": "desktop-app/package.json"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The declared workflows use the native package toolchain."
+  },
+  "traps": [
+    "The renderer dev server defaults to 1212 and also launches the desktop main and preload processes.",
+    "The extension watch target builds files; loading them into the browser is a separate step.",
+    "The npm MCP bootstrap needs a desktop installation capable of supplying its packaged stdio bridge."
+  ]
+}

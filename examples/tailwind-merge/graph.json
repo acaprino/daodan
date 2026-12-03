@@ -1,0 +1,251 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "tailwind-merge",
+  "modules": [
+    {
+      "name": "tailwind-merge-monorepo",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "12.21.0",
+          "declared_in": "package.json:23"
+        },
+        {
+          "tool": "node",
+          "version": ">=22.18.0",
+          "declared_in": "package.json:27"
+        }
+      ],
+      "technologies": [
+        "pnpm",
+        "Vitest"
+      ]
+    },
+    {
+      "name": "metrics-report-action",
+      "root": ".github/actions/metrics-report",
+      "manifest": ".github/actions/metrics-report/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "javascript"
+      ],
+      "technologies": [
+        "Node.js",
+        "Github Actions"
+      ]
+    },
+    {
+      "name": "@tailwind-merge/configurator",
+      "root": "packages/configurator",
+      "manifest": "packages/configurator/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "TypeScript"
+      ]
+    },
+    {
+      "name": "@tailwind-merge/next",
+      "root": "packages/next",
+      "manifest": "packages/next/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "TypeScript",
+        "Next.js",
+        "tsdown"
+      ]
+    },
+    {
+      "name": "@tailwind-merge/plugin-core",
+      "root": "packages/plugin-core",
+      "manifest": "packages/plugin-core/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "TypeScript"
+      ]
+    },
+    {
+      "name": "tailwind-merge",
+      "root": "packages/tailwind-merge",
+      "manifest": "packages/tailwind-merge/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "TypeScript",
+        "Rollup"
+      ]
+    },
+    {
+      "name": "@tailwind-merge/vite",
+      "root": "packages/vite",
+      "manifest": "packages/vite/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "TypeScript",
+        "Vite",
+        "tsdown"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "@tailwind-merge/configurator",
+      "to": "tailwind-merge",
+      "kind": "depends_on",
+      "at": "packages/configurator/package.json",
+      "scope": "dev"
+    },
+    {
+      "from": "@tailwind-merge/next",
+      "to": "tailwind-merge",
+      "kind": "depends_on",
+      "at": "packages/next/package.json",
+      "scope": "runtime"
+    },
+    {
+      "from": "@tailwind-merge/next",
+      "to": "@tailwind-merge/configurator",
+      "kind": "depends_on",
+      "at": "packages/next/package.json",
+      "scope": "dev"
+    },
+    {
+      "from": "@tailwind-merge/next",
+      "to": "@tailwind-merge/plugin-core",
+      "kind": "depends_on",
+      "at": "packages/next/package.json",
+      "scope": "dev"
+    },
+    {
+      "from": "@tailwind-merge/plugin-core",
+      "to": "@tailwind-merge/configurator",
+      "kind": "depends_on",
+      "at": "packages/plugin-core/package.json",
+      "scope": "runtime"
+    },
+    {
+      "from": "@tailwind-merge/plugin-core",
+      "to": "tailwind-merge",
+      "kind": "depends_on",
+      "at": "packages/plugin-core/package.json",
+      "scope": "dev"
+    },
+    {
+      "from": "@tailwind-merge/vite",
+      "to": "tailwind-merge",
+      "kind": "depends_on",
+      "at": "packages/vite/package.json",
+      "scope": "runtime"
+    },
+    {
+      "from": "@tailwind-merge/vite",
+      "to": "@tailwind-merge/configurator",
+      "kind": "depends_on",
+      "at": "packages/vite/package.json",
+      "scope": "dev"
+    },
+    {
+      "from": "@tailwind-merge/vite",
+      "to": "@tailwind-merge/plugin-core",
+      "kind": "depends_on",
+      "at": "packages/vite/package.json",
+      "scope": "dev"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "declared_in": ".github/workflows/test.yml:37"
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "tailwind-merge",
+        "symbol": "packages/tailwind-merge/src/lib/tw-merge.ts::twMerge",
+        "at": "packages/tailwind-merge/src/lib/tw-merge.ts:4"
+      }
+    ],
+    "plugin": [
+      {
+        "module": "@tailwind-merge/vite",
+        "symbol": "packages/vite/src/index.ts::tailwindMerge",
+        "at": "packages/vite/src/index.ts:69"
+      },
+      {
+        "module": "@tailwind-merge/next",
+        "symbol": "packages/next/src/index.ts::withTailwindMerge",
+        "at": "packages/next/src/index.ts:38"
+      },
+      {
+        "module": "@tailwind-merge/next",
+        "symbol": "packages/next/src/loader.ts::tailwindMergeLoader",
+        "at": "packages/next/src/loader.ts:32"
+      }
+    ],
+    "test": [
+      {
+        "module": "tailwind-merge",
+        "name": "Merge common conflicting utilities",
+        "at": "packages/tailwind-merge/tests/tw-merge.test.ts:7"
+      },
+      {
+        "module": "@tailwind-merge/vite",
+        "at": "packages/vite/package.json:51",
+        "name": "Packed tarball tests"
+      },
+      {
+        "module": "@tailwind-merge/next",
+        "at": "packages/next/package.json:44",
+        "name": "Packed tarball tests"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {},
+  "config": [
+    {
+      "at": "pnpm-workspace.yaml:1",
+      "what": "Defines the workspace package globs and shared dependency catalog."
+    },
+    {
+      "at": "packages/tailwind-merge/src/lib/create-tailwind-merge.ts:49",
+      "what": "The exported helper joins the input before applying its class configuration."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative library merge and integration entry points",
+      "why": "Vite and Next.js plugins are consumed by host projects. Nested Next.js fixtures are test inputs outside the pnpm workspace member list."
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "languages": [
+    {
+      "path": "WinUIGallery/App.xaml.cs",
+      "language": "C#"
+    },
+    {
+      "path": "WinUIGallery/Samples/Button/ButtonPage.xaml.cs",
+      "language": "C#"
+    },
+    {
+      "path": "WinUIGallery/Samples/Button/ButtonPage.xaml",
+      "language": "XML"
+    },
+    {
+      "path": "tools/CatalogExporter/Program.cs",
+      "language": "C#"
+    },
+    {
+      "path": ".pipelines/azure-pipelines.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "WinUIGallery",
+      "kind": "dotnet-project",
+      "root": "WinUIGallery",
+      "manifest": "WinUIGallery/WinUIGallery.csproj",
+      "source_roots": [
+        "WinUIGallery"
+      ],
+      "depends_on": [
+        "WinUIGallery.SourceGenerator"
+      ],
+      "config": {
+        "entry_files": [
+          "WinUIGallery/App.xaml.cs"
+        ]
+      }
+    },
+    {
+      "name": "WinUIGallery.SourceGenerator",
+      "kind": "dotnet-project",
+      "root": "WinUIGallery.SourceGenerator",
+      "manifest": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj",
+      "source_roots": [
+        "WinUIGallery.SourceGenerator"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "CatalogExporter",
+      "kind": "dotnet-project",
+      "root": "tools/CatalogExporter",
+      "manifest": "tools/CatalogExporter/CatalogExporter.csproj",
+      "source_roots": [
+        "tools/CatalogExporter"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": "WinUIGallery.CatalogExporter.Tests",
+      "kind": "dotnet-project",
+      "root": "tests/WinUIGallery.CatalogExporter.Tests",
+      "manifest": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj",
+      "source_roots": [
+        "tests/WinUIGallery.CatalogExporter.Tests"
+      ],
+      "depends_on": [
+        "CatalogExporter"
+      ],
+      "config": {}
+    },
+    {
+      "name": "WinUIGallery.UnitTests",
+      "kind": "dotnet-project",
+      "root": "tests/WinUIGallery.UnitTests",
+      "manifest": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj",
+      "source_roots": [
+        "tests/WinUIGallery.UnitTests"
+      ],
+      "depends_on": [
+        "WinUIGallery"
+      ],
+      "config": {}
+    },
+    {
+      "name": "WinUIGallery.UITests",
+      "kind": "dotnet-project",
+      "root": "tests/WinUIGallery.UITests",
+      "manifest": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj",
+      "source_roots": [
+        "tests/WinUIGallery.UITests"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": {
+    "tool": "dotnet",
+    "root": ".",
+    "manifest": "WinUIGallery.slnx",
+    "members": [
+      "WinUIGallery",
+      "WinUIGallery.SourceGenerator",
+      "tools/CatalogExporter",
+      "tests/WinUIGallery.CatalogExporter.Tests",
+      "tests/WinUIGallery.UnitTests",
+      "tests/WinUIGallery.UITests"
+    ]
+  },
+  "toolchains": [
+    {
+      "tool": "dotnet",
+      "version": "10.0.x",
+      "declared_in": ".pipelines/azure-pipelines.yml#L18"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "WinUIGallery",
+      "name": "Microsoft.WindowsAppSDK",
+      "declared": "2.6.6-experimental",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "standalone.props"
+    },
+    {
+      "unit": "WinUIGallery.SourceGenerator",
+      "name": "Microsoft.CodeAnalysis.Analyzers",
+      "declared": "3.11.0",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj"
+    },
+    {
+      "unit": "WinUIGallery.SourceGenerator",
+      "name": "Microsoft.CodeAnalysis.CSharp",
+      "declared": "4.3.1",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj"
+    },
+    {
+      "unit": "WinUIGallery.SourceGenerator",
+      "name": "System.Text.Json",
+      "declared": "8.0.5",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "WinUIGallery.SourceGenerator/WinUIGallery.SourceGenerator.csproj"
+    },
+    {
+      "unit": "CatalogExporter",
+      "name": "Microsoft.CodeAnalysis.CSharp",
+      "declared": "5.0.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "tools/CatalogExporter/CatalogExporter.csproj"
+    },
+    {
+      "unit": "WinUIGallery.CatalogExporter.Tests",
+      "name": "MSTest.TestAdapter",
+      "declared": "3.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.CatalogExporter.Tests",
+      "name": "MSTest.TestFramework",
+      "declared": "3.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.CatalogExporter.Tests",
+      "name": "Microsoft.NET.Test.Sdk",
+      "declared": "17.11.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.CatalogExporter.Tests/WinUIGallery.CatalogExporter.Tests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UnitTests",
+      "name": "MSTest.TestAdapter",
+      "declared": "3.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UnitTests",
+      "name": "MSTest.TestFramework",
+      "declared": "3.1.1",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UnitTests",
+      "name": "Microsoft.TestPlatform.TestHost",
+      "declared": "17.7.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.UnitTests/WinUIGallery.UnitTests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UITests",
+      "name": "Appium.WebDriver",
+      "declared": "4.4.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UITests",
+      "name": "Axe.Windows",
+      "declared": "2.4.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UITests",
+      "name": "Microsoft.NET.Test.Sdk",
+      "declared": "17.5.0",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UITests",
+      "name": "MSTest.TestAdapter",
+      "declared": "3.0.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj"
+    },
+    {
+      "unit": "WinUIGallery.UITests",
+      "name": "MSTest.TestFramework",
+      "declared": "3.0.2",
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "tests/WinUIGallery.UITests/WinUIGallery.UITests.csproj"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "WinUI 3",
+      "unit": "WinUIGallery",
+      "evidence": "WinUIGallery/WinUIGallery.csproj"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The desktop app and its UI suite require Windows and the configured .NET and Windows App SDK tooling."
+  },
+  "traps": [
+    "The Windows App SDK runtime is bundled and its experimental version pinned in standalone.props.",
+    "The gallery reads ControlInfoData.json, while the generated sample catalog is intended for other tooling.",
+    "Azure publishes and installs the package before UI tests. Its sample-unit-test block is commented out."
+  ]
+}

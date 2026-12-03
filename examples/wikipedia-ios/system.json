@@ -1,0 +1,584 @@
+{
+  "case": "wikipedia-ios",
+  "root": "wikipedia-ios",
+  "scope": "sistema",
+  "commit": "13a5863a501f800b07c2d511a3688a55817f7f83",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Reader",
+      "type": "attore",
+      "what": "Selects an article in the iOS app.",
+      "proof": [
+        {
+          "at": "WikipediaUITests/HomeUITests.swift:89",
+          "has": "openResult(named: searchTerm)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Wikipedia iOS reader",
+      "type": "applicazione",
+      "what": "The app delegate constructs the top-level controller and launches the native reader.",
+      "proof": [
+        {
+          "at": "Wikipedia/Code/AppDelegate.swift:25",
+          "has": "WMFAppViewController()"
+        }
+      ],
+      "members": [
+        "Wikipedia"
+      ]
+    },
+    {
+      "name": "Article screen",
+      "type": "schermata",
+      "what": "The article coordinator opens the UIKit screen, whose controller loads a WebKit article.",
+      "proof": [
+        {
+          "at": "Wikipedia/Code/ArticleCoordinator.swift:220",
+          "has": "ArticleViewController(articleURL:"
+        }
+      ],
+      "members": [
+        "Wikipedia/Code/ArticleViewController.swift",
+        "Wikipedia/Code/ArticleCoordinator.swift"
+      ]
+    },
+    {
+      "name": "Article request builder",
+      "type": "funzionalità",
+      "what": "Builds the title and optional revision mobile HTML request based on the configured wiki.",
+      "proof": [
+        {
+          "at": "Wikipedia/Code/ArticleFetcher.swift:288",
+          "has": "[\"page\", \"mobile-html\", percentEncodedTitle]"
+        }
+      ],
+      "members": [
+        "Wikipedia/Code/ArticleFetcher.swift",
+        "WMF Framework/Configuration.swift"
+      ]
+    },
+    {
+      "name": "Article WebKit view",
+      "type": "funzionalità",
+      "what": "WKWebView loads a custom-scheme request and renders the HTML with local CSS and JavaScript.",
+      "proof": [
+        {
+          "at": "Wikipedia/Code/ArticleViewController.swift:917",
+          "has": "webView.load(request)"
+        }
+      ],
+      "members": [
+        "Wikipedia/assets",
+        "Wikipedia/Code/ArticleViewController.swift"
+      ]
+    },
+    {
+      "name": "Article URL scheme handler",
+      "type": "funzionalità",
+      "what": "Converts the custom WebKit URL into the transport URL and streams response bytes back while the scheme task is active.",
+      "proof": [
+        {
+          "at": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268",
+          "has": "session.dataTask(with: request, callback: callback)"
+        }
+      ],
+      "members": [
+        "Wikipedia/Code/SchemeHandler/SchemeHandler.swift"
+      ]
+    },
+    {
+      "name": "Wikipedia Page Content Service",
+      "type": "servizio o API",
+      "what": "Provides rendered mobile HTML for a Wikipedia article in its language wiki.",
+      "proof": [
+        {
+          "at": "WMF Framework/Configuration.swift:244",
+          "has": "https://en.wikipedia.org/api/rest_v1/"
+        }
+      ],
+      "position": "external",
+      "registry": "wikipedia",
+      "family": "provider",
+      "role": "Public Wikipedia article content",
+      "mode": "HTTPS GET"
+    },
+    {
+      "name": "iOS developer",
+      "type": "attore",
+      "what": "Opens the project and chooses a simulator and shared scheme.",
+      "proof": [
+        {
+          "at": "README.md:19",
+          "has": "Wikipedia.xcodeproj"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Xcode project and simulator",
+      "type": "funzionalità",
+      "what": "Xcode opens the project, resolves Swift packages and builds the selected target for the simulator.",
+      "proof": [
+        {
+          "at": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:18",
+          "has": "BuildableName = \"Wikipedia.app\""
+        }
+      ],
+      "members": [
+        "Wikipedia.xcodeproj"
+      ]
+    },
+    {
+      "name": "Shared WMF libraries",
+      "type": "funzionalità",
+      "what": "The app imports shared UI, data, localization and support modules; extensions reuse shared functionality.",
+      "proof": [
+        {
+          "at": "Wikipedia/Code/ArticleViewController.swift:4",
+          "has": "import WMFComponents"
+        }
+      ],
+      "members": [
+        "WMF Framework",
+        "WMFComponents",
+        "WMFData",
+        "WMFLocalizations",
+        "WMFTestKitchen"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Pinned GitHub Actions run unit tests, fixture-backed UI tests and a live smoke subset.",
+      "proof": [
+        {
+          "at": ".github/workflows/run_unit_tests.yml:1",
+          "has": "Run Unit Tests"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "iOS simulator checks",
+      "mode": "GitHub Actions workflows"
+    },
+    {
+      "name": "XCTest plans and fixtures",
+      "type": "funzionalità",
+      "what": "Unit and UI test plans select test targets and configurations. Test builds can inject fixture transport before shared data controllers initialize.",
+      "proof": [
+        {
+          "at": "Wikipedia/Code/AppDelegate.swift:32",
+          "has": "TestNetworkFixtureInterceptor.configureBasicServiceIfNeeded()"
+        }
+      ],
+      "members": [
+        "Test Plans",
+        "WikipediaUITests",
+        "WikipediaUnitTests"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Open an article in the iOS reader",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Reader",
+        "Wikipedia iOS reader",
+        "Article screen",
+        "Article request builder",
+        "Article WebKit view"
+      ],
+      "arrows": [
+        {
+          "from": "Reader",
+          "to": "Wikipedia iOS reader",
+          "kind": "attiva",
+          "data": "Select a search result as exercised in the app UI test",
+          "cite": "WikipediaUITests/HomeUITests.swift:89",
+          "has": "openResult(named: searchTerm)"
+        },
+        {
+          "from": "Wikipedia iOS reader",
+          "to": "Article screen",
+          "kind": "attiva",
+          "data": "Construct the article screen for its URL",
+          "cite": "Wikipedia/Code/ArticleCoordinator.swift:220",
+          "has": "ArticleViewController(articleURL: articleURL"
+        },
+        {
+          "from": "Article screen",
+          "to": "Article request builder",
+          "kind": "chiama",
+          "data": "Resolve the mobile HTML request",
+          "cite": "Wikipedia/Code/ArticleViewController.swift:903",
+          "has": "fetcher.mobileHTMLRequest("
+        },
+        {
+          "from": "Article screen",
+          "to": "Article WebKit view",
+          "kind": "chiama",
+          "data": "Load the request in the WebKit view",
+          "cite": "Wikipedia/Code/ArticleViewController.swift:917",
+          "has": "webView.load(request)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Reader",
+          "kind": "controllo dell'interfaccia",
+          "what": "The reader opens an article, for example by selecting a search result."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Article screen",
+          "what": "The article view loads the selected title with a WebKit request."
+        }
+      ]
+    },
+    {
+      "name": "Load public article HTML",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Article WebKit view",
+        "Article URL scheme handler",
+        "Wikipedia Page Content Service"
+      ],
+      "arrows": [
+        {
+          "from": "Article WebKit view",
+          "to": "Article URL scheme handler",
+          "kind": "chiama",
+          "data": "Handle the custom-scheme WebKit task",
+          "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:34",
+          "has": "start urlSchemeTask: WKURLSchemeTask"
+        },
+        {
+          "from": "Article URL scheme handler",
+          "to": "Wikipedia Page Content Service",
+          "kind": "chiama",
+          "data": "Send the resulting request through the session transport",
+          "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:268",
+          "has": "session.dataTask(with: request, callback: callback)"
+        },
+        {
+          "from": "Wikipedia Page Content Service",
+          "to": "Article URL scheme handler",
+          "kind": "trasferisce",
+          "data": "Deliver the content data to the task callback",
+          "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:212",
+          "has": "urlSchemeTask.didReceive(data)"
+        },
+        {
+          "from": "Article URL scheme handler",
+          "to": "Article WebKit view",
+          "kind": "trasferisce",
+          "data": "Finish streaming content to the WebKit task",
+          "cite": "Wikipedia/Code/SchemeHandler/SchemeHandler.swift:228",
+          "has": "urlSchemeTask.didFinish()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Article WebKit view",
+          "kind": "avvio di un processo",
+          "what": "The WebKit custom URL scheme handler receives the article request."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Article WebKit view",
+          "what": "The view receives mobile HTML bytes and renders them with bundled article styling and scripts."
+        }
+      ]
+    },
+    {
+      "name": "Run the app on a development simulator",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "iOS developer",
+        "Xcode project and simulator",
+        "Wikipedia iOS reader",
+        "Shared WMF libraries"
+      ],
+      "arrows": [
+        {
+          "from": "iOS developer",
+          "to": "Xcode project and simulator",
+          "kind": "attiva",
+          "data": "Open the Xcode project and select the main scheme",
+          "cite": "README.md:19",
+          "has": "iOS Simulator"
+        },
+        {
+          "from": "Xcode project and simulator",
+          "to": "Wikipedia iOS reader",
+          "kind": "attiva",
+          "data": "Build and run the Wikipedia app target",
+          "cite": "Wikipedia.xcodeproj/xcshareddata/xcschemes/Wikipedia.xcscheme:108",
+          "has": "BuildableName = \"Wikipedia.app\""
+        },
+        {
+          "from": "Wikipedia iOS reader",
+          "to": "Shared WMF libraries",
+          "kind": "chiama",
+          "data": "Use the shared framework and packages from the native article screen",
+          "cite": "Wikipedia/Code/ArticleViewController.swift:4",
+          "has": "import WMFComponents"
+        }
+      ],
+      "entries": [
+        {
+          "node": "iOS developer",
+          "kind": "comando",
+          "what": "After setup the developer opens the project, selects the Wikipedia scheme and runs it against an iOS Simulator."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Wikipedia iOS reader",
+          "what": "The selected simulator launches the Wikipedia application with its shared modules."
+        }
+      ]
+    },
+    {
+      "name": "Build unit-test products and test on the simulator",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Xcode project and simulator",
+        "XCTest plans and fixtures"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Xcode project and simulator",
+          "kind": "attiva",
+          "data": "Select the simulator and defer boot until after the builds",
+          "cite": ".github/workflows/run_unit_tests.yml:73",
+          "has": "boot: \"false\""
+        },
+        {
+          "from": "Github Actions",
+          "to": "Xcode project and simulator",
+          "kind": "attiva",
+          "data": "Build each scheme's products",
+          "cite": ".github/actions/unit-test-scheme/action.yml:71",
+          "has": "xcodebuild build-for-testing"
+        },
+        {
+          "from": "Xcode project and simulator",
+          "to": "XCTest plans and fixtures",
+          "kind": "attiva",
+          "data": "Run the previously compiled products",
+          "cite": ".github/actions/unit-test-scheme/action.yml:99",
+          "has": "xcodebuild test-without-building"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "The pinned unit-test workflow runs for configured pull requests, scheduled main builds or manual dispatch."
+        }
+      ],
+      "effects": [
+        {
+          "node": "XCTest plans and fixtures",
+          "what": "The app, WMFComponents and WMFData unit tests run after their test builds on a shared simulator."
+        }
+      ]
+    },
+    {
+      "name": "Validate UI behaviour with fixtures or live smoke tests",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Xcode project and simulator",
+        "XCTest plans and fixtures",
+        "Wikipedia iOS reader",
+        "Wikipedia Page Content Service"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Xcode project and simulator",
+          "kind": "attiva",
+          "data": "Run the UI scheme with its selected test plan",
+          "cite": ".github/workflows/run_ui_tests.yml:54",
+          "has": "-testPlan UITests"
+        },
+        {
+          "from": "Xcode project and simulator",
+          "to": "XCTest plans and fixtures",
+          "kind": "attiva",
+          "data": "Select the deterministic English configuration",
+          "cite": ".github/workflows/run_ui_tests.yml:17",
+          "has": "UI_TEST_CONFIGURATION: \"English (Light)\""
+        },
+        {
+          "from": "XCTest plans and fixtures",
+          "to": "Wikipedia iOS reader",
+          "kind": "attiva",
+          "data": "Intercept the app's requests under the fixture profile",
+          "cite": "Wikipedia/Code/TestNetworkFixtures/TestNetworkFixtureInterceptor.swift:19",
+          "has": "TestNetworkFixtureHTTPClientProvider(profile: profile)"
+        },
+        {
+          "from": "Github Actions",
+          "to": "XCTest plans and fixtures",
+          "kind": "attiva",
+          "data": "Use the separate English live-network test profile",
+          "cite": ".github/workflows/run_e2e_ui_tests.yml:19",
+          "has": "UI_TEST_CONFIGURATION: \"English (Light, E2E)\""
+        },
+        {
+          "from": "XCTest plans and fixtures",
+          "to": "Wikipedia Page Content Service",
+          "kind": "chiama",
+          "data": "Exercise live Wikipedia search and article rendering in the selected smoke case",
+          "cite": "WikipediaUITests/HomeUITests.swift:89",
+          "has": "openResult(named: searchTerm)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Run the nightly or manual standard UI lane, or the limited live E2E lane."
+        }
+      ],
+      "effects": [
+        {
+          "node": "XCTest plans and fixtures",
+          "what": "The fixture lane checks app behavior against recorded data. The live smoke lane selects explicit test identifiers."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": "Wikipedia",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "kind": "xcode-target"
+    },
+    {
+      "path": "WMF Framework",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "kind": "xcode-target"
+    },
+    {
+      "path": "WikipediaUnitTests",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "kind": "xcode-target"
+    },
+    {
+      "path": "WikipediaUITests",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "kind": "xcode-target"
+    },
+    {
+      "path": "Widgets",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "kind": "xcode-target"
+    },
+    {
+      "path": "ContinueReadingWidget",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "kind": "xcode-target"
+    },
+    {
+      "path": "NotificationServiceExtension",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "kind": "xcode-target"
+    },
+    {
+      "path": "Wikipedia Stickers",
+      "manifest": "Wikipedia.xcodeproj/project.pbxproj",
+      "kind": "xcode-target"
+    },
+    {
+      "path": "WMFComponents",
+      "manifest": "WMFComponents/Package.swift",
+      "kind": "swift-package"
+    },
+    {
+      "path": "WMFData",
+      "manifest": "WMFData/Package.swift",
+      "kind": "swift-package"
+    },
+    {
+      "path": "WMFLocalizations",
+      "manifest": "WMFLocalizations/Package.swift",
+      "kind": "swift-package"
+    },
+    {
+      "path": "WMFTestKitchen",
+      "manifest": "WMFTestKitchen/Package.swift",
+      "kind": "swift-package"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Three source paths absent in the Windows export",
+      "why": "Windows could not materialize three tracked source paths in the exact blob export: WMFData/Sources/WMFData/Data Controllers/History /WMFHistoryDataController.swift, Wikipedia/Code/Array<UITextField>+WMFAllFieldsFilled.swift, Wikipedia/Code/String?+WMFExtras.swift."
+    }
+  ]
+}

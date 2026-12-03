@@ -1,0 +1,416 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "react-email",
+  "modules": [
+    {
+      "name": "react-email-monorepo",
+      "root": ".",
+      "manifest": "package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "pnpm",
+        "Turborepo",
+        "Vitest",
+        "Playwright",
+        "React",
+        "Next.js"
+      ]
+    },
+    {
+      "name": "demo",
+      "root": "apps/demo",
+      "manifest": "apps/demo/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "React Email demo"
+      ]
+    },
+    {
+      "name": "docs",
+      "root": "apps/docs",
+      "manifest": "apps/docs/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "Mintlify"
+      ]
+    },
+    {
+      "name": "web",
+      "root": "apps/web",
+      "manifest": "apps/web/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "Next.js"
+      ]
+    },
+    {
+      "name": "@benchmarks/tailwind-component",
+      "root": "benchmarks/tailwind",
+      "manifest": "benchmarks/tailwind/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "name": "@benchmarks/ui",
+      "root": "benchmarks/ui",
+      "manifest": "benchmarks/ui/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "React"
+      ]
+    },
+    {
+      "name": "create-email",
+      "root": "packages/create-email",
+      "manifest": "packages/create-email/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "Node.js"
+      ]
+    },
+    {
+      "name": "@react-email/editor",
+      "root": "packages/editor",
+      "manifest": "packages/editor/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "React editor"
+      ]
+    },
+    {
+      "name": "react-email",
+      "root": "packages/react-email",
+      "manifest": "packages/react-email/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "React Email CLI"
+      ]
+    },
+    {
+      "name": "@react-email/render",
+      "root": "packages/render",
+      "manifest": "packages/render/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "React DOM streaming"
+      ]
+    },
+    {
+      "name": "tsconfig",
+      "root": "packages/tsconfig",
+      "manifest": "packages/tsconfig/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "TypeScript config"
+      ]
+    },
+    {
+      "name": "@react-email/ui",
+      "root": "packages/ui",
+      "manifest": "packages/ui/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "React"
+      ]
+    },
+    {
+      "name": "email-dev",
+      "root": "packages/react-email/dev",
+      "manifest": "packages/react-email/dev/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "tsx"
+      ]
+    },
+    {
+      "name": "playground",
+      "root": "playground",
+      "manifest": "playground/package.json",
+      "tool": "pnpm",
+      "lockfile": "pnpm-lock.yaml",
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "React Email preview"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "demo",
+      "to": "react-email",
+      "kind": "workspace-dependency",
+      "at": "apps/demo/package.json"
+    },
+    {
+      "from": "demo",
+      "to": "email-dev",
+      "kind": "workspace-dependency",
+      "at": "apps/demo/package.json"
+    },
+    {
+      "from": "demo",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "apps/demo/package.json"
+    },
+    {
+      "from": "demo",
+      "to": "@react-email/ui",
+      "kind": "workspace-dependency",
+      "at": "apps/demo/package.json"
+    },
+    {
+      "from": "web",
+      "to": "@react-email/editor",
+      "kind": "workspace-dependency",
+      "at": "apps/web/package.json"
+    },
+    {
+      "from": "web",
+      "to": "@react-email/render",
+      "kind": "workspace-dependency",
+      "at": "apps/web/package.json"
+    },
+    {
+      "from": "web",
+      "to": "email-dev",
+      "kind": "workspace-dependency",
+      "at": "apps/web/package.json"
+    },
+    {
+      "from": "web",
+      "to": "react-email",
+      "kind": "workspace-dependency",
+      "at": "apps/web/package.json"
+    },
+    {
+      "from": "web",
+      "to": "@react-email/ui",
+      "kind": "workspace-dependency",
+      "at": "apps/web/package.json"
+    },
+    {
+      "from": "web",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "apps/web/package.json"
+    },
+    {
+      "from": "@benchmarks/tailwind-component",
+      "to": "@react-email/render",
+      "kind": "workspace-dependency",
+      "at": "benchmarks/tailwind/package.json"
+    },
+    {
+      "from": "@benchmarks/tailwind-component",
+      "to": "react-email",
+      "kind": "workspace-dependency",
+      "at": "benchmarks/tailwind/package.json"
+    },
+    {
+      "from": "@benchmarks/tailwind-component",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "benchmarks/tailwind/package.json"
+    },
+    {
+      "from": "@benchmarks/ui",
+      "to": "react-email",
+      "kind": "workspace-dependency",
+      "at": "benchmarks/ui/package.json"
+    },
+    {
+      "from": "@benchmarks/ui",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "benchmarks/ui/package.json"
+    },
+    {
+      "from": "create-email",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "packages/create-email/package.json"
+    },
+    {
+      "from": "@react-email/editor",
+      "to": "react-email",
+      "kind": "workspace-dependency",
+      "at": "packages/editor/package.json"
+    },
+    {
+      "from": "@react-email/editor",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "packages/editor/package.json"
+    },
+    {
+      "from": "react-email",
+      "to": "@react-email/render",
+      "kind": "workspace-dependency",
+      "at": "packages/react-email/package.json"
+    },
+    {
+      "from": "@react-email/render",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "packages/render/package.json"
+    },
+    {
+      "from": "@react-email/ui",
+      "to": "react-email",
+      "kind": "workspace-dependency",
+      "at": "packages/ui/package.json"
+    },
+    {
+      "from": "playground",
+      "to": "react-email",
+      "kind": "workspace-dependency",
+      "at": "playground/package.json"
+    },
+    {
+      "from": "playground",
+      "to": "email-dev",
+      "kind": "workspace-dependency",
+      "at": "playground/package.json"
+    },
+    {
+      "from": "playground",
+      "to": "@react-email/ui",
+      "kind": "workspace-dependency",
+      "at": "playground/package.json"
+    },
+    {
+      "from": "playground",
+      "to": "tsconfig",
+      "kind": "workspace-dependency",
+      "at": "playground/package.json"
+    }
+  ],
+  "externals": [],
+  "entry_points": {
+    "main": [
+      {
+        "module": "react-email",
+        "at": "packages/react-email/src/cli/index.ts:69",
+        "name": "Published email command"
+      },
+      {
+        "module": "email-dev",
+        "at": "packages/react-email/dev/index.js:12",
+        "name": "Source development CLI wrapper"
+      }
+    ],
+    "server": [
+      {
+        "module": "demo",
+        "at": "packages/react-email/src/cli/commands/dev.ts:23",
+        "name": "Email preview development server",
+        "port": 3000
+      }
+    ],
+    "test": [
+      {
+        "module": "@react-email/render",
+        "at": "packages/render/src/node/render-node.spec.tsx",
+        "name": "Node stream render tests"
+      },
+      {
+        "module": "react-email",
+        "at": ".github/workflows/e2e.yml:46",
+        "name": "Tailwind and render browser integration"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [],
+  "stores": {},
+  "config": [
+    {
+      "name": "Default preview HTTP port",
+      "at": "packages/react-email/src/cli/index.ts:76"
+    },
+    {
+      "name": "Browser for CI integration tests",
+      "at": ".github/workflows/e2e.yml:36"
+    },
+    {
+      "name": "CI Redis URL is a runner setting",
+      "at": ".github/workflows/tests.yml:47"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Deployment and mail delivery are outside the template development path.",
+      "why": "The recorded local CLI previews and exports templates. The examples directory contains independent consumers outside the workspace."
+    }
+  ]
+}
