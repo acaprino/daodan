@@ -1,0 +1,226 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "git-tui",
+  "modules": [
+    {
+      "name": "git-tui",
+      "root": ".",
+      "manifest": "CMakeLists.txt",
+      "tool": "cmake",
+      "lockfile": null,
+      "languages": [
+        "cpp",
+        "cmake",
+        "yaml",
+        "shell"
+      ],
+      "technologies": [
+        "cmake",
+        "ftxui",
+        "subprocess",
+        "git",
+        "cpack"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": ">=3.15",
+          "declared_in": "CMakeLists.txt:1"
+        }
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "Git executable",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/git.cpp:13",
+        "src/log.cpp:35"
+      ]
+    },
+    {
+      "name": "GitHub dependency repositories",
+      "type": "servizio o API",
+      "declared_in": [
+        "CMakeLists.txt:11",
+        "CMakeLists.txt:16"
+      ],
+      "registry": "github"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build.yaml:37",
+        ".github/workflows/build.yaml:105"
+      ],
+      "registry": "github.actions"
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "git-tui",
+        "symbol": "src/main.cpp::main",
+        "at": "src/main.cpp:9",
+        "what": "Executable dispatch entrypoint"
+      }
+    ],
+    "command": [
+      {
+        "module": "git-tui",
+        "name": "diff",
+        "at": "src/main.cpp:27",
+        "what": "Open the interactive diff viewer."
+      },
+      {
+        "module": "git-tui",
+        "name": "log",
+        "at": "src/main.cpp:30",
+        "what": "Open the commit graph traversal and patch viewer."
+      },
+      {
+        "module": "git-tui",
+        "name": "version",
+        "at": "src/main.cpp:33",
+        "what": "Print the configured version."
+      },
+      {
+        "module": "git-tui",
+        "name": "help",
+        "at": "src/main.cpp:36",
+        "what": "Print subcommand usage."
+      },
+      {
+        "module": "git-tui",
+        "name": "git fallback",
+        "at": "src/main.cpp:45",
+        "what": "Invoke the native Git subprocess with user arguments."
+      }
+    ],
+    "tui": [
+      {
+        "module": "git-tui",
+        "at": "src/diff.cpp:377",
+        "what": "Diff event loop"
+      },
+      {
+        "module": "git-tui",
+        "at": "src/log.cpp:320",
+        "what": "Log event loop"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "to": "Git executable",
+      "caller": "src/diff.cpp:266",
+      "at": "src/diff.cpp:266",
+      "kind": "child process",
+      "operation": "git diff with selected context"
+    },
+    {
+      "to": "Git executable",
+      "caller": "src/log.cpp:35",
+      "at": "src/log.cpp:35",
+      "kind": "child process",
+      "operation": "git rev-list HEAD -1"
+    },
+    {
+      "to": "Git executable",
+      "caller": "src/log.cpp:66",
+      "at": "src/log.cpp:66",
+      "kind": "child process",
+      "operation": "git cat-file commit"
+    },
+    {
+      "to": "Git executable",
+      "caller": "src/log.cpp:154",
+      "at": "src/log.cpp:154",
+      "kind": "child process",
+      "operation": "git diff for selected commit"
+    },
+    {
+      "to": "Git executable",
+      "caller": "src/git.cpp:19",
+      "at": "src/git.cpp:19",
+      "kind": "child process",
+      "operation": "forward original arguments and return status"
+    },
+    {
+      "to": "GitHub dependency repositories",
+      "caller": "cmake/find_or_fetch_package.cmake:28",
+      "at": "cmake/find_or_fetch_package.cmake:28",
+      "kind": "build-time dependency fetch",
+      "operation": "FetchContent populates git dependencies if missing"
+    }
+  ],
+  "stores": {
+    "local Git repository": {
+      "kind": "filesystem",
+      "reads": [
+        "src/diff.cpp:261",
+        "src/log.cpp:35",
+        "src/log.cpp:66",
+        "src/log.cpp:154"
+      ],
+      "writes": []
+    },
+    "commit metadata cache": {
+      "kind": "in-memory",
+      "reads": [
+        "src/log.cpp:59"
+      ],
+      "writes": [
+        "src/log.cpp:62"
+      ]
+    }
+  },
+  "config": [
+    {
+      "at": "CMakeLists.txt:2",
+      "what": "CMake project name and release version"
+    },
+    {
+      "at": "cmake/find_or_fetch_package.cmake:4",
+      "what": "Installed-package lookup before fetching"
+    },
+    {
+      "at": "CMakeLists.txt:12",
+      "what": "FTXUI fallback tag v7.0.0"
+    },
+    {
+      "at": "CMakeLists.txt:17",
+      "what": "subprocess fallback Git commit"
+    },
+    {
+      "at": "CMakeLists.txt:67",
+      "what": "Generate the version header"
+    },
+    {
+      "at": "CMakeLists.txt:77",
+      "what": "Platform-specific CPack generator list"
+    },
+    {
+      "at": ".github/workflows/build.yaml:20",
+      "what": "Debug builds across Linux GCC, Linux Clang, macOS clang and Windows MSVC"
+    },
+    {
+      "at": "snap/snapcraft.yaml:2",
+      "what": "Separate Snap package version and packaging configuration"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No hosted API or server routes.",
+      "why": "Runtime primarily invokes native Git and drives a local interactive terminal."
+    },
+    {
+      "what": "Effective dependency versions when packages are preinstalled.",
+      "why": "The CMake lookup accepts installed packages. The fallback tag and revision do not force an installed version."
+    }
+  ]
+}

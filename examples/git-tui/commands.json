@@ -1,0 +1,501 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "git-tui",
+  "commit": "43e954de171444168ab1b896200491506487ff4f",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "git-tui",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "snap",
+        "install",
+        "git-tui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:37",
+      "has": "sudo snap install git-tui",
+      "what": "Installs the published Snap package.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Snap and installation privileges",
+            "at": "README.md:37"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "git-tui",
+      "root": "build",
+      "argv": [
+        "cmake",
+        ".."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:49",
+      "has": "cmake ..",
+      "what": "Configures the source build in the build directory, resolving or fetching dependencies.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": "README.md:47"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "CMake >=3.15",
+            "at": "CMakeLists.txt:1"
+          },
+          {
+            "name": "C++ compiler",
+            "at": "CMakeLists.txt:3"
+          },
+          {
+            "name": "Git for FetchContent fallback when dependencies are absent",
+            "at": "cmake/find_or_fetch_package.cmake:16"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub dependency repositories for FetchContent fallback",
+            "at": "CMakeLists.txt:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "git-tui",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "..",
+        "-DCMAKE_CXX_COMPILER=${{ matrix.compiler }}",
+        "-DCMAKE_BUILD_TYPE=Debug"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:55",
+      "has": "cmake ..",
+      "what": "Configures a Debug build using the CI compiler matrix.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build.yaml:53"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "CMake >=3.15",
+            "at": "CMakeLists.txt:1"
+          },
+          {
+            "name": "C++ compiler",
+            "at": "CMakeLists.txt:3"
+          },
+          {
+            "name": "Git for FetchContent fallback when dependencies are absent",
+            "at": "cmake/find_or_fetch_package.cmake:16"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub dependency repositories for FetchContent fallback",
+            "at": "CMakeLists.txt:11"
+          }
+        ]
+      },
+      "note": "GitHub Actions substitutes the compiler. The Windows job enables the MSVC command prompt first."
+    },
+    {
+      "kind": "prepares",
+      "unit": "git-tui",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "..",
+        "-DCMAKE_BUILD_TYPE=Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:104",
+      "has": "cmake ..  -DCMAKE_BUILD_TYPE=Release",
+      "what": "Configures the Release packaging build.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build.yaml:102"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "CMake >=3.15",
+            "at": "CMakeLists.txt:1"
+          },
+          {
+            "name": "C++ compiler",
+            "at": "CMakeLists.txt:3"
+          },
+          {
+            "name": "Git for FetchContent fallback when dependencies are absent",
+            "at": "cmake/find_or_fetch_package.cmake:16"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub dependency repositories for FetchContent fallback",
+            "at": "CMakeLists.txt:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "git-tui",
+      "root": "build",
+      "argv": [
+        "sudo",
+        "make",
+        "install",
+        "-j"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:50",
+      "has": "sudo make install -j",
+      "what": "Builds and installs the binary into the CMake installation prefix on a Make-based system.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "tui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": "README.md:47"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            ".."
+          ],
+          "declared_in": "README.md:49"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "CMake >=3.15",
+            "at": "CMakeLists.txt:1"
+          },
+          {
+            "name": "C++ compiler",
+            "at": "CMakeLists.txt:3"
+          },
+          {
+            "name": "Make and system-prefix install permission",
+            "at": "README.md:50"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "git-tui",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "--build",
+        ".",
+        "--target",
+        "git-tui"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:58",
+      "has": "cmake --build . --target git-tui",
+      "what": "Compiles the application in the CI Debug matrix.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build.yaml:53"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "..",
+            "-DCMAKE_CXX_COMPILER=${{ matrix.compiler }}",
+            "-DCMAKE_BUILD_TYPE=Debug"
+          ],
+          "declared_in": ".github/workflows/build.yaml:55",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "CMake >=3.15",
+            "at": "CMakeLists.txt:1"
+          },
+          {
+            "name": "C++ compiler",
+            "at": "CMakeLists.txt:3"
+          }
+        ]
+      },
+      "note": "Matrix: Linux GCC (ubuntu-latest), Linux Clang (ubuntu-latest), MacOS clang (macos-latest), Windows MSVC (windows-latest). The job labelled Tests performs a build check."
+    },
+    {
+      "kind": "builds",
+      "unit": "git-tui",
+      "root": "build",
+      "argv": [
+        "cmake",
+        "--build",
+        ".",
+        "--target",
+        "package",
+        "--config",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:105",
+      "has": "cmake --build . --target package --config Release",
+      "what": "Runs the build-system packaging target to produce release artifacts using CPack.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build.yaml:102"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "..",
+            "-DCMAKE_BUILD_TYPE=Release"
+          ],
+          "declared_in": ".github/workflows/build.yaml:104"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "CMake >=3.15",
+            "at": "CMakeLists.txt:1"
+          },
+          {
+            "name": "C++ compiler",
+            "at": "CMakeLists.txt:3"
+          }
+        ]
+      },
+      "note": "The release package matrix includes Linux, macOS and Windows."
+    },
+    {
+      "kind": "starts",
+      "unit": "git-tui",
+      "root": ".",
+      "argv": [
+        "git",
+        "tui",
+        "diff"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:58",
+      "has": "git tui diff",
+      "what": "Opens the interactive working-tree diff view when the Git command returns displayable changes.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "tui",
+      "interface": "Diff TUI",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Git executable on PATH",
+            "at": "src/git.cpp:13"
+          },
+          {
+            "name": "Interactive terminal and installed git-tui binary",
+            "at": "README.md:54"
+          }
+        ]
+      },
+      "note": "Run inside the repository to inspect."
+    },
+    {
+      "kind": "starts",
+      "unit": "git-tui",
+      "root": ".",
+      "argv": [
+        "git",
+        "tui",
+        "log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:61",
+      "has": "git tui log",
+      "what": "Opens the commit browser, starting at HEAD and walking parent commits.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "tui",
+      "interface": "Commit log TUI",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Git executable on PATH",
+            "at": "src/git.cpp:13"
+          },
+          {
+            "name": "Interactive terminal and installed git-tui binary",
+            "at": "README.md:54"
+          }
+        ]
+      },
+      "note": "Run inside a repository with commits. This view does not forward log arguments."
+    },
+    {
+      "kind": "debug",
+      "unit": "git-tui",
+      "root": ".",
+      "argv": [
+        "gdb",
+        "--args",
+        "./build/git-tui",
+        "log"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        ".github/workflows/build.yaml:57",
+        "CMakeLists.txt:22",
+        "src/main.cpp:30"
+      ],
+      "why": "The CI Debug configuration provides a symbol-bearing executable. GDB can launch that binary in a terminal on Linux.",
+      "what": "Starts the commit browser under GDB in a Linux checkout with a commit at HEAD.",
+      "surface": "tui",
+      "interface": "Commit log TUI",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-DCMAKE_BUILD_TYPE=Debug"
+          ],
+          "rests_on": [
+            ".github/workflows/build.yaml:55",
+            ".github/workflows/build.yaml:57"
+          ]
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build",
+            "--target",
+            "git-tui"
+          ],
+          "rests_on": [
+            ".github/workflows/build.yaml:58"
+          ]
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "GDB (proposed debugger for Linux)",
+            "at": ".github/workflows/build.yaml:21"
+          },
+          {
+            "name": "Git executable and interactive terminal",
+            "at": "src/log.cpp:118"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "note": "The build workflow supplies the Linux context and does not install a debugger."
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "git-tui",
+      "what": "No automated test runner or test target is declared.",
+      "why": "The GitHub Actions job named Tests configures and compiles git-tui. CMake does not add a CTest test."
+    },
+    {
+      "class": "no_debug",
+      "unit": "git-tui",
+      "what": "No debugger launch configuration is declared.",
+      "why": "The Debug target is documented in CI. The GDB launch is a local proposal."
+    },
+    {
+      "class": "no_login",
+      "unit": "git-tui",
+      "what": "No login is required for the local TUI views.",
+      "why": "Diff and log query the local Git repository. Authentication used by other delegated Git operations is owned by Git."
+    },
+    {
+      "class": "other_kind",
+      "unit": "git-tui",
+      "what": "Help/version, release upload and formatting are distinct from the lifecycle commands.",
+      "why": "src/help.cpp and src/version.cpp print text. The CI workflow handles release upload, and tools/format.sh and tools/iwyu.sh are maintenance scripts."
+    }
+  ]
+}

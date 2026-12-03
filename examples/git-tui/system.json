@@ -1,0 +1,781 @@
+{
+  "case": "git-tui",
+  "root": "git-tui",
+  "scope": "sistema",
+  "commit": "43e954de171444168ab1b896200491506487ff4f",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "git-tui application",
+      "type": "applicazione",
+      "what": "C++ terminal application providing Git diff and history views.",
+      "proof": [
+        {
+          "at": "CMakeLists.txt:22",
+          "has": "add_executable(git-tui"
+        }
+      ],
+      "members": [
+        "src",
+        "CMakeLists.txt"
+      ]
+    },
+    {
+      "name": "Command dispatcher",
+      "type": "funzionalità",
+      "what": "Dispatches diff, log, help and version or forwards arguments to Git.",
+      "proof": [
+        {
+          "at": "src/main.cpp:27",
+          "has": "gittui::diff::main"
+        },
+        {
+          "at": "src/main.cpp:45",
+          "has": "gittui::git::main"
+        }
+      ],
+      "members": [
+        "src/main.cpp"
+      ],
+      "inside": "git-tui application"
+    },
+    {
+      "name": "Diff TUI",
+      "type": "schermata",
+      "what": "Interactive changed-file list and split or joined patch viewer with hunk context controls.",
+      "proof": [
+        {
+          "at": "src/diff.cpp:261",
+          "has": "\"git\", \"diff\""
+        },
+        {
+          "at": "src/diff.cpp:377",
+          "has": "screen.Loop(final_container)"
+        }
+      ],
+      "members": [
+        "src/diff.cpp",
+        "src/diff.hpp"
+      ],
+      "inside": "git-tui application"
+    },
+    {
+      "name": "Commit log TUI",
+      "type": "schermata",
+      "what": "Walks commit parents from HEAD and displays commit descriptions or selected file changes.",
+      "proof": [
+        {
+          "at": "src/log.cpp:127",
+          "has": "todo.push(ResolveHead())"
+        },
+        {
+          "at": "src/log.cpp:320",
+          "has": "screen.Loop(container)"
+        }
+      ],
+      "members": [
+        "src/log.cpp",
+        "src/log.hpp"
+      ],
+      "inside": "git-tui application"
+    },
+    {
+      "name": "Diff parser and rendering",
+      "type": "funzionalità",
+      "what": "Parses unified diff output and builds scrollable split or joined terminal layouts.",
+      "proof": [
+        {
+          "at": "src/diff.cpp:60",
+          "has": "std::vector<File> Parse"
+        },
+        {
+          "at": "src/diff.cpp:236",
+          "has": "RenderSplit(hunk)"
+        },
+        {
+          "at": "src/scroller.cpp:41",
+          "has": "bool OnEvent(Event event)"
+        }
+      ],
+      "members": [
+        "src/diff.cpp",
+        "src/scroller.cpp",
+        "src/section.cpp"
+      ],
+      "inside": "git-tui application"
+    },
+    {
+      "name": "Native Git delegation",
+      "type": "funzionalità",
+      "what": "Builds an argument vector for native Git and returns the child exit status.",
+      "proof": [
+        {
+          "at": "src/git.cpp:17",
+          "has": "args.push_back(argv[i])"
+        },
+        {
+          "at": "src/git.cpp:19",
+          "has": ".returncode"
+        }
+      ],
+      "members": [
+        "src/git.cpp"
+      ],
+      "inside": "git-tui application"
+    },
+    {
+      "name": "Help and version",
+      "type": "funzionalità",
+      "what": "Prints usage or the version substituted by CMake.",
+      "proof": [
+        {
+          "at": "src/help.cpp:14",
+          "has": "git tui <command>"
+        },
+        {
+          "at": "src/version.cpp:12",
+          "has": "project_version"
+        }
+      ],
+      "members": [
+        "src/help.cpp",
+        "src/version.cpp",
+        "src/environment.h.in"
+      ],
+      "inside": "git-tui application"
+    },
+    {
+      "name": "CMake and release packaging",
+      "type": "altro",
+      "what": "Configures dependencies, compiles the target and packages it with CPack or Snap.",
+      "proof": [
+        {
+          "at": "CMakeLists.txt:101",
+          "has": "include(CPack)"
+        },
+        {
+          "at": ".github/workflows/build.yaml:58",
+          "has": "cmake --build . --target git-tui"
+        },
+        {
+          "at": "snap/snapcraft.yaml:18",
+          "has": "plugin: cmake"
+        }
+      ],
+      "members": [
+        "CMakeLists.txt",
+        "cmake",
+        ".github/workflows/build.yaml",
+        "snap",
+        "tools"
+      ],
+      "inside": "git-tui application"
+    },
+    {
+      "name": "Terminal user",
+      "type": "attore",
+      "what": "Invokes the Git extension and navigates its terminal views.",
+      "proof": [
+        {
+          "at": "README.md:58",
+          "has": "git tui diff"
+        },
+        {
+          "at": "README.md:61",
+          "has": "git tui log"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "README.md:58",
+        "README.md:61"
+      ]
+    },
+    {
+      "name": "Terminal",
+      "type": "dispositivo",
+      "what": "Displays fullscreen FTXUI components and supplies keyboard and mouse events.",
+      "proof": [
+        {
+          "at": "src/diff.cpp:301",
+          "has": "ScreenInteractive::Fullscreen"
+        },
+        {
+          "at": "src/scroller.cpp:42",
+          "has": "event.is_mouse()"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "src/diff.cpp:301",
+        "src/scroller.cpp:42"
+      ]
+    },
+    {
+      "name": "Git executable",
+      "type": "servizio o API",
+      "what": "Local Git executable queried through subprocess argument lists.",
+      "proof": [
+        {
+          "at": "src/git.cpp:13",
+          "has": "\"git\""
+        },
+        {
+          "at": "src/log.cpp:35",
+          "has": "\"git\", \"rev-list\""
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "src/git.cpp:13",
+        "src/log.cpp:35"
+      ],
+      "family": "provider",
+      "role": "local repository commands",
+      "mode": "child process"
+    },
+    {
+      "name": "Local Git repository",
+      "type": "filesystem",
+      "what": "The current checkout supplying working-tree changes and commit history.",
+      "proof": [
+        {
+          "at": "src/diff.cpp:261",
+          "has": "\"git\", \"diff\""
+        },
+        {
+          "at": "src/log.cpp:35",
+          "has": "\"git\", \"rev-list\", \"HEAD\""
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "src/diff.cpp:261",
+        "src/log.cpp:35"
+      ]
+    },
+    {
+      "name": "GitHub dependency repositories",
+      "type": "servizio o API",
+      "what": "Optional remote sources from which CMake fetches missing development dependencies.",
+      "proof": [
+        {
+          "at": "CMakeLists.txt:11",
+          "has": "github.com/ArthurSonzogni/ftxui"
+        },
+        {
+          "at": "CMakeLists.txt:16",
+          "has": "github.com/benman64/subprocess"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        "CMakeLists.txt:11",
+        "CMakeLists.txt:16"
+      ],
+      "family": "provider",
+      "role": "dependency source hosting",
+      "mode": "Git repositories over HTTPS",
+      "registry": "github"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Runs configured compiler builds and packages for GitHub releases.",
+      "proof": [
+        {
+          "at": ".github/workflows/build.yaml:37",
+          "has": "runs-on: "
+        },
+        {
+          "at": ".github/workflows/build.yaml:105",
+          "has": "cmake --build . --target package"
+        }
+      ],
+      "position": "external",
+      "evidence": [
+        ".github/workflows/build.yaml:37",
+        ".github/workflows/build.yaml:105"
+      ],
+      "family": "provider",
+      "role": "CI runner and artifact publication",
+      "mode": "GitHub Actions workflow",
+      "registry": "github.actions"
+    }
+  ],
+  "flows": [
+    {
+      "name": "View working-tree changes in the diff screen",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Terminal",
+        "Command dispatcher",
+        "Diff TUI",
+        "Git executable",
+        "Local Git repository",
+        "Diff parser and rendering"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Invokes git tui diff in a Git repository."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Displays changed files and patch hunks when the diff has entries."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command dispatcher",
+          "kind": "attiva",
+          "data": "diff launch",
+          "cite": "README.md:58",
+          "has": "git tui diff"
+        },
+        {
+          "from": "Command dispatcher",
+          "to": "Diff TUI",
+          "kind": "chiama",
+          "data": "diff subcommand",
+          "cite": "src/main.cpp:27",
+          "has": "gittui::diff::main"
+        },
+        {
+          "from": "Diff TUI",
+          "to": "Git executable",
+          "kind": "chiama",
+          "data": "git diff with configured context and forwarded arguments",
+          "cite": "src/diff.cpp:261",
+          "has": "\"git\", \"diff\""
+        },
+        {
+          "from": "Local Git repository",
+          "to": "Git executable",
+          "kind": "legge",
+          "data": "repository comparison data",
+          "cite": "src/diff.cpp:261",
+          "has": "\"git\", \"diff\""
+        },
+        {
+          "from": "Git executable",
+          "to": "Diff parser and rendering",
+          "kind": "trasferisce",
+          "data": "unified diff on standard output",
+          "cite": "src/diff.cpp:273",
+          "has": "Parse(process.cout)"
+        },
+        {
+          "from": "Diff parser and rendering",
+          "to": "Terminal",
+          "kind": "trasferisce",
+          "data": "interactive diff screen",
+          "cite": "src/diff.cpp:377",
+          "has": "screen.Loop(final_container)"
+        }
+      ]
+    },
+    {
+      "name": "Browse commit history and selected commit changes",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Terminal",
+        "Command dispatcher",
+        "Commit log TUI",
+        "Git executable",
+        "Local Git repository",
+        "Diff parser and rendering"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Invokes git tui log."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Shows commit titles, description and file diffs."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command dispatcher",
+          "kind": "attiva",
+          "data": "log launch",
+          "cite": "README.md:61",
+          "has": "git tui log"
+        },
+        {
+          "from": "Command dispatcher",
+          "to": "Commit log TUI",
+          "kind": "chiama",
+          "data": "log subcommand",
+          "cite": "src/main.cpp:30",
+          "has": "gittui::log::main"
+        },
+        {
+          "from": "Commit log TUI",
+          "to": "Git executable",
+          "kind": "chiama",
+          "data": "resolve HEAD and query commit data",
+          "cite": "src/log.cpp:35",
+          "has": "\"git\", \"rev-list\""
+        },
+        {
+          "from": "Local Git repository",
+          "to": "Git executable",
+          "kind": "legge",
+          "data": "commit objects",
+          "cite": "src/log.cpp:69",
+          "has": "\"cat-file\""
+        },
+        {
+          "from": "Git executable",
+          "to": "Commit log TUI",
+          "kind": "trasferisce",
+          "data": "commit metadata text",
+          "cite": "src/log.cpp:78",
+          "has": "process.cout"
+        },
+        {
+          "from": "Commit log TUI",
+          "to": "Git executable",
+          "kind": "chiama",
+          "data": "patch from parent to selected commit",
+          "cite": "src/log.cpp:159",
+          "has": "commit->hash + \"~...\""
+        },
+        {
+          "from": "Git executable",
+          "to": "Diff parser and rendering",
+          "kind": "trasferisce",
+          "data": "selected commit patch text",
+          "cite": "src/log.cpp:167",
+          "has": "diff::Parse(process.cout)"
+        },
+        {
+          "from": "Commit log TUI",
+          "to": "Terminal",
+          "kind": "trasferisce",
+          "data": "interactive commit and file menus",
+          "cite": "src/log.cpp:320",
+          "has": "screen.Loop(container)"
+        }
+      ]
+    },
+    {
+      "name": "Change the diff display inside the terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Terminal",
+        "Diff TUI",
+        "Diff parser and rendering"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Uses the display keys or scroll controls in an open view."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "The view can switch layouts, change context, or scroll."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Terminal",
+          "kind": "attiva",
+          "data": "keyboard or mouse event",
+          "cite": "src/scroller.cpp:42",
+          "has": "event.is_mouse()"
+        },
+        {
+          "from": "Terminal",
+          "to": "Diff TUI",
+          "kind": "trasferisce",
+          "data": "layout toggle key",
+          "cite": "src/diff.cpp:352",
+          "has": "Event::Character('s')"
+        },
+        {
+          "from": "Terminal",
+          "to": "Diff parser and rendering",
+          "kind": "trasferisce",
+          "data": "scroll events",
+          "cite": "src/scroller.cpp:46",
+          "has": "Event::ArrowUp"
+        },
+        {
+          "from": "Diff TUI",
+          "to": "Diff parser and rendering",
+          "kind": "chiama",
+          "data": "select split or joined rendering",
+          "cite": "src/diff.cpp:236",
+          "has": "RenderSplit(hunk)"
+        },
+        {
+          "from": "Diff parser and rendering",
+          "to": "Terminal",
+          "kind": "trasferisce",
+          "data": "new scroll position",
+          "cite": "src/scroller.cpp:38",
+          "has": "vscroll_indicator"
+        }
+      ]
+    },
+    {
+      "name": "Forward other supported arguments to native Git",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Command dispatcher",
+        "Native Git delegation",
+        "Git executable"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Invokes an unhandled Git subcommand through git tui."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal user",
+          "what": "The native Git command runs with forwarded arguments and its exit code is returned."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command dispatcher",
+          "kind": "attiva",
+          "data": "unhandled command arguments",
+          "cite": "src/main.cpp:42",
+          "has": "fallback to git"
+        },
+        {
+          "from": "Command dispatcher",
+          "to": "Native Git delegation",
+          "kind": "chiama",
+          "data": "original subcommand and arguments",
+          "cite": "src/main.cpp:45",
+          "has": "gittui::git::main"
+        },
+        {
+          "from": "Native Git delegation",
+          "to": "Git executable",
+          "kind": "chiama",
+          "data": "native Git process",
+          "cite": "src/git.cpp:19",
+          "has": "subprocess::run"
+        },
+        {
+          "from": "Git executable",
+          "to": "Terminal user",
+          "kind": "trasferisce",
+          "data": "native command status",
+          "cite": "src/git.cpp:19",
+          "has": ".returncode"
+        }
+      ]
+    },
+    {
+      "name": "Print usage and version information",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal user",
+        "Terminal",
+        "Command dispatcher",
+        "Help and version"
+      ],
+      "entries": [
+        {
+          "node": "Terminal user",
+          "kind": "comando",
+          "what": "Requests help or version."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal",
+          "what": "Prints usage or the configured project version on standard output."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Terminal user",
+          "to": "Command dispatcher",
+          "kind": "attiva",
+          "data": "help/version option",
+          "cite": "src/main.cpp:32",
+          "has": "command == \"version\""
+        },
+        {
+          "from": "Command dispatcher",
+          "to": "Help and version",
+          "kind": "chiama",
+          "data": "help branch",
+          "cite": "src/main.cpp:36",
+          "has": "gittui::help::main"
+        },
+        {
+          "from": "Command dispatcher",
+          "to": "Help and version",
+          "kind": "chiama",
+          "data": "version branch",
+          "cite": "src/main.cpp:33",
+          "has": "gittui::version::main"
+        },
+        {
+          "from": "Help and version",
+          "to": "Terminal",
+          "kind": "trasferisce",
+          "data": "project version string",
+          "cite": "src/version.cpp:12",
+          "has": "std::cout << project_version"
+        }
+      ]
+    },
+    {
+      "name": "Configure and package the native application",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "CMake and release packaging",
+        "GitHub dependency repositories",
+        "git-tui application"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs a compiler matrix or packages a tagged release."
+        }
+      ],
+      "effects": [
+        {
+          "node": "CMake and release packaging",
+          "what": "Builds the executable and creates platform-specific CPack artifacts on the release path."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "CMake and release packaging",
+          "kind": "attiva",
+          "data": "configure build matrix",
+          "cite": ".github/workflows/build.yaml:55",
+          "has": "cmake .."
+        },
+        {
+          "from": "CMake and release packaging",
+          "to": "GitHub dependency repositories",
+          "kind": "chiama",
+          "data": "fetch a dependency when no installed package is found",
+          "cite": "cmake/find_or_fetch_package.cmake:28",
+          "has": "FetchContent_Populate"
+        },
+        {
+          "from": "CMake and release packaging",
+          "to": "git-tui application",
+          "kind": "chiama",
+          "data": "build the executable target",
+          "cite": ".github/workflows/build.yaml:58",
+          "has": "--target git-tui"
+        },
+        {
+          "from": "CMake and release packaging",
+          "to": "Github Actions",
+          "kind": "trasferisce",
+          "data": "package outputs matched by workflow artifact paths",
+          "cite": ".github/workflows/build.yaml:109",
+          "has": "asset_path:"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "CMakeLists.txt",
+      "kind": "cmake-target"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Native Git fallback behaviors",
+      "why": "The wrapper delegates normal Git commands to the installed Git executable. Actual repository changes and network use depend on those commands and Git configuration."
+    },
+    {
+      "what": "Rendering behavior for every patch form",
+      "why": "The viewer parses unified diff output. Binary and other nonstandard outputs are not covered by an automated repository test."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/charmbracelet/glow",
+  "commit": "6ede681f674bf55802295860dd53cd43cdbfb50e",
+  "licence": "MIT",
+  "why": "Go terminal Markdown reader with Cobra command dispatch, Viper config, Glamour rendering, Bubble Tea local-file browser and pager, repository README loading from GitHub/GitLab, optional image rendering, and CI coverage reporting."
+}

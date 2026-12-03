@@ -1,0 +1,277 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "glow",
+  "commit": "6ede681f674bf55802295860dd53cd43cdbfb50e",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "charm.land/glow/v3@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:110",
+      "has": "go install charm.land/glow/v3@latest",
+      "what": "Installs the currently published Glow version, independent of this checkout.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "builds",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "go",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:118",
+      "has": "go build",
+      "what": "Builds the Glow executable from the pinned module.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:125",
+      "has": "run `glow` without arguments",
+      "what": "Opens the interactive local Markdown browser.",
+      "in_daodan": "not measured",
+      "surface": "tui",
+      "interactive": true,
+      "from_docs": true,
+      "note": "This documented example assumes a Glow binary on PATH."
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow",
+        "README.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:141",
+      "has": "glow README.md",
+      "what": "Renders the local README to terminal text.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "This documented example assumes a Glow binary on PATH."
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "task",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yaml:11",
+      "has": "test:",
+      "what": "Runs the local Go test target.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Task",
+            "at": "Taskfile.yaml:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-covermode",
+        "atomic",
+        "-coverprofile=profile.cov",
+        "./..."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverage.yml:22",
+      "has": "go test -race -covermode atomic -coverprofile=profile.cov ./...",
+      "what": "Runs the Go tests with the race detector and emits a coverage profile.",
+      "in_daodan": "not measured",
+      "runner": "go test"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "."
+      ],
+      "surface": "tui",
+      "interactive": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "go.mod:1",
+        "main.go:442",
+        "README.md:125"
+      ],
+      "why": "Runs the declared main package in this checkout without depending on an installed Glow version.",
+      "what": "Opens the pinned local application's interactive browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow",
+        "-"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:144",
+      "has": "| glow -",
+      "from_docs": true,
+      "what": "Renders Markdown provided over standard input.",
+      "note": "Pass Markdown on stdin to a Glow binary on PATH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow",
+        "github.com/charmbracelet/glow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:147",
+      "has": "glow github.com/charmbracelet/glow",
+      "from_docs": true,
+      "what": "Displays the public repository README.",
+      "note": "Requires an installed Glow binary and access to GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "glow",
+        "https://host.tld/file.md"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:150",
+      "has": "glow https://host.tld/file.md",
+      "from_docs": true,
+      "what": "Renders an explicitly selected HTTP(S) Markdown document.",
+      "note": "The URL is a documentation placeholder. Use a valid document URL with a Glow binary on PATH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "charm.land/glow/v3",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        ".",
+        "README.md"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "go.mod:1",
+        "main.go:442",
+        "README.md:141"
+      ],
+      "why": "Runs the declared main package from the pinned checkout.",
+      "what": "Renders the pinned local README without relying on an installed binary.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PAGER",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "main.go:363"
+      ],
+      "default_in": "main.go:365",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Selects the external pager command for pager mode."
+    },
+    {
+      "name": "GLOW_IMAGE_PROTOCOL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/config.go:20"
+      ],
+      "default_in": "ui/config.go:20",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Selects the terminal image protocol."
+    },
+    {
+      "name": "GLOW_LOAD_REMOTE_IMAGES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/config.go:29"
+      ],
+      "default_in": "ui/config.go:29",
+      "units": [
+        "charm.land/glow/v3"
+      ],
+      "what": "Allows downloads of remote image assets in rendered Markdown."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "other_kind",
+      "unit": "charm.land/glow/v3",
+      "what": "Configuration editor, manual generation, and release installers are documented separately.",
+      "why": "They do not start a document viewer, build the local executable or run its test suite."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "charm.land/glow/v3",
+      "what": "The full reusable target CI build and release steps are outside the checkout.",
+      "why": "Build and release workflows pass control to charmbracelet/meta workflows."
+    },
+    {
+      "class": "no_debug",
+      "unit": "charm.land/glow/v3",
+      "what": "No debugger workflow is declared.",
+      "why": "The Taskfile declares a log-tail command rather than a debugger launch."
+    }
+  ]
+}

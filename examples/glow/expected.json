@@ -1,0 +1,322 @@
+{
+  "languages": [
+    {
+      "path": "main.go",
+      "language": "Go"
+    },
+    {
+      "path": "ui/ui.go",
+      "language": "Go"
+    },
+    {
+      "path": "go.mod",
+      "language": "Go Module"
+    },
+    {
+      "path": "Taskfile.yaml",
+      "language": "YAML"
+    },
+    {
+      "path": ".github/workflows/coverage.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "example.png",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "charm.land/glow/v3",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        ".",
+        "ui",
+        "utils"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "main.go"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.27.4",
+      "declared_in": "go.mod#go"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "charm.land/bubbles/v2",
+      "declared": "v2.2.2",
+      "resolved": "v2.2.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "charm.land/bubbletea/v2",
+      "declared": "v2.1.3",
+      "resolved": "v2.1.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "charm.land/glamour/v2",
+      "declared": "v2.0.2-0.20261125143641-1dec67b96dcb",
+      "resolved": "v2.0.2-0.20261125143641-1dec67b96dcb",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "charm.land/lipgloss/v2",
+      "declared": "v2.1.1",
+      "resolved": "v2.1.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/atotto/clipboard",
+      "declared": "v0.1.4",
+      "resolved": "v0.1.4",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/caarlos0/env/v11",
+      "declared": "v11.3.1",
+      "resolved": "v11.3.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/charmbracelet/log",
+      "declared": "v0.4.2",
+      "resolved": "v0.4.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/charmbracelet/ultraviolet",
+      "declared": "v0.0.0-20261008173134-6b8d4baf91b4",
+      "resolved": "v0.0.0-20261008173134-6b8d4baf91b4",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/charmbracelet/x/ansi",
+      "declared": "v0.11.10",
+      "resolved": "v0.11.10",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/charmbracelet/x/editor",
+      "declared": "v0.1.0",
+      "resolved": "v0.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/dustin/go-humanize",
+      "declared": "v1.0.1",
+      "resolved": "v1.0.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/fsnotify/fsnotify",
+      "declared": "v1.9.0",
+      "resolved": "v1.9.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/mattn/go-runewidth",
+      "declared": "v0.0.31",
+      "resolved": "v0.0.31",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/mitchellh/go-homedir",
+      "declared": "v1.1.0",
+      "resolved": "v1.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/muesli/cancelreader",
+      "declared": "v0.2.2",
+      "resolved": "v0.2.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/muesli/gitcha",
+      "declared": "v0.3.0",
+      "resolved": "v0.3.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/muesli/go-app-paths",
+      "declared": "v0.2.2",
+      "resolved": "v0.2.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/muesli/mango-cobra",
+      "declared": "v1.3.0",
+      "resolved": "v1.3.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/muesli/reflow",
+      "declared": "v0.3.0",
+      "resolved": "v0.3.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/muesli/roff",
+      "declared": "v0.1.0",
+      "resolved": "v0.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/muesli/termenv",
+      "declared": "v0.16.0",
+      "resolved": "v0.16.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/rivo/uniseg",
+      "declared": "v0.4.8-0.20261110175422-3a370411ca06",
+      "resolved": "v0.4.8-0.20261110175422-3a370411ca06",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/sahilm/fuzzy",
+      "declared": "v0.1.3",
+      "resolved": "v0.1.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/spf13/cobra",
+      "declared": "v1.10.2",
+      "resolved": "v1.10.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "github.com/spf13/viper",
+      "declared": "v1.21.0",
+      "resolved": "v1.21.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "golang.org/x/sys",
+      "declared": "v0.47.0",
+      "resolved": "v0.47.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "golang.org/x/term",
+      "declared": "v0.44.0",
+      "resolved": "v0.44.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "golang.org/x/text",
+      "declared": "v0.41.0",
+      "resolved": "v0.41.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "charm.land/glow/v3",
+      "name": "mvdan.cc/sh/v3",
+      "declared": "v3.13.1",
+      "resolved": "v3.13.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Bubble Tea",
+      "unit": "charm.land/glow/v3",
+      "evidence": "go.mod#L7"
+    },
+    {
+      "name": "Cobra",
+      "unit": "charm.land/glow/v3",
+      "evidence": "go.mod#L29"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "Local Markdown rendering needs no services; repository or HTTP sources require network access only when requested."
+  },
+  "traps": [
+    "No arguments invoke the TUI in interactive use; file arguments normally render directly to text.",
+    "Rendering remote Markdown and loading remote image assets have separate behavior. Image downloads are opt-in.",
+    "The Dockerfile copies a previously built glow binary rather than compiling Go inside the image.",
+    "Native target builds and releases use external reusable workflows."
+  ]
+}

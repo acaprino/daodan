@@ -1,0 +1,605 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "gitui",
+ "commit": "d7214eccb3cac52ce3f8d9ca18f218671821eeee",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "install",
+    "gitui",
+    "--locked"
+   ],
+   "declared_in": "README.md:240",
+   "has": "cargo install gitui --locked",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Install the published GitUI package; this is separate from the pinned local build.",
+   "in_daodan": "not measured"
+  },
+  {
+   "also_in": [
+    ".github/workflows/ci.yml:156"
+   ],
+   "kind": "prepares",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "install",
+    "--path",
+    ".",
+    "--force",
+    "--locked"
+   ],
+   "declared_in": ".github/workflows/ci.yml:76",
+   "has": "cargo install --path",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Install the binary from the pinned workspace with its lockfile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "note": "The dependency sources must already be in the local Cargo cache.",
+   "kind": "prepares",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "install"
+   ],
+   "declared_in": "Makefile:118",
+   "has": "install:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Compile and install from the pinned workspace offline.",
+   "in_daodan": "not measured"
+  },
+  {
+   "note": "The dependency sources must already be in the local Cargo cache.",
+   "kind": "prepares",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "install-timing"
+   ],
+   "declared_in": "Makefile:121",
+   "has": "install-timing:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Install the pinned workspace offline with timing instrumentation.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "build"
+   ],
+   "declared_in": ".github/workflows/ci.yml:54",
+   "has": "cargo build",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the local debug binary.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "also_in": [
+    "Makefile:19"
+   ],
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "build-release"
+   ],
+   "declared_in": ".github/workflows/ci.yml:73",
+   "has": "make build-release",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the native release binary with the lockfile enforced.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust musl target and musl-tools",
+      "at": ".github/workflows/ci.yml:139"
+     }
+    ]
+   },
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "build-linux-musl-debug"
+   ],
+   "declared_in": ".github/workflows/ci.yml:145",
+   "has": "make build-linux-musl-debug",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the x86-64 Linux musl debug binary.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust musl target and musl-tools",
+      "at": ".github/workflows/ci.yml:139"
+     }
+    ]
+   },
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "build-linux-musl-release"
+   ],
+   "declared_in": ".github/workflows/ci.yml:149",
+   "has": "make build-linux-musl-release",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the x86-64 Linux musl release binary.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust ARM target and cross GCC toolchains",
+      "at": ".github/workflows/ci.yml:191"
+     }
+    ]
+   },
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "build-linux-arm-debug"
+   ],
+   "declared_in": ".github/workflows/ci.yml:211",
+   "has": "make build-linux-arm-debug",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the three Linux ARM debug targets.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "Rust ARM target and cross GCC toolchains",
+      "at": ".github/workflows/ci.yml:191"
+     }
+    ]
+   },
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "build-linux-arm-release"
+   ],
+   "declared_in": ".github/workflows/ci.yml:224",
+   "has": "make build-linux-arm-release",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Build the three Linux ARM release targets.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "x86_64-apple-darwin Rust target",
+      "at": "Makefile:50"
+     }
+    ]
+   },
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "build-apple-x86-debug"
+   ],
+   "declared_in": "Makefile:49",
+   "has": "build-apple-x86-debug:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Build the Intel macOS debug binary.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "needs": {
+    "tools": [
+     {
+      "name": "x86_64-apple-darwin Rust target",
+      "at": "Makefile:50"
+     }
+    ]
+   },
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "build-apple-x86-release"
+   ],
+   "declared_in": "Makefile:52",
+   "has": "build-apple-x86-release:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Build the Intel macOS release binary with the lockfile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "make",
+      "build-release"
+     ],
+     "declared_in": ".github/workflows/ci.yml:73"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "cargo",
+      "install",
+      "cargo-wix",
+      "--version",
+      "0.3.3",
+      "--locked"
+     ],
+     "declared_in": ".github/workflows/ci.yml:96"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "Windows WiX packaging toolchain",
+      "at": ".github/workflows/ci.yml:93"
+     }
+    ]
+   },
+   "kind": "builds",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "wix",
+    "-p",
+    "gitui",
+    "--no-build",
+    "--nocapture",
+    "--output",
+    "./target/wix/gitui-win.msi"
+   ],
+   "declared_in": ".github/workflows/ci.yml:98",
+   "has": "cargo wix -p gitui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Package the existing Windows release build into an MSI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "interface": "GitUI terminal app",
+   "kind": "starts",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "run-timing"
+   ],
+   "declared_in": "Makefile:12",
+   "has": "run-timing:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Start the terminal UI with release timing instrumentation.",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Make and Cargo",
+      "at": "Makefile:12"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "gitui"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "README.md:240",
+    "src/main.rs:161"
+   ],
+   "why": "The install creates the gitui binary, whose entry point accepts a local repository.",
+   "what": "Run the installed GitUI binary in the current Git repository.",
+   "surface": "tui",
+   "interface": "GitUI terminal app",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "cargo",
+      "install",
+      "--path",
+      ".",
+      "--force",
+      "--locked"
+     ],
+     "declared_in": ".github/workflows/ci.yml:76"
+    }
+   ],
+   "in_daodan": "not measured"
+  },
+  {
+   "surface": "tui",
+   "interface": "GitUI terminal app",
+   "kind": "debug",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "debug"
+   ],
+   "declared_in": "Makefile:15",
+   "has": "debug:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Run the terminal app with backtraces and timing enabled.",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Make and Cargo",
+      "at": "Makefile:15"
+     }
+    ]
+   }
+  },
+  {
+   "surface": "tui",
+   "interface": "GitUI terminal app",
+   "kind": "debug",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [
+    "make",
+    "profile"
+   ],
+   "declared_in": "Makefile:9",
+   "has": "profile:",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Profiles the release-mode terminal app with the timing feature and symbol information.",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Make and cargo-flamegraph",
+      "at": "Makefile:10"
+     }
+    ]
+   }
+  },
+  {
+   "surface": "tui",
+   "interface": "GitUI terminal app",
+   "launcher": {
+    "tool": "vscode",
+    "type": "lldb",
+    "name": "(OSX) Launch"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "cargo",
+      "build"
+     ],
+     "declared_in": ".github/workflows/ci.yml:54"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "VS Code LLDB debug adapter",
+      "at": ".vscode/launch.json:6"
+     }
+    ]
+   },
+   "kind": "debug",
+   "unit": "gitui",
+   "root": ".",
+   "argv": [],
+   "declared_in": ".vscode/launch.json:5",
+   "has": "(OSX) Launch",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Launch the debug binary using the checked-in macOS VS Code LLDB configuration.",
+   "in_daodan": "not measured"
+  },
+  {
+   "whole_system": true,
+   "runner": "cargo nextest",
+   "needs": {
+    "tools": [
+     {
+      "name": "cargo-nextest",
+      "at": ".github/workflows/ci.yml:50"
+     },
+     {
+      "name": "gpgsm on Linux and GnuPG on macOS for signing tests",
+      "at": ".github/workflows/ci.yml:59"
+     }
+    ]
+   },
+   "also_in": [
+    "Makefile:94"
+   ],
+   "kind": "tests",
+   "unit": null,
+   "root": ".",
+   "argv": [
+    "make",
+    "test"
+   ],
+   "declared_in": ".github/workflows/ci.yml:66",
+   "has": "make test",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Run native workspace tests with Cargo Nextest.",
+   "in_daodan": "not measured"
+  },
+  {
+   "whole_system": true,
+   "runner": "cargo nextest",
+   "needs": {
+    "tools": [
+     {
+      "name": "cargo-nextest and musl-tools",
+      "at": ".github/workflows/ci.yml:135"
+     },
+     {
+      "name": "gpgsm for signing tests",
+      "at": ".github/workflows/ci.yml:142"
+     }
+    ]
+   },
+   "also_in": [
+    "Makefile:62"
+   ],
+   "kind": "tests",
+   "unit": null,
+   "root": ".",
+   "argv": [
+    "make",
+    "test-linux-musl"
+   ],
+   "declared_in": ".github/workflows/ci.yml:154",
+   "has": "make test-linux-musl",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Run workspace tests with the x86-64 Linux musl target.",
+   "in_daodan": "not measured"
+  },
+  {
+   "whole_system": true,
+   "runner": "cargo nextest",
+   "env": {
+    "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER": "qemu-aarch64-static -L /usr/aarch64-linux-gnu"
+   },
+   "needs": {
+    "tools": [
+     {
+      "name": "cargo-nextest, QEMU, ARM sysroot and signing tools",
+      "at": ".github/workflows/ci.yml:189"
+     }
+    ]
+   },
+   "also_in": [
+    "Makefile:70"
+   ],
+   "kind": "tests",
+   "unit": null,
+   "root": ".",
+   "argv": [
+    "make",
+    "test-linux-arm"
+   ],
+   "declared_in": ".github/workflows/ci.yml:220",
+   "has": "make test-linux-arm",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Run the aarch64 workspace tests in QEMU using the documented test filter.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER",
+   "secret": false,
+   "required": true,
+   "units": [
+    "gitui"
+   ],
+   "read_in": [
+    ".github/workflows/ci.yml:219"
+   ],
+   "default_in": ".github/workflows/ci.yml:219",
+   "used_for": [
+    "tests"
+   ],
+   "what": "Cargo runner for aarch64 CI test binaries."
+  },
+  {
+   "name": "RUST_BACKTRACE",
+   "secret": false,
+   "required": false,
+   "units": [
+    "gitui"
+   ],
+   "read_in": [
+    "Makefile:16"
+   ],
+   "default_in": "Makefile:16",
+   "used_for": [
+    "debug"
+   ],
+   "what": "Backtrace output for the Makefile debug run."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "not_started",
+   "unit": null,
+   "what": "Workspace support crates have no standalone app startup.",
+   "why": "The root binary uses runtime and test-only path crates."
+  },
+  {
+   "class": "other_kind",
+   "unit": "gitui",
+   "what": "Release archives, clippy, formatting and license reports are separate tasks.",
+   "why": "The Makefile packages or checks builds outside the primary lifecycle commands."
+  },
+  {
+   "class": "external_account_required",
+   "unit": "gitui",
+   "what": "Remote Git operations use current repository credentials when required.",
+   "why": "The local terminal workflow has no separate GitUI sign-in."
+  }
+ ]
+}
