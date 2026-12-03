@@ -259,7 +259,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
-### Split `train` (17/60 Done)
+### Split `train` (21/60 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Done (`960 KB`, reviewed, verified) |
@@ -279,10 +279,10 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 47 | `files-winui` | `files-community/Files` | `0876258a61b1fbb96bf29543b4327e50195352e6` | train | Done (`316 KB`, reviewed, verified) |
 | 48 | `flow-launcher` | `Flow-Launcher/Flow.Launcher` | `282500d336abd0b349175ecc52d09f38110bc0f0` | train | Done (`412 KB`, reviewed, verified) |
 | 49 | `fyne-lib` | `fyne-io/fyne` | `da3b739741cbf523c7583af356340f5aaade68bc` | train | Done (`232 KB`, reviewed, verified) |
-| 50 | `gh-dash` | `dlvhdr/gh-dash` | `38fca36ba753805ad2df3598e68ea5f0790425b7` | train | Pending |
-| 51 | `git-tui` | `ArthurSonzogni/git-tui` | `43e954de171444168ab1b896200491506487ff4f` | train | Pending |
-| 52 | `gitui` | `extrawurst/gitui` | `d7214eccb3cac52ce3f8d9ca18f218671821eeee` | train | Pending |
-| 53 | `glow` | `charmbracelet/glow` | `6ede681f674bf55802295860dd53cd43cdbfb50e` | train | Pending |
+| 50 | `gh-dash` | `dlvhdr/gh-dash` | `38fca36ba753805ad2df3598e68ea5f0790425b7` | train | Done (`284 KB`, reviewed, verified) |
+| 51 | `git-tui` | `ArthurSonzogni/git-tui` | `43e954de171444168ab1b896200491506487ff4f` | train | Done (`284 KB`, reviewed, verified) |
+| 52 | `gitui` | `extrawurst/gitui` | `d7214eccb3cac52ce3f8d9ca18f218671821eeee` | train | Done (`276 KB`, reviewed, verified) |
+| 53 | `glow` | `charmbracelet/glow` | `6ede681f674bf55802295860dd53cd43cdbfb50e` | train | Done (`268 KB`, reviewed, verified) |
 | 54 | `gorm` | `go-gorm/gorm` | `ead4e04ba7c6a49654649131e587133b1d9f3eca` | train | Pending |
 | 55 | `gpg-tui` | `orhun/gpg-tui` | `575dfc59b962a9965acff594637725a61bc9fd61` | train | Pending |
 | 56 | `gui-for-singbox` | `GUI-for-Cores/GUI.for.SingBox` | `4e457a9f8ec26f51be896fb3067c59e668a684e7` | train | Pending |
