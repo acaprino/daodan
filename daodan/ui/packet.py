@@ -1,8 +1,8 @@
 """Shared 20k-char prompt formatter, file tiering, and manifest trimmers for `daodan.ui`.
 
 Standard library only: zero dependencies on `daodan.core`.
-Used by both `daodan.core.ui_context` (runtime inference) and `datasets/ui/build.py` (training set
-generation) so training and inference share identical file priority, trimming, and budget rules.
+Used by `daodan.core.ui_context` for runtime inference prompt formatting, file tiering, and budget
+rules (training datasets live in the standalone `minicpm-training` repository).
 """
 from __future__ import annotations
 
