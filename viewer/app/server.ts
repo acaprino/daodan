@@ -90,6 +90,8 @@ export type Policy = {
 };
 export type PlanGap = { kind: string; detail: string; language?: string; files?: number };
 export type Plan = { steps: PlanStep[]; policy: Policy; actions: PlanAction[]; gaps: PlanGap[] };
+export type SteeringNote = { id: string; text: string };
+export type SteeringState = { queue: SteeringNote[]; applied: Record<string, SteeringNote[]> };
 export type AppState = {
   context?: Context | null;
   job?: Job;
@@ -104,6 +106,7 @@ export type AppState = {
   commands?: Command[];  // the selected checkout's, as kept
   offer?: { state: 'idle' | 'running' | 'done' | 'skipped' | 'failed'; cause: string | null };  // the commands planned again after one is set
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis
+  steering?: SteeringState;
 };
 
 // An event of the run's own journal (`run`), or of its pipeline.

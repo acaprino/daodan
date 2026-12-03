@@ -718,12 +718,15 @@ export function createModel(host: Host) {
   }
 
   // The server's answer to these is its new state.
-  const act = (path: string) => post<AppState>(path, {}).then(applyState).catch(error => say(causeOf(error), 'error'));
+  const act = (path: string, body: unknown = {}) => post<AppState>(path, body).then(applyState).catch(error => say(causeOf(error), 'error'));
   async function analyseAgain(): Promise<void> {
     if (now.retrying) return;
     set({ retrying: true });
     try { await act('/api/app/retry'); } finally { set({ retrying: false }); }
   }
+  const queueSteering = (text: string) => act('/api/app/steering', { action: 'queue', text });
+  const interruptSteering = (text: string, id?: string) => act('/api/app/steering', { action: 'interrupt', text, ...(id ? { id } : {}) });
+  const removeSteering = (id: string) => act('/api/app/steering', { action: 'remove', id });
 
   return {
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
@@ -747,7 +750,7 @@ export function createModel(host: Host) {
     showNode, showFullGraph, clearGraphFilters,
     loadSymbols, retrySymbols: askSymbols,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
-    analyseAgain, findLinks: () => act('/api/app/link'),
+    analyseAgain, queueSteering, interruptSteering, removeSteering, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,

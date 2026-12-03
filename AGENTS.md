@@ -83,3 +83,7 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - Modal da una sessione cloud, dietro il proxy dell'ambiente: `pip install 'modal[api-proxy-support]'` (senza `python-socks`
   il client dice solo «Could not connect to the Modal server») e `modal run tests/modal_pytest.py --args "<test> -q"`, perché
   il launcher `python tests/modal_pytest.py` toglie le variabili del proxy e qui la rete esce solo da lì.
+
+## Markdown documentation
+
+Do not add, run, or require automated checks of the repository's Markdown documentation, including its formatting, links, contents, and consistency with code. Review documentation changes by reading them. Test executable behavior, including Markdown input or output where the product supports it.

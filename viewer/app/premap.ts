@@ -1,6 +1,7 @@
 // What the first steps found in the repository, as their pages list it: the files with the module that holds each, the technologies
 // once each, and the modules with what they depend on. A module is a technical unit of the pre-map.
 import type { TreeNode } from '@acaprino/sigrid/assemblies';
+import type { FileMapFile, TreemapItem } from '@acaprino/sigrid/chart';
 import { CATEGORY_LABEL, number, plural } from '../src/words.ts';
 import { ALL, counted, everything, has } from './facet.ts';
 import type { FacetRow } from './facet.ts';
@@ -132,6 +133,9 @@ export const moduleFacet = (rows: readonly { moduleId: string; module: string }[
   [everything(rows.length), ...counted(rows, row => ({ value: `unit:${row.moduleId}`, label: row.module }))];
 export const filesIn = (rows: readonly FileRow[], { query, state, language }: { query: string; state: string; language: string }) =>
   rows.filter(row => inState(row, state) && (language === ALL || `in:${row.language}` === language) && has(row.path, query));
+// Files with line counts, shaped for Sigrid's `FileMap` (grouped by folders, tinted by language).
+export const fileMapFiles = (rows: readonly FileRow[]): FileMapFile[] =>
+  rows.filter(row => (row.lines ?? 0) > 0).map(row => ({ path: row.path, size: row.lines!, ...(row.language ? { kind: row.language } : {}) }));
 export function filesVerdict(rows: readonly FileRow[]): { title: string; text: string; out: number } {
   const out = rows.filter(row => row.out).length, secret = rows.filter(row => row.out && row.state === 'forbidden').length;
   const title = `Daodan vede ${plural(rows.length - out, 'file', 'file')}${out ? `; ${out === 1 ? '1 resta' : `${number(out)} restano`} fuori` : ''}.`;
@@ -205,6 +209,17 @@ export const technologyModules = (rows: readonly TechnologyRow[]): FacetRow[] =>
 export const technologiesIn = (rows: readonly TechnologyRow[], { query, category, module }: { query: string; category: string; module: string }) => rows.filter(row =>
   (category === ALL || row.category === category) && (module === ALL || row.modules.some(name => `in:${name}` === module)) && has(row.name, query));
 export const usedIn = ({ modules }: Pick<TechnologyRow, 'modules'>) => (modules.length ? `In ${plural(modules.length, 'modulo', 'moduli')}` : 'Nel progetto');
+// Technologies shaped for Sigrid's `Treemap`: weighted by modules where known, else by evidence places, tinted by category.
+export function technologyTreemap(rows: readonly TechnologyRow[]): { items: TreemapItem[]; unit: readonly [string, string] } {
+  const byModules = rows.some(row => row.modules.length > 0);
+  return {
+    unit: byModules ? ['modulo', 'moduli'] : ['file', 'file'],
+    items: rows.map(row => ({
+      id: row.key, label: row.name, value: byModules ? (row.modules.length || row.places.length) : row.places.length,
+      kind: categoryName(row.category),
+    })),
+  };
+}
 // What came out of the technologies: how many, and of how many the version is known.
 export function technologiesVerdict(rows: readonly TechnologyRow[]): { title: string; text: string } {
   const known = rows.filter(row => row.version).length;

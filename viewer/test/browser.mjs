@@ -430,12 +430,11 @@ try {
     await main.getByRole('button', { name: 'Cambia branch', exact: true }).click();
     await branch.filter({ hasText: /^main/ }).waitFor();
     await forward('Continua').waitFor();
-    // A narrow window: the screens are at the foot, and the path is behind its row above the step, which says where the step is.
+    // A narrow window: the screens are at the foot, and the path is a compact horizontal row of dots above the step.
     await page.setViewportSize({ width: 700, height: 820 });
     const views = page.getByRole('toolbar', { name: 'Viste', exact: true });  // under the bar, then at the foot
     await views.getByRole('button', { name: /^Analisi/ }).waitFor();
-    assert.deepEqual([await tab('Analisi').count(), await stage('Repository').isVisible(), await fits()], [0, false, true]);
-    await fold('Percorso');
+    assert.deepEqual([await tab('Analisi').count(), await fits()], [0, true]);
     await stage('Repository').waitFor();
     assert.ok(await fits());
     await page.setViewportSize({ width: 390, height: 820 });
@@ -836,7 +835,7 @@ try {
     await drawer.waitFor();
     await onTitle('Moduli');  // the focus is where it was
     assert.match(await card('gradle').innerText(),
-      /repo\.example\.com:443[\s\S]*93\.184\.216\.34[\s\S]*build\.gradle[\s\S]*Consenti per questa analisi[\s\S]*Consenti sempre per il progetto[\s\S]*Rifiuta[\s\S]*Blocca sempre/);
+      /repo\.example\.com:443[\s\S]*93\.184\.216\.34[\s\S]*build\.gradle[\s\S]*Solo ora[\s\S]*Sempre[\s\S]*Consenti[\s\S]*Rifiuta/);
     await bell(/1 richiesta aspetta la tua risposta/).and(page.locator('[aria-pressed="true"]')).waitFor();
     await button(drawer, 'Chiudi').click();
     await drawer.waitFor({ state: 'hidden' });
