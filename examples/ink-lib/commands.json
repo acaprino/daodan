@@ -1,0 +1,650 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "ink-lib",
+  "commit": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Install dependencies with npm. Its prepare lifecycle builds the package exports.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/test.yml:18",
+      "has": "run: npm install",
+      "also_in": [
+        ".github/workflows/windows.yml:15"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Compile the TypeScript library into build for npm consumers.",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:19",
+      "has": "\"build\": \"tsc\"",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Watch TypeScript sources and rebuild the package on changes.",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:18",
+      "has": "\"dev\": \"tsc --watch\"",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Type-check, lint and run the complete Node.js test suite with tsx. The runner loads test/test.env, uses one test at a time, and includes platform PTY fixtures and a local DevTools fixture.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/test.yml:19",
+      "has": "run: npm test",
+      "also_in": [
+        ".github/workflows/windows.yml:16",
+        "package.json:21"
+      ],
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "runner": "Node.js test runner (node --test) with tsx, preceded by TypeScript and XO",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "node-pty and OS pseudoterminal support for subprocess fixtures",
+            "at": "test/helpers/run.ts:9"
+          }
+        ],
+        "services": [
+          {
+            "name": "Local port 8097 available to exercise the DevTools fixture",
+            "at": "test/devtools.tsx:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Check TypeScript types without emitting JavaScript.",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:24",
+      "has": "\"typecheck\": \"tsc --noEmit\"",
+      "runner": "TypeScript (tsc)",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the repository XO source lint check.",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:22",
+      "has": "\"lint\": \"xo\"",
+      "runner": "XO",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "example",
+        "--",
+        "examples/use-input/index.ts"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Start the sample terminal app. Arrow keys move the robot and q exits.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "package.json:25",
+        "examples/use-input/index.ts:1",
+        "examples/use-input/use-input.tsx:41"
+      ],
+      "why": "The package script declares a generic tsx launcher and the candidate supplies a concrete interactive example path.",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:25"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Terminal stdin that supports raw mode",
+            "at": "src/components/App.tsx:392"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Interactive keyboard example"
+    },
+    {
+      "kind": "debug",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "inspect"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Launch the standalone React DevTools helper. A target Ink process joins the listener only with DEV=true and the optional peer installed.",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:27",
+      "has": "\"inspect\": \"react-devtools\"",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "React DevTools graphical session",
+            "at": "package.json:27"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "React DevTools"
+    },
+    {
+      "kind": "debug",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "example",
+        "--",
+        "examples/use-input/index.ts"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Start an example with the Ink inspector bridge enabled and attach to the already-running local DevTools listener.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "package.json:25",
+        "src/reconciler.ts:39",
+        "src/devtools.ts:38",
+        "examples/use-input/index.ts:1"
+      ],
+      "why": "The example runner and opt-in inspector are declared separately, so this record combines both for one concrete target process.",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "inspect"
+          ],
+          "root": ".",
+          "declared_in": "package.json:27"
+        }
+      ],
+      "env": {
+        "DEV": "true"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:25"
+          },
+          {
+            "name": "react-devtools-core optional peer",
+            "at": "src/reconciler.ts:44"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Terminal stdin that supports raw mode",
+            "at": "src/components/App.tsx:392"
+          }
+        ],
+        "env": [
+          {
+            "name": "DEV",
+            "at": "src/reconciler.ts:39"
+          }
+        ],
+        "services": [
+          {
+            "name": "React DevTools listening locally on port 8097",
+            "at": "src/devtools.ts:38"
+          }
+        ]
+      },
+      "surface": "tui",
+      "interface": "Interactive keyboard example"
+    },
+    {
+      "kind": "starts",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "example",
+        "examples/borders"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Runs the documented terminal border rendering example.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "POSIX-compatible npm script shell for inline variable assignment",
+            "at": "package.json:25"
+          }
+        ]
+      },
+      "surface": "tui",
+      "declared_in": "readme.md:3248",
+      "has": "npm run example examples/borders",
+      "from_docs": true
+    },
+    {
+      "kind": "debug",
+      "unit": "ink",
+      "root": ".",
+      "argv": [
+        "npx",
+        "react-devtools"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Launch the standalone React DevTools helper. A target Ink process joins the listener only with DEV=true and the optional peer installed.",
+      "in_daodan": "not measured",
+      "declared_in": "readme.md:3084",
+      "has": "npx react-devtools",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/test.yml:18"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22",
+            "at": "package.json:15"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/test.yml:18"
+          },
+          {
+            "name": "React DevTools graphical session",
+            "at": "package.json:27"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "React DevTools",
+      "from_docs": true
+    }
+  ],
+  "environment": [
+    {
+      "name": "DEV",
+      "what": "Exact true opts into the local React DevTools bridge when its optional peer is installed.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/reconciler.ts:39",
+        "src/ink.tsx:700"
+      ],
+      "default_in": "src/reconciler.ts:39",
+      "units": [
+        "ink"
+      ],
+      "used_for": [
+        "debug"
+      ]
+    },
+    {
+      "name": "INK_SCREEN_READER",
+      "what": "Exact true enables the terminal screen-reader output mode when the caller leaves the render option unset.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/ink.tsx:578"
+      ],
+      "default_in": "src/ink.tsx:576",
+      "units": [
+        "ink"
+      ],
+      "used_for": [
+        "starts"
+      ]
+    },
+    {
+      "name": "CI",
+      "what": "The renderer uses CI detection with stdout TTY status for its default interactive mode. PTY test subprocesses default CI to false.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/ink.tsx:914"
+      ],
+      "default_in": "test/helpers/run.ts:22",
+      "units": [
+        "ink"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/helpers/run.ts:22"
+        }
+      ]
+    },
+    {
+      "name": "FORCE_COLOR",
+      "what": "The Ubuntu test workflow requests color output for the Node test process.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/test.yml:21"
+      ],
+      "default_in": null,
+      "units": [
+        "ink"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/test.yml:21"
+        }
+      ]
+    },
+    {
+      "name": "NODE_NO_WARNINGS",
+      "what": "The example and benchmark npm wrappers and PTY fixture helper suppress Node warnings for their child processes.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "package.json:25",
+        "package.json:26",
+        "test/helpers/run.ts:25"
+      ],
+      "default_in": null,
+      "units": [
+        "ink"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "package.json:25"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "test/helpers/run.ts:25"
+        }
+      ]
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "what": "Standalone Ink application launch",
+      "why": "The package exports a library. The repository has runnable sample programs via its generic example script."
+    },
+    {
+      "class": "no_login",
+      "what": "Application account or credential setup",
+      "why": "Rendering uses local process streams and the optional inspector connects locally."
+    },
+    {
+      "class": "other_kind",
+      "what": "Optional performance benchmarking",
+      "why": "The package declares a tsx benchmark launcher with checked-in scenarios. Benchmark measurements are separate from CI test assertions."
+    }
+  ]
+}

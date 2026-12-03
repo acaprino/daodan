@@ -1,0 +1,216 @@
+{
+  "languages": [
+    {
+      "path": "Cargo.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "src/lib.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "src/multi.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "examples/single.rs",
+      "language": "Rust"
+    },
+    {
+      "path": "tests/render.rs",
+      "language": "Rust"
+    },
+    {
+      "path": ".github/workflows/rust.yml",
+      "language": "YAML"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "indicatif",
+      "kind": "cargo-crate",
+      "root": ".",
+      "manifest": "Cargo.toml",
+      "source_roots": [
+        "src",
+        "examples",
+        "tests"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "src/lib.rs",
+          "examples/single.rs",
+          "examples/multi.rs"
+        ],
+        "build_tags": [
+          "default",
+          "unicode-width",
+          "improved_unicode",
+          "in_memory",
+          "futures",
+          "wasmbind"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "rust",
+      "version": "1.85",
+      "declared_in": "Cargo.toml#package.rust-version"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "indicatif",
+      "name": "console",
+      "declared": "0.16.4",
+      "resolved": "0.16.6",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "futures-core",
+      "declared": "0.3",
+      "resolved": "0.3.34",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "unit-prefix",
+      "declared": "0.5.1",
+      "resolved": "0.5.2",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "portable-atomic",
+      "declared": "1.12.0",
+      "resolved": "1.15.0",
+      "scope": "runtime",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "rayon",
+      "declared": "1.1",
+      "resolved": "1.12.0",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "tokio",
+      "declared": "1",
+      "resolved": "1.54.1",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "unicode-segmentation",
+      "declared": "1",
+      "resolved": "1.13.3",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "unicode-width",
+      "declared": "0.2",
+      "resolved": "0.2.3",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "vt100",
+      "declared": "0.16.1",
+      "resolved": "0.16.2",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "web-time",
+      "declared": "1.1.0",
+      "resolved": "1.1.0",
+      "scope": "optional",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "clap",
+      "declared": "4",
+      "resolved": "4.6.1",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "once_cell",
+      "declared": "1",
+      "resolved": "1.21.4",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "rand",
+      "declared": "0.10",
+      "resolved": "0.10.4",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "tokio",
+      "declared": "1",
+      "resolved": "1.54.1",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "futures",
+      "declared": "0.3",
+      "resolved": "0.3.34",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    },
+    {
+      "unit": "indicatif",
+      "name": "pretty_assertions",
+      "declared": "1.4.0",
+      "resolved": "1.4.1",
+      "scope": "dev",
+      "declared_in": "Cargo.toml"
+    }
+  ],
+  "frameworks": [],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The library needs no app services; renderer tests can target in-memory terminals."
+  },
+  "traps": [
+    "Cargo default features do not enable the tests/render.rs in-memory suite.",
+    "The CI test step only expands features. The ARM target has a separate cross-build, not an ARM test command.",
+    "Progress bars default to stderr and can be hidden when the target is not a terminal."
+  ]
+}

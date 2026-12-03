@@ -1,0 +1,179 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "koa",
+  "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "ci"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:28",
+      "has": "npm ci",
+      "what": "Installs the locked project dependencies and runs the prepare lifecycle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "koa"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Readme.md:23",
+      "has": "npm install koa",
+      "what": "Installs the published package into a consumer application, independently of the pinned checkout.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "builds",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "gen-esm-wrapper . ./dist/koa.mjs",
+      "what": "Rebuilds the package root's ESM wrapper.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/node.js.yml:28"
+        }
+      ],
+      "also_in": [
+        "package.json:26"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:33",
+      "has": "run: npm test",
+      "what": "Runs the Node test-runner suite in ordinary CI legs.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/node.js.yml:28"
+        }
+      ],
+      "runner": "node:test",
+      "also_in": [
+        "package.json:19"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "test:coverage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:38",
+      "has": "npm run test:coverage",
+      "what": "Runs Node tests with LCOV and text summary on the Node 26 CI leg.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/node.js.yml:28"
+        }
+      ],
+      "runner": "node:test with c8",
+      "also_in": [
+        "package.json:20"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "koa",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "bench",
+        "--",
+        "--smoke"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/node.js.yml:31",
+      "has": "npm run bench -- --smoke",
+      "what": "Smoke-checks the declared benchmark fixtures on the Node 26 CI leg.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci"
+          ],
+          "declared_in": ".github/workflows/node.js.yml:28"
+        }
+      ],
+      "runner": "Node benchmark harness"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "koa",
+      "what": "No server executable is declared for the framework itself.",
+      "why": "A consuming application imports Koa and sets its own listen options, as shown in Readme.md."
+    },
+    {
+      "class": "no_debug",
+      "unit": "koa",
+      "what": "No standalone debugger launcher is defined.",
+      "why": "The repository exposes npm test scripts and a library API."
+    },
+    {
+      "class": "other_kind",
+      "unit": "koa",
+      "what": "Full performance comparisons, linting and publishing use separate CI steps.",
+      "why": "The benchmark workflow fetches comparison baselines; publishing needs registry authorization."
+    }
+  ]
+}

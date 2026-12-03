@@ -259,7 +259,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
-### Split `train` (25/60 Done)
+### Split `train` (32/60 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Done (`960 KB`, reviewed, verified) |
@@ -287,13 +287,13 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 55 | `gpg-tui` | `orhun/gpg-tui` | `575dfc59b962a9965acff594637725a61bc9fd61` | train | Done (`232 KB`, reviewed, verified) |
 | 56 | `gui-for-singbox` | `GUI-for-Cores/GUI.for.SingBox` | `4e457a9f8ec26f51be896fb3067c59e668a684e7` | train | Done (`284 KB`, reviewed, verified) |
 | 57 | `gum` | `charmbracelet/gum` | `b4a8eceee6552a61d683934ff736b998e3d4c80b` | train | Done (`224 KB`, reviewed, verified) |
-| 58 | `iced-lib` | `iced-rs/iced` | `280cd8f8a6e6478417872597800131e8cbd2bfa6` | train | Pending |
-| 59 | `ilspy` | `icsharpcode/ILSpy` | `4008485e638a9554c7b913fb61af462d69cc718b` | train | Pending |
-| 60 | `indicatif` | `console-rs/indicatif` | `e42a8031e837efa55642c410b20be83738d9f304` | train | Pending |
-| 61 | `ink-lib` | `vadimdemedes/ink` | `011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098` | train | Pending |
-| 62 | `ionic-react-conference` | `ionic-team/ionic-react-conference-app` | `695f3e039d75fcd29026112e101d89e32a9fe731` | train | Pending |
-| 63 | `k9s` | `derailed/k9s` | `a54dd89573168e82e0746048ffbce06221941f49` | train | Pending |
-| 64 | `koa` | `koajs/koa` | `22eb9fa6262c33a2083d64b5de0271aa6948bb92` | train | Pending |
+| 58 | `iced-lib` | `iced-rs/iced` | `280cd8f8a6e6478417872597800131e8cbd2bfa6` | train | Done (`560 KB`, reviewed, verified) |
+| 59 | `ilspy` | `icsharpcode/ILSpy` | `4008485e638a9554c7b913fb61af462d69cc718b` | train | Done (`404 KB`, reviewed, verified) |
+| 60 | `indicatif` | `console-rs/indicatif` | `e42a8031e837efa55642c410b20be83738d9f304` | train | Done (`224 KB`, reviewed, verified) |
+| 61 | `ink-lib` | `vadimdemedes/ink` | `011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098` | train | Done (`288 KB`, reviewed, verified) |
+| 62 | `ionic-react-conference` | `ionic-team/ionic-react-conference-app` | `695f3e039d75fcd29026112e101d89e32a9fe731` | train | Done (`284 KB`, reviewed, verified) |
+| 63 | `k9s` | `derailed/k9s` | `a54dd89573168e82e0746048ffbce06221941f49` | train | Done (`280 KB`, reviewed, verified) |
+| 64 | `koa` | `koajs/koa` | `22eb9fa6262c33a2083d64b5de0271aa6948bb92` | train | Done (`232 KB`, reviewed, verified) |
 | 65 | `kotaemon` | `Cinnamon/kotaemon` | `9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9` | train | Pending |
 | 66 | `ladle` | `tajo/ladle` | `592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e` | train | Pending |
 | 67 | `lazydocker` | `jesseduffield/lazydocker` | `596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb` | train | Pending |

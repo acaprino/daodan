@@ -1,0 +1,1917 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "ilspy",
+  "commit": "4008485e638a9554c7b913fb61af462d69cc718b",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "git",
+        "submodule",
+        "update",
+        "--init",
+        "--recursive"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:48",
+      "has": "git submodule update --init --recursive",
+      "what": "Fetches the fixture submodule used by some tests.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "also_in": [
+        "README.md:72"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./restore.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "restore.ps1:2",
+      "has": "Restore all NuGet packages",
+      "what": "Restores NuGet packages for the checked-in solution.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "ilspycmd"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/README.md:6",
+      "has": "dotnet tool install --global ilspycmd",
+      "what": "Installs the published CLI tool.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET SDK 10.0.100 or newer for tool installation",
+            "at": "ICSharpCode.ILSpyCmd/README.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "ILSpy.slnx",
+        "/p:RestoreEnablePackagePruning=false",
+        "/p:Configuration=${{ matrix.configuration }}",
+        "/p:Platform=$env:BuildPlatform"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:86",
+      "has": "dotnet restore ILSpy.slnx",
+      "what": "Restores Windows main solution packages for the CI configuration.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "env": {
+        "BuildPlatform": "Any CPU"
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "ILSpy.Desktop.slnf",
+        "/p:RestoreEnablePackagePruning=false",
+        "/p:Configuration=Release",
+        "/p:Platform=Any CPU"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:354",
+      "has": "dotnet restore ILSpy.Desktop.slnf",
+      "what": "Restores the cross-platform desktop selection.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./build.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build.ps1:3",
+      "has": "./build.ps1",
+      "what": "Builds the full solution in Debug unless an alternate configuration is passed.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "ILSpy.Desktop.slnf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:73",
+      "has": "dotnet build ILSpy.Desktop.slnf",
+      "what": "Builds the Avalonia desktop-and-tests solution filter.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "ILSpy.XPlat.slnf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:74",
+      "has": "dotnet build ILSpy.XPlat.slnf",
+      "what": "Builds the cross-platform selection with the CLI tool and PowerShell cmdlets.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "ILSpy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:73",
+      "has": "dotnet run --project ILSpy",
+      "what": "Launches the Avalonia assembly browser.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "Avalonia desktop window",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ILSpy.Desktop.slnf"
+          ],
+          "declared_in": "README.md:73"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [
+        "ilspycmd",
+        "sample.dll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/README.md:115",
+      "has": "ilspycmd sample.dll",
+      "what": "Prints C# decompilation of the supplied local assembly. sample.dll is a documentation example argument.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "tool",
+            "install",
+            "--global",
+            "ilspycmd"
+          ],
+          "declared_in": "ICSharpCode.ILSpyCmd/README.md:6"
+        }
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [
+        "ilspycmd",
+        "-p",
+        "-o",
+        "c:\\decompiled",
+        "sample.dll"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/README.md:121",
+      "has": "ilspycmd -p -o c:\\decompiled sample.dll",
+      "what": "Exports the supplied local assembly into the chosen directory as a C# project.",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "tool",
+            "install",
+            "--global",
+            "ilspycmd"
+          ],
+          "declared_in": "ICSharpCode.ILSpyCmd/README.md:6"
+        }
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:8",
+      "has": ".NET Core Debugger (launch)",
+      "what": "Launches the active desktop target under VS Code CoreCLR and DotRush.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Avalonia desktop window",
+      "launcher": {
+        "tool": "vscode",
+        "profile": ".NET Core Debugger (launch)",
+        "args": [
+          "--newinstance"
+        ]
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "VS Code with DotRush and CoreCLR debugger",
+            "at": ".vscode/launch.json:11"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:20",
+      "has": "ILSpy (no dotrush)",
+      "what": "Builds and launches the ILSpy desktop target using the VS Code fallback profile.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Avalonia desktop window",
+      "launcher": {
+        "tool": "vscode",
+        "profile": "ILSpy (no dotrush)",
+        "args": [
+          "--newinstance"
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "/property:GenerateFullPaths=true",
+            "/t:build",
+            "/consoleloggerparameters:NoSummary",
+            "ILSpy/ILSpy.csproj"
+          ],
+          "declared_in": ".vscode/tasks.json:17"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "VS Code CoreCLR debugger",
+            "at": ".vscode/launch.json:21"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".vscode/launch.json:31",
+      "has": ".NET Core Debugger (attach)",
+      "what": "Attaches the configured VS Code CoreCLR debugger to a process chosen with DotRush.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "launcher": {
+        "tool": "vscode",
+        "profile": ".NET Core Debugger (attach)",
+        "action": "attach"
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ICSharpCode.ILSpyCmd/Properties/launchSettings.json:7",
+      "has": "print help",
+      "what": "CLI debug profile launches ilspycmd with the help flag.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "dotnet",
+        "profile": "print help",
+        "args": [
+          "--help"
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "-mt",
+        "ILSpy.slnx",
+        "--no-restore",
+        "-c",
+        "${{ matrix.configuration }}",
+        "/p:Platform=$env:BuildPlatform"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:93",
+      "has": "dotnet build -mt ILSpy.slnx --no-restore",
+      "what": "Builds the full solution across the Windows CI configurations.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "surface": "desktop",
+      "env": {
+        "BuildPlatform": "Any CPU"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.slnx",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:86",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "ILSpy.Desktop.slnf",
+        "--no-restore",
+        "-c",
+        "Release",
+        "/p:Platform=Any CPU",
+        "/m"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:361",
+      "has": "dotnet build ILSpy.Desktop.slnf --no-restore",
+      "what": "Builds the filtered desktop solution in Release.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.Desktop.slnf",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=Release",
+            "/p:Platform=Any CPU"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:354"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy.AddIn.VS2022",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "ILSpy.VSExtensions.slnx",
+        "-c",
+        "Release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:191",
+      "has": "dotnet build ILSpy.VSExtensions.slnx",
+      "what": "Builds the Visual Studio extension solution in its Windows release job.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "Visual Studio extension development workload",
+            "at": "README.md:51"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./publish.ps1",
+        "-Configuration",
+        "${{ matrix.configuration }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:148",
+      "has": "publish.ps1 -Configuration",
+      "what": "Publishes the Windows desktop build variants.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "surface": "desktop",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.slnx",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:86",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-mt",
+            "ILSpy.slnx",
+            "--no-restore",
+            "-c",
+            "${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:93",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--solution",
+        "ILSpy.slnx",
+        "--configuration",
+        "${{ matrix.configuration }}",
+        "--no-build",
+        "--report-trx",
+        "--results-directory",
+        "test-results/${{ matrix.configuration }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:110",
+      "has": "dotnet test --solution ILSpy.slnx",
+      "what": "Runs the main solution test executables in Windows CI.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "integration",
+      "env": {
+        "DOTNET_gcServer": "0"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "submodule",
+            "update",
+            "--init",
+            "--recursive"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.slnx",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:86",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "-mt",
+            "ILSpy.slnx",
+            "--no-restore",
+            "-c",
+            "${{ matrix.configuration }}",
+            "/p:Platform=$env:BuildPlatform"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:93",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ILSpy.Tests",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./runuitests.ps1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "runuitests.ps1:8",
+      "has": "./runuitests.ps1",
+      "what": "Runs the headless Avalonia tests in four Debug shards by default.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "ui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./restore.ps1"
+          ],
+          "declared_in": "restore.ps1:2"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pwsh",
+            "-File",
+            "./build.ps1"
+          ],
+          "declared_in": "build.ps1:3"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ILSpy.Tests",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./runuitests.ps1",
+        "-Shards",
+        "2",
+        "-Configuration",
+        "Release",
+        "-ResultsDirectory",
+        "test-results"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:369",
+      "has": "./runuitests.ps1 -Shards 2",
+      "what": "Runs the headless Avalonia test fixtures in two concurrent CI test hosts.",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "ui",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "submodule",
+            "update",
+            "--init",
+            "--recursive"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.Desktop.slnf",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=Release",
+            "/p:Platform=Any CPU"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:354"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ILSpy.Desktop.slnf",
+            "--no-restore",
+            "-c",
+            "Release",
+            "/p:Platform=Any CPU",
+            "/m"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:361"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler.Tests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--project",
+        "ICSharpCode.Decompiler.Tests/ICSharpCode.Decompiler.Tests.csproj",
+        "--configuration",
+        "Release",
+        "--no-build",
+        "--report-trx",
+        "--results-directory",
+        "test-results"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:375",
+      "has": "dotnet test --project",
+      "what": "Runs the decompiler tests on the filtered release build.",
+      "in_daodan": "not measured",
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "submodule",
+            "update",
+            "--init",
+            "--recursive"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.Desktop.slnf",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=Release",
+            "/p:Platform=Any CPU"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:354"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ILSpy.Desktop.slnf",
+            "--no-restore",
+            "-c",
+            "Release",
+            "/p:Platform=Any CPU",
+            "/m"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:361"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "note": "The platform job excludes this test step on macOS."
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.ILSpyCmd.Tests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--project",
+        "ICSharpCode.ILSpyCmd.Tests/ICSharpCode.ILSpyCmd.Tests.csproj",
+        "--configuration",
+        "Release",
+        "--no-build",
+        "--report-trx",
+        "--results-directory",
+        "test-results"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:382",
+      "has": "dotnet test --project",
+      "what": "Runs the ilspycmd tests on the filtered release build.",
+      "in_daodan": "not measured",
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "submodule",
+            "update",
+            "--init",
+            "--recursive"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.Desktop.slnf",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=Release",
+            "/p:Platform=Any CPU"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:354"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ILSpy.Desktop.slnf",
+            "--no-restore",
+            "-c",
+            "Release",
+            "/p:Platform=Any CPU",
+            "/m"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:361"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ILSpy.BamlDecompiler.Tests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--project",
+        "ILSpy.BamlDecompiler.Tests/ILSpy.BamlDecompiler.Tests.csproj",
+        "--configuration",
+        "Release",
+        "--no-build",
+        "--report-trx",
+        "--results-directory",
+        "test-results"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:389",
+      "has": "dotnet test --project",
+      "what": "Runs the BAML decompiler tests on the filtered release build.",
+      "in_daodan": "not measured",
+      "runner": "Microsoft.Testing.Platform/NUnit",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "submodule",
+            "update",
+            "--init",
+            "--recursive"
+          ],
+          "declared_in": "README.md:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.Desktop.slnf",
+            "/p:RestoreEnablePackagePruning=false",
+            "/p:Configuration=Release",
+            "/p:Platform=Any CPU"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:354"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ILSpy.Desktop.slnf",
+            "--no-restore",
+            "-c",
+            "Release",
+            "/p:Platform=Any CPU",
+            "/m"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:361"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "ILSpy.XPlat.slnf",
+        "-p:RestoreEnablePackagePruning=false"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-frontends.yml:38",
+      "has": "dotnet restore ILSpy.XPlat.slnf",
+      "what": "Restores the CLI and PowerShell filter before the cross-platform build.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "msbuild",
+        "-mt",
+        "ILSpy.XPlat.slnf",
+        "-p:Configuration=Debug",
+        "-bl:Debug.binlog"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-frontends.yml:41",
+      "has": "dotnet msbuild",
+      "what": "Builds the cross-platform frontends in Debug and writes an MSBuild log.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.XPlat.slnf",
+            "-p:RestoreEnablePackagePruning=false"
+          ],
+          "declared_in": ".github/workflows/build-frontends.yml:38"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "msbuild",
+        "-mt",
+        "ILSpy.XPlat.slnf",
+        "-p:Configuration=Release",
+        "-bl:Release.binlog"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-frontends.yml:44",
+      "has": "dotnet msbuild",
+      "what": "Builds the cross-platform frontends in Release and writes an MSBuild log.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "ILSpy.XPlat.slnf",
+            "-p:RestoreEnablePackagePruning=false"
+          ],
+          "declared_in": ".github/workflows/build-frontends.yml:38"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.Decompiler",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "pack",
+        "ICSharpCode.Decompiler",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:178",
+      "has": "dotnet pack ICSharpCode.Decompiler --no-restore",
+      "what": "Packs the library and generates its software bill of materials in Windows release CI.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "env": {
+        "DOTNET_CLI_USE_MSBUILD_SERVER": "false"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.BamlDecompiler",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "pack",
+        "ICSharpCode.BamlDecompiler",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:179",
+      "has": "dotnet pack ICSharpCode.BamlDecompiler --no-restore",
+      "what": "Packs the library and generates its software bill of materials in Windows release CI.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "env": {
+        "DOTNET_CLI_USE_MSBUILD_SERVER": "false"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyX",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "pack",
+        "ICSharpCode.ILSpyX",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:180",
+      "has": "dotnet pack ICSharpCode.ILSpyX --no-restore",
+      "what": "Packs the library and generates its software bill of materials in Windows release CI.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "env": {
+        "DOTNET_CLI_USE_MSBUILD_SERVER": "false"
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "msbuild",
+        "ILSpy.Installer.slnx",
+        "/t:Restore",
+        "/p:Configuration=Release",
+        "/p:Platform=Any CPU"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:185",
+      "has": "dotnet msbuild ILSpy.Installer.slnx /t:Restore",
+      "what": "Restores the Windows installer solution.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "WiX Toolset 6.0.2",
+            "at": ".github/workflows/build-ilspy.yml:73"
+          }
+        ]
+      },
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "tool",
+            "install",
+            "--global",
+            "wix",
+            "--version",
+            "6.0.2"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:73"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wix.exe",
+            "extension",
+            "add",
+            "-g",
+            "WixToolset.UI.wixext/6.0.2"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:76"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "msbuild",
+        "ILSpy.Installer.slnx",
+        "/p:Configuration=Release",
+        "/p:Platform=Any CPU"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:186",
+      "has": "dotnet msbuild ILSpy.Installer.slnx",
+      "what": "Builds the framework-dependent x64 installer in Windows release CI.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "WiX Toolset 6.0.2",
+            "at": ".github/workflows/build-ilspy.yml:73"
+          }
+        ]
+      },
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "msbuild",
+            "ILSpy.Installer.slnx",
+            "/t:Restore",
+            "/p:Configuration=Release",
+            "/p:Platform=Any CPU"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:185"
+        }
+      ],
+      "surface": "windows"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "msbuild",
+        "ILSpy.Installer.slnx",
+        "/p:Configuration=Release",
+        "/p:Platform=Any CPU",
+        "/p:PlatformForInstaller=ARM64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:187",
+      "has": "dotnet msbuild ILSpy.Installer.slnx",
+      "what": "Builds the framework-dependent ARM64 installer in Windows release CI.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "WiX Toolset 6.0.2",
+            "at": ".github/workflows/build-ilspy.yml:73"
+          }
+        ]
+      },
+      "whole_system": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "msbuild",
+            "ILSpy.Installer.slnx",
+            "/t:Restore",
+            "/p:Configuration=Release",
+            "/p:Platform=Any CPU"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:185"
+        }
+      ],
+      "surface": "windows"
+    },
+    {
+      "kind": "builds",
+      "unit": "ILSpy",
+      "root": ".",
+      "argv": [
+        "pwsh",
+        "-File",
+        "./publish.ps1",
+        "-Configuration",
+        "Release",
+        "-Platform",
+        "${{ matrix.platform }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:417",
+      "has": "./publish.ps1 -Configuration Release -Platform",
+      "what": "Publishes the self-contained desktop application for the job platform.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "pack",
+        "ICSharpCode.ILSpyCmd",
+        "-c",
+        "Release",
+        "-r",
+        "${{ matrix.rid }}",
+        "-p:IlspyCmdRidPackages=true",
+        "-p:RestoreEnablePackagePruning=false",
+        "-o",
+        "ridpackages"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:514",
+      "has": "dotnet pack ICSharpCode.ILSpyCmd -c Release -r",
+      "what": "Packs the Native AOT CLI for the job runtime identifier.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "shell": true,
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:515",
+        ".github/workflows/build-ilspy.yml:516"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "pack",
+        "ICSharpCode.ILSpyCmd",
+        "-c",
+        "Release",
+        "-p:IlspyCmdRidPackages=true",
+        "-p:RestoreEnablePackagePruning=false",
+        "-o",
+        "ridpackages"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:521",
+      "has": "dotnet pack ICSharpCode.ILSpyCmd -c Release",
+      "what": "Packs the CLI pointer package in the win-x64 job.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "pack",
+        "ICSharpCode.ILSpyCmd",
+        "-c",
+        "Release",
+        "-r",
+        "any",
+        "-p:IlspyCmdRidPackages=true",
+        "-p:RestoreEnablePackagePruning=false",
+        "-o",
+        "ridpackages"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:522",
+      "has": "dotnet pack ICSharpCode.ILSpyCmd -c Release -r any",
+      "what": "Packs the framework-dependent CLI fallback in the win-x64 job.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:524",
+      "has": "Smoke test the native binary",
+      "what": "Checks the version and project and diagram exports against the built decompiler library.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "runner": "PowerShell",
+      "scope": "integration",
+      "launcher": {
+        "tool": "GitHub Actions",
+        "type": "Smoke test the native binary"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "pack",
+            "ICSharpCode.ILSpyCmd",
+            "-c",
+            "Release",
+            "-r",
+            "${{ matrix.rid }}",
+            "-p:IlspyCmdRidPackages=true",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "ridpackages"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:514"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:532",
+        ".github/workflows/build-ilspy.yml:533",
+        ".github/workflows/build-ilspy.yml:536"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.ILSpyCmd",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:539",
+      "has": "Install through the pointer package",
+      "what": "Installs the CLI from the job-local package source and checks the installed shim version.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "runner": "PowerShell",
+      "scope": "integration",
+      "launcher": {
+        "tool": "GitHub Actions",
+        "type": "Install through the pointer package"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "pack",
+            "ICSharpCode.ILSpyCmd",
+            "-c",
+            "Release",
+            "-p:IlspyCmdRidPackages=true",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "ridpackages"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:521"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "pack",
+            "ICSharpCode.ILSpyCmd",
+            "-c",
+            "Release",
+            "-r",
+            "any",
+            "-p:IlspyCmdRidPackages=true",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "ridpackages"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:522"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:547",
+        ".github/workflows/build-ilspy.yml:549"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.Decompiler.AotTest",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "ICSharpCode.Decompiler.AotTest",
+        "-c",
+        "Release",
+        "-r",
+        "linux-x64",
+        "-p:RestoreEnablePackagePruning=false",
+        "-o",
+        "aotgate/native"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:601",
+      "has": "dotnet publish ICSharpCode.Decompiler.AotTest",
+      "what": "Publishes the Linux Native AOT test app with the decompiler library rooted.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:602"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.Decompiler.AotTest",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "ICSharpCode.Decompiler.AotTest",
+        "-c",
+        "Release",
+        "-r",
+        "linux-x64",
+        "-p:RootDecompiler=false",
+        "-p:RestoreEnablePackagePruning=false",
+        "-o",
+        "aotgate/native-trimmed"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:606",
+      "has": "dotnet publish ICSharpCode.Decompiler.AotTest",
+      "what": "Publishes the Linux Native AOT test app with decompiler trimming enabled.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:607"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "ICSharpCode.Decompiler.AotTest",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "ICSharpCode.Decompiler.AotTest",
+        "-c",
+        "Release",
+        "-p:PublishAot=false",
+        "-p:InvariantGlobalization=false",
+        "-p:RestoreEnablePackagePruning=false",
+        "-o",
+        "aotgate/managed"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:614",
+      "has": "dotnet build ICSharpCode.Decompiler.AotTest",
+      "what": "Builds the managed reference app for the Native AOT output comparison.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:615"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "ICSharpCode.Decompiler.AotTest",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-ilspy.yml:617",
+      "has": "Compare native and managed output",
+      "what": "Compares hashes of decompiled output across the managed, rooted Native AOT and trimmed Native AOT test apps.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 11 SDK",
+            "at": "global.json:3"
+          },
+          {
+            "name": "PowerShell",
+            "at": "README.md:70"
+          }
+        ]
+      },
+      "runner": "PowerShell",
+      "scope": "integration",
+      "launcher": {
+        "tool": "GitHub Actions",
+        "type": "Compare native and managed output"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "ICSharpCode.Decompiler.AotTest",
+            "-c",
+            "Release",
+            "-r",
+            "linux-x64",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "aotgate/native"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:601"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "ICSharpCode.Decompiler.AotTest",
+            "-c",
+            "Release",
+            "-r",
+            "linux-x64",
+            "-p:RootDecompiler=false",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "aotgate/native-trimmed"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:606"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "ICSharpCode.Decompiler.AotTest",
+            "-c",
+            "Release",
+            "-p:PublishAot=false",
+            "-p:InvariantGlobalization=false",
+            "-p:RestoreEnablePackagePruning=false",
+            "-o",
+            "aotgate/managed"
+          ],
+          "declared_in": ".github/workflows/build-ilspy.yml:614"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/build-ilspy.yml:625",
+        ".github/workflows/build-ilspy.yml:638",
+        ".github/workflows/build-ilspy.yml:639"
+      ]
+    }
+  ],
+  "environment": [
+    {
+      "name": "BuildPlatform",
+      "units": [
+        "ILSpy"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:89",
+        ".github/workflows/build-ilspy.yml:95"
+      ],
+      "default_in": ".github/workflows/build-ilspy.yml:36",
+      "what": "The Windows workflow sets the MSBuild platform to Any CPU."
+    },
+    {
+      "name": "DOTNET_gcServer",
+      "units": [
+        "ILSpy.Tests",
+        "ICSharpCode.Decompiler.Tests"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:108"
+      ],
+      "default_in": null,
+      "what": "CI overrides the test host garbage collector setting for concurrent solution tests."
+    },
+    {
+      "name": "DOTNET_CLI_USE_MSBUILD_SERVER",
+      "units": [
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.BamlDecompiler",
+        "ICSharpCode.ILSpyX"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build-ilspy.yml:176"
+      ],
+      "default_in": null,
+      "what": "CI disables the persistent MSBuild server for the library pack steps."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "ICSharpCode.Decompiler",
+      "what": "The decompiler library has no standalone app target.",
+      "why": "The Avalonia desktop project, CLI tool and PowerShell module expose the shared libraries."
+    },
+    {
+      "class": "no_login",
+      "unit": "ILSpy",
+      "what": "Browsing a local assembly does not need an account.",
+      "why": "The mapped desktop and command-line flows take a local file."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "ICSharpCode.Decompiler.Tests",
+      "what": "Some tests use separate checkout fixtures.",
+      "why": "The repository references ILSpy-tests by gitlink."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Release uploads and signing are workflow operations.",
+      "why": "Packaging records describe the artifacts built by CI. Hosted release publishing takes place in separate workflow steps."
+    }
+  ]
+}

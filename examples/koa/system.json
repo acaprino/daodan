@@ -1,0 +1,439 @@
+{
+  "case": "koa",
+  "root": "koa",
+  "scope": "sistema",
+  "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Koa application interface",
+      "type": "funzionalità",
+      "what": "Creates the HTTP callback from the ordered middleware stack.",
+      "proof": [
+        {
+          "at": "lib/application.js:188",
+          "has": "callback ()"
+        }
+      ],
+      "members": [
+        "lib/application.js"
+      ]
+    },
+    {
+      "name": "HTTP request context",
+      "type": "funzionalità",
+      "what": "Wraps each Node request and response with independent Koa context and state.",
+      "proof": [
+        {
+          "at": "lib/application.js:237",
+          "has": "createContext (req, res)"
+        }
+      ],
+      "inside": "Koa application interface",
+      "members": [
+        "lib/context.js",
+        "lib/request.js"
+      ]
+    },
+    {
+      "name": "Application middleware",
+      "type": "funzionalità",
+      "what": "Runs middleware selected by the consuming application.",
+      "proof": [
+        {
+          "at": "lib/application.js:224",
+          "has": "fnMiddleware(ctx)"
+        }
+      ],
+      "inside": "Koa application interface",
+      "members": [
+        "lib/application.js"
+      ]
+    },
+    {
+      "name": "HTTP response writer",
+      "type": "funzionalità",
+      "what": "Translates context status, headers and body into the Node HTTP response.",
+      "proof": [
+        {
+          "at": "lib/application.js:292",
+          "has": "function respond (ctx)"
+        }
+      ],
+      "inside": "Koa application interface",
+      "members": [
+        "lib/response.js"
+      ]
+    },
+    {
+      "name": "Error handling",
+      "type": "funzionalità",
+      "what": "Handles middleware rejection and forwards application error events.",
+      "proof": [
+        {
+          "at": "lib/context.js:106",
+          "has": "onerror (err)"
+        }
+      ],
+      "inside": "Koa application interface",
+      "members": [
+        "lib/context.js"
+      ]
+    },
+    {
+      "name": "CI and packaging",
+      "type": "altro",
+      "what": "Installs locked dependencies, tests Node versions, collects coverage and builds the ESM wrapper.",
+      "proof": [
+        {
+          "at": "package.json:25",
+          "has": "gen-esm-wrapper"
+        }
+      ],
+      "members": [
+        ".github/workflows",
+        "tests",
+        "package.json"
+      ]
+    },
+    {
+      "name": "Calling Node application",
+      "type": "attore",
+      "what": "Imports Koa, registers middleware and decides how to listen for requests.",
+      "proof": [
+        {
+          "at": "Readme.md:37",
+          "has": "app.listen(3000)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "HTTP client",
+      "type": "attore",
+      "what": "Calls the HTTP server configured by the host application.",
+      "proof": [
+        {
+          "at": "lib/application.js:193",
+          "has": "handleRequest = (req, res)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Executes the Node CI matrix.",
+      "proof": [
+        {
+          "at": ".github/workflows/node.js.yml:1",
+          "has": "name: Node.js CI"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration",
+      "mode": "repository workflow"
+    },
+    {
+      "name": "Codecov",
+      "type": "servizio o API",
+      "what": "Receives CI test coverage.",
+      "proof": [
+        {
+          "at": ".github/workflows/node.js.yml:41",
+          "has": "codecov/codecov-action@v7"
+        }
+      ],
+      "position": "external",
+      "registry": "codecov",
+      "family": "provider",
+      "role": "coverage reporting",
+      "mode": "CI action"
+    },
+    {
+      "name": "Host HTTP server",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "Node HTTP runtime",
+      "mode": "caller-owned server",
+      "what": "Node HTTP server created by the host with the Koa callback.",
+      "evidence": [
+        "lib/application.js:136",
+        "lib/application.js:137"
+      ],
+      "proof": [
+        {
+          "at": "lib/application.js:136",
+          "has": "http.createServer(this.callback())"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Serve a middleware HTTP request",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "HTTP client",
+        "Koa application interface",
+        "HTTP request context",
+        "Application middleware",
+        "HTTP response writer"
+      ],
+      "entries": [
+        {
+          "node": "HTTP client",
+          "kind": "messaggio",
+          "what": "Sends a request to the server created by the caller."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "HTTP client",
+          "to": "Koa application interface",
+          "kind": "chiama",
+          "data": "HTTP request and response pair",
+          "cite": "lib/application.js:193",
+          "has": "handleRequest = (req, res)"
+        },
+        {
+          "from": "Koa application interface",
+          "to": "HTTP request context",
+          "kind": "chiama",
+          "data": "Construct a context for this request",
+          "cite": "lib/application.js:194",
+          "has": "this.createContext(req, res)"
+        },
+        {
+          "from": "HTTP request context",
+          "to": "Application middleware",
+          "kind": "trasferisce",
+          "data": "Per-request context and state",
+          "cite": "lib/application.js:224",
+          "has": "fnMiddleware(ctx)"
+        },
+        {
+          "from": "Application middleware",
+          "to": "HTTP response writer",
+          "kind": "chiama",
+          "data": "Successful middleware completion",
+          "cite": "lib/application.js:223",
+          "has": "respond(ctx)"
+        },
+        {
+          "from": "HTTP response writer",
+          "to": "HTTP client",
+          "kind": "scrive",
+          "data": "Response body",
+          "cite": "lib/application.js:341",
+          "has": "res.end(body)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "HTTP client",
+          "what": "Receives the status, headers and body set by the middleware."
+        }
+      ]
+    },
+    {
+      "name": "Handle a rejected middleware request",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "HTTP client",
+        "Koa application interface",
+        "Application middleware",
+        "Error handling"
+      ],
+      "entries": [
+        {
+          "node": "HTTP client",
+          "kind": "messaggio",
+          "what": "Triggers an HTTP request with an application-level failure."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "HTTP client",
+          "to": "Koa application interface",
+          "kind": "chiama",
+          "data": "HTTP request",
+          "cite": "lib/application.js:193",
+          "has": "handleRequest = (req, res)"
+        },
+        {
+          "from": "Koa application interface",
+          "to": "Application middleware",
+          "kind": "chiama",
+          "data": "Middleware invocation",
+          "cite": "lib/application.js:224",
+          "has": "fnMiddleware(ctx)"
+        },
+        {
+          "from": "Application middleware",
+          "to": "Error handling",
+          "kind": "chiama",
+          "data": "Rejected promise forwarded to context error handling",
+          "cite": "lib/application.js:227",
+          "has": "return onerror(err)"
+        },
+        {
+          "from": "Error handling",
+          "to": "HTTP client",
+          "kind": "scrive",
+          "data": "Error response body",
+          "cite": "lib/context.js:175",
+          "has": "res.end(msg)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "HTTP client",
+          "what": "Receives the normal error response when headers can still be written."
+        }
+      ]
+    },
+    {
+      "name": "Configure a host HTTP server",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Calling Node application",
+        "Koa application interface",
+        "Host HTTP server"
+      ],
+      "entries": [
+        {
+          "node": "Calling Node application",
+          "kind": "comando",
+          "what": "Registers middleware and calls the library's listen method."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Calling Node application",
+          "to": "Koa application interface",
+          "kind": "chiama",
+          "data": "Middleware stack registration",
+          "cite": "lib/application.js:173",
+          "has": "use (fn)"
+        },
+        {
+          "from": "Koa application interface",
+          "to": "Host HTTP server",
+          "kind": "chiama",
+          "data": "Creates the Node server with the composed Koa callback",
+          "cite": "lib/application.js:136",
+          "has": "http.createServer(this.callback())"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Host HTTP server",
+          "what": "Creates a Node HTTP server with a Koa request callback."
+        }
+      ]
+    },
+    {
+      "name": "Run the Node matrix and upload coverage",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "CI and packaging",
+        "Codecov"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Runs Node CI on the configured repository event."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "CI and packaging",
+          "kind": "attiva",
+          "data": "Workflow test steps",
+          "cite": ".github/workflows/node.js.yml:33",
+          "has": "run: npm test"
+        },
+        {
+          "from": "CI and packaging",
+          "to": "Codecov",
+          "kind": "trasferisce",
+          "data": "Coverage upload step",
+          "cite": ".github/workflows/node.js.yml:41",
+          "has": "codecov/codecov-action@v7"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Codecov",
+          "what": "Receives the coverage report from the Node 26 job."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "name": "koa",
+      "path": ".",
+      "manifest": "package.json"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Server routes and ports are supplied by the consuming application.",
+      "why": "The repo contains the framework and a listening example in the README, without a shipped server entry point."
+    }
+  ]
+}

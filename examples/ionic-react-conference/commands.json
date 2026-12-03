@@ -1,0 +1,975 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "ionic-react-conference",
+ "commit": "695f3e039d75fcd29026112e101d89e32a9fe731",
+ "made": "2026-12-02",
+ "commands": [
+  {
+   "kind": "prepares",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install",
+    "-g",
+    "ionic"
+   ],
+   "declared_in": "README.md:40",
+   "has": "npm install -g ionic",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Install the Ionic CLI as documented for ionic serve.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "install"
+   ],
+   "declared_in": "README.md:54",
+   "has": "npm install",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Install dependencies for local development.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "ci"
+   ],
+   "declared_in": ".github/workflows/CI.yml:27",
+   "has": "npm ci",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Install exactly the npm lockfile dependencies.",
+   "in_daodan": "not measured",
+   "needs": {
+    "tools": [
+     {
+      "name": "Node.js 26",
+      "at": ".nvmrc"
+     }
+    ]
+   },
+   "also_in": [
+    ".github/workflows/CI.yml:45",
+    ".github/workflows/CI.yml:62",
+    ".github/workflows/capacitor-sync.yml:34"
+   ]
+  },
+  {
+   "kind": "prepares",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npx",
+    "playwright",
+    "install",
+    "--with-deps",
+    "chromium"
+   ],
+   "declared_in": ".github/workflows/CI.yml:64",
+   "has": "npx playwright install --with-deps chromium",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Install Chromium and its dependencies for the browser test job.",
+   "in_daodan": "not measured",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    }
+   ],
+   "surface": "web"
+  },
+  {
+   "kind": "starts",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "ionic",
+    "serve"
+   ],
+   "declared_in": "README.md:58",
+   "has": "ionic serve",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Start the Ionic development server with Vite.",
+   "in_daodan": "not measured",
+   "surface": "web",
+   "interface": "Ionic conference app",
+   "port": 3000,
+   "port_in": "vite.config.ts:8",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "install",
+      "-g",
+      "ionic"
+     ],
+     "declared_in": "README.md:40"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "install"
+     ],
+     "declared_in": "README.md:54"
+    }
+   ]
+  },
+  {
+   "kind": "starts",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "start"
+   ],
+   "declared_in": "package.json:29",
+   "has": "\"start\": \"npm run dev\"",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Start the local Vite development server via the npm alias.",
+   "in_daodan": "not measured",
+   "surface": "web",
+   "interface": "Ionic conference app",
+   "port": 3000,
+   "port_in": "vite.config.ts:8",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    }
+   ]
+  },
+  {
+   "kind": "starts",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "dev"
+   ],
+   "declared_in": "package.json:30",
+   "has": "\"dev\": \"vite\"",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Start Vite directly on the configured development port.",
+   "in_daodan": "not measured",
+   "surface": "web",
+   "interface": "Ionic conference app",
+   "port": 3000,
+   "port_in": "vite.config.ts:8",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    }
+   ]
+  },
+  {
+   "kind": "builds",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "build"
+   ],
+   "declared_in": ".github/workflows/CI.yml:47",
+   "has": "npm run build",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Type-check the web project then build dist with Vite.",
+   "in_daodan": "not measured",
+   "surface": "web",
+   "interface": "Ionic conference app",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    }
+   ],
+   "also_in": [
+    "package.json:33",
+    ".github/workflows/capacitor-sync.yml:36"
+   ]
+  },
+  {
+   "kind": "builds",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "ionic:build"
+   ],
+   "declared_in": "package.json:32",
+   "has": "\"ionic:build\": \"tsc && vite build\"",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Build the same web bundle through the Ionic script.",
+   "in_daodan": "not measured",
+   "surface": "web",
+   "interface": "Ionic conference app",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    }
+   ]
+  },
+  {
+   "kind": "starts",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "preview"
+   ],
+   "declared_in": "package.json:34",
+   "has": "\"preview\": \"vite preview\"",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Preview the already built web application.",
+   "in_daodan": "not measured",
+   "surface": "web",
+   "interface": "Ionic conference app",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    }
+   ]
+  },
+  {
+   "kind": "tests",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "test:unit"
+   ],
+   "declared_in": ".github/workflows/CI.yml:49",
+   "has": "npm run test:unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Run Vitest unit and component tests in jsdom.",
+   "in_daodan": "not measured",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    }
+   ],
+   "scope": "unit",
+   "runner": "vitest",
+   "also_in": [
+    "package.json:41"
+   ]
+  },
+  {
+   "kind": "tests",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "test:unit:watch"
+   ],
+   "declared_in": "package.json:42",
+   "has": "\"test:unit:watch\": \"vitest\"",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Watch the local Vitest suites.",
+   "in_daodan": "not measured",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    }
+   ],
+   "runner": "vitest",
+   "scope": "unit"
+  },
+  {
+   "kind": "tests",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e"
+   ],
+   "declared_in": ".github/workflows/CI.yml:66",
+   "has": "npm run test:e2e",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Run Chromium browser tests with Pixel and iPhone profiles; Playwright builds and previews dist on port 4314 in CI.",
+   "in_daodan": "not measured",
+   "surface": "web",
+   "interface": "Ionic conference app",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "playwright",
+      "install",
+      "--with-deps",
+      "chromium"
+     ],
+     "declared_in": ".github/workflows/CI.yml:64"
+    }
+   ],
+   "env": {
+    "CI": "true"
+   },
+   "port": 4314,
+   "port_in": "playwright.config.ts:3",
+   "runner": "playwright",
+   "scope": "ui",
+   "also_in": [
+    "package.json:43"
+   ],
+   "note": "Without CI, the config starts or reuses the Vite dev server on the same port."
+  },
+  {
+   "kind": "tests",
+   "unit": "ionic-react-conference-app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "test"
+   ],
+   "declared_in": "package.json:40",
+   "has": "\"test\": \"npm run test:unit && npm run test:e2e\"",
+   "source": "project",
+   "grade": "dichiarato",
+   "what": "Run both Vitest and Playwright through the aggregate npm script.",
+   "in_daodan": "not measured",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "playwright",
+      "install",
+      "--with-deps",
+      "chromium"
+     ],
+     "declared_in": ".github/workflows/CI.yml:64"
+    }
+   ],
+   "runner": "vitest and playwright"
+  },
+  {
+   "kind": "prepares",
+   "unit": null,
+   "root": ".",
+   "argv": [
+    "npx",
+    "cap",
+    "sync"
+   ],
+   "declared_in": ".github/workflows/capacitor-sync.yml:38",
+   "has": "npx cap sync",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Synchronize dist and npm-managed plugins into both native projects.",
+   "in_daodan": "not measured",
+   "whole_system": true,
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "macOS with Xcode and Swift package support",
+      "at": ".github/workflows/capacitor-sync.yml:40"
+     }
+    ]
+   },
+   "note": "The checked-in workflow uses macOS so it can also handle native iOS prerequisites."
+  },
+  {
+   "kind": "prepares",
+   "unit": "App",
+   "root": ".",
+   "argv": [
+    "xcodebuild",
+    "-resolvePackageDependencies",
+    "-project",
+    "ios/App/App.xcodeproj"
+   ],
+   "declared_in": ".github/workflows/capacitor-sync.yml:40",
+   "has": "xcodebuild -resolvePackageDependencies",
+   "source": "ci",
+   "grade": "dichiarato",
+   "what": "Resolve the Swift packages used by the iOS app.",
+   "in_daodan": "not measured",
+   "surface": "ios",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "cap",
+      "sync"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:38"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "macOS with Xcode and Swift package support",
+      "at": ".github/workflows/capacitor-sync.yml:40"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "builds",
+   "unit": ":app",
+   "root": "android",
+   "argv": [
+    "./gradlew",
+    ":app:assembleDebug"
+   ],
+   "rests_on": [
+    "android/app/build.gradle:1",
+    "android/settings.gradle:1",
+    "android/gradlew",
+    "capacitor.config.json:6"
+   ],
+   "why": "The Android application plugin supplies a debug assembly task, and the Gradle wrapper is checked in.",
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Build the Android debug app with the synchronized web bundle.",
+   "in_daodan": "not measured",
+   "surface": "android",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "cap",
+      "sync",
+      "android"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:38"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "JDK 21",
+      "at": "android/app/capacitor.build.gradle:5"
+     },
+     {
+      "name": "Android SDK 36",
+      "at": "android/variables.gradle:3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "starts",
+   "unit": ":app",
+   "root": "android",
+   "argv": [],
+   "rests_on": [
+    "android/app/src/main/AndroidManifest.xml:18",
+    "android/app/build.gradle:7",
+    "capacitor.config.json:6"
+   ],
+   "why": "The checked-in Android app declares a launcher activity and has an Android Studio-ready Gradle directory.",
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Launch the synchronized native Android app from Android Studio on a device or emulator.",
+   "in_daodan": "not measured",
+   "interface": "Capacitor native shells",
+   "surface": "android",
+   "needs": {
+    "tools": [
+     {
+      "name": "JDK 21",
+      "at": "android/app/capacitor.build.gradle:5"
+     },
+     {
+      "name": "Android SDK 36",
+      "at": "android/variables.gradle:3"
+     }
+    ]
+   },
+   "launcher": {
+    "tool": "android-studio",
+    "project": "android",
+    "module": ":app",
+    "action": "run"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "cap",
+      "sync",
+      "android"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:38"
+    }
+   ]
+  },
+  {
+   "kind": "builds",
+   "unit": "App",
+   "root": ".",
+   "argv": [],
+   "rests_on": [
+    "ios/App/App.xcodeproj/project.pbxproj:95",
+    "ios/App/CapApp-SPM/Package.swift:6",
+    ".github/workflows/capacitor-sync.yml:40",
+    "capacitor.config.json:6"
+   ],
+   "why": "The Xcode App target depends on the Swift package and the synchronized assets.",
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Build the iOS App target through Xcode for the selected destination.",
+   "in_daodan": "not measured",
+   "surface": "ios",
+   "needs": {
+    "tools": [
+     {
+      "name": "macOS with Xcode and Swift package support",
+      "at": ".github/workflows/capacitor-sync.yml:40"
+     }
+    ]
+   },
+   "launcher": {
+    "tool": "xcode",
+    "project": "ios/App/App.xcodeproj",
+    "target": "App",
+    "action": "build"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "cap",
+      "sync",
+      "ios"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:38"
+    }
+   ]
+  },
+  {
+   "kind": "starts",
+   "unit": "App",
+   "root": ".",
+   "argv": [],
+   "rests_on": [
+    "ios/App/App.xcodeproj/project.pbxproj:95",
+    "ios/App/App/AppDelegate.swift:9",
+    ".github/workflows/capacitor-sync.yml:40",
+    "capacitor.config.json:6"
+   ],
+   "why": "The pinned Xcode project defines an App target whose delegate starts the Capacitor runtime.",
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Launch the synchronized iOS app through Xcode on a simulator or compatible device.",
+   "in_daodan": "not measured",
+   "surface": "ios",
+   "interface": "Capacitor native shells",
+   "needs": {
+    "tools": [
+     {
+      "name": "macOS with Xcode and Swift package support",
+      "at": ".github/workflows/capacitor-sync.yml:40"
+     }
+    ]
+   },
+   "launcher": {
+    "tool": "xcode",
+    "project": "ios/App/App.xcodeproj",
+    "target": "App",
+    "action": "run"
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "cap",
+      "sync",
+      "ios"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:38"
+    }
+   ]
+  },
+  {
+   "kind": "tests",
+   "unit": ":app",
+   "root": "android",
+   "argv": [
+    "./gradlew",
+    ":app:testDebugUnitTest"
+   ],
+   "rests_on": [
+    "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java",
+    "android/app/build.gradle:39",
+    "android/gradlew",
+    "capacitor.config.json:6"
+   ],
+   "why": "The Android application plugin and sample JUnit source set provide the debug unit-test task.",
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Run the generated Android JVM sample test.",
+   "in_daodan": "not measured",
+   "runner": "JUnit",
+   "scope": "unit",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "cap",
+      "sync",
+      "android"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:38"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "JDK 21",
+      "at": "android/app/capacitor.build.gradle:5"
+     },
+     {
+      "name": "Android SDK 36",
+      "at": "android/variables.gradle:3"
+     }
+    ]
+   }
+  },
+  {
+   "kind": "tests",
+   "unit": ":app",
+   "root": "android",
+   "argv": [
+    "./gradlew",
+    ":app:connectedDebugAndroidTest"
+   ],
+   "rests_on": [
+    "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java",
+    "android/app/build.gradle:12",
+    "android/gradlew",
+    "capacitor.config.json:6",
+    "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java:24",
+    "android/app/build.gradle:7"
+   ],
+   "why": "The Android application declares AndroidJUnitRunner and contains an instrumented sample test.",
+   "source": "proposal",
+   "grade": "proposto",
+   "what": "Run the generated Android instrumented sample on a connected device or emulator.",
+   "in_daodan": "not measured",
+   "runner": "AndroidJUnitRunner",
+   "scope": "integration",
+   "surface": "android",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/CI.yml:27"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:36"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "cap",
+      "sync",
+      "android"
+     ],
+     "declared_in": ".github/workflows/capacitor-sync.yml:38"
+    }
+   ],
+   "needs": {
+    "tools": [
+     {
+      "name": "JDK 21",
+      "at": "android/app/capacitor.build.gradle:5"
+     },
+     {
+      "name": "Android SDK 36",
+      "at": "android/variables.gradle:3"
+     },
+     {
+      "name": "Connected Android device or emulator",
+      "at": "android/app/build.gradle:12"
+     }
+    ]
+   },
+   "note": "The inherited sample asserts com.getcapacitor.app, but the configured application ID is io.ionic.conference.react. That assertion is expected to fail at this pin."
+  }
+ ],
+ "environment": [
+  {
+   "name": "CI",
+   "secret": false,
+   "required": false,
+   "read_in": [
+    "playwright.config.ts:29"
+   ],
+   "default_in": null,
+   "units": [
+    "ionic-react-conference-app"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "what": "Selects the production build and preview webServer, CI reporters and retries. The local runner uses development Vite."
+  }
+ ],
+ "logins": [],
+ "gaps": [
+  {
+   "class": "no_debug",
+   "unit": "ionic-react-conference-app",
+   "what": "No standalone debugger configuration is declared.",
+   "why": "Vite and native IDEs expose normal development tools. CI declares browser checks and native synchronization."
+  },
+  {
+   "class": "no_login",
+   "unit": "ionic-react-conference-app",
+   "what": "No external account or sign-in is required for the demo.",
+   "why": "The login form updates local Capacitor Preferences rather than a network identity service."
+  },
+  {
+   "class": "no_tests",
+   "unit": "App",
+   "what": "No dedicated iOS test target is declared.",
+   "why": "Playwright's iPhone profile uses Chromium and does not exercise iOS native code."
+  },
+  {
+   "class": "not_established",
+   "unit": "ionic-react-conference-app",
+   "what": "Push services are not configured in the example.",
+   "why": "The Android build conditionally uses separately supplied Google Services configuration."
+  }
+ ]
+}
