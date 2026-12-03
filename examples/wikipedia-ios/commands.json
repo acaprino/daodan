@@ -294,7 +294,6 @@
       },
       "runner": "XCTest / Swift Testing",
       "scope": "unit",
-      "surface": "ios",
       "interface": "Wikipedia iOS reader"
     },
     {
@@ -372,7 +371,6 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:93"
       ],
-      "surface": "ios",
       "interface": "Wikipedia iOS reader"
     },
     {
@@ -467,7 +465,6 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:129"
       ],
-      "surface": "ios",
       "interface": "Wikipedia iOS reader"
     },
     {
@@ -544,7 +541,6 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:103"
       ],
-      "surface": "ios",
       "interface": "Wikipedia iOS reader"
     },
     {
@@ -637,7 +633,6 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:140"
       ],
-      "surface": "ios",
       "interface": "Wikipedia iOS reader"
     },
     {
@@ -714,7 +709,6 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:112"
       ],
-      "surface": "ios",
       "interface": "Wikipedia iOS reader"
     },
     {
@@ -814,7 +808,6 @@
       "also_in": [
         ".github/workflows/run_unit_tests.yml:156"
       ],
-      "surface": "ios",
       "interface": "Wikipedia iOS reader"
     },
     {
@@ -1140,7 +1133,6 @@
         ]
       },
       "configured_in": "Wikipedia.xcodeproj/xcshareddata/xcschemes/WikipediaUITests.xcscheme:42",
-      "surface": "ios",
       "interface": "Wikipedia iOS reader"
     },
     {

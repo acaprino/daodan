@@ -117,8 +117,7 @@
           ],
           "declared_in": "CONTRIBUTING.md:45"
         }
-      ],
-      "surface": "desktop"
+      ]
     },
     {
       "unit": "Responsively-App",
@@ -146,8 +145,7 @@
           ],
           "declared_in": ".github/workflows/test.yml:37"
         }
-      ],
-      "surface": "desktop"
+      ]
     },
     {
       "unit": "Responsively-App",
@@ -277,8 +275,7 @@
           ],
           "declared_in": "browser-extension/README.md:8"
         }
-      ],
-      "surface": "web"
+      ]
     },
     {
       "unit": "Responsively-Helper",
@@ -306,7 +303,6 @@
           "declared_in": "browser-extension/README.md:8"
         }
       ],
-      "surface": "web",
       "also_in": [
         ".github/workflows/publish-extension.yml:35"
       ]

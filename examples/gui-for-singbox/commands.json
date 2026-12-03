@@ -186,7 +186,6 @@
       "what": "Runs frontend type checking and Vite production compilation in parallel.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "webview",
       "before": [
         {
           "root": "frontend",
@@ -229,7 +228,6 @@
       "has": "pnpm build-only",
       "what": "Builds frontend assets for sharing across the native compile jobs.",
       "in_daodan": "not measured",
-      "surface": "webview",
       "before": [
         {
           "root": "frontend",
@@ -274,7 +272,6 @@
       "in_daodan": "not measured",
       "whole_system": true,
       "from_docs": true,
-      "surface": "desktop",
       "before": [
         {
           "root": ".",
@@ -454,7 +451,6 @@
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
-      "surface": "desktop",
       "env": {
         "GOOS": "windows",
         "APP_NAME": "GUI.for.SingBox"
@@ -517,7 +513,6 @@
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
-      "surface": "desktop",
       "env": {
         "GOOS": "darwin",
         "APP_NAME": "GUI.for.SingBox"
@@ -591,7 +586,6 @@
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
-      "surface": "desktop",
       "env": {
         "GOOS": "linux",
         "APP_NAME": "GUI.for.SingBox"

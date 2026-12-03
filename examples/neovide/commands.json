@@ -79,7 +79,6 @@
       "has": "cargo build --locked --release",
       "what": "Builds the release executable for the Linux workflow runner.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "note": "Stable Rust on Ubuntu 22.04. CI installs platform-specific prerequisites."
     },
     {
@@ -101,7 +100,6 @@
       "has": "cargo wix --nocapture --output target/release/neovide.msi --package neovide",
       "what": "Builds the Windows executable and MSI installer.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "note": "Requires the Windows toolchain, cargo-wix, LLVM/clang-cl and WiX on the workflow runner."
     },
     {
@@ -121,7 +119,6 @@
       "has": "cargo build --locked --release --target=x86_64-apple-darwin",
       "what": "Builds a macOS architecture for the universal bundle.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "note": "Requires the matching Apple target on a macOS host. The CI job combines both architectures."
     },
     {
@@ -141,7 +138,6 @@
       "has": "cargo build --locked --release --target=aarch64-apple-darwin",
       "what": "Builds a macOS architecture for the universal bundle.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "note": "Requires the matching Apple target on a macOS host. The CI job combines both architectures."
     },
     {
@@ -162,7 +158,6 @@
       "has": "cargo build --profile profiling --features profiling",
       "what": "Builds the application with profiling support.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "from_docs": true
     },
     {

@@ -202,8 +202,7 @@
       "source": "project",
       "root": "examples/starter",
       "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "surface": "web"
+      "in_daodan": "not measured"
     },
     {
       "unit": "zustand-demo",
@@ -238,8 +237,7 @@
       "source": "project",
       "root": "examples/demo",
       "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "surface": "web"
+      "in_daodan": "not measured"
     }
   ],
   "environment": [],

@@ -110,8 +110,7 @@
         "GOOS": "linux",
         "GOARCH": "amd64",
         "GOFLAGS": "-mod=vendor"
-      },
-      "surface": "tui"
+      }
     },
     {
       "kind": "builds",
@@ -139,8 +138,7 @@
         "GOOS": "windows",
         "GOARCH": "amd64",
         "GOFLAGS": "-mod=vendor"
-      },
-      "surface": "tui"
+      }
     },
     {
       "kind": "builds",
@@ -168,8 +166,7 @@
         "GOOS": "darwin",
         "GOARCH": "amd64",
         "GOFLAGS": "-mod=vendor"
-      },
-      "surface": "tui"
+      }
     },
     {
       "kind": "starts",

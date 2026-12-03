@@ -901,7 +901,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Storybook catalogues"
     },
     {
@@ -946,7 +945,6 @@
         ]
       },
       "shell": true,
-      "surface": "web",
       "interface": "Storybook catalogues"
     },
     {
@@ -994,7 +992,6 @@
       "also_in": [
         ".github/workflows/deploy_preview.yml:34"
       ],
-      "surface": "web",
       "interface": "Storybook catalogues"
     },
     {
@@ -1043,7 +1040,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Storybook catalogues"
     },
     {
@@ -1092,7 +1088,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Storybook catalogues"
     },
     {
@@ -1190,7 +1185,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Browser example apps"
     },
     {
@@ -1346,7 +1340,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Browser example apps"
     },
     {
@@ -1504,7 +1497,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Browser example apps"
     },
     {

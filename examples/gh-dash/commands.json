@@ -305,7 +305,6 @@
       "has": "go build .",
       "what": "Builds the dashboard executable from the root Go module.",
       "in_daodan": "not measured",
-      "surface": "tui",
       "interface": "Terminal dashboard",
       "needs": {
         "tools": [
@@ -335,7 +334,6 @@
       "has": "go build ./...",
       "what": "Compiles the Go module packages in the build workflow.",
       "in_daodan": "not measured",
-      "surface": "tui",
       "interface": "Terminal dashboard",
       "before": [
         {
@@ -440,7 +438,6 @@
       "what": "Opens the development test selector for a targeted Go test.",
       "in_daodan": "not measured",
       "runner": "gotip",
-      "surface": "tui",
       "needs": {
         "tools": [
           {
@@ -806,7 +803,6 @@
       "what": "Builds the production documentation output into dist.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "web",
       "interface": "Documentation site",
       "before": [
         {
@@ -930,7 +926,6 @@
         "action": "withastro/action@v5",
         "path": "./docs"
       },
-      "surface": "web",
       "interface": "Documentation site",
       "needs": {
         "tools": [
@@ -958,7 +953,6 @@
         "context": "docs",
         "platform": "linux/amd64"
       },
-      "surface": "web",
       "interface": "Documentation site",
       "needs": {
         "tools": [
@@ -985,7 +979,6 @@
         "action": "goreleaser/goreleaser-action@v6",
         "args": "release --clean --draft"
       },
-      "surface": "tui",
       "interface": "Terminal dashboard",
       "before": [
         {
@@ -1191,7 +1184,6 @@
       "has": "docs-build:",
       "what": "Runs docs-prepare, then builds the production site.",
       "in_daodan": "not measured",
-      "surface": "web",
       "interface": "Documentation site",
       "needs": {
         "tools": [

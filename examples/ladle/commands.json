@@ -266,7 +266,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -516,7 +515,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Documentation website"
     },
     {
@@ -650,7 +648,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -993,7 +990,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -1336,7 +1332,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -1679,7 +1674,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -2022,7 +2016,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -2365,7 +2358,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -2708,7 +2700,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -3051,7 +3042,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -3394,7 +3384,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -3737,7 +3726,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -4080,7 +4068,6 @@
           }
         ]
       },
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -4563,7 +4550,6 @@
           "root": "."
         }
       ],
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -4739,7 +4725,6 @@
           "root": "."
         }
       ],
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {
@@ -4915,7 +4900,6 @@
           "root": "."
         }
       ],
-      "surface": "web",
       "interface": "Ladle story browser"
     },
     {

@@ -409,12 +409,6 @@
             "at": "src/components/App.tsx:392"
           }
         ],
-        "env": [
-          {
-            "name": "DEV",
-            "at": "src/reconciler.ts:39"
-          }
-        ],
         "services": [
           {
             "name": "React DevTools listening locally on port 8097",

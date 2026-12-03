@@ -106,7 +106,6 @@
           }
         ]
       },
-      "surface": "desktop",
       "interface": "Native desktop application"
     },
     {
@@ -310,7 +309,6 @@
       "has": "\"build:vite\": \"vite build\"",
       "what": "Compiles the frontend renderer assets through Vite.",
       "in_daodan": "not measured",
-      "surface": "webview",
       "interface": "Clipboard webview",
       "before": [
         {
@@ -349,7 +347,6 @@
       "has": "run-s tsc build:*",
       "what": "Type checks the frontend, generates Tauri icons and builds the renderer assets.",
       "in_daodan": "not measured",
-      "surface": "webview",
       "interface": "Clipboard webview",
       "also_in": [
         "src-tauri/tauri.conf.json:36"
@@ -392,7 +389,6 @@
       "has": "pnpm tauri build",
       "what": "Builds the platform desktop package. Tauri first runs pnpm build for the renderer and assets.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "interface": "Native desktop application",
       "from_docs": true,
       "also_in": [
@@ -557,7 +553,6 @@
       "has": "uses: tauri-apps/tauri-action@v1",
       "what": "Builds and uploads the release desktop artifacts for the selected target.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "interface": "Native desktop application",
       "launcher": {
         "type": "Github Actions step",
@@ -641,7 +636,6 @@
       "has": "uses: tauri-apps/tauri-action@v1",
       "what": "Builds and uploads the nightly desktop artifacts for the selected target.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "interface": "Native desktop application",
       "launcher": {
         "type": "Github Actions step",

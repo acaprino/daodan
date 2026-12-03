@@ -1,495 +1,494 @@
 {
- "schema": "daodan/real-commands-expected/v1",
- "case": "kotaemon",
- "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
- "made": "2026-12-02",
- "commands": [
-  {
-   "kind": "prepares",
-   "unit": null,
-   "root": ".",
-   "argv": [
-    "uv",
-    "sync",
-    "--python",
-    "3.10"
-   ],
-   "declared_in": "README.md:157",
-   "has": "uv sync --python 3.10",
-   "source": "project",
-   "grade": "dichiarato",
-   "what": "Create and synchronize the native Python workspace.",
-   "in_daodan": "not measured",
-   "whole_system": true,
-   "needs": {
-    "tools": [
-     {
-      "name": "Python 3.10 or later",
-      "at": "README.md:93"
-     },
-     {
-      "name": "uv for recommended workspace install",
-      "at": "README.md:154"
-     }
-    ]
-   },
-   "note": "For the documented next command activate .venv in the current shell."
-  },
-  {
-   "kind": "prepares",
-   "unit": null,
-   "root": ".",
-   "argv": [
-    "conda",
-    "create",
-    "-n",
-    "kotaemon",
-    "python=3.10"
-   ],
-   "declared_in": "README.md:164",
-   "has": "conda create -n kotaemon python=3.10",
-   "source": "project",
-   "grade": "dichiarato",
-   "what": "Create the optional Conda environment for the editable pip installation.",
-   "in_daodan": "not measured",
-   "whole_system": true,
-   "needs": {
-    "tools": [
-     {
-      "name": "Conda",
-      "at": "README.md:161"
-     }
-    ]
-   },
-   "note": "Activate the environment in the current shell before the documented editable installs."
-  },
-  {
-   "kind": "prepares",
-   "unit": "kotaemon",
-   "root": ".",
-   "argv": [
-    "pip",
-    "install",
-    "-e",
-    "libs/kotaemon[all]"
-   ],
-   "declared_in": "README.md:167",
-   "has": "pip install -e \"libs/kotaemon[all]\"",
-   "source": "project",
-   "grade": "dichiarato",
-   "what": "Install the core library and its all extra into the active environment.",
-   "in_daodan": "not measured",
-   "before": [
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "kotaemon",
+  "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
+  "made": "2026-12-02",
+  "commands": [
     {
-     "root": ".",
-     "argv": [
-      "conda",
-      "create",
-      "-n",
-      "kotaemon",
-      "python=3.10"
-     ],
-     "declared_in": "README.md:164"
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--python",
+        "3.10"
+      ],
+      "declared_in": "README.md:157",
+      "has": "uv sync --python 3.10",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Create and synchronize the native Python workspace.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 3.10 or later",
+            "at": "README.md:93"
+          },
+          {
+            "name": "uv for recommended workspace install",
+            "at": "README.md:154"
+          }
+        ]
+      },
+      "note": "For the documented next command activate .venv in the current shell."
     },
     {
-     "root": ".",
-     "argv": [
-      "conda",
-      "activate",
-      "kotaemon"
-     ],
-     "declared_in": "README.md:165",
-     "shell": true
-    }
-   ],
-   "note": "Conda activation and pip installation must run in the same shell."
-  },
-  {
-   "kind": "prepares",
-   "unit": "ktem",
-   "root": ".",
-   "argv": [
-    "pip",
-    "install",
-    "-e",
-    "libs/ktem"
-   ],
-   "declared_in": "README.md:168",
-   "has": "pip install -e \"libs/ktem\"",
-   "source": "project",
-   "grade": "dichiarato",
-   "what": "Install the Gradio application package in the active environment.",
-   "in_daodan": "not measured",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "conda",
-      "create",
-      "-n",
-      "kotaemon",
-      "python=3.10"
-     ],
-     "declared_in": "README.md:164"
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "conda",
+        "create",
+        "-n",
+        "kotaemon",
+        "python=3.10"
+      ],
+      "declared_in": "README.md:164",
+      "has": "conda create -n kotaemon python=3.10",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Create the optional Conda environment for the editable pip installation.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Conda",
+            "at": "README.md:161"
+          }
+        ]
+      },
+      "note": "Activate the environment in the current shell before the documented editable installs."
     },
     {
-     "root": ".",
-     "argv": [
-      "conda",
-      "activate",
-      "kotaemon"
-     ],
-     "declared_in": "README.md:165",
-     "shell": true
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-e",
+        "libs/kotaemon[all]"
+      ],
+      "declared_in": "README.md:167",
+      "has": "pip install -e \"libs/kotaemon[all]\"",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the core library and its all extra into the active environment.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "conda",
+            "create",
+            "-n",
+            "kotaemon",
+            "python=3.10"
+          ],
+          "declared_in": "README.md:164"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "conda",
+            "activate",
+            "kotaemon"
+          ],
+          "declared_in": "README.md:165",
+          "shell": true
+        }
+      ],
+      "note": "Conda activation and pip installation must run in the same shell."
     },
     {
-     "root": ".",
-     "argv": [
-      "pip",
-      "install",
-      "-e",
-      "libs/kotaemon[all]"
-     ],
-     "declared_in": "README.md:167"
-    }
-   ],
-   "note": "Conda activation and pip installation must run in the same shell."
-  },
-  {
-   "kind": "prepares",
-   "unit": null,
-   "root": ".",
-   "argv": [
-    "uv",
-    "sync",
-    "--frozen",
-    "--no-cache"
-   ],
-   "declared_in": ".github/workflows/unit-test.yaml:93",
-   "has": "uv sync --frozen --no-cache",
-   "source": "ci",
-   "grade": "dichiarato",
-   "what": "Install the pinned workspace dependencies for the Python 3.10 and 3.11 CI tests.",
-   "in_daodan": "not measured",
-   "whole_system": true,
-   "needs": {
-    "tools": [
-     {
-      "name": "uv and matrix Python",
-      "at": ".github/workflows/unit-test.yaml:59"
-     }
-    ]
-   }
-  },
-  {
-   "kind": "starts",
-   "unit": "kotaemon-app",
-   "root": ".",
-   "argv": [
-    "python",
-    "app.py"
-   ],
-   "declared_in": "README.md:182",
-   "has": "python app.py",
-   "source": "project",
-   "grade": "dichiarato",
-   "what": "Launch the Gradio server and open the UI in a browser.",
-   "in_daodan": "not measured",
-   "surface": "web",
-   "interface": "Kotaemon web app",
-   "before": [
-    {
-     "root": ".",
-     "argv": [
-      "uv",
-      "sync",
-      "--python",
-      "3.10"
-     ],
-     "declared_in": "README.md:157"
+      "kind": "prepares",
+      "unit": "ktem",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-e",
+        "libs/ktem"
+      ],
+      "declared_in": "README.md:168",
+      "has": "pip install -e \"libs/ktem\"",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the Gradio application package in the active environment.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "conda",
+            "create",
+            "-n",
+            "kotaemon",
+            "python=3.10"
+          ],
+          "declared_in": "README.md:164"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "conda",
+            "activate",
+            "kotaemon"
+          ],
+          "declared_in": "README.md:165",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-e",
+            "libs/kotaemon[all]"
+          ],
+          "declared_in": "README.md:167"
+        }
+      ],
+      "note": "Conda activation and pip installation must run in the same shell."
     },
     {
-     "root": ".",
-     "argv": [
-      "source",
-      ".venv/bin/activate"
-     ],
-     "declared_in": "README.md:158",
-     "shell": true
-    }
-   ],
-   "needs": {
-    "tools": [
-     {
-      "name": "Python 3.10 or later",
-      "at": "README.md:93"
-     },
-     {
-      "name": "uv for recommended workspace install",
-      "at": "README.md:154"
-     }
-    ],
-    "files": [
-     {
-      "name": "Local .env based on the documented template for first-run settings",
-      "at": "README.md:171"
-     }
-    ]
-   },
-   "also_in": [
-    "launch.sh:21"
-   ],
-   "note": "Run activation and python in the same shell. The documented Conda install path is an alternative."
-  },
-  {
-   "kind": "starts",
-   "unit": "kotaemon-app",
-   "root": ".",
-   "argv": [
-    "docker",
-    "run",
-    "-e",
-    "GRADIO_SERVER_NAME=0.0.0.0",
-    "-e",
-    "GRADIO_SERVER_PORT=7860",
-    "-v",
-    "./ktem_app_data:/app/ktem_app_data",
-    "-p",
-    "7860:7860",
-    "-it",
-    "--rm",
-    "ghcr.io/cinnamon/kotaemon:main-full"
-   ],
-   "declared_in": "README.md:104",
-   "has": "docker run",
-   "source": "project",
-   "grade": "dichiarato",
-   "what": "Launch the published full Docker image and persist application data in the mounted directory.",
-   "in_daodan": "not measured",
-   "surface": "web",
-   "interface": "Kotaemon web app",
-   "port": 7860,
-   "port_in": "README.md:106",
-   "needs": {
-    "tools": [
-     {
-      "name": "Docker",
-      "at": "README.md:94"
-     }
-    ]
-   },
-   "note": "The main-full tag tracks the upstream branch."
-  },
-  {
-   "kind": "starts",
-   "unit": "kotaemon-app",
-   "root": ".",
-   "argv": [
-    "docker",
-    "run",
-    "-e",
-    "GRADIO_SERVER_NAME=0.0.0.0",
-    "-e",
-    "GRADIO_SERVER_PORT=7860",
-    "-v",
-    "./ktem_app_data:/app/ktem_app_data",
-    "-p",
-    "7860:7860",
-    "-it",
-    "--rm",
-    "--platform",
-    "linux/arm64",
-    "ghcr.io/cinnamon/kotaemon:main-lite"
-   ],
-   "declared_in": "README.md:130",
-   "has": "docker run",
-   "source": "project",
-   "grade": "dichiarato",
-   "what": "Launch the published lite Docker image for linux/arm64.",
-   "in_daodan": "not measured",
-   "surface": "web",
-   "interface": "Kotaemon web app",
-   "port": 7860,
-   "port_in": "README.md:132",
-   "needs": {
-    "tools": [
-     {
-      "name": "Docker",
-      "at": "README.md:94"
-     }
-    ]
-   },
-   "note": "The main-lite tag tracks the upstream branch."
-  },
-  {
-   "kind": "builds",
-   "unit": null,
-   "root": ".",
-   "argv": [],
-   "declared_in": ".github/workflows/build-push-docker.yaml:95",
-   "has": "docker/build-push-action@v6",
-   "source": "ci",
-   "grade": "dichiarato",
-   "what": "Build lite, full and Ollama container variants for amd64 and arm64.",
-   "in_daodan": "not measured",
-   "whole_system": true,
-   "surface": "web",
-   "interface": "Kotaemon web app",
-   "launcher": {
-    "tool": "docker/build-push-action@v6",
-    "workflow": ".github/workflows/build-push-docker.yaml",
-    "target": "${{ matrix.target }}",
-    "platforms": [
-     "linux/amd64",
-     "linux/arm64"
-    ],
-    "file": "Dockerfile"
-   },
-   "needs": {
-    "tools": [
-     {
-      "name": "Docker Buildx",
-      "at": ".github/workflows/build-push-docker.yaml:68"
-     },
-     {
-      "name": "QEMU for cross-platform builds",
-      "at": ".github/workflows/build-push-docker.yaml:61"
-     }
-    ]
-   },
-   "note": "This CI step also publishes its output when the workflow runs with registry authorization."
-  },
-  {
-   "kind": "tests",
-   "unit": "kotaemon",
-   "root": ".",
-   "argv": [
-    "bash",
-    "-e",
-    "-c",
-    "source .venv/bin/activate\ncd libs/kotaemon\npytest"
-   ],
-   "declared_in": ".github/workflows/unit-test.yaml:114",
-   "has": "pytest",
-   "source": "ci",
-   "grade": "dichiarato",
-   "what": "Run the core pytest suite from libs/kotaemon using the workspace's activated environment.",
-   "in_daodan": "not measured",
-   "runner": "pytest",
-   "before": [
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--frozen",
+        "--no-cache"
+      ],
+      "declared_in": ".github/workflows/unit-test.yaml:93",
+      "has": "uv sync --frozen --no-cache",
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Install the pinned workspace dependencies for the Python 3.10 and 3.11 CI tests.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv and matrix Python",
+            "at": ".github/workflows/unit-test.yaml:59"
+          }
+        ]
+      }
+    },
     {
-     "root": ".",
-     "argv": [
-      "uv",
-      "sync",
-      "--frozen",
-      "--no-cache"
-     ],
-     "declared_in": ".github/workflows/unit-test.yaml:93"
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "python",
+        "app.py"
+      ],
+      "declared_in": "README.md:182",
+      "has": "python app.py",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Launch the Gradio server and open the UI in a browser.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--python",
+            "3.10"
+          ],
+          "declared_in": "README.md:157"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "source",
+            ".venv/bin/activate"
+          ],
+          "declared_in": "README.md:158",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 3.10 or later",
+            "at": "README.md:93"
+          },
+          {
+            "name": "uv for recommended workspace install",
+            "at": "README.md:154"
+          }
+        ],
+        "files": [
+          {
+            "name": "Local .env based on the documented template for first-run settings",
+            "at": "README.md:171"
+          }
+        ]
+      },
+      "also_in": [
+        "launch.sh:21"
+      ],
+      "note": "Run activation and python in the same shell. The documented Conda install path is an alternative."
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-e",
+        "GRADIO_SERVER_NAME=0.0.0.0",
+        "-e",
+        "GRADIO_SERVER_PORT=7860",
+        "-v",
+        "./ktem_app_data:/app/ktem_app_data",
+        "-p",
+        "7860:7860",
+        "-it",
+        "--rm",
+        "ghcr.io/cinnamon/kotaemon:main-full"
+      ],
+      "declared_in": "README.md:104",
+      "has": "docker run",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Launch the published full Docker image and persist application data in the mounted directory.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "port": 7860,
+      "port_in": "README.md:106",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:94"
+          }
+        ]
+      },
+      "note": "The main-full tag tracks the upstream branch."
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-e",
+        "GRADIO_SERVER_NAME=0.0.0.0",
+        "-e",
+        "GRADIO_SERVER_PORT=7860",
+        "-v",
+        "./ktem_app_data:/app/ktem_app_data",
+        "-p",
+        "7860:7860",
+        "-it",
+        "--rm",
+        "--platform",
+        "linux/arm64",
+        "ghcr.io/cinnamon/kotaemon:main-lite"
+      ],
+      "declared_in": "README.md:130",
+      "has": "docker run",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Launch the published lite Docker image for linux/arm64.",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "port": 7860,
+      "port_in": "README.md:132",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:94"
+          }
+        ]
+      },
+      "note": "The main-lite tag tracks the upstream branch."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "declared_in": ".github/workflows/build-push-docker.yaml:95",
+      "has": "docker/build-push-action@v6",
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build lite, full and Ollama container variants for amd64 and arm64.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "interface": "Kotaemon web app",
+      "launcher": {
+        "tool": "docker/build-push-action@v6",
+        "workflow": ".github/workflows/build-push-docker.yaml",
+        "target": "${{ matrix.target }}",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "file": "Dockerfile"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Buildx",
+            "at": ".github/workflows/build-push-docker.yaml:68"
+          },
+          {
+            "name": "QEMU for cross-platform builds",
+            "at": ".github/workflows/build-push-docker.yaml:61"
+          }
+        ]
+      },
+      "note": "This CI step also publishes its output when the workflow runs with registry authorization."
+    },
+    {
+      "kind": "tests",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-e",
+        "-c",
+        "source .venv/bin/activate\ncd libs/kotaemon\npytest"
+      ],
+      "declared_in": ".github/workflows/unit-test.yaml:114",
+      "has": "pytest",
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Run the core pytest suite from libs/kotaemon using the workspace's activated environment.",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--frozen",
+            "--no-cache"
+          ],
+          "declared_in": ".github/workflows/unit-test.yaml:93"
+        }
+      ],
+      "env": {
+        "THEFLOW_TEMP_PATH": "./tmp"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Poppler utilities and development headers, Tesseract",
+            "at": ".github/workflows/unit-test.yaml:107"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/unit-test.yaml:111",
+        ".github/workflows/unit-test.yaml:113"
+      ]
     }
-   ],
-   "env": {
-    "THEFLOW_TEMP_PATH": "./tmp"
-   },
-   "needs": {
-    "tools": [
-     {
-      "name": "Poppler utilities and development headers, Tesseract",
-      "at": ".github/workflows/unit-test.yaml:107"
-     }
-    ]
-   },
-   "also_in": [
-    ".github/workflows/unit-test.yaml:111",
-    ".github/workflows/unit-test.yaml:113"
-   ]
-  }
- ],
- "environment": [
-  {
-   "name": "THEFLOW_TEMP_PATH",
-   "secret": false,
-   "required": false,
-   "read_in": [
-    ".github/workflows/unit-test.yaml:114"
-   ],
-   "default_in": ".github/workflows/unit-test.yaml:10",
-   "units": [
-    "kotaemon"
-   ],
-   "used_for": [
-    "tests"
-   ],
-   "what": "Test temporary path used by the CI workflow."
-  },
-  {
-   "name": "GRADIO_SERVER_NAME",
-   "secret": false,
-   "required": false,
-   "read_in": [
-    "launch.sh:3"
-   ],
-   "default_in": "launch.sh:4",
-   "units": [
-    "kotaemon-app"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "what": "Gradio server bind address, set explicitly in the Docker examples."
-  },
-  {
-   "name": "GRADIO_SERVER_PORT",
-   "secret": false,
-   "required": false,
-   "read_in": [
-    "launch.sh:6"
-   ],
-   "default_in": "launch.sh:7",
-   "units": [
-    "kotaemon-app"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "what": "Gradio server port used by Docker; documented as 7860."
-  },
-  {
-   "name": "GRADIO_TEMP_DIR",
-   "secret": false,
-   "required": false,
-   "read_in": [
-    "app.py:7"
-   ],
-   "default_in": "app.py:10",
-   "units": [
-    "kotaemon-app"
-   ],
-   "used_for": [
-    "starts"
-   ],
-   "what": "Directory made available for Gradio temporary files."
-  }
- ],
- "logins": [],
- "gaps": [
-  {
-   "class": "no_debug",
-   "unit": "kotaemon-app",
-   "what": "No standalone debugger configuration is declared.",
-   "why": "The README describes Python and Docker startup. CI invokes pytest for the core package."
-  },
-  {
-   "class": "not_started",
-   "unit": "ktem",
-   "what": "The Gradio package is bootstrapped by root app.py.",
-   "why": "The package defines the UI components rather than a separate development process."
-  },
-  {
-   "class": "outside_repository",
-   "unit": null,
-   "what": "Optional external model and SSO accounts are configured separately.",
-   "why": "The native launch may start before providers are configured. The command inventory represents the documented default web startup."
-  }
- ]
+  ],
+  "environment": [
+    {
+      "name": "THEFLOW_TEMP_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/unit-test.yaml:114"
+      ],
+      "default_in": ".github/workflows/unit-test.yaml:10",
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Test temporary path used by the CI workflow."
+    },
+    {
+      "name": "GRADIO_SERVER_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "launch.sh:3"
+      ],
+      "default_in": "launch.sh:4",
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Gradio server bind address, set explicitly in the Docker examples."
+    },
+    {
+      "name": "GRADIO_SERVER_PORT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "launch.sh:6"
+      ],
+      "default_in": "launch.sh:7",
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Gradio server port used by Docker; documented as 7860."
+    },
+    {
+      "name": "GRADIO_TEMP_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "app.py:7"
+      ],
+      "default_in": "app.py:10",
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Directory made available for Gradio temporary files."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_debug",
+      "unit": "kotaemon-app",
+      "what": "No standalone debugger configuration is declared.",
+      "why": "The README describes Python and Docker startup. CI invokes pytest for the core package."
+    },
+    {
+      "class": "not_started",
+      "unit": "ktem",
+      "what": "The Gradio package is bootstrapped by root app.py.",
+      "why": "The package defines the UI components rather than a separate development process."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "Optional external model and SSO accounts are configured separately.",
+      "why": "The native launch may start before providers are configured. The command inventory represents the documented default web startup."
+    }
+  ]
 }

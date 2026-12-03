@@ -159,8 +159,7 @@
       "declared_in": ".github/workflows/build-docs.yml:69",
       "has": "uv run ./scripts/docs.py build",
       "what": "Builds the Zensical documentation.",
-      "in_daodan": "not measured",
-      "surface": "web"
+      "in_daodan": "not measured"
     },
     {
       "kind": "builds",

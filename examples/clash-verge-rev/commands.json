@@ -122,7 +122,6 @@
         ]
       },
       "interface": "Tauri desktop application",
-      "surface": "desktop",
       "whole_system": true
     },
     {
@@ -166,7 +165,6 @@
         ]
       },
       "interface": "Tauri desktop application",
-      "surface": "desktop",
       "whole_system": true
     },
     {
@@ -208,7 +206,6 @@
         ]
       },
       "interface": "Tauri desktop application",
-      "surface": "desktop",
       "whole_system": true
     },
     {
@@ -546,7 +543,6 @@
       "has": "tsrs -p . --noEmit && vite build",
       "what": "Type checks the frontend and emits the renderer bundle to dist.",
       "in_daodan": "not measured",
-      "surface": "web",
       "interface": "React webview",
       "also_in": [
         "src-tauri/tauri.conf.json:24"
@@ -589,7 +585,6 @@
       "has": "tauri build",
       "what": "Builds the Tauri desktop bundle. Tauri runs the renderer build before packaging.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "interface": "Tauri desktop application",
       "also_in": [
         "CONTRIBUTING.md:104",
@@ -651,7 +646,6 @@
       "has": "tauri build -- --profile fast-release",
       "what": "Builds the desktop application with the Cargo fast-release profile for a shorter iteration.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "interface": "Tauri desktop application",
       "also_in": [
         "CONTRIBUTING.md:110"
@@ -712,7 +706,6 @@
       "has": "tauri build --bundles app --config src-tauri/tauri.macos.debug.conf.json",
       "what": "Builds the macOS app bundle with the dedicated debug packaging override.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "interface": "Tauri desktop application",
       "before": [
         {
@@ -773,7 +766,6 @@
       "has": "pnpm build --target",
       "what": "Builds a Linux ARM release bundle for the CI matrix target.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "interface": "Tauri desktop application",
       "before": [
         {
@@ -1011,7 +1003,6 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "surface": "desktop",
       "argv": [],
       "launcher": {
         "tool": "tauri-apps/tauri-action@v1.0.0",
@@ -1029,7 +1020,6 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "surface": "windows",
       "argv": [],
       "launcher": {
         "tool": "tauri-apps/tauri-action@v1.0.0",

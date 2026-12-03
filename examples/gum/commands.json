@@ -159,8 +159,7 @@
       ],
       "why": "Uses the conventional Go tool invocation for the pinned main module and its checked-in source.",
       "what": "Builds the local terminal CLI executable.",
-      "in_daodan": "not measured",
-      "surface": "tui"
+      "in_daodan": "not measured"
     },
     {
       "kind": "tests",

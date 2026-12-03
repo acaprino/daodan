@@ -71,8 +71,7 @@
       "declared_in": "Makefile:6",
       "has": "go build -gcflags='all=-N -l'",
       "what": "Builds the TUI binary with compiler optimizations disabled.",
-      "in_daodan": "not measured",
-      "surface": "tui"
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -221,7 +220,6 @@
       "has": "GOOS=linux go build",
       "what": "Cross-compiles the LazyGit TUI for linux.",
       "in_daodan": "not measured",
-      "surface": "tui",
       "note": "The CI shell sets GOOS=linux for this invocation."
     },
     {
@@ -238,7 +236,6 @@
       "has": "GOOS=windows go build",
       "what": "Cross-compiles the LazyGit TUI for windows.",
       "in_daodan": "not measured",
-      "surface": "tui",
       "note": "The CI shell sets GOOS=windows for this invocation."
     },
     {
@@ -255,7 +252,6 @@
       "has": "GOOS=darwin go build",
       "what": "Cross-compiles the LazyGit TUI for darwin.",
       "in_daodan": "not measured",
-      "surface": "tui",
       "note": "The CI shell sets GOOS=darwin for this invocation."
     }
   ],

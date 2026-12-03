@@ -1427,7 +1427,7 @@
       },
       {
         "module": "@mantine/mcp-server",
-        "at": "packages/@mantine/mcp-server/src/tools.test.ts:1"
+        "at": "packages/@mantine/mcp-server/src/tools.test.ts:49"
       }
     ]
   },

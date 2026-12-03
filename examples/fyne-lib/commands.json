@@ -155,7 +155,6 @@
       "has": "go build -tags mobile",
       "what": "Compiles the mobile-tagged demo on the Ubuntu CI host.",
       "in_daodan": "not measured",
-      "surface": "desktop",
       "env": {
         "CC": "clang",
         "CGO_LDFLAGS": "-fuse-ld=lld",
@@ -185,7 +184,6 @@
       "has": "go build",
       "what": "Compiles the demo to a browser WebAssembly binary.",
       "in_daodan": "not measured",
-      "surface": "web",
       "env": {
         "GOOS": "js",
         "GOARCH": "wasm"

@@ -101,7 +101,6 @@
       "from_docs": true,
       "whole_system": true,
       "interface": "Pot desktop",
-      "surface": "desktop",
       "before": [
         {
           "root": ".",
@@ -156,7 +155,6 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "surface": "webview",
       "before": [
         {
           "root": ".",
@@ -188,7 +186,6 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "whole_system": true,
-      "surface": "windows",
       "before": [
         {
           "root": ".",

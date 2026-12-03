@@ -135,8 +135,7 @@
           ],
           "declared_in": ".github/workflows/ci.yml:24"
         }
-      ],
-      "surface": "web"
+      ]
     },
     {
       "unit": "playground",

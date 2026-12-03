@@ -183,7 +183,6 @@
           "declared_in": "README.md:170"
         }
       ],
-      "surface": "desktop",
       "declared_in": ".github/workflows/cicd.yaml:318",
       "has": "uv run poe bundle",
       "note": "The tagged release job builds native bundles on macOS, Windows and Ubuntu."
@@ -255,8 +254,7 @@
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured",
-      "surface": "desktop"
+      "in_daodan": "not measured"
     }
   ],
   "environment": [

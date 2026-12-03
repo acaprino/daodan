@@ -407,7 +407,6 @@
       "what": "Runs the CTk, CTkToplevel and CTkButton test harnesses sequentially.",
       "in_daodan": "not measured",
       "interface": "Desktop examples and showroom",
-      "surface": "desktop",
       "runner": "python",
       "scope": "unit",
       "needs": {
@@ -452,7 +451,6 @@
       "what": "Exercises CTk geometry, scaling, appearance mode and iconification.",
       "in_daodan": "not measured",
       "interface": "Desktop examples and showroom",
-      "surface": "desktop",
       "runner": "python",
       "scope": "unit",
       "needs": {
@@ -497,7 +495,6 @@
       "what": "Exercises window iconification with a button.",
       "in_daodan": "not measured",
       "interface": "Desktop examples and showroom",
-      "surface": "desktop",
       "runner": "python",
       "scope": "unit",
       "needs": {
@@ -542,7 +539,6 @@
       "what": "Checks CTkEntry configuration and StringVar binding in a window that needs closing.",
       "in_daodan": "not measured",
       "interface": "Desktop examples and showroom",
-      "surface": "desktop",
       "runner": "python",
       "scope": "unit",
       "needs": {

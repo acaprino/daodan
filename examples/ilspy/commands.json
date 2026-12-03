@@ -159,7 +159,6 @@
       "what": "Builds the full solution in Debug unless an alternate configuration is passed.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "surface": "desktop",
       "needs": {
         "tools": [
           {
@@ -190,7 +189,6 @@
       "in_daodan": "not measured",
       "whole_system": true,
       "from_docs": true,
-      "surface": "desktop",
       "needs": {
         "tools": [
           {
@@ -457,7 +455,6 @@
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
-      "surface": "desktop",
       "env": {
         "BuildPlatform": "Any CPU"
       },
@@ -506,7 +503,6 @@
       "what": "Builds the filtered desktop solution in Release.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "surface": "desktop",
       "before": [
         {
           "root": ".",
@@ -579,7 +575,6 @@
       "in_daodan": "not measured",
       "whole_system": true,
       "shell": true,
-      "surface": "desktop",
       "before": [
         {
           "root": ".",
@@ -1337,8 +1332,7 @@
           ],
           "declared_in": ".github/workflows/build-ilspy.yml:185"
         }
-      ],
-      "surface": "windows"
+      ]
     },
     {
       "kind": "builds",
@@ -1384,8 +1378,7 @@
           ],
           "declared_in": ".github/workflows/build-ilspy.yml:185"
         }
-      ],
-      "surface": "windows"
+      ]
     },
     {
       "kind": "builds",
@@ -1418,7 +1411,6 @@
           }
         ]
       },
-      "surface": "desktop",
       "shell": true
     },
     {

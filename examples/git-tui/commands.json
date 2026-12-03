@@ -194,7 +194,6 @@
       "what": "Builds and installs the binary into the CMake installation prefix on a Make-based system.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "tui",
       "before": [
         {
           "root": ".",
@@ -247,7 +246,6 @@
       "has": "cmake --build . --target git-tui",
       "what": "Compiles the application in the CI Debug matrix.",
       "in_daodan": "not measured",
-      "surface": "tui",
       "before": [
         {
           "root": ".",
@@ -302,7 +300,6 @@
       "has": "cmake --build . --target package --config Release",
       "what": "Runs the build-system packaging target to produce release artifacts using CPack.",
       "in_daodan": "not measured",
-      "surface": "tui",
       "before": [
         {
           "root": ".",

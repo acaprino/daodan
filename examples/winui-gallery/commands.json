@@ -118,7 +118,6 @@
       "in_daodan": "not measured",
       "from_docs": true,
       "whole_system": true,
-      "surface": "windows",
       "before": [
         {
           "root": ".",

@@ -33,7 +33,6 @@
       "has": "./build.sh",
       "what": "Builds the spf binary on a Unix host.",
       "in_daodan": "not measured",
-      "surface": "tui",
       "from_docs": true,
       "note": "Uses a compatible Go toolchain; the script sets CGO_ENABLED as needed."
     },
@@ -53,7 +52,6 @@
       "has": "go build -o bin/spf.exe",
       "what": "Builds the Windows executable.",
       "in_daodan": "not measured",
-      "surface": "windows",
       "from_docs": true
     },
     {
@@ -260,7 +258,6 @@
       "has": "pnpm build",
       "what": "Builds the documentation and Pagefind search index.",
       "in_daodan": "not measured",
-      "surface": "web",
       "note": "CI requires release tags for the versioned documentation sync."
     }
   ],

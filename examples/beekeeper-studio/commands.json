@@ -349,8 +349,7 @@
         ".github/workflows/e2e-smoke-test.yml:97"
       ],
       "what": "Builds UI Kit dependency, esbuild main/preload/utility bundles, and Vite production renderer bundle.",
-      "in_daodan": "not measured",
-      "surface": "desktop"
+      "in_daodan": "not measured"
     },
     {
       "kind": "builds",
@@ -370,8 +369,7 @@
         ".github/workflows/studio-build-non-production.yml:116"
       ],
       "what": "Builds application bundles and packages platform desktop installers via electron-builder.",
-      "in_daodan": "not measured",
-      "surface": "desktop"
+      "in_daodan": "not measured"
     },
     {
       "kind": "builds",
@@ -388,7 +386,6 @@
       "what": "Runs the desktop packaging build from the workspace root.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "surface": "desktop",
       "before": [
         {
           "root": ".",
@@ -425,7 +422,6 @@
       "has": "\"build\": \"vite build\"",
       "what": "Builds the plain HTML UI Kit example with Vite.",
       "in_daodan": "not measured",
-      "surface": "web",
       "before": [
         {
           "root": "apps/ui-kit/examples/html",
@@ -451,7 +447,6 @@
       "has": "\"build\": \"vite build\"",
       "what": "Builds the React UI Kit example with Vite.",
       "in_daodan": "not measured",
-      "surface": "web",
       "before": [
         {
           "root": "apps/ui-kit/examples/react",

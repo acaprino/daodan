@@ -20,7 +20,6 @@
       "what": "Installs the published Windows app through Winget.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "windows",
       "interface": "Launcher window"
     },
     {
@@ -39,7 +38,6 @@
       "what": "Installs the published Windows app through Scoop.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "windows",
       "interface": "Launcher window"
     },
     {
@@ -58,7 +56,6 @@
       "what": "Installs the published Windows app through Chocolatey.",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "windows",
       "interface": "Launcher window"
     },
     {
@@ -209,7 +206,6 @@
       "what": "Builds the .NET 9 Windows solution and its bundled plugins using restored packages.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "surface": "windows",
       "needs": {
         "tools": [
           {
@@ -358,7 +354,6 @@
       "what": "Publishes a self-contained win-x64 build, creates the Squirrel installer and produces the portable ZIP.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "surface": "windows",
       "before": [
         {
           "root": ".",

@@ -198,8 +198,7 @@
             "at": "Makefile:19"
           }
         ]
-      },
-      "surface": "tui"
+      }
     },
     {
       "kind": "builds",
@@ -226,8 +225,7 @@
             "at": "Makefile:44"
           }
         ]
-      },
-      "surface": "tui"
+      }
     },
     {
       "kind": "starts",

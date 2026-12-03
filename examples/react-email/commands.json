@@ -264,7 +264,6 @@
       "root": "apps/demo",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "surface": "web",
       "before": [
         {
           "root": ".",
@@ -486,7 +485,6 @@
       "root": "apps/web",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "surface": "web",
       "before": [
         {
           "root": ".",

@@ -588,7 +588,7 @@
     "test": [
       {
         "module": "ShareX",
-        "at": "Scripts/Test-ResxTools.ps1:1",
+        "at": "Scripts/Test-ResxTools.ps1:15",
         "name": "Resource tooling tests"
       }
     ]
