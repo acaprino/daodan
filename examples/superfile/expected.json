@@ -1,0 +1,378 @@
+{
+  "languages": [
+    {
+      "path": "main.go",
+      "language": "Go"
+    },
+    {
+      "path": "src/internal/model.go",
+      "language": "Go"
+    },
+    {
+      "path": "testsuite/main.py",
+      "language": "Python"
+    },
+    {
+      "path": "website/package.json",
+      "language": "JSON"
+    },
+    {
+      "path": "website/src/pages/index.astro",
+      "language": "Astro"
+    },
+    {
+      "path": ".github/workflows/superfile-build-test.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "README.md",
+      "language": "Markdown"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "why": "documentation"
+    }
+  ],
+  "units": [
+    {
+      "name": "github.com/yorukot/superfile",
+      "kind": "go-module",
+      "root": ".",
+      "manifest": "go.mod",
+      "source_roots": [
+        ".",
+        "src"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "main.go"
+        ]
+      }
+    },
+    {
+      "name": "superfile-website",
+      "kind": "npm-package",
+      "root": "website",
+      "manifest": "website/package.json",
+      "source_roots": [
+        "website/src",
+        "website/scripts"
+      ],
+      "depends_on": [],
+      "config": {}
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "go",
+      "version": "1.26.0",
+      "declared_in": "go.mod#go"
+    },
+    {
+      "tool": "node",
+      "version": "22",
+      "declared_in": ".github/workflows/website-ci.yml#L49"
+    },
+    {
+      "tool": "pnpm",
+      "version": "10.34.9",
+      "declared_in": "website/package.json#packageManager"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "charm.land/bubbles/v2",
+      "declared": "v2.2.1",
+      "resolved": "v2.2.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "charm.land/bubbletea/v2",
+      "declared": "v2.1.2",
+      "resolved": "v2.1.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "charm.land/lipgloss/v2",
+      "declared": "v2.1.1",
+      "resolved": "v2.1.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/adrg/xdg",
+      "declared": "v0.5.3",
+      "resolved": "v0.5.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/alecthomas/chroma/v2",
+      "declared": "v2.27.0",
+      "resolved": "v2.27.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/atotto/clipboard",
+      "declared": "v0.1.4",
+      "resolved": "v0.1.4",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/barasher/go-exiftool",
+      "declared": "v1.10.0",
+      "resolved": "v1.10.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/charmbracelet/x/ansi",
+      "declared": "v0.11.10",
+      "resolved": "v0.11.10",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/fatih/color",
+      "declared": "v1.19.0",
+      "resolved": "v1.19.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/fvbommel/sortorder",
+      "declared": "v1.2.1",
+      "resolved": "v1.2.1",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/lazysegtree/go-zoxide",
+      "declared": "v0.1.0",
+      "resolved": "v0.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/lithammer/shortuuid",
+      "declared": "v3.0.0+incompatible",
+      "resolved": "v3.0.0+incompatible",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/muesli/termenv",
+      "declared": "v0.16.0",
+      "resolved": "v0.16.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/reinhrst/fzf-lib",
+      "declared": "v0.9.0",
+      "resolved": "v0.9.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/shirou/gopsutil/v4",
+      "declared": "v4.26.10",
+      "resolved": "v4.26.10",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/stretchr/testify",
+      "declared": "v1.12.1",
+      "resolved": "v1.12.1",
+      "scope": "test",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/urfave/cli/v3",
+      "declared": "v3.13.0",
+      "resolved": "v3.13.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "golang.org/x/image",
+      "declared": "v0.48.0",
+      "resolved": "v0.48.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "golang.org/x/mod",
+      "declared": "v0.42.0",
+      "resolved": "v0.42.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "golift.io/xtractr",
+      "declared": "v0.9.0",
+      "resolved": "v0.9.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "@astrojs/markdown-remark",
+      "declared": "^7.3.10",
+      "resolved": "7.3.10",
+      "scope": "runtime",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "@astrojs/mdx",
+      "declared": "^8.1.6",
+      "resolved": "8.1.6",
+      "scope": "runtime",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "@astrojs/sitemap",
+      "declared": "^3.4.1",
+      "resolved": "3.7.6",
+      "scope": "runtime",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "@lucide/astro",
+      "declared": "^1.14.0",
+      "resolved": "1.77.0",
+      "scope": "runtime",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "astro",
+      "declared": "^7.0.0",
+      "resolved": "7.4.13",
+      "scope": "runtime",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "remark-directive",
+      "declared": "^4.0.0",
+      "resolved": "4.0.0",
+      "scope": "runtime",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "sharp",
+      "declared": "^0.35.0",
+      "resolved": "0.35.5",
+      "scope": "runtime",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "unist-util-visit",
+      "declared": "^5.1.0",
+      "resolved": "5.2.0",
+      "scope": "runtime",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "pagefind",
+      "declared": "^1.5.2",
+      "resolved": "1.6.0",
+      "scope": "dev",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "prettier",
+      "declared": "^3.8.3",
+      "resolved": "3.10.1",
+      "scope": "dev",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "prettier-plugin-astro",
+      "declared": "^0.14.1",
+      "resolved": "0.14.1",
+      "scope": "dev",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "prettier-plugin-organize-imports",
+      "declared": "^4.3.0",
+      "resolved": "4.3.0",
+      "scope": "dev",
+      "declared_in": "website/package.json"
+    },
+    {
+      "unit": "superfile-website",
+      "name": "prettier-plugin-packagejson",
+      "declared": "^3.0.2",
+      "resolved": "3.1.0",
+      "scope": "dev",
+      "declared_in": "website/package.json"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Bubble Tea",
+      "unit": "github.com/yorukot/superfile",
+      "evidence": "go.mod#L7"
+    },
+    {
+      "name": "Astro",
+      "unit": "superfile-website",
+      "evidence": "website/package.json"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": "The application uses a terminal and a local filesystem. The documentation website is a separate build."
+  },
+  "traps": [
+    "go.sum records checksums, and is not a dependency lockfile.",
+    "The Python integration harness is invoked by the Go app development script.",
+    "The website uses its own package and pnpm lockfile, independently of the Go module."
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "pyfa",
+  "modules": [
+    {
+      "name": "pyfa",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "tool": "uv",
+      "lockfile": "uv.lock",
+      "languages": [
+        "python"
+      ],
+      "technologies": [
+        "python",
+        "uv",
+        "wxpython",
+        "sqlalchemy",
+        "sqlite",
+        "matplotlib",
+        "pyinstaller",
+        "pytest"
+      ]
+    }
+  ],
+  "module_edges": [],
+  "externals": [
+    {
+      "name": "EVE Online ESI",
+      "type": "servizio o API",
+      "used_by": [
+        "service/esiAccess.py:325",
+        "service/esiAccess.py:331"
+      ]
+    },
+    {
+      "name": "EVE Single Sign-On",
+      "type": "servizio o API",
+      "used_by": [
+        "gui/ssoLogin.py:69"
+      ]
+    },
+    {
+      "name": "Crowdin",
+      "registry": "crowdin",
+      "type": "servizio o API",
+      "used_by": [
+        "scripts/dump_crowdin_progress.py:46"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/build.yml:1"
+      ]
+    }
+  ],
+  "entry_points": {
+    "main": [
+      {
+        "module": "pyfa",
+        "at": "pyfa.py:176",
+        "name": "Desktop fitting editor"
+      },
+      {
+        "module": "pyfa",
+        "at": "db_update.py:994",
+        "name": "Game data builder"
+      },
+      {
+        "module": "pyfa",
+        "at": "scripts/compile_lang.py:14",
+        "name": "Translation compiler"
+      }
+    ],
+    "test": [
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_eos/test_utils/test_stats.py:18"
+      },
+      {
+        "module": "pyfa",
+        "at": "tests/test_modules/test_eos/test_saveddata/test_fit_2.py:14"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "service/esiAccess.py:325",
+      "to": "EVE Online ESI",
+      "kind": "HTTP GET",
+      "operation": "Fetch skills for the authorized character"
+    },
+    {
+      "caller": "service/esiAccess.py:331",
+      "to": "EVE Online ESI",
+      "kind": "HTTP GET",
+      "operation": "Fetch fittings for the authorized character"
+    },
+    {
+      "caller": "scripts/dump_crowdin_progress.py:46",
+      "to": "Crowdin",
+      "kind": "HTTP GET",
+      "operation": "Fetch translation completion metadata when configured"
+    }
+  ],
+  "stores": {
+    "SQLite game data": {
+      "kind": "SQLite",
+      "declared_in": "db_update.py:38",
+      "reads": [
+        "eos/db/__init__.py:56",
+        "service/fit.py:188"
+      ],
+      "writes": [
+        "db_update.py:987"
+      ]
+    },
+    "Saved fittings and characters": {
+      "kind": "SQLite",
+      "declared_in": "config.py:185",
+      "reads": [
+        "eos/db/saveddata/queries.py:213"
+      ],
+      "writes": [
+        "service/fit.py:199",
+        "service/port/port.py:171"
+      ]
+    },
+    "Bundled reference dataset": {
+      "kind": "versioned JSON",
+      "declared_in": "db_update.py:39",
+      "reads": [
+        "db_update.py:104"
+      ],
+      "writes": []
+    }
+  },
+  "config": [
+    {
+      "name": "Python version selection",
+      "at": ".python-version:1"
+    },
+    {
+      "name": "Alternative wxPython groups",
+      "at": "pyproject.toml:51"
+    },
+    {
+      "name": "Release version file",
+      "at": "version.yml:1"
+    },
+    {
+      "name": "Default saved data path",
+      "at": "config.py:116"
+    },
+    {
+      "name": "Application debug logging flag",
+      "at": "pyfa.py:71"
+    },
+    {
+      "name": "AppImage packaging recipe",
+      "at": "dist_assets/linux/AppImageBuilder.yml:1"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "No public application server routes",
+      "why": "Pyfa is a desktop program. The optional EVE sign-in dialog may use a local browser callback; fitting is performed in the local process."
+    }
+  ]
+}

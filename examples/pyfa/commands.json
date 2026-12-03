@@ -1,0 +1,996 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "pyfa",
+  "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Prepare the project environment from uv.lock using the default dev and wx-source groups. Linux source builds require wxWidgets build dependencies.",
+      "in_daodan": "not measured",
+      "declared_in": "CONTRIBUTING.md:21",
+      "has": "uv sync",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--no-default-groups",
+        "--group",
+        "dev",
+        "--group",
+        "wx-binary"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Use the documented binary wxPython dependency alternative with the dev group. Its Linux wheel is built for Ubuntu 22.04.",
+      "in_daodan": "not measured",
+      "declared_in": "CONTRIBUTING.md:36",
+      "has": "uv sync --no-default-groups --group dev --group wx-binary",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "scripts/compile_lang.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Compile language catalogue files for the desktop UI.",
+      "in_daodan": "not measured",
+      "declared_in": "CONTRIBUTING.md:41",
+      "has": "uv run python scripts/compile_lang.py",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:21"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/build.yml:61",
+        ".github/workflows/build.yml:113",
+        ".github/workflows/build.yml:182"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "db_update.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Generate eve.db from bundled static game data. This is separate from the per-user saved fittings database.",
+      "in_daodan": "not measured",
+      "declared_in": "CONTRIBUTING.md:42",
+      "has": "uv run python db_update.py",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:21"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/build.yml:63",
+        ".github/workflows/build.yml:115",
+        ".github/workflows/build.yml:184"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "pyfa.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Open the desktop fitting editor from the development checkout.",
+      "in_daodan": "not measured",
+      "declared_in": "CONTRIBUTING.md:47",
+      "has": "uv run python pyfa.py",
+      "from_docs": true,
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:21"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "python",
+            "scripts/compile_lang.py"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:41"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "python",
+            "db_update.py"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive desktop session with wxPython",
+            "at": "gui/app.py:10"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Desktop fitting editor"
+    },
+    {
+      "kind": "debug",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "pyfa.py",
+        "--debug"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "what": "Open the desktop app with its CLI debug logging enabled.",
+      "in_daodan": "not measured",
+      "rests_on": [
+        "CONTRIBUTING.md:47",
+        "pyfa.py:71",
+        "pyfa.py:118"
+      ],
+      "why": "Combine the documented source launch with the declared debug-log flag.",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:21"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "python",
+            "scripts/compile_lang.py"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:41"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "python",
+            "db_update.py"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ],
+        "devices": [
+          {
+            "name": "Interactive desktop session with wxPython",
+            "at": "gui/app.py:10"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Desktop fitting editor"
+    },
+    {
+      "kind": "tests",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--with",
+        "pytest",
+        "python",
+        "-m",
+        "pytest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the checkout’s documented pytest suite with pytest supplied for this run.",
+      "in_daodan": "not measured",
+      "declared_in": "CONTRIBUTING.md:87",
+      "has": "uv run --with pytest python -m pytest",
+      "from_docs": true,
+      "runner": "pytest",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--frozen",
+        "--no-default-groups",
+        "--group",
+        "wx-binary"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Prepare the Ubuntu AppImage job with the pinned Ubuntu 22.04 wxPython wheel.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:55",
+      "has": "uv sync --frozen --no-default-groups --group wx-binary",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--frozen",
+        "--no-default-groups",
+        "--group",
+        "packaging",
+        "--group",
+        "wx-binary",
+        "--python",
+        "${{ steps.python.outputs.python-path }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Prepare packaging and binary wxPython for the Windows x64 Python interpreter chosen by the workflow.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:107",
+      "has": "--group packaging --group wx-binary --python",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "sync",
+        "--frozen",
+        "--no-default-groups",
+        "--group",
+        "packaging",
+        "--group",
+        "wx-binary",
+        "--python-platform",
+        "${{ matrix.platform }}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Prepare packaging and binary wxPython using the job matrix platform to select macOS wheels.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:178",
+      "has": "--group packaging --group wx-binary --python-platform",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-B",
+        "scripts/dump_crowdin_progress.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Attempt to fetch translation progress summaries. The script skips the fetch when the CI credential reference is absent.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:62",
+      "has": "uv run --no-sync python -B scripts/dump_crowdin_progress.py",
+      "also_in": [
+        ".github/workflows/build.yml:114",
+        ".github/workflows/build.yml:183"
+      ],
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync",
+            "--frozen",
+            "--no-default-groups",
+            "--group",
+            "wx-binary"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:55"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "export",
+        "--frozen",
+        "--no-default-groups",
+        "--group",
+        "wx-binary",
+        "--no-hashes",
+        "--format",
+        "requirements-txt",
+        "-o",
+        "requirements-appimage.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Export the pinned Linux wheel group for installation within the AppImage preparation recipe.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:60",
+      "has": "--format requirements-txt -o requirements-appimage.txt",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync",
+            "--frozen",
+            "--no-default-groups",
+            "--group",
+            "wx-binary"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:55"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "./appimage-builder-x86_64.AppImage",
+        "--recipe",
+        "dist_assets/linux/AppImageBuilder.yml"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the Linux x86-64 AppImage from the prepared AppDir using the configured Ubuntu recipe.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:74",
+      "has": "--recipe dist_assets/linux/AppImageBuilder.yml",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync",
+            "--frozen",
+            "--no-default-groups",
+            "--group",
+            "wx-binary"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:55"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "-B",
+            "db_update.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:63"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          },
+          {
+            "name": "AppImage Builder and prepared AppDir",
+            "at": ".github/workflows/build.yml:69"
+          }
+        ],
+        "env": [
+          {
+            "name": "APPIMAGE_EXTRACT_AND_RUN",
+            "at": ".github/workflows/build.yml:30"
+          },
+          {
+            "name": "PYFA_VERSION",
+            "at": ".github/workflows/build.yml:65"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-m",
+        "PyInstaller",
+        "--clean",
+        "-y",
+        "pyfa.spec"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build the Windows desktop executable directory used by the installer and portable zip.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:122",
+      "has": "python -m PyInstaller --clean -y pyfa.spec",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync",
+            "--frozen",
+            "--no-default-groups",
+            "--group",
+            "packaging",
+            "--group",
+            "wx-binary",
+            "--python",
+            "${{ steps.python.outputs.python-path }}"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:107"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "db_update.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:115"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          },
+          {
+            "name": "PyInstaller packaging group",
+            "at": "pyproject.toml:36"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "ISCC.exe",
+        "dist_assets/win/pyfa-setup.iss",
+        "/dMyAppVersion=$appVersion",
+        "/dMyAppDir=$env:GITHUB_WORKSPACE\\dist\\pyfa",
+        "/dMyOutputDir=$env:GITHUB_WORKSPACE",
+        "/dMyOutputFile=pyfa-$env:PYFA_VERSION-win"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Package the prepared Windows PyInstaller output into the checked-in Inno Setup installer recipe.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:126",
+      "has": "Inno Setup 6\\ISCC.exe",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "-m",
+            "PyInstaller",
+            "--clean",
+            "-y",
+            "pyfa.spec"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:122"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Inno Setup 6",
+            "at": ".github/workflows/build.yml:126"
+          }
+        ],
+        "env": [
+          {
+            "name": "PYFA_VERSION",
+            "at": ".github/workflows/build.yml:117"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-m",
+        "PyInstaller",
+        "-y",
+        "--clean",
+        "dist_assets/mac/pyfa.spec"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Build a native Pyfa application bundle for each macOS architecture in the CI matrix.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:190",
+      "has": "python -m PyInstaller -y --clean dist_assets/mac/pyfa.spec",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync",
+            "--frozen",
+            "--no-default-groups",
+            "--group",
+            "packaging",
+            "--group",
+            "wx-binary",
+            "--python-platform",
+            "${{ matrix.platform }}"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:178"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "db_update.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:184"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          },
+          {
+            "name": "PyInstaller packaging group",
+            "at": "pyproject.toml:36"
+          }
+        ],
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": ".github/workflows/build.yml:160"
+          }
+        ]
+      }
+    }
+  ],
+  "environment": [
+    {
+      "name": "CROWDIN_API_KEY",
+      "what": "CI secret reference for optional translation progress lookup. The script exits successfully when it is absent.",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "scripts/dump_crowdin_progress.py:11"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build.yml:19"
+        }
+      ]
+    },
+    {
+      "name": "CROWDIN_PROJECT_ID",
+      "what": "Optional translation-project ID override. The metadata script can find its configured project when unset.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/dump_crowdin_progress.py:53"
+      ],
+      "default_in": "scripts/dump_crowdin_progress.py:55",
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "variable",
+          "at": ".github/workflows/build.yml:20"
+        }
+      ]
+    },
+    {
+      "name": "PYFA_VERSION",
+      "what": "Packaged release version derived by dump_version.py and supplied to the platform artifact names.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "dist_assets/linux/AppImageBuilder.yml:10",
+        ".github/workflows/build.yml:130",
+        ".github/workflows/build.yml:227"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build.yml:65"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build.yml:117"
+        },
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build.yml:186"
+        }
+      ]
+    },
+    {
+      "name": "APPIMAGE_TOOL",
+      "what": "The Linux job names the downloaded AppImage Builder binary before executing it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:69",
+        ".github/workflows/build.yml:74"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build.yml:28"
+        }
+      ]
+    },
+    {
+      "name": "APPIMAGE_EXTRACT_AND_RUN",
+      "what": "The Linux job extracts and runs AppImage tools without depending on FUSE at launch.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:30"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build.yml:30"
+        }
+      ]
+    },
+    {
+      "name": "MACOSX_DEPLOYMENT_TARGET",
+      "what": "The macOS job targets version 12.0 and checks that bundled binaries do not require a newer system.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:214"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build.yml:160"
+        }
+      ]
+    },
+    {
+      "name": "UV_PYTHON_PREFERENCE",
+      "what": "The macOS packaging job chooses uv-managed interpreter distributions.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:163",
+        ".github/workflows/build.yml:178"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build.yml:163"
+        }
+      ]
+    }
+  ],
+  "logins": [
+    {
+      "method": "external provider",
+      "unit": "pyfa",
+      "interface": "EVE account connection",
+      "account": {
+        "from": "external"
+      },
+      "at": "gui/ssoLogin.py:25",
+      "has": "EVE Single Sign-On",
+      "what": "Connect an existing EVE account for optional character or fitting import."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "not_established",
+      "what": "Complete legacy fixture-backed test run",
+      "why": "The documented command is available, but legacy tests request fixtures such as DB and RifterFit that have no matching definition in the pinned checkout."
+    },
+    {
+      "class": "outside_repository",
+      "what": "EVE account provisioning",
+      "why": "An existing account is optional for ESI imports. Core local fit creation and simulation use the local data."
+    }
+  ]
+}

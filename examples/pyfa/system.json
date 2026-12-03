@@ -1,0 +1,854 @@
+{
+  "case": "pyfa",
+  "root": "pyfa",
+  "scope": "sistema",
+  "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Pyfa",
+      "type": "applicazione",
+      "what": "Desktop fitting simulator for EVE Online.",
+      "proof": [
+        {
+          "at": "pyproject.toml:5",
+          "has": "a ship fitting tool for EVE Online"
+        }
+      ],
+      "members": [
+        "."
+      ]
+    },
+    {
+      "name": "Fitting editor user",
+      "type": "attore",
+      "what": "Creates and compares game fittings, with optional character and fit import from an existing EVE account.",
+      "proof": [
+        {
+          "at": "service/fit.py:185",
+          "has": "def newFit("
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Desktop fitting editor",
+      "type": "applicazione",
+      "what": "wxPython desktop app opens the fitting frame and stays in the GUI message loop.",
+      "proof": [
+        {
+          "at": "pyfa.py:176",
+          "has": "pyfa.MainLoop()"
+        }
+      ],
+      "members": [
+        "pyfa.py",
+        "gui/app.py",
+        "gui/mainFrame.py",
+        "gui/builtinViews/fittingView.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Fitting statistics panel",
+      "type": "schermata",
+      "what": "Displays refreshed fitting statistics for the active fit, including resources, capacitor and other configured views.",
+      "proof": [
+        {
+          "at": "gui/statsPane.py:80",
+          "has": "view.refreshPanel(fit)"
+        }
+      ],
+      "members": [
+        "gui/statsPane.py",
+        "gui/builtinStatsViews"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Fitting service",
+      "type": "funzionalità",
+      "what": "Creates and loads saved fits, tracks selected characters and options, and requests recalculation after updates.",
+      "proof": [
+        {
+          "at": "service/fit.py:185",
+          "has": "def newFit("
+        }
+      ],
+      "members": [
+        "service/fit.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "EOS fitting calculator",
+      "type": "funzionalità",
+      "what": "EOS applies fitting effects and game attributes to the configured virtual hull, modules and other inputs.",
+      "proof": [
+        {
+          "at": "eos/saveddata/fit.py:993",
+          "has": "def calculateModifiedAttributes("
+        }
+      ],
+      "members": [
+        "eos/saveddata/fit.py",
+        "eos/modifiedAttributeDict.py",
+        "eos/effects.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Capacitor simulation",
+      "type": "funzionalità",
+      "what": "Runs the capacitor simulation using the configured fit and drain schedule.",
+      "proof": [
+        {
+          "at": "eos/saveddata/fit.py:1538",
+          "has": "sim = capSim.CapSimulator()"
+        }
+      ],
+      "members": [
+        "eos/capSim.py"
+      ],
+      "inside": "EOS fitting calculator"
+    },
+    {
+      "name": "Fit comparison graphs",
+      "type": "schermata",
+      "what": "Plots fitting characteristics, including the time series returned by the capacitor model.",
+      "proof": [
+        {
+          "at": "graphs/data/fitCapacitor/getter.py:33",
+          "has": "src.item.getCapSimData(startingCap=capAmountT0)"
+        }
+      ],
+      "members": [
+        "graphs"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "Fitting import and export",
+      "type": "funzionalità",
+      "what": "Detects and converts supported fitting formats, including EFT text and XML.",
+      "proof": [
+        {
+          "at": "service/port/port.py:214",
+          "has": "def importAuto("
+        }
+      ],
+      "members": [
+        "service/port"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "SQLite game data",
+      "type": "database",
+      "what": "Generated SQLite data contains ships, attributes, fitting effects and other game reference information.",
+      "proof": [
+        {
+          "at": "db_update.py:38",
+          "has": "DB_PATH = os.path.join(ROOT_DIR, 'eve.db')"
+        }
+      ],
+      "members": [
+        "eos/db/gamedata"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Saved fittings and characters",
+      "type": "database",
+      "what": "Separate user SQLite store holds local fittings and characters.",
+      "proof": [
+        {
+          "at": "config.py:185",
+          "has": "saveDB = os.path.join(savePath, \"saveddata.db\")"
+        }
+      ],
+      "members": [
+        "eos/db/saveddata"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Bundled reference dataset",
+      "type": "filesystem",
+      "what": "Versioned game reference JSON is shipped in the source checkout.",
+      "proof": [
+        {
+          "at": "db_update.py:39",
+          "has": "JSON_DIR = os.path.join(ROOT_DIR, 'staticdata')"
+        }
+      ],
+      "members": [
+        "staticdata"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Game data builder",
+      "type": "funzionalità",
+      "what": "Builds or refreshes the local game reference database from bundled source JSON.",
+      "proof": [
+        {
+          "at": "db_update.py:98",
+          "has": "eos.db.gamedata_meta.create_all("
+        }
+      ],
+      "members": [
+        "db_update.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Pytest suite",
+      "type": "funzionalità",
+      "what": "Repository instructions describe running pytest against checked-in tests.",
+      "proof": [
+        {
+          "at": "CONTRIBUTING.md:87",
+          "has": "uv run --with pytest python -m pytest"
+        }
+      ],
+      "members": [
+        "tests"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Platform artifacts",
+      "type": "funzionalità",
+      "what": "Build workflow packages Ubuntu AppImage, Windows binaries/installer and both macOS architectures.",
+      "proof": [
+        {
+          "at": ".github/workflows/build.yml:122",
+          "has": "python -m PyInstaller"
+        }
+      ],
+      "members": [
+        "pyfa.spec",
+        "dist_assets"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "what": "Builds release artifacts via platform jobs and records the generated release version.",
+      "proof": [
+        {
+          "at": ".github/workflows/build.yml:1",
+          "has": "name: Build"
+        }
+      ],
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "Platform packaging",
+      "mode": "GitHub Actions workflow"
+    },
+    {
+      "name": "Translation preparation",
+      "type": "funzionalità",
+      "what": "Compiles translations and optionally records Crowdin completion data at packaging time.",
+      "proof": [
+        {
+          "at": "scripts/compile_lang.py:14",
+          "has": "msgfmt.main()"
+        }
+      ],
+      "members": [
+        "scripts/compile_lang.py",
+        "scripts/dump_crowdin_progress.py"
+      ],
+      "inside": "Pyfa"
+    },
+    {
+      "name": "Crowdin",
+      "type": "servizio o API",
+      "what": "Optional localization status source checked by the packaging workflow.",
+      "proof": [
+        {
+          "at": "scripts/dump_crowdin_progress.py:46",
+          "has": "session.get("
+        }
+      ],
+      "position": "external",
+      "registry": "crowdin",
+      "family": "provider",
+      "role": "Localization progress reporting",
+      "mode": "HTTPS API when the CI credential reference resolves"
+    },
+    {
+      "name": "EVE account connection",
+      "type": "schermata",
+      "what": "Opens the EVE account login and provides optional character and fitting import.",
+      "proof": [
+        {
+          "at": "gui/ssoLogin.py:25",
+          "has": "EVE Single Sign-On"
+        }
+      ],
+      "members": [
+        "gui/ssoLogin.py",
+        "gui/esiFittings.py",
+        "service/esi.py",
+        "service/esiAccess.py"
+      ],
+      "inside": "Desktop fitting editor"
+    },
+    {
+      "name": "EVE Single Sign-On",
+      "type": "servizio o API",
+      "what": "EVE provides browser sign-in for optional character-specific features.",
+      "proof": [
+        {
+          "at": "gui/ssoLogin.py:69",
+          "has": "webbrowser.open(uri)"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Account authorization",
+      "mode": "Browser-based single sign-on"
+    },
+    {
+      "name": "EVE Online ESI",
+      "type": "servizio o API",
+      "what": "Official game API serves skills and fitting lists for authorized characters.",
+      "proof": [
+        {
+          "at": "service/esiAccess.py:325",
+          "has": "EsiEndpoints.CHAR_SKILLS"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Authorized EVE character data",
+      "mode": "HTTPS API"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Build or refresh the reference database",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Game data builder",
+        "Bundled reference dataset",
+        "SQLite game data",
+        "Desktop fitting editor"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Game data builder",
+          "kind": "attiva",
+          "data": "Build the bundled game database",
+          "cite": "db_update.py:995",
+          "has": "update_db()"
+        },
+        {
+          "from": "Bundled reference dataset",
+          "to": "Game data builder",
+          "kind": "legge",
+          "data": "Read game and fitting effect source data",
+          "cite": "db_update.py:105",
+          "has": "rawData = json.load(f)"
+        },
+        {
+          "from": "Game data builder",
+          "to": "SQLite game data",
+          "kind": "scrive",
+          "data": "Commit generated SQLite reference tables",
+          "cite": "db_update.py:987",
+          "has": "eos.db.gamedata_session.commit()"
+        },
+        {
+          "from": "SQLite game data",
+          "to": "Desktop fitting editor",
+          "kind": "legge",
+          "data": "Open the game database from Python startup",
+          "cite": "pyfa.py:129",
+          "has": "import eos.db"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "comando",
+          "what": "Generate the reference store or open the app with stale game data."
+        }
+      ],
+      "effects": [
+        {
+          "node": "SQLite game data",
+          "what": "The SQLite database contains the schema and source data used by EOS."
+        }
+      ]
+    },
+    {
+      "name": "Create, calculate and display a local fit",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Desktop fitting editor",
+        "Fitting service",
+        "SQLite game data",
+        "Saved fittings and characters",
+        "EOS fitting calculator",
+        "Fitting statistics panel"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Desktop fitting editor",
+          "kind": "attiva",
+          "data": "Open the fitting editor",
+          "cite": "pyfa.py:155",
+          "has": "MainFrame(options.title)"
+        },
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fitting service",
+          "kind": "chiama",
+          "data": "Load the active fit for the stats pane",
+          "cite": "gui/statsPane.py:78",
+          "has": "sFit.getFit(activeFitID)"
+        },
+        {
+          "from": "SQLite game data",
+          "to": "Fitting service",
+          "kind": "legge",
+          "data": "Load the chosen ship data",
+          "cite": "service/fit.py:188",
+          "has": "eos.db.getItem(shipID)"
+        },
+        {
+          "from": "Fitting service",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Persist the new fitting",
+          "cite": "service/fit.py:199",
+          "has": "eos.db.save(fit)"
+        },
+        {
+          "from": "Fitting service",
+          "to": "EOS fitting calculator",
+          "kind": "chiama",
+          "data": "Calculate modified attributes after fitting changes",
+          "cite": "service/fit.py:540",
+          "has": "fit.calculateModifiedAttributes()"
+        },
+        {
+          "from": "Fitting service",
+          "to": "Fitting statistics panel",
+          "kind": "trasferisce",
+          "data": "Refresh active-fit statistics from the calculated model",
+          "cite": "gui/statsPane.py:80",
+          "has": "view.refreshPanel(fit)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Create a fit or change the active fitting."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fitting statistics panel",
+          "what": "Shows the calculated resources and other selected fit metrics."
+        }
+      ]
+    },
+    {
+      "name": "Compare capacitor behavior over time",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Desktop fitting editor",
+        "Fit comparison graphs",
+        "EOS fitting calculator",
+        "Capacitor simulation"
+      ],
+      "arrows": [
+        {
+          "from": "Desktop fitting editor",
+          "to": "Fit comparison graphs",
+          "kind": "attiva",
+          "data": "Open the fitting graph window",
+          "cite": "gui/mainFrame.py:444",
+          "has": "graphs.GraphFrame.openOne(self)"
+        },
+        {
+          "from": "Fit comparison graphs",
+          "to": "EOS fitting calculator",
+          "kind": "chiama",
+          "data": "Request simulation data for the source fit",
+          "cite": "graphs/data/fitCapacitor/getter.py:33",
+          "has": "src.item.getCapSimData("
+        },
+        {
+          "from": "EOS fitting calculator",
+          "to": "Capacitor simulation",
+          "kind": "chiama",
+          "data": "Run the capacitor simulator using current attributes and drains",
+          "cite": "eos/saveddata/fit.py:1548",
+          "has": "sim.run()"
+        },
+        {
+          "from": "Capacitor simulation",
+          "to": "Fit comparison graphs",
+          "kind": "trasferisce",
+          "data": "Use the simulated time series for plotting",
+          "cite": "graphs/data/fitCapacitor/getter.py:33",
+          "has": "src.item.getCapSimData("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Desktop fitting editor",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open graphs for the selected fit."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Fit comparison graphs",
+          "what": "Plots capacitor behavior for the selected configuration."
+        }
+      ]
+    },
+    {
+      "name": "Import a local fitting",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Fitting import and export",
+        "EOS fitting calculator",
+        "Saved fittings and characters",
+        "Fitting service"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Fitting import and export",
+          "kind": "attiva",
+          "data": "Import a fitting from a file or buffer",
+          "cite": "service/port/port.py:116",
+          "has": "def importFitFromFiles("
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "EOS fitting calculator",
+          "kind": "trasferisce",
+          "data": "Convert an EFT text fitting into the local model",
+          "cite": "service/port/port.py:242",
+          "has": "cls.importEft(lines)"
+        },
+        {
+          "from": "Fitting import and export",
+          "to": "Saved fittings and characters",
+          "kind": "scrive",
+          "data": "Save imported fit data locally",
+          "cite": "service/port/port.py:171",
+          "has": "db.save(fit)"
+        },
+        {
+          "from": "Saved fittings and characters",
+          "to": "Fitting service",
+          "kind": "legge",
+          "data": "Retrieve the saved fitting for later editing",
+          "cite": "eos/db/saveddata/queries.py:213",
+          "has": "saveddata_session.query(Fit)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Import a supported fitting format."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Saved fittings and characters",
+          "what": "The imported ship fitting is available in the local library."
+        }
+      ]
+    },
+    {
+      "name": "Authorize optional EVE account access",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "EVE account connection",
+        "EVE Single Sign-On"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "EVE account connection",
+          "kind": "attiva",
+          "data": "Open the account sign-in dialog",
+          "cite": "gui/ssoLogin.py:13",
+          "has": "class SsoLogin(wx.Dialog)"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE Single Sign-On",
+          "kind": "chiama",
+          "data": "Open the EVE login in the browser",
+          "cite": "gui/ssoLogin.py:69",
+          "has": "webbrowser.open(uri)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose account authorization for optional EVE imports."
+        }
+      ],
+      "effects": [
+        {
+          "node": "EVE account connection",
+          "what": "The character connection is available after successful external sign-in."
+        }
+      ]
+    },
+    {
+      "name": "Fetch EVE skills and game fittings",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "EVE account connection",
+        "EVE Online ESI",
+        "Fitting service"
+      ],
+      "arrows": [
+        {
+          "from": "EVE account connection",
+          "to": "EVE Online ESI",
+          "kind": "chiama",
+          "data": "Read fittings associated with an authorized character",
+          "cite": "service/esiAccess.py:331",
+          "has": "EsiEndpoints.CHAR_FITTINGS"
+        },
+        {
+          "from": "EVE Online ESI",
+          "to": "EVE account connection",
+          "kind": "trasferisce",
+          "data": "Populate the remote fitting list",
+          "cite": "gui/esiFittings.py:127",
+          "has": "self.fitTree.populateSkillTree(self.fittings)"
+        },
+        {
+          "from": "EVE account connection",
+          "to": "EVE Online ESI",
+          "kind": "chiama",
+          "data": "Read the authorized character skills",
+          "cite": "service/esiAccess.py:325",
+          "has": "EsiEndpoints.CHAR_SKILLS"
+        },
+        {
+          "from": "EVE Online ESI",
+          "to": "Fitting service",
+          "kind": "trasferisce",
+          "data": "Apply the retrieved character skill levels to the local character model",
+          "cite": "service/character.py:519",
+          "has": "char.addSkill(Skill("
+        }
+      ],
+      "entries": [
+        {
+          "node": "EVE account connection",
+          "kind": "controllo dell'interfaccia",
+          "what": "Fetch fittings or character skills using a connected EVE account."
+        }
+      ],
+      "effects": [
+        {
+          "node": "EVE account connection",
+          "what": "The selected data can be used in the local fitting editor."
+        }
+      ]
+    },
+    {
+      "name": "Prepare and package desktop releases",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Translation preparation",
+        "Crowdin",
+        "Game data builder",
+        "Platform artifacts"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Translation preparation",
+          "kind": "attiva",
+          "data": "Compile translations before packaging",
+          "cite": ".github/workflows/build.yml:61",
+          "has": "python -B scripts/compile_lang.py"
+        },
+        {
+          "from": "Translation preparation",
+          "to": "Crowdin",
+          "kind": "chiama",
+          "data": "Read optional translation progress metadata",
+          "cite": "scripts/dump_crowdin_progress.py:46",
+          "has": "session.get("
+        },
+        {
+          "from": "Github Actions",
+          "to": "Game data builder",
+          "kind": "attiva",
+          "data": "Generate game data for the release bundle",
+          "cite": ".github/workflows/build.yml:63",
+          "has": "python -B db_update.py"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Platform artifacts",
+          "kind": "attiva",
+          "data": "Build platform packaging artifacts",
+          "cite": ".github/workflows/build.yml:122",
+          "has": "python -m PyInstaller"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Trigger the build workflow for the platform packages."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Platform artifacts",
+          "what": "Produces the configured platform release artifacts."
+        }
+      ]
+    },
+    {
+      "name": "Run the documented local test suite",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Fitting editor user",
+        "Pytest suite",
+        "EOS fitting calculator"
+      ],
+      "arrows": [
+        {
+          "from": "Fitting editor user",
+          "to": "Pytest suite",
+          "kind": "attiva",
+          "data": "Invoke the optional pytest runner",
+          "cite": "CONTRIBUTING.md:87",
+          "has": "uv run --with pytest python -m pytest"
+        },
+        {
+          "from": "Pytest suite",
+          "to": "EOS fitting calculator",
+          "kind": "usa",
+          "data": "Exercise modified attributes on fixture-based fitting tests",
+          "cite": "tests/test_modules/test_eos/test_saveddata/test_fit_2.py:14",
+          "has": "test_calculateModifiedAttributes("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Fitting editor user",
+          "kind": "comando",
+          "what": "Run the documented pytest entry point in a prepared environment."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Pytest suite",
+          "what": "Collects unit and fixture-based checks."
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "pyproject.toml",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Legacy fit test fixture setup",
+      "why": "Some existing tests name DB and sample fitting fixtures, but the pinned tree does not declare those fixture definitions."
+    }
+  ]
+}

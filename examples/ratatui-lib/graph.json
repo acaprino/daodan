@@ -1,0 +1,1157 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ratatui-lib",
+  "modules": [
+    {
+      "name": "advanced-widget-impl",
+      "root": "examples/apps/advanced-widget-impl",
+      "manifest": "examples/apps/advanced-widget-impl/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "async-github",
+      "root": "examples/apps/async-github",
+      "manifest": "examples/apps/async-github/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "canvas",
+      "root": "examples/apps/canvas",
+      "manifest": "examples/apps/canvas/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "chart",
+      "root": "examples/apps/chart",
+      "manifest": "examples/apps/chart/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "color-explorer",
+      "root": "examples/apps/color-explorer",
+      "manifest": "examples/apps/color-explorer/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "colors-rgb",
+      "root": "examples/apps/colors-rgb",
+      "manifest": "examples/apps/colors-rgb/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "constraint-explorer",
+      "root": "examples/apps/constraint-explorer",
+      "manifest": "examples/apps/constraint-explorer/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "constraints",
+      "root": "examples/apps/constraints",
+      "manifest": "examples/apps/constraints/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "custom-widget",
+      "root": "examples/apps/custom-widget",
+      "manifest": "examples/apps/custom-widget/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "demo",
+      "root": "examples/apps/demo",
+      "manifest": "examples/apps/demo/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "demo2",
+      "root": "examples/apps/demo2",
+      "manifest": "examples/apps/demo2/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "flex",
+      "root": "examples/apps/flex",
+      "manifest": "examples/apps/flex/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "gauge",
+      "root": "examples/apps/gauge",
+      "manifest": "examples/apps/gauge/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "hello-world",
+      "root": "examples/apps/hello-world",
+      "manifest": "examples/apps/hello-world/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "hyperlink",
+      "root": "examples/apps/hyperlink",
+      "manifest": "examples/apps/hyperlink/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "inline",
+      "root": "examples/apps/inline",
+      "manifest": "examples/apps/inline/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "inline-resizable",
+      "root": "examples/apps/inline-resizable",
+      "manifest": "examples/apps/inline-resizable/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "input-form",
+      "root": "examples/apps/input-form",
+      "manifest": "examples/apps/input-form/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "minimal",
+      "root": "examples/apps/minimal",
+      "manifest": "examples/apps/minimal/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "modifiers",
+      "root": "examples/apps/modifiers",
+      "manifest": "examples/apps/modifiers/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "mouse-drawing",
+      "root": "examples/apps/mouse-drawing",
+      "manifest": "examples/apps/mouse-drawing/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "panic",
+      "root": "examples/apps/panic",
+      "manifest": "examples/apps/panic/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "popup",
+      "root": "examples/apps/popup",
+      "manifest": "examples/apps/popup/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "release-header",
+      "root": "examples/apps/release-header",
+      "manifest": "examples/apps/release-header/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "scrollbar",
+      "root": "examples/apps/scrollbar",
+      "manifest": "examples/apps/scrollbar/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "table",
+      "root": "examples/apps/table",
+      "manifest": "examples/apps/table/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "table-detail-tea",
+      "root": "examples/apps/table-detail-tea",
+      "manifest": "examples/apps/table-detail-tea/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "todo-list",
+      "root": "examples/apps/todo-list",
+      "manifest": "examples/apps/todo-list/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "tracing",
+      "root": "examples/apps/tracing",
+      "manifest": "examples/apps/tracing/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "user-input",
+      "root": "examples/apps/user-input",
+      "manifest": "examples/apps/user-input/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "volatility-surface",
+      "root": "examples/apps/volatility-surface",
+      "manifest": "examples/apps/volatility-surface/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "weather",
+      "root": "examples/apps/weather",
+      "manifest": "examples/apps/weather/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "widget-ref-container",
+      "root": "examples/apps/widget-ref-container",
+      "manifest": "examples/apps/widget-ref-container/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui-state-examples",
+      "root": "examples/concepts/state",
+      "manifest": "examples/concepts/state/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui",
+      "root": "ratatui",
+      "manifest": "ratatui/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.88.0",
+          "declared_in": "Cargo.toml:29"
+        }
+      ]
+    },
+    {
+      "name": "ratatui-calendar",
+      "root": "ratatui-calendar",
+      "manifest": "ratatui-calendar/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui-core",
+      "root": "ratatui-core",
+      "manifest": "ratatui-core/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui-crossterm",
+      "root": "ratatui-crossterm",
+      "manifest": "ratatui-crossterm/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui-macros",
+      "root": "ratatui-macros",
+      "manifest": "ratatui-macros/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui-termina",
+      "root": "ratatui-termina",
+      "manifest": "ratatui-termina/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui-termion",
+      "root": "ratatui-termion",
+      "manifest": "ratatui-termion/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui-termwiz",
+      "root": "ratatui-termwiz",
+      "manifest": "ratatui-termwiz/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "ratatui-widgets",
+      "root": "ratatui-widgets",
+      "manifest": "ratatui-widgets/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    },
+    {
+      "name": "xtask",
+      "root": "xtask",
+      "manifest": "xtask/Cargo.toml",
+      "tool": "cargo",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "technologies": [
+        "Rust"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "advanced-widget-impl",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/advanced-widget-impl/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "async-github",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/async-github/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "canvas",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/canvas/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "chart",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/chart/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "color-explorer",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/color-explorer/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "colors-rgb",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/colors-rgb/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "constraint-explorer",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/constraint-explorer/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "constraints",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/constraints/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "custom-widget",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/custom-widget/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "demo",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/demo/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "demo2",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/demo2/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "flex",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/flex/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "gauge",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/gauge/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "hello-world",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/hello-world/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "hyperlink",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/hyperlink/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "inline",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/inline/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "inline-resizable",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/inline-resizable/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "input-form",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/input-form/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "minimal",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/minimal/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "modifiers",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/modifiers/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "mouse-drawing",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/mouse-drawing/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "panic",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/panic/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "popup",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/popup/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "release-header",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/release-header/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "scrollbar",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/scrollbar/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "table",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/table/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "table-detail-tea",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/table-detail-tea/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "todo-list",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/todo-list/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "tracing",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/tracing/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "user-input",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/user-input/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "volatility-surface",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/volatility-surface/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "weather",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/weather/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "widget-ref-container",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/apps/widget-ref-container/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-state-examples",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "examples/concepts/state/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui",
+      "to": "ratatui-calendar",
+      "kind": "depends_on",
+      "at": "ratatui/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui",
+      "to": "ratatui-core",
+      "kind": "depends_on",
+      "at": "ratatui/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui",
+      "to": "ratatui-crossterm",
+      "kind": "depends_on",
+      "at": "ratatui/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui",
+      "to": "ratatui-macros",
+      "kind": "depends_on",
+      "at": "ratatui/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui",
+      "to": "ratatui-termina",
+      "kind": "depends_on",
+      "at": "ratatui/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui",
+      "to": "ratatui-termwiz",
+      "kind": "depends_on",
+      "at": "ratatui/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui",
+      "to": "ratatui-widgets",
+      "kind": "depends_on",
+      "at": "ratatui/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui",
+      "to": "ratatui-termion",
+      "kind": "depends_on",
+      "at": "ratatui/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-calendar",
+      "to": "ratatui-core",
+      "kind": "depends_on",
+      "at": "ratatui-calendar/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-calendar",
+      "to": "ratatui-widgets",
+      "kind": "depends_on",
+      "at": "ratatui-calendar/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-calendar",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "ratatui-calendar/Cargo.toml",
+      "scopes": [
+        "test"
+      ]
+    },
+    {
+      "from": "ratatui-crossterm",
+      "to": "ratatui-core",
+      "kind": "depends_on",
+      "at": "ratatui-crossterm/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-macros",
+      "to": "ratatui-core",
+      "kind": "depends_on",
+      "at": "ratatui-macros/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-macros",
+      "to": "ratatui-widgets",
+      "kind": "depends_on",
+      "at": "ratatui-macros/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-termina",
+      "to": "ratatui-core",
+      "kind": "depends_on",
+      "at": "ratatui-termina/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-termina",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "ratatui-termina/Cargo.toml",
+      "scopes": [
+        "test"
+      ]
+    },
+    {
+      "from": "ratatui-termion",
+      "to": "ratatui-core",
+      "kind": "depends_on",
+      "at": "ratatui-termion/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-termwiz",
+      "to": "ratatui-core",
+      "kind": "depends_on",
+      "at": "ratatui-termwiz/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-termwiz",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "ratatui-termwiz/Cargo.toml",
+      "scopes": [
+        "test"
+      ]
+    },
+    {
+      "from": "ratatui-widgets",
+      "to": "ratatui-core",
+      "kind": "depends_on",
+      "at": "ratatui-widgets/Cargo.toml",
+      "scopes": [
+        "runtime"
+      ]
+    },
+    {
+      "from": "ratatui-widgets",
+      "to": "ratatui",
+      "kind": "depends_on",
+      "at": "ratatui-widgets/Cargo.toml",
+      "scopes": [
+        "test"
+      ]
+    }
+  ],
+  "externals": [
+    {
+      "name": "Interactive terminal",
+      "type": "dispositivo",
+      "declared_in": "ratatui-crossterm/src/lib.rs:284"
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "declared_in": ".github/workflows/ci.yml:288"
+    }
+  ],
+  "entry_points": {
+    "library": [
+      {
+        "module": "ratatui",
+        "symbol": "ratatui/src/init.rs::run",
+        "at": "ratatui/src/init.rs:323"
+      }
+    ],
+    "cli": [
+      {
+        "module": "hello-world",
+        "symbol": "examples/apps/hello-world/src/main.rs::main",
+        "at": "examples/apps/hello-world/src/main.rs:22"
+      },
+      {
+        "module": "xtask",
+        "symbol": "xtask/src/main.rs::main",
+        "at": "xtask/src/main.rs:38"
+      }
+    ],
+    "test": [
+      {
+        "module": "ratatui-macros",
+        "at": "ratatui-macros/tests/macros.rs:103",
+        "name": "Trybuild UI tests"
+      }
+    ]
+  },
+  "routes": [],
+  "external_calls": [
+    {
+      "caller": "ratatui-crossterm/src/lib.rs:284",
+      "at": "ratatui-crossterm/src/lib.rs:284",
+      "to": "Interactive terminal",
+      "kind": "terminal output",
+      "what": "Prints the changed terminal cell text."
+    },
+    {
+      "caller": "examples/apps/hello-world/src/main.rs:54",
+      "at": "examples/apps/hello-world/src/main.rs:54",
+      "to": "Interactive terminal",
+      "kind": "terminal input",
+      "what": "Polls for input events in the Hello World example."
+    }
+  ],
+  "stores": {},
+  "config": [
+    {
+      "at": "Cargo.toml:1",
+      "what": "Virtual workspace with explicit default members."
+    },
+    {
+      "at": ".cargo/config.toml:2",
+      "what": "Cargo alias runs the xtask workspace member."
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Representative Crossterm example",
+      "why": "Ratatui supports other backend crates and rendering examples. The map follows Hello World without imposing one application loop on library consumers."
+    }
+  ]
+}
