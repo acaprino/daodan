@@ -1,0 +1,266 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "clsx",
+  "commit": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:25",
+      "has": "run: npm install",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/ci.yml:14"
+          }
+        ]
+      },
+      "what": "Install clsx devDependencies (esm, terser, uvu) before building and testing in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "c8"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:29",
+      "has": "run: npm install -g c8",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": ".github/workflows/ci.yml:14"
+          }
+        ]
+      },
+      "what": "Install c8 globally on Node.js 18+ in CI to collect V8 test coverage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:32",
+      "has": "run: npm run build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yml:25"
+        }
+      ],
+      "what": "Build minified ESM, CommonJS, and UMD dist bundles in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "node",
+        "bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:42",
+      "has": "\"build\": \"node bin\"",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:39"
+          }
+        ]
+      },
+      "what": "Execute bin/index.js to generate minified ESM, CommonJS, and UMD bundles under dist/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "uvu",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "run: npm test",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yml:25"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        }
+      ],
+      "what": "Run the uvu unit and classnames compatibility test suite in CI on Node.js versions below 18.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "package.json:43"
+      ],
+      "note": "npm test supplies node_modules/.bin on PATH and runs the declared uvu -r esm test script."
+    },
+    {
+      "kind": "tests",
+      "unit": "clsx",
+      "root": ".",
+      "argv": [
+        "c8",
+        "--include=src",
+        "npm",
+        "test"
+      ],
+      "runner": "uvu",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:39",
+      "has": "run: c8 --include=src npm test",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yml:25"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "c8"
+          ],
+          "declared_in": ".github/workflows/ci.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        }
+      ],
+      "what": "Run the uvu test suite under c8 coverage instrumentation in CI on Node.js 18+.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "CODECOV_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/ci.yml:48",
+      "required": false,
+      "feature": "CI coverage upload to Codecov",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:48",
+          "how": "secret"
+        }
+      ],
+      "what": "Codecov upload token supplied from GitHub Actions secrets to submit coverage.lcov on Node.js 18+."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "clsx has no user login or authentication",
+      "why": "clsx is a stateless JavaScript/TypeScript utility library with no user accounts, sessions, or interactive interfaces."
+    },
+    {
+      "class": "not_started",
+      "unit": "clsx",
+      "what": "clsx is a library package and is not started directly",
+      "why": "package.json exports library entry points (clsx and clsx/lite) with no server, CLI binary, or application runtime to start."
+    },
+    {
+      "class": "no_debug",
+      "unit": "clsx",
+      "what": "No debug configuration or inspect script is declared for clsx",
+      "why": "The repository declares no .vscode/launch.json or node --inspect script, and clsx is a library with no local start command."
+    },
+    {
+      "class": "other_kind",
+      "unit": "clsx",
+      "what": "CI coverage reporting commands outside the five command kinds: c8 report --reporter=text-lcov > coverage.lcov and bash <(curl -s https://codecov.io/bash) (.github/workflows/ci.yml:45-46)",
+      "why": "Formatting LCOV reports and uploading coverage metrics to Codecov fall outside tests, starts, builds, prepares, and debug."
+    },
+    {
+      "class": "no_tests",
+      "unit": "bench",
+      "what": "No unit or integration tests in bench/",
+      "why": "bench/ contains only a Benchmark.js performance comparison script (bench/index.js), its manifest (bench/package.json), documentation, and browser screenshots."
+    },
+    {
+      "class": "not_started",
+      "unit": "bench",
+      "what": "bench is a one-off benchmark harness rather than a started application or service",
+      "why": "bench/package.json declares no start or script entries; bench/index.js is a Benchmark.js comparison script requiring ../dist/clsx and ../dist/lite."
+    },
+    {
+      "class": "no_debug",
+      "unit": "bench",
+      "what": "No debug configuration is declared for bench",
+      "why": "bench/ declares no launcher or debug script and is not a started service or application."
+    },
+    {
+      "class": "other_kind",
+      "unit": "bench",
+      "what": "The manual Node.js performance benchmark is outside the five lifecycle command kinds.",
+      "why": "bench/index.js compares local dist/ bundles with published packages. It needs the root build and the dependencies declared separately in bench/package.json."
+    }
+  ]
+}
