@@ -17,11 +17,9 @@ source and survive independent verification. Sources remain the authority.
 
 Eight steps, always in this order: each starts from what the ones before it established, and none finds out
 again what another already knows. Each uses the official tool of what it reads, behind an adapter, and writes
-what it could not do as a gap. The eight ids are the design ([`docs/specs/architettura.md`](docs/specs/architettura.md),
-"La pipeline a otto step"), and the code uses them (`pipeline.IDS` in `daodan/core/pipeline/__init__.py`): the first
-two run before the pipeline, the other six are its steps (`pipeline.STEPS`). A journal written with the old names
-(`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids. The last column says where each id is
-in the code today.
+what it could not do as a gap. [`pipeline.IDS`](daodan/core/pipeline/__init__.py) gives the eight IDs from the
+[architecture](docs/specs/architettura.md). `snapshot.read_project` runs the first two, then `pipeline.run`
+runs the six stages in `pipeline.STEPS`. `events.LEGACY` maps historical journal names to their current IDs.
 
 ```mermaid
 flowchart LR
@@ -34,14 +32,14 @@ flowchart LR
 | 2. `read_code` | Reads each file: symbols, imports, references | No | `snapshot.read_project` (with `snapshot.write_reading`), before the pipeline | [Code Reader](docs/modules/02-code-reader.md) |
 | 3. `recognize_stack` | Names build tools, frameworks, libraries and services | No | Step `RecognizeStack` | [Stack Recognition](docs/modules/03-stack-recognition.md) |
 | 4. `find_modules` | Asks the build tools for modules, build units, packages and test commands | Only inside the container | Step `FindModules` | [Module Discovery](docs/modules/04-module-discovery.md) |
-| 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.SOURCES`, bound by `binder.py`), plus `entries.py`, which runs after the pipeline | [Entry Points](docs/modules/05-entry-points.md) |
-| 6. `link_calls` | Resolves each call to its target | Only inside the container | Step `LinkCalls` | [Call Resolution](docs/modules/06-call-resolution.md) |
-| 7. `run_and_observe` | Runs the project's tests and records what they call; starts the app the project declares and presses its controls in a browser | Only inside the container | Step `RunAndObserve` | [Dynamic Observation](docs/modules/07-dynamic-observation.md) |
-| 8. `assemble_graph` | Joins the graphs and lists what is missing | No | Step `AssembleGraph`: it lists, it does not join yet | [Graph Assembly](docs/modules/08-graph-assembly.md) |
+| 5. `find_entry_points` | Finds where a user or a request enters, each tied to its function | Only inside the container | Step `FindEntryPoints` (`entry_points.ensure` and `entry_points.bound`) | [Entry Points](docs/modules/05-entry-points.md) |
+| 6. `link_calls` | Resolves calls to their targets | Only inside the container | Step `LinkCalls` (`resolve_edges.run_pass`) | [Call Resolution](docs/modules/06-call-resolution.md) |
+| 7. `run_and_observe` | Runs selected tests and apps and records calls and UI interactions | Only inside the container | Step `RunAndObserve` (`dynamic.run`) | [Dynamic Observation](docs/modules/07-dynamic-observation.md) |
+| 8. `assemble_graph` | Derives edges between modules, links HTTP calls to routes, and reports gaps | No | Step `AssembleGraph` (`modules.ensure_graph`, `flows.cached_links`) | [Graph Assembly](docs/modules/08-graph-assembly.md) |
 
 The plan is not a step: it is the function `pipeline.plan` (`daodan/core/pipeline/plan.py`), which—together with `CatalogRouter` (`daodan/core/router.py`)—composes the downstream adapter subgraph dynamically from the languages, build tools, and frameworks discovered in steps 1–3 ([Dynamic Planner & Router](docs/modules/dynamic-planner.md)).
 
-For a progressive, step-by-step walkthrough with a concrete repository trace, read **[How Daodan Works](docs/how-daodan-works.md)** and the **[Module Technical Index](docs/modules/README.md)**. After the pipeline the model writes semantic cards and link rules, and flows connect writers, readers and user actions. [The process as the code runs it today, what is left to reach the design, its tools and example graphs](docs/plugins/codebase-map.md#pipeline).
+For a progressive, step-by-step walkthrough with a concrete repository trace, read **[How Daodan Works](docs/how-daodan-works.md)** and the **[Module Technical Index](docs/modules/README.md)**. After the pipeline the model writes semantic cards and link rules, and flows connect writers, readers and user actions. [The pipeline stages, tools and examples](docs/plugins/codebase-map.md#pipeline).
 
 ## How Daodan identifies the stack
 
@@ -55,7 +53,7 @@ identifies Spring Boot in that module.
 
 The technology registry ([service-registry.json](daodan/data/service-registry.json)) only names: name, category,
 type, site, mark. It is generated from the release's catalogue; [registry-additions.json](daodan/data/registry-additions.json)
-adds names, sites, categories and marks, never rules. [How a scan goes, step by step](docs/plugins/codebase-map.md#lo-step-stack).
+adds names, sites, categories and marks, never rules. [How a scan goes, step by step](docs/plugins/codebase-map.md#lo-step-recognize_stack).
 
 ## Package registries of the preparation
 
