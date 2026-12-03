@@ -259,7 +259,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Done (`452 KB`, reviewed, verified) |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
 
-### Split `train` (8/60 Done)
+### Split `train` (12/60 Done)
 | # | Slug | Repo | Commit | Split | Status |
 |---|---|---|---|---|---|
 | 33 | `antennapod` | `AntennaPod/AntennaPod` | `08d5fba29907fdbe2f39e27afaa5b7b5873604a9` | train | Done (`960 KB`, reviewed, verified) |
@@ -269,13 +269,13 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 37 | `bottom` | `ClementTsang/bottom` | `7f0faeb32da8b77de15c0e26680fb7ab20bc9485` | train | Done (`492 KB`, reviewed, verified) |
 | 38 | `bruno` | `usebruno/bruno` | `ad05959d45893743d618b2c3c73b05a8d18566db` | train | Done (`612 KB`, reviewed, verified) |
 | 39 | `bubbletea-lib` | `charmbracelet/bubbletea` | `61462ec8dab90dc853fcbe9de2c1316db4b1e8dc` | train | Done (`360 KB`, reviewed, verified) |
-| 40 | `clash-verge-rev` | `clash-verge-rev/clash-verge-rev` | `186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4` | train | Pending |
+| 40 | `clash-verge-rev` | `clash-verge-rev/clash-verge-rev` | `186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4` | train | Done (`352 KB`, reviewed, verified) |
 | 41 | `clsx` | `lukeed/clsx` | `925494cf31bcd97d3337aacd34e659e80cae7fe2` | train | Done (`276 KB`, reviewed, verified) |
-| 42 | `customtkinter-lib` | `TomSchimansky/CustomTkinter` | `33a77cb1dbe40a7d869d7d13567090e21e8846af` | train | Pending |
-| 43 | `eartrumpet` | `File-New-Project/EarTrumpet` | `e6d957f75bdba105cf580d379d5f5e2591af652d` | train | Pending |
+| 42 | `customtkinter-lib` | `TomSchimansky/CustomTkinter` | `33a77cb1dbe40a7d869d7d13567090e21e8846af` | train | Done (`304 KB`, reviewed, verified) |
+| 43 | `eartrumpet` | `File-New-Project/EarTrumpet` | `e6d957f75bdba105cf580d379d5f5e2591af652d` | train | Done (`276 KB`, reviewed, verified) |
 | 44 | `ecopaste` | `ayangweb/EcoPaste` | `5139d30b0f4c1309356a9b308c05092f1038bc9b` | train | Pending |
 | 45 | `electron-fiddle` | `electron/fiddle` | `3d6d12b2ee55b8e61a108d731adf25cde013d54f` | train | Pending |
-| 46 | `fd` | `sharkdp/fd` | `c74413f5015d0f99006592321321e96521e5168b` | train | Pending |
+| 46 | `fd` | `sharkdp/fd` | `c74413f5015d0f99006592321321e96521e5168b` | train | Done (`232 KB`, reviewed, verified) |
 | 47 | `files-winui` | `files-community/Files` | `0876258a61b1fbb96bf29543b4327e50195352e6` | train | Pending |
 | 48 | `flow-launcher` | `Flow-Launcher/Flow.Launcher` | `282500d336abd0b349175ecc52d09f38110bc0f0` | train | Pending |
 | 49 | `fyne-lib` | `fyne-io/fyne` | `da3b739741cbf523c7583af356340f5aaade68bc` | train | Pending |
